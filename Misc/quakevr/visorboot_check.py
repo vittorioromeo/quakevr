@@ -15,7 +15,7 @@ passed = failed = 0
 m = re.search(r"vr_flat_visor_boot_glitch = \"([-\d.]+)\"", log)
 if not m:
     inc = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Quake", "vr", "vr_tunables.inc")
-    m = re.search(r"QVR_TUNABLE\(vr_flat_visor_boot_glitch, \"([-\d.]+)\"\)", open(inc, encoding="utf-8").read())
+    m = re.search(r"QVR_TUNABLE\(vr_flat_visor_boot_glitch, \"([-\d.]+)\",", open(inc, encoding="utf-8").read())
 glitch = min(2.0, max(0.0, float(m.group(1)))) if m else 0.6
 peakLo, peakHi = min(1.0, glitch * 0.9), min(1.0, glitch) + 0.01
 print(f"visorboot: the fade's glitch {glitch} (peak {peakLo:.2f} .. {peakHi:.2f})")

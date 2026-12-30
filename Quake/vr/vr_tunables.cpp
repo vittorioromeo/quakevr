@@ -5,7 +5,7 @@
 // as name.value / name.string (one load). It is set by:
 // - the console: `tune <name> <value>` (`tune <name>`: its value, default, range and help; `tune <part>`: the names
 //   holding it; `tune`: the ones changed), `tune_reset [name]` (all without one); tab completes the names;
-// - the Debug > Tunables page (vr_menu_tunables.inc): its rows (vr_tunables_rows.inc) set the stand-in cvars, and a set
+// - the Debug > Tunables page (vr_menu_tunables.inc): its rows (vr_tunables.inc) set the stand-in cvars, and a set
 //   of an unregistered cvar comes here (Cvar_SetQuick: VR_TunableSetVar);
 // - tunables.cfg in the game folder: the ones off their defaults (`tune <name> "<value>"` lines), read once after the
 //   config (vr_migrate_config), written with the config (Host_WriteConfiguration: at quit, the menu's Save Default; not
@@ -50,7 +50,7 @@ namespace
 {
 constexpr const char* tunableNames[tunableCount] = {
 #define QVR_TUNABLE(name, def) #name,
-#include "vr_tunables.inc"
+#include "tunables/vr_tunables_defaults.inc"
 #undef QVR_TUNABLE
 };
 
@@ -114,7 +114,7 @@ namespace
 
 const cvar_t tunableStandIns[] = {
     #define QVR_TUNABLE(name, def) {#name, def, CVAR_NONE, tunableValue(def), def},
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 };
 
@@ -131,7 +131,7 @@ constexpr bool sameText(const char* a, const char* b)
     return false;
 }
     #define QVR_TUNABLE(id, def) static_assert(sameText(id.string, def) && sameText(id.name, #id));
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 
 } // namespace
@@ -202,12 +202,12 @@ extern "C" void VR_TunableTabList(const char* partial)
 
     // The values now: the defaults, or what tune set.
     #define QVR_TUNABLE(name, def) Tunable name = {#name, def, tunableValue(def)};
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 
 Tunable* const tunables[tunableCount] = {
     #define QVR_TUNABLE(name, def) &name,
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 };
 
@@ -216,23 +216,25 @@ namespace
 
 constexpr const char* tunableDefaults[tunableCount] = {
     #define QVR_TUNABLE(name, def) def,
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 };
 
 // The QC's (and the Tunables page's) view of each: its string and value kept the constant's (tunableSet).
 cvar_t tunableStandIns[tunableCount] = {
     #define QVR_TUNABLE(name, def) {#name, def, CVAR_NONE, tunableValue(def), def},
-    #include "vr_tunables.inc"
+    #include "tunables/vr_tunables_defaults.inc"
     #undef QVR_TUNABLE
 };
 
-    // The rows' cycles' choices, then the rows (vr_tunables_rows.inc).
+    // The rows' cycles' choices, then the rows (vr_tunables.inc).
     #define QVR_TUNABLE_GROUP(label)
     #define QVR_TUNABLE_SLIDER(name, label, min, max, step, format, hardMin, hardMax, help)
     #define QVR_TUNABLE_TEXT(name, label, help)
     #define QVR_TUNABLE_CYCLE(name, label, help, ...) constexpr TunableChoice tunableChoices_##name[] = {__VA_ARGS__};
-    #include "vr_tunables_rows.inc"
+    #define QVR_TUNABLE(name, def, kind, ...)         QVR_TUNABLE_##kind(name, __VA_ARGS__)
+    #include "vr_tunables.inc"
+    #undef QVR_TUNABLE
     #undef QVR_TUNABLE_GROUP
     #undef QVR_TUNABLE_SLIDER
     #undef QVR_TUNABLE_TEXT
@@ -258,7 +260,9 @@ constexpr TunableRow tunableRowTable[] = {
          help,                                        \
          tunableChoices_##name,                       \
          static_cast<int>(sizeof(tunableChoices_##name) / sizeof(tunableChoices_##name[0]))},
-    #include "vr_tunables_rows.inc"
+    #define QVR_TUNABLE(name, def, kind, ...) QVR_TUNABLE_##kind(name, __VA_ARGS__)
+    #include "vr_tunables.inc"
+    #undef QVR_TUNABLE
     #undef QVR_TUNABLE_GROUP
     #undef QVR_TUNABLE_SLIDER
     #undef QVR_TUNABLE_TEXT
@@ -283,7 +287,7 @@ constexpr int tunableRowCount = static_cast<int>(sizeof(tunableRowTable) / sizeo
     }
     return next == tunableCount;
 }
-static_assert(rowsMatchTunables(), "vr_tunables_rows.inc: one row for each line of vr_tunables.inc, in its order");
+static_assert(rowsMatchTunables(), "Each tuning constant needs one row in TunableId order");
 
 // Each constant's row and the group (page) above it, by TunableId.
 struct RowIndex

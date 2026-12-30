@@ -53,7 +53,7 @@ struct Info
     const char*    example; // its example's sound (any loaded one of it when this one isn't there)
 };
 
-// (The order of Category; the labels and help are the tunables' rows', vr_tunables_rows.inc "Sound > Sound Mixer".)
+// (The order of Category; the labels and help are the tunables' rows', vr_tunables.inc "Sound > Sound Mixer".)
 const Info infos[CategoryCount] = {
     {"guns", "Your Guns", "your shots and their extra layers (thump, tail, mechanism)", &vr_soundmix_guns, true, "weapons/guncock.wav"},
     {"enemyfire", "Enemy Attacks", "monsters' and grunts' shots, spells and swings", &vr_soundmix_enemyfire, false, "soldier/sattck1.wav"},

@@ -166,8 +166,8 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   migration (CODE_STYLE.md, "Settings and the config" and "No compatibility with older builds"). Renamed or moved menu rows: run `vr_menu_path_check maps/vrcalibration.map` and update
   `Misc/quakevr/make_vrcalibration_map.py`. `Misc/quakevr/menu_paths.txt` is generated, never edited by hand: after any menu
   change regenerate it (`menu_paths.py` docstring) and check it with `vr_menu_path_check <full path>/menu_paths.txt` ("current").
-- **Tuning constants** (numbers tuned once that no player sets): a `QVR_TUNABLE` line in vr_tunables.inc and its row
-  in vr_tunables_rows.inc, no menu row of its own; read as `name.value` everywhere. Development builds tune them live
+- **Tuning constants** (numbers tuned once that no player sets) share a `QVR_TUNABLE` line with their control
+  in vr_tunables.inc. Read them as `name.value` everywhere. Development builds tune them live
   (`tune`, Debug > Tunables, `tunables.cfg`; vr_tunables.cpp), releases (`QVR_RELEASE`) fold them in; tuned values
   become defaults with `Misc/quakevr/tune_promote.py` (CODE_STYLE.md, "Settings and the config").
 - **Debug and test aids**: in the Debug menu pages; tests in the game's `Quake/game/*_test.cpp` under `#ifdef QVR_TESTS`, or C++

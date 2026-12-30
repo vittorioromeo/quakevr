@@ -1,5 +1,5 @@
 // vr_menu_tunables.inc -- Debug > Tunables (a development build): every tuning constant (vr_tunables.inc) as the row it
-// had on its page before it became one (vr_tunables_rows.inc: label, range, step, format, help), in submenus that
+// had on its page before it became one (vr_tunables.inc: label, range, step, format, help), in submenus that
 // mirror the menus they came from: Tunables > Combat > Armed Grunts > AI Behaviour. The submenus are made from the
 // rows' group labels (QVR_TUNABLE_GROUP("Combat > Armed Grunts - AI Behaviour"): each part, at " > " or " - ", a page;
 // a part named as the one above it, "Body > Body", is that page; one label in two places in the file is one page), none
@@ -15,7 +15,7 @@ struct TunableNode
     za::String      name;
     int             parent = -1;
     int             depth  = 0; // 0: the Tunables page; a submenu's page is pageTunablesAt<depth>
-    za::Vector<int> children;   // nodes, in the order their groups first come in vr_tunables_rows.inc
+    za::Vector<int> children;   // nodes, in the order their groups first come in vr_tunables.inc
     za::Vector<int> ids;        // TunableIds, in vr_tunables.inc's order
     int             total = 0;  // constants here and below
 };

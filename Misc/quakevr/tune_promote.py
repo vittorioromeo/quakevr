@@ -3,7 +3,7 @@
 
 Makes a tunables.cfg's values (the tuning constants the author set off their defaults in the game: tune, Debug >
 Tunables; Quake/vr/vr_tunables.cpp) the shipped defaults: each `tune <name> "<value>"` line's value is written as that
-constant's default in vr_tunables.inc (QVR_TUNABLE(name, "default")). Run on a worker's tree, with his file read only
+constant's default in vr_tunables.inc (QVR_TUNABLE(name, "default", ...)). Run on a worker's tree, with his file read only
 (his checkout's quakevr/tunables.cfg): the game never edits sources. Once the build with the new defaults is his, his
 tunables.cfg's lines equal the defaults and the game drops them at the next quit (only changed values are kept).
 
@@ -67,7 +67,7 @@ def main():
     if a.quiet and not os.path.isfile(a.cfg):
         return 0
     values = read_cfg(a.cfg, stderr if a.quiet else print)
-    pattern = re.compile(r'^QVR_TUNABLE\((\w+), "([^"]*)"\)', re.M)
+    pattern = re.compile(r'^QVR_TUNABLE\((\w+), "([^"]*)"(?=[,)])', re.M)
     known = {m.group(1).lower(): m.group(2) for m in pattern.finditer(text)}
 
     unknown = [n for n in values if n not in known]
@@ -87,7 +87,7 @@ def main():
             return m.group(0)
         promoted += 1
         print("  %s: \"%s\" -> \"%s\"" % (m.group(1), m.group(2), new))
-        return 'QVR_TUNABLE(%s, "%s")' % (m.group(1), new)
+        return 'QVR_TUNABLE(%s, "%s"' % (m.group(1), new)
 
     text = pattern.sub(repl, text)
     if a.quiet:

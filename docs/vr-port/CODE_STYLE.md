@@ -441,8 +441,9 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   have (none today) counts as the stand-in, as the map kept it.
 - **Three tiers** (archive/ROUND23.md, "Settings tiers"). A **player option** (comfort, look, audio, controls, a feature
   switch, anything a test or cfg sets) is a `QVR_CVAR` in `vr_cvars.inc` with a menu row. A **tuning constant** (a
-  number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` with its control
-  in `vr_tunables_rows.inc`. The build generates the area headers under `<build>/gameviews/vr/tunables`.
+  number tuned once that no player sets) has a single `QVR_TUNABLE(name, "default", kind, ...)` line in
+  `vr_tunables.inc`. Put its control label, range, step, format and help in the same record under the appropriate
+  group. The build generates the area headers and default list under `<build>/gameviews/vr/tunables`.
   Read as `name.value` / `name.string` in every build (what names one by text, `cvar()` or
   `bi::setting`, finds its stand-in). A **development build** (every build but a release) tunes it live: `tune
   <name> [value]`, `tune_reset [name]`, Debug > Tunables (Search finds the rows), kept in `tunables.cfg` (only changed

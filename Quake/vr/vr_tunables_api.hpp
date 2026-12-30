@@ -19,7 +19,7 @@ namespace qvr
 {
 
 // Tuning constants (the settings' tiers, archive/ROUND23.md "Settings tiers"): vr_tunables.inc's QVR_TUNABLE(name,
-// default), numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is
+// default, ...), numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is
 // (name.value, name.string), the same code in every build:
 // - A development build (every build but a release: the agents', the author's) tunes them live (vr_tunables.cpp,
 //   "Live tuning"): each name is a variable, set by `tune <name> <value>`, the
@@ -53,7 +53,7 @@ struct TunableChoice
     const char* label;
 };
 
-// A constant's row on the Tunables page (vr_tunables_rows.inc): the menu row it had, or one made from its default.
+// A constant's row on the Tunables page (vr_tunables.inc): the menu row it had, or one made from its default.
 struct TunableRow
 {
     enum Kind : char

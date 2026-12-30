@@ -71,7 +71,7 @@ Test: `Misc/quakevr/menuloops_test.sh`.
 - A new sound: nothing if a rule already covers its folder; else a line in `sound_categories.txt` above the rules it
   must win against. Then `python Misc/quakevr/sound_list.py --out <file>` and `vr_soundmix_check <file>` (below).
 - A new category: the enum and `infos[]` in vr_soundmix.cpp (id, label, help, tunable, example), a
-  `QVR_TUNABLE(vr_soundmix_<id>, "0")` and its slider row, `py -3 Misc/quakevr/includes/gen_tunable_areas.py`, and the
+  `QVR_TUNABLE(vr_soundmix_<id>, "0", SLIDER, ...)` record in vr_tunables.inc, and the
   short name in `vr_menu_soundmix.inc`.
 
 ## Tests

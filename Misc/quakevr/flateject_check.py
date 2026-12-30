@@ -68,7 +68,7 @@ m = re.search(r"flatreload: main hand: open 1 kind 2 share 1\.00, turned (\S+) (
 # (the pose's defaults read from the tunables: his 11-11 values replaced the old -15 15 -30, 0 3 -1, and may move again)
 TUN = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Quake", "vr", "vr_tunables.inc"),
            encoding="utf-8").read()
-RVPOSE = [float(re.search(r'QVR_TUNABLE\(vr_flat_rv_open_%s, "(-?[\d.]+)"\)' % k, TUN).group(1))
+RVPOSE = [float(re.search(r'QVR_TUNABLE\(vr_flat_rv_open_%s, "(-?[\d.]+)",' % k, TUN).group(1))
           for k in ("pitch", "yaw", "roll", "fwd", "up", "out")]
 check("rv: the main hand in the revolver's open pose (the defaults: turned %g %g %g, moved %g %g %g)" % tuple(RVPOSE),
       bool(m) and [float(x) for x in m.groups()] == RVPOSE, m.group(0) if m else "no line")

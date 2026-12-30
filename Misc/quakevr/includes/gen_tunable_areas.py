@@ -27,8 +27,17 @@ def tunables():
     """[(name, default literal)] in vr_tunables.inc order (the TunableId order)"""
     with open(os.path.join(VR, "vr_tunables.inc"), encoding="utf-8") as fh:
         text = fh.read()
-    return [(m.group(1), m.group(2)) for m in
-            re.finditer(r'^[ \t]*QVR_TUNABLE\(\s*(\w+)\s*,\s*("(?:\\.|[^"\\])*")\s*\)', text, flags=re.M)]
+    entries = []
+    seen = set()
+    for i, line in enumerate(text.splitlines(), 1):
+        if not line.strip() or line.startswith(("//", "QVR_TUNABLE_GROUP(")):
+            continue
+        row = re.match(r'^QVR_TUNABLE\((\w+), ("(?:\\.|[^"\\])*"), (?:SLIDER|CYCLE|TEXT), ', line)
+        if not row or row[1] in seen:
+            raise ValueError(f"vr_tunables.inc:{i}: malformed or duplicate tuning constant")
+        seen.add(row[1])
+        entries.append(row.groups())
+    return entries
 
 
 def word_of(name):
@@ -36,9 +45,10 @@ def word_of(name):
     return (parts[1] if len(parts) > 1 else name) or "misc"
 
 
-def areas():
+def areas(items=None):
     """{header file name: [(name, default)] in vr_tunables.inc order}"""
-    items = tunables()
+    if items is None:
+        items = tunables()
     counts = {}
     for n, _ in items:
         counts[word_of(n)] = counts.get(word_of(n), 0) + 1
@@ -74,7 +84,8 @@ def all_text(table, total):
 
 
 def main():
-    table = areas()
+    items = tunables()
+    table = areas(items)
     if "--list" in sys.argv:
         for h, es in table.items():
             for n, _ in es:
@@ -83,7 +94,9 @@ def main():
     total = sum(len(es) for es in table.values())
     want_all = {h: text_of(h, es) for h, es in table.items()}
     want_all[ALL] = all_text(table, total)
-    return generated_files.emit(want_all, "tunables/vr_tunables_*.hpp")
+    # Keep enum and value consumers independent of the menu text and choices.
+    want_all["vr_tunables_defaults.inc"] = "".join(f"QVR_TUNABLE({n}, {d})\n" for n, d in items)
+    return generated_files.emit(want_all, "tunables/vr_tunables_*.*")
 
 
 if __name__ == "__main__":
