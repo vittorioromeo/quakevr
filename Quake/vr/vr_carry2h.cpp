@@ -1345,7 +1345,13 @@ extern "C" float VR_CarryMoveScale(edict_t* player)
     if (extra <= 0.f)
         return speed;
     if (drag.bodies > 0)
-        return speed * (1.f - extra);
+    {
+        // Two springs can keep a live foe with the player at a quicker
+        // pace. Keep its mass penalty and halve the extra keyboard brake.
+        const int  off = qvr::foegrab::heldBy(player, 0);
+        const bool pair = off && off == qvr::foegrab::heldBy(player, 1);
+        return speed * (1.f - (pair ? 0.5f : 1.f) * extra);
+    }
     if (speed >= 0.75f)
         return speed;
     return speed * (1.f - extra * za::clamp((0.75f - speed) / 0.45f, 0.f, 1.f));

@@ -778,10 +778,20 @@ void VR_FlatGrab_ReachFrame (Ent self, float xHand)
 	{
 		return;
 	}
-	const glm::vec3 way = qbi::normalize ((foe ? spot : qc::VR_Forcegrab_GrabPoint (e)) - eye);
-	const glm::vec3 hand = (off ? self->offhandpos : self->handpos) - eye;
-	const float along = qdot (hand, way);
-	if (late < lateMost && (along <= 0.0f || qbi::vlen (hand - (way * along)) > handOver))
+	const auto ready = [&] (glm::vec3 palm, glm::vec3 target) {
+		const glm::vec3 way = qbi::normalize (target - eye);
+		const glm::vec3 hand = palm - eye;
+		const float along = qdot (hand, way);
+		return along > 0.0f && qbi::vlen (hand - (way * along)) <= handOver;
+	};
+	if (late < lateMost && !ready (off ? self->offhandpos : self->handpos, foe ? spot : qc::VR_Forcegrab_GrabPoint (e)))
+	{
+		return;
+	}
+	// Close together before the first grip turns the animated target into a ragdoll.
+	glm::vec3 otherSpot;
+	if (foe && late < lateMost && (off ? self->mainhand_reach : self->offhand_reach) == e &&
+	    qvr::foegrab::flatSpot (self.ed (), 1 - side, otherSpot) && !ready (off ? self->handpos : self->offhandpos, otherSpot))
 	{
 		return;
 	}
@@ -964,8 +974,15 @@ float VR_FlatGrab_TryGrab ()
 		if (foe && qc::VR_FlatGrab_ReachDist (self, eye, spot) <= foeReach ())
 		{
 			const float hand = sideHand (self, spot, canMain, canOff);
-			(void)qvr::foegrab::flatReach (self.ed (), hand == qk::cVR_OffHand ? 0 : 1, eye, eye + (aim * far), most, foe, weapons);
-			ok = qc::VR_FlatGrab_StartReach (self, Ent (EDICT_TO_PROG (foe)), hand);
+			const Ent target (EDICT_TO_PROG (foe));
+			const bool pair = canMain && canOff && weaponHolder (target) == G->world &&
+			                  qc::VRIsHandEmpty (self, 0.f) && qc::VRIsHandEmpty (self, 1.f);
+			const glm::vec3 right = G->v_right;
+			const glm::vec3 offset = pair ? right * (mainOnRight (self, right) ? 3.5f : -3.5f) : glm::vec3 (0.f);
+			(void)qvr::foegrab::flatReach (self.ed (), hand == qk::cVR_OffHand ? 0 : 1, eye, eye + (aim * far), most, foe, weapons, offset);
+			ok = qc::VR_FlatGrab_StartReach (self, target, hand);
+			if (pair)
+				qc::VR_FlatGrab_StartReach (self, target, 1.f - hand);
 			qc::VR_FlatGrab_SyncStat (self);
 			return ok;
 		}

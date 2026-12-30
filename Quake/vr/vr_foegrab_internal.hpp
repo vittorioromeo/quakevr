@@ -73,6 +73,7 @@ struct Holder
     // Flat screen's H (flatReach): the spot each hand reaches for (reachEnt 0: none), and till when it is let go of
     // (flatLetGo: a flat hand's grip is never open otherwise).
     int       reachEnt[2]{0, 0};
+    int       pairEnt{0}; // both flat hands closing on this body, even in a crowd
     int       reachTri[2]{0, 0};
     float     reachU[2]{0.f, 0.f}, reachV[2]{0.f, 0.f};
     glm::vec3 reachOn[2]{}; // ... on an armed enemy's weapon (reachTri -1): in its drawn hull's frame

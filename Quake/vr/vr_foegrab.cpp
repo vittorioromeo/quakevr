@@ -295,13 +295,15 @@ struct Search
 // The living monster the fist's spheres (`fist`, their bounds lo, hi) touch with the least gap (no more than `lenient`)
 // and where. Each model near is posed once for all the spheres (hitmodel::pose), and a sphere too far from its bounds
 // to touch it is passed over (archive/ROUND22.md, "The grip's search").
-[[nodiscard]] Search search(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient)
+[[nodiscard]] Search search(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient, int target)
 {
     const float maxInside = maxInsideCm * cm();
     Search      r;
     for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
          num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
+        if (target && target != num)
+            continue;
         edict_t* m     = EDICT_NUM(num);
         bool     close = true;
         for (int k = 0; k < 3; k++)
@@ -479,7 +481,8 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     }
     const float  lenient     = za::max(0.f, vr_foegrab_leniency.value) * cm();
     const auto   searchStart = za::Clock::nowNanoseconds();
-    const Search found       = search(fist, lo, hi, lenient);
+    const int    target      = (move.vrBits0 & protocol::moveFlatplayBit) ? hd.pairEnt : 0;
+    const Search found       = search(fist, lo, hi, lenient, target);
     if (debug(2))
     {
         // The search's cost and its result.
@@ -497,7 +500,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     }
     // (A fist on a living wearer's backpack takes the pack, not the back under it.)
     // (Its pack's own box as drawn and the fist's spheres, no leniency: his note, the pack taken with the hand off it.)
-    if (const PackFound pack = packSearch(fist, lo, hi, 0.f); pack.m)
+    if (const PackFound pack = packSearch(fist, lo, hi, 0.f); pack.m && (!target || target == NUM_FOR_EDICT(pack.m)))
     {
 
         return limbGrab(player, h, pack.m, true);
@@ -511,7 +514,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         {
             s -= glm::vec4{through, 0.f};
         }
-        inside = search(fist, lo - through, hi - through, lenient);
+        inside = search(fist, lo - through, hi - through, lenient, target);
         if (inside.best != EDICT_NUM(intoBody))
         {
             inside = Search{};
@@ -777,18 +780,19 @@ bool limbGrab(edict_t* player, int h, edict_t* m, bool pack)
 }
 
 // A second grip can land on the newly created ragdoll in the same frame.
-bool limbJoin(edict_t* player, int h)
+bool limbJoin(edict_t* player, int h, int target)
 {
     box3d::RagdollHold other;
     if (!box3d::ragdollHold(NUM_FOR_EDICT(player), 1 - h, other) || other.tug || other.num <= 0 ||
         other.num >= qcvm->num_edicts)
         return false;
     edict_t* m = EDICT_NUM(other.num);
-    if (!carryOf(m) || m->free || m->v.health <= 0.f || box3d::ragdollHeld(player, h) == 1)
+    if ((target && target != other.num) || !carryOf(m) || m->free || m->v.health <= 0.f || box3d::ragdollHeld(player, h) == 1)
         return false;
     // A second grip normally joins the body immediately, before the game's hand touch.
     // Leave the weapon and its holding arm to the same tug as on a downed enemy.
-    if (fields().vr_ag_prop >= 0 && fieldInt(m, fields().vr_ag_prop))
+    // Paired flat reaches have already tested the crosshair against the weapon.
+    if (!target && fields().vr_ag_prop >= 0 && fieldInt(m, fields().vr_ag_prop))
     {
         const glm::vec3 at   = fieldVec(player, h == 0 ? fields().offhandpos : fields().handpos);
         const int       part = box3d::ragdollBone(other.num, at, za::max(vr_ragdoll_grab_reach.value, 0.f));
@@ -1936,7 +1940,8 @@ qvr::mem::Reset serverWorldReset{"foegrab", qvr::mem::ResetEvent::ServerWorld, q
 }
 } // namespace
 
-float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most, edict_t*& foe, bool weapons)
+float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most,
+                              edict_t*& foe, bool weapons, glm::vec3 mainOffset)
 {
     Holder*         hd    = holderOf(player);
     constexpr float thick = 1.f; // units round the line
@@ -1980,11 +1985,29 @@ float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, 
     }
     if (foe && hand >= 0 && hand < 2)
     {
-        hd->reachOn[hand]  = onWeapon;
-        hd->reachEnt[hand] = NUM_FOR_EDICT(foe);
-        hd->reachTri[hand] = at.tri;
-        hd->reachU[hand]   = at.u;
-        hd->reachV[hand]   = at.v;
+        const bool pair = at.tri >= 0 && glm::length(mainOffset) > 0.f;
+        hd->pairEnt = pair ? NUM_FOR_EDICT(foe) : 0;
+        for (int h = 0; h < 2; ++h)
+        {
+            if (!pair && h != hand)
+                continue;
+            // Straddle the crosshair on the same animated surface. On a
+            // narrow limb keep the original contact if the side ray misses.
+            hitmodel::Hit contact = at;
+            if (pair)
+            {
+                const glm::vec3 offset = h ? mainOffset : -mainOffset;
+                hitmodel::Hit side;
+                if (hitmodel::segment(foe, from + offset, to + offset, thick, most, hitmodel::Class::Melee, side) &&
+                    side.tri >= 0 && za::abs(side.t - best) * glm::length(to - from) < 6.f)
+                    contact = side;
+            }
+            hd->reachOn[h]  = onWeapon;
+            hd->reachEnt[h] = NUM_FOR_EDICT(foe);
+            hd->reachTri[h] = contact.tri;
+            hd->reachU[h]   = contact.u;
+            hd->reachV[h]   = contact.v;
+        }
     }
     return best;
 }
@@ -2091,7 +2114,7 @@ void qvr::foegrab::preThink(edict_t* ent)
         if (!enabled || !pressed || (bits & climbingBit[h]) || hd.pressedAt[h] < 0.0 ||
             time - hd.pressedAt[h] > lateGrab || !climb::handFree(ent, h) || holdsStuckBlade(ent, h))
             continue;
-        if (tryTake(ent, hd, h, *move) || limbJoin(ent, h))
+        if (tryTake(ent, hd, h, *move) || limbJoin(ent, h, flat ? hd.pairEnt : 0))
             hd.pressedAt[h] = -1.0;
     }
 }

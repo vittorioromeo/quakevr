@@ -50,14 +50,16 @@ float sweepDown(edict_t* player, edict_t* m, const glm::vec3& sweep, float toppl
 // release, and the hold itself is VR's own. flatReach: the living enemy, or (`weapons`) the weapon in one's hands, the
 // line from..to meets, no further than `most` along it (0..1), its spot noted for `hand` (-1: only looked for): how far
 // along it, -1 none. flatSpot: where that spot is now (false: gone, dead, down). flatGrip: the hand is there and
-// closes. flatHolds: it holds a standing enemy, or is about to. flatLetGo: the hand opens (true: it held one).
+// closes. A nonzero mainOffset records a pair of body contacts either side of the aim point, towards the main hand
+// and opposite it. flatHolds: it holds a standing enemy, or is about to. flatLetGo: the hand opens (true: it held one).
 [[nodiscard]] float flatReach(edict_t*         player,
                               int              hand,
                               const glm::vec3& from,
                               const glm::vec3& to,
                               float            most,
                               edict_t*&        foe,
-                              bool             weapons = true);
+                              bool             weapons = true,
+                              glm::vec3        mainOffset = glm::vec3{0.f});
 [[nodiscard]] bool  flatSpot(edict_t* player, int hand, glm::vec3& at);
 void                flatGrip(edict_t* player, int hand);
 [[nodiscard]] bool  flatHolds(edict_t* player, int hand);

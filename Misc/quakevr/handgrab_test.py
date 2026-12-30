@@ -6,7 +6,7 @@ hand   a rock, a brick, a gib, a limb and a torch at the feet: the hand reaches 
        grab in the log (its launch, catch, buzz); a rock too far for an arm stays where it lies.
 cross  a grid of things (a rock, a crate, a dead grunt), places and view angles: how often the left hand is drawn right of
        the right one, in the hold and on the way to it. Prints the shares; fails above CROSS_MOST.
-live   H on a grunt standing there, an arm and its body aimed at: held by VR's own limb grab, and let go of with H.
+live   H takes a grunt with both free hands or just the empty hand when armed. H again releases both.
 still  a grunt held by the chest, the view still: nothing counts as a pull, and it breaks free when it does of a VR hand (4 s).
 gun    H on the gun in its hands: VR's tug; let go of with H, or torn loose by stepping back; aimed just past the gun: the body.
 Verdict: `handgrab: N passed, M failed`.
@@ -69,22 +69,26 @@ def hand(agent, tally, logs):
 
 
 def live(agent, tally, logs):
-    """A grunt standing there: H at four places on it: held by VR's own limb grab, let go of with H. (Its weapon: gun.)"""
+    """Check actual grips, including the free hand when armed."""
     spots = {"arm": (30, 90), "chest": (16, 90), "upper chest": (5, 90), "gun arm": (32, 78)}  # the view's pitch and yaw
+    spots["armed"] = spots["chest"]
     s = []
     for name, (pitch, yaw) in spots.items():
-        s += ["map vrtesthall", "wait30", *START, "vr_foegrab_debug 1", "vr_agrunt_debug 2", AT, "wait20", "sv_random_seed 7", "vr_test_spawn 0", "vr_test_spawn_dist 34",
+        weapon = ["vr_test_give_wid 4", "impulse 149", "wait10"] if name == "armed" else []
+        s += ["map vrtesthall", "wait30", *START, *weapon, "vr_foegrab_debug 1", "vr_agrunt_debug 2", AT, "wait20", "sv_random_seed 7", "vr_test_spawn 0", "vr_test_spawn_dist 34",
               "impulse 241", "wait30", "setpos -280 -200 25 %.1f %.1f 0" % (pitch, yaw), "noclip 0", "wait10", "echo HANDGRAB CASE %s" % name,
-              *PRESS, "wait30", "vr_flat_fg_report", "echo HANDGRAB CASE %s let go" % name, *PRESS, "wait30"]
+              *PRESS, "wait30", "vr_foegrab_status", "vr_flat_fg_report", "echo HANDGRAB CASE %s let go" % name, *PRESS, "wait30", "vr_foegrab_status"]
     log = play(agent, 1, s)
     logs["live"] = log
     got = cases(log)
     for name in spots:
         t = got.get(name, "")
-        tally.check("closes on monster_" in t and re.search(r"foegrab: .*(takes hold|taken by|holds)|its weapon|tug", t), "%s: held" % name)
+        hands = dict(re.findall(r"(off|main) hand holds (\d+) part", t))
+        want = {"off"} if name == "armed" else {"off", "main"}
+        tally.check(set(hands) == want and len(set(hands.values())) == 1, "%s: same grunt held by %s" % (name, hands))
         tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
         t = got.get(name + " let go", "")
-        tally.check(re.search(r"lets go of|released ragdoll", t), "%s: H again lets go" % name)
+        tally.check("no enemy held" in t, "%s: H again releases every grip" % name)
 
 
 def still(agent, tally, logs):
