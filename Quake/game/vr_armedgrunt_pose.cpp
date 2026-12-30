@@ -3615,6 +3615,11 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		}
 		// (another's blow, later, unmoved)
 	}
+	// A sliding grip, unless the pose key puts the hand somewhere else. Use the existing two-hand
+	// flag with the explicit left point so the client can fit it to the drawn shaft.
+	if (G->vr_agp_polel && !reaching && E (g_)->vr_ag_took_at <= 0.0f &&
+	    (!G->vr_agk_on || qveq (G->vr_agk_lp, glm::vec3 (0.0f))))
+		G->vr_agp_flags = float (int (G->vr_agp_flags) | int (qk::VR_AGP_TWO));
 	G->vr_agk_on = 0.0f;
 	glm::vec3 shturn = G->vr_agp_shturn;
 	// (VR_AGP_Shield's, this pose's only)

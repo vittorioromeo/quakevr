@@ -2849,7 +2849,8 @@ void holdsReport_f()
             continue;
         }
         const entity_t* p   = s.prop > 0 && s.prop < cl.num_entities ? &cl_entities[s.prop] : nullptr;
-        const bool      two = (s.seenLeft == 1 && s.seenHeld2) || s.seenLeft == 2;
+        const bool      two = (s.seenLeft == 1 && s.seenHeld2) || s.seenLeft == 2 ||
+                              (s.seenLeft == 3 && (s.flags & apTwo) && twohand::poleWeapon(s.seenSlot));
         const int       c   = s.seenLeft == 4 ? 2 : two ? 1 : 0;
         counts[c]++;
         n++;

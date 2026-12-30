@@ -27,6 +27,8 @@
 #include "vr_aggrip.hpp"
 #include "vr_aglegs.hpp"
 #include "vr_geom.hpp"
+#include "vr_grip_mode.hpp"
+#include "vr_model_space.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_mem.hpp"
 #include "vr_meleeaudit.hpp" // (the arms' motion log: what was drawn, read only)
@@ -774,12 +776,13 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     const rigpose::Rigid chestKick = kicked && spec.chest >= 0 ? kick[spec.chest] : rigpose::Rigid{};
     // (the grips' and the Pose Studio's kind: AD's knights' rows take their own kinds (agpose::adKnight, adCrossbow),
     // as their pose keys do: adrigfix, adposekind)
-    const int kind     = armedPoseKind(&armedRigs[spec.kind]);
-    w.row              = spec.kind;
-    agarms::Targets& t = w.t;
-    t                  = agarms::Targets{};
-    const bool hasR    = heldProp(s.prop);
-    const int  slot    = hasR ? weapons::slotForModel(cl_entities[s.prop].model) : -1;
+    const int kind       = armedPoseKind(&armedRigs[spec.kind]);
+    w.row                = spec.kind;
+    agarms::Targets& t   = w.t;
+    t                    = agarms::Targets{};
+    const bool      hasR = heldProp(s.prop);
+    qmodel_t* const gun  = hasR ? cl_entities[s.prop].model : nullptr;
+    const int       slot = gun ? weapons::slotForModel(gun) : -1;
     if (hasR)
     {
         t.goal[0]       = agarms::Goal::Frame;
@@ -815,6 +818,16 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     {
         t.goal[1]       = agarms::Goal::Point;
         t.weapon[1].pos = s.left;
+        if (hasR && (s.flags & apTwo) && twohand::poleWeapon(slot))
+        {
+            // The pose specifies the hand's distance along the spear. Use the actual handle-to-tip
+            // direction in the weapon model, which need not be its local X axis.
+            const glm::vec3 zero{0.f};
+            const glm::vec3 tip     = t.weapon[0].rot * modelspace::muzzle(gun, slot, zero, zero);
+            const float     length2 = glm::dot(tip, tip);
+            if (length2 > 1e-6f)
+                t.weapon[1].pos = s.right + tip * za::clamp(glm::dot(s.left - s.right, tip) / length2, 0.f, 1.f);
+        }
     }
     else if (!(s.flags & apLeftFree) && hasR)
     {
@@ -825,7 +838,6 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         // The hand there is turned as that hotspot's helping hand is against the first's (the grips are the first's).
         int        type = 0, spot = -1, spot0 = -1;
         glm::quat  turn{1.f, 0.f, 0.f, 0.f};
-        qmodel_t*  gun      = cl_entities[s.prop].model;
         const auto gripTurn = [&](int selected, int base)
         {
             const auto turnOf = [&](int i)
