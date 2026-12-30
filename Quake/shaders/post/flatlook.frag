@@ -43,7 +43,7 @@ void main()
         if (f > 0.05)
         {
             vec2 dir = normalize(uv * 2.0 - 1.0 + vec2(1e-4));
-            ivec2 lim = ivec2(1.0 / Rect.zw) - 1;
+            ivec2 lim = ivec2(round(1.0 / Rect.zw)) - 1;
             c.r = texelFetch(Scene, ivec3(clamp(ivec2(p + dir * f), ivec2(0), lim), QVR_VIEW), 0).r;
             c.b = texelFetch(Scene, ivec3(clamp(ivec2(p - dir * f), ivec2(0), lim), QVR_VIEW), 0).b;
         }

@@ -28,7 +28,7 @@ layout(location = 0) out vec4 Out;
 #include "common/tone.glsl"
 #include "common/view_uv.glsl"
 
-vec3 SceneTap(vec2 uv) { return texture(Scene, vec3(QvrViewUV(uv, SceneMap), Eye)).rgb; } // (uv over the drawn part)
+vec3 SceneTap(vec2 uv) { return textureLod(Scene, vec3(QvrViewUV(uv, SceneMap), Eye), 0.0).rgb; } // (uv over the drawn part)
 
 // Catmull-Rom in nine bilinear reads (the middle two texels of each axis in one).
 vec3 CatmullRom(vec2 uv)
@@ -93,7 +93,7 @@ void main()
     }
     if(BloomStrength > 0.0) // by one bilinear tap, the smoothing done at the quarter (vr_bloom.cpp)
     {
-        c += texture(Bloom, vec3(QvrViewUV(uv, BloomMap), Eye)).rgb * BloomStrength;
+        c += textureLod(Bloom, vec3(QvrViewUV(uv, BloomMap), Eye), 0.0).rgb * BloomStrength;
     }
     if(Tone.x > 0.0)
         c = QvrTonemap(c * Tone.x, Tone.yz);

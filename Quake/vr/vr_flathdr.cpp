@@ -276,7 +276,7 @@ void toneTo(const float in[3], float out[3], float k, float wp, float hi)
     const float t    = (m - k) / (hi - k);
     const float w    = (wp - k) / (hi - k);
     const float top  = k + (hi - k) * za::min(t * (1.f + t / (w * w)) / (1.f + t), 1.f);
-    const float over = za::clamp((m - hi) / (wp - hi), 0.f, 1.f) * 0.8f;
+    const float over = za::clamp((m - hi) / za::max(wp - hi, 1e-4f), 0.f, 1.f) * 0.8f;
     for (int i = 0; i < 3; i++)
     {
         out[i] = c[i] * (top / m) * (1.f - over) + top * over;
@@ -406,6 +406,21 @@ QVR_DEBUG_CMD void testMapping(testkit::Tally& t)
                 za::fabs(pq[3][0] - 0.751827f) < 0.003f && pq[4][1] < 0.001f && pq[2][0] > pq[2][1] && pq[2][1] > pq[2][2],
             testName,
             "HDR10 transfer and gamut");
+    // With enough headroom the display peak can meet or exceed the curve's white point.
+    // A red pixel at that white point must stay red, with no division by a zero or negative interval.
+    const float red[3] = {tonemap::white, 0.f, 0.f};
+    for (float hi : {tonemap::white, tonemap::white + 1.f})
+    {
+        float c[3];
+        toneTo(red, c, sdrKnee, tonemap::white, hi);
+        t.check(za::fabs(c[0] - hi) < 1e-4f && c[1] == 0.f && c[2] == 0.f, testName, "white point at or below peak");
+    }
+    st.testPeak = st.testPaper * za::pow(tonemap::white + 1.f, decodeGamma());
+    float expected[3];
+    scRgb(in[5], expected);
+    t.check(ok && mapped(src.image, dst, &out[0][0]) && za::fabs(out[5][2] - expected[2]) < 2e-3f,
+            testName,
+            "high peak whitens colours below the white point");
     src.destroy();
     dst.destroy();
     st.testPaper = 0.f;

@@ -10,7 +10,7 @@
 		{
 			vec2 vu = (QVR_FRAGCOORD.xy - VisorRect.xy) / VisorRect.zw;
 			if (all(greaterThanEqual(vu, vec2(0.0))) && all(lessThan(vu, vec2(1.0))))
-				c = mix(c, out_fragcolor.rgb, texture(VisorMask, vu).a);
+				c = mix(c, out_fragcolor.rgb, textureLod(VisorMask, vu, 0.0).a);
 		}
 		out_fragcolor.rgb = c;
 	}

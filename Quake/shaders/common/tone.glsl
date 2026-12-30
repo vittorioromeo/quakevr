@@ -15,7 +15,7 @@ vec3 QvrTonemapTo(vec3 c, vec2 kw, float hi)
 	float t = (m - kw.x) / (hi - kw.x);
 	float w = (kw.y - kw.x) / (hi - kw.x);
 	float top = kw.x + (hi - kw.x) * min(t * (1.0 + t / (w * w)) / (1.0 + t), 1.0);
-	float over = clamp((m - hi) / (kw.y - hi), 0.0, 1.0);
+	float over = clamp((m - hi) / max(kw.y - hi, 1e-4), 0.0, 1.0);
 	return mix(c * (top / m), vec3(top), over * 0.8);
 }
 vec3 QvrTonemap(vec3 c, vec2 kw)
@@ -25,5 +25,5 @@ vec3 QvrTonemap(vec3 c, vec2 kw)
 vec3 QvrGrade(QVR_TEX lut, vec3 c, float strength)
 {
 	vec3 n = vec3(textureSize(QVR_3D(lut), 0));
-	return mix(c, texture(QVR_3D(lut), clamp(c, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n).rgb, strength);
+	return mix(c, textureLod(QVR_3D(lut), clamp(c, 0.0, 1.0) * ((n - 1.0) / n) + 0.5 / n, 0.0).rgb, strength);
 }

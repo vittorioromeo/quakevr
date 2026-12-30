@@ -64,7 +64,7 @@ void main()
 	if (Tone.x > 0.0) // QVR: the eye's float scene rolled off instead of clipped (vr_tonemap)
 		out_fragcolor.rgb = QvrTonemap(out_fragcolor.rgb * Tone.x, Tone.yz);
 	if (gamma != 1.0) // QVR: the eyes' (vr_gamma) is 1: no pow for every pixel
-		out_fragcolor.rgb = pow(out_fragcolor.rgb, vec3(gamma));
+		out_fragcolor.rgb = pow(max(out_fragcolor.rgb, 0.0), vec3(gamma));
 	out_fragcolor.a = 1.0;
 #include "post/grade_dither.glsl" // graded (vr_grade) and dithered into the 8-bit image
 #endif // PALETTIZE
