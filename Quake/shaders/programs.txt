@@ -263,6 +263,11 @@ program vr_triangles vs=gfx/triangles.vert fs=gfx/shade.frag   # vr triangles, v
     without MODE=cutout RETRO=1
     without MODE=screen RETRO=1
     without MODE=hologram RETRO=1
+program vr_bezel vs=gfx/triangles.vert fs=gfx/shade.frag
+    define MODE 0
+    define BLENDED 0
+    define RETRO 0
+    define BEZEL 1
 program vr_triangles_motion vs=gfx/motion.vert fs=gfx/motion.frag   # vr triangles' own motion
 program vr_lines vs=gfx/lines.vert fs=gfx/shade.frag
     define MODE 1

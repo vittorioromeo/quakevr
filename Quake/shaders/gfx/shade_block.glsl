@@ -52,6 +52,10 @@ QVR_BLOCK
 	float LargePixels;  // large: half across at least this many of them
 	float WasteBig;     // vr_debug_particle_waste_big: big from this part of the view
 #endif
+#if BEZEL
+    mat4 Model;
+    vec3 Light;
+#endif
 #if TUBE_PATTERN
 	// (ropes8a) A tube's surface pattern (drawTube's `pattern`): 0 plain, 1 wood, 2 metal. `q` the surface point: x, y round
 	// the tube's axis, z along it (units; the tube vertex shader's worldPos). Value noise, seamless round the tube (3D).

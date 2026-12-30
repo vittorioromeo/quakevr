@@ -129,6 +129,20 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
 // Four vertices per quad. Draw both triangles (012, 023) with the shared sprite indices.
 void drawQuads(za::Span<const Vertex> quads, const glm::mat4& mvp, const State& state);
 
+// One copy of the bezel's local quads shared by every gun and eye this frame.
+// The vertex's uv and soft hold the local normal, its colour the paint.
+struct QuadUpload
+{
+    qvk_range vertices{};
+    unsigned  frame{};
+};
+void drawBezel(QuadUpload&            cache,
+               za::Span<const Vertex> mesh,
+               const glm::mat4&       mvp,
+               const glm::mat4&       model,
+               const glm::vec3&       light,
+               const State&           state);
+
 // Whether a draw now with `state` and a State::prevFromNow would write its own motion (its prevFromNow aside): when
 // not, draws that differ only in it are one draw's pixels (drawcalls: text3d's screens merged, vr_draw_merge 1).
 [[nodiscard]] bool ownMotionWritten(const State& state);

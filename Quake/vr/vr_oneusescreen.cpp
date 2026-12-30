@@ -136,7 +136,6 @@ constexpr za::Array<glm::vec3, 6> paint{glm::vec3{0.075f, 0.062f, 0.048f},
                                         glm::vec3{0.310f, 0.273f, 0.220f}};
 constexpr glm::vec3               rust{0.225f, 0.122f, 0.060f};
 constexpr glm::vec3               bareMetal{0.400f, 0.365f, 0.310f};
-constexpr glm::vec3 keyLight{0.2873f, 0.1916f, 0.9385f}; // (normalised 0.3 0.2 1: the cords' key, vr_chainsaw.cpp)
 
 // Seven segments, a..g (bit 0..6), per digit; '-' the middle one.
 constexpr unsigned char segmentsOf[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
@@ -217,22 +216,21 @@ void emissiveQuad(const Place&     at,
     return static_cast<float>(h & 0xFFFFu) / 65535.f;
 }
 
-// The light on a face of the bezel with the local normal `n` (matt: little between a face to the light and one away).
-[[nodiscard]] glm::vec3 lightOn(const Place& at, const glm::vec3& n, const glm::vec3& light)
-{
-    const glm::vec3 w = glm::normalize(at.axes * n);
-    return light * (0.74f + 0.22f * za::max(0.f, glm::dot(w, keyLight)) + 0.08f * za::max(0.f, w.z));
-}
-
-void litQuad(const Place&     at,
+// The bezel shader uses the quad's spare UV and softness components for the face normal.
+using Mesh = za::Vector<gfx::Vertex>;
+void litQuad(Mesh&            mesh,
              const glm::vec3& a,
              const glm::vec3& b,
              const glm::vec3& c,
              const glm::vec3& d,
-             const glm::vec3& albedo,
-             const glm::vec3& light)
+             const glm::vec3& n,
+             const glm::vec3& paintColour,
+             bool             cap = true)
 {
-    emissiveQuad(at, a, b, c, d, glm::min(albedo * light, glm::vec3{1.f}));
+    for (const glm::vec3& point : {a, b, c, d})
+    {
+        mesh.pushBack({point, glm::vec2{n}, {paintColour, cap ? 1.f : 0.f}, n.z});
+    }
 }
 
 // The bezel's parts, by how they wear.
@@ -281,32 +279,21 @@ enum class Part
     return paint[static_cast<za::SizeT>(za::clamp(static_cast<int>(level), 0, static_cast<int>(paint.size()) - 1))];
 }
 
-// Only digit count changes the bezel mesh. Keep its painted blocks in font pixels,
-// so a moving gun or flickering light only needs a new transform and shade per strip.
-struct Block
-{
-    glm::vec3 a, b, c, d, albedo;
-};
-struct Strip
-{
-    glm::vec3 normal;
-    za::SizeT end;
-};
+// One mesh per digit count. Lights and placement change independently for each gun.
 struct Bezels
 {
-    // At most ten decimal digits for a non-negative int.
-    za::Array<za::Vector<Strip>, 11> strips;
-    za::Array<za::Vector<Block>, 11> blocks;
-    auto                             members()
+    za::Array<Mesh, 11>            meshes;
+    za::Array<gfx::QuadUpload, 11> uploads{};
+    auto                           members()
     {
-        return mem::list(strips, blocks);
+        return mem::list(meshes, uploads);
     }
 };
 mem::Cache<Bezels> bezels{"oneuse bezels", mem::MapChange};
 
 // The band between two loops, `rows` blocks across (`outward`: the band faces away from the middle, else towards it;
 // `out` its share facing out of the glass).
-void band(za::Vector<Strip>& strips, za::Vector<Block>& blocks, const Loop& p, const Loop& q, float outward, float out, int rows, Part part)
+void band(Mesh& mesh, const Loop& p, const Loop& q, float outward, float out, int rows, Part part)
 {
     for (za::SizeT i = 0; i < p.size(); i++)
     {
@@ -341,15 +328,14 @@ void band(za::Vector<Strip>& strips, za::Vector<Block>& blocks, const Loop& p, c
             {
                 const glm::vec3 a = point(col, row), b = point(col + 1, row), c = point(col + 1, row + 1),
                                 d = point(col, row + 1);
-                blocks.pushBack({a, b, c, d, blockColour(part, (a + b + c + d) * 0.25f, corner)});
+                litQuad(mesh, a, b, c, d, n, blockColour(part, (a + b + c + d) * 0.25f, corner));
             }
         }
-        strips.pushBack({n, blocks.size()});
     }
 }
 
 // A rivet: a dull square stud at `c` on the bezel's front (depth `z`), `h` its half size.
-void rivet(const Place& at, const glm::vec2& c, float z, float h, const glm::vec3& light)
+void rivet(Mesh& mesh, const glm::vec2& c, float z, float h)
 {
     const glm::vec2 corner[4]{{-h, -h}, {h, -h}, {h, h}, {-h, h}};
     const float     top = z + h * 0.7f;
@@ -357,48 +343,38 @@ void rivet(const Place& at, const glm::vec2& c, float z, float h, const glm::vec
     {
         const glm::vec2 a = c + corner[i], b = c + corner[(i + 1) % 4];
         const glm::vec3 n{(corner[i] + corner[(i + 1) % 4]) * 0.5f, 0.f};
-        litQuad(at, {a, z}, {b, z}, {b, top}, {a, top}, paint[0], lightOn(at, n, light));
+        litQuad(mesh, {a, z}, {b, z}, {b, top}, {a, top}, n, paint[0]);
     }
-    const glm::vec3 lit = lightOn(at, {0.f, 0.f, 1.f}, light);
-    litQuad(at, {c + corner[0], top}, {c + corner[1], top}, {c + corner[2], top}, {c + corner[3], top}, paint[4], lit);
+
+    litQuad(mesh,
+            {c + corner[0], top},
+            {c + corner[1], top},
+            {c + corner[2], top},
+            {c + corner[3], top},
+            {0.f, 0.f, 1.f},
+            paint[4]);
 }
 
-void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light, za::SizeT places)
+void makeBezel(Mesh& mesh, const glm::vec2& g)
 {
-    auto&           strips = bezels.strips[places];
-    auto&           blocks = bezels.blocks[places];
-    constexpr float c      = 0.8f;                                            // the glass's corner cut
-    const Loop back = loop(g + glm::vec2{bezelWidth}, c + 0.9f, -bezelDepth); // Deep enough to enclose a tilted glass.
-    if (strips.empty())
-    {
-        const Loop lipIn  = loop(g, c, -0.3f);
-        const Loop lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
-        const Loop front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
-        const Loop edge   = loop(g + glm::vec2{bezelWidth}, c + 0.9f, 0.6f);
-        band(strips, blocks, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip); // the inner lip, facing in and out
-        band(strips, blocks, lipOut, front, 0.f, 1.f, 2, Part::Front); // the front
-        band(strips, blocks, front, edge, 1.f, 1.f, 1, Part::Chamfer); // the chamfer
-        band(strips, blocks, edge, back, 1.f, 0.f, 4, Part::Side);     // the sides (into the gun)
-    }
-    za::SizeT first = 0;
-    for (const Strip& strip : strips)
-    {
-        const glm::vec3 lit = lightOn(at, strip.normal, light);
-        for (; first < strip.end; ++first)
-        {
-            const Block& b = blocks[first];
-            litQuad(at, b.a, b.b, b.c, b.d, b.albedo, lit);
-        }
-    }
-    const glm::vec3 behind = paint[1] * lightOn(at, {0.f, 0.f, -1.f}, light);
+    constexpr float c = 0.8f;                                                  // the glass's corner cut
+    const Loop back  = loop(g + glm::vec2{bezelWidth}, c + 0.9f, -bezelDepth); // Deep enough to enclose a tilted glass.
+    const Loop lipIn = loop(g, c, -0.3f);
+    const Loop lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
+    const Loop front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
+    const Loop edge   = loop(g + glm::vec2{bezelWidth}, c + 0.9f, 0.6f);
+    band(mesh, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip); // the inner lip, facing in and out
+    band(mesh, lipOut, front, 0.f, 1.f, 2, Part::Front); // the front
+    band(mesh, front, edge, 1.f, 1.f, 1, Part::Chamfer); // the chamfer
+    band(mesh, edge, back, 1.f, 0.f, 4, Part::Side);     // the sides (into the gun)
     for (za::SizeT i = 1; i + 2 < back.size(); i += 2)
     {
-        emissiveQuad(at, back[0], back[i], back[i + 1], back[i + 2], behind);
+        litQuad(mesh, back[0], back[i], back[i + 1], back[i + 2], {0.f, 0.f, -1.f}, paint[1], false);
     }
     const glm::vec2 r = g + glm::vec2{1.8f};
     for (const glm::vec2 s : {glm::vec2{1.f, 1.f}, glm::vec2{-1.f, 1.f}, glm::vec2{-1.f, -1.f}, glm::vec2{1.f, -1.f}})
     {
-        rivet(at, r * s, 1.3f, 0.6f, light);
+        rivet(mesh, r * s, 1.3f, 0.6f);
     }
 }
 
@@ -705,20 +681,25 @@ void drawOpaque(const glm::mat4& viewProjection)
             q.firstVert       = scratch.batch.size();
             const glm::vec2 g = glassHalf(q.screen.places);
             face({q.pos, q.basis * q.pixel}, q.screen, g);
-            if (q.hasBezel)
-            {
-                bezel(q.trim, g, q.light, static_cast<za::SizeT>(q.screen.places));
-            }
             q.vertCount = scratch.batch.size() - q.firstVert;
         }
-        gfx::drawQuads(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount},
-                       viewProjection,
-                       {.shade        = gfx::Shade::Color,
-                        .blend        = gfx::Blend::Opaque,
-                        .depthTest    = true,
-                        .depthWrite   = true,
-                        .flatModelFov = true,
-                        .prevFromNow  = motion});
+        const gfx::State state{.shade        = gfx::Shade::Color,
+                               .blend        = gfx::Blend::Opaque,
+                               .depthTest    = true,
+                               .depthWrite   = true,
+                               .flatModelFov = true,
+                               .prevFromNow  = motion};
+        gfx::drawQuads(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount}, viewProjection, state);
+        if (q.hasBezel)
+        {
+            const auto digits = static_cast<za::SizeT>(q.screen.places);
+            Mesh&      mesh   = bezels.meshes[digits];
+            if (mesh.empty())
+                makeBezel(mesh, glassHalf(q.screen.places));
+            glm::mat4 model{q.trim.axes};
+            model[3] = {q.trim.origin, 1.f};
+            gfx::drawBezel(bezels.uploads[digits], {mesh.data(), mesh.size()}, viewProjection, model, q.light, state);
+        }
     }
 }
 

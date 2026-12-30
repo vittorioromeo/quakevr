@@ -292,15 +292,24 @@ void drawOnce(const Open& open, qvk_draw_desc d, qvk_state s, qvk_block_vr_trian
 
 // After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
 // depth, pulled a little towards the eye so the second program's rounding never loses a pixel).
-void drawOwnMotion(const Open& open, const qvk_draw_desc& geometry, const State& state, const qvk_block_vr_triangles& drawn)
+template <class Block>
+void drawOwnMotion(const Open&          open,
+                   const qvk_draw_desc& geometry,
+                   const State&         state,
+                   const Block&         drawn,
+                   const glm::mat4*     model = nullptr)
 {
     if (!state.prevFromNow || !ownMotionWritten(state))
     {
         return;
     }
-    qvk_block_vr_triangles_motion b;
+    qvk_block_vr_triangles_motion b{};
     ZA_MEMCPY(b.Mvps, drawn.Mvps, sizeof(b.Mvps));
     ZA_MEMCPY(b.PrevFromNow, &(*state.prevFromNow)[0][0], sizeof(b.PrevFromNow));
+    if (model)
+    {
+        ZA_MEMCPY(b.Model, &(*model)[0][0], sizeof(b.Model));
+    }
     // (QVK_MOTION alone: the shader writes no colour 0; with QVK_NO_COLOR nothing at all would be written)
     const qvk_state s = stateOf(QVK_VR_TRIANGLES_MOTION, QVK_V_GFX, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_TEST, QVK_MOTION);
     qvk_draw_desc d = geometry;
@@ -440,6 +449,26 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
     }
 }
 
+// A large display can need more quads than the shared 16-bit index buffer holds.
+template <class Draw>
+static void quadBatches(qvk_range vertices, za::SizeT count, const Draw& draw)
+{
+    const qvk_range indices = R_QuadIndices();
+    const za::SizeT limit   = indices.size / (6 * sizeof(za::U16));
+    if (!limit || count % 4)
+    {
+        Sys_Error("Invalid quad batch");
+    }
+    while (count != 0)
+    {
+        const za::SizeT n = za::min(limit, count / 4);
+        vertices.size     = static_cast<uint32_t>(4 * n * sizeof(Vertex));
+        draw(vertices, indices, 6 * n);
+        vertices.ofs += vertices.size;
+        count -= 4 * n;
+    }
+}
+
 void drawQuads(za::Span<const Vertex> quads, const glm::mat4& mvp, const State& state)
 {
     if (quads.empty())
@@ -448,20 +477,48 @@ void drawQuads(za::Span<const Vertex> quads, const glm::mat4& mvp, const State& 
     }
     if (const Open open = openPass("quads"); open.c)
     {
-        const qvk_range indices = R_QuadIndices();
-        const za::SizeT limit   = indices.size / (6 * sizeof(za::U16));
-        if (!limit || quads.size() % 4)
-        {
-            Sys_Error("Invalid quad batch");
-        }
-        for (za::SizeT first = 0; first < quads.size();)
-        {
-            const za::SizeT n        = za::min(limit, (quads.size() - first) / 4);
-            const qvk_range vertices = qvk_upload(quads.data() + first, static_cast<uint32_t>(4 * n * sizeof(Vertex)));
-            drawVertices(open, vertices, 6 * n, mvp, state, 0, indices);
-            first += n * 4;
-        }
+        const qvk_range range = qvk_upload(quads.data(), static_cast<uint32_t>(quads.sizeBytes()));
+        quadBatches(range, quads.size(), [&](qvk_range vertices, qvk_range indices, za::SizeT count) {
+            drawVertices(open, vertices, count, mvp, state, 0, indices);
+        });
     }
+}
+
+void drawBezel(QuadUpload&            cache,
+               za::Span<const Vertex> mesh,
+               const glm::mat4&       mvp,
+               const glm::mat4&       model,
+               const glm::vec3&       light,
+               const State&           state)
+{
+    const Open open = openPass("bezel");
+    if (!open.c || mesh.empty())
+        return;
+
+    if (!cache.vertices.size || cache.frame != frameSerial())
+    {
+        cache.vertices = qvk_upload(mesh.data(), static_cast<uint32_t>(mesh.sizeBytes()));
+        cache.frame    = frameSerial();
+    }
+    qvk_block_vr_bezel b{};
+    setMvps(b.Mvps, mvp, false, open.view);
+    setFlatFov(b, state.flatModelFov);
+    ZA_MEMCPY(b.Model, &model[0][0], sizeof(b.Model));
+    store3(b.Light, light);
+    b.Band[0]         = -1.f;
+    b.Band[1]         = 2.f;
+    const qvk_state s = stateOf(QVK_VR_BEZEL, QVK_V_GFX, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_WRITE);
+    quadBatches(cache.vertices,
+                mesh.size(),
+                [&](qvk_range vertices, qvk_range indices, za::SizeT count)
+    {
+        qvk_draw_desc d = drawOf(s, b, count);
+        d.vertices[0]   = vertices;
+        d.indices       = indices;
+        d.indexbytes    = sizeof(za::U16);
+        qvk_draw(open.c, &d);
+        drawOwnMotion(open, d, state, b, &model);
+    });
 }
 
 SoftLine* beginSoftLines(qvk_range& range, za::U32 count)
