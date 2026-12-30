@@ -982,6 +982,12 @@ float VR_FlatGrab_TryGrab ()
 		bi::dprint (bi::sprintf (QS ("flat grab: nothing grabbable in reach (%.2f m)\n"), reach / qc::VRMetersToUnits ()));
 		return 0.0f;
 	}
+	// A live grenade in flight uses this press's catch window. Reaching for it as
+	// a loose prop instead occupies the free hand before the grenade arrives.
+	if (E (e)->vr_grenade && qc::VR_Grenade_Catchable (Ent (e)))
+	{
+		return 0.0f;
+	}
 	ok = 0.0f;
 	float ternary = bi::isragdoll (Ent (e)) != 0.0f ? 0.0f : bi::propvalue (Ent (e), QS ("mass"));
 	float t0 = qc::VR_FlatGrab_ReachDist (self, eye, G->vr_flatgrab_hitpt);
@@ -1144,70 +1150,53 @@ void VR_FlatGrab_ReleaseAll ()
 }
 
 // vr_flatgrab.qc:686
+static float catchWindow ()
+{
+	return qc::clamp (qvr::vr_flat_grab_catch_window.value, 0.05f, 1.0f);
+}
+
 float VR_FlatGrab_CatchTry ()
 {
 	QCPP_FN (VR_FlatGrab_CatchTry);
 	const Ent self = game::self ();
-	bool t1 = G->time >= G->vr_gren_fuse_last;
-	if ((G->time > self->vr_flatcatch_until) || t1 || !qc::VR_Grenade_On (0.0f))
+	const float left = self->vr_flatcatch_until - G->time;
+	if (left < 0 || G->time >= G->vr_gren_fuse_last || !qc::VR_Grenade_On (0.0f))
 	{
 		return 0.0f;
 	}
-	float t0 = qc::clamp (qvr::vr_flat_grab_catch_reach.value, 0.300000012f, 3.0f);
-	float reach = t0 * qc::VRMetersToUnits ();
-	glm::vec3 head = qc::VRGetHeadPos (G->self);
-	float dt = qbi::max_ (G->frametime, 0.0109999999f);
+	const float reach = qc::clamp (qvr::vr_flat_grab_catch_reach.value, 0.3f, 3.0f) * qc::VRMetersToUnits ();
+	const glm::vec3 head = qc::VRGetHeadPos (self);
+	// This runs before the missile moves. Include the coming move in the
+	// half-tick lead, or a direct hit on the player hull can beat the catch.
+	const float dt = qbi::max_ (G->frametime, 0.011f);
+	const float ahead = qbi::min_ (dt * 1.5f, left);
 	RadiusList inRange (head, reach + 200.0f);
-	int g_ = inRange.next ();
-	while (frame.turn () && g_)
+	for (Ent g (inRange.next ()); g; g = Ent (inRange.next ()))
 	{
-		if (!QI (qc::VR_Grenade_Catchable (Ent (g_))))
+		if (!qc::VR_Grenade_Catchable (g))
 		{
+			continue;
 		}
-		else
+		const glm::vec3 at = g->origin + (g->mins + g->maxs) * 0.5f;
+		const float d = qc::VR_SegmentDistanceEps (at - g->velocity * dt, at + g->velocity * ahead, self->origin, head, 0.0001f, 0.0001f);
+		if (d > reach + g->maxs.x)
 		{
-			glm::vec3 at = E (g_)->origin + ((E (g_)->mins + E (g_)->maxs) * 0.5f);
-			float d = qc::VR_SegmentDistanceEps (at - (E (g_)->velocity * dt),
-			                                     at + (E (g_)->velocity * (dt * 0.5f)),
-			                                     self->origin,
-			                                     head,
-			                                     9.99999975e-05f,
-			                                     9.99999975e-05f);
-			if (d > (reach + E (g_)->maxs.x))
+			continue;
+		}
+		for (const float hand : {qk::cVR_MainHand, qk::cVR_OffHand})
+		{
+			if (qc::VR_Grenade_HandCatches (self, hand, qc::VR_Blow (self, hand)))
 			{
-			}
-			else
-			{
-				float h = -1.0f;
-				I (OFS_RETURN) = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
-				if (qc::VR_Grenade_HandCatches (self, qk::cVR_MainHand, Ent (QI (F (OFS_RETURN)))) != 0.0f)
-				{
-					h = qk::cVR_MainHand;
-				}
-				else
-				{
-					I (OFS_RETURN) = qc::VR_Blow (self, qk::cVR_OffHand).ofs ();
-					if (qc::VR_Grenade_HandCatches (self, qk::cVR_OffHand, Ent (QI (F (OFS_RETURN)))) != 0.0f)
-					{
-						h = qk::cVR_OffHand;
-					}
-				}
-				if (h < 0.0f)
-				{
-					// (no free hand: it flies on)
-					return 0.0f;
-				}
-				float window = qc::clamp (qvr::vr_flat_grab_catch_window.value, 0.0500000007f, 1.0f);
-				bi::sprintf (QS ("H's catch, %.2f s after the press, its path %.1f units off the body"),
-				             window - (self->vr_flatcatch_until - G->time),
-				             d);
-				qc::VR_Grenade_Take (G->self, h, Ent (g_), game::Str (QI (F (OFS_RETURN))));
+				const auto why = bi::sprintf (QS ("H's catch, %.2f s after the press, its path %.1f units off the body"),
+				                              catchWindow () - left,
+				                              d);
+				qc::VR_Grenade_Take (self, hand, g, why);
 				self.set (&qfields::vr_flatcatch_until, 0.0f);
-				G->vr_flatcatch_count = G->vr_flatcatch_count + 1.0f;
+				++G->vr_flatcatch_count;
 				return 1.0f;
 			}
 		}
-		g_ = inRange.next ();
+		return 0.0f; // no free hand
 	}
 	return 0.0f;
 }
@@ -1216,9 +1205,7 @@ float VR_FlatGrab_CatchTry ()
 float VR_FlatGrab_CatchOpen ()
 {
 	QCPP_FN (VR_FlatGrab_CatchOpen);
-	const Ent self = game::self ();
-	float t90 = qc::clamp (qvr::vr_flat_grab_catch_window.value, 0.0500000007f, 1.0f);
-	self.set (&qfields::vr_flatcatch_until, G->time + t90);
+	game::self ().set (&qfields::vr_flatcatch_until, G->time + catchWindow ());
 	return qc::VR_FlatGrab_CatchTry ();
 }
 
