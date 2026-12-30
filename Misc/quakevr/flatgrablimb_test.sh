@@ -22,7 +22,7 @@ grabcase() { # <tag> <part> <crouch 0|1>
 CASES="$(grabcase arm_stand upperarm_r 0) $(grabcase leg_stand shin_l 0) $(grabcase head_stand head 0) $(grabcase chest_stand chest 0) \
 $(grabcase arm_crouch forearm_r 1) $(grabcase leg_crouch thigh_l 1) $(grabcase head_crouch head 1) $(grabcase chest_crouch chest 1)"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 240 \
-    -Script "map vrtesthall; god; notarget; developer 1; vr_debug_ragdoll 1; vr_flat_grab_hold 0; $EXTRA; wait15; \
+    -Script "sv_random_seed 7; vr_ragdoll_active_seed 7; map vrtesthall; god; notarget; developer 1; vr_debug_ragdoll 1; vr_flat_grab_hold 0; $EXTRA; wait15; \
 setpos 0 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; vr_ragdoll_list 1; $CASES \
 echo flatgrablimb: all done; toggleconsole; quit" \
     -QuitOn "^flatgrablimb: all done" -Filter "$FILTER" > "$S/run.log" 2>&1
