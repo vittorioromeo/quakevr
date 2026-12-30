@@ -40,6 +40,7 @@ typedef struct {
 	qvk_output requested, output;
 	int				 width, height;
 	bool latency;
+	VkQueue presentQueue;
 	unsigned reserved, batchLimit;
 	uint64_t presentid;
 	// Nonblocking FIFO mirror acquire, retained across skipped window frames.
@@ -146,7 +147,7 @@ static void DropChain (chain_t *c, bool closing)
 			vk_must (r, "vkWaitForFences (retiring mirror)");
 		}
 		qvk_queue_lock ();
-		const VkResult idle = vkQueueWaitIdle (vk_present_queue (c->latency));
+		const VkResult idle = vkQueueWaitIdle (c->presentQueue);
 		qvk_queue_unlock ();
 		vk_must (idle, "vkQueueWaitIdle (retiring swapchain)");
 	}
@@ -284,6 +285,18 @@ qvk_screen qvk_window_take (void)
 	return result;
 }
 
+static bool Mirror (void)
+{
+	return !mode.vsync && (vk_window_mirror || VR_HeadsetUp ());
+}
+
+// Avoid a cross-queue wait on every uncapped desktop frame. Keep the headset mirror independent,
+// and keep Reflex's markers and presents together on the render queue.
+static VkQueue PresentQueue (bool latency)
+{
+	return !latency && vk.queue2 && (mode.vsync || Mirror ()) ? vk.queue2 : vk.queue;
+}
+
 static bool MakeChain (void)
 {
 	const VkSemaphoreCreateInfo semaphore = {.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
@@ -336,6 +349,7 @@ static bool MakeChain (void)
 	info.oldSwapchain = now.chain;
 	const VkSwapchainLatencyCreateInfoNV latency = {.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_LATENCY_CREATE_INFO_NV, .latencyModeEnable = VK_TRUE};
 	made.latency = vk_reflex_wanted ();
+	made.presentQueue = PresentQueue (made.latency);
 	if (made.latency)
 		info.pNext = &latency;
 	r = vkCreateSwapchainKHR (vk.device, &info, NULL, &made.chain);
@@ -386,7 +400,8 @@ static bool MakeChain (void)
 
 static bool Compatible (void)
 {
-	return now.chain && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height;
+	return now.chain && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () &&
+		now.presentQueue == PresentQueue (now.latency) && now.width == mode.width && now.height == mode.height;
 }
 
 static bool Ready (void)
@@ -502,11 +517,6 @@ void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq)
 	vk_pipelines_patient (was);
 }
 
-static bool Mirror (void)
-{
-	return !mode.vsync && (vk_window_mirror || VR_HeadsetUp ());
-}
-
 // Some desktops offer only FIFO. A zero-timeout acquire can succeed long before the display releases the
 // image. A semaphore wait for that image on our graphics queue would then delay BOTH eyes of the next frame.
 // Keep at most one such image, and draw the latest mirror when ownership actually arrives.
@@ -574,7 +584,7 @@ static VkResult Record (vk_present_image *item, const qvk_pair *p, unsigned n)
 	vk_recording = recording;
 	if (!poll)
 		waits[w].value = vk_submitted ();
-	*item = (vk_present_image) {now.shown[i].drawn, i, now.latency ? ++now.presentid : 0};
+	*item = (vk_present_image) {now.shown[i].drawn, i, now.latency ? ++now.presentid : 0, now.presentQueue};
 	return r;
 }
 

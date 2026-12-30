@@ -7,6 +7,7 @@ typedef struct {
 	VkSemaphore done;
 	uint32_t index;
 	uint64_t serial;
+	VkQueue queue;
 } vk_present_image;
 typedef struct {
 	VkSwapchainKHR chain;
@@ -23,7 +24,6 @@ typedef struct {
 } vk_pace_history;
 
 double vk_pace_spacing (vk_pace_history *history, double ready, double lastReal, unsigned count);
-VkQueue vk_present_queue (bool latency);
 VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame);
 unsigned vk_pace_generated (void);
 void vk_pace_submit (const vk_present_job *job);

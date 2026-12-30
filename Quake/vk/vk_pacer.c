@@ -46,13 +46,6 @@ static void PresentMarker (VkSwapchainKHR chain, uint64_t frame, VkLatencyMarker
 	vkSetLatencyMarkerNV (vk.device, chain, &info);
 }
 
-// Reflex waits before reading the next input. Keep all presents for that swapchain, including generated
-// images, on the render queue to avoid a cross-queue wait. A headset mirror can run independently.
-VkQueue vk_present_queue (bool latency)
-{
-	return latency || !vk.queue2 ? vk.queue : vk.queue2;
-}
-
 static VkResult Present (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame)
 {
 	const VkPresentIdKHR id = {.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR, .swapchainCount = 1, .pPresentIds = &item->serial};
@@ -61,7 +54,7 @@ static VkResult Present (VkSwapchainKHR chain, const vk_present_image *item, uin
 	VkResult result;
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_START_NV);
-	result = vkQueuePresentKHR (vk_present_queue (item->serial != 0), &info);
+	result = vkQueuePresentKHR (item->queue, &info);
 	if (frame)
 		PresentMarker (chain, frame, VK_LATENCY_MARKER_PRESENT_END_NV);
 	return result;
