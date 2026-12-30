@@ -169,9 +169,15 @@ struct BodyLineup
 // seat-shared: the studio's one lineup of player bodies (with st)
 BodyLineup bodies;
 
+// Preserve the studio's existing player selection (6). The new entry 7 edits armed rig 6.
+[[nodiscard]] int studioKind(int choice)
+{
+    return choice == 6 ? kindPlayer : choice == 7 ? 6 : choice;
+}
+
 [[nodiscard]] int selKind()
 {
-    return za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, kindPlayer);
+    return studioKind(za::clamp(static_cast<int>(vr_humstudio_kind.value), 0, kindPlayer));
 }
 [[nodiscard]] int selCat()
 {
@@ -804,7 +810,7 @@ bool lineUp(int kind)
 
 void lineup_f()
 {
-    (void)lineUp(Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, kindPlayer) : selKind());
+    (void)lineUp(Cmd_Argc() > 1 ? studioKind(za::clamp(atoi(Cmd_Argv(1)), 0, kindPlayer)) : selKind());
 }
 
 // ---- vr_humstudio_picktest: the pick against known texels ----
@@ -1078,11 +1084,11 @@ void pickFrame()
     {
         return;
     }
-    const int       key = t.kind;
+    const int       key = studioKind(t.kind);
     za::Vector<int> row;
-    for (int i = t.kind == kindPlayer ? -bodyFigures : 1;
-         i < (t.kind == kindPlayer ? 0 : cl.num_entities) && i < cl_max_edicts;
-         i++)
+    const int       first = key == kindPlayer ? -bodyFigures : 1;
+    const int       end   = key == kindPlayer ? 0 : za::min(cl.num_entities, cl_max_edicts);
+    for (int i = first; i < end; i++)
     {
         if ((i < 0 || keyOf(lookOf(i)) == key) && drawnOf(i, 1, st.cand))
         {
@@ -1136,7 +1142,7 @@ void pickFrame()
         t.frames = 0;
         t.kind++;
     }
-    if (t.kind > t.lastKind || !lineUp(t.kind))
+    if (t.kind > t.lastKind || !lineUp(studioKind(t.kind)))
     {
         t.on = false;
         Con_Printf("humstudio_picktest: %d cases skipped (no such part on the rig)\n", t.skipped);
@@ -1145,13 +1151,13 @@ void pickFrame()
 }
 
 // vr_humstudio_picktest [first [last]]: the kinds (0 grunt .. 3 death knight; 4 AD's death guard, 5 its crossbow
-// knight, which need AD's data: without it they are knights) lined up and picked in turn. As made: 0 .. 3.
+// knight, 6 player, 7 ogre) lined up and picked in turn. As made: 0 .. 3.
 void pickTest_f()
 {
     st.pick      = PickTest{};
     st.pick.kind = Cmd_Argc() > 1 ? za::clamp(atoi(Cmd_Argv(1)), 0, kindPlayer) : 0;
     st.pick.lastKind = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), st.pick.kind, kindPlayer) : za::max(st.pick.kind, 3);
-    st.pick.on = lineUp(st.pick.kind);
+    st.pick.on = lineUp(studioKind(st.pick.kind));
     if (!st.pick.on)
     {
         st.pick.tally.check(false, "humstudio_picktest", "no lineup");
@@ -1295,7 +1301,7 @@ void studioAddEntities()
 {
     // (gone with the map, or once another Type is picked: none outside the studio's Player Body)
     if (bodies.on && (cls.state != ca_connected || cl.worldmodel != bodies.world ||
-                      (selKind() != kindPlayer && !(st.pick.on && st.pick.kind == kindPlayer))))
+                      (selKind() != kindPlayer && !(st.pick.on && studioKind(st.pick.kind) == kindPlayer))))
     {
         bodies.on = false;
     }
@@ -1366,6 +1372,7 @@ void studioDraw2D()
          "humstudio_dknight",
          "humstudio_dguard",
          "humstudio_dcrossbow",
+         "humstudio_ogre",
          "humstudio_pack",
          "humstudio_player"};
     static_assert(sizeof(names) / sizeof(names[0]) == numKeys);

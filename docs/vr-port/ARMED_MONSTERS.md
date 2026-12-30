@@ -467,14 +467,17 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   colour (`HumDye`: a red stays red, never pink; clamped, not desaturated), or with `tint` its own colour times the
   colour, by `strength`, its lightness times `light`. On whatever the model draws (Quake's skin, a replacement, a retro
   texture: the mask at the Quake skin's size): no mod file is changed or copied. One branch on a per-instance value.
-- The table: `<type> <category> <part> r g b strength light tint` (`grunt enforcer knight dknight`; `explosive energy flame
+- The table: `<type> <category> <part> r g b strength light tint` (`grunt enforcer knight dknight dguard dcrossbow ogre`; `explosive energy flame
   poison`, any other category name or number too; `clothes` the body, `pack` the backpack). Shipped (subtler than phase 1):
   explosives red, energy blue, flame orange, poison green, strength 0.58-0.62 (knights' plates 0.75 of it, packs +0.1);
   nails grey (nailgrey, his 2026-12-04: a gunmetal grey 0.56 0.58 0.61 with tint 0, so Strength is the desaturation,
   Lightness 0.8-0.9 a little darker; knights 0.9 to read grey on their plates); shells, melee and own guns have no row
   (as they were). The scheme is the weapon's ammo class (`VR_HUM_Category`, by weapon id: alternative ammo in the same
   gun keeps its class). Test: vr_agrunt_test 276 (`vr_humlook_schemetest`, archive/ROUND26.md "nailgrey").
-- `vr_humlook` (1) turns the drawing off; `vr_humlook_info [entity]` prints the table, the masks (their clothes and pack
+- The armed ogre starts with the grunt's weapon colours for its undershirt and worn backpack. Both ogre skins
+  have masks that keep the apron, straps, belt, flesh and blood in their original colours. Choose **Ogre** in
+  Texture Studio (`vr_humstudio_kind 7`) to edit its clothes and pack independently.
+- `vr_humlook 0` disables recolouring. `vr_humlook_info [entity]` prints the table, the masks (their clothes and pack
   texels), the client's looks and the nearest armed humanoid's look and row; `vr_humlook_known` (read-only) the looks the
   client knows; `vr_humlook_file`, `vr_humlook_masks_file` the files (in quakevr/).
 - The Texture Studio (Debug > Tools > Texture Studio; `vr_humstudio.cpp`, his ask: "An in-game tool to tweak the

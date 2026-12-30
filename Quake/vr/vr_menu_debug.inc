@@ -2952,10 +2952,10 @@ za::Vector<Item> pageTextureStudio()
                {3.f, "Death Knight"},
                {4.f, "Death Guard (AD)"},
                {5.f, "Crossbow Knight (AD)"},
-               {6.f, "Player Body"}})
+               {6.f, "Player Body"},
+               {7.f, "Ogre"}})
             .help("vr_humstudio_kind: the row of the table edited, and whose mask the palette rows below edit. AD's death "
-                  "guard and crossbow knight need AD's data (without it they line up as knights); as shipped they keep "
-                  "AD's skins (no rows of theirs): give a row a strength and pick their palette rows to dye them. Player "
+                  "guard and crossbow knight need AD's data. The ogre's shirt and pack match the grunt's by default. Player "
                   "Body: Quake VR's body, its clothes' mask (the shirt and trousers dyed in each player's colour): Line Up "
                   "shows five, the first in your Player Effects Colour below, then red, blue, green, yellow; paint and "
                   "save its mask as the others'. Its colours have no table row (the Colour sliders do nothing)."),

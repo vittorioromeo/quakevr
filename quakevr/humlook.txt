@@ -3,7 +3,7 @@
 # reads it again, vr_humlook_info prints what the nearest armed humanoid wears. The Texture Studio (Debug > Tools) writes it.
 #
 # A row: <type> <category> <part> r g b strength light tint
-#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow (the armed monsters' rows, QC VR_AM_*)
+#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow, ogre (the armed monsters' rows, QC VR_AM_*)
 #   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison, nails (the nailguns, the
 #             nail pistol: grey, a grey colour with tint 0 desaturates by its strength); the others (shells, melee, the
 #             monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack
@@ -89,3 +89,15 @@ dcrossbow  nails     clothes   0.56  0.58  0.61    0.85   0.80   0.00
 dcrossbow  nails     pack      0.56  0.58  0.61    0.85   0.85   0.00
 dcrossbow  elite     clothes   0.95  0.70  0.18    0.85   0.55   0.00
 dcrossbow  elite     pack      0.95  0.70  0.18    0.75   0.60   0.00
+ogre       explosive clothes   0.90  0.10  0.07    0.85   0.35   1.00
+ogre       explosive pack      0.80  0.10  0.07    0.85   0.50   0.85
+ogre       energy    clothes   0.18  0.40  0.95    0.70   1.20   0.55
+ogre       energy    pack      0.18  0.40  0.95    0.68   1.20   0.50
+ogre       flame     clothes   1.00  0.52  0.10    0.70   0.75   1.00
+ogre       flame     pack      1.00  0.52  0.10    0.68   0.95   1.00
+ogre       poison    clothes   0.35  0.78  0.18    0.58   1.00   1.00
+ogre       poison    pack      0.35  0.78  0.18    0.55   0.95   1.00
+ogre       nails     clothes   0.56  0.58  0.61    0.85   0.80   0.00
+ogre       nails     pack      0.56  0.58  0.61    0.85   0.85   0.00
+ogre       elite     clothes   0.95  0.70  0.18    0.85   0.55   0.00
+ogre       elite     pack      0.95  0.70  0.18    0.75   0.60   0.00

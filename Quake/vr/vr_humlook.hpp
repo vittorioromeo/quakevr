@@ -26,7 +26,7 @@ struct entity_s;
 namespace qvr::humlook
 {
 
-inline constexpr int maxKinds      = 8;    // armed monster rows (QC VR_AM_*: grunt .. death knight, AD's two knights)
+inline constexpr int maxKinds = 8; // armed monster rows (QC VR_AM_*: grunt .. death knight, AD's two knights, ogre)
 inline constexpr int maxCategories = 16;   // weapon categories (QC VR_HUM_CAT_*; 0 none)
 inline constexpr int partPack      = 4096; // a look's part bit: its worn backpack (else its body)
 // A look's elite bit (QC vr_attrs.qc VR_HUM_LOOK_ELITE; archive/ROUND26.md, "elite"): its clothes dyed by the table's "elite"
@@ -39,12 +39,12 @@ inline constexpr int eliteBit = 8192;
 // client ignores it (it reads the look through its other bits).
 inline constexpr int deadBit  = 16384;
 inline constexpr int catElite = 15;
-// The masks' keys: the six kinds' bodies (grunt, enforcer, knight, death knight, AD's death guard and crossbow knight),
+// The masks' keys: the seven bodies (grunt, enforcer, knight, death knight, both AD knights and ogre),
 // then a worn pack, then a player's body (clothhue: its shirt and trousers dyed his colour; vr_playercolour.cpp). Named
 // in the masks' file, so their numbers can grow.
-inline constexpr int numKeys   = 8;
-inline constexpr int keyPack   = 6;
-inline constexpr int keyPlayer = 7;
+inline constexpr int numKeys   = 9;
+inline constexpr int keyPack   = 7;
+inline constexpr int keyPlayer = 8;
 inline constexpr int numKinds  = keyPack; // the kinds with a body key (the Texture Studio's Type row)
 // clothhue2: the Texture Studio's Type row past the kinds: Quake VR's player body (its key keyPlayer, clothes only;
 // no table row: its colour is the player's).

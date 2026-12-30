@@ -10,6 +10,8 @@
 #include "q_types.h"
 
 #include "vr_agarmor.hpp"
+#include "vr_arm_models.hpp"
+#include "vr_color.hpp"
 #include "vr_api_host.h"
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -67,7 +69,8 @@ namespace
 {
 // The table's names: the rows (QC VR_AM_* order) and the categories (QC VR_HUM_CAT_*; 0 none).
 // (dguard, dcrossbow: AD's death guard and crossbow knight, rows 4 and 5; archive/ROUND26.md, "texstudio")
-constexpr const char* kindNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow"};
+constexpr const char* kindNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "ogre"};
+static_assert(countof(kindNames) == countof(hitreact_detail::armedRigs));
 static_assert(countof(kindNames) == keyPack && countof(kindNames) <= maxKinds);
 constexpr const char* categoryNames[] = {
     "none",
@@ -90,7 +93,7 @@ constexpr const char* categoryNames[] = {
 static_assert(countof(categoryNames) == maxCategories && catElite == maxCategories - 1);
 constexpr const char* partNames[] = {"clothes", "pack"};
 // The masks' keys: a kind's body, or a worn pack (any kind's), or a player's body (clothhue).
-constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "pack", "player"};
+constexpr const char* keyNames[] = {"grunt", "enforcer", "knight", "dknight", "dguard", "dcrossbow", "ogre", "pack", "player"};
 static_assert(countof(keyNames) == numKeys);
 // A texel's class names (Paint values; a palette row's class: none, clothes or pack).
 constexpr const char* classNames[] = {"none", "clothes", "pack", "never"};
@@ -1059,9 +1062,9 @@ void schemeTest_f()
         const entity_t* e    = &cl_entities[i];
         const int       body = look & (partPack - 1);
         const int       kind = body / maxCategories, cat = body % maxCategories;
-        if (look <= 0 || !e->model || keyOf(look) < 0 || kind > 3)
+        if (look <= 0 || !e->model || keyOf(look) < 0 || kind >= numKinds || kind == 4 || kind == 5)
         {
-            continue; // (AD's death guard and crossbow knight: AD's skins, no rows)
+            continue; // AD skins are outside the base game's scheme check.
         }
         float rows[4][4];
         instanceRows(e, rows);
@@ -1316,7 +1319,7 @@ constexpr const char* tableHead =
     "# reads it again, vr_humlook_info prints what the nearest armed humanoid wears. The Texture Studio (Debug > Tools) writes it.\n"
     "#\n"
     "# A row: <type> <category> <part> r g b strength light tint\n"
-    "#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow (the armed monsters' rows, QC VR_AM_*)\n"
+    "#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow, ogre (the armed monsters' rows, QC VR_AM_*)\n"
     "#   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison, nails (the nailguns, the\n"
     "#             nail pistol: grey, a grey colour with tint 0 desaturates by its strength); the others (shells, melee, the\n"
     "#             monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack\n"
@@ -1336,7 +1339,7 @@ constexpr const char* masksHead =
     "# Made from each skin's 8-bit palette rows as the model loads: no texture is changed or copied. The Texture Studio\n"
     "# (Debug > Tools) writes it.\n"
     "#   rows <key> <class> <row>...      a key's palette rows (0..15: index / 16) of that class; the others: none\n"
-    "#        key: grunt, enforcer, knight, dknight, dguard, dcrossbow (their bodies), pack (a worn backpack); class: clothes,\n"
+    "#        key: grunt, enforcer, knight, dknight, dguard, dcrossbow, ogre (their bodies), pack (a worn backpack); class: clothes,\n"
     "#        pack, none\n"
     "#   skinrows <model> <skin> <key> <class> <row>...   one skin's own rows instead of its key's\n"
     "#   paint <model> <skin> <key> <w> <h> <class> <texels>...   texels painted by hand (y * w + x, ranges a-b): clothes,\n"
