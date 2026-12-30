@@ -292,7 +292,7 @@ void drawOnce(const Open& open, qvk_draw_desc d, qvk_state s, qvk_block_vr_trian
 
 // After a draw with State::prevFromNow: its vertices again, writing their own motion where they were drawn (the same
 // depth, pulled a little towards the eye so the second program's rounding never loses a pixel).
-void drawOwnMotion(const Open& open, qvk_range vertices, za::SizeT count, const State& state, const qvk_block_vr_triangles& drawn)
+void drawOwnMotion(const Open& open, const qvk_draw_desc& geometry, const State& state, const qvk_block_vr_triangles& drawn)
 {
     if (!state.prevFromNow || !ownMotionWritten(state))
     {
@@ -303,8 +303,10 @@ void drawOwnMotion(const Open& open, qvk_range vertices, za::SizeT count, const 
     ZA_MEMCPY(b.PrevFromNow, &(*state.prevFromNow)[0][0], sizeof(b.PrevFromNow));
     // (QVK_MOTION alone: the shader writes no colour 0; with QVK_NO_COLOR nothing at all would be written)
     const qvk_state s = stateOf(QVK_VR_TRIANGLES_MOTION, QVK_V_GFX, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_TEST, QVK_MOTION);
-    qvk_draw_desc d = drawOf(s, b, count);
-    d.vertices[0]   = vertices;
+    qvk_draw_desc d = geometry;
+    d.state         = &s;
+    d.block         = &b;
+    d.blocksize     = sizeof(b);
     // The fragment shader records its biased depth. The D24 projection clamps the
     // near plane to one unit (vr_stereo.cpp), increasing depth slopes by the same
     // ratio. Undo that increase here so SpaceWarp still recognises the surface.
@@ -315,7 +317,13 @@ void drawOwnMotion(const Open& open, qvk_range vertices, za::SizeT count, const 
     qvk_draw(open.c, &d);
 }
 
-void drawVertices(const Open& open, qvk_range vertices, za::SizeT count, const glm::mat4& mvp, const State& state, Texture texture)
+void drawVertices(const Open&      open,
+                  qvk_range        vertices,
+                  za::SizeT        count,
+                  const glm::mat4& mvp,
+                  const State&     state,
+                  Texture          texture,
+                  qvk_range        indices = {})
 {
     const bool blended = state.blend != Blend::Opaque && !state.depthWrite;
     const bool retro   = state.shade == Shade::Texture && retroIn(open.view, state.retro);
@@ -353,6 +361,8 @@ void drawVertices(const Open& open, qvk_range vertices, za::SizeT count, const g
                                 state.mask);
     qvk_draw_desc   d = drawOf(s, b, count);
     d.vertices[0]     = vertices;
+    d.indices         = indices;
+    d.indexbytes      = indices.size ? 2 : 0;
 
     const OwnDistances own{open, state.sceneDistances};
     if (state.once)
@@ -363,7 +373,7 @@ void drawVertices(const Open& open, qvk_range vertices, za::SizeT count, const g
     {
         qvk_draw(open.c, &d);
     }
-    drawOwnMotion(open, vertices, count, state, b);
+    drawOwnMotion(open, d, state, b);
 }
 
 // ----------------------------------------------------------------------------------------------------------------
@@ -427,6 +437,30 @@ void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& s
     {
         const qvk_range vertices = qvk_upload(triangles.data(), static_cast<uint32_t>(triangles.sizeBytes()));
         drawVertices(open, vertices, triangles.size(), mvp, state, texture);
+    }
+}
+
+void drawQuads(za::Span<const Vertex> quads, const glm::mat4& mvp, const State& state)
+{
+    if (quads.empty())
+    {
+        return;
+    }
+    if (const Open open = openPass("quads"); open.c)
+    {
+        const qvk_range indices = R_QuadIndices();
+        const za::SizeT limit   = indices.size / (6 * sizeof(za::U16));
+        if (!limit || quads.size() % 4)
+        {
+            Sys_Error("Invalid quad batch");
+        }
+        for (za::SizeT first = 0; first < quads.size();)
+        {
+            const za::SizeT n        = za::min(limit, (quads.size() - first) / 4);
+            const qvk_range vertices = qvk_upload(quads.data() + first, static_cast<uint32_t>(4 * n * sizeof(Vertex)));
+            drawVertices(open, vertices, 6 * n, mvp, state, 0, indices);
+            first += n * 4;
+        }
     }
 }
 

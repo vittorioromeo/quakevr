@@ -192,14 +192,6 @@ using Loop = za::Array<glm::vec3, 8>;
             glm::vec3{h.x - c, -h.y, z}};
 }
 
-void emissiveTri(const Place& at, const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& colour)
-{
-    const glm::vec4 col{colour, 1.f};
-    scratch.batch.pushBack({at(a), {0.f, 0.f}, col});
-    scratch.batch.pushBack({at(b), {0.f, 0.f}, col});
-    scratch.batch.pushBack({at(c), {0.f, 0.f}, col});
-}
-
 void emissiveQuad(const Place&     at,
                   const glm::vec3& a,
                   const glm::vec3& b,
@@ -207,14 +199,11 @@ void emissiveQuad(const Place&     at,
                   const glm::vec3& d,
                   const glm::vec3& colour)
 {
-    const glm::vec4   col{colour, 1.f};
-    const gfx::Vertex va{at(a), {}, col}, vc{at(c), {}, col};
-    scratch.batch.reserveMore(6);
-    scratch.batch.unsafeEmplaceBack(va);
+    const glm::vec4 col{colour, 1.f};
+    scratch.batch.reserveMore(4);
+    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(a), {}, col});
     scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(b), {}, col});
-    scratch.batch.unsafeEmplaceBack(vc);
-    scratch.batch.unsafeEmplaceBack(va);
-    scratch.batch.unsafeEmplaceBack(vc);
+    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(c), {}, col});
     scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(d), {}, col});
 }
 
@@ -402,9 +391,9 @@ void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light, za::Size
         }
     }
     const glm::vec3 behind = paint[1] * lightOn(at, {0.f, 0.f, -1.f}, light);
-    for (za::SizeT i = 1; i + 1 < back.size(); i++)
+    for (za::SizeT i = 1; i + 2 < back.size(); i += 2)
     {
-        emissiveTri(at, back[0], back[i], back[i + 1], behind);
+        emissiveQuad(at, back[0], back[i], back[i + 1], back[i + 2], behind);
     }
     const glm::vec2 r = g + glm::vec2{1.8f};
     for (const glm::vec2 s : {glm::vec2{1.f, 1.f}, glm::vec2{-1.f, 1.f}, glm::vec2{-1.f, -1.f}, glm::vec2{1.f, -1.f}})
@@ -722,14 +711,14 @@ void drawOpaque(const glm::mat4& viewProjection)
             }
             q.vertCount = scratch.batch.size() - q.firstVert;
         }
-        gfx::draw(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount},
-                  viewProjection,
-                  {.shade        = gfx::Shade::Color,
-                   .blend        = gfx::Blend::Opaque,
-                   .depthTest    = true,
-                   .depthWrite   = true,
-                   .flatModelFov = true,
-                   .prevFromNow  = motion});
+        gfx::drawQuads(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount},
+                       viewProjection,
+                       {.shade        = gfx::Shade::Color,
+                        .blend        = gfx::Blend::Opaque,
+                        .depthTest    = true,
+                        .depthWrite   = true,
+                        .flatModelFov = true,
+                        .prevFromNow  = motion});
     }
 }
 

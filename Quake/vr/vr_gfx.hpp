@@ -126,6 +126,9 @@ struct State
 // into the frame's upload buffer at each call.
 void draw(za::Span<const Vertex> triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);
 
+// Four vertices per quad. Draw both triangles (012, 023) with the shared sprite indices.
+void drawQuads(za::Span<const Vertex> quads, const glm::mat4& mvp, const State& state);
+
 // Whether a draw now with `state` and a State::prevFromNow would write its own motion (its prevFromNow aside): when
 // not, draws that differ only in it are one draw's pixels (drawcalls: text3d's screens merged, vr_draw_merge 1).
 [[nodiscard]] bool ownMotionWritten(const State& state);
