@@ -198,8 +198,15 @@ void emissiveQuad(const Place&     at,
                   const glm::vec3& d,
                   const glm::vec3& colour)
 {
-    emissiveTri(at, a, b, c, colour);
-    emissiveTri(at, a, c, d, colour);
+    const glm::vec4   col{colour, 1.f};
+    const gfx::Vertex va{at(a), {}, col}, vc{at(c), {}, col};
+    scratch.batch.reserveMore(6);
+    scratch.batch.unsafeEmplaceBack(va);
+    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(b), {}, col});
+    scratch.batch.unsafeEmplaceBack(vc);
+    scratch.batch.unsafeEmplaceBack(va);
+    scratch.batch.unsafeEmplaceBack(vc);
+    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(d), {}, col});
 }
 
 // A block's own random number (0..1), the same every frame.
@@ -276,9 +283,32 @@ enum class Part
     return paint[static_cast<za::SizeT>(za::clamp(static_cast<int>(level), 0, static_cast<int>(paint.size()) - 1))];
 }
 
+// Only digit count changes the bezel mesh. Keep its painted blocks in font pixels,
+// so a moving gun or flickering light only needs a new transform and shade per strip.
+struct Block
+{
+    glm::vec3 a, b, c, d, albedo;
+};
+struct Strip
+{
+    glm::vec3 normal;
+    za::SizeT end;
+};
+struct Bezels
+{
+    // At most ten decimal digits for a non-negative int.
+    za::Array<za::Vector<Strip>, 11> strips;
+    za::Array<za::Vector<Block>, 11> blocks;
+    auto                             members()
+    {
+        return mem::list(strips, blocks);
+    }
+};
+mem::Cache<Bezels> bezels{"oneuse bezels", mem::MapChange};
+
 // The band between two loops, `rows` blocks across (`outward`: the band faces away from the middle, else towards it;
 // `out` its share facing out of the glass).
-void band(const Place& at, const Loop& p, const Loop& q, float outward, float out, int rows, Part part, const glm::vec3& light)
+void band(za::Vector<Strip>& strips, za::Vector<Block>& blocks, const Loop& p, const Loop& q, float outward, float out, int rows, Part part)
 {
     for (za::SizeT i = 0; i < p.size(); i++)
     {
@@ -292,7 +322,6 @@ void band(const Place& at, const Loop& p, const Loop& q, float outward, float ou
         {
             n = -n;
         }
-        const glm::vec3 lit   = lightOn(at, n, light);
         const float     len   = glm::length(q[j] - q[i]);
         const int       cols  = za::max(1, static_cast<int>(len / cell + 0.5f));
         const glm::vec3 along = glm::normalize(q[j] - q[i]);
@@ -314,9 +343,10 @@ void band(const Place& at, const Loop& p, const Loop& q, float outward, float ou
             {
                 const glm::vec3 a = point(col, row), b = point(col + 1, row), c = point(col + 1, row + 1),
                                 d = point(col, row + 1);
-                litQuad(at, a, b, c, d, blockColour(part, (a + b + c + d) * 0.25f, corner), lit);
+                blocks.pushBack({a, b, c, d, blockColour(part, (a + b + c + d) * 0.25f, corner)});
             }
         }
+        strips.pushBack({n, blocks.size()});
     }
 }
 
@@ -335,18 +365,33 @@ void rivet(const Place& at, const glm::vec2& c, float z, float h, const glm::vec
     litQuad(at, {c + corner[0], top}, {c + corner[1], top}, {c + corner[2], top}, {c + corner[3], top}, paint[4], lit);
 }
 
-void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light)
+void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light, za::SizeT places)
 {
-    constexpr float c      = 0.8f; // the glass's corner cut
-    const Loop      lipIn  = loop(g, c, -0.3f);
-    const Loop      lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
-    const Loop      front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
-    const Loop      edge   = loop(g + glm::vec2{3.6f}, c + 0.9f, 0.6f);
-    const Loop back = loop(g + glm::vec2{3.6f}, c + 0.9f, -6.f); // (deep: a glass tilted on a flat top stays boxed in down to it)
-    band(at, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip, light); // the inner lip, facing in and out
-    band(at, lipOut, front, 0.f, 1.f, 2, Part::Front, light); // the front
-    band(at, front, edge, 1.f, 1.f, 1, Part::Chamfer, light); // the chamfer
-    band(at, edge, back, 1.f, 0.f, 4, Part::Side, light);     // the sides (into the gun)
+    auto&           strips = bezels.strips[places];
+    auto&           blocks = bezels.blocks[places];
+    constexpr float c      = 0.8f;                                      // the glass's corner cut
+    const Loop      back   = loop(g + glm::vec2{3.6f}, c + 0.9f, -6.f); // Deep enough to enclose a tilted glass.
+    if (strips.empty())
+    {
+        const Loop lipIn  = loop(g, c, -0.3f);
+        const Loop lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
+        const Loop front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
+        const Loop edge   = loop(g + glm::vec2{3.6f}, c + 0.9f, 0.6f);
+        band(strips, blocks, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip); // the inner lip, facing in and out
+        band(strips, blocks, lipOut, front, 0.f, 1.f, 2, Part::Front); // the front
+        band(strips, blocks, front, edge, 1.f, 1.f, 1, Part::Chamfer); // the chamfer
+        band(strips, blocks, edge, back, 1.f, 0.f, 4, Part::Side);     // the sides (into the gun)
+    }
+    za::SizeT first = 0;
+    for (const Strip& strip : strips)
+    {
+        const glm::vec3 lit = lightOn(at, strip.normal, light);
+        for (; first < strip.end; ++first)
+        {
+            const Block& b = blocks[first];
+            litQuad(at, b.a, b.b, b.c, b.d, b.albedo, lit);
+        }
+    }
     const glm::vec3 behind = paint[1] * lightOn(at, {0.f, 0.f, -1.f}, light);
     for (za::SizeT i = 1; i + 1 < back.size(); i++)
     {
@@ -611,7 +656,7 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
         if (bezelScale > 0.f)
         {
             const glm::mat3 turned = axes * localTurn(bezelAngles) * bezelScale;
-            bezel({q.pos + axes * bezelOffset, turned}, g, coil::lightAt(q.pos));
+            bezel({q.pos + axes * bezelOffset, turned}, g, coil::lightAt(q.pos), static_cast<za::SizeT>(screenFace.places));
         }
         q.vertCount = scratch.batch.size() - q.firstVert;
     }
