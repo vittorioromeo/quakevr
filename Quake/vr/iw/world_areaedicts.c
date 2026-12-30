@@ -61,7 +61,9 @@ static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const 
 	for (i = 0; i < a->count; i++)
 	{
 		const float *b = a->boxes[i];
-		if (mins[0] > b[3] || mins[1] > b[4] || mins[2] > b[5] || maxs[0] < b[0] || maxs[1] < b[1] || maxs[2] < b[2])
+		// Read all six packed bounds together. A rejection takes one branch, whichever axis separated them.
+		if ((mins[0] > b[3]) | (mins[1] > b[4]) | (mins[2] > b[5]) |
+			(maxs[0] < b[0]) | (maxs[1] < b[1]) | (maxs[2] < b[2]))
 			continue;
 		if (*listcount == listspace)
 			return;

@@ -753,14 +753,21 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		// QVR END
 		if (touch->v.solid == SOLID_NOT)
 			continue;
+		// QVR: the solid, item and shot-target tests all need this overlap. Players can
+		// still be hit outside their box (the drawn head). Preserve the trigger warning below.
+		const qboolean outside = clip->boxmins[0] > touch->v.absmax[0]
+			|| clip->boxmins[1] > touch->v.absmax[1]
+			|| clip->boxmins[2] > touch->v.absmax[2]
+			|| clip->boxmaxs[0] < touch->v.absmin[0]
+			|| clip->boxmaxs[1] < touch->v.absmin[1]
+			|| clip->boxmaxs[2] < touch->v.absmin[2];
+		if (outside && !((int)touch->v.flags & FL_CLIENT) && touch->v.solid != SOLID_TRIGGER)
+			continue;
 		if (VR_AD_PelletsPass (clip->passedict, touch)) // QVR: AD support: a blast's pellets never stop one another (was touch == passedict)
 			continue;
 		// QVR BEGIN: a grenade shots set off (.vr_shot_radius: VR_ShotTargetClip): a shot or a missile meets a cube round it,
 		// its owner's own shots too; any other move meets it by Quake's rules.
-		if (touch != clip->passedict && touch->v.takedamage && touch->v.solid != SOLID_BSP
-			&& clip->boxmins[0] <= touch->v.absmax[0] && clip->boxmins[1] <= touch->v.absmax[1]
-			&& clip->boxmins[2] <= touch->v.absmax[2] && clip->boxmaxs[0] >= touch->v.absmin[0]
-			&& clip->boxmaxs[1] >= touch->v.absmin[1] && clip->boxmaxs[2] >= touch->v.absmin[2])
+		if (touch != clip->passedict && touch->v.takedamage && touch->v.solid != SOLID_BSP && !outside)
 		{
 			shot = VR_ShotTargetClip (clip->passedict, touch, clip->start, clip->mins, clip->maxs, clip->end, clip->hittype, &trace);
 			if (shot == 0)
@@ -780,10 +787,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		}
 		// QVR: a flying missile meets a dropped pickup lying loose (a backpack) at its drawn box as it lies, in its own move
 		// (VR_ItemShotClip), not where FL_ITEM's grown box overlaps it (box3d::missileMeetsItem).
-		if (touch->v.solid == SOLID_NOT_BUT_TOUCHABLE && touch != clip->passedict
-			&& clip->boxmins[0] <= touch->v.absmax[0] && clip->boxmins[1] <= touch->v.absmax[1]
-			&& clip->boxmins[2] <= touch->v.absmax[2] && clip->boxmaxs[0] >= touch->v.absmin[0]
-			&& clip->boxmaxs[1] >= touch->v.absmin[1] && clip->boxmaxs[2] >= touch->v.absmin[2])
+		if (touch->v.solid == SOLID_NOT_BUT_TOUCHABLE && touch != clip->passedict && !outside)
 		{
 			shot = VR_ItemShotClip (clip->passedict, touch, clip->start, clip->mins, clip->maxs, clip->end, &trace);
 			if (shot == 0)
@@ -861,12 +865,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		}
 		// QVR END
 
-		if (clip->boxmins[0] > touch->v.absmax[0]
-		|| clip->boxmins[1] > touch->v.absmax[1]
-		|| clip->boxmins[2] > touch->v.absmax[2]
-		|| clip->boxmaxs[0] < touch->v.absmin[0]
-		|| clip->boxmaxs[1] < touch->v.absmin[1]
-		|| clip->boxmaxs[2] < touch->v.absmin[2] )
+		if (outside)
 			continue;
 
 		if (clip->passedict && clip->passedict->v.size[0] && !touch->v.size[0])

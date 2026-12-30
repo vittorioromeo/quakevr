@@ -118,7 +118,8 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
         vec3_t   hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
         edict_t* nearEdicts[64];
         int      nNear = 0;
-        SV_AreaEdicts(lo, hi, nearEdicts, &nNear, 64);
+        // Only asking whether to trace. SV_Move still picks the first impact in link order.
+        SV_AreaEdictsUnordered(lo, hi, nearEdicts, &nNear, 64);
         if (nNear < 64)
         {
             edict_t* const owner  = PROG_TO_EDICT(ent->v.owner);
