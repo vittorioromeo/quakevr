@@ -72,6 +72,7 @@ typedef struct
 	char		name[64];			// map name
 	char		modelname[64];		// maps/<name>.bsp, for model_precache[0]
 	struct qmodel_s	*worldmodel;
+	struct sv_leafnode_s *leafnodes; // QVR: compact splits for SV_FindTouchedLeafs, rebuilt with the world
 	const char	*model_precache[MAX_MODELS];	// NULL terminated
 	struct qmodel_s	*models[MAX_MODELS];
 	const char	*sound_precache[MAX_SOUNDS];	// NULL terminated

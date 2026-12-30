@@ -237,6 +237,37 @@ areanode_t *SV_CreateAreaNode (int depth, vec3_t mins, vec3_t maxs)
 	return anode;
 }
 
+// QVR BEGIN: The server walks the map's immutable BSP on most moving entity links. Keep the
+// two child indices and an axial split together, without the render data. Sloped
+// planes still use BoxOnPlaneSide. As in the BSP, a negative child is a leaf's
+// complemented index. All solid leaves map to leaf 0, the reserved solid leaf.
+typedef struct sv_leafnode_s
+{
+	int child[2];
+	int split; // axis, or the complement of the plane index
+	float dist;
+} sv_leafnode_t;
+
+static sv_leafnode_t *SV_BuildLeafNodes (const qmodel_t *world)
+{
+	sv_leafnode_t *nodes = Hunk_AllocName (world->numnodes * sizeof (*nodes), "svleafs");
+	for (int i = 0; i < world->numnodes; i++)
+	{
+		const mnode_t *src = &world->nodes[i];
+		sv_leafnode_t *n = &nodes[i];
+		n->split = src->plane->type < 3 ? (int)src->plane->type : ~(int)(src->plane - world->planes);
+		n->dist = src->plane->dist;
+		for (int k = 0; k < 2; k++)
+		{
+			const mnode_t *c = src->children[k];
+			n->child[k] = c->contents >= 0 ? (int)(c - world->nodes) :
+				c->contents == CONTENTS_SOLID ? -1 : ~(int)((const mleaf_t *)c - world->leafs);
+		}
+	}
+	return nodes;
+}
+// QVR END
+
 /*
 ===============
 SV_ClearWorld
@@ -253,7 +284,9 @@ void SV_ClearWorld (void)
 	for (int i = 0; i < AREA_NODES; i++) // QVR BEGIN: (their memory kept)
 		sv_areaarrays.nodes[i].count = 0;
 	VR_FindRadius_Reset (); // QVR: nothing linked: findradius tests every edict until it is linked again
-	qmodel_t *world = sv.worldmodel; // QVR: bounds of this map
+	server_t *server = &sv;
+	qmodel_t *world = server->worldmodel;
+	server->leafnodes = SV_BuildLeafNodes (world);
 	SV_CreateAreaNode (0, world->mins, world->maxs);
 	// QVR END
 }
@@ -392,12 +425,14 @@ static void SV_TouchTriggers (edict_t *ent, qboolean hurt_only)
 	Temp_FreeToMark (mark);
 }
 
+// QVR BEGIN: touch triggers unless the hands handled the contact.
 void SV_TouchLinks (edict_t *ent)
 {
 	if (VR_TouchLinks (ent)) // QVR: hands and touchable non-triggers
 		return;
 	SV_TouchTriggers (ent, false); // QVR (gemrev3 4): the loop shared with SV_TouchHurtLinks
 }
+// QVR END
 
 // QVR BEGIN: SV_TouchHurtLinks (fixes1206)
 /*
@@ -418,49 +453,26 @@ void SV_TouchHurtLinks (edict_t *ent)
 // QVR END
 
 
-/*
-===============
-SV_FindTouchedLeafs
-
-===============
-*/
-void SV_FindTouchedLeafs (edict_t *ent, mnode_t *node)
+// QVR BEGIN: follow the compact world tree, preserving child order and the leaf cap.
+static void SV_FindTouchedLeafs (edict_t *ent, const server_t *server, int index)
 {
-	mplane_t	*splitplane;
-	mleaf_t		*leaf;
-	int			sides;
-	int			leafnum;
-
-	if (node->contents == CONTENTS_SOLID)
+	if (index == -1 || ent->num_leafs == MAX_ENT_LEAFS)
 		return;
-
-	if (ent->num_leafs == MAX_ENT_LEAFS)
-		return;
-
-// add an efrag if the node is a leaf
-
-	if ( node->contents < 0)
+	if (index < 0)
 	{
-		leaf = (mleaf_t *)node;
-		leafnum = leaf - sv.worldmodel->leafs - 1;
-
-		ent->leafnums[ent->num_leafs] = leafnum;
-		ent->num_leafs++;
+		ent->leafnums[ent->num_leafs++] = ~index - 1; // PVS bits start at leaf 1
 		return;
 	}
-
-// NODE_MIXED
-
-	splitplane = node->plane;
-	sides = BOX_ON_PLANE_SIDE(ent->v.absmin, ent->v.absmax, splitplane);
-
-// recurse down the contacted sides
+	const sv_leafnode_t *node = &server->leafnodes[index];
+	const int axis = node->split;
+	const int sides = axis >= 0 ? (node->dist <= ent->v.absmin[axis] ? 1 : node->dist >= ent->v.absmax[axis] ? 2 : 3) :
+		BoxOnPlaneSide (ent->v.absmin, ent->v.absmax, &server->worldmodel->planes[~axis]);
 	if (sides & 1)
-		SV_FindTouchedLeafs (ent, node->children[0]);
-
+		SV_FindTouchedLeafs (ent, server, node->child[0]);
 	if (sides & 2)
-		SV_FindTouchedLeafs (ent, node->children[1]);
+		SV_FindTouchedLeafs (ent, server, node->child[1]);
 }
+// QVR END
 
 /*
 ===============
@@ -564,7 +576,7 @@ static void SV_LinkEdictRun (edict_t *ent, qboolean touch_triggers) // QVR: was 
 	else if (!ent->leafsknown || !VectorCompare (ent->v.absmin, ent->leafmins) || !VectorCompare (ent->v.absmax, ent->leafmaxs))
 	{
 		ent->num_leafs = 0;
-		SV_FindTouchedLeafs (ent, sv.worldmodel->nodes);
+		SV_FindTouchedLeafs (ent, &sv, 0);
 		VectorCopy (ent->v.absmin, ent->leafmins);
 		VectorCopy (ent->v.absmax, ent->leafmaxs);
 		ent->leafsknown = true;
@@ -766,7 +778,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		// QVR END
 		if (touch->v.solid == SOLID_NOT)
 			continue;
-		// QVR: the solid, item and shot-target tests all need this overlap. Players can
+		// QVR BEGIN: the solid, item and shot-target tests all need this overlap. Players can
 		// still be hit outside their box (the drawn head). Preserve the trigger warning below.
 		const qboolean outside = clip->boxmins[0] > touch->v.absmax[0]
 			|| clip->boxmins[1] > touch->v.absmax[1]
@@ -776,6 +788,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 			|| clip->boxmaxs[2] < touch->v.absmin[2];
 		if (outside && !((int)touch->v.flags & FL_CLIENT) && touch->v.solid != SOLID_TRIGGER)
 			continue;
+		// QVR END
 		if (VR_AD_PelletsPass (clip->passedict, touch)) // QVR: AD support: a blast's pellets never stop one another (was touch == passedict)
 			continue;
 		// QVR BEGIN: a grenade shots set off (.vr_shot_radius: VR_ShotTargetClip): a shot or a missile meets a cube round it,
