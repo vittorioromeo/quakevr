@@ -30,11 +30,22 @@ namespace qc
 float VR_FoeGrab_RagGrab (Ent m, float xHand, float xBalance)
 {
 	QCPP_VM ();
-	if (E (m)->health <= 0.0f || E (m)->vr_knockdown != 0.0f || E (m)->vr_kd_can == 0.0f ||
-	    ((int)E (m)->flags & 3) != 0 || ((int)E (m)->flags & (int)qk::FL_MONSTER) == 0 || qc::VR_IsDummy (m) != 0.0f ||
-	    bi::canragdoll (m) == 0.0f || qc::VR_Knockdown_MakeRoom (m) == 0.0f)
+	// The engine admits only flyers with a live grip rig. They have no walking
+	// get-up animation (vr_kd_can) and go directly into a free fall.
+	const int flags = static_cast<int> (m->flags);
+	const bool flying = (flags & static_cast<int> (qk::FL_FLY)) != 0;
+	if (m->health <= 0.0f || m->vr_knockdown != 0.0f || (!flying && !m->vr_kd_can) ||
+	    (flags & static_cast<int> (qk::FL_SWIM)) || !(flags & static_cast<int> (qk::FL_MONSTER)) ||
+	    qc::VR_IsDummy (m) != 0.0f || bi::canragdoll (m) == 0.0f || qc::VR_Knockdown_MakeRoom (m) == 0.0f)
 	{
 		return 0.0f;
+	}
+	if (flying)
+	{
+		if (!qc::VR_Knockdown_Start (m))
+			return 0.f;
+		bi::haptic (xHand, 0.f, 0.1f, 60.f, 0.6f);
+		return 2.f;
 	}
 	glm::vec3 way = E (m)->origin - E (G->self)->origin;
 	way.z = 0.0f;

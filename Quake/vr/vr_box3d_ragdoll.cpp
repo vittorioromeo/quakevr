@@ -152,7 +152,8 @@ constexpr ActiveClass activeClasses[] =
      // Held by a limb only (ActiveClass::grabOnly; foerigs, archive/ROUND28.md): the fiend (demonSeeds: two-bone arms
      // and legs, hunched on its hind legs). Its stance's own lean (hunch): measured held still, 27 degrees.
      {"monster_demon1", false, false, true, 27.f, true},
-     {"monster_dog", false, false, true}};
+     {"monster_dog", false, false, true},
+     {.classname = "monster_wizard", .crawls = false, .grabOnly = true, .flies = true}};
 
 // A joint's limits' share by its group (vr_ragdoll_limits_legs ...; the ragdoll tool's Joint Groups): times the global
 // one and its class's.
@@ -3132,7 +3133,17 @@ void driveActive(Slot& s, float dt)
     if (heldGun && !r.manhandled)
         r.nextPanic = qcvm->time + 1.55 + 0.09 * static_cast<double>(r.num % 9);
     r.manhandled = heldGun;
-    const bool driveLiving = vr_ragdoll_active.value != 0.f || (r.limbAlive && EDICT_NUM(r.num)->v.health > 0.f);
+    // A flyer has no stance or legs. Drive its arms while the player holds
+    // any part of it, including a re-grab after it has landed.
+    edict_t* actor = EDICT_NUM(r.num);
+    if (r.knocked && hasFlag(actor, FL_FLY) && actor->v.health > 0.f)
+    {
+        r.limbAlive     = true;
+        const bool held = qvr::box3d::ragdollHolder(r.num) != nullptr;
+        if (held != ragactive::flailing(r.active) && (!held || !ragactive::swimming(r.active)))
+            qvr::box3d::ragdollFlail(actor, held);
+    }
+    const bool driveLiving = vr_ragdoll_active.value != 0.f || (r.limbAlive && actor->v.health > 0.f);
     if (driveLiving)
     {
         livingSwim(r);

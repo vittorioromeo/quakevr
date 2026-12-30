@@ -24,6 +24,7 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
   free     taken by the arm and held still: it breaks free (vr_foegrab_raggrab_free 1.5: "breaks free after 1.5 s held by
            a limb") and recovers.
   off      limb grabs disabled: no live grip or stagger.
+  scrag    jump for a scrag's tail, pull it down, hold past recovery and check takeoff with and without headroom.
   split    pull two grunts off their feet at once, then release them independently.
   water    grip a submerged grunt in vrtesthall and verify it paddles while held.
   neck     a fast twist of a fallen grunt's head snaps its neck. A small turn does not.
@@ -117,7 +118,7 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["split", "water", "neck", "pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "pose", "wake", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+CASES = sys.argv[2:] or ["scrag", "split", "water", "neck", "pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "pose", "wake", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
                          "zombieheld", "minithigh", "kindlook", "fiend", "liftgun", "dog"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
@@ -517,6 +518,36 @@ def case_split():
     verdict(len(set(a.values())) == 2 and set(a.values()) <= fell and b == {"off": a["off"]}
             and not c and "foegrab: no enemy held" in flat.partition("MARK3")[2] and not bad(flat),
             f"independent grips: {a} -> {b} -> {c}")
+
+
+def case_scrag():
+    # The tracking-space hand follows the player back down after the jump.
+    # No extra grip leniency. Take the tip of the animated tail behind it.
+    start = ("sv_random_seed 7;map vrtesthall;wait60;god;notarget;developer 1;vr_foegrab_debug 1;"
+             "vr_knockdown_debug 2;vr_debug_ragdoll 1;vr_test_spawn_facing 2;setpos -300 0 103 0 0 0;wait5;"
+             "vr_physics_spawn monster_wizard 64;wait24;setpos -300 0 24 0 0 0;wait5;noclip 0;wait1;"
+             "vr_mock_hand_to_absolute 1;+jump;wait12;vr_mock_hand_to main -271 0 82;wait3;+grabmain;wait5;"
+             "-jump;vr_foegrab_status;vr_ragdoll_list;vr_mock_hand main 0 1.30 -0.95;wait8;"
+             "vr_mock_hand main 0 1.02 -0.95;wait8;vr_mock_hand main 0 0.79 -0.95;wait8;"
+             "vr_mock_hand main 0 0.65 -0.95;wait14;vr_foegrab_status;vr_ragdoll_list;")
+    # Keep the player directly overhead to block the return to flight.
+    blocked = ("-grabmain;wait80;setpos -231 4 84 0 0 0;wait150;vr_ragdoll_list;"
+               "echo MARKCLEAR;setpos -300 0 24 0 0 0;wait5;noclip 0;")
+    for mode, script in (("blocked", start + blocked),
+                         ("held", "vr_knockdown_keep_max 0;vr_knockdown_time_min 0.4;vr_knockdown_time_max 0.4;"
+                          + start + "wait70;vr_foegrab_status;echo MARKCLEAR;-grabmain;")):
+        flat = run("scrag_" + mode, script + "wait150;vr_ragdoll_list;wait5;quit")
+        before, _, after = flat.partition("MARKCLEAR")
+        cls, num = taken(before)
+        flight = "monster_wizard returns to flight"
+        pelvis = pelvis_moves(before)
+        pulled = len(pelvis) >= 2 and pelvis[0][2] > 85 and pelvis[1][2] < 30
+        grips = before.count(f"main hand holds {num} part")
+        waited = f"{num} no room to resume flight" in before if mode == "blocked" else grips == 3
+        verdict(cls == "monster_wizard" and "(tail4) held on by hand" in before and grips >= 2 and pulled
+                and f"{num} down alive in the air" in before and waited and flight not in before
+                and flight in after and "vr_ragdoll_list: 0 ragdolls" in after and not bad(flat),
+                f"scrag {mode}: tail pull {pulled}, waited {waited}, resumed flight {flight in after}")
 
 
 def case_water():
@@ -1128,7 +1159,7 @@ def case_shoveoff():
 
 if __name__ == "__main__":  # (limbrip_test.py takes its room, hands and motions from here)
     for c in CASES:
-        {"split": case_split, "water": case_water, "neck": case_neck, "pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
+        {"scrag": case_scrag, "split": case_split, "water": case_water, "neck": case_neck, "pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
          "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
          "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
          "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),

@@ -1704,6 +1704,7 @@ struct ActiveClass
     // Number of transitions in a short get-up with an authored follow-through past the first upright pelvis.
     int  riseSteps{0};
     bool groundedRise{false}; // its alternate death takes both feet off the floor
+    bool flies{false};        // grab in the air, recover into a hover without planting feet
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
 [[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too

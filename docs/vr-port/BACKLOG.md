@@ -158,6 +158,8 @@ change a test's limits before the cause is known.
   charges, and more: ARMED_MONSTERS.md, "Enemy behaviour ideas".
 
 ## 7. Combat and feel
+- **Shamblers and vores** should resist normal grips. Explore letting players grab them only with Quad Damage or
+  Berserk. Check the rigs and grip eligibility in `vr_foegrab.cpp`, including what happens when the power-up ends. Medium.
 - **Crossed-sword parry** (2026-10-18): two blades crossed in front of the body count as a parry.
 - **Re-record the melee eval takes** (2026-11-28, the author's decision; eval.sh isn't used until then). For each weapon
   class (axe/crowbar, sword, dagger, spear/pole, hammer/mace, fists, bayonet stab, two-handed blow): slash, stab, overhead, a

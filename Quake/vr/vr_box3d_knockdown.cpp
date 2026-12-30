@@ -296,10 +296,7 @@ void rolledOver(const RagdollBodies&                     r,
     edict_t**        floorEntity)
 {
     const auto point = [](const glm::vec3& a, const glm::vec3& b, edict_t* pass)
-    {
-        vec3_t va{a.x, a.y, a.z}, vb{b.x, b.y, b.z};
-        return SV_Move(va, vec3_origin, vec3_origin, vb, MOVE_NOMONSTERS, pass);
-    };
+    { return worldtrace::serverLine(a, b, pass); };
     const auto wetAt    = [](const glm::vec3& p) { return worldtrace::isLiquid(worldtrace::serverLiquidContents(p)); };
     const auto boxClear = [&](const glm::vec3& c)
     {
@@ -472,15 +469,13 @@ void rolledOver(const RagdollBodies&                     r,
         // about; it settles onto the slope.)
         const float nz   = za::clamp(tr.plane.normal[2], 0.05f, 1.f);
         const float rise = corner * za::sqrt(za::max(1.f - nz * nz, 0.f)) / nz;
-        vec3_t      lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z};
         const float most = rise > 0.5f ? rise + 1.f : 0.25f; // (level: as before, at its floor)
         for (float lift = 0.25f;; lift = za::min(lift + 4.f, most))
         {
-            vec3_t        o{c.x, c.y, tr.endpos[2] - mins.z + lift};
-            const trace_t box = SV_Move(o, lo, hi, o, MOVE_NORMAL, ent);
-            if (!box.startsolid && !box.allsolid)
+            const glm::vec3 o{c.x, c.y, tr.endpos[2] - mins.z + lift};
+            if (boxClear(o))
             {
-                out = geom::vec(o);
+                out = o;
                 if (floorEntity)
                     *floorEntity = tr.ent;
                 return true;
@@ -950,8 +945,8 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
 bool ragdollCanStagger(edict_t* ent)
 {
     // (Not wading: its body would float on as it staggers. A shove there is the knockdown's chance alone.)
-    return world && vr_ragdoll_active_stagger.value != 0.f && activeLiving(ent) && canRagdoll(ent) &&
-           !liquidAt(vec(ent->v.origin));
+    return world && vr_ragdoll_active_stagger.value != 0.f && activeLiving(ent) && !hasFlag(ent, FL_FLY) &&
+           canRagdoll(ent) && !liquidAt(vec(ent->v.origin));
 }
 
 bool ragdollCanLimbGrab(edict_t* ent)
@@ -962,8 +957,12 @@ bool ragdollCanLimbGrab(edict_t* ent)
     }
     const ActiveClass* c = limbClassOf(ent);
 
+    if (!c || c->flies != hasFlag(ent, FL_FLY))
+        return false;
+    if (c->flies)
+        return true;
     // Do not catch a leaping animal. A submerged one has no floor to stand on.
-    return c && !hasFlag(ent, FL_FLY) && vr_ragdoll_active_stagger.value != 0.f &&
+    return vr_ragdoll_active_stagger.value != 0.f &&
            (!c->grabOnly || hasFlag(ent, FL_ONGROUND) || liquidAt(vec(ent->v.origin)));
 }
 
@@ -2417,6 +2416,55 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 // A body's active get-ups lapsed (RagdollBodies::riseLapses) before it gets up the old way (blended from the floor).
 constexpr int riseLapsesMost = 2;
 
+namespace
+{
+// Recover vertically from the body's current position. Never search for a
+// nearby floor or jump to the other side of a low ceiling.
+int resumeFlight(edict_t* ent, RagdollBodies* body, const glm::vec3& mins, const glm::vec3& maxs)
+{
+    const glm::vec3 pelvis = body ? world->toU(b3Body_GetWorldCenter(body->body[0])) : vec(ent->v.origin);
+    vec3_t          lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z};
+    // The scrag is taller than Quake's 56-unit BSP hull 1. Check the
+    // additional height against brushes and leave the tail clear of the
+    // floor when possible. A low opening can still fit a lower hover.
+    constexpr float hover = 16.f;
+    const float     extra = za::max(0.f, maxs.z - mins.z - 56.f);
+    for (float lift = 0.f; lift <= -mins.z + 12.f; lift += 4.f)
+    {
+        vec3_t          at{pelvis.x, pelvis.y, pelvis.z + lift};
+        const glm::vec3 top{at[0], at[1], at[2] + maxs.z};
+        const trace_t   column = worldtrace::serverLine(pelvis, top, ent, MOVE_NORMAL);
+        if (column.startsolid || column.allsolid || column.fraction < 1.f)
+            break;
+        vec3_t        above{at[0], at[1], at[2] + extra + hover};
+        const trace_t room = SV_Move(at, lo, hi, above, MOVE_NOMONSTERS, ent);
+        const float   rise = room.fraction * (extra + hover) - extra;
+        if (room.startsolid || room.allsolid || rise < 0.f)
+            continue;
+        above[2]             = at[2] + rise;
+        const trace_t flight = SV_Move(at, lo, hi, above, MOVE_NORMAL, ent);
+        if (flight.startsolid || flight.allsolid)
+            continue;
+        const glm::vec3 spot = vec(flight.endpos);
+        if (body)
+            handBack(ent, *body, 0, glm::radians(ent->v.angles[1]), spot, za::max(vr_knockdown_blend.value, 0.f), "resumes flight");
+        else
+        {
+            store(spot, ent->v.origin);
+            ent->v.frame = 0.f;
+        }
+        return 3;
+    }
+    if (vr_knockdown_debug.value >= 2.f)
+        Con_Printf("knockdown: %d no room to resume flight at %.0f %.0f %.0f\n",
+                   NUM_FOR_EDICT(ent),
+                   pelvis.x,
+                   pelvis.y,
+                   pelvis.z);
+    return 0;
+}
+} // namespace
+
 int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, const glm::vec3& maxs, float range, bool anywhere)
 {
     if (!world || !ent || ent->free)
@@ -2425,6 +2473,12 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     }
     const int      num = NUM_FOR_EDICT(ent);
     RagdollBodies* r   = ragdollOf(num);
+    if (hasFlag(ent, FL_FLY))
+    {
+        if (ragdollHolder(num))
+            return 0;
+        return resumeFlight(ent, r, mins, maxs);
+    }
     if (!r || !r->rig)
     {
         return 0;

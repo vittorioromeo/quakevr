@@ -33,6 +33,11 @@ backpack grips the chest at the pack's surface. Underwater, the body skips the p
 Each hand can hold a separate enemy. Hands on the same enemy share its balance and escape timer.
 A living enemy needs a compatible rig and its group's Limb Grab enabled for a grip to start from its feet.
 
+**Scrags** can be caught in midair, including by the tip of the tail. The grip interrupts flight and the
+scrag flails as you pull it down. Once released, a surviving scrag can return to a hover after its knockdown
+timer expires. If the space above it is blocked, it stays down and tries again. Turning off Limb Grab for
+Scrags and Gargoyles disables this. Other flyers in that group still need their own supported rigs.
+
 ## The context (each frame)
 
 - **What holds it:** each hold's part sorts into torso (pelvis, chest, an upper arm: a shoulder), head, legs or arms

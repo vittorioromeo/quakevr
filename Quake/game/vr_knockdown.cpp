@@ -425,8 +425,8 @@ void VR_Knockdown_Upright (Ent self)
 	bi::tracebox (self->origin, self->mins, self->maxs, self->origin - glm::vec3 (0.0f, 0.0f, 2.0f), 0.0f, self);
 	// A lift carries a standing rider by groundentity. The support under its
 	// restored hull can differ from the floor it was knocked down on.
-	const bool grounded = G->trace_fraction < 1 || G->trace_startsolid;
 	const int flags = static_cast<int> (self->flags);
+	const bool grounded = !(flags & static_cast<int> (qk::FL_FLY)) && (G->trace_fraction < 1 || G->trace_startsolid);
 	constexpr int onGround = static_cast<int> (qk::FL_ONGROUND);
 	self.set (&qfields::flags, static_cast<float> (grounded ? flags | onGround : flags & ~onGround));
 	self.set (&qfields::groundentity, grounded ? G->trace_ent : G->world);
@@ -597,6 +597,21 @@ void VR_Knockdown_Think ()
 	}
 	if (G->time < E (G->self)->vr_kd_until)
 	{
+		return;
+	}
+	// Flight has no walking get-up or forced stand. Stay down while held
+	// or obstructed, including after the ordinary knockdown timeout.
+	if (static_cast<int> (G->self->flags) & static_cast<int> (qk::FL_FLY))
+	{
+		const Ent flyer = G->self;
+		if (!qc::VR_Knockdown_Held (flyer) &&
+		    bi::ragdollgetup (flyer, 0.f, 0.f, flyer->vr_kd_mins, flyer->vr_kd_maxs, 0.f) >= 3.f)
+		{
+			flyer.set (&qfields::attack_state, qk::AS_STRAIGHT);
+			qc::VR_Knockdown_Afoot (flyer, QS ("returns to flight"));
+		}
+		else
+			flyer.set (&qfields::nextthink, G->time + qbi::max_ (0.1f, qvr::vr_knockdown_retry.value));
 		return;
 	}
 	if (!QI (E (G->self)->vr_kd_rise))
