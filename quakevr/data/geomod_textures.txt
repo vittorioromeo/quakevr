@@ -136,6 +136,7 @@ console_butnall lightshoot 0
 console_stat lightshoot 0
 conwhite2b lightshoot 0
 core2_3 lightshoot 1
+cr8_bal_lit01 lightshoot 1
 cr8_lamp5 lightshoot 1
 ctwall8 lightshoot 0
 d74hfdy6 lightshoot 1
