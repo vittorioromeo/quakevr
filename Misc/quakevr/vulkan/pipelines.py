@@ -246,10 +246,12 @@ def vertex_names():
 
 
 def faults(words, vertices):
-    """What is wrong with a line's six words."""
-    if len(words) != 6:
-        return [f"{len(words)} words, not 6"]
-    group, program, settings, planes, state, target = words
+    """Check the six pipeline fields and the optional warm-up priority."""
+    if len(words) == 7 and words[6] != "first":
+        return [f"unknown priority {words[6]}"]
+    if len(words) not in (6, 7):
+        return [f"expected six fields and optional 'first', got {len(words)}"]
+    group, program, settings, planes, state, target = words[:6]
     out = [] if group in GROUPS else [f"no group {group}"]
     if not re.fullmatch(r"[^\[\]]+(\[[^\[\]]*\])?", program):
         out.append("the program's brackets")
@@ -294,8 +296,9 @@ def check(a):
         words = line.split("#")[0].split()
         if not words:
             continue
-        wrong = faults(words, vertices) + (["there twice"] if tuple(words) in seen else [])
-        seen.add(tuple(words))
+        key = tuple(words[:6])  # A pipeline has the same key at either priority.
+        wrong = faults(words, vertices) + (["there twice"] if key in seen else [])
+        seen.add(key)
         if wrong:
             bad += 1
             print(f"{a.out}:{n}: {'; '.join(wrong)}: {line.strip()}")

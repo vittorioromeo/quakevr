@@ -2778,6 +2778,7 @@ play  vr_particles_half_depth  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F
 play  vr_particles_half_depth  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
 play  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]  -  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
 play  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD_WIND|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]  -  -  NONE|RGBA|MOTION|WORLD_WIND|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first  # vrstart HDR water
 
 # D3 model checks, shadow maps with retro textures off on the floating-point scene.
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]  0x80000040  1  NONE|RGBA|-|MDL|TRIANGLES  scene:RGBA16F/D24S8/x1/v1
