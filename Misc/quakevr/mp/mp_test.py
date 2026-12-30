@@ -7119,26 +7119,31 @@ def wpnsync(s, flat=""):
     # The torch: B takes it in his off hand and lights it; A draws it where B does and lights its beam from it.
     b.cmd("vr_flashlight_give left")
     b.cmd("vr_flashlight_toggle")
-    lamp = own = {}
+    # The lit bit switches at once. The remote lamp pose blends from the previous
+    # snapshot, like the hands, so wait for both in the same pair of reports.
     for n in range(1, 41):
         la, lb = reports(s, [a, b])
         lamp = gun_lines(la, "mp_lamp", eb).get(0, {})
         own = gun_lines(lb, "mp_lamp_own", eb).get(0, {})
-        if lamp.get("lit") == 1 and own and int(own["flags"]) & 4 and lamp.get("lights", 0) >= 3 and lamp.get("beam") == 1:
+        off = aim = None
+        if all(src.get(k) for src in (lamp, own) for k in ("at", "dir")):
+            off = dist(lamp["at"], own["at"])
+            aim = sum(x * y for x, y in zip(lamp["dir"], own["dir"]))
+        aligned = off is not None and off <= 2.0 and aim >= 0.99
+        lit = lamp.get("lit") == 1 and int(own.get("flags", 0)) & 4 and lamp.get("lights", 0) >= 3
+        if aligned and lit and lamp.get("beam") == 1:
             break
-    s.check("A lights B's torch (its spot, spill and glow lights)", lamp.get("lit") == 1 and lamp.get("lights", 0) >= 3,
+    s.check("A lights B's torch (its spot, spill and glow lights)", lit,
             "A's %s; B's own %s" % (lamp, own))
     # flashbeam (his item 13): A sees B's torch's visible beam in the air too (vr_flashlight_beams 2, the default).
     s.check("A draws B's torch's visible beam (flashbeam)", lamp.get("beam") == 1, "A's %s" % lamp)
     s.note("screenshot (A sees B's lit torch and its beam): %s" % a.screenshot("sees_B_beam"))
     s.check("A draws B's torch's model", lamp.get("shown") == 1, "A's %s" % lamp)
-    if lamp.get("at") and own.get("at"):
-        off = dist(lamp["at"], own["at"])
-        aim = sum(x * y for x, y in zip(lamp["dir"], own["dir"]))
+    if off is not None:
         s.metric("lamp_off", round(off, 2))
         s.metric("lamp_aim_cos", round(aim, 4))
-        s.check("A's copy of B's torch where B's is (within 2 units), pointing his way (cos >= 0.99)",
-                off <= 2.0 and aim >= 0.99, "%.2f units off, cos %.4f" % (off, aim))
+    s.check("A's copy of B's torch where B's is (within 2 units), pointing his way (cos >= 0.99)",
+            aligned, "after %d reports: A's %s; B's own %s" % (n, lamp, own))
     b.cmd("vr_flashlight_toggle")
     for n in range(1, 41):
         (la,) = reports(s, [a])
