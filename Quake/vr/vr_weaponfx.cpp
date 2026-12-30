@@ -938,8 +938,7 @@ void applyTracer(int ent, int hand, bool own, int slot, const glm::vec3& path, c
     {
         return; // (splitscreen: another drawn seat's client drew this tracer this frame: the tracers are shared)
     }
-    grass::addImpulse(path, 72.f, 0.75f);
-    grass::addImpulse(to, 44.f, 0.55f);
+    grass::shotImpact(to);
     // (cutburn: the cobwebs the pellet's line goes through torn; the moss it passes flicked; a few grass blades nicked)
     (void)ambwebs::shotLine(path, to);
     (void)ambmoss::shotLine(path, to);
@@ -1009,7 +1008,11 @@ void parseTracer(bool batch)
         for (int i = 0; i < 3; i++)
             to[i] = MSG_ReadCoord(cl.protocolflags);
         if (!msg_badread)
+        {
+            if (k == 0 && !CL_SeatFxRepeat()) // one small muzzle puff for the entire spread
+                grass::addImpulse(path, 24.f, 0.2f);
             applyTracer(ent, hand, own, slot, path, from, to);
+        }
     }
 }
 

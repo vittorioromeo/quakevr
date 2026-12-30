@@ -432,9 +432,11 @@ struct GrassState
     za::Vector<za::U8>        cpuGrout;     // (1: a grout weed)
     za::U32                   drawCalls{0}; // grass::draw calls that reached the draw (vr_grass_test: none while off)
 
-    za::Array<Impulse, MAX_IMPULSES> impulses{};
-    int                              impulseCount{0};
-    double                           lastUpdateTime{0.0};
+    za::Array<Impulse, MAX_IMPULSES>   impulses{};
+    int                                impulseCount{0};
+    za::Array<glm::vec3, MAX_IMPULSES> shotHits{};
+    int                                shotFrame{-1}, shotCount{0};
+    double                             lastUpdateTime{0.0};
 
     // vr_grass_walk: an unseen walker crossing the grass ahead of you (a player's bend and wake), to watch the bend
     glm::vec3 walkerPos{0.f};
@@ -5236,6 +5238,18 @@ void testPlaced()
     }
     // A rocket's blast at the feet: its ring bends the blades it reaches.
     addImpulse(feet, 180.f, 1.8f);
+    // A tight spread and its impact messages, then a pellet in a different patch.
+    const glm::vec3 target = feet + glm::vec3{256.f, 0.f, 0.f};
+    const int       before = state.impulseCount;
+    for (int i = 0; i < 12; ++i)
+    {
+        const glm::vec3 hit = target + glm::vec3{0.f, static_cast<float>(i), 0.f};
+        shotImpact(hit - glm::vec3{4.f, 0.f, 0.f});
+        shotImpact(hit);
+    }
+    testCheck(state.impulseCount == before + 1, "overlapping pellets and tracer ends share one ripple");
+    shotImpact(target + glm::vec3{0.f, 80.f, 0.f});
+    testCheck(state.impulseCount == before + 2, "a distant pellet makes its own ripple");
     grassTest.phase  = TestPhase::Blast;
     grassTest.frames = 0;
 }
@@ -7126,6 +7140,7 @@ void worldReset()
 {
     grasshands::resetRemote();
     state.impulseCount   = 0;
+    state.shotFrame      = -1;
     state.uboFrame       = -1;
     state.lastUpdateTime = 0.0;
     state.walkerLeft     = 0.f;
@@ -7541,6 +7556,28 @@ glm::vec3 bendCentre()
 void bendInfoAt(const char* who, const glm::vec3& at)
 {
     bendInfoLines(who, at);
+}
+
+void shotImpact(const glm::vec3& pos)
+{
+    // TraceAttack sends TE_GUNSHOT four units short of the tracer end. Coalesce both and nearby
+    // pellets before shaking branches, even with grass disabled. Widely spaced hits still ripple.
+    if (state.shotFrame != host_framecount)
+    {
+        state.shotFrame = host_framecount;
+        state.shotCount = 0;
+    }
+    for (int i = 0; i < state.shotCount; ++i)
+    {
+        const glm::vec3 delta = pos - state.shotHits[static_cast<za::SizeT>(i)];
+        if (glm::dot(delta, delta) < 24.f * 24.f)
+            return;
+    }
+    if (state.shotCount < MAX_IMPULSES)
+    {
+        state.shotHits[static_cast<za::SizeT>(state.shotCount++)] = pos;
+        addImpulse(pos, 36.f, 0.45f);
+    }
 }
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)
@@ -8146,6 +8183,11 @@ glm::vec3 light(const msurface_t* s, const glm::vec3& pos, za::U16 styles[4])
 } // namespace surf
 
 } // namespace qvr::grass
+
+extern "C" void VR_GrassShotImpact(const vec3_t pos)
+{
+    qvr::grass::shotImpact({pos[0], pos[1], pos[2]});
+}
 
 extern "C" void VR_GrassImpulse(const vec3_t pos, float radius, float strength)
 {

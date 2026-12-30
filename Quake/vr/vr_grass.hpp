@@ -94,6 +94,8 @@ void                    bendInfoAt(const char* who, const glm::vec3& at);
 
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);
+// Pellets landing together (including the impact message for a tracer) disturb one patch.
+void shotImpact(const glm::vec3& pos);
 
 // For vr_grass_burn_test (vr_grassburn.cpp): the grass built for this map with blades kept, a land blade's root (the
 // whole map grown once), the next `draws` grass draws counted on the GPU and their samples kept once done.

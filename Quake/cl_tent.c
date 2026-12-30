@@ -272,7 +272,7 @@ void CL_ParseTEnt (void)
 		CL_SeatDecalTE (QVR_DECAL_TE_GUNSHOT, pos); // QVR: a mark
 		R_RunParticleEffect (pos, vec3_origin, 0, 20);
 		CL_SeatImpactTE (QVR_DECAL_TE_GUNSHOT, pos); // QVR: by the surface's material
-		VR_GrassImpulse (pos, 52.f, 0.7f); // QVR: grass blast ripple (vr/vr_grass.cpp)
+		VR_GrassShotImpact (pos);
 		VR_AmbWebsHit (pos, 4.f, false); // QVR: a cobweb it hit torn (vr/vr_amb_webs.cpp)
 		break;
 
