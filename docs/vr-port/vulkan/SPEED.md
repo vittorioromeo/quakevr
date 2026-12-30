@@ -393,3 +393,33 @@ Each route ran once after the benchmark marker fix, with the headset clock, fixe
 | AD Sepulcher | 90 | 0.75 | 88.47 | 7.99 / 14.66 | 4.86 / 9.64 | 41 |
 
 An XR interval is counted when the next predicted display time advances by more than one refresh. These counts cannot establish how many frames the compositor repeated. CPU and GPU work can overlap. E3M6 and E4M8 have CPU tails above the 8.33 ms budget. Both AD routes have CPU tails well over 11.11 ms while the GPU p99 remains below it.
+
+## Local model depth on Quest 3
+
+The local body, hands and held weapons used to draw their depth before shading. The desktop still does this.
+On the Quest 3, keeping either the hands' or the body's depth pass made later draws slower. In the same
+late HIP3M3 frame, the GPU took 9.0 ms with both, 9.1 with the hands alone, 9.0 with the body alone
+and 6.3–6.7 ms with neither. Shading once with depth writes retains the opaque surface. The world and
+translucent ghost hands have separate depth rules.
+
+Use `vr_alias_prepass_body -1` for Auto, `0` for direct shading or `1` to force the pre-pass. Auto selects direct
+shading on the mobile renderer. `stereo_single_es_test.sh` compares the images in both eyes with the local
+pre-pass on and off, including the view with four soldiers and a dismemberment.
+
+The table reports GPU time in ms on an Adreno 740 using the Android release build, mock tracking,
+1680 × 1760 per eye, the 120 Hz Standalone preset and scale 1. Dynamic resolution and spacewarp were off.
+Each setting ran twice in reverse order, 1,977 recorded frames per scene per run. These are unpaced
+engine timings with a fixed simulation step. They exclude the OpenXR compositor and display.
+
+| Scene | Pre-pass median | Direct median | Pre-pass p99 | Direct p99 |
+| --- | ---: | ---: | ---: | ---: |
+| HIP3M3 active monsters | 7.11 | 5.34 | 16.03 | 7.70 |
+| E1M1 six soldiers | 6.75 | 5.39 | 8.43 | 7.21 |
+| E3M6 route | 3.84 | 3.85 | 5.68 | 5.65 |
+| R2M7 active monsters | 4.96 | 4.80 | 6.75 | 6.35 |
+
+The largest difference came late in the HIP3M3 encounter. For a repeat, the E1M1 fight and E3M6
+route are in `Misc/quakevr/vulkan/quest_ab.py`. For the expansions, load the native campaign at skill 2,
+enable god mode and issue `vr_test_monsters 4`, `wait30` and `vr_test_monsters 2`. Include at least the next
+20 seconds of game time. Inspect CPU time separately from the GPU. The CPU still exceeded 8.33 ms
+at the 99th percentile in these encounters.

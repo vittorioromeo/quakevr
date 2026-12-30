@@ -9,6 +9,7 @@
 //     * S(model scale) * T(network model_offset)                               (post)
 
 #include "q_types.h"
+#include "vk/qvk.h"
 #include "vr_hand.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
@@ -315,10 +316,17 @@ extern "C" int VR_AliasDepthPrepass(const entity_t* e)
     {
         return vr_alias_prepass_world.value != 0.f ? 1 : 0; // (the A/B switch: 0 shaded as drawn, a draw a batch less)
     }
+    // Even just the hands' depth pass slows later opaque draws on Quest 3 (vulkan/SPEED.md).
+    // Shade the whole local rig as drawn on tilers. The world's batches have their own switch above.
+    const float prepass = vr_alias_prepass_body.value;
+    if (prepass < 0.f ? qvk_device()->tiler : prepass == 0.f)
+    {
+        return 0;
+    }
     const int group = VR_ViewEntityGroup(e);
     if (group == VR_DRAW_BODY || group == VR_DRAW_MIRROR)
     {
-        return vr_alias_prepass_body.value != 0.f ? 1 : 0;
+        return 1;
     }
     // Your hands and what they hold: the glove's shell over the hand and the fingers over the palm shaded the hands'
     // pixels about twice, a gun's own parts about 1.4 times (vr_model_fragments). Not while a morph shows a gun only

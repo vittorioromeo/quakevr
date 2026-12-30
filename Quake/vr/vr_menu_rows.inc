@@ -14818,11 +14818,13 @@ QVR_TOGGLE(vr_alias_cull_posed,
            "vr_alias_cull_posed: your body, its mirror image, the jointed hands and the ragdolls left out of each "
            "eye's view and each shadow map face their bones' box does not reach (On), or drawn into all of them "
            "(Off, as before). The same images either way.")
-QVR_TOGGLE(vr_alias_prepass_body,
-           "Body Pre-pass",
-           "vr_alias_prepass_body: your body drawn into the depth first, then shaded once a pixel (On, as before), or "
-           "shaded as drawn (Off): its skinning run once a view instead of twice. The same images either way; Off is "
-           "the Quest preset's when it measures faster there.")
+QVR_CYCLE(vr_alias_prepass_body,
+          "Body Pre-pass",
+          "Draw the local body, hands and held models into depth before shading them. Auto uses the extra pass "
+          "on desktop. On Quest, shading these models directly keeps later draws faster.",
+          {-1.f, "Auto"},
+          {0.f, "Off"},
+          {1.f, "On"})
 QVR_TOGGLE(vr_debug_head_pose,
            "Pose the Head (Unworn Tests)",
            "vr_debug_head_pose: for GPU tests on a headset lying on a table (OpenXR): the view drawn level at the Head "

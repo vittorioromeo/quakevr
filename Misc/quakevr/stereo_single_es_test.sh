@@ -16,11 +16,12 @@ GAME=$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr
 SHOT="vr_eyeshot 1; wait3"
 GRUNTS="vr_physics_spawn monster_army 56 -30;vr_physics_spawn monster_army 56 30;vr_physics_spawn monster_army 64 0;vr_physics_spawn monster_army 80 -55"
 # Allow the effects to settle before the first capture. The Vulkan programs
-# already support both views. Capture the next mode before real-time blood
-# shading or UI animations can advance independently of game time.
+# already support both views. Even with the game paused, a few combat pixels
+# alternate every frame in each mode. Match frame parity between captures
+# (the mode switch waits one extra frame for vr_stereo_single_ran).
 SCRIPT="vr_standalone_preset 0; vr_stereo_single 0; vr_dynres 0; sv_random_seed 7; vr_particle_seed 7; map e1m1; wait120; god 1; notarget"
 SCRIPT="$SCRIPT; setpos 1312 1150 -240 0 270 0; wait60; $GRUNTS; wait30; vr_limb_test 10; wait150; pause"
-SCRIPT="$SCRIPT; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; wait5; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
+SCRIPT="$SCRIPT; wait600; vr_stereo_single_info; $SHOT; vr_stereo_single_info; vr_stereo_single 1; vr_waituntil vr_stereo_single_ran == 1 20000; wait6; vr_stereo_single_info; $SHOT; vr_stereo_single_info"
 SCRIPT="$SCRIPT; vr_multiview_check; toggleconsole; quit"
 # shots <dir> <started>: the eye shots taken since <started> copied as shot1.L.png, shot1.R.png, ...; prints their count
 shots() {
@@ -32,9 +33,11 @@ shots() {
 }
 started="$S/started"
 touch "$started"
+# Compare Auto on a tiler (direct shading) with a forced depth pass for the entire local rig.
+MOBILE="${SCRIPT/vr_multiview_check;/vr_alias_prepass_body 1; wait5; $SHOT; vr_multiview_check;}"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-vkmobile" -Timeout 600 \
     -Filter "vr_stereo_single [01]|PIPELINE MISSED|vr_multiview_check|rror" \
-    -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT" > "$S/run.log" 2>&1
+    -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$MOBILE" > "$S/run.log" 2>&1
 n=$(shots "$S" "$started")
 # (the info line after the shot: the frames since the one before it, the shot's among them)
 two_pass() {
@@ -44,12 +47,21 @@ two_pass() {
 two_pass "$S/run.log" mobile
 info=$(grep -a -A1 "vr_stereo_single 1:" "$S/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "the shot frames single-pass"
+# Compare the pixels in two eye images. Return -1 if their sizes differ.
+pcdiff() {
+    python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
+        "$TREE/Misc/quakevr" "$1" "$2" 2>/dev/null
+}
 for eye in L R; do
+    d=""; e=""
     if [ "$n" -ge 2 ]; then
-        d=$(python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
-            "$TREE/Misc/quakevr" "$S/shot1.$eye.png" "$S/shot2.$eye.png" 2>/dev/null)
+        d=$(pcdiff "$S/shot1.$eye.png" "$S/shot2.$eye.png")
+    fi
+    if [ "$n" -ge 3 ]; then
+        e=$(pcdiff "$S/shot2.$eye.png" "$S/shot3.$eye.png")
     fi
     check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
+    check $([ "$n" -ge 3 ] && [ "$e" = "0" ] && echo 1 || echo 0) "eye $eye identical with local depth pre-pass (${e:-no shots} pixels differ)"
 done
 expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "the device draws both eyes in one pass"
 
@@ -69,11 +81,6 @@ n=$(shots "$P" "$P/started")
 two_pass "$P/run.log" desktop
 info=$(grep -a -A1 "vr_stereo_single 1:" "$P/run.log" | tr '\n' ' ')
 check $(grep -qE "multiview available; 3 of 3 frames single-pass" <<<"$info" && echo 1 || echo 0) "PC: the shot frames single-pass"
-# pcdiff <a> <b>: the pixels differing between two shots (-1: sizes differ)
-pcdiff() {
-    python -c "import sys; sys.path.insert(0, sys.argv[1]); from pixdiff_ab import read_png; a, b = read_png(sys.argv[2])[2], read_png(sys.argv[3])[2]; print(-1 if len(a) != len(b) else sum(a[i:i + 3] != b[i:i + 3] for i in range(0, len(a), 3)))" \
-        "$TREE/Misc/quakevr" "$1" "$2" 2>/dev/null
-}
 for eye in L R; do
     d=""; e=""
     if [ "$n" -ge 3 ]; then

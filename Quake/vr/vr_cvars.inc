@@ -864,10 +864,9 @@ QVR_CVAR(vr_alias_cull_posed, "1", CVAR_NONE)
 // (their bounds) drawn before the world too, armour shells before their wearers (vr_render.cpp VR_AliasPlayerFirst);
 // the same picture. 0: after the world, as before. Standalone sets it (the Quest's up-close GPU).
 QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
-// Debug > Profiling and Memory > Body Pre-pass: (C5c, QUEST_OPTIMISATIONS.md 6zn) 1 your body (and its mirror image) drawn into
-// the depth first, then shaded once a pixel, as before; 0 shaded as drawn: its skinning run once a view, not twice (the
-// Quest preset's choice when it measures faster: a tiler's own hidden surface removal does the pre-pass's work).
-QVR_CVAR(vr_alias_prepass_body, "1", CVAR_NONE)
+// Body Pre-pass includes the local hands and what they hold. Any one of their depth-only draws can slow
+// later opaque models on Adreno. Auto (-1) shades as drawn on tilers and keeps the pre-pass on desktop.
+QVR_CVAR(vr_alias_prepass_body, "-1", CVAR_NONE)
 // Debug > Profiling and Memory > Pose the Head: (C5d, QUEST_OPTIMISATIONS.md 6zo) for GPU tests on an unworn headset, OpenXR only:
 // 1 the rendered head set level at vr_debug_head_pitch degrees (down positive) and vr_debug_head_height high, its yaw kept, the eyes
 // with it (the layers still carry the runtime's poses); vr_debug_hands_front 1 also puts both hands in front of it at
