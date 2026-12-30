@@ -321,6 +321,30 @@ struct CarveScratch
     za::Vector<za::Vector<int>> bins, brushBins;
 };
 
+// Only the nearest polygon and point depend solely on position, the active polygons
+// and the query bounds. Keep path costs, timers and steering live on every call.
+struct Projection
+{
+    const dtQueryFilter* filter = nullptr;
+    za::U32              gen    = 0;
+    float                climb  = 0.f;
+    glm::vec3            at{};
+    dtPolyRef            ref = 0;
+    float                point[3]{};
+
+    bool changed(const dtQueryFilter& f, za::U32 generation, const glm::vec3& pos, float step = 0.f)
+    {
+        if (filter == &f && gen == generation && at == pos && climb == step)
+            return false;
+        filter = &f;
+        gen    = generation;
+        at     = pos;
+        climb  = step;
+        ref    = 0;
+        return true;
+    }
+};
+
 // One size class: its monsters' radius (half width) and height, its navmesh and query.
 struct NavClass
 {
@@ -332,6 +356,7 @@ struct NavClass
         glm::vec3 from{}, to{};
         float     result = -1.f;
     } lastReach;
+    Projection lastTarget; // Walkers of this size often chase the same point.
     // Edict slots, not pointers. The bitmap prevents duplicate slots across respawns and class changes.
     za::Vector<int>    pathOwners;
     za::Vector<za::U8> tracked;
@@ -426,9 +451,10 @@ enum class StepAction : int
 
 struct Agent
 {
-    int    klass = -1;
-    EntRef goal;
-    double repathAt = 0.0;
+    int        klass = -1;
+    EntRef     goal;
+    Projection standing;
+    double     repathAt = 0.0;
     // navshare's backoff: while its foe stays unreachable (the same foe polygon, the class's gen unchanged) each repath
     // waits twice as long as the last, up to vr_nav_unreach_backoff_max; repathBase is when the plain interval ends (a
     // sight check there), healthAt its health at the search (hurt: at once).
@@ -6758,9 +6784,13 @@ float steer(edict_t* ent, edict_t* goal)
     const int            slotBefore = a.slot;
     const glm::vec3      aim        = approach(ent, *c, a, num, goalNum, pos, goalPos, now);
     const glm::vec3      startRc = toRc(pos), goalRc = toRc(aim);
-    dtPolyRef            startRef = 0;
-    float                startPt[3];
-    if (!startPoly(*c, &startRc.x, 32.f, filt, &startRef, startPt))
+    Projection&          standing = a.standing;
+    const bool           moved    = standing.changed(filt, c->gen, startRc, vr_nav_climb.value);
+    if ((moved || a.klass != klass) && !startPoly(*c, &startRc.x, 32.f, filt, &standing.ref, standing.point))
+        standing.ref = 0;
+    const dtPolyRef startRef = standing.ref;
+    const float*    startPt  = standing.point;
+    if (!startRef)
     {
         a.why = whyOffMesh;
         a.path.clear();
@@ -6823,15 +6853,20 @@ float steer(edict_t* ent, edict_t* goal)
     {
         ++shareStats.why[why];
         const float goalExt[3] = {64.f, 96.f, 64.f};
-        dtPolyRef   endRef     = 0;
-        float       endPt[3];
-        if (dtStatusFailed(c->query->findNearestPoly(&goalRc.x, goalExt, &filt, &endRef, endPt)) || !endRef)
+        Projection& target     = c->lastTarget;
+        if (target.changed(filt, c->gen, goalRc) &&
+            dtStatusFailed(c->query->findNearestPoly(&goalRc.x, goalExt, &filt, &target.ref, target.point)))
+            target.ref = 0;
+        const dtPolyRef endRef = target.ref;
+        if (!endRef)
         {
             a.why = whyNoPath;
             a.path.clear();
             ++navState.fallbacks;
             return -1.f;
         }
+        float endPt[3]; // A partial path can move its end. Preserve the shared projection.
+        ZA_MEMCPY(endPt, target.point, sizeof(endPt));
         dtPolyRef buf[maxPath];
         int       n = 0;
         (void)chaseSearch(*c, a, klass, startRef, endRef, startPt, endPt, filt, buf, &n);
