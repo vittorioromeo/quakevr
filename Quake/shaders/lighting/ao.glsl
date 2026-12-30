@@ -21,24 +21,29 @@ float AOEdge(vec3 a, vec3 b, vec3 n)
 	float v = (0.8543985 + (0.4965155 + 0.0145206 * y) * y) / (3.4175940 + (4.1616724 + y) * y);
 	return dot(n, cross(a, b)) * (x > 0.0 ? v : 0.5 * inversesqrt(max(1.0 - x * x, 1e-7)) - v);
 }
-float AOFace(vec3 p, vec3 n, vec3 o, vec3 u, vec3 w) // a box face (centre o, half edges u and w, u x w outwards)
-{
-	vec3 a = normalize(o - u - w - p), b = normalize(o + u - w - p), c = normalize(o + u + w - p), d = normalize(o - u + w - p);
-	return AOEdge(a, b, n) + AOEdge(b, c, n) + AOEdge(c, d, n) + AOEdge(d, a, n);
-}
 // A box's occlusion at p (normal n; both in its frame; r its half sizes): the form factor of the faces facing p. Not
 // clipped at p's horizon: a box partly behind the surface counts less than it should. A face in p's own plane (a wall
 // flush with a door or a lift's side) is not seen: its polygon would wind round p and count as the whole hemisphere.
 float AOBox(vec3 p, vec3 n, vec3 r)
 {
-	vec3 s = sign(p);
-	float sum = 0.0;
-	if (abs(p.x) > r.x + 0.125)
-		sum += AOFace(p, n, vec3(s.x * r.x, 0.0, 0.0), s.x > 0. ? vec3(0.0, r.y, 0.0) : vec3(0.0, 0.0, r.z), s.x > 0. ? vec3(0.0, 0.0, r.z) : vec3(0.0, r.y, 0.0));
-	if (abs(p.y) > r.y + 0.125)
-		sum += AOFace(p, n, vec3(0.0, s.y * r.y, 0.0), s.y > 0. ? vec3(0.0, 0.0, r.z) : vec3(r.x, 0.0, 0.0), s.y > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, 0.0, r.z));
-	if (abs(p.z) > r.z + 0.125)
-		sum += AOFace(p, n, vec3(0.0, 0.0, s.z * r.z), s.z > 0. ? vec3(r.x, 0.0, 0.0) : vec3(0.0, r.y, 0.0), s.z > 0. ? vec3(0.0, r.y, 0.0) : vec3(r.x, 0.0, 0.0));
+	// Reflect p and its normal into the positive octant. Adjacent faces traverse
+	// their common edge in opposite directions, leaving only the silhouette.
+	n *= mix(vec3(1.0), vec3(-1.0), lessThan(p, vec3(0.0)));
+	p = abs(p);
+	bvec3 face = greaterThan(p, r + 0.125);
+	if (!any(face))
+		return 0.0;
+	vec3 hi = r - p, lo = -r - p;
+	// Follow +x, +xy, +y, +yz, +z, +zx. Each absent face substitutes the
+	// +xyz corner. For a single face the extra out-and-back edge cancels.
+	vec3 a = normalize(face.x ? vec3(hi.x, lo.yz) : hi);
+	vec3 b = normalize(vec3(hi.xy, lo.z));
+	vec3 c = normalize(face.y ? vec3(lo.x, hi.y, lo.z) : hi);
+	vec3 d = normalize(vec3(lo.x, hi.yz));
+	vec3 e = normalize(face.z ? vec3(lo.xy, hi.z) : hi);
+	vec3 f = normalize(vec3(hi.x, lo.y, hi.z));
+	float sum = AOEdge(a, b, n) + AOEdge(b, c, n) + AOEdge(c, d, n)
+	          + AOEdge(d, e, n) + AOEdge(e, f, n) + AOEdge(f, a, n);
 	return clamp(-sum, 0.0, 1.0);
 }
 // An ellipsoid's occlusion at q (normal m; both in its unit sphere's space): a sphere's form factor, s^2 cos (s the
