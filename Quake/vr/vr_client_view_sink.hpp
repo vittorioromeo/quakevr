@@ -110,7 +110,6 @@ struct Hooks
     void (*highlightsEvent)(const char* kind, float score, const char* subject, const char* detail, double since) = nullptr;
     void (*ragdollWatchGetup)(int num, double from, double until) = nullptr;
     void (*drillObserveCarve)(int seat, const glm::vec3& centre)  = nullptr;
-    void (*foegrabPrintPins)()                                    = nullptr;
 
     // Motion recorder / playback
     bool (*motionGameClockFixed)()               = nullptr;

@@ -734,10 +734,8 @@ za::Vector<Item> pageDebugTests()
             .help("Three knights with guns ahead wearing packs: back on, side on and knocked down (vr_wornpack_test 12)."),
         command("Death Knights Wearing Packs There", "vr_wornpack_test 22")
             .help("Three death knights with guns ahead wearing packs: back on, side on and knocked down (vr_wornpack_test 22)."),
-        command("Worn Backpacks: Pulling Lifts", "developer 1; vr_wornpack_test 3")
-            .help("A grunt held by its pack lifted by a strong pull (not a gentle one), carried and thrown with the pack on "
-                  "its chest; a knocked-down one dragged, then lifted; hits and the force grab still take packs off "
-                  "(vr_wornpack_test 3; 13 knights, 23 death knights, 33 enforcers; ends on \"wornpull: N passed, M failed\")."),
+        command("Worn Backpacks: Grip and Throw", "developer 1; vr_wornpack_test 3")
+            .help("Grip, carry and throw a grunt by its pack, drag a fallen grunt, then check damage and loot. (vr_wornpack_test 3; 13 knights, 23 death knights, 33 enforcers; ends on \"wornpull: N passed, M failed\")."),
         command("Enforcer's Lift Zone", "developer 1; vr_wornpack_test 5")
             .help("An enforcer has a lift zone on the pack in its model, whatever it holds; nothing takes "
                   "it off; its own loot drops (vr_wornpack_test 5; ends on \"wornpack: N passed, M failed\")."),
@@ -1340,16 +1338,9 @@ za::Vector<Item> pageDebugTests()
             .help("Sets the nearest monster 300 units away after you and starts its ranged attack; until it ends you are "
                   "held 60 degrees off its facing (circling it faster than it turns). Prints each shot (bent, waited) "
                   "and its hits on you. Other angles and distances: vr_test_aimcone <distance * 1000 + degrees>."),
-        command("Who Is Held?", "vr_foegrab_status")
-            .help("vr_foegrab_status: each hand holding an enemy, its hold, how firmly the enemy is held in all, how far "
-                  "the hand is from the spot it holds (Combat > Holding Enemies); an enemy held on as a ragdoll after a "
-                  "throw or a lift: where its pelvis is from you, how far each held limb is from its hand."),
+        command("Who Is Held?", "vr_foegrab_status").help("Show the player, hand, enemy and body part for each grip."),
         command("A Grunt Within Reach", "vr_test_spawn 0; vr_test_spawn_dist 36; impulse 241")
-            .help("A grunt 36 units ahead, facing you: close enough to hold with both hands and lift (Combat > Holding "
-                  "Enemies > Lift: pull up) or judo-throw (turn it over to a side)."),
-        command("Walk the Nearest Away", "vr_foegrab_walk_test 110 1")
-            .help("vr_foegrab_walk_test 110 1: the live monster nearest you walks straight away from you at 110 units/s "
-                  "for a second; how far it got is printed. Held, it should hardly move (A Grunt Ahead first)."),
+            .help("Place a grunt within reach of both hands."),
         row(opt::vr_legsweep_debug),
         command("Leg Sweep Table", "vr_legsweep_table")
             .help("vr_legsweep_table: every weapon's and some props' length, cross-section, slenderness and blade, and "
@@ -1374,32 +1365,13 @@ za::Vector<Item> pageDebugTests()
             .help("vr_foegrab_necksnap_debug: over the humanoid you hold (else the nearest), its head zone, where each "
                   "hand holds, the hand line's twist against Twist Angle (Combat > Holding Enemies > Neck Snap, Show "
                   "Diagnostic)."),
-        toggle("Lift Diagnostic", "vr_foegrab_lift_debug")
-            .help("vr_foegrab_lift_debug: over the humanoid you hold (else the nearest), your hands' pull up against Lift "
-                  "Speed and 45 degrees, your reach, what stops a lift now and the last try (Combat > Holding Enemies > "
-                  "Lift, Show Diagnostic)."),
-        toggle("Leg Grab Diagnostic", "vr_foegrab_leggrab_debug")
-            .help("vr_foegrab_leggrab_debug: over the humanoid you hold (else the nearest), the part of its legs each hand "
-                  "holds, your pull towards you and up against Pull Speed and Leg Lift Speed, what stops a leg pull or "
-                  "lift now and the last try (Combat > Holding Enemies > Leg Grabs, Show Diagnostic)."),
-        toggle("Judo Throw Diagnostic", "vr_foegrab_throw_debug")
-            .help("vr_foegrab_throw_debug: over the enemy you hold (else the nearest), your hands' turn and speed against "
-                  "Turn to Throw and Hands' Speed, the turn's way, what stops a throw now and the last try (Combat > "
-                  "Holding Enemies > Two-Hand Throw, Show Diagnostic)."),
         command("Hurt the Held to 30%", "vr_foegrab_hurt 0.3")
-            .help("vr_foegrab_hurt 0.3: the enemy you hold (else the one nearest you) is left with 30% of its full health: "
-                  "a death knight, an ogre or a fiend can then be thrown (Combat > Holding Enemies, Hurt Below)."),
+            .help("Reduce the held or nearest enemy to 30% health to test its resistance."),
         command("Heal the Held", "vr_foegrab_hurt 1")
             .help("vr_foegrab_hurt 1: the enemy you hold (else the one nearest you) at its full health again."),
         command("Snap the Nearest Neck", "vr_foegrab_necksnap_test")
             .help("vr_foegrab_necksnap_test: the humanoid nearest you has its neck snapped as both hands would (standing, "
                   "knocked down first), no hands holding it: see its head flop (Broken Neck Flops)."),
-        command("Throw the Nearest Left", "vr_foegrab_throw_test 0")
-            .help("vr_foegrab_throw_test 0: the monster nearest you thrown to your left as both hands' turn would (its kind "
-                  "and health decide; no hands needed). The console traces its fall: its torso's lean, its feet, its head "
-                  "(Combat > Holding Enemies > Topple)."),
-        command("Throw the Nearest Right", "vr_foegrab_throw_test 1").help("vr_foegrab_throw_test 1: the same, to your right."),
-        command("Throw the Nearest at You", "vr_foegrab_throw_test 2").help("vr_foegrab_throw_test 2: the same, towards you."),
         command("Smash a Corpse into a Wall", "developer 1; vr_ragsmash_test 1")
             .help("A grunt ahead killed 48 units off the nearest wall, its corpse flung at the wall hard (it thuds and "
                   "bloodies the wall), then softly (nothing): Impact Sound and Blood (vr_ragsmash_test 1; ends on "
@@ -1475,10 +1447,6 @@ za::Vector<Item> pageDebugTests()
         command("Impacts: Drop You onto the Nearest Standing One", "developer 1; vr_knockdown_test 56; vr_knockdown_test 59")
             .help("You put Drop Height (vr_test_drop_height, 256) units over the nearest standing monster's head: landing "
                   "on it crushes its head (Landing Crush, Crush Standing Ones)."),
-        command("Manhandle: the Nearest Staggered Now", "developer 1; vr_knockdown_debug 1; vr_knockdown_test 54")
-            .help("The nearest standing monster counts as just staggered: grab it with one hand within Grab While "
-                  "Staggered (Holding Enemies) and it goes down in your hand. vr_knockdown_test 55: its health to a fifth "
-                  "(Grab When Weak)."),
         command("Why Can't I Knock It Down?", "developer 1; vr_knockdown_test 10; vr_ragdoll_list")
             .help("vr_knockdown_test 10: why a shove, a throw or a lift of the nearest living monster makes no ragdoll "
                   "now: each gate (its knockdown chance, canragdoll, can stagger, stamina) and the ragdoll pool as the "

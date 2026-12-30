@@ -1,3 +1,4 @@
+#include "vr_foegrab.hpp"
 #include "gl_model.h"
 #include "vr_motion_capture.hpp"
 #include "vr_motion.hpp"
@@ -134,7 +135,7 @@ void sampleEntities(edict_t* player, SnapshotSink emit)
         s.enemy     = e->v.enemy ? NUM_FOR_EDICT(PROG_TO_EDICT(e->v.enemy)) : 0;
         s.knockdown = progs::fieldFloatOr(e, f.vr_knockdown, 0.f);
         s.corpse    = progs::fieldFloatOr(e, f.vr_corpse, 0.f);
-        s.held      = progs::fieldFloatOr(e, f.vr_foegrab_hold, 0.f);
+        s.held      = foegrab::holds(player, e) ? 1.f : 0.f;
         s.armour    = e == player ? e->v.armorvalue : 0.f;
         s.extra     = e == player ? e->v.currentammo : progs::fieldFloatOr(e, f.vr_ag_wid, 0.f);
         emit(s);

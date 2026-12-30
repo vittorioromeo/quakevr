@@ -47,36 +47,6 @@ float VR_FoeGrab_Size (Ent m)
 	return 2.0f;
 }
 
-// vr_foegrab.qc:34
-float VR_FoeGrab_Strength (Ent m, float, float)
-{
-	QCPP_FN (VR_FoeGrab_Strength);
-	float s;
-	// (its monster group's, Combat > Monster Groups; below 0: as below)
-	float own = bi::monstergroupget (m, qk::MGP_HOLD);
-	if (own >= 0.0f)
-	{
-		s = own;
-	}
-	else
-	{
-		if (qvr::vr_foegrab_by_mass.value != 0.0f)
-		{
-			float light = qvr::vr_foegrab_mass_light.value;
-			float heavy = qbi::max_ (light + 1.0f, qvr::vr_foegrab_mass_heavy.value);
-			s = (heavy - qc::VR_Grapple_MonsterMass (m)) / (heavy - light);
-		}
-		else
-		{
-			float size = qc::VR_FoeGrab_Size (m);
-			s = size == 0.0f
-			        ? qvr::vr_foegrab_strength_small.value
-			        : (size == 1.0f ? qvr::vr_foegrab_strength_medium.value : qvr::vr_foegrab_strength_large.value);
-		}
-	}
-	return qbi::min_ (1.0f, qbi::max_ (0.0f, s));
-}
-
 // vr_foegrab.qc:59
 // A hand on a limb is direct contact, including when a second player picks up a
 // downed monster. Preserve an existing fight, a dummy and a charmed ally.
@@ -125,23 +95,6 @@ float VR_FoeGrab_Taken (Ent m, float xHand, float)
 	return 0.f;
 }
 
-// vr_foegrab.qc:75
-float VR_FoeGrab_Released (Ent, float xHand, float xWhy)
-{
-	const FnFrame frame (fnum::VR_FoeGrab_Released);
-	if ((xWhy == 1.0f) || (xWhy == 2.0f))
-	{
-		// torn from the hand
-		qc::VR_Haptic_FoeTorn (xHand);
-		return 0.0f;
-	}
-	if ((xWhy == 4.0f) || (xWhy == 5.0f))
-	{
-		// thrown down
-		qc::VR_Haptic_FoeDown (xHand);
-	}
-	return 0.0f;
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

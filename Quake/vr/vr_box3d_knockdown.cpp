@@ -38,7 +38,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_mgroups.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "cvars/vr_cvars_foegrab.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_flatkick.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -641,15 +641,17 @@ namespace
 // whose stagger that grab began, limbAlive.)
 [[nodiscard]] bool activeLiving(edict_t* ent)
 {
-    if (vr_ragdoll_active.value == 0.f || !ent || ent->free || ent->v.health <= 0.f)
+    if (!ent || ent->free || ent->v.health <= 0.f)
     {
         return false;
     }
     const ActiveClass* c = limbClassOf(ent);
-    if (!c || !c->grabOnly)
-    {
-        return c != nullptr;
-    }
+
+    if (!c)
+        return false;
+    // Limb grabs can drive a living body even when active deaths are off.
+    if (!c->grabOnly && vr_ragdoll_active.value != 0.f)
+        return true;
     const int            num = NUM_FOR_EDICT(ent);
     const RagdollBodies* r   = world ? ragdollOf(num) : nullptr;
     return world && (world->limbTaking == num || (r && r->limbAlive));
@@ -954,14 +956,15 @@ bool ragdollCanStagger(edict_t* ent)
 
 bool ragdollCanLimbGrab(edict_t* ent)
 {
-    if (!world || vr_ragdoll_active.value == 0.f || vr_ragdoll_active_stagger.value == 0.f || !ent || ent->free ||
-        ent->v.health <= 0.f || !canRagdoll(ent) || liquidAt(vec(ent->v.origin)))
+    if (!world || !ent || ent->free || ent->v.health <= 0.f || !canRagdoll(ent))
     {
         return false;
     }
     const ActiveClass* c = limbClassOf(ent);
-    // (A grab-only kind in the air, a fiend's leap: not taken so; the standing hold's, as before.)
-    return c && (!c->grabOnly || (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0);
+
+    // Do not catch a leaping animal. A submerged one has no floor to stand on.
+    return c && !hasFlag(ent, FL_FLY) && vr_ragdoll_active_stagger.value != 0.f &&
+           (!c->grabOnly || hasFlag(ent, FL_ONGROUND) || liquidAt(vec(ent->v.origin)));
 }
 
 bool ragdollLimbThrashes(edict_t* ent)
@@ -1286,7 +1289,7 @@ namespace
 void staggerBegin(RagdollBodies& r, edict_t* ent, const glm::vec3& dir, float push, float balance, float travel, float recoverAt, bool sure)
 {
     const ActiveClass* ac = limbClassOf(ent);
-    r.limbAlive           = ac && ac->grabOnly;
+    r.limbAlive           = r.limbAlive || (ac && ac->grabOnly) || (world && world->limbTaking == r.num);
     beginLiving(r, ent);
     ragactive::StaggerInfo si;
     si.dir       = dir;
@@ -1675,6 +1678,9 @@ namespace
 bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    // Floating bodies skip the foot-pinned stagger and go straight to a free grip.
+    if (rp)
+        rp->limbAlive = true;
     if (!rp || !rp->active.on || !rp->active.stagger.on || rp->active.stagger.outcome != ragactive::Outcome::Going)
     {
         return false;

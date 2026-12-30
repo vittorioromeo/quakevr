@@ -135,18 +135,13 @@ struct Bindings
     {
         func_t HeadZone{0};
         func_t HeadLeft{0};
-        func_t Released{0};
-        func_t Strength{0};
         func_t Taken{0};
-        func_t Throw{0};
         func_t HandOver{0};
-        func_t Manhandle{0};
         func_t RagGrab{0}; // (VR_FoeGrab_RagGrab: a limb grab, vr_foegrab.cpp limbGrab)
         func_t BreakFree{0};
         func_t ShoveKeys{0}; // (VR_FoeGrab_ShoveKeys: a held one's Shove pose keys, vr_foegrab.cpp shoveOffStep)
         func_t NeckSnap{0};
-        func_t LimbRip{0}; // (VR_FoeGrab_LimbRip: a limb torn off, vr_foegrab_rip.cpp)
-        func_t Lift{0};
+        func_t LimbRip{0};      // (VR_FoeGrab_LimbRip: a limb torn off, vr_foegrab_rip.cpp)
         func_t MonsterMass{0};  // VR_Grapple_MonsterMass
         func_t LegSweepDown{0}; // VR_LegSweep_Down
     } foegrab;

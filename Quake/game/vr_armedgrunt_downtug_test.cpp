@@ -59,7 +59,7 @@ Str VR_AGDT_MName (float m)
 {
 	QCPP_FN (VR_AGDT_MName);
 	int ternary, ternary_77501, ternary_77502;
-	// string(float m) VR_AGDT_MName = { return m == 0 ? "shove" : m == 1 ? "charge" : m == 2 ? "lift" : "judo"; };
+	// string(float m) VR_AGDT_MName = { return m == 0 ? "shove" : m == 1 ? "charge" : m == 2 ? "upwards" : "sideways"; };
 	if (m == 0.0f)
 	{
 		ternary = QS ("shove").id ();
@@ -73,11 +73,11 @@ Str VR_AGDT_MName (float m)
 	{
 		if (m == 2.0f)
 		{
-			ternary_77502 = QS ("lift").id ();
+			ternary_77502 = QS ("upwards").id ();
 		}
 		else
 		{
-			ternary_77502 = QS ("judo").id ();
+			ternary_77502 = QS ("sideways").id ();
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -342,7 +342,6 @@ void VR_AGDT_Down ()
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 		glm::vec3 back = G->v_forward * -1.0f;
 		r = 0.0f;
-		int oldself = G->self.ofs ();
 		switch (qcpp_case (G->vr_agdt_m))
 		{
 			case 0:
@@ -358,15 +357,10 @@ void VR_AGDT_Down ()
 				                        1.0f,
 				                        QS ("the test's charge"));
 				break;
-			case 2:
-				G->self = Ent (p);
-				r = qc::VR_FoeGrab_Lift (Ent (g_), qvr::vr_foegrab_lift_up.value, 1.0f);
-				G->self = Ent (oldself);
-				break;
 			default:
-				G->self = Ent (p);
-				r = qc::VR_FoeGrab_Throw (Ent (g_), E (g_)->angles.y + 90.0f, -1.0f);
-				G->self = Ent (oldself);
+				r = qc::VR_Knockdown_Start (Ent (g_));
+				if (r)
+					bi::ragdollfling (Ent (g_), (G->vr_agdt_m == 2.0f ? glm::vec3 (0, 0, 3.0f) : G->v_right * 4.0f) * u);
 				break;
 		}
 		G->vr_agdt_t0 = G->time;

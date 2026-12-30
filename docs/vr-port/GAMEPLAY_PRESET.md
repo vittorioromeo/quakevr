@@ -75,7 +75,7 @@ match. It has no menu row and no board in the hub any more (Run Setup and the pr
 | `vr_stamina_speed` | tired, you run slower | 0 | 0 | 1 |  |
 | `vr_weight_stamina` | tired, things weigh more | 0 | 0 | 1 |  |
 | `vr_climb_stamina` | hanging from a hold tires you | 0 | 0 | 1 | ? |
-| `vr_foegrab` | an empty hand can hold a living enemy | 0 | 1 | 1 | ? |
+| `vr_foegrab_ragdoll` | grab living enemies by a limb or worn pack | 0 | 1 | 1 | |
 | `vr_embed` | blades stick in bodies and walls; 0: thrown axes alone | 0 | 1 | 1 |  |
 | `vr_grenade_catch` | grenades as physics you can catch and throw back (2 also yours); 0: Quake's | 0 | 2 | 2 |  |
 | `vr_grenade_shoot` | shots, blows and blasts set grenades off | 0 | 1 | 1 | ? |
@@ -115,7 +115,6 @@ Why each "?":
 - `vr_parry_stamina`: Light: stamina is not Quake's, off; but without it parry and bash have no cost.
 - `vr_shove_stamina`: as parry stamina.
 - `vr_climb_stamina`: Light: climbing stays (hands); its stamina off with the rest?
-- `vr_foegrab`: Classic: holding enemies is VR grabbing (which stays everywhere) but also a combat move; off?
 - `vr_grenade_shoot`: Light: shooting a grenade off is a physics bonus; kept?
 - `vr_weapon_recoil`: decided (2026-11-15): on in Classic too ("weapons don't seem to be subject to recoil").
 - `vr_teleporter_pair_exits`: Classic: only matters with seamless teleporters; Quake's marker exit for clarity.

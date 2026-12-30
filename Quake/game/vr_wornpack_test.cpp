@@ -601,7 +601,7 @@ void VR_WPT_HandsOnPack (Ent, Ent g_, float two)
 	G->vr_wpt_hand = QV (OFS_RETURN) - (G->v_forward * 3.0f);
 	if (two != 0.0f)
 	{
-		ternary = G->v_right * 2.0f;
+		ternary = G->v_right * -2.0f;
 	}
 	else
 	{
@@ -654,7 +654,7 @@ void VR_WPT_HandsBack (float step, float two)
 void VR_WPL_End ()
 {
 	QCPP_FN (VR_WPL_End);
-	bi::localcmd (QS ("-grabmain\n"));
+	bi::localcmd (QS ("-grabmain\n-graboff\n"));
 	qc::VR_WPT_End ();
 }
 
@@ -708,7 +708,8 @@ void VR_WPL_Standing (Ent p)
 	G->vr_wpt_frames = G->vr_wpt_frames + 1.0f;
 	int g_ = G->vr_wpt_g.ofs ();
 	int pk = E (g_)->vr_wp_pack.ofs ();
-	float stiff = qvr::vr_worn_backpack_lift_stiffness.value;
+	// Use a two-handed grip for the heavier groups.
+	const bool two = G->vr_wpt_kind == qk::VR_AM_KNIGHT || G->vr_wpt_kind == qk::VR_AM_DKNIGHT;
 	if (G->vr_wpt_state == 20.0f)
 	{
 		if (G->vr_wpt_frames == 1.0f)
@@ -716,27 +717,36 @@ void VR_WPL_Standing (Ent p)
 			g_ = qc::VR_WPT_Spawn (p, WID_SHOTGUN, 0.0f, 44.0f, 1.0f).ofs ();
 			Ent (g_).set (&qfields::netname, QS ("G"));
 			Ent (g_).set (&qfields::enemy, G->world);
+			// A full-strength knight can resist the lift until the hands slip.
+			// Exercise the carry and throw with a wounded knight instead.
+			if (two)
+			{
+				E (g_)->max_health = E (g_)->health;
+				E (g_)->health *= 0.25f;
+			}
 			G->vr_wpt_g = Ent (g_);
 			return;
 		}
-		qc::VR_WPT_HandsOnPack (p, Ent (g_), 0.0f);
+		qc::VR_WPT_HandsOnPack (p, Ent (g_), two);
 		if (G->vr_wpt_frames < 4.0f)
 		{
 			return;
 		}
 		if (G->vr_wpt_frames == 4.0f)
 		{
-			bi::localcmd (QS ("+grabmain\n"));
+			bi::localcmd (two ? QS ("+grabmain\n+graboff\n") : QS ("+grabmain\n"));
 			return;
 		}
-		// float s0 = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
-		float s0 = bi::ragdollbone (Ent (g_), glm::vec3 (5.0f, 1.0f, 1.0f), qk::QVR_WORNPACK);
+
+		const float s0 = bi::ragdollbone (Ent (g_), glm::vec3 (3.0f, 1.0f, 1.0f), qk::QVR_WORNPACK);
 		if ((s0 < 0.0f) && (G->vr_wpt_frames < 30.0f))
 		{
 			return;
 		}
-		t0 = (s0 >= 0.0f) && (E (pk)->vr_wp_state == qk::VR_WP_WORN) && !bi::isragdoll (Ent (g_));
-		game::checkf (t0, QS ("G's pack held by the hand while it stands (stretch %.1f units)"), s0);
+
+		t0 = s0 >= 0.0f && E (pk)->vr_wp_state == qk::VR_WP_WORN && bi::isragdoll (Ent (g_)) &&
+		     p->mainhand_held.ofs () == g_;
+		game::checkf (t0, QS ("Gripping a worn pack immediately holds its wearer as a ragdoll (stretch %.1f units)"), s0);
 		if (s0 < 0.0f)
 		{
 			qc::VR_WPL_End ();
@@ -745,66 +755,45 @@ void VR_WPL_Standing (Ent p)
 		G->vr_wpt_pull = E (p)->origin - E (g_)->origin;
 		G->vr_wpt_pull.z = 0.0f;
 		G->vr_wpt_pull = qbi::normalize (G->vr_wpt_pull);
-		G->vr_wpt_one = 0.0f;
-		G->vr_wpt_lifts0 = G->vr_wp_lifts;
+		if (two)
+			qc::VR_Test_Check (p->offhand_held.ofs () == g_ &&
+			                       bi::ragdollbone (Ent (g_), glm::vec3 (2.0f, 1.0f, 0.0f), qk::QVR_WORNPACK) >= 0.0f,
+			                   QS ("Both hands grip the pack on the same body"));
 		G->vr_wpt_frames = 0.0f;
 		G->vr_wpt_state = 21.0f;
 		return;
 	}
-	// float s = ragdollbone(g, [5, 1, cVR_MainHand], QVR_WORNPACK);
-	float s = bi::ragdollbone (Ent (g_), glm::vec3 (5.0f, 1.0f, 1.0f), qk::QVR_WORNPACK);
 	if (G->vr_wpt_state == 21.0f)
 	{
 		if (G->vr_wpt_frames <= 18.0f)
 		{
 			// (4 units back, then held there)
-			qc::VR_WPT_HandsBack (0.222222224f, 0.0f);
+			qc::VR_WPT_HandsBack (0.222222224f, two);
 		}
-		G->vr_wpt_one = qbi::max_ (G->vr_wpt_one, s * stiff);
-		if (G->vr_wpt_frames < 72.0f)
-		{
+
+		if (G->vr_wpt_frames < 24)
 			return;
-		}
-		t0 = !bi::isragdoll (Ent (g_)) && (E (pk)->vr_wp_state == qk::VR_WP_WORN) &&
-		     (G->vr_wp_lifts == G->vr_wpt_lifts0) && (G->vr_wp_rips == G->vr_wpt_rips0) && (s >= 0.0f);
-		F (OFS_RETURN) = qvr::vr_worn_backpack_lift_force.value;
-		game::checkf (t0,
-		              QS ("a gentle pull (4 units back, at most %.0f N of %g) neither lifts nor tears; still held"),
-		              G->vr_wpt_one,
-		              F (OFS_RETURN));
+		qc::VR_Test_Check (p->mainhand_held.ofs () == g_ && E (pk)->vr_wp_state == qk::VR_WP_WORN,
+		                   QS ("Gentle pull keeps pack and grip"));
 		G->vr_wpt_frames = 0.0f;
 		G->vr_wpt_state = 22.0f;
 		return;
 	}
 	if (G->vr_wpt_state == 22.0f)
 	{
-		if ((G->vr_wp_lifts == G->vr_wpt_lifts0) && (G->vr_wpt_frames < 108.0f))
+
+		if (G->vr_wpt_frames <= 12)
 		{
-			// (1.5 m/s)
-			qc::VR_WPT_HandsBack ((1.5f * qc::VRMetersToUnits ()) / 72.0f, 0.0f);
+			qc::VR_WPT_HandsBack ((1.5f * qc::VRMetersToUnits ()) / 72.0f, two);
 			return;
 		}
-		t0 = G->vr_wp_lifts == (G->vr_wpt_lifts0 + 1.0f);
-		if (QI (t0))
-		{
-			bi::isragdoll (Ent (g_));
-		}
-		t0 = ((t0 && F (OFS_RETURN)) && E (g_)->vr_knockdown) && E (g_)->health > 0.0f;
-		t1 = G->vr_wpt_frames / 72.0f;
-		bi::isragdoll (Ent (g_));
-		game::checkf (t0,
-		              QS ("a strong pull (1.5 m/s) lifts it after %.2f s at %.0f N (a ragdoll %g, knocked down %g)"),
-		              t1,
-		              G->vr_wp_lift_pull,
-		              F (OFS_RETURN),
-		              E (g_)->vr_knockdown);
 		// float f = ragdollbone(g, [2, 1, cVR_MainHand], QVR_WORNPACK);
 		float f = bi::ragdollbone (Ent (g_), glm::vec3 (2.0f, 1.0f, 1.0f), qk::QVR_WORNPACK);
 		t0 = ((E (pk)->vr_wp_state == qk::VR_WP_WORN) &&
 		      (bi::ragdollbone (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_WORNPACK) == 1.0f)) &&
 		     E (p)->mainhand_held.ofs () == g_ && (f >= 0.0f) && (G->vr_wp_rips == G->vr_wpt_rips0);
 		game::checkf (t0,
-		              QS ("lifted: the pack still on its ragdoll's chest, the hand holding it by the pack (%.0f N; holds %s)"),
+		              QS ("After a pull the pack still on its ragdoll's chest, the hand holding it by the pack (%.0f N; holds %s)"),
 		              f,
 		              E (QI (E (p)->mainhand_held.bits ()))->classname.bits ());
 		if (!bi::isragdoll (Ent (g_)) || (E (p)->mainhand_held.ofs () != g_))
@@ -826,27 +815,28 @@ void VR_WPL_Standing (Ent p)
 	{
 		if (G->vr_wpt_frames <= 72.0f)
 		{
-			// (30 units aside and 24 up in a second: a death knight's feet off the floor)
-			G->vr_wpt_hand = (G->vr_wpt_hand + (G->v_right * 0.416666657f)) + glm::vec3 (0.0f, 0.0f, 0.333333343f);
-			bi::localcmd (
-			    bi::sprintf (QS ("vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+			// (30 units aside and 42 up in a second: a death knight's feet off the floor)
+			G->vr_wpt_hand = (G->vr_wpt_hand + (G->v_right * 0.416666657f)) + glm::vec3 (0.0f, 0.0f, 0.583333333f);
+			qc::VR_WPT_HandsBack (0.0f, two);
 			return;
 		}
 		if (G->vr_wpt_frames == 73)
 		{
 			const glm::vec3 went = bi::limbpiece (Ent (g_), 0, 22) - G->vr_wpt_b0;
 			const float aside = qdot (went, G->v_right);
-			qc::VR_Test_Check (aside >= 15 && p->mainhand_held.ofs () == g_ && !G->vr_wpt_off,
-			                   bi::sprintf (QS ("carried: %.1f of 30 units aside, %.1f of 24 up, held by the pack (%g frames off)"),
+			qc::VR_Test_Check (aside >= 15 && p->mainhand_held.ofs () == g_ && (!two || p->offhand_held.ofs () == g_) &&
+			                       !G->vr_wpt_off,
+			                   bi::sprintf (QS ("carried: %.1f of 30 units aside, %.1f of 42 up, held by the pack (%g frames off)"),
 			                                aside,
 			                                went.z,
 			                                G->vr_wpt_off));
 		}
 		// Pause between the carry and the throw. The enforcer can still be
 		// swinging backwards by its pack when the sideways carry ends.
-		if (G->vr_wpt_frames < 121)
+		if (G->vr_wpt_frames < 150)
 			return;
-		qc::VR_Test_Check (p->mainhand_held.ofs () == g_ && !G->vr_wpt_off, QS ("held by the pack until the throw"));
+		qc::VR_Test_Check (p->mainhand_held.ofs () == g_ && (!two || p->offhand_held.ofs () == g_) && !G->vr_wpt_off,
+		                   QS ("held by the pack until the throw"));
 		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0, 22);
 		G->vr_wpt_frames = 0.0f;
 		G->vr_wpt_state = 24.0f;
@@ -856,15 +846,14 @@ void VR_WPL_Standing (Ent p)
 	{
 		t0 = 4.0f * qc::VRMetersToUnits ();
 		G->vr_wpt_hand = (G->vr_wpt_hand - (G->vr_wpt_pull * (t0 / 72.0f))) + glm::vec3 (0.0f, 0.0f, 0.5f);
-		bi::localcmd (
-		    bi::sprintf (QS ("vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
+		qc::VR_WPT_HandsBack (0.0f, two);
 		if (G->vr_wpt_frames == 10.0f)
 		{
-			bi::localcmd (QS ("-grabmain\n"));
+			bi::localcmd (QS ("-grabmain\n-graboff\n"));
 		}
 		return;
 	}
-	if (G->vr_wpt_frames < 46.0f)
+	if (G->vr_wpt_frames < 26.0f)
 	{
 		return;
 	}
@@ -963,8 +952,6 @@ void VR_WPL_Down (Ent p)
 			qc::VR_WPL_End ();
 			return;
 		}
-		G->vr_wpt_lifts0 = G->vr_wp_lifts;
-		Ent (pk).set (&qfields::vr_wp_peak, 0.0f);
 		G->vr_wpt_frames = 0.0f;
 		G->vr_wpt_state = 26.0f;
 		return;
@@ -982,15 +969,11 @@ void VR_WPL_Down (Ent p)
 		{
 			return;
 		}
-		t0 = ((E (pk)->vr_wp_state == qk::VR_WP_WORN) && (E (p)->mainhand_held.ofs () == b)) && 1.0f &&
-		     (G->vr_wp_rips == G->vr_wpt_rips0);
-		float t1 = G->vr_wp_lifts - G->vr_wpt_lifts0;
-		F (OFS_RETURN) = qvr::vr_worn_backpack_lift_force.value;
-		game::checkf (t0,
-		              QS ("B dragged slowly by the pack: kept (lifted %g; hardest pull %.0f N of %g)"),
-		              t1,
-		              E (pk)->vr_wp_peak,
-		              F (OFS_RETURN));
+		// The first wearer may land hard and lose its pack while we drag B.
+		// Check the actual joint on B instead of the global count of torn packs.
+		t0 = E (pk)->vr_wp_state == qk::VR_WP_WORN && p->mainhand_held.ofs () == b &&
+		     bi::ragdollbone (Ent (b), glm::vec3 (2.0f, 1.0f, 1.0f), qk::QVR_WORNPACK) >= 0.0f;
+		qc::VR_Test_Check (t0, QS ("B dragged slowly by the pack, still held"));
 		G->vr_wpt_hand = (G->vr_wpt_hand + (away * 30.0f)) + glm::vec3 (0.0f, 0.0f, 20.0f);
 		bi::localcmd (
 		    bi::sprintf (QS ("vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
@@ -998,18 +981,14 @@ void VR_WPL_Down (Ent p)
 		G->vr_wpt_state = 27.0f;
 		return;
 	}
-	if ((G->vr_wp_lifts == G->vr_wpt_lifts0) && (G->vr_wpt_frames < 36.0f))
-	{
+
+	if (G->vr_wpt_frames < 12)
 		return;
-	}
-	t0 = (G->vr_wp_lifts == (G->vr_wpt_lifts0 + 1.0f)) && (E (pk)->vr_wp_state == qk::VR_WP_WORN) &&
+	t0 = E (pk)->vr_wp_state == qk::VR_WP_WORN &&
 	     (bi::ragdollbone (Ent (b), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_WORNPACK) == 1.0f) &&
-	     (E (p)->mainhand_held.ofs () == b) && (G->vr_wp_rips == G->vr_wpt_rips0);
-	game::checkf (t0,
-	              QS ("B yanked: lifted by its pack at %.0f N (hardest %.0f), never torn (%g rips), still held"),
-	              G->vr_wp_lift_pull,
-	              E (pk)->vr_wp_peak,
-	              G->vr_wp_rips - G->vr_wpt_rips0);
+	     p->mainhand_held.ofs () == b && bi::ragdollbone (Ent (b), glm::vec3 (2.0f, 1.0f, 1.0f), qk::QVR_WORNPACK) >= 0.0f;
+
+	qc::VR_Test_Check (t0, QS ("B yanked by the pack, still held"));
 	bi::localcmd (QS ("-grabmain\n"));
 	G->vr_wpt_frames = 0.0f;
 	G->vr_wpt_state = 28.0f;

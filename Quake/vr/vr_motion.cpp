@@ -167,20 +167,6 @@ const za::Vector<Category> categoryList = {
         {any, {"axe", "Axe"}, {"slow", "Too Slow"}, {"brush", "Barely Touched"}, {"walk", "Walked Into It"},
             {"blade", "Blade (a cut)"}, {"not_level", "Not Level"}, {"short", "Too Short (crate, brick)"},
             {"high", "Too High"}}},
-    // Lifts and judo throws (archive/ROUND22.md, "Lift and judo throw takes"): both hands on the training dummy pulling it up
-    // (vr_foegrab_lift: the "lift" event) or turning it down (the two-hand throw: the "judothrow" event).
-    {{"lift", "Lift Expected"},
-        {any, {"straight", "Straight Up"}, {"fast", "Fast"}, {"angled", "Angled"}, {"close", "Close to You"},
-            {"far", "Far from You"}}},
-    {{"no_lift", "Lift Not Expected"},
-        {any, {"slow", "Too Slow"}, {"sideways", "Sideways"}, {"too_far", "Too Far from You"},
-            {"one_hand", "One Hand"}, {"adjusting", "Adjusting the Grip"}, {"throw", "A Throw"}}},
-    {{"judo_throw", "Judo Throw Expected"},
-        {any, {"left", "To the Left"}, {"right", "To the Right"}, {"towards", "Towards You"}, {"away", "Away from You"},
-            {"fast", "Fast"}, {"hip", "Hip Throw"}}},
-    {{"no_judo_throw", "Judo Throw Not Expected"},
-        {any, {"slow", "Too Slow"}, {"small", "Too Small a Turn"}, {"shove", "A Shove"}, {"lift", "A Lift"},
-            {"one_hand", "One Hand"}, {"adjusting", "Adjusting the Grip"}}},
     // Shoulder charges (archive/ROUND22.md, "Shoulder charge"): running at full speed into the training dummy side-on, a
     // shoulder leading, both hands low and close to the body (QC vr_kdtrig.qc VR_KdTrig_Tackle: the "shouldercharge"
     // event; the dummy stands). The negatives run (or walk) into it in other poses. eval.sh replays them at the settings
@@ -232,10 +218,6 @@ za::Vector<int> categoryOrder()
          "no_neck_snap",
          "leg_sweep",
          "no_leg_sweep",
-         "lift",
-         "no_lift",
-         "judo_throw",
-         "no_judo_throw",
          "shoulder_charge",
          "no_shoulder_charge",
          "foot",
@@ -920,8 +902,6 @@ struct SettingsSnap
          "vr_limbshot_mult",
          "vr_legshot_mult",
          "vr_foegrab_necksnap",
-         "vr_foegrab_lift",
-         "vr_foegrab_throw",
          "vr_legsweep",
          "vr_kdtrig_tackle",
          "vr_movement_mode",
@@ -1858,7 +1838,7 @@ bool writeEntities(const za::String& path, double t0, const za::Vector<EntitySna
     fputs(
         "# Quake VR voice note: the entities near the player, 10 times a second (docs/vr-port/VOICENOTES.md)\n"
         "# t: seconds from the replay take's start (its t); world units and degrees; knockdown, corpse, held: vr_knockdown, "
-        "vr_corpse, vr_foegrab_hold; extra: the player's ammo, an armed grunt's weapon id (vr_ag_wid)\n",
+        "vr_corpse, held by the player; extra: the player's ammo, an armed grunt's weapon id (vr_ag_wid)\n",
         f);
     fputs(
         "t,sv_time,ent,class,think,model,x,y,z,pitch,yaw,roll,vx,vy,vz,health,armour,frame,flags,enemy,knockdown,corpse,"

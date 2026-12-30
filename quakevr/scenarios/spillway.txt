@@ -23,9 +23,7 @@ cvar vr_crucified_tear 1
 cvar vr_parry 1
 cvar vr_agrunt_parry 1
 cvar vr_limbs 1
-cvar vr_foegrab 1
 cvar vr_foegrab_ragdoll 1
-cvar vr_foegrab_throw 1
 cvar vr_foegrab_rip 1
 cvar vr_lighter 1
 cvar vr_amb_webs 2

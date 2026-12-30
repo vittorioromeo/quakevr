@@ -1579,7 +1579,7 @@ binds for the headset's grips and reloads; a flat grab could reuse K/L).
 | Punch, overhead swing | the hand's own motion | V, the fire buttons | done |
 | Climb | either empty hand on a ledge or rung: hang, hand over hand, shimmy | automatic: the mantle (`vr_flat_mantle`), ladders (`vr_flat_ladder`), ropes (`vr_flat_rope`) | hanging, shimmy: VR only (two tracked hands; the mantle takes the ledges in reach) |
 | Grapple | trigger fires; B/Y held reels, A/X unreels; the gun's buttons detach or bring the hook back | LMB fires, letting go brings it back (Rogue's pull, as for a bot); B detaches | rope swing, reel, unreel: VR only now (**his call**: e.g. with the grapple in hand RMB held reels, the grapple having no ironsight) |
-| Holding enemies, taking an armed grunt's gun | an empty hand's grip closing on it (`vr_foegrab`; the tug-of-war) | none: a flat hand is always closed, so no grip ever starts | **his call**: a grab key reaching the empty hand out and closing it on what it meets (a foe, a gun, a ledge); K/L (`+grableft`/`+grabright`) could be that key |
+| Holding enemies, taking an armed grunt's gun | an empty hand's grip closing on it (`vr_foegrab_ragdoll` and weapon tugs) | none: a flat hand is always closed, so no grip ever starts | **his call**: a grab key reaching the empty hand out and closing it on what it meets (a foe, a gun, a ledge); K/L (`+grableft`/`+grabright`) could be that key |
 | Force grab | point and grip | mouse 4 | done |
 | Drop | open the hand | B tapped; 6 / 7 the left / right hand | done |
 | Swap hands, holsters, weapon wheel | reach and grip | 3; Tab (holster menu); 1, 2 and the wheel | done |

@@ -25,75 +25,8 @@ namespace bi = game::bi;
 namespace qc
 {
 
-
-// vr_ragimpact.qc:46
-void VR_Manhandle_Shaken (Ent e)
-{
-	QCPP_FN (VR_Manhandle_Shaken);
-	e.set (&qfields::vr_kd_shaken, G->time);
-}
-
-// vr_ragimpact.qc:55
-float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
-{
-	QCPP_FN (VR_FoeGrab_Manhandle);
-	// if(m.health <= 0 || m.vr_knockdown || !m.vr_kd_can || (m.flags & (FL_FLY | FL_SWIM)) || !(m.flags & FL_MONSTER) ||
-	float t0 = (E (m)->health <= 0.0f) || E (m)->vr_knockdown || !E (m)->vr_kd_can ||
-	           (float)((int)E (m)->flags & (int)3.0f) || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::VR_IsDummy (m);
-	}
-	if (t0 || F (OFS_RETURN) || !bi::canragdoll (m))
-	{
-		return 0.0f;
-	}
-	float full = E (m)->max_health > 0.0f ? E (m)->max_health : E (m)->health;
-	float window = qvr::vr_foegrab_manhandle_stagger.value;
-	float weak = qvr::vr_foegrab_manhandle_health.value;
-	float why = 0.0f;
-	if (((window > 0.0f) && (E (m)->vr_kd_shaken > 0.0f)) && (G->time - E (m)->vr_kd_shaken) <= window)
-	{
-		why = 1.0f;
-	}
-	else
-	{
-		if (weak > 0.0f && E (m)->health <= (full * weak))
-		{
-			why = 2.0f;
-		}
-	}
-	if (!why || !qc::VR_Knockdown_MakeRoom (m))
-	{
-		return 0.0f;
-	}
-	glm::vec3 was = E (m)->velocity;
-	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (!QI (qc::VR_Knockdown_Start (m)))
-	{
-		m.set (&qfields::velocity, was);
-		return 0.0f;
-	}
-	t0 = xHold * qc::VR_KD_DownScale (m);
-	m.set (&qfields::vr_kd_until, qbi::max_ (E (m)->vr_kd_until, G->time + t0));
-	bi::haptic (xHand, 0.0f, 0.119999997f, 50.0f, 0.699999988f);
-	if (qvr::vr_knockdown_debug.value != 0.0f)
-	{
-		bi::dprint (bi::sprintf (QS ("manhandle: %s (health %g of %g, staggered %.2f s ago): knocked down, %s\n"),
-		                         E (m)->classname.bits (),
-		                         E (m)->health,
-		                         full,
-		                         E (m)->vr_kd_shaken > 0.0f ? G->time - E (m)->vr_kd_shaken : -1.0f,
-		                         why == 1.0f ? QS ("staggered").id () : QS ("weak").id ()));
-	}
-	return why;
-}
-
-// Limb grabs (raggrab; the engine's vr_foegrab.cpp limbGrab, vr_foegrab_ragdoll): hand `xHand` of self (a player)
-// just took `m` (a living humanoid of a group whose Limb Grab is on, standing) by a limb: its knockdown's ragdoll made
-// from the pose it is drawn in and a stagger begun where it stands (no carry, its balance `xBalance`), as the weapon
-// tug's begins (VR_AG_TugBegin). 1: staggering (the engine hands its hold over to the ragdoll); 2: down instead (no
-// stagger: held as any knockdown); 0: it can't be one now (held standing).
+// Make a living ragdoll in the pose the player grabbed. Return 1 for a
+// standing stagger, 2 for an unsupported body and 0 if no grip is possible.
 float VR_FoeGrab_RagGrab (Ent m, float xHand, float xBalance)
 {
 	QCPP_VM ();

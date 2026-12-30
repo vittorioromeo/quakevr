@@ -52,8 +52,6 @@ extern cvar_t vr_worn_backpack_pool_blast;
 extern cvar_t vr_worn_backpack_pool_fire;
 extern cvar_t vr_worn_backpack_hit_roll;
 extern cvar_t vr_worn_backpack_hit_ref;
-extern cvar_t vr_worn_backpack_two_hand_mult;
-extern cvar_t vr_worn_backpack_lift_force;
 extern cvar_t vr_worn_backpack_reserve;
 extern cvar_t vr_worn_backpack_volume;
 extern cvar_t vr_worn_backpack_debug;

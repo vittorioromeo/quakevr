@@ -186,15 +186,6 @@ void observeCarve(int seat, const glm::vec3& centre)
 }
 } // namespace drill
 
-namespace foegrab
-{
-void printPins()
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->foegrabPrintPins)
-        h->foegrabPrintPins();
-}
-} // namespace foegrab
-
 namespace motion
 {
 bool gameClockFixed()

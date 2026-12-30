@@ -4,7 +4,6 @@
 #include "vr_device.hpp"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_climb.hpp"
-#include "cvars/vr_cvars_foegrab.hpp"
 #include "cmd.h"
 #include "q_sound.h"
 #include "Zancle/Math/Clamp.hpp"
@@ -28,8 +27,6 @@ void registerPreviews()
 {
     Cmd_AddCommand("vr_climb_mantle_grunt_test",
                    [] { S_LocalSound(climb::gruntSample(vr_climb_mantle_grunt_sound.value)); });
-    Cmd_AddCommand("vr_foegrab_throw_grunt_test",
-                   [] { S_LocalSound(climb::gruntSample(vr_foegrab_throw_grunt_sound.value)); });
 }
 
 void localPrecache()

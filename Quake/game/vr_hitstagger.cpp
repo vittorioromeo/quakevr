@@ -138,8 +138,8 @@ float VR_HitStagger_Try (Ent e, Ent xBy, glm::vec3 xDir, float xImpact, float xD
 	}
 	F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_hit_stagger_cooldown.value);
 	e.set (&qfields::vr_hst_next, G->time + F (OFS_RETURN));
-	// (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
-	qc::VR_Manhandle_Shaken (e);
+	// Stagger briefly lowers resistance to a limb grab.
+	e.set (&qfields::vr_kd_shaken, G->time);
 	float push = qbi::min_ (1.25f, qbi::max_ (0.5f, xImpact)) * qbi::max_ (0.0f, qvr::vr_hit_stagger_push.value);
 	// (its group's push)
 	float t0 = qvr::vr_bash_push.value * push;

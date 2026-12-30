@@ -1589,41 +1589,8 @@ QVR_TUNABLE(vr_enfrifle_ammo, "20") // the shots an enforcer's dropped rifle hol
 QVR_TUNABLE(vr_enemygun_spent_volume, "0.5") // the volume of the corpses' crackle (misc/power.wav) as it starts (0: silent)
 
 // Combat > Holding Enemies
-QVR_TUNABLE(vr_foegrab_drag_speed, "300") // units/s: at most this fast
-QVR_TUNABLE(vr_foegrab_strength_small, "0.85") // one hand's hold on a small enemy (grunt, enforcer, zombie, knight, mummy...)
-QVR_TUNABLE(vr_foegrab_strength_medium, "0.25") // on a big one (fiend, ogre)
-QVR_TUNABLE(vr_foegrab_strength_large, "0.04") // on a huge one (shambler, vore and bigger)
-QVR_TUNABLE(vr_foegrab_mass_light, "100") // kg (a grunt 80, an enforcer 100, a fiend or an ogre 250, a shambler 600)
-QVR_TUNABLE(vr_foegrab_mass_heavy, "650") // kg
-QVR_TUNABLE(vr_foegrab_shove_resist, "0.9") // share of the shove's push the hold takes off (times the hold)
-QVR_TUNABLE(vr_foegrab_throw_twist, "130") // degrees/s: the hands' turn of the enemy (over, about a level axis through its middle) that throws
-QVR_TUNABLE(vr_foegrab_throw_speed, "3") // m/s: and the hands' mean speed then, at least
-QVR_TUNABLE(vr_foegrab_throw_hurt, "0.4") // the "when hurt" enemies are thrown below this share of their full health, never above
-QVR_TUNABLE(vr_foegrab_throw_mass_always, "140") // kg, by mass: this light or lighter always (a mummy 140)
-QVR_TUNABLE(vr_foegrab_throw_mass_hurt, "300") // kg: this light or lighter only when hurt; heavier never (a vore, an overlord never)
-QVR_TUNABLE(vr_foegrab_throw_push, "220") // units/s: the thrown enemy's launch along the throw (times vr_knockdown_push)
-QVR_TUNABLE(vr_foegrab_throw_lift, "120") // units/s: and up
-QVR_TUNABLE(vr_foegrab_throw_topple, "180") // degrees/s: the thrown ragdoll turned over about its feet towards the throw, a sweep (push and lift shared by height); 0: pushed whole, as a shove's
-QVR_TUNABLE(vr_foegrab_throw_grunt, "0.75") // volume (0..1) of the player's grunt as his two-hand throw throws an enemy down (which: _grunt_sound); 0 off
-QVR_TUNABLE(vr_foegrab_throw_feet_speed, "20") // units/s: its feet swept back against the throw as it topples (the turn faster, about a pivot raised to match: it spins in place); 0: its feet held still 0.5 s
-QVR_TUNABLE(vr_foegrab_throw_spin, "0.5") // share of the hands' twist of it about the vertical it spins on with (at most 720 degrees/s)
-QVR_TUNABLE(vr_foegrab_throw_hold_strength, "0.3") // the most each hand pulls the thrown ragdoll's limb with, a share of its weight (two at 0.3: they drag it, lowered to it, but never hold it up)
-QVR_TUNABLE(vr_foegrab_throw_hold_hertz, "4") // Hz: how quickly the held limb follows the hand (its spring's rate, critically damped)
-QVR_TUNABLE(vr_foegrab_lift_strength, "1.2") // the most each hand holds the lifted ragdoll with, a share of its weight (two at 1.2 carry it, flailing, a hand on a forearm: 0.75 let an enforcer sag to the floor)
-QVR_TUNABLE(vr_foegrab_lift_up, "160") // units/s: it leaves the floor this fast up as it is lifted
 QVR_TUNABLE(vr_foegrab_free_push, "0.15") // metres: breaking free it pushes you back this far, a smooth slide, less than a shove (0: not at all)
-QVR_TUNABLE(vr_foegrab_leggrab_heavy, "100") // kg: a humanoid heavier than this needs a faster pull and lift, times the cube root of its mass over this (a grunt 80, an enforcer 100, a death knight 150); 0: all alike
-QVR_TUNABLE(vr_foegrab_legpull_speed, "1.2") // m/s: the hands' mean speed towards you (level) that pulls its legs out
-QVR_TUNABLE(vr_foegrab_legpull_distance, "8") // cm: and how far they have come towards you in that pull
-QVR_TUNABLE(vr_foegrab_legpull_topple, "200") // deg/s: pulled out, its body turns over about its feet away from you this fast (its top's speed)
-QVR_TUNABLE(vr_foegrab_legpull_feet, "60") // units/s: its feet slide towards you this fast as it topples
-QVR_TUNABLE(vr_foegrab_legpull_drag_strength, "1.5") // pulled down and lying, the most the hands still holding its legs drag it with in all, a share of its weight shared by them (one hand alone drags it too): Pull Hold Strength's soft hold firms up to this over the half second after its fall (two hands at 0.1 or 0.3 each, it lay still, its weight on the floor holding it more than their pull; by both legs 1 in all drags it, by one about 1.5; run from it and the holds still let go)
-QVR_TUNABLE(vr_foegrab_legpull_hold_strength, "0.1") // pulled down, the most each hand still holding its legs pulls them with, a share of its weight (softer than a throw's hold, vr_foegrab_throw_hold_strength: held hard, its shins pinned, it pivoted on them and fell the wrong way; Hold On After a Throw off: let go)
-QVR_TUNABLE(vr_foegrab_leglift_speed, "1") // m/s: the hands' mean speed up (within 45 degrees of straight up) that lifts it by the legs (you within Lift Reach)
-QVR_TUNABLE(vr_foegrab_leglift_topple, "220") // deg/s: lifted by the legs, its body swings over head down this fast (away from you)
 QVR_TUNABLE(vr_foegrab_necksnap_volume, "1") // the crack's volume (0 silent; up to 2: the layers in your hands louder too)
-QVR_TUNABLE(vr_foegrab_necksnap_strength, "1.25") // the most each hand holds the limp body with afterwards, a share of its weight (above 0.5 two hands carry it)
-QVR_TUNABLE(vr_foegrab_necksnap_hertz, "24") // Hz: how stiffly its head follows the hands afterwards (the hold's spring: the light head bears the body's weight, it sags less the stiffer)
 QVR_TUNABLE(vr_foegrab_necksnap_cone, "120") // degrees: a snapped neck's swing limit (a living neck's: the rig's, 45 for the grunt; past about 120 the head sinks into its chest, which it never meets)
 QVR_TUNABLE(vr_foegrab_necksnap_twist, "140") // degrees: a snapped neck's twist limit either way (a living neck's: 50 for the grunt)
 QVR_TUNABLE(vr_foegrab_necksnap_friction, "0.1") // a snapped neck's joint friction, a share of the body's (no spring: nothing holds the head up)
@@ -2148,8 +2115,6 @@ QVR_TUNABLE(vr_menu_kofi_pulse, "2.4") // seconds a pulse of that glow takes
 QVR_TUNABLE(vr_menu_kofi_scale, "1.2") // its letters over the version box's
 
 // Combat > Armed Grunts - Worn Backpacks
-QVR_TUNABLE(vr_worn_backpack_lift_hold, "0.04") // worn backpacks: the pull kept past vr_worn_backpack_lift_force this long (s) lifts its wearer (a yank, not a jolt)
-QVR_TUNABLE(vr_worn_backpack_lift_stiffness, "150") // worn backpacks: N a unit of the held point's lag behind the hand (the stretch's share of the pull)
 
 // Debug > Tests
 QVR_TUNABLE(vr_climb_prop_pull, "40") // kg: the most weight a hand on a light prop pulls it with (the player's, vr_box3d_player_mass, shared by the holding hands, towards the body; a body over the hold presses it down)

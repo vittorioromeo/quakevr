@@ -199,7 +199,7 @@ constexpr const char* hearSounds[] =
 
 // What the transform asks of the sound `name`. A derived copy (VR_SndDerived) comes to it already played slower, its pitch
 // and formants lower with it, a man's grunt made heavier, and that took back what the voice gives: the deeper jump's grunt
-// (the lifts' and throws' grunt, vr_foegrab_throw_grunt_sound 2), 0.8, ended 4.5 - 3.9 = 0.6 semitones over the man's
+// (the slower grunt), 0.8, ended 4.5 - 3.9 = 0.6 semitones over the man's
 // recording with its formants 0.8 x 1.17 = 0.94 of his (his note vrfiringrange_2026-11-02_19-33-12). So the slowing is made
 // up for here: pitch and formants as high as the recording's own in this voice, only the copy's length its own.
 struct VoiceShift

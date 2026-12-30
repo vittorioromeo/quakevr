@@ -279,11 +279,6 @@ extern "C"
         const float*    start,
         const float* end); // ... a move starting in that hull (start, end: from touch's origin): nonzero if it passes
                            // (the mover is in it already and the move never goes deeper)
-    int VR_BodyContactPasses(struct edict_s* mover,
-                             struct edict_s* touch,
-                             const float*    mins,
-                             const float* maxs); // SV_ClipToLinks, a body's move (its own box): nonzero if a player and
-                                                 // an enemy his hand holds (vr_foegrab_step_in): they don't meet
     int VR_PlayersLetOut(struct edict_s* mover,
                          struct edict_s* touch,
                          int beyond); // SV_ClipToLinks, a body's move starting inside touch: nonzero if both are living

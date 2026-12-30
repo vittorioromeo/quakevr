@@ -400,11 +400,11 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_agrunt_test 68: a shotgun and nailgun dual wielder: its left-hand nailgun grabbed (a tug, won: "
                   "yours, it keeps the shotgun), then its shotgun (a tug too)."),
         command("Armed Grunts: Holding On", "vr_agrunt_test 69")
-            .help("vr_agrunt_test 69: shoved over, lifted, slammed, judo-thrown, shoulder-charged (twice) and flung: "
+            .help("vr_agrunt_test 69: shoved over, tossed upwards, slammed, flung sideways, shoulder-charged (twice) and flung: "
                   "it keeps its weapon until its body meets the ground harder than Fall: Drops It on Impact "
                   "(agtest: holdon ...)."),
         command("Armed Grunts: Grab a Downed One's Weapon", "vr_agrunt_test 74")
-            .help("vr_agrunt_test 74 (vrtesthall; a few minutes): shoved, charged, lifted, judo-thrown, then while "
+            .help("vr_agrunt_test 74 (vrtesthall; a few minutes): shoved, charged, tossed upwards or sideways, then while "
                   "it lies and as it gets up your hand grips its weapon (stock, grip, barrel) and pulls (slow, fast, "
                   "stepping back): yours at once, a tug won, or let go, never stuck holding its body (agtest: downtug "
                   "...). scratch1 a method, scratch2 a phase."),

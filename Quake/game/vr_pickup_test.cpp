@@ -754,7 +754,6 @@ void VR_FgBusyTest_Run ()
 	qc::VR_Test_BeginFlags (QS ("fgbusy test"), qk::VR_TEST_LOUD);
 	qc::VR_Test_Check (qc::VR_Hand_Free (G->self, h, 0.0f), QS ("the off hand is free to start"));
 	qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_SSGGRIP, G->world, QS ("test"));
-	// VR_Test_Check(!VR_Hand_Free(self, h, 0) && !VR_Hand_Free(self, h, VR_HANDFREE_LOCKED | VR_HANDFREE_FOE) &&
 	float t0 = !qc::VR_Hand_Free (G->self, h, 0.0f);
 	if (QI (t0))
 	{
@@ -770,10 +769,6 @@ void VR_FgBusyTest_Run ()
 	qc::VR_Test_Check (float (!qc::VR_Hand_Free (G->self, h, 12.0f)), QS ("the flashlight: no hand-off"));
 	qc::VR_Hand_Unbusy (G->self, h, qk::VR_HOLD_FLASHLIGHT, QS ("test"));
 	qc::VR_FgBusyTest_Weapons ();
-	qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_FOE, G->world, QS ("test"));
-	qc::VR_Test_Check (float (!qc::VR_Hand_Free (G->self, h, 0.0f) && qc::VR_Hand_Free (G->self, h, qk::VR_HANDFREE_FOE)),
-	                   QS ("holding an enemy: the hand-over only"));
-	qc::VR_Hand_Unbusy (G->self, h, qk::VR_HOLD_FOE, QS ("test"));
 	game::self ().set (&qfields::offhand_fglocked, 1.0f);
 	qc::VR_Test_Check (float (!qc::VR_Hand_Free (G->self, h, 0.0f) && qc::VR_Hand_Free (G->self, h, qk::VR_HANDFREE_LOCKED)),
 	                   QS ("locked on: the force grab's own"));

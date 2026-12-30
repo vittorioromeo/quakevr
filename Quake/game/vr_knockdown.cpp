@@ -439,8 +439,8 @@ void VR_Knockdown_Afoot (Ent self, game::Str xWhat)
 	qc::VR_Knockdown_Upright (self);
 	self.set (&qfields::vr_knockdown, 0.0f);
 	self.set (&qfields::vr_kd_stagger, 0.0f);
-	// (just back on its feet: a hand's hold may knock it down again a moment)
-	qc::VR_Manhandle_Shaken (self);
+	// Recently hurt enemies offer less resistance to a limb grab.
+	self.set (&qfields::vr_kd_shaken, G->time);
 	self.set (&qfields::think, self->th_run);
 	if (qc::VR_IsDummy (self) != 0.0f)
 	{
@@ -1131,10 +1131,10 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 	{
 		return 0.0f;
 	}
-	// (a hand's hold may knock it down a moment: vr_foegrab_manhandle_stagger)
+	// Refresh resistance only on the initial stagger.
 	if (!again)
 	{
-		qc::VR_Manhandle_Shaken (e);
+		e.set (&qfields::vr_kd_shaken, G->time);
 	}
 	t0 = bi::monstergroupget (e, qk::MGP_SHOVE);
 	float base = t0 * qc::VR_Poise_Factor (e);

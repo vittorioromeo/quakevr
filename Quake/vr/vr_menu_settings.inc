@@ -298,7 +298,6 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_enemy_melee_arc),
         header("Hands On"),
         row(opt::vr_knockdown),
-        row(opt::vr_foegrab),
         row(opt::vr_foegrab_ragdoll),
         row(opt::vr_embed),
         row(opt::vr_embed_hold_strength),
@@ -1775,7 +1774,7 @@ za::Vector<Item> pageCombat()
         open("Monster Groups", pageIndex(pageMonsterGroups))
             .help("Similar monsters of every game share a group (grunts, enforcers, knights, death knights, ogres, "
                   "zombies...): each group's own setting for every ragdoll trigger and every action on it (shove, push, "
-                  "hits, leg sweep, leg grabs, lift, neck snap, manhandle, two-hand throw, hold). By group or by action."),
+                  "hits, leg sweep, limb grab, neck snap, struggle, limb tearing). By group or by action."),
         open("Bullet Time", pageIndex(pageBulletTime))
             .help("The wrist gadget's button slows the world for as long as its meter lasts; Sandevistan; its look."),
         open("Burning", pageIndex(pageBurning))

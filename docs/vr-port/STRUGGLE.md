@@ -22,8 +22,16 @@ When it wants one, the drive is begun if needed (no clip: each joint holds its o
 `ragactive::beginStruggle` seeds it. A lifted one's flail (`Liquid::Air`) stays as a flag: the struggle stands in for
 its thrash (`drive()` skips `swimFrame` while both are on). Once it stops wanting one (let go, dead, a liquid, the
 setting off), `struggleFrame` ends it. The strengths fade over 0.35 s and the drive ends as usual. A lifted one still
-held when the setting goes off keeps the flail's strengths. Standing enemies held by `foegrab` are not ragdolls and do
-not struggle (their AI moves them).
+held when the setting goes off keeps the flail's strengths.
+
+With **Grab Limbs as Ragdolls** on, a successful limb grab creates an active ragdoll immediately. While the
+enemy is upright it uses its balance and recovery behaviours. Once it falls, keeping a hand on it lets the
+struggle behaviours take over. Its weight, injuries and your hand motion affect how easily it falls.
+
+**Limb Grab** controls living enemies in both Light and Unleashed. Classic turns it off. A hand on a worn
+backpack grips the chest at the pack's surface. Underwater, the body skips the planted stance and can paddle.
+Each hand can hold a separate enemy. Hands on the same enemy share its balance and escape timer.
+A living enemy needs a compatible rig and its group's Limb Grab enabled for a grip to start from its feet.
 
 ## The context (each frame)
 

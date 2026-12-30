@@ -366,27 +366,6 @@ void VR_EnemyShove_Hit ()
 		F (OFS_RETURN) = qvr::vr_enemy_shove_parry_reduction.value;
 		dist = dist * (1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN))));
 	}
-	if (E (G->self)->vr_foegrab_hold > 0.0f)
-	{
-		if (qvr::vr_foegrab_shove.value == 1.0f)
-		{
-			game::self ().set (&qfields::vr_foegrab_letgo, 1.0f);
-			bi::dprint (bi::sprintf (QS ("enemy shove: %s breaks free of the hold (%.2f)\n"),
-			                         E (G->self)->classname.bits (),
-			                         E (G->self)->vr_foegrab_hold));
-		}
-		else
-		{
-			F (OFS_RETURN) = qbi::max_ (0.0f, qvr::vr_foegrab_shove_resist.value);
-			float resisted = qbi::min_ (1.0f, F (OFS_RETURN)) * qbi::min_ (1.0f, E (G->self)->vr_foegrab_hold);
-			bi::dprint (bi::sprintf (QS ("enemy shove: %s is held (%.2f): its push cut by %.0f percent\n"),
-			                         E (G->self)->classname.bits (),
-			                         E (G->self)->vr_foegrab_hold,
-			                         resisted * 100.0f));
-			dist = dist * (1.0f - resisted);
-			// sound(self, CHAN_WEAPON, "vr/shove.wav", parried ? 0.5 : 1, ATTN_NORM);
-		}
-	}
 	qc::sound (G->self, 1.0f, QS ("vr/shove.wav"), parried != 0.0f ? 0.5f : 1.0f, 1.0f);
 	qc::VR_EnemyShove_Push (Ent (p), to, dist);
 	if (dist > 0.0f)

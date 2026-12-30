@@ -495,15 +495,7 @@ void VR_SlotTest_Run ()
 		                          qk::VR_HOLD_NONE),
 		                   QS ("a stale fore-end grip ends"));
 	}
-	float foeWas = E (G->self)->vr_foegrab_hands;
 	float bitsWas = E (G->self)->vrbits0;
-	QSETF (G->self, fld::vr_foegrab_hands, 259393, 1.0f);
-	qc::VR_Hand_Derive (G->self);
-	qc::VR_Test_Check (float (qc::VR_FoeGrab_HandHolds (G->self, h) && !qc::VR_FoeGrab_HandHolds (G->self, qk::cVR_MainHand)),
-	                   QS ("the foe grab's bit 1: the off hand holds an enemy"));
-	qc::VR_Test_Check (float (!qc::VR_Hand_Free (G->self, h, 0.0f) && qc::VR_Hand_Free (G->self, h, qk::VR_HANDFREE_FOE)),
-	                   QS ("a hand holding an enemy takes only its hand-over"));
-	QSETF (G->self, fld::vr_foegrab_hands, 259423, 0.0f);
 	QSETF (G->self, fld::vrbits0, 259427, (float)((int)E (G->self)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_BUSY));
 	qc::VR_Hand_Derive (G->self);
 	qc::VR_Test_Check (float (qc::VR_Melee_HoldsTorch (G->self, h) && !qc::VR_FoeGrab_HandHolds (G->self, h)),
@@ -517,7 +509,6 @@ void VR_SlotTest_Run ()
 	qc::VR_Test_Check (float ((h == qk::cVR_OffHand ? E (G->self)->vr_hold_kind_off : E (G->self)->vr_hold_kind_main) ==
 	                          qk::VR_HOLD_NONE),
 	                   QS ("the bits gone: free again"));
-	QSETF (G->self, fld::vr_foegrab_hands, 259467, foeWas);
 	QSETF (G->self, fld::vrbits0, 259469, bitsWas);
 	qc::VR_Hand_Derive (G->self);
 	int e = bi::spawn ().ofs ();

@@ -186,7 +186,6 @@ float VR_Hand_Free (Ent xPlayer, float xHand, float xAllow)
 	}
 	float k = ternary;
 	if ((k != qk::VR_HOLD_NONE) && !(float)((int)xAllow & (int)qk::VR_HANDFREE_BUSY) &&
-	    !((float)((int)xAllow & (int)qk::VR_HANDFREE_FOE) && (k == qk::VR_HOLD_FOE)) &&
 	    !((float)((int)xAllow & (int)qk::VR_HANDFREE_GUNGRIP) &&
 	      ((k == qk::VR_HOLD_SSGGRIP) || (k == qk::VR_HOLD_MAGREHOLD))))
 	{

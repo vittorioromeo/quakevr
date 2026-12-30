@@ -13,8 +13,8 @@
 #include "vr_progs.hpp"
 // vr_box3d_wornpack.cpp -- the worn backpack on a ragdoll (QC vr_wornpack.qc; archive/ROUND23.md, "Worn backpacks"): a
 // box shape of its chest part's body where the pack sits on its back (agarmor::packWhere as it is made), so the pack
-// weighs, collides and is held with the body; a hand's hold taken on it (beginGrab: RagdollGrab::onPack) is measured
-// for the QC, which lifts its living wearer on a hard pull, and takes the pack off (wornPack 1) on a hard landing or a
+// weighs, collides and is held with the body; a hand's hold taken on it (beginGrab: RagdollGrab::onPack) uses the
+// same spring as a limb. The game takes the pack off (wornPack 1) on a hard landing or a
 // hit on it. Its place for the drawn pack (QC's entity) is the shape's while it is on a ragdoll, else the posed
 // model's.
 
@@ -22,7 +22,6 @@
 #include "glm/fwd.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_held.hpp"
-#include "vr_foegrab.hpp"
 #include "cvars/vr_cvars_worn.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Swap.hpp"
@@ -222,21 +221,6 @@ float wornPack(edict_t* ent, int what, int a, int b, const glm::vec3& p)
         }
         const glm::vec3 local = glm::abs(glm::transpose(axes) * (p - mid)) - half;
         return glm::length(glm::max(local, glm::vec3{0.f}));
-    }
-    if (what == 5)
-    {
-        edict_t* player = a >= 1 && a <= svs.maxclients ? EDICT_NUM(a) : nullptr;
-        return player ? qvr::foegrab::packStretch(player, b, ent) : -1.f;
-    }
-    if (what == 7)
-    {
-        edict_t* player = a >= 1 && a <= svs.maxclients ? EDICT_NUM(a) : nullptr;
-        return player ? qvr::foegrab::packPalmGap(player, b, ent) : -1.f;
-    }
-    if (what == 8)
-    {
-        edict_t* player = a >= 1 && a <= svs.maxclients ? EDICT_NUM(a) : nullptr;
-        return player ? static_cast<float>(qvr::foegrab::packLift(player, ent)) : 0.f;
     }
     if (!r)
     {

@@ -74,12 +74,8 @@ with them off.
 | Expected Gun Strike | `gun_strike` | a gun used as a club | swing, butt |
 | Decapitation | `decapitation` | a blade's blow at the neck that should cut the head off (a sword, an axe, the chainsaw) | horizontal_ltr, horizontal_rtl, diagonal_down_left, diagonal_down_right, backswing_up_left, backswing_up_right, from_behind |
 | No Decapitation | `no_decapitation` | a blade's blow at the head or neck (or near) that must not cut it off | stab, pommel, hilt, flat (a flat slap), slow, body, shoulder |
-| Neck Snap Expected | `neck_snap` | both hands hold the dummy's head or neck and twist: its neck should snap | head, neck, push_pull, turn, tilt |
-| Neck Snap Not Expected | `no_neck_snap` | both hands on the dummy (head, neck or shoulders) and moving it, but no snap | shoulders, slow, small, pull, lift, adjusting |
-| Lift Expected | `lift` | both hands on the dummy pulling it up (the two-hand lift, `vr_foegrab_lift`) | straight, fast, angled, close, far |
-| Lift Not Expected | `no_lift` | both hands on it moving it but no lift | slow, sideways, too_far, one_hand, adjusting, throw |
-| Judo Throw Expected | `judo_throw` | both hands turning it down (the two-hand throw, `vr_foegrab_throw`) | left, right, towards, away, fast, hip |
-| Judo Throw Not Expected | `no_judo_throw` | both hands on it turning or moving it but no throw | slow, small, shove, lift, one_hand, adjusting |
+| Neck Snap Expected | `neck_snap` | both hands twist a living enemy's head or neck far enough to snap it | head, neck, push_pull, turn, tilt |
+| Neck Snap Not Expected | `no_neck_snap` | both hands move the enemy without snapping its neck | shoulders, slow, small, pull, lift, adjusting |
 | Shoulder Charge | `shoulder_charge` | running at full speed into the dummy side-on, a shoulder leading, both hands low and close to the body (`shouldercharge`) | left, right, hands_clasped, arms_tucked, with_gun, with_melee |
 | Shoulder Charge Not Expected | `no_shoulder_charge` | running (or walking) into the dummy in another pose: no charge | running_guard, running_shove, running_gun, walking, sidestep, running_idle, running_melee |
 | Tracked Feet | `foot` | a strike or a push with leg trackers ([SLIMEVR.md](SLIMEVR.md), judged by `slimelegs_review.py`) | front, side, thai, shin, sweep, stomp, nudge, pose, step |
@@ -127,38 +123,15 @@ kills it).
 
 ### Neck snap takes
 
-For tuning the neck snap's twist detector, the hand line (archive/ROUND22.md, "Neck snap takes"). Empty hands, the training dummy (it can be
-held, `vr_foegrab`; its neck "snaps" without it dying: the console says `the training dummy (it stands)`). Motion
-Recorder > Category **Neck Snap Expected** (Detail: head, neck, push_pull, turn, tilt): take hold of its head or neck
-with both grips after starting the take, twist as you would to snap it, let go, end the take. **Neck Snap Not Expected**
-(Detail: shoulders, slow, small, pull, lift, adjusting): both hands on it doing something that must not snap it (a twist
-at the shoulders, a slow or small turn of the head, pulling or lifting it by the head, shifting the grip). Grip after the
-take starts: playback holds the dummy only with a grip that closes during the take (one closed during its setup doesn't
-take hold). The game's snap is the take's `necksnap` event (sub `handline`, the detector that fired: `velocity` in takes
-before 2026-10-15; its detail the turn, `83 deg within 0.15 s standing`), from `vr_foegrab.cpp` `neckSnap`. Verdicts (`expect.cfg`): **Neck
-Snap Expected** passes with a `necksnap`, **Not Expected** without one; blows on the way in are allowed. The take's
-header records the `vr_foegrab_necksnap*` settings it was recorded with.
+Use a living grunt with limb grabs enabled. The training dummy has no live grip, so recordings against
+the dummy cannot validate a neck snap. For a repeatable check, run the `neck` case in
+`Misc/quakevr/foegrab/raggrab_test.py`. It uses both hands on the same downed grunt's head
+and tests a small turn and a full twist in separate runs.
 
-`eval.sh` keeps these takes out of the melee sets (not in the melee count or its baseline) and replays them once at
-the neck snap settings as set (`vr_motion_eval <takes>`; their verdicts go to `eval_status.csv`, as the lift's and the
-judo throw's), printing the expected snaps caught and missed and the false snaps, each miss and false snap by name.
-
-### Lift and judo throw takes
-
-For tuning the two-hand lift and throw (archive/ROUND22.md, "Lift and judo throw takes"), the same way as the neck snap takes:
-empty hands, the training dummy, both grips taken after the take starts. **Lift Expected** (straight, fast, angled,
-close, far): pull it up hard with both hands. **Lift Not Expected** (slow, sideways, too_far, one_hand, adjusting,
-throw): a slow pull, a pull across, too far from you, one hand, shifting the grip, a throw. **Judo Throw Expected**
-(left, right, towards, away, fast, hip): both hands turn it over the way you throw. **Judo Throw Not Expected** (slow,
-small, shove, lift, one_hand, adjusting). The game's events: `lift` (sub `knocked_down`, or `standing` for the dummy,
-which is not knocked down; detail `1.59 m/s up, 23 units from you`) from `liftCheck` and `judothrow` (sub `left`,
-`right`, `towards`, `away`; the turn in deg/s; detail the speed and way) from `throwCheck`, both in `vr_foegrab.cpp`.
-Verdicts (`expect.cfg`): the Expected categories pass with their event, the Not Expected ones without it; blows on the
-way in are allowed. The dummy stays standing and holdable (the training dummy is only "would be lifted/thrown (it
-stands)"). The header records the `vr_foegrab_lift*` and `vr_foegrab_throw*` settings.
-
-`eval.sh` keeps these takes out of the melee sets and replays them once (the takes' own settings), printing per kind
-the expected ones caught and missed and the false ones, every take by name (report only, no baseline).
+For a live take, start with empty hands and close both grips on the head after recording starts.
+Twist, let go and end the take. For **Neck Snap Not Expected**, try a smaller turn or reposition
+one hand. The `necksnap` event records the angle and time window. The take header includes
+the `vr_foegrab_necksnap*` settings. A replay needs the same live target to test the grip.
 
 ### Leg sweep takes
 
@@ -587,10 +560,6 @@ python Misc/quakevr/motion_synth.py decap --out quakevr/motions/decaptest   # th
 The decapitation presets (`decap`): `decapitation_horizontal_rtl`, `_ltr`, `_diagonal_down_left` (the edge across the
 dummy's neck), `no_decapitation_flat` (the same with the flat leading), `_body` (35 cm lower), `_stab` (a thrust into the
 neck); `--neck` (0.62 m) the hand's height below the eye.
-
-The lift and judo throw presets (`liftjudo`; into `scratch/synth_*`, never the author's folder): `lift_straight`,
-`lift_fast`, `no_lift_slow`, `no_lift_sideways`, `judo_throw_left`, `_right`, `_towards`, `no_judo_throw_slow`,
-`_small`; both fists on the dummy's shoulders (`--head`, `--necksnap-distance`).
 
 The neck snap presets (`necksnap`; keep them out of the author's folder, e.g. `--out scratch/synth_necksnap`):
 `neck_snap_turn` (both fists at the dummy's head, gripped after the setup, turned 90 degrees about the vertical in 0.2

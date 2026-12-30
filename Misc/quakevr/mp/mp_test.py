@@ -5770,7 +5770,7 @@ def foehold(s):
         mark = srv.mark()
         b.cmd("vr_mock_button main grip 0")
         try:
-            srv.wait(r"\(%d\) let go of after" % num, 20, mark, "B lets go")
+            srv.wait(r"limb grab over \(let go\): monster_army \(%d\)" % num, 20, mark, "B lets go")
             freed = True
         except StepFailed:
             freed = False

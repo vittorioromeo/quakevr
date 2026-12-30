@@ -3979,11 +3979,6 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     qvr::disarmviz::serverFrame(); // Show Disarm Volumes: the fists measured against the armed humanoids' weapons (off: nothing)
     QVR_TRACY_CALL("sv end: axe stick",
                    qvr::axestick::serverFrame(ran)); // thrown axes stuck in things go with them (after the poses above)
-    if (ran)
-    {
-        QVR_TRACY_CALL("sv end: foe grab spots",
-                       qvr::foegrab::afterPoses()); // the held spots placed (after the poses above); a hand pulled too far lets go
-    }
     QVR_TRACY_CALL("sv end: explosion debris",
                    qvr::explosiondebris::serverFrame()); // the explosions' chunks: new ones launched, the ended gone, the fades
     QVR_TRACY_CALL("sv end: drill bores",

@@ -13,7 +13,7 @@ const char* hostedHold(int seat, bool bothGrab)
         return nullptr;
     }
     // (The server's VM before foegrab::heldBy too: its NUM_FOR_EDICT reads the current VM, none in the view frame;
-    // judo_test crashed there holding a grunt with both hands, release 1.1 regression run.)
+    // both hands can report the same ragdoll.)
     progs::ServerVm serverVm;
     if (bothGrab)
     {

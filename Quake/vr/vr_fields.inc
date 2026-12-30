@@ -292,10 +292,7 @@ QVR_FIELD(vr_heavy_move) // holding a very heavy melee weapon (the hammer, the m
 QVR_FIELD(vr_climb_drain) // 1 while a hang drains the pool (the gadget shows it: VR_Melee_Hud)
 QVR_FIELD(vr_sliding) // on a player: 1 while his flat-screen slide is on the ground (vr_flatmove.cpp): its charge into a monster (vr_kdtrig.qc VR_KdTrig_SlideCharge)
 QVR_FIELD(vr_climb_knockoff) // set by the QC: a blast or a shove knocks the player off its holds (vr_climb.cpp lets go, keeps the velocity)
-QVR_FIELD(vr_foegrab_hands) // set by the engine on a player: the hands holding an enemy (vr_foegrab.cpp), bit 1 the off hand, 2 the main: no melee blows from them
 QVR_FIELD(vr_hand_heldoff) // set by the QC on a player (VR_Hand_HeldOff): the hands drawn off their tracked place by what they hold, bit 1 the off hand, 2 the main (progs::handHeldOff)
-QVR_FIELD(vr_foegrab_hold) // set by the engine on a monster: how firmly hands hold it now, 0..1 (0 not held): its shoves are resisted (QC vr_enemyshove.qc)
-QVR_FIELD(vr_foegrab_letgo) // set by the QC on a monster: every hand holding it lets go (a shove breaking free, vr_foegrab_shove 1)
 QVR_FIELD(vr_mg3_infected) // Dawn of the Machine's infected monster (QC combat.qc): the throw's "infected" kind (vr_foegrab.cpp)
 QVR_FIELD(vr_eshove_speed) // a player's slide from an enemy's shove, units/s (QC vr_enemyshove.qc; 0 none): what his hands hold is carried along (vr_foegrab.cpp)
 QVR_FIELD(vr_blow_time) // a player's last landed melee blow, shove or bash: its server time (QC vr_melee.qc): bullet time's screen tap waits (vr_bullettime_tap_blow_quiet)

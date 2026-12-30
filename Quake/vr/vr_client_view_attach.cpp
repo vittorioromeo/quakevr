@@ -63,10 +63,6 @@ namespace drill
 {
 void observeCarveImpl(int seat, const glm::vec3& centre);
 }
-namespace foegrab
-{
-void printPinsImpl();
-}
 namespace motion
 {
 bool gameClockFixedImpl();
@@ -325,7 +321,6 @@ void attachAll()
     h.highlightsEvent            = highlights::eventImpl;
     h.ragdollWatchGetup          = ragdoll::watchGetupImpl;
     h.drillObserveCarve          = drill::observeCarveImpl;
-    h.foegrabPrintPins           = foegrab::printPinsImpl;
     h.motionGameClockFixed       = motion::gameClockFixedImpl;
     h.motionPlaybackTarget       = motion::playbackTargetImpl;
     h.motionWantsEvents          = motion::wantsEventsImpl;

@@ -48,7 +48,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_decap.hpp"
 #include "cvars/vr_cvars_embed.hpp"
-#include "cvars/vr_cvars_foegrab.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
@@ -691,16 +691,15 @@ void beginGrab(World::RagdollGrab& g, const GrabStart& gs, edict_t* player, int 
 
 // Shared between VR hand touch (grabRagdoll) and flatscreen Grab (grabRagdollReach): a living staggering
 // ragdoll taken by a hand loses its footing and goes down.
-void manhandleStagger(edict_t* corpse, RagdollBodies& r, int num, int hand)
+void releaseStaggerFeet(edict_t* corpse, RagdollBodies& r, int num, int hand)
 {
     // (Not a limb grab's (raggrab): the other hand took it already; this one joins the hold, grabRagdoll.)
-    if (vr_foegrab_manhandle_stagger.value > 0.f && corpse->v.health > 0.f && r.active.on && r.active.stagger.on &&
-        !r.active.stagger.grabbed)
+    if (corpse->v.health > 0.f && r.active.on && r.active.stagger.on && !r.active.stagger.grabbed)
     {
         ragactive::lapse(r.active, activeParts(r), qcvm->time);
         if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
         {
-            Con_Printf("manhandle: %d %s taken by hand %d staggering: it goes down\n",
+            Con_Printf("ragdoll: %d %s taken by hand %d staggering: it goes down\n",
                        num,
                        PR_GetString(corpse->v.classname),
                        hand);
@@ -743,7 +742,7 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
             return Result::Weapon;
         }
     }
-    if (!onLimb)
+    if (!onLimb || (corpse->v.health > 0.f && !vr_foegrab_ragdoll.value))
     {
         return Result::None;
     }
@@ -755,7 +754,7 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
         g.hertz = r->active.stagger.grabHertz;
     }
     beginGrab(g, gs, player, hand, part);
-    manhandleStagger(corpse, *r, num, hand);
+    releaseStaggerFeet(corpse, *r, num, hand);
     if (vr_debug_ragdoll.value)
     {
         Con_Printf("ragdoll: %d part %d (%s) taken by hand %d, %.1f units from its surface\n",
@@ -784,7 +783,8 @@ int grabRagdollReachImpl(edict_t*         corpse,
                          const glm::vec3& aim)
 {
     GrabStart gs;
-    if (vr_ragdoll_grab.value < 1.f || !grabStart(corpse, player, hand, gs))
+    if (vr_ragdoll_grab.value < 1.f || !grabStart(corpse, player, hand, gs) ||
+        (corpse->v.health > 0.f && !vr_foegrab_ragdoll.value))
     {
         return 0;
     }
@@ -844,7 +844,7 @@ int grabRagdollReachImpl(edict_t*         corpse,
     g.stuck  = za::max(grabStuck, glm::distance(worldOnLimb, gs.at) + 32.f);
     startHold(g, player, *r, b3Body_GetLocalPoint(r->body[static_cast<za::SizeT>(bestPart)], bestClosest), false, false);
     world->ragdollGrabs.pushBack(g);
-    manhandleStagger(corpse, *r, num, hand);
+    releaseStaggerFeet(corpse, *r, num, hand);
     if (vr_debug_ragdoll.value)
     {
         Con_Printf("ragdoll: %d part %d (%s) reach-grabbed by hand %d, %.1f u from aim (%.1f u from hand)\n",
@@ -858,103 +858,50 @@ int grabRagdollReachImpl(edict_t*         corpse,
     return bestPart + 1;
 }
 
-// ragdollHoldSoft: hand `hand` of `player` holds on to the limb of `ent`'s ragdoll nearest it (within `reach` units of
-// its surface), by a spring of at most `force` N at `hertz`, let go of past `stuck` units (vr_foegrab.cpp: an enemy
-// thrown or lifted, held on). `head`: its head's part instead, if not cut off and its middle within `reach` and 12
-// units more (a neck snapped: the hands held its head).
-bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force, float hertz, float stuck, bool head, bool torso, bool pack)
+// Bind to the requested surface on the newly physical body. The pack's
+// collider belongs to the chest. The spring and slipping rules are identical.
+bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force, float hertz, float stuck, bool pack)
 {
     GrabStart gs;
     if (!grabStart(ent, player, hand, gs))
-    {
         return false;
-    }
-    const RagdollBodies* r   = gs.r;
-    const int            num = gs.num;
-    const glm::vec3&     at  = gs.at;
-    glm::vec3            onPack{0.f};
-    if (pack)
-    {
-        // (By its worn backpack: the pack's point nearest the hand, on the chest part that carries it, pulled to the hand.)
-        if (!packNearest(*r, at, onPack) || glm::distance(onPack, at) > reach)
-        {
-            return false;
-        }
-        World::RagdollGrab g;
-        g.force  = za::max(force, 0.f);
-        g.hertz  = za::max(hertz, 0.1f);
-        g.stuck  = za::max(stuck, 1.f);
-        g.player = gs.pnum;
-        g.hand   = hand;
-        g.num    = num;
-        g.part   = r->packPart;
-        g.onPack = true;
-        startHold(g, player, *r, b3Body_GetLocalPoint(r->body[static_cast<za::SizeT>(g.part)], world->toM(onPack)), false);
-        world->ragdollGrabs.pushBack(g);
-        if (vr_debug_ragdoll.value || vr_worn_backpack_debug.value)
-        {
-            Con_Printf("ragdoll: %d held on by its pack (part %d) by hand %d, %.1f units from the hand (soft: %.0f N, %.1f Hz)\n",
-                       num,
-                       g.part,
-                       hand,
-                       glm::distance(onPack, at),
-                       g.force,
-                       g.hertz);
-        }
-        return true;
-    }
-    float     distance = 0.f;
-    int       part     = nearestPart(*r, at, distance, true);
-    const int headPart = r->rig->head;
-    if (head && headPart >= 0 && headPart < r->count && !partCut(*r, headPart))
-    {
-        const float d = glm::distance(world->toU(b3Body_GetWorldCenter(r->body[static_cast<za::SizeT>(headPart)])), at);
-        if (d <= reach + 12.f)
-        {
-            part     = headPart;
-            distance = za::min(distance, d);
-        }
-    }
-    else if (torso && part > 0 && part != headPart && ZA_STRCMP(r->rig->bones[part].name, "chest") != 0)
-    {
-        // (Lifted: its torso rather than an arm across it, if near enough: an arm held hangs slack.)
-        int   best  = -1;
-        float bestD = distance + 10.f;
-        for (int b = 0; b < r->count; b++)
-        {
-            if ((b == 0 || !ZA_STRCMP(r->rig->bones[b].name, "chest")) && !partCut(*r, b))
-            {
-                b3Vec3      closest;
-                const float d = partClosestPoint(*r, b, &closest, world->toM(at)) * world->m2u;
-                if (d <= bestD)
-                {
-                    best  = b;
-                    bestD = d;
-                }
-            }
-        }
-        if (best >= 0 && bestD <= reach)
-        {
-            part     = best;
-            distance = bestD;
-        }
-    }
-    if (part < 0 || distance > reach)
-    {
-        return false;
-    }
-    World::RagdollGrab g;
+
+    const RagdollBodies& r        = *gs.r;
+    float                distance = 0.f;
+    World::RagdollGrab   g;
     g.force = za::max(force, 0.f);
     g.hertz = za::max(hertz, 0.1f);
     g.stuck = za::max(stuck, 1.f);
     g.slips = true;
-    beginGrab(g, gs, player, hand, part);
-    if (vr_debug_ragdoll.value)
+    if (pack)
+    {
+        glm::vec3 onPack;
+        if (!packNearest(r, gs.at, onPack))
+            return false;
+        distance = glm::distance(onPack, gs.at);
+        if (distance > reach)
+            return false;
+        g.player = gs.pnum;
+        g.hand   = hand;
+        g.num    = gs.num;
+        g.part   = r.packPart;
+        g.onPack = true;
+        startHold(g, player, r, b3Body_GetLocalPoint(r.body[static_cast<za::SizeT>(g.part)], world->toM(onPack)), false);
+        world->ragdollGrabs.pushBack(g);
+    }
+    else
+    {
+        const int part = nearestPart(r, gs.at, distance, true);
+        if (part < 0 || distance > reach)
+            return false;
+        beginGrab(g, gs, player, hand, part);
+    }
+    if (vr_debug_ragdoll.value || (g.onPack && vr_worn_backpack_debug.value))
     {
         Con_Printf("ragdoll: %d part %d (%s) held on by hand %d, %.1f units from its surface (soft: %.0f N, %.1f Hz)\n",
-                   num,
-                   part,
-                   r->rig->bones[part].name,
+                   gs.num,
+                   g.part,
+                   g.onPack ? "pack" : r.rig->bones[g.part].name,
                    hand,
                    distance,
                    g.force,
@@ -1212,7 +1159,7 @@ float tugRagdoll(edict_t* ent, edict_t* player, int hand, int what, const glm::v
     {
         // A blade stuck in it (QC vr_embedhold.qc; any ragdoll of it, alive or dead): the hand holds the limb nearest
         // `grip` (where it went in; a loose piece, its weapon, isn't one) where it is now, by a spring of at most
-        // `force` N. Never a manhandling (vr_foegrab_manhandle_stagger: grabRagdoll's): the blade staggered it, the
+        // `force` N. Keep its footing: the blade staggered it, the
         // hand on it doesn't fell it.
         GrabStart bgs;
         if (!r || !r->rig || r->count < 1 || !grabStart(ent, player, hand, bgs))
@@ -2931,38 +2878,9 @@ bool propDragHold(int player, int hand, PropDragHold& out)
     return world && propDragOf(player, hand, out.num, out.at, out.turn, out.off);
 }
 
-bool ragdollHoldSoft(edict_t* ent,
-                     edict_t* player,
-                     int      hand,
-                     float    reach,
-                     float    force,
-                     float    hertz,
-                     float    stuck,
-                     bool     head,
-                     bool     torso,
-                     bool     pack)
+bool ragdollHoldSoft(edict_t* ent, edict_t* player, int hand, float reach, float force, float hertz, float stuck, bool pack)
 {
-    return ent && player && holdSoft(ent, player, hand, reach, force, hertz, stuck, head, torso, pack);
-}
-
-float ragdollHoldForce(edict_t* player, int hand, float force, float hertz)
-{
-    const int           index = world && player ? grabIndex(NUM_FOR_EDICT(player), hand) : -1;
-    World::RagdollGrab* g     = index >= 0 ? &world->ragdollGrabs[static_cast<za::SizeT>(index)] : nullptr;
-    if (!g || g->force < 0.f)
-    {
-        return -1.f; // (none, or the usual hold: vr_ragdoll_grab_force)
-    }
-    if (force >= 0.f)
-    {
-        g->force = force; // (syncRagdollGrabs sets the joint's)
-    }
-    if (hertz > 0.f && hertz != g->hertz && B3_IS_NON_NULL(g->joint) && b3Joint_IsValid(g->joint))
-    {
-        g->hertz = hertz; // (its turn half that: startHold's)
-        setGripRate(g->joint, hertz);
-    }
-    return g->force;
+    return ent && player && holdSoft(ent, player, hand, reach, force, hertz, stuck, pack);
 }
 
 float ragdollBodyMass(int num)

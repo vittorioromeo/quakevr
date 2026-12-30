@@ -1361,12 +1361,6 @@ QVR_TOGGLE(vr_struggle_debug,
            "Holding Enemies.")
 
 // vr_menu_gameplay.inc: pageHoldingEnemies
-QVR_TOGGLE(vr_foegrab,
-           "Holding Enemies",
-           "Experimental. Grip with an empty hand touching a living enemy to hold on to that spot of it: the hand "
-           "stays on it as it moves, and the enemy is slowed and can be pulled a little. Small ones are held well, "
-           "big ones (fiends, ogres) a little, huge ones (shamblers, vores) hardly. Let go of the grip, or pull too "
-           "far, and the hand lets go. Grabbing a sleeping or idle enemy wakes it.")
 QVR_SLIDER(vr_foegrab_leniency,
            "Touch Leniency",
            0.f,
@@ -1375,15 +1369,6 @@ QVR_SLIDER(vr_foegrab_leniency,
            "%.2f cm",
            ext(0.f, 20.f),
            "How far off the enemy's model your fist may be and still take hold.")
-QVR_SLIDER(vr_foegrab_break,
-           "Let Go Beyond",
-           10.f,
-           80.f,
-           1.f,
-           "%.0f cm",
-           ext(5.f, 200.f),
-           "Your hand this far from the spot it holds (the enemy ran, or you moved away) lets go: after a quarter "
-           "of a second there, or at once at twice this.")
 QVR_SLIDER(vr_foegrab_slip,
            "Held Body Slips Beyond",
            10.f,
@@ -1439,51 +1424,6 @@ QVR_SLIDER(vr_foegrab_control_pain_time,
            "%.2f s",
            ext(0.f, 10.f),
            "How long after its pain animation (or its stagger) the pain's share fades away.")
-QVR_CYCLE_BYNAME(vr_foegrab_by_mass,
-                 "Hold By",
-                 "Size Class: the three holds below, by kind of enemy. Mass: from the enemy's mass, full at Light and "
-                 "none at Heavy.",
-                 {0.f, "Size Class"},
-                 {1.f, "Mass"})
-QVR_SLIDER(vr_foegrab_slow,
-           "Slow Down",
-           0.f,
-           1.f,
-           0.05f,
-           "%.2f",
-           noExt,
-           "Share of a fully held enemy's own movement (and turning) taken off, times its hold.")
-QVR_SLIDER(vr_foegrab_follow,
-           "Follow the Hand",
-           0.f,
-           1.f,
-           0.05f,
-           "%.2f",
-           noExt,
-           "Share of your holding hand's own movement the enemy follows, times its hold: pull your hand back, or "
-           "walk off holding it, and a grunt comes along, an ogre a little, a shambler hardly.")
-QVR_SLIDER(vr_foegrab_drag,
-           "Pull",
-           0.f,
-           20.f,
-           0.5f,
-           "%.1f /s",
-           noExt,
-           "How quickly your hand pulls the spot it holds towards it, times the hold (0: not at all): takes up "
-           "what Follow the Hand leaves.")
-QVR_CYCLE_BYNAME(vr_foegrab_drag_onehand,
-                 "One Hand Drags By",
-                 "Where one hand alone (the other off it) drags a standing enemy along by Follow the Hand and Pull. "
-                 "Torso, Shoulders: a hand on its legs only pulls its legs out (Leg Grabs, One-Hand Pull), on its head "
-                 "only holds it, on a forearm or hand neither.",
-                 {1.f, "Torso, Shoulders"},
-                 {2.f, "Torso, Shoulders, Head"})
-QVR_CYCLE_BYNAME(vr_foegrab_shove,
-                 "Held Enemy's Shove",
-                 "Resisted: a grunt or enforcer you hold barely pushes you (by Shove Resistance and its hold), and comes "
-                 "along with you. Breaks Free: its shove pushes you fully, as ever, and tears it from your hands.",
-                 {0.f, "Resisted"},
-                 {1.f, "Breaks Free"})
 QVR_SLIDER(vr_body_monster_inset,
            "Body Inset",
            0.f,
@@ -1494,111 +1434,19 @@ QVR_SLIDER(vr_body_monster_inset,
            "Your body and a monster's meet this much further in on each side (both bodies: twice this closer face "
            "to face), so your hands reach its neck and head. Only between you and monsters: walls, doors, "
            "monsters against each other, shots and melee keep their boxes. 0: as before.")
-QVR_TOGGLE(vr_foegrab_step_in,
-           "Step In",
-           "While a hand holds an enemy, your body and its body don't meet: step in and bring the other hand to "
-           "its head. Let go while overlapping and the two are pushed gently apart (never stuck).")
-QVR_SLIDER(vr_foegrab_step_in_depth,
-           "Step In Depth",
-           0.f,
-           32.f,
-           1.f,
-           "%.0f units",
-           noExt,
-           "With Step In, how far your body goes into the held enemy past where you would meet; there it stops "
-           "you as a solid body (you slide along it), so you can't walk through it. Stepping back or aside is "
-           "always free. 0: no limit (you can walk right through it).")
-QVR_TOGGLE(vr_foegrab_throw,
-           "Two-Hand Throw",
-           "Hold one enemy with both hands and turn it over hard, a judo throw: one shoulder down and the other up, "
-           "or its top pulled towards you or to a side. It is knocked down that way (it falls, lies, gets up), for "
-           "sure: grunts, enforcers, zombies, knights, rottweilers, mummies and the infected always; death knights, "
-           "ogres, fiends, spawns, scorpions and ranged knights only when hurt; never shamblers, vores, bosses, "
-           "flyers or swimmers. One hand never throws. The training dummy shows how it would go.")
-QVR_TOGGLE(vr_foegrab_throw_debug,
-           "Show Diagnostic",
-           "Over the enemy you hold (else the nearest): your hands' turn of it (an arrow from its top: the way it "
-           "would fall) and their speed against Turn to Throw and Hands' Speed, what stops a throw now (one hand, "
-           "both at its head: the neck snap's; pulling up: the lift's; away from you; its kind or health) and the "
-           "last try's result. Each try is printed to the console.")
-QVR_TOGGLE(vr_foegrab_throw_away,
-           "Throw Away From You",
-           "Off: a turn that would throw the enemy straight away from you does nothing (that's a shove's job). On: "
-           "it throws too.")
-QVR_CYCLE_BYNAME(vr_foegrab_throw_by_mass,
-                 "Who Can Be Thrown",
-                 "By Group: each monster group's Two-Hand Throw (Combat > Monster Groups: always, only when hurt, or "
-                 "never). By Mass: the two masses below.",
-                 {0.f, "By Group"},
-                 {1.f, "By Mass"})
-QVR_TOGGLE(vr_foegrab_throw_hold,
-           "Hold On After Throw",
-           "On: the thrown enemy stays in your hands as a ragdoll, held softly: it still topples and falls the way "
-           "you threw it, and you can steer it, drag it along, pull it about; let go of the grips to drop it or "
-           "throw it. Off: both hands let go as it is thrown.")
-QVR_SLIDER(vr_foegrab_throw_grace,
-           "Passes Through You",
-           0.f,
-           2.f,
-           0.05f,
-           "%.2f s",
-           ext(0.f, 5.f),
-           "The thrown enemy passes through your hands, and you, this long as it falls: your hands, still in it and "
-           "moving on, or you standing where you pull it, no longer knock it back over the other way. 0: they do.")
-QVR_TOGGLE(vr_foegrab_lift,
-           "Lift",
-           "Walk up close to a humanoid (a grunt, an enforcer, a zombie, a knight, a death knight, Arcane Dimensions' "
-           "soldiers and knights), hold it with both hands and pull up instead of to a side: it comes off its feet, a "
-           "ragdoll flailing in your hands. Carry it, throw it down (let go of the grips as you swing). After a while "
-           "it breaks free and shoves you back. Never ogres, fiends, shamblers or vores (each monster group's "
-           "Lift: Combat > Monster Groups).")
-QVR_TOGGLE(vr_foegrab_lift_debug,
-           "Show Diagnostic",
-           "Over the humanoid you hold (else the nearest): your hands' pull (an arrow: green once fast enough and "
-           "within 45 degrees of straight up) against Lift Speed, the Lift Reach circle round it (green with you "
-           "inside), what stops a lift now (one hand, both at its head: the neck snap's; not a humanoid; too far) "
-           "and the last try's result. Each try is printed to the console.")
-QVR_SLIDER(vr_foegrab_lift_speed,
-           "Lift Speed",
-           0.3f,
-           3.f,
-           0.1f,
-           "%.1f m/s",
-           ext(0.1f, 10.f),
-           "How fast your hands must pull up together (within 45 degrees of straight up) to lift it.")
-QVR_SLIDER(vr_foegrab_lift_reach,
-           "Lift Reach",
-           24.f,
-           96.f,
-           2.f,
-           "%.0f units",
-           ext(0.f, 200.f),
-           "And how close you must stand to it (your middle to its; held at arm's length a grunt is about 36 units "
-           "off; 32 units are about a metre).")
-QVR_SLIDER(vr_foegrab_lift_time,
-           "Breaks Free After",
-           0.5f,
-           10.f,
-           0.25f,
-           "%.2f s",
-           ext(0.1f, 60.f),
-           "Held up this long, it breaks free: your hands lose it, it shoves you back and gets up.")
 QVR_TOGGLE(vr_foegrab_free_sound, "Break-Free Sound", "The shove sound plays as it breaks free.")
 QVR_TOGGLE(vr_foegrab_ragdoll,
            "Grab Limbs as Ragdolls",
-           "Grab a grunt, an enforcer, a knight, a zombie, a mummy or an ogre by any limb (one hand or two) and it "
-           "becomes an active ragdoll in your hands: pull its arm to unbalance it, drag it by a leg, lift it by the "
-           "torso and throw it. It keeps trying to stand, struggles and breaks free; let go gently and it recovers "
-           "at once, shove or yank as you let go and it staggers or falls. Zombies are the easiest; knights, ogres "
-           "and mini bosses are heavier (Monster Groups > Limb Grab), less so when hurt or in pain (Holding "
-           "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
+           "Grab a limb, torso or worn backpack to pull an enemy off balance. Each hand can hold a different enemy. "
+           "Let go gently to let it recover, or throw it by releasing in motion. Choose eligible enemies in Monster "
+           "Groups > Limb Grab. Underwater, the body floats freely.")
 QVR_CYCLE(vr_foegrab_rip,
           "Tear Limbs Off",
           "Tear an arm, a leg or the head off an enemy you hold by it, alive or dead: one very hard yank with one hand, or hold it "
           "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
-          "hand. Flat-screen: punch while you hold one that is down (Grab). Zombies and mummies always; grunts, "
-          "enforcers, knights and death knights only while you have Quad Damage or Berserk, or always (each kind: "
-          "Monster Groups > Tear Limbs Off). Needs Limb Gore.",
+          "hand. In flat play, punch while holding a downed enemy. With the powerup rule, zombies and mummies "
+          "always qualify. Grunts, enforcers, knights, death knights and ogres need Quad Damage or Berserk. "
+          "See Monster Groups > Tear Limbs Off. Needs Limb Gore.",
           {0.f, "Off"},
           {1.f, "Zombies; Others With a Powerup"},
           {2.f, "Always"})
@@ -1608,62 +1456,12 @@ QVR_TOGGLE(vr_foegrab_shoveoff,
            "you off: both hands lose it, you slide back, it fights on. Heavy kinds shove sooner, hurt ones later. "
            "Topple it, yank it hard (its time starts again) or let go while it winds up. One that is down stays "
            "held. Off: it breaks free after the same time without a shove, standing or down.")
-QVR_SLIDER(vr_foegrab_manhandle_stagger,
-           "Grab While Staggered",
-           0.f,
-           5.f,
-           0.25f,
-           "%.2f s",
-           ext(0.f, 30.f),
-           "A humanoid staggered this recently (a shove, a hit or throw that unbalanced it, a stagger it just "
-           "recovered from) goes down when one hand grabs it: a ragdoll in your hand, as a lifted one (it flails and "
-           "breaks free). One staggering as a ragdoll goes down when a hand takes it. 0: never.")
-QVR_SLIDER(vr_foegrab_manhandle_health,
-           "Grab When Weak",
-           0.f,
-           1.f,
-           0.05f,
-           "%.2f",
-           noExt,
-           "A humanoid at this share of its full health or less (0.25: a quarter) goes down when one hand grabs it, "
-           "as above. 0: never.")
-QVR_TOGGLE(vr_foegrab_leggrab,
-           "Leg Grabs",
-           "Grab a humanoid's legs with both hands below the knees (one leg with both hands, or one leg each). Pull "
-           "them towards you: its feet slide to you and it topples over away from you. Pull them up: it is lifted "
-           "by the legs, head down, flailing, as a lift (carry it, throw it, it breaks free after Breaks Free "
-           "After). Heavier humanoids need a harder pull.")
-QVR_TOGGLE(vr_foegrab_leggrab_debug,
-           "Show Diagnostic",
-           "Over the humanoid you hold (else the nearest): where each hand holds it (green below the knee, orange a "
-           "thigh, red off its legs), your pull towards you and up against Pull Speed and Leg Lift Speed (arrows "
-           "and bars), the pull's stroke against Pull Distance, its weight's factor, what stops it now and the "
-           "last try. Each try is printed to the console.")
-QVR_SLIDER(vr_foegrab_leggrab_thigh,
-           "Thigh Grip",
-           0.f,
-           1.f,
-           0.05f,
-           "%.2f",
-           noExt,
-           "How much a hand on a thigh (above the knee) counts: 0 it isn't a leg grab; 0.5 it is, but you must "
-           "pull twice as fast.")
-QVR_SLIDER(vr_foegrab_legpull_onehand,
-           "One-Hand Pull",
-           0.f,
-           3.f,
-           0.05f,
-           "%.2fx",
-           ext(0.f, 10.f),
-           "One hand alone on its leg (the other free, hanging on a ledge or holding something) pulls it out too, "
-           "at Pull Speed times this: a harder pull than with both hands. 0: both hands only.")
 QVR_TOGGLE(vr_foegrab_necksnap,
            "Neck Snap",
            "Hold a humanoid's head or neck with both hands and twist it round: push one hand forward and pull "
            "the other back, or turn both wrists the same way, or both. Its neck snaps with a crack and it dies on "
-           "the spot, limp in your hands until you let go of the grips. Standing, staggering, knocked down or "
-           "lifted, as long as it lives. With both hands on its head the neck snap is the only move: no judo "
-           "throw, no lift. The same humanoids as the lift: never ogres, fiends, shamblers or vores.")
+           "the spot, limp in your hands until you let go. Monster Groups > Neck Snap controls eligibility. "
+           "Off for ogres by default.")
 QVR_TOGGLE(vr_foegrab_necksnap_debug,
            "Show Diagnostic",
            "Over the humanoid you hold (else the nearest): its head zone (green once both hands are in it), where "
@@ -1706,7 +1504,7 @@ QVR_SLIDER(vr_foegrab_necksnap_neck,
            "%.1f units",
            ext(0.f, 32.f),
            "How far below its head your hands still hold its neck (as good as its head: only the neck snap). "
-           "Lower, or out at its shoulders, both hands throw it (judo) or lift it: a shoulder never counts.")
+           "A grip on a shoulder never counts.")
 QVR_TOGGLE(vr_foegrab_necksnap_loose,
            "Broken Neck Flops",
            "A snapped neck's joint goes loose: its head flops and rolls as if the vertebrae broke. Off: it stays "
@@ -1753,7 +1551,7 @@ QVR_TOGGLE(vr_kdtrig_flung,
            "you throw or swing. Needs Thrown Bodies on.")
 QVR_TOGGLE(vr_kdtrig_thrown_on,
            "Thrown Bodies",
-           "A body you throw (a corpse or a knocked-down enemy: let go of, or a two-hand throw) or swing in your "
+           "A body you throw (a corpse or a knocked-down enemy) or swing in your "
            "hand into a living monster knocks it over the way the body goes, by their weights and the body's "
            "momentum. Needs Ragdoll Triggers and Knockdowns on.")
 
@@ -1858,7 +1656,7 @@ QVR_TOGGLE(vr_legsweep,
            "judo foot sweep: its feet slide the way you swept, the rest of it topples over the other way (forward "
            "or backward, whichever side you sweep it from). A long gun, the crowbar, a sword's hilt (not its "
            "blade), a long plank: yes. The axe, the super shotgun, the lightning gun, a rock, a brick, a crate: "
-           "no. Only humanoids (no ogres, fiends, shamblers).")
+           "no. Monster Groups > Leg Sweep sets the chance. Armed ogres resist sweeps and stock ogres ignore them by default.")
 QVR_SLIDER(vr_knockdown_time_min,
            "Time Down, Least",
            0.f,
@@ -2155,18 +1953,6 @@ QVR_CYCLE_BYNAME(vr_agarmor_split_shin,
                  {1.f, "Lengthwise"})
 
 // vr_menu_gameplay.inc: pageArmedPacks
-QVR_SLIDER(vr_worn_backpack_lift_force,
-           "Pull That Lifts",
-           500.f,
-           4000.f,
-           100.f,
-           "%.0f N",
-           noExt,
-           "A pull on the pack this hard lifts its living wearer as by its torso: it goes down flailing, held by the pack on "
-           "its back, and you can carry, swing and throw it until it breaks free. A gentler pull drags it; a pull never takes "
-           "the pack off. Standing, the hands' pull off the pack counts at 150 N a unit; held down by its pack, its hold's "
-           "force.")
-QVR_SLIDER(vr_worn_backpack_two_hand_mult, "Two-Hand Pull", 1.f, 4.f, 0.1f, "%.1fx", noExt, "Both hands on the pack pull this many times harder together.")
 QVR_SLIDER(vr_worn_backpack_pool,
            "Damage That Tears It",
            0.f,
@@ -3285,7 +3071,7 @@ QVR_SLIDER(vr_agrunt_fall_keep_impact,
            0.5f,
            "%.1f m/s",
            ext(0.f, 100.f),
-           "Lifted, judo-thrown, shoulder-charged or shoved over, it holds on to its weapon until its body, having "
+           "Lifted, thrown, shoulder-charged or shoved over, it holds on to its weapon until its body, having "
            "kept up speed for a moment, hits a floor or a wall this hard (the speed it loses): a fall, a throw, or "
            "banging it into something with your hands drops it; a small push, a gentle topple or a swing in the air "
            "keeps it. 0: never (vr_agrunt_fall_keep_impact; timings in Tunables).")
@@ -11337,8 +11123,8 @@ QVR_TOGGLE(vr_ragdoll_active_stagger,
            "With Knockdowns, a shove makes a grunt, enforcer, knight, death knight, ogre or zombie backpedal as a "
            "ragdoll held up by its muscles, about as far as a shove used to slide it, its arms wheeling: beaten by "
            "the knockdown's chance it gives way after 3 or 4 steps (knocked down), else it catches itself and "
-           "fights on. Going down, its arms brace for the floor; a two-hand throw's body goes slack where you held "
-           "it and curls as it goes over. Off: the knockdown's chance alone (vr_ragdoll_active_stagger).")
+           "fights on. Going down, its arms brace for the floor. "
+           "Off: the knockdown's chance alone (vr_ragdoll_active_stagger).")
 QVR_SLIDER(vr_ragdoll_active_stagger_travel,
            "Backpedal Distance",
            0.f,
@@ -12281,7 +12067,7 @@ QVR_TOGGLE(vr_ghost_hands_ignore_recoil,
            "strong kick shows it for a moment.")
 QVR_TOGGLE(vr_ghost_hands_ignore_bodies,
            "No Ghost Holding Bodies",
-           "On: a hand holding an enemy (grabbed alive, the judo) or a ragdoll (knocked down or dead) shows no ghost, "
+           "On: a hand holding a living enemy or a corpse shows no ghost, "
            "only the hand drawn on the body; the ghost still shows for a weapon in two hands, heavy weapons and walls. "
            "Off: those holds show it too (vr_ghost_hands_ignore_bodies).")
 QVR_TOGGLE(vr_ghost_hands_ignore_embed,
@@ -17063,10 +16849,7 @@ QVR_TOGGLE(vr_legsweep_debug,
            "why not; a sweep's fall is traced for a second (its feet along the sweep, which way it fell).")
 QVR_CYCLE_BYNAME(vr_foegrab_debug,
                  "Log Holds",
-                 "vr_foegrab_debug: the console logs each hold taken and let go and why (and a grip that found none), "
-                 "each two-hand throw and lift tried and how it went (why a lift wasn't: not a humanoid, too far), a "
-                 "ragdoll held on and let go of or broken free, and each two-hand hold's hardest turn; Every Frame: each "
-                 "held enemy's movement, each hand's stretch, both hands' turn.",
+                 "Log limb grabs, releases, struggles and escape attempts. Every Frame adds grip searches and hand motion.",
                  {0.f, "Off"},
                  {1.f, "Taken and Let Go"},
                  {2.f, "Every Frame"})

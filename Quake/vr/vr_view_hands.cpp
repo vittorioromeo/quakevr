@@ -5724,7 +5724,6 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
         0.f}; // a hand holding a ledge or a rung: drawn on it, facing it (vr_climb.cpp), lit as without the looks' offset
     const float onHold = climb::drawnHand(s, hand, anglesBasis(weaponAngleOffsets(fist, mirrored)), controllerPos, controllerRot, lightShift);
     // A hand holding an enemy: drawn on the spot it holds, as the model moves (vr_foegrab.cpp).
-    (void)foegrab::drawnHand(s, hand, controllerPos, controllerRot);
     // A hand holding a blade in a body: drawn on it (Quake/game/vr_embedhold.cpp).
     embedDrawnHand(s, hand, mirrored, controllerPos, controllerRot);
     // A hand holding a gib skewered on a blade: drawn on the gib (QC vr_skewer.qc).

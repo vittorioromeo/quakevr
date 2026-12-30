@@ -377,6 +377,7 @@ Quake/vr/vr_wounds.cpp|woundsClientStateReset mem::Reset ClientWorld State regis
 Quake/vr/vr_autopump.cpp|autopumpViewReset mem::Reset ClientState clears the signing-on seat pump state.
 Quake/vr/vr_climb.cpp|serverWorldReset mem::Reset ServerWorld drops climb references before edict reuse.
 Quake/vr/vr_climbrope_view.cpp|handReset mem::Reset ClientState drops the signing-on seat rope parts.
+Quake/vr/vr_foegrab.cpp|carries SharedWorld Balance and escape state for each held enemy, shared across hands and players.
 Quake/vr/vr_foegrab.cpp|serverWorldReset mem::Reset ServerWorld drops foegrab references before edict reuse.
 Quake/vr/vr_gunfx.cpp|gunfxViewReset mem::Reset ClientState clears the signing-on seat effects.
 Quake/vr/vr_hitreact_arms.cpp|armPosesClientStateReset mem::Reset ClientWorld releases arm pose history for the shared map.

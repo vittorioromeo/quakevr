@@ -47,8 +47,6 @@ inline constexpr Tunable vr_water_foam_particle_opacity{"vr_water_foam_particle_
 inline constexpr Tunable vr_water_foam_particle_size{"vr_water_foam_particle_size", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_water_foam_particle_shore{"vr_water_foam_particle_shore", "-1", tunableValue("-1")};
 inline constexpr Tunable vr_water_foam_edge{"vr_water_foam_edge", "4", tunableValue("4")};
-inline constexpr Tunable vr_worn_backpack_lift_hold{"vr_worn_backpack_lift_hold", "0.04", tunableValue("0.04")};
-inline constexpr Tunable vr_worn_backpack_lift_stiffness{"vr_worn_backpack_lift_stiffness", "150", tunableValue("150")};
 inline constexpr Tunable vr_world_texarrays{"vr_world_texarrays", "1", tunableValue("1")};
 inline constexpr Tunable vr_wind_front{"vr_wind_front", "900", tunableValue("900")};
 inline constexpr Tunable vr_wind_grass{"vr_wind_grass", "2.4", tunableValue("2.4")};
@@ -99,8 +97,6 @@ extern Tunable vr_water_foam_particle_opacity;
 extern Tunable vr_water_foam_particle_size;
 extern Tunable vr_water_foam_particle_shore;
 extern Tunable vr_water_foam_edge;
-extern Tunable vr_worn_backpack_lift_hold;
-extern Tunable vr_worn_backpack_lift_stiffness;
 extern Tunable vr_world_texarrays;
 extern Tunable vr_wind_front;
 extern Tunable vr_wind_grass;

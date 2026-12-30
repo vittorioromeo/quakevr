@@ -238,9 +238,7 @@ void VR_Hand_Take (Ent xPlayer, float xHand, Ent xThing)
 	QCPP_FN (VR_Hand_Take);
 	float kind = qc::VR_Hand_KindOf (xThing);
 	float was = xHand == qk::cVR_OffHand ? E (xPlayer)->vr_hold_kind_off : E (xPlayer)->vr_hold_kind_main;
-	bool t0 = (xThing != G->world) && (was >= qk::VR_HOLD_FOE);
-	bool t1 = was != qk::VR_HOLD_FOE;
-	if (t0 && t1)
+	if (xThing != G->world && was >= qk::VR_HOLD_FLASHLIGHT)
 	{
 		bi::bprint (bi::sprintf (QS ("handslot: clash: %s hand takes %s over busy kind %g\n"),
 		                         xHand == qk::cVR_OffHand ? QS ("off").id () : QS ("main").id (),
@@ -360,7 +358,6 @@ void VR_Hand_Unbusy (Ent xPlayer, float xHand, float xKind, Str xWhy)
 void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 {
 	QCPP_FN (VR_Hand_DeriveHand);
-	float foe = (float)((int)E (xPlayer)->vr_foegrab_hands & (int)(xHand == qk::cVR_MainHand ? 2.0f : 1.0f)) != 0.0f;
 	float lamp = !(
 	    !(float)((int)E (xPlayer)->vrbits0 &
 	             (int)(xHand == qk::cVR_MainHand ? qk::QVR_VRBITS0_MAINHAND_BUSY : qk::QVR_VRBITS0_OFFHAND_BUSY)));
@@ -368,30 +365,14 @@ void VR_Hand_DeriveHand (Ent xPlayer, float xHand)
 	// The lighter changes hands at contact, before this move's swap impulse.
 	// Keep the incoming hand's carried entity until VR_FlatSwapHands moves
 	// it across, then derive this hand's new reservation there.
-	if (lamp && !foe && (xHand == qk::cVR_OffHand ? xPlayer->offhand_held : xPlayer->mainhand_held) &&
+	if (lamp && (xHand == qk::cVR_OffHand ? xPlayer->offhand_held : xPlayer->mainhand_held) &&
 	    qc::flatLighterIn (xPlayer, xHand))
 		return;
-	if (foe && lamp)
+	if (lamp && k != qk::VR_HOLD_FLASHLIGHT)
 	{
-		bi::bprint (bi::sprintf (QS ("handslot: clash: %s hand holds an enemy and the flashlight\n"),
-		                         xHand == qk::cVR_OffHand ? QS ("off").id () : QS ("main").id ()));
+		qc::VR_Hand_Busy (xPlayer, xHand, qk::VR_HOLD_FLASHLIGHT, G->world, QS ("the engine"));
 	}
-	float want = foe != 0.0f ? qk::VR_HOLD_FOE : (lamp != 0.0f ? qk::VR_HOLD_FLASHLIGHT : qk::VR_HOLD_NONE);
-	if (want != qk::VR_HOLD_NONE)
-	{
-		if (!((k != want) && !((want == qk::VR_HOLD_FOE) && (k == qk::VR_HOLD_RAGDOLL))))
-		{
-			return;
-		}
-		if ((k == qk::VR_HOLD_FOE) || (k == qk::VR_HOLD_FLASHLIGHT))
-		{
-			// (the one engine kind for the other: no clash)
-			qc::VR_Hand_Unbusy (xPlayer, xHand, k, QS ("the engine"));
-		}
-		qc::VR_Hand_Busy (xPlayer, xHand, want, G->world, QS ("the engine"));
-		return;
-	}
-	if ((k == qk::VR_HOLD_FOE) || (k == qk::VR_HOLD_FLASHLIGHT))
+	else if (!lamp && k == qk::VR_HOLD_FLASHLIGHT)
 	{
 		qc::VR_Hand_Unbusy (xPlayer, xHand, k, QS ("the engine"));
 	}
@@ -408,7 +389,7 @@ float VR_Hand_HeldOff (Ent p, float xHand)
 		return 1.0f;
 	}
 	float k = xHand == qk::cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
-	if ((k == qk::VR_HOLD_FOE) || (k == qk::VR_HOLD_RAGDOLL) || (k == qk::VR_HOLD_TUG) || (k == qk::VR_HOLD_SSGGRIP) ||
+	if ((k == qk::VR_HOLD_RAGDOLL) || (k == qk::VR_HOLD_TUG) || (k == qk::VR_HOLD_SSGGRIP) ||
 	    (k == qk::VR_HOLD_EMBED) || (k == qk::VR_HOLD_DRAG))
 	{
 		// drawn on the spot it holds (vr_foegrab.cpp, the limb or the dragged prop: vr_view_hands.cpp limbDrawnHand), on the gun, on the blade

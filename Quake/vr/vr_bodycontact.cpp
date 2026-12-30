@@ -21,8 +21,7 @@
 #include "vr_api_phys.h"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
-#include "cvars/vr_cvars_foegrab.hpp"
-#include "vr_foegrab.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_hull.hpp"
 #include "vr_lines.hpp"
 #include "vr_meleeshow.hpp"
@@ -90,25 +89,6 @@ constexpr float nearReach   = 64.f;  // units: monsters this far out of a player
     return za::clamp(vr_body_monster_inset.value, 0.f, maxInset);
 }
 
-[[nodiscard]] bool stepInOn()
-{
-    return vr_foegrab_step_in.value != 0.f;
-}
-
-constexpr float maxStepInDepth = 32.f; // units: vr_foegrab_step_in_depth's most
-constexpr float minCapHalf     = 1.f;  // units: a capped pair hull's least level half width
-
-// vr_foegrab_step_in_depth: how deep a player's own moves go into an enemy his hand holds (0: no cap).
-[[nodiscard]] float stepInDepth()
-{
-    return za::clamp(vr_foegrab_step_in_depth.value, 0.f, maxStepInDepth);
-}
-
-[[nodiscard]] bool anyOn()
-{
-    return insetSetting() > 0.f || stepInOn();
-}
-
 // A body's move (mover's own box mins, maxs) against touch: a player's and a monster's, either way.
 [[nodiscard]] bool isPair(const edict_t* mover, const edict_t* touch, const float* mins, const float* maxs)
 {
@@ -117,14 +97,6 @@ constexpr float minCapHalf     = 1.f;  // units: a capped pair hull's least leve
         return false;
     }
     return (clientOf(mover) && isMonster(touch)) || (isMonster(mover) && clientOf(touch));
-}
-
-// The player and the monster of a pair, whichever moves.
-void sides(edict_t* mover, edict_t* touch, edict_t*& player, edict_t*& monster)
-{
-    const bool moverIsPlayer = clientOf(mover) != 0;
-    player                   = moverIsPlayer ? mover : touch;
-    monster                  = moverIsPlayer ? touch : mover;
 }
 
 // A box's level sides in by `by` each, never narrower than minHalf a side.
@@ -161,25 +133,6 @@ void pairHull(edict_t* mover, edict_t* touch, const float* mins, const float* ma
     {
         hullMins[i] = t[i] - mx[i];
         hullMaxs[i] = tx[i] - m[i];
-    }
-}
-
-// The step in cap (vr_foegrab_step_in_depth): a player's own move against an enemy his hand holds, step in on and the
-// cap set. Its moves (foegrab's follow and pull, a throw) and other pairs pass as step in has them.
-[[nodiscard]] bool capped(edict_t* mover, edict_t* touch)
-{
-    return stepInOn() && stepInDepth() > 0.f && clientOf(mover) && foegrab::holds(mover, touch);
-}
-
-// The pair hull's level sides in by the cap (never narrower than minCapHalf): his origin stops that deep in the hull.
-void capHull(float* hullMins, float* hullMaxs)
-{
-    for (int i = 0; i < 2; ++i)
-    {
-        const float half = (hullMaxs[i] - hullMins[i]) * 0.5f;
-        const float s    = za::clamp(stepInDepth(), 0.f, za::max(half - minCapHalf, 0.f));
-        hullMins[i] += s;
-        hullMaxs[i] -= s;
     }
 }
 
@@ -277,12 +230,6 @@ bool pushApart(edict_t* p, edict_t* m, float dt)
                    static_cast<double>(step - rest));
     }
     return true;
-}
-
-// Whether a player's hand holds this monster and so they don't meet (vr_foegrab_step_in).
-[[nodiscard]] bool steppedIn(const edict_t* player, const edict_t* monster)
-{
-    return stepInOn() && foegrab::holds(player, monster);
 }
 
 [[nodiscard]] bool within(const edict_t* p, const edict_t* m, float reach)
@@ -405,7 +352,7 @@ void meleeSpace(edict_t* p, edict_t* m, const glm::vec3& head, float dt)
     const float space = meleeSpaceSetting();
     // Not one he stands on or that stands on him (the head over its top, or its feet over his head).
     const bool level = head.z > m->v.absmin[2] && p->v.absmin[2] < m->v.absmax[2];
-    if (space <= 0.f || !attacking || gap >= space || !level || steppedIn(p, m) ||
+    if (space <= 0.f || !attacking || gap >= space || !level ||
         !(static_cast<int>(m->v.flags) & (FL_ONGROUND | FL_FLY | FL_SWIM)))
     {
         return;
@@ -456,8 +403,7 @@ void meleeSpaceStatus_f()
     }
 }
 
-// The first player's nearest live monster: how far (origins, level), how deep in their pair's hull (> 0 overlapping),
-// held, stepped in.
+// Show the nearest monster and the inset collision hull.
 void status_f()
 {
     if (!sv.active || svs.maxclients < 1)
@@ -489,28 +435,21 @@ void status_f()
     });
     if (!best)
     {
-        Con_Printf("body contact: no live monster (inset %.1f, step in %d)\n",
-                   static_cast<double>(insetSetting()),
-                   stepInOn() ? 1 : 0);
+        Con_Printf("body contact: no live monster (inset %.1f)\n", static_cast<double>(insetSetting()));
     }
     else
     {
         float hullMins[3], hullMaxs[3];
         pairHull(p, best, p->v.mins, p->v.maxs, hullMins, hullMaxs);
         const float depth = depthIn(hullMins, hullMaxs, vec(p->v.origin) - vec(best->v.origin));
-        Con_Printf(
-            "body contact: %s (%d) dist %.2f depth %.2f hull %.1f..%.1f inset %.1f step in %d (depth cap %.0f) "
-            "held %d\n",
-            PR_GetString(best->v.classname),
-            NUM_FOR_EDICT(best),
-            static_cast<double>(bestDist),
-            static_cast<double>(depth),
-            static_cast<double>(hullMins[0]),
-            static_cast<double>(hullMaxs[0]),
-            static_cast<double>(insetSetting()),
-            stepInOn() ? 1 : 0,
-            static_cast<double>(stepInDepth()),
-            foegrab::holds(p, best) ? 1 : 0);
+        Con_Printf("body contact: %s (%d) dist %.2f depth %.2f hull %.1f..%.1f inset %.1f\n",
+                   PR_GetString(best->v.classname),
+                   NUM_FOR_EDICT(best),
+                   static_cast<double>(bestDist),
+                   static_cast<double>(depth),
+                   static_cast<double>(hullMins[0]),
+                   static_cast<double>(hullMaxs[0]),
+                   static_cast<double>(insetSetting()));
     }
 }
 
@@ -871,7 +810,7 @@ void qvr::bodycontact::serverFrame(bool worldRan)
                 return;
             }
             meleeSpace(p, m, head, dt);
-            if (!anyOn() || !within(p, m, nearReach) || steppedIn(p, m))
+            if (insetSetting() <= 0.f || !within(p, m, nearReach))
             {
                 return;
             }
@@ -893,15 +832,11 @@ void qvr::bodycontact::serverFrame(bool worldRan)
 
 extern "C" int VR_BodyContactHull(edict_t* mover, edict_t* touch, const float* mins, const float* maxs, float* hullmins, float* hullmaxs)
 {
-    if (!anyOn() || !isPair(mover, touch, mins, maxs))
+    if (insetSetting() <= 0.f || !isPair(mover, touch, mins, maxs))
     {
         return 0;
     }
     pairHull(mover, touch, mins, maxs, hullmins, hullmaxs);
-    if (capped(mover, touch))
-    {
-        capHull(hullmins, hullmaxs); // deeper than the cap already (it moved into him): out, or no deeper, as ever
-    }
     return 1;
 }
 
@@ -933,17 +868,4 @@ extern "C" int VR_BodyContactLetsOut(
     return depthIn(hullmins, hullmaxs, probe) <= d0 + deeperSlack && depthIn(hullmins, hullmaxs, b) <= d0 + deeperSlack
                ? 1
                : 0;
-}
-
-extern "C" int VR_BodyContactPasses(edict_t* mover, edict_t* touch, const float* mins, const float* maxs)
-{
-    if (!stepInOn() || !isPair(mover, touch, mins, maxs))
-    {
-        return 0;
-    }
-    edict_t* player  = nullptr;
-    edict_t* monster = nullptr;
-    sides(mover, touch, player, monster);
-    // his own move with the cap meets it (VR_BodyContactHull's capped hull)
-    return foegrab::holds(player, monster) && !capped(mover, touch) ? 1 : 0;
 }

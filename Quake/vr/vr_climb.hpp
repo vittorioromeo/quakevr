@@ -28,8 +28,7 @@ struct Input;
 namespace qvr::climb
 {
 
-// Server, a new map loading (VR_OnSpawnServerBeforeLoad): the player's grunts precached (vr_climb_mantle_grunt_sound,
-// vr_foegrab_throw_grunt_sound).
+// Server, a new map loading (VR_OnSpawnServerBeforeLoad): the player's grunts precached (vr_climb_mantle_grunt_sound).
 void precache();
 
 // Server: `ent` grunts `choice` (gruntSample) at `volume` (0..1; 0 none), on its voice channel, if precached. True: heard.

@@ -3,9 +3,8 @@
 // id1, the mission packs, Dawn of the Machine and Arcane Dimensions (Quoth's through it) share a group (vr_mgroups.inc:
 // the groups; quakevr/data/groups.txt: their values; vr_mgroup_data.cpp: the members, by classname), and each group has
 // its own value for every ragdoll trigger (QC vr_kdtrig.qc) and every action on it: the shove's knockdown and push,
-// hits unbalancing it, the leg sweep, the leg grabs, the lift, the neck snap, the manhandle, the two-hand throw, one
-// hand's hold (QC and vr_foegrab.cpp). The QC asks through monstergroup and monstergroupget (its MGP_* numbers are
-// Param's: QC builtins.qc). vr_mgroup_list prints every classname's group and the map's monsters' (Debug > Combat).
+// hit stagger, leg sweeps, limb grips, neck snaps and struggle. The game asks through monstergroup and
+// monstergroupget. The MGP_* numbers in game_consts.h match Param. vr_mgroup_list prints each classname's group.
 
 #include "cvar_type.h"
 struct edict_s;
@@ -33,12 +32,7 @@ enum class Param : int
     Push,    // how far shoves, bashes and unbalancing hits move it, times
     Stagger, // hits' chance to unbalance it, times
     Sweep,   // the leg sweep takes it
-    LegGrab, // the leg pull and the leg lift
-    Lift,    // the lift
     NeckSnap,         // the neck snap
-    Manhandle,        // grabbed staggered or weak, it goes down in the hand
-    Throw,            // the two-hand throw: 0 never, 1 only when hurt, 2 always
-    Hold,             // one hand's hold on it, 0..1 (-1: by its size)
     Poise,            // its Parry Poise: a parry's strength over it decides its stagger (below 0: never staggered)
     Health,           // its health times this as it appears (with Monster Health's curve: vr_monster_health)
     KdScale,          // every chance to knock it down times this (a sure knockdown by this chance too)

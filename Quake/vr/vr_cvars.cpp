@@ -157,7 +157,6 @@ constexpr DefaultChange defaultChanges[] = {
     {133, &vr_blood_hit_size, "0.65"},         // 0.6
     {133, &vr_quad_look, "1"},                 // 2
     {133, &vr_melee_phase_time, "0.35"},       // 0.2
-    {133, &vr_foegrab_lift_time, "2"},         // 3.5
     {133, &vr_foegrab_necksnap_angle, "30"},   // 80
     {133, &vr_foegrab_necksnap_window, "0.3"}, // 0.2
     {133, &vr_foegrab_necksnap_neck, "3"},     // 1.5
@@ -167,7 +166,6 @@ constexpr DefaultChange defaultChanges[] = {
     {133, &vr_decal_bucket_max, "32"},         // 24
     {133, &vr_body_bracers, "1"},              // 0
     {133, &vr_pbr_strength, "1"},              // 2.5
-    // (134 and 157: vr_foegrab_lift_classes's, retired for the monster groups' Lift.)
     // (135: the biosuit glow 1 -> 2, later back to 1 with no row: its rows did nothing, dropped; 216 moves a 2 to 1.)
     // 136: the bullet-time throw is the stroke's tempo's alone (archive/ROUND22.md, "Bullet-time throws: the stroke's tempo
     // only"): the older rules' settings are retired (retiredCvars), nothing here to change.
@@ -338,8 +336,7 @@ constexpr DefaultChange defaultChanges[] = {
     // 175: the author's values (his config of 2026-10-21): a timed parry's reduction, the mantle's head height, one
     // hand's leg pull as strong as two; the struggle's classes: zombies struggle, the enforcer's, death knight's and
     // zombie's arms driven harder (their 5th field; archive/ROUND22.md, "Struggle 3").
-    {175, &vr_climb_mantle_height, "18"},      // 20
-    {175, &vr_foegrab_legpull_onehand, "1.3"}, // 1
+    {175, &vr_climb_mantle_height, "18"}, // 20
     // 176: a two-hand shove goes 1.25 times as far (the author's 2026-10-21 notes; its distance goes by the push's square).
     {176, &vr_shove_push_twohand, "1"}, // 1.12
     // 177: the author's Shoulder Charges (his config of 2026-10-22: "it feels better"): on (vr_kdtrig_tackle_on 1, retired

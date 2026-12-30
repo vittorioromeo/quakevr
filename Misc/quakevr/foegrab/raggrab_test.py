@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """raggrab_test.py <agent> [cases...] -- limb grabs (vr_foegrab_ragdoll; archive/ROUND28.md "grabragdoll") with the mock
-headset's hands: a humanoid taken by any limb becomes an active ragdoll held there.
+headset's hands: a supported monster taken by any limb becomes an active ragdoll held there.
 
 Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster spawned 36 units ahead (vr_test_spawn), the mock hands put on it and
 gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -z forward).
@@ -23,7 +23,10 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
            0.4 s): the grunt goes over, the knight (its Limb Grab Weight and Balance) catches itself and recovers.
   free     taken by the arm and held still: it breaks free (vr_foegrab_raggrab_free 1.5: "breaks free after 1.5 s held by
            a limb") and recovers.
-  off      vr_foegrab_ragdoll 0: the take is the standing hold (no limb grab line, no stagger).
+  off      limb grabs disabled: no live grip or stagger.
+  split    pull two grunts off their feet at once, then release them independently.
+  water    grip a submerged grunt in vrtesthall and verify it paddles while held.
+  neck     a fast twist of a fallen grunt's head snaps its neck. A small turn does not.
   save     taken by the arm, saved and loaded mid-grab: no error, it stands again (recovers) after the load.
   zombie   (foelimbs s2) a zombie (vr_test_spawn 2) taken by the belly, the knight case's firm pull: a limb grab, it goes
            over (easier than a grunt) and is not killed.
@@ -113,7 +116,7 @@ os.environ.setdefault("TB_NODRAW", "1")
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
 TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
-CASES = sys.argv[2:] or ["pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "pose", "wake", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
+CASES = sys.argv[2:] or ["split", "water", "neck", "pull", "still", "shove", "shovehand", "shovetopple", "shovesteep", "shoveyank", "shoveletgo", "shovesave", "shoveoff", "fight", "pose", "wake", "arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save", "slip", "yank", "slipfar",
                          "drag", "zombie", "ogre", "hurt", "mummy", "miniboss", "pain", "kindsave", "kindkill", "zombielife",
                          "zombieheld", "minithigh", "kindlook", "fiend", "liftgun", "dog"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
@@ -189,7 +192,9 @@ def taken(flat):
 
 
 def most_hands(flat):
-    return max([int(n) for n in re.findall(r"held on as a ragdoll by (\d) hand", flat)] or [0])
+    if "joins the hold" in flat:
+        return 2
+    return int(taken(flat)[0] is not None)
 
 
 def bad(flat):
@@ -471,13 +476,68 @@ def case_free():
             f"held still: broke free after {broke.group(1) if broke else '-'} s, back on its feet {afoot}")
 
 
+def case_split():
+    spawn = "wait5;vr_test_spawn 0;vr_test_spawn_dist 36;impulse 241;wait8;"
+
+    def hands(y):
+        return f"vr_mock_hand main 0.49 {y:.3f} -1.15;vr_mock_hand off -0.49 {y:.3f} -1.15;"
+
+    lift = "".join(hands(0.98 + step * 0.042) + "wait4;" for step in range(1, 11))
+    flat = run("split", pre().split("vr_test_spawn 0;")[0] +
+               "setpos -300 19 24 0 0 0;" + spawn + "setpos -300 -19 24 0 0 0;" + spawn +
+               "setpos -300 0 24 0 0 0;wait5;noclip 0;wait35;" + hands(0.98) +
+               "wait10;+grabmain;+graboff;wait15;" + lift +
+               "wait34;echo MARK1;vr_foegrab_status;-grabmain;wait10;echo MARK2;"
+               "vr_foegrab_status;-graboff;wait30;echo MARK3;vr_foegrab_status;wait5;quit")
+
+    def grips(n):
+        segment = flat.partition(f"MARK{n}")[2].partition(f"MARK{n+1}")[0]
+        return dict(re.findall(r"player 1 (off|main) hand holds (\d+) part", segment))
+
+    a, b, c = map(grips, (1, 2, 3))
+    fell = set(re.findall(r"stagger: (\d+) fell", flat.partition("MARK1")[0]))
+    verdict(len(set(a.values())) == 2 and set(a.values()) <= fell and b == {"off": a["off"]}
+            and not c and "foegrab: no enemy held" in flat.partition("MARK3")[2] and not bad(flat),
+            f"independent grips: {a} -> {b} -> {c}")
+
+
+def case_water():
+    flat = run("water", pre(take=20).replace("-300 0 24", "384 -256 -80") +
+               ";vr_mock_hand main 0.2 0.82 -1.2;vr_mock_hand off -0.35 0.5 -0.3;wait22;"
+               "+grabmain;wait25;vr_foegrab_status;wait10;-grabmain;wait15;quit")
+    cls, num = taken(flat)
+    verdict(cls == "monster_army" and f"{num} down alive in water" in flat and
+            f"main hand holds {num} part" in flat and "limb grab over (let go)" in flat and not bad(flat),
+            f"submerged: {cls} #{num} held, swimming and released")
+
+
+def case_neck():
+    for degrees in (15, 110):
+        name = f"neck_{degrees}"
+        keys = [(0, "cmd vr_mock_hand_to main ragdoll head 0"), (0, "cmd vr_mock_hand_to off ragdoll head 0"),
+                (0.03, "rel main 0 0 0"), (0.03, "rel off 0 0 0"),
+                (0.1, "rel main 0.09 0 0"), (0.1, "rel off -0.09 0 0"),
+                (0.12, "cmd +grabmain"), (0.12, "cmd +graboff"), (0.3, "cmd vr_foegrab_status")]
+        for step in range(11):
+            angle = math.radians(degrees) * step / 10
+            for hand, r in (("main", 0.09), ("off", -0.09)):
+                keys.append((0.35 + step * 0.01, f"rel {hand} {r * math.cos(angle):.4f} 0 {r * math.sin(angle):.4f}"))
+        path = motion(name, keys)
+        flat = run(name, pre() + ";vr_knockdown_push 0;vr_knockdown_time_min 12;vr_knockdown_time_max 12;"
+                   "vr_knockdown_test 0;wait60;vr_mock_walk_to nearest monster_army 24;wait200;vr_mock_walk_to off;"
+                   f"wait90;vr_mock_play {path};wait100;-graboff;-grabmain;wait10;quit")
+        snap = "both hands snap monster_army" in flat
+        verdict(flat.count("hand holds ") >= 2 and snap == (degrees == 110) and not bad(flat),
+                f"{degrees} degree neck turn, snapped {snap}")
+
+
 def case_off():
     keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain")]
     path = motion("raggrab_off", keys)
     flat = run("off", pre(extra="vr_foegrab_ragdoll 0") + f";vr_mock_play {path};wait100;-grabmain;wait5;toggleconsole;quit")
     hold = "hand takes hold of monster_army" in flat
-    verdict(hold and "limb grab" not in flat and "stagger:" not in flat and not bad(flat),
-            f"off: the standing hold {hold}, no limb grab {'limb grab' not in flat}")
+    verdict(not hold and "limb grab" not in flat and "stagger:" not in flat and not bad(flat),
+            f"off: no live hold {not hold}")
 
 
 def case_save():
@@ -1050,7 +1110,7 @@ def case_shoveoff():
 
 if __name__ == "__main__":  # (limbrip_test.py takes its room, hands and motions from here)
     for c in CASES:
-        {"pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
+        {"split": case_split, "water": case_water, "neck": case_neck, "pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
          "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
          "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
          "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),

@@ -70,7 +70,7 @@ void VR_RagImpact_Test (float xMode)
 			}
 			else
 			{
-				t0 = (xMode == 54.0f) || (xMode == 55.0f) || (xMode == 58.0f);
+				t0 = (xMode == 58.0f);
 				t4 = xMode == 59.0f;
 				if (t0 || t4)
 				{
@@ -330,20 +330,6 @@ void VR_RagImpact_Test (float xMode)
 		bi::dprint (bi::sprintf (QS ("ragimpact test: %s moved %.0f units towards a wall, 48 off it\n"),
 		                         E (best)->classname.bits (),
 		                         move));
-		return;
-	}
-	if (xMode == 54.0f)
-	{
-		qc::VR_Manhandle_Shaken (Ent (best));
-		bi::dprint (bi::sprintf (QS ("ragimpact test: %s staggered now\n"), E (best)->classname.bits ()));
-		return;
-	}
-	if (xMode == 55.0f)
-	{
-		float full = E (best)->max_health > 0.0f ? E (best)->max_health : E (best)->health;
-		Ent (best).set (&qfields::health, qbi::max_ (1.0f, qbi::rint (full * 0.200000003f)));
-		bi::dprint (
-		    bi::sprintf (QS ("ragimpact test: %s at %g of %g health\n"), E (best)->classname.bits (), E (best)->health, full));
 		return;
 	}
 }

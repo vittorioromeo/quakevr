@@ -21,7 +21,7 @@
 #include "vr_move.hpp"
 #include "vr_progs.hpp"
 #include "vr_server.hpp"
-#include "cvars/vr_cvars_foegrab.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_foegrab.hpp"
 
 namespace foegrab::detail

@@ -619,13 +619,13 @@ bool ragdollMarkThrown(edict_t* ent, const glm::vec3* velocity = nullptr);
 // vr_box3d_throw_grace_body) for `seconds` from now at least (a throw's grace, as a thrown prop's:
 // vr_box3d_throw_grace; a later call may lengthen it, never shorten it). False: no ragdoll.
 bool ragdollGrace(edict_t* ent, int player, float seconds);
-// The two-hand throw's topple (vr_foegrab_throw_topple; archive/ROUND21.md, "Holding enemies"): `ent`'s ragdoll (just
+// A sweep or shove's topple: `ent`'s ragdoll (just
 // made by ragdollKnockdown) turned over about its feet towards level `dir`, a sweep: its parts' shared launch (the
 // throw's push and lift) shared out by height (the feet none, the top all), `topple` rad/s about the level axis through
 // its feet across `dir` (its top's speed), `spin` rad/s about the vertical through its middle. Its feet (its lowest
 // parts) are swept back against `dir` at `feet` units/s, the turn about a pivot raised to match (the top as fast as
 // before, the whole turning faster: it spins in place); `feet` 0: held on the floor (level motion none) for `hold` s
-// (swept: at most that long, until it has turned a quarter). The throw's (vr_foegrab_throw_topple), and a shove's over
+// (swept: at most that long, until it has turned a quarter). Also used for a shove over
 // a ledge (ragdollShove). False: no ragdoll. `launch`: the share of that launch its top keeps (its parts by height: the
 // feet none), 1 the throw's; less, it topples over slower from the launch. (`hold` 0.5 s: the throw's, the author's
 // Feet Held before the sweep replaced it.) `whole`: every part keeps its launch, its level part times `launch`, and
@@ -748,29 +748,9 @@ bool ragdollThrowWhole(edict_t* corpse, edict_t* player, const glm::vec3& veloci
 // limb nearest `grip` at the weapon's lever, `force` N at most, its arm pulling at `strength`), 1 the hold's pull (N;
 // -1 none), 2 over (its stagger up again `strength` s on).
 float ragdollTug(edict_t* ent, edict_t* player, int hand, int what, const glm::vec3& grip, float strength, float force);
-// A soft hold (vr_foegrab.cpp: an enemy thrown or lifted, held on): hand `hand` (QC's) of `player` holds the limb of
-// `ent`'s ragdoll nearest it, within `reach` units of its surface, by a spring of at most `force` N at `hertz`, let go of
-// when the limb lags `stuck` units off for half a second. The QC's held field must name `ent` (else it ends next step);
-// let go of as any (ragdollRelease). `head`: its head's part instead of the nearest, if not cut off and its middle within
-// `reach` and 12 units more (the neck snap's: the hands held its head). `torso` (a lift): its chest or pelvis instead of
-// an arm across it (an enforcer's forearms before his chest, his rifle in both hands), the torso's surface within 10
-// units more than the arm's (else that arm: lifted by it, it hung slack and could not flail). `pack` (lifted by its worn
-// backpack): its pack's point nearest the hand instead, within `reach` (the chest part that
-// carries the pack's shape, the hold on the pack: wornPack 2 and 3 read it).
-bool ragdollHoldSoft(edict_t* ent,
-                     edict_t* player,
-                     int      hand,
-                     float    reach,
-                     float    force,
-                     float    hertz,
-                     float    stuck,
-                     bool     head  = false,
-                     bool     torso = false,
-                     bool     pack  = false);
-// That soft hold's most force (N), changed to `force` unless it is < 0, and its spring's rate to `hertz` (Hz) unless it
-// is <= 0 (the leg pull's: firmed up once it lies, to drag it); -1 if the hand has no soft hold (none, or the usual
-// hold of a hand taking a limb: vr_ragdoll_grab_force's).
-float ragdollHoldForce(edict_t* player, int hand, float force = -1.f, float hertz = 0.f);
+// Grip the nearest limb or the worn pack's surface. Both use a spring with the
+// same force, frequency and slip rules. The game must record the matching held entity.
+bool ragdollHoldSoft(edict_t* ent, edict_t* player, int hand, float reach, float force, float hertz, float stuck, bool pack);
 // What `ent`'s ragdoll weighs (N: its parts' masses, its cut ones not, times the world's gravity); 0: no ragdoll.
 [[nodiscard]] float ragdollWeight(edict_t* ent);
 // Its mass alone (kg: a grunt's 80), edict `num`'s; 0: no ragdoll.
@@ -902,11 +882,8 @@ void                    limbList_f(); // vr_limb_list
 // The worn backpack (vr_box3d_wornpack.cpp; QC vr_wornpack.qc, ragdollbone's QVR_WORNPACK): `what` 0 whether e's
 // ragdoll wears it (1; 0 not, -1 no ragdoll); 1 torn off its ragdoll (1 if it was on); 2 the pull (N) of player `a`'s
 // hand `b`'s hold if it is on e's pack (-1 none); 3 that hold's stretch (units: the hand from the pack's point it
-// took); 4 how far point `p` is from its box (units; -1 none worn: not a wearer); 5 the stretch (units) of player `a`'s
-// hand `b`'s hold on e's pack while e stands (foegrab's pack hold: the tracked palm from its spot on the pack; -1
-// none); 7 how far (cm) that hold's drawn palm is off the pack's box (-1 none); 8 player `a` lifts living e by its pack
-// (foegrab::packLift; how many hands hold it, 0 not lifted); 9 how far (units) its pack's middle is from its chest
-// part's bone (the part carrying it; -1 none on: the tests).
+// took); 4 how far point `p` is from its box (units; -1 none worn: not a wearer); 9 how far (units) its pack's middle
+// is from its chest part's bone (the part carrying it; -1 none on: the tests).
 [[nodiscard]] float wornPack(edict_t* ent, int what, int a, int b, const glm::vec3& p);
 // Where e's worn backpack is drawn (its ragdoll's chest part, else as its model is posed: agarmor::packWhere): `what` 0
 // its model's origin, 1 its angles (an alias model's), 2 its box's middle, 3 the half size of the level box round it as

@@ -1,5 +1,5 @@
 #!/bin/bash
-# stagger_test.sh <agent> [cases] -- active staggers, falls and get-ups (ROUND22.md, "Active ragdolls: stagger, judo,
+# stagger_test.sh <agent> [cases] -- active staggers, falls and get-ups (ROUND22.md, "Active ragdolls: stagger,
 # get-up"), on vrfiringrange (MONS="0 8" to pick: vr_test_spawn's numbers; N trials, 8). Each case prints PASS or FAIL
 # lines; the last line counts the FAILs.
 #   rates   fresh monsters shoved one-handed and two-handed (vr_knockdown_test 21, 22): how many recovered and fell,
@@ -22,8 +22,6 @@
 #   lost    a grunt knocked down and up, a blast (vr_ragdoll_blast_test 200) beside it as it rises: its get-up lost;
 #           PASS: the lapse waits vr_knockdown_retry before the next rise ("lapsed (1 so far)"), it gets up in the end,
 #           at most 3 rises begun
-#   judo    a two-hand throw (vr_foegrab_throw_test 0; at 0.3 of its health: the ogre and death knight are thrown only
-#           when hurt): the throw trace's summary and when it landed; PASS: it landed
 #   regrip  the armed grunt's, enforcer's and crossbow knight's scenes (stagger_grunt, _enforcer, _xbow) shoved steady and
 #           beaten: PASS: steady, its off hand lets go as it staggers and lands back on the grip once steady (within 6
 #           units; the enforcer 4); beaten, it lets go and stays off (staggerbal, offhandreach: archive/ROUND26.md)
@@ -36,7 +34,7 @@ export TB_NODRAW=${TB_NODRAW-1} # (batched frames not drawn: no check here reads
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
 tb_body() {
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
-CASES=${*:-rates steady backpedal getup taken lost judo regrip spread cost}
+CASES=${*:-rates steady backpedal getup taken lost regrip spread cost}
 MONS=${MONS:-0 8 5 6 1 2}
 N=${N:-8}
 SPOT=${SPOT:-316 -556 56 0 180 0} # (the range's start, facing down it: its grunts on the level floor)
@@ -146,14 +144,6 @@ for c in $CASES; do
         n=$(grep -c "rises through frames" "$OUT")
         verdict $(grep -q "lost its get-up" "$OUT" && grep -q "lapsed (1 so far)" "$OUT" && grep -q "rises through its get-up\|gets up" "$OUT" && [ "$n" -le 3 ] && echo 1 || echo 0) \
             "grunt: its lost get-up waits, then it gets up ($n rises begun)" ;;
-    judo)
-        for m in $MONS; do
-            run "$PRE;vr_debug_ragdoll 1;vr_test_spawn $m;vr_test_spawn_dist 60;impulse 241;wait40;vr_foegrab_hurt 0.3;vr_foegrab_throw_test 0 0;wait500;toggleconsole;quit" \
-                "throw trace done|landed|rror|CRASH" | grep -v "^$\|^exit" > "$OUT"
-            tr '\n' ' ' < "$OUT"
-            echo
-            verdict $(grep -q "landed" "$OUT" && ! grep -q "rror\|CRASH" "$OUT" && echo 1 || echo 0) "monster $m: thrown and landed"
-        done ;;
     regrip)
         # A two-handed gun's off hand (staggerbal; vr_ragdoll_active_stagger_regrip): the armed grunt's and enforcer's
         # scenes, shoved steady (one hand, Chance 0.01) and beaten (two hands, 100): the gait's "grip" line.

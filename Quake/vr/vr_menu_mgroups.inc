@@ -8,8 +8,6 @@ enum MgroupKind
     MgroupTimes,
     MgroupChance,
     MgroupResist,
-    MgroupThrow,
-    MgroupHold,
     MgroupPoise,
     MgroupHealth,
     MgroupRip,
@@ -58,20 +56,7 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      MgroupChance,
      "How often a staff-like thing swept fast enough through its lower legs knocks it down (Knockdowns > Leg Sweep). "
      "1: always, 0: never. Between them, the leg sweep key's chance is times this too."},
-    {"Leg Pull and Lift", MgroupToggle, "Both hands on its legs pull them out or lift it by them (Holding Enemies)."},
-    {"Lift", MgroupToggle, "Both hands pulling up lift it off its feet (Holding Enemies > Lift)."},
     {"Neck Snap", MgroupToggle, "Both hands twisting its head snap its neck (Holding Enemies > Neck Snap)."},
-    {"Manhandle",
-     MgroupToggle,
-     "Grabbed staggered or weak, it goes down in your hand (Holding Enemies: Grab While Staggered, Grab When Weak)."},
-    {"Two-Hand Throw",
-     MgroupThrow,
-     "Turning it over hard with both hands throws it down (Holding Enemies > Two-Hand Throw): always, only when hurt "
-     "(below When Hurt there), or never. Who Can Be Thrown: By Mass instead."},
-    {"Hold Strength",
-     MgroupHold,
-     "One hand's hold on it: how much your hold slows it and pulls it along (two hands' together more). By Size: "
-     "Holding Enemies' small, big and huge holds (or By Mass)."},
     {"Parry Poise",
      MgroupPoise,
      "How hard it is to stagger by parrying its blows (Parry and Bash > Parry Balance): your parry's strength (bare "
@@ -116,9 +101,8 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      "A little: staggered a moment, standing on. 0: never."},
     {"Limb Grab",
      MgroupToggle,
-     "In VR, a hand taking it by any limb (an arm, a leg, its torso) makes it an active ragdoll held there: it keeps "
-     "trying to stand while you pull and push it, and goes over when pulled too far (Holding Enemies > Grab Limbs "
-     "as Ragdolls). On for grunts, enforcers, knights and death knights."},
+     "Grab an arm, a leg or the torso to hold it there as an active ragdoll. It tries to stay upright until you "
+     "pull it off balance. Requires Holding Enemies > Grab Limbs as Ragdolls."},
     {"Limb Grab: Weight",
      MgroupTimes,
      "How heavy it feels held by a limb: your hands' hold on it and how readily its feet follow your pull, divided by "
@@ -166,17 +150,8 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
             return slider(label, c, 0.f, 1.f, 0.01f, "%.2f").help(r.help);
         case MgroupResist:
             return slider(label, c, 0.f, 5.f, 0.05f, "%.2f").extend(0.f, 50.f).help(r.help);
-        case MgroupThrow:
-            return cycle(label, c, {{0.f, "Never"}, {1.f, "When Hurt"}, {2.f, "Always"}}).help(r.help);
         case MgroupRip:
             return cycle(label, c, {{0.f, "Never"}, {1.f, "Quad or Berserk"}, {2.f, "Always"}}).help(r.help);
-        case MgroupHold:
-        {
-            Item i          = slider(label, c, -0.05f, 1.f, 0.05f, "%.2f");
-            i.negativeLabel = "By Size";
-            i.negativeStart = 0.f;
-            return i.help(r.help);
-        }
         case MgroupPoise:
         {
             Item i          = slider(label, c, -0.05f, 3.f, 0.05f, "%.2f").extend(-0.05f, 10.f);

@@ -94,7 +94,7 @@ bool                    bodyClear(edict_t* ent, edict_t* player, const Frame& fr
 [[nodiscard]] bool  pulledOff(edict_t* ent, edict_t* player, const glm::vec3& wanted, const glm::vec3& at);
 [[nodiscard]] float moveScale(edict_t* player);
 // Dragging a body (vr_carry_drag; Carrying and Throwing > Carrying, "Drag Slowdown"): while a hand holds one (a dead
-// ragdoll, an active ragdoll, an enemy held standing: vr_foegrab), the walk is cut by vr_carry_drag times its mass over
+// ragdoll or an active ragdoll), the walk is cut by vr_carry_drag times its mass over
 // a grunt's (its ragdoll's, else QC VR_Grapple_MonsterMass), the bodies in the two hands added (one in both counts
 // once), at most vr_carry_drag_max. VR_CarryMoveScale applies 1 - cut on top of the props' load (moveScale).
 struct DragLoad

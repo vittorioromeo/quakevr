@@ -65,7 +65,6 @@ constexpr float       stumbleLeast = 160.f; // units/s: a test's stumble at leas
 constexpr double      forceFor     = 20.0;  // s: a test's forcing lasts at most (a swim's: its strokes)
 constexpr double      getUpAfter   = 2.5;   // s: a get-up's ask after its knockdown
 constexpr double      placeSettle  = 0.15;  // s: moved to a wall or a ledge (or turned), killed after this
-constexpr float       throwHealth  = 0.2f;  // a throw's monster left with at most this share of its full health
 constexpr float       catchPush    = 2.f;   // Killing Blows for a catch's shot in the back
 constexpr float       twoPi        = 6.2831853f;
 
@@ -624,14 +623,6 @@ bool fireStaggerFall(edict_t* t, Run&)
     return knockdownTest(t, 22.f);
 }
 
-bool fireThrow(edict_t* t, Run& run)
-{
-    // (Hurt first: a death knight or an ogre is thrown only below Hurt Below, Combat > Holding Enemies.)
-    t->v.health = za::max(za::min(t->v.health, throwHealth * t->v.max_health), 1.f);
-    Cbuf_InsertText(va("vr_foegrab_throw_test 0 0 %d\n", run.num));
-    return true;
-}
-
 bool getUpNow(edict_t* t, Run&)
 {
     return knockdownTest(t, 1.f);
@@ -954,12 +945,6 @@ bool staggerBegan(const Run&, const ragactive::State* s, const char*& detail)
 bool fallBegan(const Run&, const ragactive::State* s, const char*& detail)
 {
     detail = "going down, its arms bracing";
-    return s && s->fall.on;
-}
-
-bool throwBegan(const Run&, const ragactive::State* s, const char*& detail)
-{
-    detail = "thrown: slack where held, curling, its arms bracing";
     return s && s->fall.on;
 }
 
@@ -1328,15 +1313,6 @@ constexpr Action actions[] = {
      fireStaggerFall,
      fallBegan,
      3.f,
-     true},
-    {"vr_ragdoll_act throw",
-     "Living Monsters",
-     "Two-Hand Throw (Judo)",
-     "Thrown to your left as both hands' turn would (vr_foegrab_throw_test): slack where held, curling as he goes over.",
-     "vr_ragdoll vr_ragdoll_max vr_ragdoll_active vr_ragdoll_active_stagger",
-     fireThrow,
-     throwBegan,
-     2.f,
      true},
     {"vr_ragdoll_act getup",
      "Living Monsters",

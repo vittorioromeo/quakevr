@@ -3132,7 +3132,8 @@ void driveActive(Slot& s, float dt)
     if (heldGun && !r.manhandled)
         r.nextPanic = qcvm->time + 1.55 + 0.09 * static_cast<double>(r.num % 9);
     r.manhandled = heldGun;
-    if (vr_ragdoll_active.value != 0.f)
+    const bool driveLiving = vr_ragdoll_active.value != 0.f || (r.limbAlive && EDICT_NUM(r.num)->v.health > 0.f);
+    if (driveLiving)
     {
         livingSwim(r);
         livingClimb(r, dt);
@@ -3143,7 +3144,7 @@ void driveActive(Slot& s, float dt)
         return;
     }
     const ragactive::Parts parts = activeParts(r);
-    if (vr_ragdoll_active.value == 0.f && r.active.on)
+    if (!driveLiving && r.active.on)
     {
         ragactive::release(r.active, parts);
     }

@@ -257,32 +257,6 @@ void VR_SysThrowTest_Start ()
 		p.set (&qfields::offhandthrowflick, of);
 	}
 
-	// foethrow: never by mass is the monster group's; the hands' speed launches it
-	{
-		const Ent tar = bi::spawn (), scourge = bi::spawn (), dog = bi::spawn ();
-		tar.set (&qfields::classname, Str::engine ("monster_tarbaby"));
-		scourge.set (&qfields::classname, Str::engine ("monster_scourge"));
-		dog.set (&qfields::classname, Str::engine ("monster_dog"));
-		const float tTar = qc::VR_FoeGrab_ThrowMassTier (tar), tScourge = qc::VR_FoeGrab_ThrowMassTier (scourge),
-		            tDog = qc::VR_FoeGrab_ThrowMassTier (dog);
-		Con_Printf ("systhrow_test: foethrow: by mass tiers: tarbaby %g, scourge %g, dog %g\n", tTar, tScourge, tDog);
-		check (tTar == 2.0f && tScourge == 2.0f && tDog < 2.0f,
-		       "foethrow: never thrown by its group (tarbaby, scourge), a dog by mass");
-		bi::remove (tar);
-		bi::remove (scourge);
-		bi::remove (dog);
-		// (the launch, VR_FoeGrab_Throw's: the ragdoll takes it at once, so read off the helper)
-		const glm::vec3 vSlow = qc::VR_FoeGrab_LaunchVel (90.0f, 0.0f), vFast = qc::VR_FoeGrab_LaunchVel (90.0f, 40.0f);
-		const float sSlow = qbi::vlen (glm::vec3 (vSlow.x, vSlow.y, 0.0f)),
-		            sFast = qbi::vlen (glm::vec3 (vFast.x, vFast.y, 0.0f));
-		Con_Printf ("systhrow_test: foethrow: launch %.0f u/s (no hands) vs %.0f (40 m/s hands), towards y %.2f\n",
-		            sSlow,
-		            sFast,
-		            vFast.y / qbi::max_ (1.0f, sFast));
-		check (sSlow > 0.0f && sFast > sSlow * 1.5f && vFast.y > 0.99f * sFast && vFast.z == vSlow.z,
-		       "foethrow: the hands' speed launches a thrown foe along the throw faster than the push");
-	}
-
 	// slam: an explosive barrel (not a crate) heavy enough is slammed; a gib never
 	{
 		const Ent box = barrel (base + glm::vec3 (0.0f, 0.0f, 64.0f));

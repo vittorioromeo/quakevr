@@ -320,7 +320,7 @@ class Take:
         columns = list(rows[0].keys())
         category = self.label.split("_")[0]
         for c in ("no_hit", "palm_shove_1h", "palm_shove_2h", "parry_pose", "parry_bash", "hilt_pommel", "gun_strike",
-                  "neck_snap", "no_neck_snap", "leg_sweep", "no_leg_sweep", "lift", "no_lift", "judo_throw", "no_judo_throw",
+                  "neck_snap", "no_neck_snap", "leg_sweep", "no_leg_sweep",
                   "shoulder_charge", "no_shoulder_charge"):
             if self.label.startswith(c):
                 category = c
@@ -638,9 +638,6 @@ def preset(name, args):
     take = legsweep_preset(name, args)
     if take:
         return take
-    take = liftjudo_preset(name, args)
-    if take:
-        return take
     take = charge_preset(name, args)
     if take:
         return take
@@ -754,51 +751,6 @@ def legsweep_preset(name, args):
     return take
 
 
-def liftjudo_preset(name, args):
-    """Both empty hands take hold of the training dummy's shoulders (gripped after the playback's setup) and lift it
-    (pull it straight up 0.5 m: `lift_straight` in 0.35 s, `lift_fast` 0.6 m in 0.25 s; not lifts: `no_lift_slow` in
-    2 s, `no_lift_sideways` 0.5 m across) or turn it down about a level axis through its middle (`judo_throw_left`,
-    `_right`: tipping its top to the side, `_towards`: tipping it to you, 120 degrees in 0.25 s; not throws:
-    `no_judo_throw_slow` 2 s, `no_judo_throw_small` 15 degrees). Synthetic (2026-10-15, tuned to the shipped
-    settings). The dummy `--necksnap-distance` ahead, its shoulders `--head` less 0.3 m up."""
-    shapes = {
-        # (kind, how far/much, seconds)
-        "lift_straight": ("lift", 0.5, 0.35), "lift_fast": ("lift", 0.6, 0.25),
-        "no_lift_slow": ("lift", 0.5, 2.0), "no_lift_sideways": ("side", 0.5, 0.35),
-        "judo_throw_left": ("roll", -120.0, 0.25), "judo_throw_right": ("roll", 120.0, 0.25),
-        "judo_throw_towards": ("pitch", -120.0, 0.25),
-        "no_judo_throw_slow": ("roll", 120.0, 2.0), "no_judo_throw_small": ("roll", 15.0, 0.25),
-    }
-    if name not in shapes:
-        return None
-    kind, amount, T = shapes[name]
-    ws, eye = args.world_scale, args.eye_height
-    d = args.necksnap_distance
-    half = 0.2
-    c = (d, 0.0, args.head - 0.3)  # the shoulders' middle
-    take = Take(name, rate=args.rate, world_scale=ws, eye_height=eye, target=(d, 0.0), note="synthetic")
-    take.fists = {"main", "off"}
-    at = {"main": add(c, (0.0, -half, 0.0)), "off": add(c, (0.0, half, 0.0))}
-    take.start({h: ((0.3, -0.2 if h == "main" else 0.2, eye - 0.5), fist_pose(h)) for h in ("main", "off")})
-    take.hold(0.3, phase="pre")
-    take.glide({h: (at[h], fist_pose(h)) for h in at}, 0.4)
-    take.grip("main", True)
-    take.grip("off", True)
-    take.hold(0.4)
-    mid = (d, 0.0, args.head - 0.7)  # the dummy's middle, the turn's pivot
-
-    def moved(s):
-        if kind in ("lift", "side"):
-            way = (0.0, 0.0, 1.0) if kind == "lift" else (0.0, 1.0, 0.0)
-            return {h: (add(at[h], tuple(amount * s * x for x in way)), fist_pose(h)) for h in at}
-        q = qaxis((1, 0, 0) if kind == "roll" else (0, 1, 0), amount * s)
-        return {h: (add(mid, qrot(q, sub(at[h], mid))), qmul(q, fist_pose(h))) for h in at}
-
-    take.move(T, moved, phase="rec")
-    take.hold(0.5, phase="tail")
-    return take
-
-
 def charge_preset(name, args):
     """Running into the training dummy from `--charge-distance` (3 m) ahead with the moving stick (the off hand's) held
     forward (archive/ROUND22.md, "Shoulder charge"): `shoulder_charge_left` (side-on, the left shoulder leading: both hands low
@@ -835,8 +787,6 @@ def charge_preset(name, args):
 CHARGE_PRESETS = ["shoulder_charge_left", "shoulder_charge_right", "no_shoulder_charge_running_guard",
                   "no_shoulder_charge_running_idle", "no_shoulder_charge_running_shove", "no_shoulder_charge_walking",
                   "no_shoulder_charge_sidestep"]
-LIFTJUDO_PRESETS = ["lift_straight", "lift_fast", "no_lift_slow", "no_lift_sideways", "judo_throw_left",
-                    "judo_throw_right", "judo_throw_towards", "no_judo_throw_slow", "no_judo_throw_small"]
 LEGSWEEP_PRESETS = ["leg_sweep_shotgun", "no_leg_sweep_axe", "no_leg_sweep_slow"]
 NECKSNAP_PRESETS = ["neck_snap_turn", "no_neck_snap_shoulders", "no_neck_snap_small"]
 DECAP_PRESETS = ["decapitation_horizontal_rtl", "decapitation_horizontal_ltr", "decapitation_diagonal_down_left",
@@ -884,7 +834,7 @@ def main():
     ap.add_argument("--dummy-health", type=int, help="its health (vr_dummy_health; -1 its enemy's own)")
     args = ap.parse_args()
     if args.list or not args.preset:
-        print("\n".join(PRESETS + FIX_PRESETS + DECAP_PRESETS + NECKSNAP_PRESETS + LEGSWEEP_PRESETS + LIFTJUDO_PRESETS +
+        print("\n".join(PRESETS + FIX_PRESETS + DECAP_PRESETS + NECKSNAP_PRESETS + LEGSWEEP_PRESETS +
                         CHARGE_PRESETS))
         return
     if args.settings_from:
@@ -896,7 +846,6 @@ def main():
     names = (PRESETS if args.preset == "all" else DECAP_PRESETS if args.preset == "decap" else
              NECKSNAP_PRESETS if args.preset == "necksnap" else
              LEGSWEEP_PRESETS if args.preset == "legsweep" else
-             LIFTJUDO_PRESETS if args.preset == "liftjudo" else
              CHARGE_PRESETS if args.preset == "charge" else [args.preset])
     for name in names:
         a = argparse.Namespace(**vars(args))

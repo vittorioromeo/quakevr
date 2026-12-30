@@ -28,7 +28,6 @@
 #include "vr_motion_take.hpp"
 #include "vr_motion_play_internal.hpp"
 
-#include "cvars/vr_cvars_foegrab.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -517,7 +516,7 @@ namespace
 // seat-shared: the motion recorder's playback (drives the one mock headset)
 cvars::Snapshot savedSettings; // the values before a playback
 // seat-shared: the motion recorder's playback (drives the one mock headset)
-za::String setupFoegrab; // vr_foegrab's value, held off during the setup (startPlayback); "" when not
+za::String setupFoegrab; // vr_foegrab_ragdoll's value, held off during the setup (startPlayback); "" when not
 
 
 void applySettings(const Take& take, bool melee)
@@ -1048,7 +1047,7 @@ bool isHit(const Event& e)
         const Event& e = events[i];
         if (hitsAndPushes && !isHit(e) && e.kind != "push" && e.kind != "parry" && e.kind != "deflect" &&
             e.kind != "strike" && e.kind != "decap" && e.kind != "necksnap" && e.kind != "legsweep" &&
-            e.kind != "lift" && e.kind != "judothrow" && e.kind != "shouldercharge")
+            e.kind != "shouldercharge")
         {
             continue;
         }
@@ -1252,14 +1251,14 @@ void stopPlayback(const char* why)
         savedSettings.keep(vr_dummy_gib);
         Cvar_SetQuick(&vr_dummy_gib, "0");
     }
-    // Nor held (vr_foegrab) by a grip the setup closes beside it: in the take that hand had held its weapon since long
-    // before (an axe gripped by a hand next to the dummy took the dummy instead, and the axe fell). Back on as the take
-    // plays: a grip already closed doesn't take hold later.
-    if (vr_foegrab.value != 0.f)
+    // Nor held (vr_foegrab_ragdoll) by a grip the setup closes beside it: in the take that hand had held its weapon
+    // since long before (an axe gripped by a hand next to the dummy took the dummy instead, and the axe fell). Back on
+    // as the take plays: a grip already closed doesn't take hold later.
+    if (vr_foegrab_ragdoll.value != 0.f)
     {
-        savedSettings.keep(vr_foegrab);
-        setupFoegrab = vr_foegrab.string;
-        Cvar_SetQuick(&vr_foegrab, "0");
+        savedSettings.keep(vr_foegrab_ragdoll);
+        setupFoegrab = vr_foegrab_ragdoll.string;
+        Cvar_SetQuick(&vr_foegrab_ragdoll, "0");
     }
     seatobs::fixture().stage.retypeDummies();
     // Nothing left from what played before (the last take's head is not a step into this one): a take plays the same
@@ -1669,7 +1668,7 @@ void playFrameEnd(za::Vector<Event>& events, bool tick, double svDt)
                 state = State::Play;
                 if (!setupFoegrab.empty())
                 {
-                    Cvar_SetQuick(&vr_foegrab, setupFoegrab.cStr()); // (held off for the setup: startPlayback)
+                    Cvar_SetQuick(&vr_foegrab_ragdoll, setupFoegrab.cStr()); // (held off for the setup: startPlayback)
                     setupFoegrab.clear();
                 }
                 nextFrame = 0;

@@ -734,10 +734,6 @@ DragLoad dragLoad(edict_t* player)
         {
             nums[h] = hold.num;
         }
-        else if (const int foe = foegrab::heldBy(player, h); foe > 0)
-        {
-            nums[h] = foe;
-        }
         else if (box3d::propDragHold(self, h, prop))
         {
             nums[h] = prop.num;
@@ -1016,7 +1012,7 @@ void gripTest_f()
 }
 
 // vr_carry_drag_test start | held | none | end: "held" a hand holds one grunt's
-// body (standing, by vr_foegrab, or its ragdoll): one body of a grunt's mass (60..100 kg), the walk cut by Drag
+// body (living or dead): one body of a grunt's mass (60..100 kg), the walk cut by Drag
 // Slowdown times its mass over 80 kg and VR_CarryMoveScale that much under the props' load; "none": nothing held, no
 // cut. "end" prints "vr_carry_drag_test: N passed, M failed".
 void dragTest_f()

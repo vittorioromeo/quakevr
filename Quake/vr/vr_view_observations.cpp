@@ -37,7 +37,6 @@ void contactDebug(const glm::vec3& eye, const glm::vec3& angles)
     bodycontact::meleeArcDraw(eye);
     bodycontact::aimConeDraw(eye);
     foegrab::neckDebugDraw(eye);
-    foegrab::grabDebugDraw(eye);
 }
 extern constexpr Host operations{.reach = reach, .weapons = weapons, .contactDebug = contactDebug};
 } // namespace qvr::view::observations

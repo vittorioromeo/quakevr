@@ -1012,13 +1012,10 @@ void VR_EE_Heavy ()
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (best)->angles.y);
 		G->vr_eh_home = E (best)->origin + (G->v_forward * 64.0f);
 		G->vr_eh_home.z = ((E (best)->origin.z + E (best)->mins.z) - E (p)->mins.z) + 1.0f;
-		// bprint(sprintf("embedheavy: %s (%g health), hold %.2f, light %g, from %v at %v\n", best.classname, best.health, VR_FoeGrab_Strength(best, 0, 0), VR_Embed_Light(
-		t0 = qc::VR_FoeGrab_Strength (Ent (best), 0.0f, 0.0f);
 		F (OFS_RETURN) = qc::VR_Embed_Light (Ent (best));
-		bi::bprint (bi::sprintf (QS ("embedheavy: %s (%g health), hold %.2f, light %g, from %v at %v\n"),
+		bi::bprint (bi::sprintf (QS ("embedheavy: %s (%g health), light %g, from %v at %v\n"),
 		                         E (best)->classname.bits (),
 		                         E (best)->health,
-		                         t0,
 		                         F (OFS_RETURN),
 		                         G->vr_eh_home,
 		                         E (best)->origin));

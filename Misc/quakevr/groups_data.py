@@ -32,7 +32,7 @@ INC = os.path.join(ROOT, "Quake", "vr", "vr_mgroups.inc")
 
 # The keys, in vr_mgroups.hpp Param's order (vr_mgroups.cpp paramKeys: keep them alike).
 KEYS = ["kdtrig", "resist", "ledge", "stairs", "slope", "shotgun", "wounded", "blow", "blast", "thrown", "tackle",
-        "shove", "push", "stagger", "sweep", "leggrab", "lift", "necksnap", "manhandle", "throw", "hold", "poise",
+        "shove", "push", "stagger", "sweep", "necksnap", "poise",
         "health", "kdscale", "downtime", "getup", "snapkills", "struggle", "struggle_strength", "struggle_speed",
         "struggle_arms", "struggle_hurt", "skewer", "raggrab", "raggrab_weight", "raggrab_balance",
         "raggrab_recover", "raggrab_free", "limbrip", "disarm",
@@ -40,8 +40,8 @@ KEYS = ["kdtrig", "resist", "ledge", "stairs", "slope", "shotgun", "wounded", "b
 
 # A key's value for a group whose block leaves it out (groups.txt's defaults block, as convert writes it).
 DEFAULTS = {k: "1" for k in KEYS}
-DEFAULTS.update({"kdtrig": "0", "resist": "0", "shove": "0", "sweep": "0", "leggrab": "0", "lift": "0",
-                 "necksnap": "0", "manhandle": "0", "throw": "0", "hold": "-1", "struggle": "0",
+DEFAULTS.update({"kdtrig": "0", "resist": "0", "shove": "0", "sweep": "0", "lift": "0",
+                 "necksnap": "0", "struggle": "0",
                  "raggrab": "0", "raggrab_balance": "0.5", "limbrip": "0"})
 
 KEY_HELP = {
@@ -52,10 +52,7 @@ KEY_HELP = {
     "shove": "a shove's base chance to knock it down (vr_knockdown_chance_<id>; only a monster with a get-up of its own)",
     "push": "how far shoves, bashes and unbalancing hits move it, times this (0: bosses stand their ground)",
     "stagger": "hits' chance to unbalance it, times this",
-    "sweep": "the leg sweep, the leg pull and lift take it (1 on, 0 never; the skull wizard's robe has no legs)",
-    "lift": "... necksnap, manhandle: the lift, the neck snap, grabbing it staggered or weak take it (the humanoids)",
-    "throw": "the two-hand throw: 0 never, 1 only when hurt, 2 always",
-    "hold": "one hand's hold on it, 0..1 (-1: by its size)",
+    "sweep": "the leg sweep takes it (1 on, 0 never; the skull wizard's robe has no legs)",
     "poise": "its Parry Poise (a parry's strength over it: blocked, flinch or stagger; above 1 also the melee's "
              "knockdown chances over it; -1 Off: a parry never staggers it; QC combat.qc VR_Parry_Outcome)",
     "health": "its health times this as it appears (with Monster Health on)",
@@ -118,10 +115,10 @@ def convert():
         started = True
         g, label, args, tail = m.groups()
         a = [s.strip() for s in args.split(",")]
-        kdtrig, resist, shove, humanoid, throw, push, legs, poise, kdscale, downtime, getup, snapkills, struggle = a
+        kdtrig, resist, shove, humanoid, _unused, push, legs, poise, kdscale, downtime, getup, snapkills, struggle = a
         v = dict(DEFAULTS)
-        v.update({"kdtrig": kdtrig, "resist": resist, "shove": shove, "lift": humanoid, "necksnap": humanoid,
-                  "manhandle": humanoid, "throw": throw, "push": push, "sweep": legs, "leggrab": legs, "poise": poise,
+        v.update({"kdtrig": kdtrig, "resist": resist, "shove": shove, "necksnap": humanoid,
+                  "push": push, "sweep": legs, "poise": poise,
                   "kdscale": kdscale, "downtime": downtime, "getup": getup, "snapkills": snapkills,
                   "struggle": struggle})
         note = tail.strip()

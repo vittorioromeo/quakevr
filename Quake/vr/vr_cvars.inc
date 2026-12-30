@@ -4235,8 +4235,6 @@ QVR_CVAR(vr_worn_backpack_pool_blast, "1", CVAR_ARCHIVE | QVR_RULE) // worn back
 QVR_CVAR(vr_worn_backpack_pool_fire, "1", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: the share of fire's damage (the flamethrower, burning) counted on the pack (0..1)
 QVR_CVAR(vr_worn_backpack_hit_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks: besides its damage, a hit on the pack tears it off with this chance at vr_worn_backpack_hit_ref damage (more: likelier; at most 1; 0 off: the damage alone, vr_worn_backpack_pool)
 QVR_CVAR(vr_worn_backpack_hit_ref, "20", CVAR_ARCHIVE | QVR_RULE) // worn backpacks: the damage of a hit whose chance is vr_worn_backpack_hit_roll
-QVR_CVAR(vr_worn_backpack_two_hand_mult, "1.5", CVAR_ARCHIVE | QVR_RULE) // worn backpacks: both hands on the pack pull this many times their pulls together (a living one's and a ragdoll's)
-QVR_CVAR(vr_worn_backpack_lift_force, "1500", CVAR_ARCHIVE | QVR_RULE) // worn backpacks: N: a pull on the pack this hard (kept up vr_worn_backpack_lift_hold) lifts a living wearer (standing: the hands' stretch off the pack times vr_worn_backpack_lift_stiffness; a ragdoll held by it: its hold's force)
 QVR_CVAR(vr_worn_backpack_reserve, "1", CVAR_ARCHIVE | QVR_RULE) // worn backpacks: the share of an armed grunt's spare rounds in its pack (lost with it while alive)
 QVR_CVAR(vr_worn_backpack_volume, "0.5", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: the fabric rip's loudness
 QVR_CVAR(vr_worn_backpack_debug, "0", CVAR_NONE)      // worn backpacks: log each pack's state, pulls and rips (developer 1)
@@ -4695,52 +4693,10 @@ QVR_CVAR(vr_enemy_shove_damage, "5", CVAR_ARCHIVE | QVR_RULE)       // a shove's
 QVR_CVAR(vr_enemy_shove_distance, "128", CVAR_ARCHIVE | QVR_RULE)    // how far it pushes you (units, a slide; not scaled by vr_push)
 QVR_CVAR(vr_enemy_shove_vore, "1", CVAR_ARCHIVE | QVR_RULE)         // vores shove you too (a swing of their arms; their reach is 16 units longer: they are wider)
 QVR_CVAR(vr_agrunt_shove, "1", CVAR_ARCHIVE | QVR_RULE)             // armed humanoids' shove: 1 the Shove pose (the pose keys; guns only; the default), 2 the Shove pose with every weapon and the fists (QC vr_armedgrunt_pose.qc VR_AGP_Shove)
-// Holding enemies (vr_foegrab.cpp, QC vr_foegrab.qc; Combat > Holding Enemies): an empty hand that grips on a living
-// monster's model holds on to that spot, slows it and drags it, until let go or pulled too far.
-QVR_CVAR(vr_foegrab, "1", CVAR_ARCHIVE | QVR_RULE)                  // experimental: an empty hand can hold on to a living enemy
 QVR_CVAR(vr_foegrab_leniency, "1", CVAR_ARCHIVE | QVR_RULE)       // cm: how far off its model the hand's skin may be and still take hold
-QVR_CVAR(vr_foegrab_break, "20", CVAR_ARCHIVE | QVR_RULE)           // cm: the hand (tracked) this far from the spot it holds lets go
-QVR_CVAR(vr_foegrab_slow, "0.8", CVAR_ARCHIVE | QVR_RULE)           // share of a fully held enemy's own movement taken off (times its hold)
-QVR_CVAR(vr_foegrab_follow, "1", CVAR_ARCHIVE | QVR_RULE)           // share of the holding hands' own move (flat) the enemy follows, times its hold (a grunt comes along)
-QVR_CVAR(vr_foegrab_drag, "20", CVAR_ARCHIVE | QVR_RULE)            // 1/s: how fast the hand pulls the spot it holds to it (times the hold)
-QVR_CVAR(vr_foegrab_drag_onehand, "1", CVAR_ARCHIVE | QVR_RULE)     // where one hand alone (the other not on it) drags a standing enemy by (the follow and the pull above): 1 its torso and shoulders only (a hand on its legs is the one-hand leg pull's, on its head the head hold's, on a forearm or hand neither), 2 its head too
-QVR_CVAR(vr_foegrab_by_mass, "0", CVAR_ARCHIVE | QVR_RULE)          // 1: the hold from the enemy's mass instead (full at _mass_light kg, none at _mass_heavy)
-QVR_CVAR(vr_foegrab_shove, "0", CVAR_ARCHIVE | QVR_RULE)            // a held grunt's or enforcer's shove: 0 resisted (vr_foegrab_shove_resist), 1 pushes you fully and breaks your hold
-QVR_CVAR(vr_foegrab_step_in, "1", CVAR_ARCHIVE | QVR_RULE)          // 1: while a hand holds an enemy your body and its body don't meet (step in, bring the other hand to its head); let go, overlapping, they are pushed gently apart (vr_bodycontact.cpp)
-QVR_CVAR(vr_foegrab_step_in_depth, "8", CVAR_ARCHIVE | QVR_RULE)    // units (0..32): with step in, the player's own moves go at most this deep into the held enemy (past where their bodies would meet), then slide along it as a solid body; 0: no cap (he can walk right through it). Its moves and stepping back are free
-// The two-hand throw (vr_foegrab.cpp throwCheck, QC vr_foegrab_throw.qc): both hands holding one enemy, turned over hard
-// (the hands' turn about it, level axis, and their speed) knock it down that way, for sure, by its kind and health.
-QVR_CVAR(vr_foegrab_throw, "1", CVAR_ARCHIVE | QVR_RULE)             // 1: the two-hand throw on
-QVR_CVAR(vr_foegrab_throw_debug, "0", CVAR_NONE)          // 1: the judo throw's diagnostic over the held (or nearest) enemy: the hands' turn and speed against their thresholds, the turn's way, what stops it; each try printed (vr_foegrab.cpp grabDebugDraw)
-QVR_CVAR(vr_foegrab_throw_away, "0", CVAR_ARCHIVE | QVR_RULE)        // 1: a throw straight away from you (within 45 degrees) counts too (0: that's a shove's)
-QVR_CVAR(vr_foegrab_throw_by_mass, "0", CVAR_ARCHIVE | QVR_RULE)     // 0: by its monster group (vr_mgrp_<group>_throw); 1: by mass (_mass_always, _mass_hurt)
-QVR_CVAR(vr_foegrab_throw_grunt_sound, "2", CVAR_ARCHIVE | QVR_OWN)  // which grunt (the mantle's list, vr_climb.cpp mantleGrunts): 0 the jump's, 1 a hard landing's, 2 the jump's deeper, 3 a hard landing's deeper, 4 a short pain grunt
-QVR_CVAR(vr_foegrab_throw_hold, "1", CVAR_ARCHIVE | QVR_RULE)        // 1: after the throw the enemy's ragdoll stays in your hands, held softly (it still topples and falls; you steer and drag it; let go of the grips to drop or throw it); 0: thrown, let go
-// The lift (vr_foegrab.cpp liftCheck, QC VR_FoeGrab_Lift): walked up close to a humanoid, both hands on it pull it up
-// (instead of to a side: the judo throw): off its feet as a ragdoll, flailing, carried, thrown down; it breaks free.
-QVR_CVAR(vr_foegrab_lift, "1", CVAR_ARCHIVE | QVR_RULE)               // 1: the lift on
-QVR_CVAR(vr_foegrab_lift_debug, "0", CVAR_NONE)            // 1: the lift's diagnostic over the held (or nearest) humanoid: the hands' pull up and its angle against their thresholds, your reach, what stops it; each try printed (vr_foegrab.cpp grabDebugDraw)
-QVR_CVAR(vr_foegrab_lift_speed, "1.2", CVAR_ARCHIVE | QVR_RULE)       // m/s: the hands' mean speed up (within 45 degrees of straight up) that lifts
-QVR_CVAR(vr_foegrab_lift_reach, "48", CVAR_ARCHIVE | QVR_RULE)        // units: and you this near it (your middle to its, level; a grunt held at arm's length is about 36 off)
-QVR_CVAR(vr_foegrab_lift_time, "3.5", CVAR_ARCHIVE | QVR_RULE)          // s: held up this long it breaks free (you're shoved back, it gets up)
 QVR_CVAR(vr_foegrab_free_sound, "1", CVAR_ARCHIVE | QVR_OWN)         // 1: breaking free plays the shove sound
-// Leg grabs (vr_foegrab.cpp legCheck; archive/ROUND22.md, "Leg grabs"): both hands holding a humanoid's legs (one leg with both,
-// or one each), below the knees: pulled towards you, it topples (its feet slide to you, its body falls away: the leg
-// sweep's fall); pulled up, it is lifted by the legs, head down (the lift's: carried, thrown, it breaks free).
-QVR_CVAR(vr_foegrab_leggrab, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: the leg pull and the leg lift on
-QVR_CVAR(vr_foegrab_leggrab_debug, "0", CVAR_NONE)         // 1: the leg grabs' diagnostic over the held (or nearest) humanoid: the part each hand holds, the pull towards you and up against their thresholds, what stops it; each try printed (vr_foegrab.cpp grabDebugDraw)
-QVR_CVAR(vr_foegrab_leggrab_thigh, "0", CVAR_ARCHIVE | QVR_RULE)      // a hand on a thigh (above the knee) counts this much (0: not a leg grab; 0.5: it counts, the speeds needed doubled)
-QVR_CVAR(vr_foegrab_legpull_onehand, "1", CVAR_ARCHIVE | QVR_RULE)    // one hand alone on its leg (the other free, on a ledge, holding something else) pulls it out too, at Pull Speed times this (0: both hands only)
-// Manhandling (vr_foegrab.cpp tryTake, QC VR_FoeGrab_Manhandle): a hand taking hold of a humanoid (the lift's classes)
-// that is staggered (a shove, an unbalancing hit or throw, a stagger just recovered from) or weak knocks it down as a
-// ragdoll held in that hand, as a lift's (it flails and breaks free after Lift Time). A staggering ragdoll a hand takes
-// goes down (box3d grabRagdoll).
-QVR_CVAR(vr_foegrab_manhandle_stagger, "1.5", CVAR_ARCHIVE | QVR_RULE) // s: staggered this recently it can be manhandled (0: never)
-QVR_CVAR(vr_foegrab_manhandle_health, "0.25", CVAR_ARCHIVE | QVR_RULE) // at or under this share of its full health it can be manhandled (0: never)
-// Limb grabs (vr_foegrab.cpp limbGrab; archive/ROUND28.md "grabragdoll"): a hand taking a humanoid of a group whose Limb
-// Grab is on (grunts, enforcers, knights, death knights) by any limb makes it an active ragdoll held there.
-QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (0: the standing hold, its throw, lift and leg grabs)
-QVR_CVAR(vr_foegrab_rip, "0", CVAR_ARCHIVE | QVR_RULE) // tearing a held enemy's arm, leg or head off (vr_foegrab_rip.cpp): 0 never (the default); 1 zombies always, the soldiers and knights with Quad Damage or Berserk (Monster Groups > Tear Limbs Off); 2 those always
+QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // allow grips on living enemies, including worn packs
+QVR_CVAR(vr_foegrab_rip, "0", CVAR_ARCHIVE | QVR_RULE) // tearing a held enemy's arm, leg or head off (vr_foegrab_rip.cpp): 0 never (the default); 1 zombies always, soldiers, knights and ogres with Quad Damage or Berserk (Monster Groups > Tear Limbs Off); 2 those always
 QVR_CVAR(vr_foegrab_shoveoff, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an enemy held by a limb and still standing shoves you off after vr_foegrab_raggrab_free s times its group's Break Free (a tell first; vr_foegrab.cpp shoveOffStep), one that is down stays held; 0: held by a limb it breaks free after that time, standing or down, with no shove to see
 // A hold that slips (foelimbs s1; vr_box3d_ragparts.cpp syncRagdollGrabs): a hand holding an enemy's ragdoll (by a limb,
 // thrown, lifted, dragged, its body) lets go once the drawn hand is visibly off the limb it holds.
@@ -4759,10 +4715,9 @@ QVR_CVAR(vr_foegrab_necksnap, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: the 
 QVR_CVAR(vr_foegrab_necksnap_angle, "75", CVAR_ARCHIVE | QVR_RULE)    // degrees: the hands' twist of the head (the hand line: the line between the palms, across its neck and relative to its head, against where it pointed up to vr_foegrab_necksnap_window ago; or both wrists rolling the same way) turned this far one way within the window: its neck snaps
 QVR_CVAR(vr_foegrab_necksnap_window, "0.15", CVAR_ARCHIVE | QVR_RULE) // seconds (0.1-1): the hand line's window
 QVR_CVAR(vr_foegrab_necksnap_margin, "0", CVAR_ARCHIVE | QVR_RULE)    // units: the head zone (the headshots') grown by this for the hands' holds
-QVR_CVAR(vr_foegrab_necksnap_neck, "0", CVAR_ARCHIVE | QVR_RULE)      // units: its neck's length: holds this far below its head (the head sphere's bottom) are at its head too, within its neck's width (vr_foegrab.cpp HeadZone); lower or out at its shoulders they are the judo throw's and the lift's
+QVR_CVAR(vr_foegrab_necksnap_neck, "0", CVAR_ARCHIVE | QVR_RULE)      // units: its neck's length: holds this far below its head (the head sphere's bottom) are at its head too, within its neck's width (vr_foegrab.cpp HeadZone)
 QVR_CVAR(vr_foegrab_necksnap_debug, "0", CVAR_NONE)       // 1: the neck snap's diagnostic over the held (or nearest) humanoid: its head zone, where each hand holds, the hand line's twist against Twist Angle; each hold's largest turn printed (vr_foegrab.cpp neckDebugDraw)
 QVR_CVAR(vr_foegrab_necksnap_loose, "1", CVAR_ARCHIVE | QVR_RULE)    // 1: a snapped neck's ragdoll joints (its head's up to its chest) go loose (box3d ragdollNeckSnapped): its head flops
-QVR_CVAR(vr_foegrab_throw_grace, "0.75", CVAR_ARCHIVE | QVR_RULE)    // s: the thrown enemy's ragdoll passes through your hands (and your body: vr_box3d_throw_grace_body) this long; 0: they knock it as it goes
 QVR_CVAR(vr_foegrab_debug, "0", CVAR_NONE)                      // 1: logs holds taken and let go (and why); 2: and each held frame
 QVR_CVAR(vr_push, "0.6", CVAR_ARCHIVE | QVR_RULE)                    // knockback: all of it (the others scale this)
 QVR_CVAR(vr_hit_push, "1", CVAR_ARCHIVE | QVR_RULE)                 // heavy weapon hits shove monsters

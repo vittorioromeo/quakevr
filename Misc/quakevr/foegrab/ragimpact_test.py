@@ -17,10 +17,7 @@ Cases (all by default):
             grunt, knight, enforcer from 112 over their top: the head pops; ogre, shambler: hurt only.
   keep      kept down (vr_knockdown_keep_*; own timer 3 s): alone up at 3; hit (65) every 0.5 s: 6.5; hits to 4.3 s:
             5.3; hits to 1.8 s: 3; dragged by its head and let go at 4 s: 5; held 9 s: 6.5.
-  grab      one hand grips a standing grunt: staggered a moment ago (vr_knockdown_test 54) or at a fifth of its health
-            (55): knocked down, held as a ragdoll ('manhandle: ... staggered' / 'weak'); healthy and steady: held standing,
-            not knocked down; staggering as a ragdoll (a one-hand shove, vr_knockdown_test 21) and taken by a hand: it
-            goes down ('manhandle: ... staggering', 'staggered and fell').
+  grab      grab an enemy already staggering after a shove and check that it falls.
 Prints PASS/FAIL per check and the FAIL count; each run's lines go to scratch/ragimpact_<case>.txt (overwritten).
 """
 import os
@@ -40,9 +37,9 @@ SCRATCH = os.path.join(TREE, "scratch")
 # vr_fixed_frames 1: the mock's motions on the game's clock, the same frames every run (on the wall clock the slam's hand
 # missed the head or struck 2 to 8 times of 10 by the machine's load; RI_REALTIME=1: the old wall-clock runs).
 PRE = ("" if os.environ.get("RI_REALTIME", "") == "1" else "vr_fixed_frames 1;") + \
-      ("sv_random_seed 7;map vrfiringrange;wait30;god;notarget;developer 1;vr_foegrab_debug 1;vr_foegrab_ragdoll 0;vr_foegrab_leniency 6;"
+      ("sv_random_seed 7;map vrfiringrange;wait30;god;notarget;developer 1;vr_foegrab_debug 1;vr_foegrab_leniency 6;"
        "vr_test_spawn 0;vr_test_spawn_dist 36;impulse 241;wait40;vr_knockdown_debug 1;vr_knockdown_test 56")
-FILTER = ("ragimpact|manhandle|limb taken|limb lost|let go of by|foegrab: .*(takes|lifted|held on)|staggered and fell|"
+FILTER = ("ragimpact|staggering: it goes down|limb taken|limb lost|let go of by|foegrab: limb grab|staggered and fell|"
           "knockdown: .*(kept down|get-up due)|decap:|limb:|rror|CRASH")
 SLAMS = 10
 UP, DOWN = float(os.environ.get("SLAM_UP", "0.35")), float(os.environ.get("SLAM_DOWN", "-0.5"))  # (m, from where it took the head)
@@ -266,30 +263,7 @@ def case_stompwear():
             verdict(m and p is not None and p[0] == 1, f"standing {name}, 112-unit drop: head pops: {what}")
 
 
-def grip_motion(name):
-    keys = [(0.0, "main %.3f 0.510 %.3f" % (GAP, NEAR - 0.08)), (0.0, "off -0.400 0.800 -0.200"), (0.3, "cmd +grabmain"),
-            (1.2, "cmd vr_knockdown_test 50"), (1.6, "cmd -grabmain")]
-    return motion(name, keys)
-
-
 def case_grab():
-    runs = [("staggered", "vr_knockdown_test 54", "staggered"), ("weak", "vr_knockdown_test 55", "weak"),
-            ("healthy", "", None)]
-    for what, setup, want in runs:
-        path = grip_motion(f"ragimpact_grab_{what}")
-        flat = run(f"grab_{what}", f"{PRE};{setup};vr_mock_play {path};wait200")
-        m = re.search(r"manhandle: monster_army \(\d+\) taken by the main hand (\w+): knocked down", flat)
-        took = "hand takes hold of monster_army" in flat
-        s = state(flat)
-        bad = "rror" in flat or "CRASH" in flat or not s
-        if want:
-            ok = not bad and took and m and m.group(1) == want and s[1] == 1
-            verdict(ok, f"{what}: {'manhandled, ' + m.group(1) if m else 'not manhandled'} (held: {took}), knockdown "
-                        f"{s[1] if s else '?'}")
-        else:
-            ok = not bad and took and not m and s[1] == 0
-            verdict(ok, f"{what}: {'manhandled (wrong)' if m else 'held standing'} (held: {took}), knockdown "
-                        f"{s[1] if s else '?'}")
     # Staggering as a ragdoll (a one-hand shove), its chest taken by the main hand: it goes down.
     keys = [(0.0, "cmd vr_mock_hand_to main ragdoll near 0"), (0.03, "rel main 0 0 0"), (0.1, "cmd +grabmain"),
             (0.8, "cmd vr_knockdown_test 50"), (1.2, "cmd -grabmain")]
@@ -299,7 +273,7 @@ def case_grab():
     went = "staggering: it goes down" in flat
     fell = "staggered and fell" in flat
     bad = "rror" in flat or "CRASH" in flat
-    verdict(not bad and went and fell, f"staggering, taken by a hand: {'goes down' if went else 'not manhandled'}, "
+    verdict(not bad and went and fell, f"staggering, taken by a hand: {'goes down' if went else 'stays up'}, "
                                        f"{'fell' if fell else 'did not fall'}")
 
 

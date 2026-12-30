@@ -267,7 +267,6 @@ void testButtons()
         check(modelcollide::checkSeatMotion(firstView, secondView), "each view has its own hand collision offset");
         check(ragdoll::checkSeatLead(firstView, secondView),
               "only the holding seat leads a body, even when both seats grab it");
-        check(foegrab::checkSeatPins(firstView, secondView), "each view has its own enemy grab pins");
 #endif
         resetProbe.get(secondView) = 12;
         for (auto* hook = mem::Reset::first(); hook; hook = hook->next())

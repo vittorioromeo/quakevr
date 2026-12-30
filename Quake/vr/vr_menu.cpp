@@ -925,7 +925,6 @@ template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Shov
 template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Stagger)>();
 template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Struggle)>();
 template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Tackle)>();
-template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Throw)>();
 template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Thrown)>();
 
 
@@ -1422,7 +1421,7 @@ za::Vector<Item> pageMonsterHitbox()
 // ----------------------------------------------------------------------------
 
 // (The pages: pages[] and their builders, vr_menu_table.inc.)
-static_assert(mgroups::paramCount == 42, "a Monster Groups page for each trigger and action (the rows above)");
+static_assert(mgroups::paramCount == 37, "a Monster Groups page for each trigger and action (the rows above)");
 // Options' sections' pages, in its order: with it, the rows Reset All resets besides the vr_* settings, and the
 // pages the wrappers (Turning Mode, Move Towards, the hands, the holsters) are synced on as they are built.
 const PageRef vrSettingsParts[] =

@@ -1025,11 +1025,13 @@ void VR_AGGT_Saw69 ()
 		if (c == 1.0f)
 		{
 			qc::VR_AG_Disarm (Ent (g_), E (g_)->origin - E (p)->origin, 120.0f, QS ("the test's blow"));
-			// (not gibbed: its gibs flew into the next one's weapon and disarmed it)
 		}
 		else
 		{
-			qc::T_Damage (Ent (g_), Ent (p), Ent (p), E (g_)->health + 1.0f);
+			// Random armour can absorb the killing blow. Use small hits as in
+			// the death gun test so gibs never disarm the next subject.
+			for (int hit = 0; hit < 40 && E (g_)->health > 0.0f; ++hit)
+				qc::T_Damage (Ent (g_), Ent (p), Ent (p), 10.0f);
 		}
 		G->vr_agt_step = 3.0f;
 		return;
@@ -1089,19 +1091,19 @@ Str VR_AGGT_Name69 (float c)
 	}
 	if (c == 1.0f)
 	{
-		ternary_77501 = QS ("lifted, let go").id ();
+		ternary_77501 = QS ("tossed upwards").id ();
 	}
 	else
 	{
 		if (c == 2.0f)
 		{
-			ternary_77502 = QS ("lifted, slammed down").id ();
+			ternary_77502 = QS ("tossed upwards, slammed down").id ();
 		}
 		else
 		{
 			if (c == 3.0f)
 			{
-				ternary_77503 = QS ("judo-thrown").id ();
+				ternary_77503 = QS ("flung sideways").id ();
 			}
 			else
 			{
@@ -1183,23 +1185,17 @@ void VR_AGGT_Hold69 ()
 		glm::vec3 back = G->v_forward * -1.0f;
 		float c = G->vr_aggt_case69;
 		float r = 0.0f;
-		int oldself = G->self.ofs ();
 		if ((c == 0.0f) || (c == 6.0f))
 		{
 			qc::VR_Knockdown_Start (Ent (g_));
 			r = bi::ragdollshovetopple (Ent (g_), back, 1.0f, 0.0f, 40.0f);
 		}
-		else if ((c == 1.0f) || (c == 2.0f))
+		else if (c <= 3.0f)
 		{
-			G->self = Ent (p);
-			r = qc::VR_FoeGrab_Lift (Ent (g_), qvr::vr_foegrab_lift_up.value, 2.0f);
-			G->self = Ent (oldself);
-		}
-		else if (c == 3.0f)
-		{
-			G->self = Ent (p);
-			r = qc::VR_FoeGrab_Throw (Ent (g_), E (g_)->angles.y + 90.0f, -1.0f);
-			G->self = Ent (oldself);
+			// Exercise the weapon's impact response with controlled body velocities.
+			r = qc::VR_Knockdown_Start (Ent (g_));
+			if (r)
+				bi::ragdollfling (Ent (g_), (c == 3.0f ? G->v_right * 4.0f : glm::vec3 (0, 0, 3.0f)) * u);
 		}
 		else
 		{

@@ -44,64 +44,6 @@ struct NeckSample
 };
 constexpr int neckSamples = 128; // a second at neckSampleStep
 
-struct Hold
-{
-    bool      active{false};
-    int       ent{0};        // the monster's entity number
-    int       modelindex{0}; // and its model (another: let go)
-    int       tri{-1};       // the spot: the triangle of its model and where on it (hitmodel::anchorFrame)
-    float     u{0.f}, v{0.f};
-    glm::vec3 local{0.f};   // the spot when it took hold, in the body's frame (its drawn origin, turned with its yaw)
-    glm::vec3 palmOff{0.f}; // the palm from the spot then, in the body's frame
-    glm::vec3 anim{0.f}; // the model's animation's move of the spot since (world), eased (animTime) and capped (animMax)
-    glm::vec3 palmAt{0.f};   // where the palm is held now (world)
-    float     strength{0.f}; // this hand's hold on it (QC VR_FoeGrab_Strength)
-    float     stretch{0.f};  // units from the tracked palm to palmAt (last frame), less slack
-    float slack{0.f}; // taken from inside its body (drawn held out of it, the hold where drawn): how far the tracked
-                      // palm was, shrinking as it comes to the spot
-    double    since{0.0};
-    double    overSince{-1.0}; // the stretch past vr_foegrab_break since (-1: not)
-    glm::vec3 lastPalm{0.f}; // the tracked palm at the end of the last server frame (world): its move since is followed
-    int dragWhere{-1}; // where this hand alone holds it (oneHandDrags' DragPart; -1 not yet), printed as it changes
-    // By its worn backpack (QC vr_wornpack.qc's tug): the palm held on the pack's surface, in the
-    // pack's frame (box3d::wornPackBox: its middle, its axes); it doesn't drag the wearer (it stands its ground).
-    bool      pack{false};
-    glm::vec3 packLocal{0.f};
-};
-
-// The hands on a standing enemy (twoHandCheck, each frame; transition): none (Free), one (OneHand: or each on another
-// enemy), one alone on its leg (OneLeg: legCheck's one-hand pull), both on one (TwoHands: settling, the lift, the
-// throw), both at its head (Neck: neckCheck, the snap the only move), both on its legs (Legs: legCheck). From TwoHands
-// on, both hands hold it.
-enum class Phase : za::U8
-{
-    Free,
-    OneHand,
-    OneLeg,
-    TwoHands,
-    Neck,
-    Legs,
-};
-
-// The enemy held on as a ragdoll (handOver, carryStep; transition): none; thrown (or pulled down and not yet a leg
-// drag, or killed while lifted: a body held); lifted (it breaks free at breakAt, flailing); its neck snapped; pulled
-// down by its legs (the hold firming up to drag it: legDragStep).
-enum class Carry : za::U8
-{
-    None,
-    Thrown,
-    Lifted,
-    Snapped,
-    LegDrag,
-    Limb, // a limb grab's (raggrab, vr_foegrab_ragdoll): standing, a stagger led by the hands; it breaks free at breakAt
-};
-
-// The carry's name in the log and the status ("thrown": thrown, pulled down, a body held).
-[[nodiscard]] inline const char* carryName(Carry k)
-{
-    return k == Carry::Lifted ? "lifted" : k == Carry::Snapped ? "snapped" : k == Carry::Limb ? "limb" : "thrown";
-}
-
 // A pull on a held enemy's limb (vr_foegrab_rip.cpp, limbRipCheck), a frame of it: how fast each hand's own motion took
 // it away from its limb's joint, and the two hands (on one body) from each other, real m/s.
 struct RipSample
@@ -126,17 +68,8 @@ struct RipState
 
 struct Holder
 {
-    Phase              phase{Phase::Free};
-    Carry              carry{Carry::None};
-    [[nodiscard]] bool twoHands() const
-    {
-        return phase >= Phase::TwoHands;
-    }
-    Hold   holds[2];
     bool   pressedLast[2]{false, false};
     double pressedAt[2]{-1.0, -1.0}; // the grip's press (-1: not pressed)
-    bool   owned[2]{false, false};   // the grip is the hold's (hidden from the QC) until it is released
-    bool   ownedLast[2]{false, false};
     // Flat screen's H (flatReach): the spot each hand reaches for (reachEnt 0: none), and till when it is let go of
     // (flatLetGo: a flat hand's grip is never open otherwise).
     int       reachEnt[2]{0, 0};
@@ -147,35 +80,6 @@ struct Holder
     glm::vec3 gripSpot[2]{}; // ... and the spot H's hand closed on (flatGrip), taken there though a gun or an arm held it off
     bool   gripKnown[2]{false, false};
     double lastTime{-1.0};
-    glm::vec3 lastOrigin{0.f}; // the player's at the end of the last frame (serverFrame: a shove's slide carries the held)
-    bool originKnown{false};
-    // The two-hand throw (throwCheck): no try before throwAgain; both hands' hold's hardest turn so far (and the hands'
-    // speed then), for tuning (vr_foegrab_debug, vr_foegrab_status).
-    double    throwAgain{0.0};
-    float     peakTwist{0.f};
-    float     peakSpeed{0.f};
-    glm::vec3 way{0.f}; // the turn's way (level: where it tips its top, rad/s), smoothed (throwWayTime)
-    // The leg pull's stroke (legCheck): the hands coming towards you at half the pull's speed or more since `legFrom`
-    // (their tracked palms' middle then, world).
-    bool      legStroke{false};
-    glm::vec3 legFrom{0.f};
-    int legMask{0}; // the hands of that grip (1 the off, 2 the main, 3 both: legCheck; another: its stroke begun again)
-    bool legLogged{false}; // the grip's parts printed (vr_foegrab_debug: once a two-hand hold)
-    // Its feet held, it can't turn (legCheck): its yaw as the leg grip began (legYawEnt: whose; 0: none).
-    int   legYawEnt{0};
-    float legYaw{0.f};
-    // The enemy held on as a ragdoll after a throw or a lift (handOver, carryStep; `carry` not None): its entity, since
-    // when; Lifted, when it breaks free (breakAt).
-    int    carried{0};
-    double carriedSince{0.0};
-    bool flailing{false}; // its lift's flail begun (box3d::ragdollFlail: not driven alive, none): over when let go of,
-                          // even killed in the hands
-    double breakAt{-1.0};
-    bool   shoveLeant{false}; // (foeshove2) a limb grab leaning too far to shove you off (shoveOffCheck: printed once)
-    // A leg drag's hold (Carry::LegDrag): when it was handed over. Soft while it falls (Pull Hold Strength), it firms
-    // up to Pull Drag Strength once it lies (legDragStep), to be dragged by the legs.
-    double legDragFrom{-1.0};
-    bool   legDragFull{false}; // (firmed up all the way: printed once)
     // The neck snap (neckStep, neckCheck): the enemy both hands hold by the head (0: none), how far it has turned
     // within the window (rad: a third of Twist Angle or more, else 0: a turn under way), the hands' turns at the last
     // frame (play space: their wrists' roll), no snap before neckAgain.
@@ -192,38 +96,21 @@ struct Holder
     float      neckRoll{0.f};
     float      neckWinPeak{0.f};
     float      neckWinLast{0.f};
-    int        neckWhere{0};    // where both standing holds were last (neckCheck's log: printed as it changes)
     int        neckRagWhere{0}; // and both palms on a ragdoll (ragdollNeckCheck's)
     RipState   rip;             // a limb torn off (limbRipCheck)
 };
 
 inline Holder holders[MAX_SCOREBOARD];
 
-// vr_foegrab_walk_test: the monster walked away from the player each frame.
-struct WalkTest
-{
-    int       ent{0};
-    float     speed{0.f};
-    float     seconds{0.f};
-    double    until{-1.0};
-    glm::vec3 from{0.f};
-    bool      reported{true};
-    int       slot{-1};
-};
-inline WalkTest walkTest;
-
 using geom::vec;
-[[nodiscard]] glm::vec3   forwardFlat(edict_t* player);
 [[nodiscard]] const char* handName(int h);
 [[nodiscard]] float       cm();
 [[nodiscard]] bool        debug(int level = 1);
 [[nodiscard]] glm::vec3   trackedPalmOf(edict_t* ent, const VrMove& move, int h);
 // Whether action `p` takes `m` (its monster group's switch: vr_mgroups.hpp, Combat > Monster Groups); the training
 // dummy always.
-[[nodiscard]] bool        groupTakes(edict_t* m, mgroups::Param p);
-[[nodiscard]] const char* throwResult(float r);
-float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace, float handSpeed = 0.f);
-[[nodiscard]] int carryingHands(int c, edict_t* m);
+[[nodiscard]] bool groupTakes(edict_t* m, mgroups::Param p);
+[[nodiscard]] int  carryingHands(int c, edict_t* m);
 
 // The hands' gestures, on the player's own clock (vr_foegrab.cpp): real seconds in the game's time, this frame's real
 // length, a hand's own velocity in real m/s.
@@ -319,7 +206,6 @@ struct HeadZone
 [[nodiscard]] HeadZone  headZoneOf(edict_t* m);
 [[nodiscard]] HeadZone  ragdollZoneOf(edict_t* m, glm::vec3& joint);
 [[nodiscard]] glm::vec3 restOf(edict_t* m, const glm::vec3& p);
-[[nodiscard]] glm::vec3 spotOf(const Hold& g);
 
 /// The neck snap (vr_foegrab_necksnap; QC VR_FoeGrab_NeckSnap): both hands of a player holding a humanoid by the head
 // (neckCheck: the holds' spots in its head zone, standing; ragdollNeckCheck: its ragdoll's head, knocked down, staggering,
@@ -361,102 +247,7 @@ void neckDiagMeasured(int c, edict_t* m, bool ragdoll, const HeadZone& z, const 
 void neckDiagEnd(bool snapped);
 void neckSnap(int c, edict_t* m, const NeckTwist& t, bool ragdoll);
 
-/// Both hands of one player on one enemy, as twoHandCheck measures them each frame (the throw's, the lift's): metres, m/s.
-struct TwoHands
-{
-    edict_t*  player{nullptr};
-    edict_t*  m{nullptr};
-    glm::vec3 middle{0.f}; // its box's middle (units)
-    glm::vec3 vm{0.f};     // the hands' mean velocity
-    float     speed{0.f};  // their mean speed
-    glm::vec3 way{0.f};    // the turn's way now (level, rad/s: where it tips its top)
-    float     twist{0.f};  // its size, degrees/s
-    float     spin{0.f};   // the hands' turn of it about the vertical, rad/s
-};
-TwoHands            twoHandsOf(edict_t* player, const VrMove& move, edict_t* m, bool log);
-[[nodiscard]] bool  liftable(edict_t* m);
-[[nodiscard]] float liftSpeedNeed();
-[[nodiscard]] float liftReach();
-
-// The lift's and the judo throw's diagnostics (vr_foegrab_lift_debug, vr_foegrab_throw_debug; Lift / Two-Hand Throw >
-// Show Diagnostic): the first player's, each server frame. twoHandCheck, liftCheck and throwCheck note what they
-// measured and what stops each move now (`liftNow`, `throwNow`: short) and each try's result (liftTry, throwTry:
-// printed); grabDiagFrame fills in the frames they didn't measure (one hand or none on it, the grip settling: the enemy
-// a hand holds, else the monster nearest the palms, as it would read) and prints a two-hand hold's best when it ends
-// untried; grabDebugDraw draws them on the listen server's client.
-struct GrabDiag
-{
-    int         ent{0};           // 0: none
-    bool        measured{false};  // both hands on it this frame, measured (twoHandCheck)
-    double      measuredAt{-1.0}; // the server's time of the last frame measured
-    double      since{-1.0};      // both hands measured on it since (-1: not)
-    bool        holds[2]{false, false};
-    glm::vec3   palm[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the tracked palms (world)
-    TwoHands    two;         // the hands' measures (way: the throw's smoothed one while measured)
-    glm::vec3   origin{0.f}; // its origin, its box's bottom and top (world)
-    float       bottom{0.f};
-    float       top{0.f};
-    glm::vec3   you{0.f}; // the player's origin
-    float       off{0.f}; // units from you to it, level
-    bool        humanoid{false};
-    const char* liftNow{""}; // what stops the lift now
-    const char* throwNow{""};
-    float       liftBest{0.f};  // the fastest pull up since both hands took it (m/s)
-    float       throwBest{0.f}; // the hardest turn since (deg/s), the hands' speed then (m/s)
-    float       throwBestSpeed{0.f};
-    bool        liftTried{false}; // a lift tried since (its result printed)
-    bool        throwTried{false};
-    int         tryEnt{0};    // the enemy last tried
-    double      liftAt{-1.0}; // the last try: when, its result (the panel's "last", a while)
-    char        liftLast[48]{};
-    double      throwAt{-1.0};
-    char        throwLast[48]{};
-    // The leg grabs' (legCheck; vr_foegrab_leggrab_debug): the part each hand holds (or the palm is at), the grip's
-    // weight (0: not a leg grip), its mass's factor, the pull towards you, how far the stroke came (cm), the needs.
-    const char* legBone[2]{"", ""};
-    int         legPart[2]{0, 0};
-    float       legWeight{0.f};
-    float       legMass{0.f};
-    float       legFactor{1.f};
-    float       legToward{0.f};
-    float       legDrawn{0.f};
-    float       legPullNeed{0.f};
-    float       legLiftNeed{0.f};
-    glm::vec3   legYou{0.f}; // level, from it to you
-    const char* legNow{""};
-    float       legPullBest{0.f};
-    float       legUpBest{0.f};
-    bool        legTried{false};
-    double      legAt{-1.0};
-    char        legLast[48]{};
-};
-inline GrabDiag    grabDiag;
-[[nodiscard]] bool legDiagOn();
-void               liftNote(int c, const char* why);
-void               throwNote(int c, const char* why);
-void               grabDiagMeasured(int c, const TwoHands& t, const glm::vec3& way);
-void               liftTry(int c, edict_t* m, bool ok, const char* last, float up, float off);
-void throwTry(int c, edict_t* m, bool ok, const char* last, float twist, float speed, const char* wayName);
-
-// The leg grabs (vr_foegrab_leggrab; archive/ROUND22.md, "Leg grabs"): where on a humanoid's legs a hand holds.
-enum class LegPart : int
-{
-    None  = 0, // not its legs
-    Thigh = 1, // above its knee
-    Lower = 2, // below it: its shin, its foot
-};
-[[nodiscard]] const char* legPartName(int p);
-[[nodiscard]] LegPart     legPartAt(edict_t* m, const glm::vec3& at, const char** bone);
-[[nodiscard]] float       legWeight(LegPart p);
-// Whether hand `h` of player `c` drags the standing enemy it holds (serverFrame's follow and pull): always with both
-// his hands on it; alone, by vr_foegrab_drag_onehand and the part it holds (`where`, if given: its name).
-[[nodiscard]] bool  oneHandDrags(int c, int h, edict_t* m, const char** where = nullptr);
-[[nodiscard]] float legMassFactor(float mass);
-const char*         throwWayName(const glm::vec3& dir, const glm::vec3& middle, const glm::vec3& you, const char** sub);
-bool                moveFlat(edict_t* m, const glm::vec3& to);
-void                walkTestStep(double dt);
-void                neckDiagFrame();
-void                grabDiagFrame();
+void neckDiagFrame();
 } // namespace foegrab::detail
 
 using namespace ::foegrab::detail;

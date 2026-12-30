@@ -139,10 +139,6 @@ void describeNearby(za::String& out, edict_t* player)
         {
             out += c >= 2.f ? ", a corpse" : ", dying";
         }
-        if (const float hold = progs::fieldFloatOr(e, f.vr_foegrab_hold, 0.f); hold > 0.f)
-        {
-            out += va(", held %.2f", hold);
-        }
         if (progs::fieldFloatOr(e, f.vr_headless, 0.f) != 0.f)
         {
             out += ", headless";
