@@ -9,6 +9,7 @@
 #include "vr_playerhit.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "q_limits.h"

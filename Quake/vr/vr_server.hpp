@@ -2,6 +2,7 @@
 
 #pragma once
 #include "vr_server_init.hpp"
+#include <glm/fwd.hpp>
 
 #if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only header included by client code"
