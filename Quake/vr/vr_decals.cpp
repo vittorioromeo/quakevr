@@ -2758,8 +2758,8 @@ void buildWorld()
     }
 
     // The finest cells whose lists fit (finer than the last grid's only with room to spare: each change of size lists
-    // every mark again), then the buckets: half the cells listed or more (a cell has several marks), at least 256, a
-    // power of two; as many as the last grid's while those will do.
+    // every mark again). Allow two buckets per estimated entry to limit unrelated marks read at each pixel.
+    // Keep the last grid size while it still fits, within a factor of four.
     int   cell  = worldGrid.empty() ? worldCells[0] : static_cast<int>(worldGrid[0] >> 24);
     float cells = 0.f;
     {
@@ -2783,7 +2783,7 @@ void buildWorld()
         cells = listed[c];
     }
     za::U32 buckets = 256;
-    while (static_cast<float>(buckets) < 0.5f * cells && buckets < (1u << 20))
+    while (static_cast<float>(buckets) < 2.f * cells && buckets < (1u << 20))
     {
         buckets <<= 1;
     }
@@ -2797,7 +2797,7 @@ void buildWorld()
         QVR_PROFILE("decal grid count");
         // Newest first, a mark is listed if each of its buckets has room (its header counts the marks listed in it,
         // then holds its list's start and length: the prefix pass): in all of them, or none.
-        // Below the bucket cap there are at most buckets / 2 entries, even before deduplication.
+        // Reserve for the estimated list length. A rotated box can reach more cells.
         worldGrid.reserve(1 + buckets + buckets / 2);
         worldGrid.assign(1 + buckets, 0u);
         if (worldBucketStamp.size() != buckets)
