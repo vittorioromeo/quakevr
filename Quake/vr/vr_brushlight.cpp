@@ -1312,31 +1312,50 @@ void beginFace(Job& j)
     return j.toWorld * glm::dvec3{map.s0 + i * map.step - f.s.w, map.t0 + k * map.step - f.t.w, f.dist};
 }
 
+struct LuxelPoint
+{
+    glm::dvec3 grid; // original position for reading the world's lightmap
+    glm::dvec3 sample;
+    bool       open; // inSolid already ruled out both the world and neighbouring brushes here
+};
+
 // The point a luxel lights: its place on the face's plane, kept inside its polygon (a luxel past an edge lit as the
 // edge is), a unit off the face; moved towards the face's middle while it is in solid (the world's or another
 // brush's: a small face's luxels lie on its edges, where a neighbour at a sharp corner covers them -- carvelight),
 // if the middle is open itself (a face wholly under a neighbour: left where it is, not lit).
-[[nodiscard]] glm::dvec3 luxelPoint(const Job& j, const Face& f, const Map& map, int i, int k)
+[[nodiscard]] LuxelPoint luxelPoint(const Job& j, const Face& f, const Map& map, int i, int k)
 {
-    glm::dvec3 p = gridPoint(j, f, map, i, k);
+    const glm::dvec3 grid = gridPoint(j, f, map, i, k);
+    glm::dvec3       p    = grid;
     for (int pass = 0; pass < 3; pass++)
     {
+        bool moved = false;
         for (const glm::dvec4& e : j.edges)
         {
             const double d = glm::dot(glm::dvec3{e}, p) - e.w;
             if (d < 0.5)
             {
                 p += glm::dvec3{e} * (0.5 - d);
+                moved = true;
             }
+        }
+        if (!moved)
+        {
+            break;
         }
     }
     glm::dvec3 q = p + f.normal;
-    for (int tries = 0; tries < 6 && j.middleOpen && inSolid(q, j.id); tries++)
+    for (int tries = 0; tries < 6 && j.middleOpen; tries++)
     {
+        if (!inSolid(q, j.id))
+        {
+            return {grid, q, true};
+        }
         p += (j.centre - p) * 0.35;
         q = p + f.normal;
     }
-    return q;
+    // A closed middle or the last move leaves q untested. Each caller has its own solid test.
+    return {grid, q, false};
 }
 
 // One luxel of the face being baked (all its styles), into the job's texels.
@@ -1396,7 +1415,8 @@ void bakeLuxel(Job& j)
     const Map&       map = j.maps[static_cast<za::SizeT>(j.face)];
     const MapLights& m   = lights();
     const int        i = j.luxel % map.w, k = j.luxel / map.w;
-    const glm::dvec3 q = luxelPoint(j, f, map, i, k);
+    const LuxelPoint point = luxelPoint(j, f, map, i, k);
+    const glm::dvec3 q     = point.sample;
     // A carved world's piece whose face lies on the world's own (the part of a promoted brush no carve cut): the
     // compiled lightmap there, so it looks as the world it replaces did (geomodB: "their texture changes").
     // (tested and read on the face: the luxel's point q is a unit off it, which the plane test's tolerance of a unit
@@ -1405,7 +1425,7 @@ void bakeLuxel(Job& j)
     // darksquare: the surface holding that point, read at the luxel's own place (worldLuxel keeps it on the surface's
     // lightmap). Read at the point itself, a luxel past the piece's edge had the edge's light instead of the world's luxel
     // there, and the filter bent the light near every cut: faint patches as wide as a luxel all round an untouched wall.
-    const glm::dvec3  onFace = q - f.normal, own = gridPoint(j, f, map, i, k);
+    const glm::dvec3  onFace = q - f.normal, own = point.grid;
     const msurface_t* world = nullptr;
     // (a surface the face shows a part of, the one the point is on before one it is only beside: a neighbour it shows
     // nothing of holds a point at the edge too, with other light in its luxel there)
@@ -1467,7 +1487,7 @@ void bakeLuxel(Job& j)
     glm::dvec3 acc[4]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
     glm::dvec3 dir{0.0}, way;
     // (still in solid: under a neighbour or the world, no light of its own -- spreadFace)
-    const bool solid                       = inSolid(q, j.id);
+    const bool solid                       = !point.open && inSolid(q, j.id);
     j.lit[static_cast<za::SizeT>(j.luxel)] = solid ? 0 : 1;
     for (const int li : j.lights)
     {
@@ -1607,7 +1627,7 @@ void fillFace(Job& j)
                 }
                 c.fill = weights > 0.0
                              ? sum / weights
-                             : craterFill(luxelPoint(j, f, map, i, k), f.normal, j.id, j.out.worldReads, nullptr);
+                             : craterFill(luxelPoint(j, f, map, i, k).sample, f.normal, j.id, j.out.worldReads, nullptr);
             }
             const int x = map.x + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
@@ -2678,8 +2698,9 @@ bool carveDelta(const void*                   surf,
         }
         const int i = row % smax, k = row / smax;
         {
-            const glm::dvec3 q = luxelPoint(j, f, map, i, k);
-            if (contentsAt(q) == CONTENTS_SOLID)
+            const LuxelPoint point = luxelPoint(j, f, map, i, k);
+            const glm::dvec3 q     = point.sample;
+            if (!point.open && contentsAt(q) == CONTENTS_SOLID)
             {
                 if (anyNew)
                 {

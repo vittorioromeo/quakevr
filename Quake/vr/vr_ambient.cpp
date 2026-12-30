@@ -1524,13 +1524,19 @@ struct GridFade
 
 struct GridRelight
 {
+    struct Probe
+    {
+        za::U32 cell;
+        float   distance;
+    };
+
     za::Vector<int>                  surfaces;        // relit world surfaces (worldmodel items) for the next round
     za::SizeT                        expanded{0};     // ... those made into `work` so far
     double                           surfacesAt{0.0}; // ... the latest one's change (realtime)
-    za::Vector<za::U32>              carry;           // probe cells of an interrupted round, in the next one
-    za::Vector<za::U8>               marked;  // per cell stored (GridCells::slot): in `work` (the round being made)
-    za::Vector<za::U32>              work;    // the round's probe cells
-    za::Vector<ProbeStyles>          results; // ... each one's styles' entries (the pool's)
+    za::Vector<za::U8>               marked; // in work, including probes carried over from an interrupted round
+    za::Vector<Probe>                work;
+    glm::vec3                        view{};       // view when expansion finished, for the first dispatch
+    za::Vector<ProbeStyles>          results;      // ... each one's styles' entries (the pool's)
     bool                             ready{false}; // the round made: its probes gathered
     double                           roundAt{0.0}; // ... its surfaces' latest change
     za::SizeT                        handed{0};    // ... those handed over
@@ -1571,7 +1577,7 @@ double gridRelightWork(double ms, int posted)
         }
         auto& out = relight.results[static_cast<za::SizeT>(i)];
         out.clear();
-        (void)gridProbeStyles(relight.world, grid.point(grid.place(relight.work[static_cast<za::SizeT>(i)])), out);
+        (void)gridProbeStyles(relight.world, grid.point(grid.place(relight.work[static_cast<za::SizeT>(i)].cell)), out);
         if (Sys_DoubleTime() >= until)
         {
             break;
@@ -1588,24 +1594,6 @@ bool gridRelightExpand(double until)
     {
         g.marked.assign(grid.cells.values().size(), 0);
     }
-    const auto slotOf = [](za::U32 c)
-    {
-        const glm::ivec3 at = grid.place(c);
-        return grid.cells.slot(at.x, at.y, at.z);
-    };
-    const auto add = [](za::U32 c, za::SizeT slot)
-    {
-        if (!relight.marked[slot])
-        {
-            relight.marked[slot] = 1;
-            relight.work.pushBack(c);
-        }
-    };
-    for (const za::U32 c : g.carry)
-    {
-        add(c, slotOf(c));
-    }
-    g.carry.clear();
     const float reach = za::clamp(vr_model_light_grid_relight_reach.value, 0.f, RAY_LENGTH);
     while (g.expanded < g.surfaces.size())
     {
@@ -1632,7 +1620,8 @@ bool gridRelightExpand(double until)
                     if ((grid.cells.values()[slot] & GRID_FIRST) != GRID_FIRST && !g.marked[slot] &&
                         glm::dot(n, grid.point(x, y, z)) - dist > 0.f)
                     {
-                        add(static_cast<za::U32>(grid.index(x, y, z)), slot);
+                        g.marked[slot] = 1;
+                        g.work.pushBack({static_cast<za::U32>(grid.index(x, y, z)), 0.f});
                     }
                 }
             }
@@ -1642,22 +1631,7 @@ bool gridRelightExpand(double until)
             return false;
         }
     }
-    for (const za::U32 c : g.work)
-    {
-        g.marked[slotOf(c)] = 0;
-    }
-    // (nearest the view first: what is in sight follows first; the order changes when, never what)
-    const glm::vec3 view = geom::vec(r_refdef.vieworg);
-    za::quickSort(g.work.begin(),
-                  g.work.end(),
-                  [&view](za::U32 a, za::U32 b)
-    {
-        const float da = glm::distance(grid.point(grid.place(a)), view),
-                    db = glm::distance(grid.point(grid.place(b)), view);
-        return da < db || (da == db && a < b);
-    });
-    g.results.clear();
-    g.results.resize(g.work.size());
+    g.view    = geom::vec(r_refdef.vieworg);
     g.roundAt = g.surfacesAt;
     g.surfaces.clear();
     g.expanded = 0;
@@ -1786,7 +1760,6 @@ void gridRelightClear()
     GridRelight& g = relight;
     g.surfaces.clear();
     g.expanded = 0;
-    g.carry.clear();
     g.marked.clear();
     g.work.clear();
     g.results.clear();
@@ -3507,11 +3480,7 @@ void ambient::gridRelit(int item)
     g.surfacesAt = realtime;
     if (g.ready) // (its samples changed under the round: its probes again in the next, gathered from these)
     {
-        for (const za::U32 c : g.work)
-        {
-            g.carry.pushBack(c);
-        }
-        g.work.clear();
+        // Keep the entire marked set, including probes already handed over. Expand it with the new surfaces.
         g.results.clear();
         g.ready  = false;
         g.handed = 0;
@@ -3538,7 +3507,7 @@ void ambient::gridRelightFrame(bool relightBusy)
 {
     GridRelight& g = relight;
     gridRelightStopJobs();
-    if (g.surfaces.empty() && g.carry.empty() && !g.ready && g.fades.empty())
+    if (g.surfaces.empty() && !g.ready && g.fades.empty())
     {
         return; // (nothing relit: no cost)
     }
@@ -3565,11 +3534,16 @@ void ambient::gridRelightFrame(bool relightBusy)
         const za::SizeT done = za::min(static_cast<za::SizeT>(za::max(g.next.loadRelaxed(), 0)), g.work.size());
         for (za::SizeT i = g.handed; i < done; i++)
         {
-            gridRelightHandOver(g.work[i], g.results[i]);
+            gridRelightHandOver(g.work[i].cell, g.results[i]);
         }
         g.handed = done;
         if (g.handed == g.work.size())
         {
+            for (const auto& probe : g.work)
+            {
+                const glm::ivec3 at                         = grid.place(probe.cell);
+                g.marked[grid.cells.slot(at.x, at.y, at.z)] = 0;
+            }
             g.work.clear();
             g.results.clear();
             g.ready           = false;
@@ -3579,13 +3553,26 @@ void ambient::gridRelightFrame(bool relightBusy)
     part(0);
     gridRelightFades();
     part(1);
-    if (!g.ready && (!g.surfaces.empty() || !g.carry.empty()))
+    if (!g.ready && !g.surfaces.empty())
     {
         (void)gridRelightExpand(t0 + 0.25e-3); // (a few surfaces a frame: a light out changes hundreds)
     }
     part(2);
     if (g.ready && !relightBusy && g.handed < g.work.size())
     {
+        // A rocket can interrupt many rounds before the world settles enough to dispatch even one probe.
+        // Sort only on first dispatch. Preserve the float distance (including rounding ties) and cell order.
+        if (g.results.empty())
+        {
+            for (auto& probe : g.work)
+            {
+                probe.distance = glm::distance(grid.point(grid.place(probe.cell)), g.view);
+            }
+            za::quickSort(g.work.begin(), g.work.end(), [](const GridRelight::Probe& a, const GridRelight::Probe& b) {
+                return a.distance < b.distance || (a.distance == b.distance && a.cell < b.cell);
+            });
+            g.results.resize(g.work.size());
+        }
         const int    workers = za::max(static_cast<int>(vr_brush_bake_workers.value), 1);
         const double ms      = za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1);
         const int    posted  = g.generation.loadRelaxed();
@@ -3603,7 +3590,7 @@ void ambient::gridRelightFrame(bool relightBusy)
 bool ambient::gridRelightIdle()
 {
     const GridRelight& g = relight;
-    return g.surfaces.empty() && g.carry.empty() && !g.ready && g.fades.empty();
+    return g.surfaces.empty() && !g.ready && g.fades.empty();
 }
 
 bool ambient::gridRelightJobsRunning()

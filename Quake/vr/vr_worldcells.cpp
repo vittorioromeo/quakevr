@@ -351,18 +351,23 @@ void clear(DynIndex& d)
     d.world = spatial.grid.world;
 }
 
-void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(int)> f)
+template <class Predicate>
+static bool searchIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, Predicate matches)
 {
     for (const int id : d.always)
     {
-        f(id);
+        if (matches(id))
+        {
+            return true;
+        }
     }
     if (d.cells.empty() || d.world != spatial.grid.world)
     {
-        return;
+        return false;
     }
     int qa[3], qb[3], ia[3], ib[3];
     range(lo, hi, qa, qb);
+    const bool single = qa[0] == qb[0] && qa[1] == qb[1] && qa[2] == qb[2];
     for (int z = qa[2]; z <= qb[2]; ++z)
         for (int y = qa[1]; y <= qb[1]; ++y)
             for (int x = qa[0]; x <= qb[0]; ++x)
@@ -381,13 +386,39 @@ void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::
                     {
                         continue;
                     }
-                    range(il, ih, ia, ib);
-                    if (firstShared(ia, qa) == c)
+                    // A point or short ray in one cell cannot encounter the same id twice.
+                    if (!single)
                     {
-                        f(id);
+                        range(il, ih, ia, ib);
+                        if (firstShared(ia, qa) != c)
+                        {
+                            continue;
+                        }
+                    }
+                    if (matches(id))
+                    {
+                        return true;
                     }
                 }
             }
+    return false;
+}
+
+bool anyIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<bool(int)> matches)
+{
+    return searchIn(d, lo, hi, matches);
+}
+
+void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(int)> f)
+{
+    searchIn(d,
+             lo,
+             hi,
+             [&](int id)
+    {
+        f(id);
+        return false;
+    });
 }
 
 void listIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::Vector<int>& out)

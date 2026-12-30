@@ -1996,27 +1996,26 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces
 {
     // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the
     // index changes only after brushlight::sync)
-    bool hit = false;
-    cells::forEachIn(cells::brushIndex(),
-                     glm::min(a, b),
-                     glm::max(a, b),
-                     [&](int id)
+    return cells::anyIn(cells::brushIndex(),
+                        glm::min(a, b),
+                        glm::max(a, b),
+                        [&](int id)
     {
-        if (hit || id > static_cast<int>(liveBrushes.entries.size()))
+        if (id > static_cast<int>(liveBrushes.entries.size()))
         {
-            return;
+            return false;
         }
         const Entry* ep = liveBrushes.entries[static_cast<za::SizeT>(id - 1)].get();
         if (!ep || !ep->built || ep->built->surfaces.empty() || ep->brush.id == except ||
             (worldPieces && !geomod::isWorldPiece(ep->brush.group)))
         {
-            return;
+            return false;
         }
         const Built&    bt = *ep->built;
         const glm::vec3 pa = a - bt.origin, pb = b - bt.origin;
         if (glm::any(glm::lessThan(glm::max(pa, pb), bt.mins)) || glm::any(glm::greaterThan(glm::min(pa, pb), bt.maxs)))
         {
-            return;
+            return false;
         }
         // (the segment against its planes: in front of one all along, out; else the part behind them all)
         float enter = 0.f, leave = 1.f;
@@ -2049,9 +2048,8 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces
                 break;
             }
         }
-        hit = hit || !out;
+        return !out;
     });
-    return hit;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

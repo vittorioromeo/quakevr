@@ -350,6 +350,46 @@ rubble comparison, carving a sphere under a settled piece invalidated three cach
 the same ticks as with the old polling loop. A longer 80-sphere sweep produced 1,124 brushes on both builds
 with hash `c1adc9ef3195a58d`.
 
+### Rocket lighting and baking (2026-12-31)
+
+The main-thread bake timer includes world relighting and ambient probe scheduling. During a burst, a new
+surface change often interrupts a probe round before its first job. Keep the whole set marked across such
+interruptions and sort only when the first job can run. Capture the view when expansion finishes and compute
+each float distance once, retaining the cell ID tie-break. Clear the marks when the round finishes or resets.
+
+On the workers, stop clipping a luxel after a pass that moved no point. Reuse an open sample only when the
+placement loop actually tested that position. A closed face centre or a final untested move still needs the
+caller's solid test. Light rays stop searching the brush index at the first blocker. A single-cell query can
+skip the multi-cell duplicate check.
+
+Windows Release without LTO, fixed frames and drawn mock as above. Run the ten rockets on e1m1 followed by
+the triple on a fresh vrstart in each process. Six runs per build, alternating in three ABBA blocks, against
+the lighting code at `49ca1129d3`. Medians in milliseconds from `vr_geomod_perf sum` over the full window.
+The bake column is part of the main-thread total. Worker columns sum concurrent job times separately.
+
+| Case | Main bake before / after | Main total before / after | Carve p99 per frame | Worker bake | Worker relight |
+|---|---:|---:|---:|---:|---:|
+| e1m1, ten rockets | 32.03 / 13.38 | 37.51 / 18.99 | 0.958 / 0.425 | 54.43 / 52.68 | 132.16 / 99.65 |
+| vrstart, three rockets | 52.26 / 13.48 | 64.35 / 26.06 | 1.435 / 1.079 | 154.06 / 130.69 | 383.85 / 307.87 |
+
+The median time to the last hole was 326 / 308 ms on e1m1 and 157 / 160 ms on vrstart. The improvement
+is in CPU time. The smaller e1m1 worker bake difference overlaps run-to-run variation.
+
+For a separate output check, wait another 200 frames after each window, confirm the probes are idle with
+`vr_brush_bake_world_info`, then use `vr_model_light_grid_info` and `vr_brush_rebake check`. The brush
+counts and geometry hashes matched the table above. A full rebake changed zero pieces on either build.
+
+| Case | Brush light and directions | Relit world samples | Model light grid |
+|---|---|---|---|
+| e1m1 | `10d02664` | `1f662ca803c71f60` | `eb1f081c1a05c9d6` |
+| vrstart | `c88b7a00` | `1402db9377dcba4b` | `84d8ba2ff95e1d6d` |
+
+The e1m1 `blastat 0` view after 480 frames and another 30 at `view 0` matched byte for byte in one
+before/after pair, both normally and with `r_lightmap 1`. Repeating the baseline alone varied up to three
+channel values in a small area, so use the settled hashes for repeatable comparisons. The existing
+`vr_brush_light check` comparison against the surrounding world still reports 80 visibly different points
+on vrstart and zero on e1m1, the same on both builds.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

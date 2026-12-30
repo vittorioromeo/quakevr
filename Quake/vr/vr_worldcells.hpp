@@ -71,6 +71,8 @@ void place(DynIndex& d, int id, const glm::vec3& lo, const glm::vec3& hi, bool u
 void clear(DynIndex& d);
 // Each id whose bounds meet lo..hi, once (unordered).
 void forEachIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(int)> f);
+// Same candidates, stopping as soon as one matches (e.g. a brush blocks a light ray).
+[[nodiscard]] bool anyIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<bool(int)> matches);
 // The same, sorted ascending (the registry's order).
 void listIn(const DynIndex& d, const glm::vec3& lo, const glm::vec3& hi, za::Vector<int>& out);
 

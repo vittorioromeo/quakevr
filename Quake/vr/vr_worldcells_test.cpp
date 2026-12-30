@@ -86,7 +86,7 @@ struct Lcg
     }
     Index s;
     build(s, ilo, ihi);
-    int dynBad = 0, staticBad = 0;
+    int dynBad = 0, staticBad = 0, anyBad = 0;
     for (int q = 0; q < 400; ++q)
     {
         glm::vec3 a, b;
@@ -104,6 +104,16 @@ struct Lcg
         za::Vector<int> got;
         listIn(d, a, b, got);
         dynBad += got == want ? 0 : 1;
+        int        visits = 0;
+        const bool hit    = anyIn(d,
+                                  a,
+                                  b,
+                                  [&](int)
+        {
+            ++visits;
+            return true;
+        });
+        anyBad += hit == !want.empty() && visits == (hit ? 1 : 0) ? 0 : 1;
         za::Vector<za::U32> sgot;
         listIn(s, a, b, sgot);
         bool same = sgot.size() == want.size();
@@ -114,6 +124,25 @@ struct Lcg
         staticBad += same ? 0 : 1;
     }
     t.check(dynBad == 0, name, "the dynamic index found exactly the items meeting each query, once");
+    t.check(anyBad == 0, name, "the dynamic search stopped at the first match and reported empty queries");
+    // Two coincident point bounds and an unbounded item. Rejecting a candidate must keep the search going.
+    DynIndex points;
+    place(points, 1, lo, lo, true);
+    place(points, 2, lo, lo);
+    place(points, 3, lo, lo);
+    int        visits = 0;
+    const bool found  = anyIn(points, lo, lo, [&](int) { return ++visits == 3; });
+    t.check(found && visits == 3, name, "point search continued past unbounded and bounded misses");
+    visits            = 0;
+    const bool always = anyIn(points,
+                              lo,
+                              lo,
+                              [&](int id)
+    {
+        ++visits;
+        return id == 1;
+    });
+    t.check(always && visits == 1, name, "an unbounded match stopped the search before the first cell");
     t.check(staticBad == 0, name, "the static index found exactly the items meeting each query, once");
     Con_Printf("cells: index: %d x %d x %d cells of %.0f units, 400 queries, %d / %d wrong\n",
                g.n[0],
