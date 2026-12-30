@@ -3534,90 +3534,66 @@ const char* offModeName(int mode)
     return mode == OffGun ? "On the Gun" : mode == OffFree ? "Free" : "Auto (the Weapon Holds)";
 }
 
-const char* className(int klass)
+namespace
+{
+struct ClassText
+{
+    const char* name;
+    const char* title;
+};
+
+constexpr ClassText classText(int klass)
 {
     switch (klass)
     {
         case Fists:
-            return "fists";
+            return {"fists", "Fists"};
         case Gun:
-            return "a rifle";
+            return {"a rifle", "Rifle"};
         case Melee:
-            return "a one-handed melee weapon (before Sword, Axe, Hammer)";
+            return {"a one-handed melee weapon (before Sword, Axe, Hammer)", "One-Handed Melee (old keys)"};
         case Sword:
-            return "a one-handed sword";
+            return {"a one-handed sword", "Sword"};
         case Axe:
-            return "a one-handed axe";
+            return {"a one-handed axe", "Axe"};
         case Hammer:
-            return "a one-handed hammer";
+            return {"a one-handed hammer", "Hammer"};
         case Melee2:
-            return "a two-handed melee weapon";
+            return {"a two-handed melee weapon", "Two-Handed Melee"};
         case Saw:
-            return "a chainsaw";
+            return {"a chainsaw", "Chainsaw"};
         case TwoMelee:
-            return "two melee weapons";
+            return {"two melee weapons", "Two Melee Weapons"};
         case TwoGuns:
-            return "two guns";
+            return {"two guns", "Two Guns"};
         case sharedClass:
-            return "every weapon (the shared Pickup and Cast)";
+            return {"every weapon (the shared Pickup and Cast)", "Every Weapon (Shared Pickup, Cast)"};
         case Pistol:
-            return "a pistol";
+            return {"a pistol", "Pistol"};
         case Launcher:
-            return "a shoulder launcher";
+            return {"a shoulder launcher", "Shoulder Launcher"};
         case Sprayer:
-            return "a sprayer";
+            return {"a sprayer", "Sprayer"};
         case LaserCannon:
-            return "the laser cannon";
+            return {"the laser cannon", "Laser Cannon"};
         case Widowmaker:
-            return "the Widowmaker";
+            return {"the Widowmaker", "Widowmaker"};
         case Pole:
-            return "a pole weapon";
+            return {"a pole weapon", "Pole Weapon (Spear)"};
         default:
-            return "?";
+            return {"?", "?"};
     }
+}
+} // namespace
+
+const char* className(int klass)
+{
+    return classText(klass).name;
 }
 
 const char* classTitle(int klass)
 {
-    switch (klass)
-    {
-        case Fists:
-            return "Fists";
-        case Gun:
-            return "Rifle";
-        case Melee:
-            return "One-Handed Melee (old keys)";
-        case Sword:
-            return "Sword";
-        case Axe:
-            return "Axe";
-        case Hammer:
-            return "Hammer";
-        case Melee2:
-            return "Two-Handed Melee";
-        case Saw:
-            return "Chainsaw";
-        case TwoMelee:
-            return "Two Melee Weapons";
-        case TwoGuns:
-            return "Two Guns";
-        case sharedClass:
-            return "Every Weapon (Shared Pickup, Cast)";
-        case Pistol:
-            return "Pistol";
-        case Launcher:
-            return "Shoulder Launcher";
-        case Sprayer:
-            return "Sprayer";
-        case LaserCannon:
-            return "Laser Cannon";
-        case Widowmaker:
-            return "Widowmaker";
-        case Pole:
-            return "Pole Weapon (Spear)";
-        default:
-            return "?";
-    }
+    return classText(klass).title;
 }
 
 const char* poseName(int klass, int pose)
