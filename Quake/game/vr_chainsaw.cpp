@@ -129,8 +129,8 @@ void VR_Saw_SoundsLive ()
 		Ent (e).set (&qfields::vr_saw_loop2, qk::VR_SAW_LOOP_NONE);
 		e = bi::find (Ent (e), fld::classname, QS ("player")).ofs ();
 	}
-	// The armed humanoids' and the ones let go running: a loaded game has no sounds, and a map's own ogres start theirs as
-	// it spawns, before anyone hears it.
+	// A loaded game has no sounds. Let VR_AGP_Saw restart eligible held
+	// engines on the next pose, and replay the ones dropped running here.
 	for (Ent m = bi::nextent (G->world); m; m = bi::nextent (m))
 	{
 		if (m->vr_ag_saw_snd != 0.0f)

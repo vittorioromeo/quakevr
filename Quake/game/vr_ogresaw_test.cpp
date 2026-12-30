@@ -5,6 +5,7 @@
 // kind. A test file: built only with the tests (QVR_TESTS). Ends on `agtest: test 294 over`.
 #include "game_rt.h"
 #include "game_bi.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_pose.h"
 #include "decls/vr_carry.h"
@@ -143,7 +144,24 @@ Ent spawnFor (QG_VIEW* G, const Case& c)
 		SetCvar ("vr_agrunt_test_kind", c.who == Grunt ? 0.0f : c.who == Enforcer ? 1.0f : 6.0f);
 		g = qc::VR_AGT_Spawn (c.who == Drill ? kDrill : kSaw, 160.0f);
 	}
+	// Exercise the real saw tick on both sides of the first acquisition.
+	const bool firstSaw = c.who == Thrust && st.sums[Thrust][Still].n == 0;
+	if (firstSaw)
+	{
+		const Ent saw = g->vr_ag_prop;
+		const float fuel = saw->weaponinst->wi_clip;
+		qc::VR_AGP_Saw (g, saw);
+		Check (fuel > 0.0f && saw->weaponinst->wi_clip == fuel && g->vr_ag_saw_snd == qk::VR_SAW_LOOP_NONE &&
+		           g->vr_ag_saw_puff == 0.0f,
+		       "ogresaw: an unaware ogre keeps its saw off without burning fuel or puffing smoke");
+	}
 	qc::VR_AGT_Hunt (g);
+	if (firstSaw)
+	{
+		qc::VR_AGP_Saw (g, g->vr_ag_prop);
+		Check (g->vr_ag_saw_snd == qk::VR_SAW_LOOP_IDLE && g->vr_ag_saw_puff > G->time,
+		       "ogresaw: acquiring a target starts the idle loop and exhaust");
+	}
 	g.set (&qfields::nextthink, G->time + 99.0f);
 	return g;
 }

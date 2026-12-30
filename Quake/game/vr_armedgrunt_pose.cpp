@@ -1155,6 +1155,15 @@ static bool oneSawBites (glm::vec3 hand, glm::vec3 tip)
 void VR_AGP_Saw (Ent g_, Ent p)
 {
 	QCPP_FN (VR_AGP_Saw);
+	const bool one = qc::VR_AM_OneSaw (g_->vr_ag_kind);
+	const bool drill = ((int)p->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0;
+	const bool ogreSaw = one && !drill;
+	// FoundTarget sets show_hostile when combat begins, including infighting.
+	// It stays nonzero after losing sight. Until then the engine is off,
+	// so there is no idle loop, exhaust or fuel use, even on a loaded map.
+	if (ogreSaw && g_->show_hostile <= 0.0f)
+		return;
+
 	float t0;
 	int inst = E (p)->weaponinst.ofs ();
 	float act = E (g_)->vr_ag_act == qk::VR_AGP_SAW;
@@ -1163,7 +1172,6 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	float revving = (act && (s >= (G->vr_agp_tw * 0.5f))) && s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
 	float cutting = (act && (s >= (G->vr_agp_tw + (G->vr_agp_ts * 0.600000024f)))) &&
 	                s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
-	const bool one = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
 	if (one && act != 0.0f)
 	{
 		cutting = s >= qvr::onesaw::cutsFrom (static_cast<int> (E (g_)->vr_ag_act_kind),
@@ -1247,14 +1255,13 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		}
 		else if (want != qk::VR_SAW_LOOP_NONE)
 		{
-			// sound(p, CHAN_WEAPON, want == VR_SAW_LOOP_CUT ? "vr/saw_cut.wav" : want == VR_SAW_LOOP_RUN ? "vr/saw_run.wav" :
-			qc::sound (p, 1.0f, qc::VR_Saw_MonsterSound (E (p)->weaponflags, want), 1.0f, 1.0f);
+			const float volume = ogreSaw && want == qk::VR_SAW_LOOP_IDLE ? 0.85f : 1.0f;
+			qc::sound (p, qk::CHAN_WEAPON, qc::VR_Saw_MonsterSound (p->weaponflags, want), volume, qk::ATTN_NORM);
 		}
 		g_.set (&qfields::vr_ag_saw_snd, want);
 	}
 	// The drill (its flag on the chainsaw's id): its bit turned a frame of its model's 24 spin frames at a time (11 on:
 	// vr_drillspin.cpp, which turns yours) while it revs.
-	const bool drill = ((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0;
 	if (drill)
 	{
 		const float turned = G->time * qbi::max_ (0.0f, qvr::vr_drill_spin_rate.value) / 15.0f;

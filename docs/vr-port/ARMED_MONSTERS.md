@@ -212,6 +212,8 @@ it stays one through a save and load and the toolgun's Pick (Permanent keeps no 
   pose keys of its Chainsaw class lie on top: the stances by Idle / Carry, Ready, Run, Pickup and Shove, each stroke by a
   pose of its own (`onesaw::strokePose`: Saw Thrust, Saw Swing on Horizontal's number, Saw Smash on Overhead's). None
   ship. Its left hand's blade has no keys while the saw is in the right (the Chainsaw class is the saw's).
+- **Chainsaw sound**. The ogre starts its saw when it first becomes hostile, including during infighting. Until then
+  it consumes no fuel and emits no exhaust. The held saw idles at 85% volume. Revving and cutting stay at full volume.
 - **Its saw's damage**: a whole clean stroke `vr_agrunt_saw_dmg_ogre` (before `vr_agrunt_damage_scale`), what one attack of
   id's ogre does, in `onesaw::bites` even cuts along the bar's swept way (`oneSawBites`; ROUND29 "ogresaw";
   `vr_agrunt_test 294`). The other kinds' saws keep the player's saw's ticks.
