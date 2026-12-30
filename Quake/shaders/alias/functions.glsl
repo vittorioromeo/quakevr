@@ -13,7 +13,7 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 	ivec3 cluster_coord;
 	cluster_coord.x = int(floor(in_coord.x));
 	cluster_coord.y = int(floor(in_coord.y));
-	cluster_coord.z = clamp(int(floor(log2(in_depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);
+	cluster_coord.z = LightSlice(in_depth);
 	/* off the light tiles (flatscreen play's model FOV: a part drawn on the screen whose true place, which is lit, is off */
 	/* it; an out-of-range load reads no lights: the part went dark below a line): every light, each tested by its reach */
 	bool offtiles = any(lessThan(cluster_coord.xy, ivec2(0))) || any(greaterThanEqual(cluster_coord.xy, ivec2(LIGHT_TILES_X, LIGHT_TILES_Y)));
@@ -84,11 +84,7 @@ vec3 ModelDynamicLights(vec3 n, vec3 bumped, vec3 baked, out float ownShade, out
 			vec3 dir = tl * inv;
 			vec4 l_spot = Lights[lk].spot;
 			float lit = (darkplaces ? DarkPlacesAtten(d, l_radius) : (l_radius - d) * unit) * (1.0 - smoothstep(0.0, 1.0, l_spot.w + dot(l_spot.xyz, dir))); // SpotCone
-			if (lit > 0. && l_shadow.z > 0.)
-			{
-				vec2 sh2 = Lights[lk].shadow2.xy;
-				lit *= mix(RetroShadowQuant(DlightShadowMap(lk, l_origin, l_shadow, sh2.x, spos, n)), 1.0, sh2.y);
-			}
+			lit = LightShadow(lk, l_origin, l_shadow, spos, n, lit);
 			if (lit <= 0.)
 				continue;
 			float ndl = dot(bumped, dir);

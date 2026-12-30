@@ -14,9 +14,10 @@ QVR_VIEW_IMAGE(QVR_VI_SHADOWS_STATIC) sampler2DShadow ShadowStatic;
 #define SHADOW_BORDER 4.0
 // The faces' right and up (vr_lighting.cpp's cube views): +x (-y, z), -x (y, z), +y (x, z), -y (-x, z), +z (y, x), -z (-y, x).
 
+// The atlas has a single level. A pixel's light list can differ from its neighbours'.
 float ShadowTap(sampler2DShadow atlas, vec2 texel, vec2 inv, float ref)
 {
-	return texture(atlas, vec3(texel * inv, ref));
+	return textureLod(atlas, vec3(texel * inv, ref), 0.0);
 }
 
 // The filtered compare at texel (atlas texels) against the reversed depth ref: 1, 4, 9 or 16 bilinear taps a texel
@@ -43,16 +44,16 @@ float ShadowFilter(sampler2DShadow atlas, vec2 texel, float ref)
 		vec2 s = texel - 0.5, i = floor(s), g = s - i;
 		vec2 wa = 2.0 - g, wb = 1.0 + g;
 		vec2 ua = (i + (1.0 / wa - 0.5)) * inv, ub = (i + (g / wb + 1.5)) * inv;
-		return (wa.y * (wa.x * texture(atlas, vec3(ua, ref)) + wb.x * texture(atlas, vec3(ub.x, ua.y, ref)))
-			+ wb.y * (wa.x * texture(atlas, vec3(ua.x, ub.y, ref)) + wb.x * texture(atlas, vec3(ub, ref)))) * (1.0 / 9.0);
+		return (wa.y * (wa.x * textureLod(atlas, vec3(ua, ref), 0.0) + wb.x * textureLod(atlas, vec3(ub.x, ua.y, ref), 0.0))
+			+ wb.y * (wa.x * textureLod(atlas, vec3(ua.x, ub.y, ref), 0.0) + wb.x * textureLod(atlas, vec3(ub, ref), 0.0))) * (1.0 / 9.0);
 	}
 	// 4 x 4: texels j .. j + 4 weighted 1 - h, 1, 1, 1, h (j the texel under texel - 2, h the rest)
 	vec2 q = texel - 2.0, j = floor(q), h = q - j;
 	vec2 wa = 2.0 - h;
 	vec2 ua = (j + (1.0 / wa + 0.5)) * inv, ub = (j + 3.0) * inv, uc = (j + 4.5) * inv;
-	float ra = wa.x * texture(atlas, vec3(ua.x, ua.y, ref)) + 2.0 * texture(atlas, vec3(ub.x, ua.y, ref)) + h.x * texture(atlas, vec3(uc.x, ua.y, ref));
-	float rb = wa.x * texture(atlas, vec3(ua.x, ub.y, ref)) + 2.0 * texture(atlas, vec3(ub.x, ub.y, ref)) + h.x * texture(atlas, vec3(uc.x, ub.y, ref));
-	float rc = wa.x * texture(atlas, vec3(ua.x, uc.y, ref)) + 2.0 * texture(atlas, vec3(ub.x, uc.y, ref)) + h.x * texture(atlas, vec3(uc.x, uc.y, ref));
+	float ra = wa.x * textureLod(atlas, vec3(ua.x, ua.y, ref), 0.0) + 2.0 * textureLod(atlas, vec3(ub.x, ua.y, ref), 0.0) + h.x * textureLod(atlas, vec3(uc.x, ua.y, ref), 0.0);
+	float rb = wa.x * textureLod(atlas, vec3(ua.x, ub.y, ref), 0.0) + 2.0 * textureLod(atlas, vec3(ub.x, ub.y, ref), 0.0) + h.x * textureLod(atlas, vec3(uc.x, ub.y, ref), 0.0);
+	float rc = wa.x * textureLod(atlas, vec3(ua.x, uc.y, ref), 0.0) + 2.0 * textureLod(atlas, vec3(ub.x, uc.y, ref), 0.0) + h.x * textureLod(atlas, vec3(uc.x, uc.y, ref), 0.0);
 	return (wa.y * ra + 2.0 * rb + h.y * rc) * (1.0 / 16.0);
 }
 
@@ -159,9 +160,12 @@ float DlightShadowMap(uint lk, vec3 origin, vec4 shadow, float spread, vec3 pos,
 // its shadow lets through (fading in or out: vr_lighting.cpp's selectDlights; 0 a full shadow).
 float LightShadow(uint lk, vec3 origin, vec4 shadow, vec3 pos, vec3 n, float cone)
 {
-	cone *= PortalLightPath(lk, origin, pos);
+	// Portal lights always have an exit tile (VR_PushPortalLights).
 	if (shadow.z <= 0. || cone <= 0.)
 		return cone;
+	cone *= PortalLightPath(lk, origin, pos);
+	if (cone <= 0.)
+		return 0.0;
 	vec2 sh2 = Lights[lk].shadow2.xy;
 	return cone * mix(RetroShadowQuant(DlightShadowMap(lk, origin, shadow, sh2.x, pos, n)), 1.0, sh2.y);
 }

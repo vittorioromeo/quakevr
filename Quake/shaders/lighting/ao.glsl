@@ -72,7 +72,7 @@ float DynamicAO(vec3 p, vec3 n, float self, vec2 coord, float depth)
 	int tile = t.x + t.y * LIGHT_TILES_X;
 	uvec4 pair = AOTiles[tile >> 1];
 	uvec2 mask = (tile & 1) != 0 ? pair.zw : pair.xy;
-	int slice = clamp(int(floor(log2(depth) * ZLogScale + ZLogBias)), 0, LIGHT_TILES_Z - 1);
+	int slice = LightSlice(depth);
 	uvec4 spair = AOSlices[slice >> 1];
 	mask &= (slice & 1) != 0 ? spair.zw : spair.xy;
 	float vis = 1.0;

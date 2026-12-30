@@ -146,7 +146,7 @@ float EyeFlame(vec2 p, float phase)
 // Shape is half the separation, radii and brow slope. The enforcer has one lens.
 float EliteEyes(float layoutId, vec2 uv, vec2 dx, vec2 dy)
 {
-	int kind = int(layoutId) - 1;
+	int kind = clamp(int(layoutId) - 1, 0, 5);
 	const vec4 shape[] = vec4[](
 		vec4(6, 2.8, 1.4, 0.1),
 		vec4(0, 3.2, 2.3, 0),
