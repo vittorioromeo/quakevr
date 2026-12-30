@@ -53,8 +53,6 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageFlashlightMounts();
 [[nodiscard]] za::Vector<Item> pageBodyDisplay();
 [[nodiscard]] za::Vector<Item> pageHeadset();
-[[nodiscard]] za::Vector<Item> pageDebugViews();
-[[nodiscard]] za::Vector<Item> pageDebugLogging();
 [[nodiscard]] za::Vector<Item> pageDebugGrass();
 [[nodiscard]] za::Vector<Item> pageDebugAmbientFx();
 [[nodiscard]] za::Vector<Item> pageDebugAmbient();
@@ -62,22 +60,10 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugAmbShafts();
 [[nodiscard]] za::Vector<Item> pageDebugAmbMotes();
 [[nodiscard]] za::Vector<Item> pageDebugMoss();
-[[nodiscard]] za::Vector<Item> pageDebugProfiling();
-[[nodiscard]] za::Vector<Item> pageDebugReports();
-[[nodiscard]] za::Vector<Item> pageDebugTools();
-[[nodiscard]] za::Vector<Item> pageArmourStudio();
-[[nodiscard]] za::Vector<Item> pageTextureStudio();
-[[nodiscard]] za::Vector<Item> pageDebugTests();
-[[nodiscard]] za::Vector<Item> pageDebugAutomation();
-[[nodiscard]] za::Vector<Item> pageDebugCheats();
 [[nodiscard]] za::Vector<Item> pageStealth();
-[[nodiscard]] za::Vector<Item> pageStealthTests();
-[[nodiscard]] za::Vector<Item> pageRagdollTests();
-[[nodiscard]] za::Vector<Item> pageRagtool();         // (vr_menu_ragtool.inc)
 [[nodiscard]] za::Vector<Item> pageDebugPoseLineup(); // (vr_menu_debug.inc; vr_poselineup.cpp)
 [[nodiscard]] za::Vector<Item> pageAnimRecorder();    // (vr_menu_debug.inc; vr_animrec.cpp)
 [[nodiscard]] za::Vector<Item> pageRagdolls();
-[[nodiscard]] za::Vector<Item> pageSpawnWeapons();
 [[nodiscard]] za::Vector<Item> pageHitbox();
 [[nodiscard]] za::Vector<Item> pageMonsterHitbox();
 [[nodiscard]] za::Vector<Item> pageChanged();

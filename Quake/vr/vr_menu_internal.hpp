@@ -761,7 +761,7 @@ za::Vector<Item>                      pageMonsterHitbox();
 [[nodiscard]] za::Vector<Item>        pagePlay();
 [[nodiscard]] za::Vector<Item>        pageRagdollTests();
 [[nodiscard]] za::Vector<Item>        pageRagdolls();
-[[nodiscard]] za::Vector<Item>        pageRagtool();
+[[nodiscard]] za::Vector<Item>        pageRagtool(); // (vr_menu_ragtool.inc)
 [[nodiscard]] za::Vector<Item>        pageRecording();
 [[nodiscard]] za::Vector<Item>        pageReviewTakes();
 [[nodiscard]] za::Vector<Item>        pageSaves();
@@ -884,13 +884,6 @@ void               showPage(int target);
 // The pages made for their links and rows' texts alone: menu paths, Search's index (vr_menu.cpp).
 extern bool                    pathsOnly;
 [[nodiscard]] za::Vector<Item> pageDebug();
-za::Vector<Item>               pageDebugAutomation();
-za::Vector<Item>               pageDebugLogging();
-za::Vector<Item>               pageDebugProfiling();
-za::Vector<Item>               pageDebugReports();
-za::Vector<Item>               pageDebugTests();
-za::Vector<Item>               pageDebugTools();
-za::Vector<Item>               pageDebugViews();
 za::Vector<Item>               pageMachineHordeTests();
 za::Vector<Item>               pageMg3BestiaryTests();
 za::Vector<Item>               pageMg3ChthonTests();
@@ -898,7 +891,6 @@ za::Vector<Item>               pageMg3MonsterTests();
 za::Vector<Item>               pageMg3ShubTests();
 za::Vector<Item>               pageMg3Tests();
 za::Vector<Item>               pageMg3WeaponTests();
-za::Vector<Item>               pageSpawnWeapons();
 extern int                     testsPageSpawn;
 #ifndef QVR_RELEASE
 [[nodiscard]] za::Vector<Item> pageTunables();   // (vr_menu_tunables.inc)
