@@ -186,7 +186,7 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 10 && g < 1.5)}' &&
 #    its pitch, down through the floor: flatsink, ROUND26.)
 #    The ogre dies with the dying stagger off (vr_ragdoll_active_proc_stagger 0): its steps took him 39 to 42 units away
 #    before he fell, at some seeds out of H's 1.25 m ("nothing grabbable in reach").
-#    Keep the landing square to the direction of travel. A sideways fall measures only the component
+#    Aim above the dropped backpack to grab the body. Keep the landing square to the direction of travel. A sideways fall measures only the component
 #    toward the ogre, which can stay below the limit for the entire run. First drag it backwards at speed.
 run ragpush "sv_random_seed 5; $BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: rgrab; setpos 0 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; \
@@ -194,7 +194,7 @@ run ragpush "sv_random_seed 5; $BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: rfwd; +forward; wait28; $K; -forward; wait10; \
     echo flatgrabthrow: rback; +back; wait35; -back; wait10; $K; vr_hold_arm_probe report; $HD; wait3; $HU; wait5; \
     echo flatgrabthrow: rogre; vr_ragdoll_active_proc_stagger 0; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
-    setpos -250 -143 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos -250 -143 25 0 90 0; noclip 0; wait10; $K; \
+    setpos -250 -143 25 16 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos -250 -143 25 0 90 0; noclip 0; wait10; $K; \
     echo flatgrabthrow: roback; +speed; +back; wait32; -back; -speed; wait15; $K; \
     echo flatgrabthrow: rofast; +speed; +forward; wait40; -forward; -speed; wait5; $K"
 L=$S/ragpush.log
