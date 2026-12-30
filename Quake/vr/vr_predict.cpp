@@ -376,6 +376,7 @@ struct EdictBody final : pmove::Body
     {
         store();
         VR_CloseQuartersMove(ent, wishvel);
+        load(); // Keep the momentum brake when the next movement step writes the body back.
     }
     bool jumpedNow{false}; // (vr_mp_watch's trace)
     void jumped() override
