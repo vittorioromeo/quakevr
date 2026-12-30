@@ -1190,6 +1190,7 @@ static void Warm (const char *list, const char *group, int samples, bool halfMot
 			unknown++; // a program that isn't ported yet, or the other platform's
 			continue;
 		}
+		bool priority = count == 7 && !strcmp (words[6], "first");
 		settings = (uint32_t) strtoul (words[2], NULL, 0);
 		if (!strcmp (words[5], "dispatch"))
 		{
@@ -1239,10 +1240,14 @@ static void Warm (const char *list, const char *group, int samples, bool halfMot
 				odd++;
 				continue;
 			}
+			// The headset can reach its first portal or split view while optional layouts are
+			// still compiling. Prefer foveated stereo and direct eye passes to single-view intermediates.
+			if (vk_on11 && (shape.map || shape.rate) && (shape.views > 1 || shape.step[0].color[0] == QVK_RGBA8))
+				priority = true;
 			k = KeyOf (&s, signature, vk_shape_of (signature), flipped, many, shading, settings);
 		}
 		{
-			warm_list_t *batch = count == 7 && !strcmp (words[6], "first") ? &active : &pending;
+			warm_list_t *batch = priority ? &active : &pending;
 			entry_t *e = Enter (&k);
 			if (numentries == before)
 				had++;
