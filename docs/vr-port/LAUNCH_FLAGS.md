@@ -58,6 +58,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-vkpack <folder>` | Another shader pack than the built-in one | pack trials |
 | `-vknocheck`, `-vkgoon` | A developer build's own checks of the renderer's calls off; or on, without stopping at the first error | debugging only |
 | `-vkold` | The device treated as an older driver's: the start's message is checked | by hand |
+| `-vknoalphatoone` | Simulates a device without `alphaToOne` to test the MSAA cutout fallback | by hand or with `-vkselftest draws` |
 | `-vkselftest <what>`, `-vkseed <n>`, `-vkseen`, `-vkwarmlist <file>` | The renderer's self-tests instead of the game | Misc/quakevr/vulkan/selftest.py |
 
 ## Deprecated (until 1.3)

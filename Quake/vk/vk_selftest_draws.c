@@ -264,7 +264,7 @@ static void DrawModel (model_t *m, const test_t *t)
 					if (t->reads >= 0)
 						out[0][k] = (t->reads != 1 ? before.p[v][y * W + x].c[0][k] * t->b.Color[k] : 0) + (t->reads != 0 ? before.p[v][y * W + x].z * t->b.Color1[k] : 0);
 				}
-				if (m->samples > 1 && s->flags & QVK_COVERAGE)
+				if (vk_caps.alpha_to_one && m->samples > 1 && s->flags & QVK_COVERAGE)
 					out[0][3] = out[1][3] = out[2][3] = 1;
 				i = StencilAfter (st, p->stencil, t->stencilref);
 				any |= i != p->stencil;

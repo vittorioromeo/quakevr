@@ -392,7 +392,7 @@ static VkResult MakeGraphics (entry_t *e, const VkSpecializationInfo *constants)
 													  .sampleShadingEnable = k->shading != 0,
 													  .minSampleShading = k->shading / 100.f,
 													  .alphaToCoverageEnable = (k->flags & QVK_COVERAGE) != 0,
-													  .alphaToOneEnable = (k->flags & QVK_COVERAGE) != 0};
+													  .alphaToOneEnable = vk_caps.alpha_to_one && (k->flags & QVK_COVERAGE) != 0};
 	VkPipelineDepthStencilStateCreateInfo  depth = {.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
 	VkPipelineColorBlendStateCreateInfo	   blend = {.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO, .attachmentCount = (uint32_t) colors, .pAttachments = blends};
 	VkPipelineDynamicStateCreateInfo	   dynamics = {.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO, .dynamicStateCount = 15, .pDynamicStates = dynamic};

@@ -185,6 +185,7 @@ bool qvk_init (const qvk_init_desc *d);                                         
 void qvk_shutdown (void);
 typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, viewport_index /* no Quest, nor -vkmobile */, foveation, multiview, hdr, second_queue; // KHR_fragment_shading_rate. Bits of the sample counts supported at each square rate.
     bool rg11_blit; // supports linear blits within packed R11G11B10F (mips, half-resolution effects)
+    bool alpha_to_one; // covered samples of opaque cutouts can write alpha 1
     bool rate_image; // foveation is by a shading rate image of ours, not by a density map (a PC; -vkrates: a Quest 3 too)
     bool rate_storage; // PC gaze tracking can write the shading rate attachment directly from compute
     bool layered_rate; int rate_width, rate_height; uint32_t rate2, rate4;

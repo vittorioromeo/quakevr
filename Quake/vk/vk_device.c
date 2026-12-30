@@ -182,7 +182,7 @@ static const feature_t features[] = {
 	CORE (sampleRateShading, NEED, ON_ALL),
 	CORE (samplerAnisotropy, NEED, ON_ALL),
 	CORE (shaderClipDistance, NEED, ON_ALL),
-	CORE (alphaToOne, NEED, ON_ALL),
+	CORE (alphaToOne, MAY, ON_ALL),
 	CORE (geometryShader, NEED, ON_ALL), // (gl_PrimitiveID in fragment shaders)
 	CORE (fragmentStoresAndAtomics, NEED, ON_ALL),
 	CORE (vertexPipelineStoresAndAtomics, NEED, ON_ALL),
@@ -1071,6 +1071,8 @@ static bool Check (VkPhysicalDevice gpu, bool window, uint32_t own, char *lacks,
 	memset (&have, 0, sizeof (have));
 	Chain (&have);
 	vkGetPhysicalDeviceFeatures2 (gpu, &have.core);
+	if (COM_CheckParm ("-vknoalphatoone")) // exercise the cutout fallback on a device with the feature
+		have.core.features.alphaToOne = VK_FALSE;
 	memset (&want, 0, sizeof (want));
 	for (i = 0; i < countof (features); i++)
 	{
@@ -1268,6 +1270,9 @@ static void FillCaps (bool mobile)
 	vk_caps.tiler = mobile;
 #endif
 	vk_caps.rg11_blit = vk_can_scale (QVK_RG11B10F, QVK_RG11B10F, true);
+	vk_caps.alpha_to_one = want.core.features.alphaToOne != VK_FALSE;
+	if (!vk_caps.alpha_to_one)
+		Con_SafePrintf ("VK_DEVICE: no alphaToOne, using alpha testing for MSAA cutouts\n");
 	vk_caps.subsampled = want.density.fragmentDensityMap && !want.density.fragmentDensityMapNonSubsampledImages;
 	vk_caps.dynamic_blend = want.dynamic3.extendedDynamicState3ColorBlendEnable && want.dynamic3.extendedDynamicState3ColorBlendEquation &&
 							want.dynamic3.extendedDynamicState3ColorWriteMask;

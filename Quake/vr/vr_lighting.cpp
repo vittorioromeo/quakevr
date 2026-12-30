@@ -3873,7 +3873,9 @@ extern "C" int VR_AlphaMipCoverage(void)
 
 extern "C" int VR_AlphaToCoverage(void)
 {
-    return vr_alpha_coverage.value != 0.f && framebufs.scene.samples > 1;
+    // Both the shader's cutoff and the pipeline flag follow this decision. Without alphaToOne
+    // use the ordinary cutout test, keeping MSAA and mip coverage on the rest of the scene.
+    return vr_alpha_coverage.value != 0.f && framebufs.scene.samples > 1 && qvk_device()->alpha_to_one;
 }
 
 extern "C" int VR_NormalMaps(void)
