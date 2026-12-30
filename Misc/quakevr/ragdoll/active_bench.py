@@ -40,12 +40,41 @@ def measure(args, hz, count):
     script = (start(hz) + soldiers(count) + shove(count) +
               f"vr_raggoals_stats reset;vr_ragdoll_active_list;vr_bench_begin {name} {frames};"
               f"wait{frames};vr_ragdoll_active_list;vr_raggoals_stats;wait6")
+    data, drive = benchmark(args, name, script, frames)
+    require(int(drive[0][0]) == int(drive[1][0]) == count
+            and int(drive[1][2]) == frames and int(drive[1][3]) == frames * count,
+            f"{name} drove all actors for the whole window, got {drive}")
+    print(f"{name} frame p99 {data['frame']['frame_ms']['p99']:.3f} ms, "
+          f"drive average {data['drive_ms']:.3f} ms, planner p99 {data['solve_us']['p99']} us", flush=True)
+
+
+def pileup(args, hz, pitch, push):
+    """Only shove the front line. Their bodies should activate soldiers further back."""
+    name = f"pileup_{pitch}_{hz}"
+    frames = hz * 3 // 2
+    shoves = 3
+    group = "".join(f"vr_physics_spawn monster_army {68 + pitch * row} {side} 0 180 yaw;wait2;"
+                    for row in range(6) for side in (-38, 0, 38))
+    script = (start(hz) + group + f"wait60;vr_knockdown_push {push};"
+              "vr_raggoals_stats reset;vr_ragdoll_active_list;"
+              f"vr_bench_begin {name} {frames};" + "vr_knockdown_test 22;wait1;" * shoves +
+              f"wait{frames - shoves};vr_ragdoll_active_list;vr_raggoals_stats;wait6")
+    data, drive = benchmark(args, name, script, frames)
+    # A stagger can settle before the final sample. Count the whole interval. Even
+    # if all three stayed down throughout, they could contribute only 3 * frames.
+    active = int(drive[1][3])
+    require(int(drive[0][0]) == 0 and int(drive[1][2]) == frames and active > shoves * frames,
+            f"{name} activated more soldiers than were shoved, got {drive}")
+    print(f"{name} {shoves} shoves, {active / frames:.1f} active on average, {active} ragdoll-frames, "
+          f"server p99 {data['frame']['server_ms']['p99']:.3f} ms, "
+          f"frame p99 {data['frame']['frame_ms']['p99']:.3f} ms", flush=True)
+
+
+def benchmark(args, name, script, frames):
     log = run(args, name, script)
     drive = re.findall(r"vr_ragdoll_active_list: (\d+) driven now .*?the drive: ([\d.]+) ms a frame over "
                        r"(\d+) frames \((\d+) ragdoll-frames", log, re.S)
-    require(len(drive) == 2 and int(drive[0][0]) == int(drive[1][0]) == count
-            and int(drive[1][2]) == frames and int(drive[1][3]) == frames * count,
-            f"{name} drove all actors for the whole window, got {drive}")
+    require(len(drive) == 2, f"{name} has drive statistics before and after the benchmark")
     timing = re.search(r"last (\d+) solves in us, p50 ([\d.]+) p95 ([\d.]+) p99 ([\d.]+) max ([\d.]+)", log)
     require(timing and int(timing[1]) > 0, f"{name} armed planner ran")
     data = json.loads((args.base / "quakevr/profile/bench" / (name + ".json")).read_bytes())
@@ -55,8 +84,7 @@ def measure(args, hz, count):
     data["drive_ms"] = float(drive[1][1])
     data["solve_us"] = dict(zip(("n", "p50", "p95", "p99", "max"), map(float, timing.groups())))
     (args.out / (name + ".json")).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    print(f"{name} frame p99 {data['frame']['frame_ms']['p99']:.3f} ms, "
-          f"drive average {data['drive_ms']:.3f} ms, planner p99 {timing[4]} us", flush=True)
+    return data, drive
 
 
 def allocations(args):
@@ -113,10 +141,14 @@ def main():
     parser.add_argument("--hz", nargs="+", type=int, choices=[90, 120], default=[90, 120])
     parser.add_argument("--actors", nargs="+", type=int, choices=[1, 4, 8, 16], default=[1, 4, 8, 16])
     parser.add_argument("--allocations", action="store_true")
+    parser.add_argument("--pileup", action="store_true", help="also measure knockdown chains in two formations")
     args = settings("active-bench", parser)
     for hz in args.hz:
         for count in args.actors:
             measure(args, hz, count)
+        if args.pileup:
+            pileup(args, hz, 40, 1.3)
+            pileup(args, hz, 36, 3)
     if args.allocations:
         allocations(args)
 

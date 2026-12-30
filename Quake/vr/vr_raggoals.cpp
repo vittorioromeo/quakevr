@@ -789,56 +789,58 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const int       u        = s.chain[static_cast<za::SizeT>(a.arm)][0];
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         const glm::vec3 target   = followTarget(s.aim, shoulder, c.dt);
-        // A downed crossbow knight can drive the hand into the floor trying to
-        // align the forearm with the grip. Keep the hand above and outboard of the
-        // sight line so the wrist can track without pulling the stock across
-        // the chest. The normal shoulder cone still bounds the reach.
-        const glm::vec3 sight    = unitOr(target - shoulder, up);
         const bool      crossbow = !c.held && (s.mode == Mode::Limp || s.mode == Mode::Falling) && s.model &&
                                    !q_strcasecmp(s.model->name, "progs/vrdcrossbow.mdl");
-        const float     side     = a.arm == 1 ? 0.3f : -0.3f;
-        glm::vec3       way      = crossbow ? unitOr(sight + up * 0.35f + glm::cross(sight, up) * side, sight)
-                                            : aimArmWay(s, p, a.arm, shoulder, sight);
-        // Its barrel lies through its own hips: flat on its back the arm's way to you runs along them, and the gun,
-        // aimed, stayed in them and never fired. Up and outboard till it is clear, still looking at you.
-        if (!crossbow && !c.held && a.lift > 0.f)
-        {
-            const glm::vec3 clear = up * vr_raggoals_gun_clear_up.value +
-                                    glm::cross(sight, up) * (a.arm == 1 ? 1.f : -1.f) * vr_raggoals_gun_clear_side.value;
-            way = unitOr(way + clear * (smooth01(za::min(a.lift, 1.f)) + za::max(a.lift - 1.f, 0.f)), way);
-        }
-        // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
-        // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
-        // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
-        const b3JointId j = s.joint[static_cast<za::SizeT>(u)];
-        if (p.rig->bones[u].joint == ragdoll::Joint::Ball && !B3_IS_NULL(j) && b3Joint_IsValid(j) &&
-            b3SphericalJoint_IsConeLimitEnabled(j))
-        {
-            const glm::quat frame = fromB3(b3Body_GetRotation(b3Joint_GetBodyA(j))) * fromB3(b3Joint_GetLocalFrameA(j).q);
-            const glm::vec3 axis = frame * glm::vec3{0.f, 0.f, 1.f}; // (Box3D's swing is about its frames' z)
-            const float     most = b3SphericalJoint_GetConeLimit(j) -
-                                   glm::radians(za::clamp(vr_raggoals_gun_cone.value, 0.f, 45.f));
-            const float     off  = za::acos(za::clamp(glm::dot(way, axis), -1.f, 1.f));
-            const glm::vec3 side = way - axis * glm::dot(way, axis);
-            if (most > 0.1f && off > most && glm::length(side) > 1e-4f)
-            {
-                way = axis * za::cos(most) + glm::normalize(side) * za::sin(most);
-            }
-        }
-        Goal g;
+        Goal            g;
         g.what     = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm      = a.arm;
         g.priority = 1;
-        // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
-        const float reach  = 0.95f * limbLength(s, p, a.arm);
-        const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
-
-        g.pos = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
-        // (gunclear: lying, planned round its own body.)
+        // A lying gunner's clearance plan supplies both the hand and pole. Only solve the
+        // direct reach (including the shoulder search) if no plan supplies the pose.
         if (crossbow || c.held || (s.mode != Mode::Limp && s.mode != Mode::Falling) ||
             !clearArm(s, p, c, target, g.pos, g.pole))
         {
             s.aim.clear = Clear{};
+            // A downed crossbow knight can drive the hand into the floor trying to
+            // align the forearm with the grip. Keep the hand above and outboard of the
+            // sight line so the wrist can track without pulling the stock across
+            // the chest. The normal shoulder cone still bounds the reach.
+            const glm::vec3 sight = unitOr(target - shoulder, up);
+            const float     side  = a.arm == 1 ? 0.3f : -0.3f;
+            glm::vec3       way   = crossbow ? unitOr(sight + up * 0.35f + glm::cross(sight, up) * side, sight)
+                                             : aimArmWay(s, p, a.arm, shoulder, sight);
+            // Its barrel lies through its own hips: flat on its back the arm's way to you runs along them, and the gun,
+            // aimed, stayed in them and never fired. Up and outboard till it is clear, still looking at you.
+            if (!crossbow && !c.held && a.lift > 0.f)
+            {
+                const glm::vec3 clear = up * vr_raggoals_gun_clear_up.value +
+                                        glm::cross(sight, up) * (a.arm == 1 ? 1.f : -1.f) * vr_raggoals_gun_clear_side.value;
+                way = unitOr(way + clear * (smooth01(za::min(a.lift, 1.f)) + za::max(a.lift - 1.f, 0.f)), way);
+            }
+            // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
+            // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
+            // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
+            const b3JointId j = s.joint[static_cast<za::SizeT>(u)];
+            if (p.rig->bones[u].joint == ragdoll::Joint::Ball && !B3_IS_NULL(j) && b3Joint_IsValid(j) &&
+                b3SphericalJoint_IsConeLimitEnabled(j))
+            {
+                const glm::quat frame = fromB3(b3Body_GetRotation(b3Joint_GetBodyA(j))) *
+                                        fromB3(b3Joint_GetLocalFrameA(j).q);
+                const glm::vec3 axis  = frame * glm::vec3{0.f, 0.f, 1.f}; // (Box3D's swing is about its frames' z)
+                const float     most  = b3SphericalJoint_GetConeLimit(j) -
+                                        glm::radians(za::clamp(vr_raggoals_gun_cone.value, 0.f, 45.f));
+                const float     off   = za::acos(za::clamp(glm::dot(way, axis), -1.f, 1.f));
+                const glm::vec3 side  = way - axis * glm::dot(way, axis);
+                if (most > 0.1f && off > most && glm::length(side) > 1e-4f)
+                {
+                    way = axis * za::cos(most) + glm::normalize(side) * za::sin(most);
+                }
+            }
+            // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
+            const float reach = 0.95f * limbLength(s, p, a.arm);
+            const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
+
+            g.pos = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
         }
         g.look      = target;
         g.grip      = a.grip;
