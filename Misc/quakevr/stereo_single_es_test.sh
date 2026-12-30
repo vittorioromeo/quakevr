@@ -34,7 +34,7 @@ shots() {
 started="$S/started"
 touch "$started"
 # Compare Auto on a tiler (direct shading) with a forced depth pass for the entire local rig.
-MOBILE="${SCRIPT/vr_multiview_check;/vr_alias_prepass_body 1; wait5; $SHOT; vr_multiview_check;}"
+MOBILE="${SCRIPT/vr_multiview_check;/vr_alias_prepass_body 1; wait5; $SHOT; vr_blob_shadows 1; vr_entity_shadows 1; wait5; $SHOT; r_perf_off 1; wait5; $SHOT; vr_multiview_check;}"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-vkmobile" -Timeout 600 \
     -Filter "vr_stereo_single [01]|PIPELINE MISSED|vr_multiview_check|rror" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$MOBILE" > "$S/run.log" 2>&1
@@ -61,6 +61,11 @@ for eye in L R; do
         e=$(pcdiff "$S/shot2.$eye.png" "$S/shot3.$eye.png")
     fi
     check $([ "$n" -ge 2 ] && [ "$d" = "0" ] && echo 1 || echo 0) "eye $eye single-pass identical to two-pass (${d:-no shots}: pixels differing)"
+    shadow=""
+    if [ "$n" -ge 5 ]; then
+        shadow=$(pcdiff "$S/shot4.$eye.png" "$S/shot5.$eye.png")
+    fi
+    check $([ "$shadow" = "0" ] && echo 1 || echo 0) "eye $eye blob shadows identical with every floor trace and disc drawn"
     check $([ "$n" -ge 3 ] && [ "$e" = "0" ] && echo 1 || echo 0) "eye $eye identical with local depth pre-pass (${e:-no shots} pixels differ)"
 done
 expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "the device draws both eyes in one pass"

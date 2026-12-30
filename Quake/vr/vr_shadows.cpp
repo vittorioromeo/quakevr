@@ -26,8 +26,12 @@
 #include "vr_profile.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
+#include "r_passes.h"
 
 #include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -58,12 +62,19 @@ seat::PerSeat<DiscBatch, seat::Lifetime::Managed, seat::Replication::Local> batc
 // same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushBoxes): the
 // same trace as worldtrace::world. ~200 lines a frame in ad_sepulcher, most of them under things that stand still
 // (candles, items, corpses). r_perf_off 1: every line traced anew.
+struct FloorWorld
+{
+    unsigned boxes{};
+    za::U32  pieces{};
+    bool     meetsPieces{};
+    bool     operator==(const FloorWorld&) const = default;
+};
 struct FloorLine
 {
-    const entity_t* ent = nullptr;
-    glm::vec3       from{0.f};
-    float           down = 0.f;
-    trace_t         tr{};
+    FloorWorld world{};
+    glm::vec3  from{0.f};
+    float      down = 0.f;
+    trace_t    tr{};
 };
 // Each group covers 64 successive boxes. Only a brush in both the X and Y
 // band can meet a vertical line. The outer bands extend to infinity.
@@ -74,13 +85,14 @@ struct BrushBands
 
 struct FloorLines
 {
+    FloorWorld                       world{};
     za::Vector<FloorLine>            slots;   // a slot per entity (by its address), blobSlots of them once used
     za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
     za::Vector<BrushBands>           bands;
     za::Vector<worldtrace::BrushBox> nearby;
     auto                             members()
     {
-        return mem::list(slots, brushes, bands, nearby);
+        return mem::list(world, slots, brushes, bands, nearby);
     }
 };
 mem::Cache<FloorLines> floorLines{"blob shadows",
@@ -94,6 +106,8 @@ int brushBand(float v)
 
 void indexBrushes(int visible)
 {
+    // A crater can move the floor under a stationary model. Track both the holes and the replacement pieces.
+    floorLines.world  = {geomod::version(), brushes::worldPieceSerial(), geomodnet::worldTraceMeetsPieces()};
     const auto& boxes = floorLines.brushes;
     auto&       bands = floorLines.bands;
     bands.clear();
@@ -136,12 +150,12 @@ trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
     }
     const auto address = reinterpret_cast<unsigned long long>(key);
     FloorLine& slot    = slots[static_cast<za::SizeT>(((address >> 4) * 2654435761ull) >> 7) & (blobSlots - 1)];
-    if (slot.ent != key || slot.from != from || slot.down != down)
+    if (slot.from != from || slot.down != down || slot.world != floorLines.world)
     {
-        slot.ent  = key;
-        slot.from = from;
-        slot.down = down;
-        slot.tr   = worldtrace::worldOnly(from, to);
+        slot.world = floorLines.world;
+        slot.from  = from;
+        slot.down  = down;
+        slot.tr    = worldtrace::worldOnly(from, to);
     }
     if (slot.tr.startsolid)
     {
@@ -203,7 +217,7 @@ void blob(Discs&           discs,
 
 // Monsters and items: alias models in the scene, not the player's own, not the flames and beams
 // Quake marks as casting no shadow, not see-through ones.
-void entityBlobs(const SeatCtx& ctx, Discs& discs)
+void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
 {
     const int visible = ctx.visibleCount();
     indexBrushes(visible);
@@ -237,11 +251,23 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs)
         // From the origin: a monster's is its middle, an item's its base (the model's own bounds
         // may reach below the floor).
         const glm::vec3 from{e->origin[0], e->origin[1], e->origin[2] + 8.f};
-        blob(discs, from, radius, 128.f, 0.6f, shift, 8.f + za::max(0.f, -mins.z * scale), e);
+        constexpr float range = 128.f;
+        const float     lift  = 8.f + za::max(0.f, -mins.z * scale);
+        if (cull)
+        {
+            // The whole tilted quad fits within sqrt(2) radii of the hit plus the shift and 0.25 normal offset.
+            const float     r      = 1.5f * radius + 1.f;
+            const glm::vec3 centre = from + shift;
+            vec3_t          lo{centre.x - r, centre.y - r, centre.z - r - range - lift};
+            vec3_t          hi{centre.x + r, centre.y + r, centre.z + r};
+            if (R_CullBox(lo, hi))
+                continue;
+        }
+        blob(discs, from, radius, range, 0.6f, shift, lift, e);
     }
 }
 
-void build(const SeatCtx& ctx, Discs& discs)
+void build(const SeatCtx& ctx, Discs& discs, bool cull)
 {
     discs.clear();
 
@@ -272,7 +298,7 @@ void build(const SeatCtx& ctx, Discs& discs)
     if (vr_entity_shadows.value && entityBlobs_)
     {
         worldtrace::brushBoxes(floorLines.brushes);
-        entityBlobs(ctx, discs);
+        entityBlobs(ctx, discs, cull);
     }
 }
 
@@ -290,8 +316,13 @@ void shadows::draw(const SeatCtx& ctx)
     DiscBatch& batch = batches.get(ctx);
     if (batch.builtFrame != host_framecount)
     {
-        batch.builtFrame = host_framecount;
-        build(ctx, batch.discs);
+        // An eye on its own shares the batch with its partner. Only cull in a pass that sees
+        // both eyes and keep that list private to the pass (there may be other views this frame).
+        const r_view_t* view = nullptr;
+        R_OpenPass(&view);
+        const bool cull  = view && view->eyes == 2 && !(r_perf_mask & 1);
+        batch.builtFrame = cull ? -1 : host_framecount;
+        build(ctx, batch.discs, cull);
         batch.records = {};
     }
     if (batch.discs.empty())
