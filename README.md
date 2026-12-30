@@ -5,7 +5,6 @@
 </p>
 
 <br>
-<br>
 
 <p style="text-align: center" align="center"><img src="docs/images/quakevr-unleashed-wide.webp" alt="Quake VR: UNLEASHED" width="760"></p>
 
@@ -13,7 +12,10 @@
 <i>id Software's Quake (1996), rebuilt for virtual reality</i>
 </p>
 
-<br>
+<p align="center">
+<a href="https://www.moddb.com/groups/2026-mod-of-the-year-awards/features/editors-choice-mod-of-the-year-2026"><img src="art/moddb-2026/quake-vr-editors-choice-wide.svg" alt="ModDB Mod of the Year 2026 — Editor’s Choice for Best Unique Twist" width="280"></a>
+</p>
+
 <br>
 
 Quake VR: UNLEASHED (**QVR:U**) is an opinionated VR mod for Quake (1996) by Vittorio Romeo.
