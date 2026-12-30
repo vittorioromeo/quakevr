@@ -28,7 +28,7 @@ void main()
 		out_fragcolor.rgb = RetroQuant(out_fragcolor.rgb, floor(at.xy + at.zz));
 	}
 	out_fragcolor.rgb = ApplyFog(out_fragcolor.rgb, in_pos);
-	float pixel = fwidth(radius);
+	float pixel = max(fwidth(radius), 1e-6);
 	out_fragcolor.a *= clamp((1. - radius) / pixel, 0., 1.);
 #if DITHER
 	if (Fog.w > 0.)

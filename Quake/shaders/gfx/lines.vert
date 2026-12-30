@@ -34,7 +34,8 @@ void main()
     bool floorDisc = line.bPoint.w < 0.0;
     if (floorDisc)
     {
-        vec3 u = normalize(cross(b, vec3(0, 1, 0) + b * 0.001)) * r;
+        vec3 axis = cross(b, vec3(0, 1, 0));
+        vec3 u = (dot(axis, axis) > 0.0 ? normalize(axis) : vec3(1, 0, 0)) * r;
         vec3 v = cross(b, u);
         uv = vec2(end ? 1.0 : -1.0, across);
         worldPos = a + uv.x * u + uv.y * v;

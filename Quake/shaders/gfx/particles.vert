@@ -68,7 +68,7 @@ void main()
     vec3 r = (pr * c + pu * s) * h;
     vec3 u = (pu * c - pr * s) * h;
     float streak = p.velStreak.w;
-    if(streak > 0.0)
+    if(streak > 0.0 && any(notEqual(org, Eye)))
     {
         vec3 vel = p.velStreak.xyz;
         vec3 ray = normalize(org - Eye);

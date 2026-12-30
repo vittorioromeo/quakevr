@@ -21,7 +21,7 @@ vec3 GatePictureMeet(vec3 o, vec3 r, float texelsPerRadian, out float b, out flo
 	for (int i = 1; i <= steps; ++i)
 	{
 		q = q0 * (1.0 - float(i) / float(steps));
-		dir = o * q + r * (sqrt(1.0 - k2 * q * q) - b * q);
+		dir = o * q + r * (sqrt(max(1.0 - k2 * q * q, 0.0)) - b * q);
 		bool met = i == steps || GatePictureFar(dir) * q <= 1.0;
 		if (met && !behind)
 		{
@@ -29,14 +29,14 @@ vec3 GatePictureMeet(vec3 o, vec3 r, float texelsPerRadian, out float b, out flo
 			for (int j = 0; j < 6; ++j)
 			{
 				float mid = 0.5 * (near + beyond);
-				vec3 d = o * mid + r * (sqrt(1.0 - k2 * mid * mid) - b * mid);
+				vec3 d = o * mid + r * (sqrt(max(1.0 - k2 * mid * mid, 0.0)) - b * mid);
 				if (GatePictureFar(d) * mid <= 1.0)
 					beyond = mid;
 				else
 					near = mid;
 			}
-			dir = o * beyond + r * (sqrt(1.0 - k2 * beyond * beyond) - b * beyond);
-			seen = o * near + r * (sqrt(1.0 - k2 * near * near) - b * near);
+			dir = o * beyond + r * (sqrt(max(1.0 - k2 * beyond * beyond, 0.0)) - b * beyond);
+			seen = o * near + r * (sqrt(max(1.0 - k2 * near * near, 0.0)) - b * near);
 			if (GatePictureFar(dir) * beyond > 0.9 || i == steps)
 				break;
 			behind = true;

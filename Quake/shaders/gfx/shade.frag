@@ -130,7 +130,7 @@ vec2 braidHeight(float f)
     float h = sqrt(max(1.0 - x * x, 0.0));
     return vec2(h, clamp(-2.0 * x / max(h, 0.2), -6.0, 6.0));
 }
-vec3 braidShade()
+vec3 braidShade(float foot)
 {
     float r = max(tubeLamp.a, 1e-3);
     float s = tubeKey.w;
@@ -138,7 +138,6 @@ vec3 braidShade()
     float n = Braid.x;
     float pitch = abs(Braid.y) * 2.0 * r; // units a turn
     // The detail fades as a pixel covers a strand's width along it (no shimmer far off): its footprint along the rope.
-    float foot = fwidth(s);
     float strandFade = 1.0 - smoothstep(0.25, 0.6, foot * n / pitch);
     float relief = Braid.z * strandFade;
     vec3 nrm = vec3(cos(th), sin(th), 0.0);
@@ -197,13 +196,12 @@ vec2 hoseProfile(float f)
     float h = sqrt(max(1.0 - x * x, 0.0));
     return vec2(h, clamp(-2.0 * x / max(h, 0.22), -5.0, 5.0));
 }
-vec3 hoseShade()
+vec3 hoseShade(float foot)
 {
     float r = max(tubeLamp.a, 1e-3);
     float s = tubeKey.w;
     float th = atan(worldPos.y, worldPos.x);
     float pitch = 0.9 * r;
-    float foot = fwidth(s);
     float ribFade = 1.0 - smoothstep(0.22, 0.60, foot / pitch);
     float relief = 0.85 * ribFade;
     float hu = 0.28 * r * relief;
@@ -269,12 +267,11 @@ vec4 metalPoleSample(float th, float s, float r)
     vec3 unused;
     return metalPoleSample(th, s, r, unused);
 }
-vec3 metalPoleShade()
+vec3 metalPoleShade(float foot)
 {
     float r = max(tubeLamp.a, 1e-3);
     float s = tubeKey.w;
     float th = atan(worldPos.y, worldPos.x);
-    float foot = fwidth(s);
     float detailFade = 1.0 - smoothstep(0.45, 1.35, foot);
     vec3 nrm = vec3(cos(th), sin(th), 0.0);
     vec3 eu  = vec3(-sin(th), cos(th), 0.0);
@@ -348,7 +345,7 @@ vec4 chainSample(vec3 pNorm, float edgeDist, float baseRust)
             + 0.15 * crust - 0.40 * pit - 0.16 * (1.0 - bevel);
     return vec4(clamp(h, 0.0, 1.0), rustMask, pit, nScale);
 }
-vec3 chainShade()
+vec3 chainShade(float foot)
 {
     float r = max(tubeLamp.a, 1e-3);
     float halfFace = 0.70710678 * r;
@@ -374,7 +371,6 @@ vec3 chainShade()
     float sNorm = tubeKey.w / r;
     float edgeDist = clamp(1.0 - abs(u) / max(halfFace, 1e-4), 0.0, 1.0);
     float baseRust = tubeWear.x;
-    float foot = fwidth(sNorm);
     float detailFade = 1.0 - smoothstep(0.35, 1.15, foot);
     vec3 surfLocal = nrm * halfFace + eu * u;
     vec3 v = normalize(tubeEye - surfLocal);
@@ -807,16 +803,19 @@ void main()
 #else
     result = color;
 #if TUBE_PATTERN
+    // Take derivatives before selecting the cut face. Chain detail uses length in radii.
+    bool chain = Pattern == 5 || (Pattern == 0 && Flat != 0);
+    float foot = fwidth(chain ? tubeKey.w / max(tubeLamp.a, 1e-3) : tubeKey.w);
     if(tubeEnd != 0.0)
         result.rgb = cutShade(result.rgb);
     else if(Pattern == 2)
-        result.rgb = metalPoleShade();
+        result.rgb = metalPoleShade(foot);
     else if(Pattern == 3)
-        result.rgb = braidShade();
+        result.rgb = braidShade(foot);
     else if(Pattern == 4)
-        result.rgb = hoseShade();
-    else if(Pattern == 5 || (Pattern == 0 && Flat != 0))
-        result.rgb = chainShade();
+        result.rgb = hoseShade(foot);
+    else if(chain)
+        result.rgb = chainShade(foot);
     else if(Pattern != 0)
         result.rgb = clamp(result.rgb * tubePattern(worldPos), 0.0, 1.0);
 #endif
