@@ -55,7 +55,7 @@ namespace
 {
 
 constexpr int         kUpscaleDlss  = 4; // vr_flat_upscale's DLSS
-constexpr int         kSets         = 2; // The motion test compares against the previous backbuffer.
+constexpr int         kSets         = 2; // The motion test compares against the previous HUD-less scene.
 constexpr int         kMaxGenerated = QVK_MAX_GENERATED;
 constexpr const char* kNeedsDlss    = "Needs Upscaling: DLSS (its DLAA mode keeps the full resolution).";
 constexpr const char* kNoDll =
@@ -79,7 +79,7 @@ constexpr const char* kSplit =
 // Render into the same row order throughout. The final pass flips for presentation.
 struct Set
 {
-    qvk_image hudless{}, backbuffer{}, generated[kMaxGenerated]{};
+    qvk_image hudless{}, generated[kMaxGenerated]{};
 };
 
 struct DlssfgTest
@@ -154,6 +154,7 @@ struct Fg
     bool        limited             = false; // no room for even one extra present
     int         maxCount            = 1;     // most frames generated between two real ones (NGX's MultiFrameCountMax)
     Set         sets[kSets];
+    qvk_image   mapped{};  // A converted real frame, consumed in the same window pass sequence.
     qvk_image   shown[2]{}; // Tests render both presentations offscreen for pixel comparisons.
     int         w = 0, h = 0;
     int         cur          = 0;
@@ -271,11 +272,11 @@ void freeTargets()
 {
     for (Set& s : fg.sets)
     {
-        qvk_image_destroy(&s.backbuffer);
         qvk_image_destroy(&s.hudless);
         for (auto& made : s.generated)
             qvk_image_destroy(&made);
     }
+    qvk_image_destroy(&fg.mapped);
     for (auto& shown : fg.shown)
         qvk_image_destroy(&shown);
     fg.allocated = fg.w = fg.h = 0;
@@ -316,7 +317,8 @@ void fail(const char* what)
         fg.reset = true;
         return false;
     }
-    if (fg.w == w && fg.h == h && fg.sets[0].backbuffer.id && fg.hdr == hdr && fg.allocated == count)
+    const bool convert = flathdr::on();
+    if (fg.w == w && fg.h == h && (fg.mapped.id != 0) == convert && fg.hdr == hdr && fg.allocated == count)
         return true;
     if (fg.w)
         qvk_wait_idle(); // NGX may release a feature on the next evaluation.
@@ -325,13 +327,14 @@ void fail(const char* what)
     fg.w         = w;
     fg.h         = h;
     fg.hdr       = hdr;
+    if (convert)
+        fg.mapped = makeImage("frame generation input");
     for (Set& s : fg.sets)
     {
-        s.hudless    = makeImage("frame generation scene");
-        s.backbuffer = makeImage("frame generation input");
+        s.hudless = makeImage("frame generation scene");
         for (int i = 0; i < count; ++i)
             s.generated[i] = makeImage("interpolated frame", true);
-        if (!s.hudless.id || !s.backbuffer.id || !s.generated[count - 1].id)
+        if (!s.hudless.id || (convert && !fg.mapped.id) || !s.generated[count - 1].id)
         {
             freeTargets();
             fail("Couldn't allocate the frame generation targets.");
@@ -406,7 +409,7 @@ void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
 // generated (the warp measure: each of them)
 // HDR output: compare both images with the expected frame_generation_present.frag outputs in floats, the
 // real frame, and NGX's with every pixel the 2D pass drew on it, times the gain, to a half float's rounding.
-[[nodiscard]] int wrongHdrPixels(const Set& s, float gain)
+[[nodiscard]] int wrongHdrPixels(const qvk_pair& images)
 {
     const auto read = [&](qvk_image tex)
     {
@@ -416,7 +419,8 @@ void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
             fail("Couldn't read the frame generation HDR image.");
         return out;
     };
-    const za::Vector<float> bb = read(s.backbuffer), hud = read(s.hudless), gen = read(s.generated[0]);
+    const float gain = images.gain;
+    const za::Vector<float> bb = read(images.real), hud = read(images.hudless), gen = read(images.generated[0]);
     const za::Vector<float> shown = read(fg.shown[0]), presented = read(fg.shown[1]);
     const auto              same = [&](const float* got, const float* want)
     {
@@ -454,7 +458,7 @@ void inspect(const Set& s, const Set& prev, int count, const qvk_pair& images)
         qvk_pair_draw(fg.shown[i], &images, i == 0 ? 0u : static_cast<unsigned>(count), false);
     }
     za::Vector<unsigned char> bb, hud, gen, before;
-    readPixels(s.backbuffer, bb);
+    readPixels(images.real, bb);
     readPixels(s.hudless, hud);
     za::Vector<unsigned char> shown, presented;
     readPixels(fg.shown[0], shown);     // (the right way up: row y comes from h - 1 - y)
@@ -500,7 +504,7 @@ void inspect(const Set& s, const Set& prev, int count, const qvk_pair& images)
         fg.test.hudPixels   = hudPixels;
         fg.test.smeared     = smeared;
         fg.test.movedPixels = moved;
-        fg.test.wrongPixels = fg.hdr ? wrongHdrPixels(s, images.gain) : wrong; // (HDR: `wrong` is of clamped bytes)
+        fg.test.wrongPixels = fg.hdr ? wrongHdrPixels(images) : wrong; // (HDR: `wrong` is of clamped bytes)
     }
     if (fg.shotWanted)
     {
@@ -653,7 +657,8 @@ bool present()
         fg.reset = true;
         return false; // (the window and swapchain are resizing)
     }
-    if (fg.hdr != flathdr::presentsHdr() || fg.hdr != (qvk_window_output() != QVK_SDR))
+    if (fg.hdr != flathdr::presentsHdr() || fg.hdr != (qvk_window_output() != QVK_SDR) ||
+        (fg.mapped.id != 0) != flathdr::on())
     {
         fg.reset = true;
         return false; // (the next present will reconfigure the swapchain)
@@ -663,7 +668,11 @@ bool present()
     const int   count = fg.allocated;
 
     mark(kPresentBegin);
-    windowInto(s.backbuffer, w, h);
+    // In SDR the window picture already holds the real frame, HUD included. The two
+    // presentation draws sample it before the next frame can overwrite it. Only a
+    // float scene needs a separate image for the display mapping.
+    if (fg.mapped.id)
+        windowInto(fg.mapped, w, h);
     mark(kCopied);
 
     QvrDlssFgEval e{};
@@ -706,7 +715,7 @@ bool present()
         return false;
     }
 
-    qvk_pair images{.real    = s.backbuffer,
+    qvk_pair images{.real    = fg.mapped.id ? fg.mapped : qvk_window_image(),
                     .hudless = s.hudless,
                     .count   = static_cast<unsigned>(count),
                     .start   = marking() ? reflex::frameStart() : 0.,
