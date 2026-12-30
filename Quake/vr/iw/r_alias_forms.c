@@ -68,7 +68,13 @@ static uint16_t R_AliasForm (const entity_t *e, int mode, int poseverttype, int 
 		if (VR_AliasPlainUse (aliasneeds))
 			*formid = 3, keep = 0, program = QVK_ALIAS_PLAIN_AT (mode, poseverttype);
 		else if (VR_AliasGoreUse (aliasneeds))
-			*formid = 4, keep = VR_ALIAS_GORE_NEEDS, program = QVK_ALIAS_GORE_AT (mode, poseverttype);
+		{
+			// A reflective or elite monster still uses the gore shader. Keep its rim
+			// when needed without adding the full model shader to the whole batch.
+			*formid = 4;
+			keep = VR_ALIAS_GORE_NEEDS | (aliasneeds & VR_ALIAS_RIM_NEED);
+			program = QVK_ALIAS_GORE_AT (mode, poseverttype);
+		}
 		else if (VR_AliasSkinUse (aliasneeds))
 			*formid = 5, keep = VR_ALIAS_SKIN_NEEDS, program = QVK_ALIAS_SKIN_AT (mode, poseverttype);
 		else

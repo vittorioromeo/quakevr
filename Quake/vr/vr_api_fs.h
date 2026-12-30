@@ -75,6 +75,7 @@ extern "C"
 #define VR_SHADER_LITE_NOFB_BIT    (1 << 29) // ... the models' variant without the fullbright read (vr_gl_alias_nofb)
 #define VR_SHADER_LITE_FLAT_BIT    (1 << 30) // ... and the one without the dynamic lights' loop (vr_gl_alias_flat)
     int VR_LiteForms(int part); // vr_glsafe.cpp: nonzero: the program forms of `part` (VR_SHADER_PCFORM_*) in use (mobile: all)
+#define VR_ALIAS_RIM_NEED 128 // rim light, reflections or an elite marker (VR_AliasPlainNeeds)
 #define VR_ALIAS_GORE_NEEDS \
     (4 | 8) // C4x: the features the models' gore form keeps (wounds and the wet coat, dents: vr_api_render.h VR_AliasPlainNeeds' bits)
 #define VR_ALIAS_SKIN_NEEDS \

@@ -490,7 +490,7 @@ extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
     }
     if (vr->surface[0] > 0.f || vr->surface[1] > 0.f || vr->elite[3] != 0.f)
     {
-        needs |= 128; // rim light, reflections and elite markers
+        needs |= VR_ALIAS_RIM_NEED;
     }
     return needs;
 }
@@ -506,7 +506,7 @@ extern "C" int VR_AliasPlainUse(int needs)
 }
 
 // C4x (QUEST_OPTIMISATIONS.md 6zd): r_alias.c: a batch the plain form can't draw may be drawn by its gore form
-// (glprogs.alias_gore) when it needs only the wounds (or the wet coat) and dents it keeps: in a live fight the monsters,
+// (glprogs.alias_gore) for wounds, the wet coat, dents and optional rim lighting. In a live fight, the monsters,
 // their guns and packs (blood on them) and your hands needed the whole shader (e1m1's live fight -0.7 ms on the Quest 3).
 extern "C" int VR_AliasGoreUse(int needs)
 {
@@ -514,7 +514,7 @@ extern "C" int VR_AliasGoreUse(int needs)
     {
         return 0;
     }
-    constexpr int goreKeeps = 4 | 8; // as VR_ALIAS_GORE_NEEDS
+    constexpr int goreKeeps = VR_ALIAS_GORE_NEEDS | VR_ALIAS_RIM_NEED;
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~goreKeeps) == 0 ? 1 : 0;
 }
 
@@ -526,7 +526,7 @@ extern "C" int VR_AliasSkinUse(int needs)
     {
         return 0;
     }
-    constexpr int skinKeeps = 1 | 4 | 8; // as VR_ALIAS_SKIN_NEEDS
+    constexpr int skinKeeps = VR_ALIAS_SKIN_NEEDS;
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~skinKeeps) == 0 ? 1 : 0;
 }
 
