@@ -44,6 +44,7 @@ constexpr int   reachCount          = 4;
 constexpr float reaches[reachCount] = {0.95f, 0.8f, 0.64f, 0.48f}; // (of its arm's length)
 constexpr float planMargin          = 0.03f; // m: the gun this far off its body, at least, costs nothing
 constexpr float armMargin           = 0.01f; // m: ... its arm
+constexpr float gapPadding          = 1e-5f; // m: round outwards when adding a radius and subtracting it again in gapTo
 constexpr float planLine            = 0.06f; // rad: its line this near you is as good as on you
 constexpr float planKeep            = 0.06f; // a new pose's cost at least this much lower to be taken
 constexpr float stuckCost           = 0.8f;  // its best pose this bad (its gun or arm in its body),
@@ -254,7 +255,9 @@ template <bool clearanceOnly = false>
         {
             const float     f    = -1.f + 2.f * static_cast<float>(i) / static_cast<float>(gunAlong - 1);
             const glm::vec3 ball = row + turn * glm::vec3{f * za::max(k.gunHalf.x - half, 0.f), 0.f, 0.f};
-            float           gap  = over(ball) - half - k.floor;
+            // Only a gap below the margin costs anything. Also keep the smallest
+            // gap across both rows for the clearance readout.
+            float gap = za::min(over(ball) - half - k.floor, za::max(j.gap, planMargin) + gapPadding);
             for (int q = 0; q < count; ++q)
             {
                 const auto      index = nearby[static_cast<za::SizeT>(q)];
@@ -285,7 +288,7 @@ template <bool clearanceOnly = false>
     float      arm  = 0.f;
     const auto limb = [&](const glm::vec3& ball, float thick, bool upper)
     {
-        float gap = over(ball) - k.floor - thick;
+        float gap = za::min(over(ball) - k.floor - thick, armMargin + gapPadding);
         for (int q = 0; q < k.n; q++)
         {
             const Obstacle& c      = k.body[static_cast<za::SizeT>(q)];
