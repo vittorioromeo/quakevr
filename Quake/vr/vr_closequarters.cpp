@@ -36,6 +36,7 @@
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_progs.hpp"
+#include "vr_engine_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_units.hpp"
 
@@ -332,19 +333,32 @@ extern "C" void VR_CloseQuartersMove(edict_t* ent, float* wishvel)
     const float     start = startRadius() * m2u;
     const glm::vec3 at{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
     const float     zLo = ent->v.absmin[2], zHi = ent->v.absmax[2];
-    float           gap = start;
-    edict_t* const  foe = progs::nearestBy(1,
-                                           start,
-                                           [&](edict_t* e)
+    // A live opponent is a linked solid. Check only boxes that can be within reach, preserving
+    // the full scan's strict distance limit and lowest edict number on a tie.
+    float      gap      = start;
+    edict_t*   foe      = nullptr;
+    const auto consider = [&](edict_t* e)
     {
         if (e == ent || !liveEnemy(e) || e->v.absmax[2] <= zLo || e->v.absmin[2] >= zHi)
+            return;
+        const float d = boxGap(at, e->v.absmin, e->v.absmax);
+        if (d < gap || (d == gap && foe && NUM_FOR_EDICT(e) < NUM_FOR_EDICT(foe)))
         {
-            return start;
+            gap = d;
+            foe = e;
         }
-        return boxGap(at, e->v.absmin, e->v.absmax);
-    },
-                                          &gap);
-    glm::vec3       toEnemy{0.f};
+    };
+    constexpr int space = 128;
+    edict_t*      nearby[space];
+    const float   lo[3]{at.x - start, at.y - start, zLo}, hi[3]{at.x + start, at.y + start, zHi};
+    int           count = 0;
+    SV_AreaEdictsUnordered(lo, hi, nearby, &count, space);
+    if (count == space)
+        progs::forEachEdict(1, consider);
+    else
+        for (int i = 0; i < count; ++i)
+            consider(nearby[i]);
+    glm::vec3 toEnemy{0.f};
     if (foe)
     {
         toEnemy = glm::vec3{(foe->v.absmin[0] + foe->v.absmax[0]) * 0.5f - at.x,
