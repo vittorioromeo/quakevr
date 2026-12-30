@@ -833,11 +833,11 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
         return false;
     }
     const double now = poseNow();
-    // A segment's test (lazyShape) of an armed humanoid alive: the box its drawn body is sure to lie in first
-    // (drawnpose::armedBox: its bones' alone); its mesh only once the segment meets that (armedMade). Not where drawnOf
-    // finds another body below: a ragdoll's, a mesh short of vertices, a scale of nothing (no body at all).
+    // For a live armed humanoid, defer skinning until a segment meets its bounds (armedMade)
+    // or an armour piece asks for specific vertices. Only when the full path would use this rig
+    // too, with enough vertices, nonzero scale and no ragdoll taking its place.
     if (za::SizeT count = 0;
-        d.lazyShape && asDrawn && shape && !checkNoLerp && vr_hitmodel_skin_keep.value != 0.f &&
+        d.lazyShape && asDrawn && !checkNoLerp && vr_hitmodel_skin_keep.value != 0.f &&
         !ragdoll::server::published(NUM_FOR_EDICT(ent)) && drawnpose::armedBox(ent, d.shapeLo, d.shapeHi, count) &&
         count >= static_cast<za::SizeT>(d.mesh->numverts))
     {
@@ -1842,18 +1842,34 @@ float drawnScale(edict_t* ent)
     return entityScale(ent) * (ns.x + ns.y + ns.z) / 3.f;
 }
 
-bool drawnVertexPoints(edict_t* ent, const int* verts, int n, glm::vec3* out)
+static bool vertexPoints(edict_t* ent, const DrawnLerp* lerp, const int* verts, int n, glm::vec3* out)
 {
     Drawn d;
     // (vr_hitmodel_points_subset: the drawn shape's vertices asked for alone, animsmooth::serverPoints on just them: the
     // same values as shapeOf's whole body, which a body out of view made again every frame for 3 anchors: a worn pack's
     // place, agarmor::packWhere; questopt: ~16 us a wearer on the PC, hip1m1's 23 wearers 3+ ms a frame on the Quest)
     const bool subset = vr_hitmodel_points_subset.value != 0.f;
-    if (!drawnOf(ent, d, true, !subset))
+    // For an armed body the same bounds test as a shot can defer skinning. Pose just the
+    // requested anchors, with the same rig and placement as the full hit mesh.
+    d.lazyShape = subset;
+    if (!drawnOf(ent, d, true, !subset && !lerp))
     {
         return false;
     }
-    if (subset && !d.skinned && !checkNoLerp && vr_hitmodel_drawn.value != 0.f && d.num > 0)
+    if (d.armedPending)
+    {
+        for (int i = 0; i < n; ++i)
+            if (verts[i] < 0 || verts[i] >= d.mesh->numverts)
+                return false;
+        return drawnpose::armedPoints(d.num, verts, n, out);
+    }
+    if (lerp && !relerp(d, *lerp))
+        return false;
+
+    bool sampled = false;
+    if (lerp)
+        sampled = !d.skinned && lerp->sample && lerp->sample(*lerp, d.hdr, verts, n, out);
+    else if (subset && !d.skinned && !checkNoLerp && vr_hitmodel_drawn.value != 0.f && d.num > 0)
     {
         animsmooth::ServerLerp l;
         l.pose0 = d.pose0;
@@ -1862,14 +1878,13 @@ bool drawnVertexPoints(edict_t* ent, const int* verts, int n, glm::vec3* out)
         l.blend = d.blend;
         l.span0 = d.span0;
         l.span1 = d.span1;
-        if (animsmooth::serverPoints(const_cast<qmodel_t*>(modelOf(ent)), l, out, n, verts))
-        {
-            for (int i = 0; i < n; i++)
-            {
-                out[i] = d.A * out[i] + d.b;
-            }
-            return true;
-        }
+        sampled = animsmooth::serverPoints(const_cast<qmodel_t*>(modelOf(ent)), l, out, n, verts);
+    }
+    if (sampled)
+    {
+        for (int i = 0; i < n; i++)
+            out[i] = d.A * out[i] + d.b;
+        return true;
     }
     const Verts vs = vertsOf(d);
     for (int i = 0; i < n; i++)
@@ -1881,6 +1896,11 @@ bool drawnVertexPoints(edict_t* ent, const int* verts, int n, glm::vec3* out)
         out[i] = vs.at(d, verts[i], 0.f);
     }
     return true;
+}
+
+bool drawnVertexPoints(edict_t* ent, const int* verts, int n, glm::vec3* out)
+{
+    return vertexPoints(ent, nullptr, verts, n, out);
 }
 
 bool detail::relerp(Drawn& d, const DrawnLerp& lerp)
@@ -1914,31 +1934,7 @@ bool detail::relerp(Drawn& d, const DrawnLerp& lerp)
 
 bool drawnVertexPoints(edict_t* ent, const DrawnLerp& lerp, const int* verts, int n, glm::vec3* out)
 {
-    Drawn d;
-    if (!drawnOf(ent, d, true, false) || !relerp(d, lerp))
-    {
-        return false;
-    }
-    // The vertices as the shader draws them (the spline, the swing, the rebuild: the renderer's own rows), when the
-    // client entity is drawn with this model (a listen server's: the same model, the same header)
-    if (!d.skinned && lerp.sample && lerp.sample(lerp, d.hdr, verts, n, out))
-    {
-        for (int i = 0; i < n; i++)
-        {
-            out[i] = d.A * out[i] + d.b;
-        }
-        return true;
-    }
-    const Verts vs = vertsOf(d);
-    for (int i = 0; i < n; i++)
-    {
-        if (verts[i] < 0 || verts[i] >= d.mesh->numverts)
-        {
-            return false;
-        }
-        out[i] = vs.at(d, verts[i], 0.f);
-    }
-    return true;
+    return vertexPoints(ent, &lerp, verts, n, out);
 }
 
 float skinCrossing(edict_t* ent, const glm::vec3& a, const glm::vec3& b)
