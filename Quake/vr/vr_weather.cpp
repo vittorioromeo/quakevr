@@ -135,6 +135,7 @@ struct State
     bool               baked{false}; // the rain map made for this map at bakedSlope (or tried: no sky)
     double             slopeAt{0.0}; // realtime the slope wanted last changed
     glm::vec2          slopeWanted{0.f};
+    bool               soundSignedOn{};
     glm::vec3          soundHead{0.f};  // the head of the world's last step (frame), for its sounds
     bool               soundDue{false}; // ... still to make (soundFrame)
 };
@@ -713,8 +714,9 @@ void prepareLight()
 
 void frame(const WorldStep&)
 {
-    const client_state_t& client = seat::currentCtx().client();
-    const bool            here   = client.worldmodel && cls.state == ca_connected;
+    const auto& ctx    = seat::currentCtx();
+    const auto& client = ctx.client();
+    const bool  here   = ctx.hasWorld();
     weathertest::frame();
     lightningtest::frame(here);
     if (!here)
@@ -740,8 +742,9 @@ void frame(const WorldStep&)
             rain::ripples(state.now);
         }
     }
-    state.soundHead = head;
-    state.soundDue  = true;
+    state.soundSignedOn = ctx.signedOn();
+    state.soundHead     = head;
+    state.soundDue      = true;
 }
 
 void soundFrame()
@@ -761,10 +764,10 @@ void soundFrame()
             {
                 continue;
             }
-            const seatview_t* sv = V_SeatViewOf(s);
-            if (sv && sv->drawnframes > 0)
+            const seatview_t* view = V_SeatViewOf(s);
+            if (view && view->drawnframes > 0)
             {
-                const glm::vec3 candidate = geom::vec(sv->drawnorg);
+                const glm::vec3 candidate = geom::vec(view->drawnorg);
                 if (rainmap::rainsAt(candidate))
                 {
                     head = candidate;
@@ -775,7 +778,7 @@ void soundFrame()
     }
     rainsound::frame(head);
     windsound::frame(head);
-    thundersound::frame(head);
+    thundersound::frame(head, state.soundSignedOn);
 }
 
 float wetGate()

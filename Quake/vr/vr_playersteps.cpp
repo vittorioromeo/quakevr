@@ -38,7 +38,7 @@
 #include "q_sound.h"
 #include "client.h"
 #include "vr_avatar.hpp"
-#include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
 #include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
@@ -82,30 +82,26 @@ struct SfxCache
     sfx_t* step[stepSoundCount]{};
     sfx_t* slide[slideSoundCount]{};
 };
-SfxCache sfxCache;
-
-void resetSfxCache()
-{
-    sfxCache = SfxCache{};
-}
-mem::Reset playerstepsSfxReset{"playersteps_sfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetSfxCache};
+mem::ClientScene<SfxCache> sfxCache{"playersteps_sfx"};
 
 [[nodiscard]] sfx_t* cachedStepSfx(int idx)
 {
-    if (!sfxCache.step[idx])
+    auto& sfx = sfxCache.get().step[idx];
+    if (!sfx)
     {
-        sfxCache.step[idx] = S_PrecacheSound(stepSounds[idx]);
+        sfx = S_PrecacheSound(stepSounds[idx]);
     }
-    return sfxCache.step[idx];
+    return sfx;
 }
 
 [[nodiscard]] sfx_t* cachedSlideSfx(int idx)
 {
-    if (!sfxCache.slide[idx])
+    auto& sfx = sfxCache.get().slide[idx];
+    if (!sfx)
     {
-        sfxCache.slide[idx] = S_PrecacheSound(slideSounds[idx]);
+        sfx = S_PrecacheSound(slideSounds[idx]);
     }
-    return sfxCache.slide[idx];
+    return sfx;
 }
 
 // vr_body_step_report's numbers since its last call.
@@ -498,9 +494,9 @@ bool localStepImpl(int seatIndex, int ent, bool suppressed)
         state.lastOld = now;
         ++state.played;
         ++state.report.oldPlayed;
-        if (cl_entities && ent > 0 && ent < cl.num_entities)
+        if (ctx.entities() && ent > 0 && ent < ctx.client().num_entities)
         {
-            const entity_t& pl = cl_entities[ent];
+            const entity_t& pl = ctx.entities()[ent];
             goresound::onFootstep(ctx, glm::vec3{pl.origin[0], pl.origin[1], pl.origin[2] - 22.f});
         }
     });

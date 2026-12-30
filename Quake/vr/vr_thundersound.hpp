@@ -24,7 +24,7 @@ constexpr float FAR_KM  = 2.6f;
 
 void prepare(); // a map's load: the files
 void after(const lightning::Strike& s);
-void frame(const glm::vec3& head); // once a host frame
+void frame(const glm::vec3& head, bool signedOn); // once a host frame
 
 struct Now
 {

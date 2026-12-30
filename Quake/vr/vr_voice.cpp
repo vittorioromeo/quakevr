@@ -34,6 +34,7 @@
 #include "vr_grunts.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "vr_mpavatar.hpp"
 
@@ -1466,23 +1467,21 @@ struct FemSfxCacheEntry
     const sfx_t* src{nullptr};
     sfx_t*       fem{nullptr};
 };
-constexpr int    femSfxCacheMax = 64;
-FemSfxCacheEntry femSfxCache[femSfxCacheMax]{};
-int              femSfxCacheCount = 0;
-
-void resetFemSfxCache()
+struct FemSfxCache
 {
-    femSfxCacheCount = 0;
-}
-mem::Reset voiceFemSfxReset{"voice_femsfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetFemSfxCache};
+    FemSfxCacheEntry entries[64]{};
+    int              count{};
+};
+mem::ClientScene<FemSfxCache> voiceCopies{"voice_femsfx"};
 
 [[nodiscard]] sfx_t* cachedFemCopy(sfx_t* sfx)
 {
-    for (int i = 0; i < femSfxCacheCount; i++)
+    auto& cache = voiceCopies.get();
+    for (int i = 0; i < cache.count; i++)
     {
-        if (femSfxCache[i].src == sfx)
+        if (cache.entries[i].src == sfx)
         {
-            return femSfxCache[i].fem;
+            return cache.entries[i].fem;
         }
     }
     char name[MAX_QPATH];
@@ -1492,9 +1491,9 @@ mem::Reset voiceFemSfxReset{"voice_femsfx", mem::ResetEvent::ClientWorld, mem::R
     }
     sfx_t* const copy = S_PrecacheSound(name);
     sfx_t* const out  = copy ? copy : sfx;
-    if (femSfxCacheCount < femSfxCacheMax)
+    if (cache.count < static_cast<int>(countof(cache.entries)))
     {
-        femSfxCache[femSfxCacheCount++] = FemSfxCacheEntry{sfx, out};
+        cache.entries[cache.count++] = FemSfxCacheEntry{sfx, out};
     }
     return out;
 }

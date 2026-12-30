@@ -15,7 +15,7 @@ Quake/cl_main.c|@cls 76
 Quake/cl_main.c|@loop:for(i=0,ent=cl_entities;i<cl.num_entities;i++,ent++) 1
 Quake/cl_main.c|@loop:for(i=1,ent=cl_entities+1;i<cl.num_entities;i++,ent++) 1
 Quake/cl_main.c|@r_refdef 12
-Quake/cl_parse.c|@cl 199
+Quake/cl_parse.c|@cl 196
 Quake/cl_parse.c|@cl_entities 5
 Quake/cl_parse.c|@cls 19
 Quake/cl_parse.c|@localStatic 1
@@ -115,7 +115,7 @@ Quake/r_world.c|@localStatic 1
 Quake/r_world.c|@r_refdef 3
 Quake/sbar.c|@cl 191
 Quake/sbar.c|@loop:for(i=0;i<cl.maxclients;i++) 1
-Quake/snd_dma.c|@cl 7
+Quake/snd_dma.c|@cl 6
 Quake/snd_dma.c|@cls 3
 Quake/snd_dma.c|@localStatic 3
 Quake/snd_mix.c|@localStatic 4
@@ -127,8 +127,8 @@ Quake/sv_debug.c|@qcvm 19
 Quake/sv_debug.c|@sv 9
 Quake/sv_main.c|@SV_Move 1
 Quake/sv_main.c|@localStatic 1
-Quake/sv_main.c|@qcvm 30
-Quake/sv_main.c|@sv 182
+Quake/sv_main.c|@qcvm 28
+Quake/sv_main.c|@sv 175
 Quake/sv_move.c|@SV_Move 5
 Quake/sv_move.c|@qcvm 3
 Quake/sv_phys.c|@SV_Move 5

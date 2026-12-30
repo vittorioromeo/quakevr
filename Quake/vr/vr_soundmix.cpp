@@ -27,6 +27,7 @@
 #include "vr_api_content.h"
 #include "vr_api_host.h"
 #include "vr_client_scene.hpp"
+#include "vr_asset_cache.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
@@ -119,9 +120,13 @@ struct RulesCache
     za::String       gamedir;
     int              generation{0}; // the rules' (sfx_t mixgen: the categories looked up with them); 0: not read
     bool             read{false};
+    auto             members()
+    {
+        return mem::list(rules, gamedir, generation, read);
+    }
 };
-// Process-lifetime parsed rules from sound_categories.txt (reloaded only on gamedir change or vr_soundmix_reload).
-RulesCache rulesCache;
+// Shared by all listeners. A new mount or an explicit reload invalidates the categories cached on sfx_t.
+mem::AssetCache<RulesCache> rulesCache{"sound categories"};
 
 struct State
 {

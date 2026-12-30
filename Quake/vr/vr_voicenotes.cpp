@@ -7,6 +7,7 @@
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
 #include "vr_micbroker.hpp"
+#include "vr_device.hpp"
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Concurrency/LockGuard.hpp"
 #include "vr_takes.hpp"
@@ -76,13 +77,17 @@ namespace qvr::micbroker
 {
 namespace
 {
-za::AtomicMutex captureMutex;
+struct Capture
+{
+    za::AtomicMutex mutex;
+};
+mem::Device<Capture> capture;
 } // namespace
 
 SDL_AudioDeviceID openCapture(const char* device, const SDL_AudioSpec* want, SDL_AudioSpec* have, int allowedChanges)
 {
     qvr::plat::comInitThread();
-    const za::LockGuard lock{captureMutex};
+    const za::LockGuard lock{capture.mutex};
     return SDL_OpenAudioDevice(device, 1, want, have, allowedChanges);
 }
 
@@ -93,7 +98,7 @@ void closeCapture(SDL_AudioDeviceID id)
         return;
     }
     qvr::plat::comInitThread();
-    const za::LockGuard lock{captureMutex};
+    const za::LockGuard lock{capture.mutex};
     SDL_CloseAudioDevice(id);
 }
 } // namespace qvr::micbroker
@@ -338,9 +343,9 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
     return vrActive() ? "VR" : "flat-screen";
 }
 
-[[nodiscard]] const char* modelName(int index)
+[[nodiscard]] const char* modelName(const client_state_t& client, int index)
 {
-    return index > 0 && index < MAX_MODELS && cl.model_precache[index] ? cl.model_precache[index]->name : "-";
+    return index > 0 && index < MAX_MODELS && client.model_precache[index] ? client.model_precache[index]->name : "-";
 }
 
 [[nodiscard]] bool writeText(const za::String& path, const za::String& text)
@@ -366,18 +371,20 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
 // (_log.txt) and the frame times (_frames.csv). Gathered here, written on the pool.
 void saveContext(const za::String& base, const za::String& when)
 {
-    const entity_t* const player = cl_entities && cl.viewentity > 0 && cl.viewentity < cl.num_entities
-                                       ? &cl_entities[cl.viewentity]
+    const int             recordingSeat = CL_SeatIndex();
+    const auto&           net           = *CL_SeatNetOf(recordingSeat);
+    const auto&           client        = net.cstate;
+    const entity_t* const player = net.entities && client.viewentity > 0 && client.viewentity < client.num_entities
+                                       ? &net.entities[client.viewentity]
                                        : nullptr;
     const hands::State&   s      = hands::current();
     za::String            text;
     text += va("mode: %s\n", modeName()); // (the first line: where the note came from, a headset or the flat screen)
     text += va("time: %s\n", when.cStr());
-    const int recordingSeat = CL_SeatIndex();
     if (CL_SeatsInPlay() > 1)
         text += va("local seat: %d\n", recordingSeat + 1);
-    text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
-    text += va("game time: %.1f s\n", cl.time);
+    text += va("map: %s (%s)\n", client.mapname, client.levelname);
+    text += va("game time: %.1f s\n", client.time);
     text += va("position: %.0f %.0f %.0f\n",
                player ? player->origin[0] : 0.f,
                player ? player->origin[1] : 0.f,
@@ -388,13 +395,18 @@ void saveContext(const za::String& base, const za::String& when)
     }
     else // (the flat screen's view: the client's angles)
     {
-        text += va("view: pitch %.0f yaw %.0f roll %.0f\n", cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]);
+        text += va("view: pitch %.0f yaw %.0f roll %.0f\n", client.viewangles[0], client.viewangles[1], client.viewangles[2]);
     }
-    text += va("health: %d  armour: %d  ammo: %d\n", cl.stats[STAT_HEALTH], cl.stats[STAT_ARMOR], cl.stats[STAT_AMMO]);
-    text += va("main weapon: %d, %s\n", cl.stats[protocol::STAT_QVR_WEAPON], modelName(cl.stats[STAT_WEAPON]));
+    text += va("health: %d  armour: %d  ammo: %d\n",
+               client.stats[STAT_HEALTH],
+               client.stats[STAT_ARMOR],
+               client.stats[STAT_AMMO]);
+    text += va("main weapon: %d, %s\n",
+               client.stats[protocol::STAT_QVR_WEAPON],
+               modelName(client, client.stats[STAT_WEAPON]));
     text += va("off weapon: %d, %s\n",
-               cl.stats[protocol::STAT_QVR_WEAPON2],
-               modelName(cl.stats[protocol::STAT_QVR_WEAPONMODEL2]));
+               client.stats[protocol::STAT_QVR_WEAPON2],
+               modelName(client, client.stats[protocol::STAT_QVR_WEAPONMODEL2]));
     text += va("skill: %.0f  graphics preset: %s  vr: %s\n",
                Cvar_VariableValue("skill"),
                gfxpresets::stateName(),

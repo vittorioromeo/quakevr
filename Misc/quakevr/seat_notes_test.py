@@ -14,7 +14,7 @@ def main(agent):
     output = qvrtest.run_sh(agent, ["-ExtraArgs", "-flatscreenmode -noudp", "-Script", script,
                                   "-Timeout", "120", "-QuitOn", "NOTES_DONE",
                                   "-Filter", "context saved as|NOTES_DONE|Host_Error|Sys_Error"], timeout=150)
-    paths = re.findall(r"context saved as (.+?\.txt)", output)
+    paths = re.findall(r"context saved as\s+(.+?\.txt)", output)
     if len(paths) != 2 or paths[0] == paths[1] or "NOTES_DONE" not in output:
         raise SystemExit(output)
     tally = qvrtest.Tally("seat_notes_test")

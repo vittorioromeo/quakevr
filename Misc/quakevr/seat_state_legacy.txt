@@ -1,6 +1,5 @@
 # Existing state and ambient access ceilings. Only shrink with qvr_checks seat_state --tighten.
 Quake/bgmusic.c|bgmloop 1
-Quake/bgmusic.c|bgmoffset 1
 Quake/bgmusic.c|bgmsource 1
 Quake/bgmusic.c|bgmstream 1
 Quake/bgmusic.c|music_handlers 1
@@ -770,7 +769,7 @@ Quake/vr/iw/snd_dma_cutoffs.c|cutPlayer 1
 Quake/vr/iw/snd_dma_forget.c|@cl 2
 Quake/vr/iw/snd_dma_mixstate.c|snd_joinsites 1
 Quake/vr/iw/snd_dma_mixstate.c|snd_mixstats 1
-Quake/vr/iw/snd_dma_seatambient.c|@cl 5
+Quake/vr/iw/snd_dma_seatambient.c|@cl 2
 Quake/vr/iw/snd_dma_sfxlist.c|sfx_pinned 1
 Quake/vr/iw/snd_dma_sfxlist.c|snd_wraps 1
 Quake/vr/iw/snd_dma_sfxlist.c|snd_wraps_told 1
@@ -1733,7 +1732,7 @@ Quake/vr/vr_drill_view.cpp|@seat::current 1
 Quake/vr/vr_drillfx.cpp|@cl 11
 Quake/vr/vr_drillfx.cpp|@seat::at 1
 Quake/vr/vr_drillfx.cpp|@seat::current 3
-Quake/vr/vr_drillsound.cpp|@cl 22
+Quake/vr/vr_drillsound.cpp|@cl 14
 Quake/vr/vr_drillsound.cpp|@cl_entities 1
 Quake/vr/vr_drillsound.cpp|@cls 1
 Quake/vr/vr_drillsound.cpp|@loop:for(intp=1;on&&p<=cl.maxclients&&p<=MAX_SCOREBOARD;p++) 1
@@ -2230,10 +2229,9 @@ Quake/vr/vr_grassslide_test.cpp|@cl 34
 Quake/vr/vr_grassslide_test.cpp|@cl_entities 3
 Quake/vr/vr_grassslide_test.cpp|@cls 4
 Quake/vr/vr_grassslide_test.cpp|@currentCtx 3
-Quake/vr/vr_grasssound.cpp|@cl 24
-Quake/vr/vr_grasssound.cpp|@cl_entities 5
+Quake/vr/vr_grasssound.cpp|@cl 17
+Quake/vr/vr_grasssound.cpp|@cl_entities 4
 Quake/vr/vr_grasssound.cpp|@cls 2
-Quake/vr/vr_grasssound.cpp|@loop:for(intnum=1;num<cl.num_entities;++num) 1
 Quake/vr/vr_grasssound.cpp|@r_refdef 4
 Quake/vr/vr_grip.cpp|@sv 2
 Quake/vr/vr_grip_client.cpp|@seat::current 1
@@ -3095,7 +3093,7 @@ Quake/vr/vr_physics_water.cpp|waterFeel 1
 Quake/vr/vr_physics_water.cpp|waterSoundIndices 1
 Quake/vr/vr_physics_water.cpp|waterSoundState 1
 Quake/vr/vr_physsound.cpp|@qcvm 24
-Quake/vr/vr_physsound.cpp|@sv 23
+Quake/vr/vr_physsound.cpp|@sv 22
 Quake/vr/vr_physsound.cpp|state 1
 Quake/vr/vr_playercolour.cpp|@cl 27
 Quake/vr/vr_playercolour.cpp|@cls 7
@@ -3259,7 +3257,6 @@ Quake/vr/vr_rainmap.cpp|@cls 1
 Quake/vr/vr_rainmap.cpp|@r_refdef 1
 Quake/vr/vr_rainsound.cpp|@cl 4
 Quake/vr/vr_rainsound.cpp|@cls 1
-Quake/vr/vr_rainsound.cpp|@r_refdef 1
 Quake/vr/vr_relight.cpp|@cl 5
 Quake/vr/vr_relight.cpp|batch 1
 Quake/vr/vr_relight.cpp|detailText 1
@@ -3568,10 +3565,6 @@ Quake/vr/vr_slide.cpp|@currentCtx 1
 Quake/vr/vr_slide_server.cpp|@SV_Move 1
 Quake/vr/vr_slide_server.cpp|@qcvm 2
 Quake/vr/vr_slide_server.cpp|@sv 1
-Quake/vr/vr_slidesound.cpp|@cl 12
-Quake/vr/vr_slidesound.cpp|@cl_entities 2
-Quake/vr/vr_slidesound.cpp|@cls 2
-Quake/vr/vr_slidesound.cpp|st 1
 Quake/vr/vr_slipseer.cpp|activityBytes 1
 Quake/vr/vr_slipseer.cpp|activityLock 1
 Quake/vr/vr_slipseer.cpp|activityText 1
@@ -3942,14 +3935,13 @@ Quake/vr/vr_visor.cpp|@cls 3
 Quake/vr/vr_visor.cpp|@r_refdef 5
 Quake/vr/vr_visor.cpp|@seat::current 2
 Quake/vr/vr_voicechat.cpp|@cl 25
-Quake/vr/vr_voicechat.cpp|@cl_entities 1
 Quake/vr/vr_voicechat.cpp|@cls 11
 Quake/vr/vr_voicechat.cpp|@loop:for(inti=0;i<cl.maxclients&&i<MAX_SCOREBOARD;i++) 2
 Quake/vr/vr_voicechat.cpp|@loop:for(intslot=0;slot<cl.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
 Quake/vr/vr_voicechat.cpp|@r_refdef 3
 Quake/vr/vr_voicechat.cpp|@seat::current 1
-Quake/vr/vr_voicenotes.cpp|@cl 21
-Quake/vr/vr_voicenotes.cpp|@cl_entities 3
+Quake/vr/vr_voicenotes.cpp|@cl 5
+Quake/vr/vr_voicenotes.cpp|@cl_entities 2
 Quake/vr/vr_voicenotes.cpp|@cls 1
 Quake/vr/vr_voicenotes.cpp|audioInit 1
 Quake/vr/vr_voicenotes.cpp|baseName 1
@@ -4071,7 +4063,6 @@ Quake/vr/vr_weaponwheel.cpp|@seat::current 1
 Quake/vr/vr_weaponwheel_server.cpp|@qcvm 1
 Quake/vr/vr_weaponwheel_server.cpp|@sv 3
 Quake/vr/vr_weather.cpp|@cl 6
-Quake/vr/vr_weather.cpp|@cls 1
 Quake/vr/vr_weather.cpp|@currentCtx 1
 Quake/vr/vr_weather.cpp|@r_refdef 1
 Quake/vr/vr_weather_test.cpp|@cl 9
@@ -4689,7 +4680,6 @@ reviewed:Quake/vr/vr_drillfx.cpp|lightCache 1
 reviewed:Quake/vr/vr_drillfx.cpp|remote 1
 reviewed:Quake/vr/vr_drillfx.cpp|rng 1
 reviewed:Quake/vr/vr_drillsound.cpp|st 1
-reviewed:Quake/vr/vr_drillsound.cpp|voices 1
 reviewed:Quake/vr/vr_drillspin.cpp|spins 1
 reviewed:Quake/vr/vr_drips.cpp|rainLevel 1
 reviewed:Quake/vr/vr_dynamite_fx.cpp|state 1
@@ -5217,7 +5207,6 @@ reviewed:Quake/vr/vr_rain.cpp|rainState 1
 reviewed:Quake/vr/vr_rainmap.cpp|carveCells 1
 reviewed:Quake/vr/vr_rainmap.cpp|carveTaken 1
 reviewed:Quake/vr/vr_rainmap.cpp|state 1
-reviewed:Quake/vr/vr_rainsound.cpp|state 1
 reviewed:Quake/vr/vr_reflex.cpp|rx 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|mt 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|pt 1
@@ -5310,7 +5299,6 @@ reviewed:Quake/vr/vr_skyholes.cpp|state 1
 reviewed:Quake/vr/vr_slide.cpp|poseTest 1
 reviewed:Quake/vr/vr_slide.cpp|vrTest 1
 reviewed:Quake/vr/vr_slide_server.cpp|spare 1
-reviewed:Quake/vr/vr_slidesound.cpp|others 1
 reviewed:Quake/vr/vr_spacewarp.cpp|spacewarpState 1
 reviewed:Quake/vr/vr_spawnspread_test.cpp|spreadTest 1
 reviewed:Quake/vr/vr_splithotplug_test.cpp|hotplug 1

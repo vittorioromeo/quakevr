@@ -24,7 +24,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
-#include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
@@ -97,21 +97,12 @@ struct DrillsoundState
     int    remoteGrind{0};
 };
 
-DrillsoundState st;                            // seat-shared: the layers' sounds and the tests' peaks (one mixer)
-Voice           voices[MAX_SCOREBOARD + 1][2]; // seat-shared: every player's drills, by player and hand (one mixer)
-
-void clientReset()
+DrillsoundState st; // seat-shared: the layers' sounds and the tests' peaks (one mixer)
+struct Drills
 {
-    for (int p = 0; p <= MAX_SCOREBOARD; p++)
-    {
-        for (int h = 0; h < 2; h++)
-        {
-            voices[p][h] = Voice{};
-        }
-    }
-}
-// seat-shared: a registration, not state.
-mem::Reset clientStateReset{"drillsound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
+    Voice voices[MAX_SCOREBOARD + 1][2];
+};
+mem::ClientScene<Drills> drills{"drillsound"};
 
 [[nodiscard]] int channelOf(int hand, int layer)
 {
@@ -263,9 +254,10 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
         want[Stone + m] = grindV * v.weight[m] * (1.f + 0.2f * v.strain);
         rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog)) * strainUp;
     }
-    const glm::vec3 org = ve                                                ? geom::vec(ve->ent.origin)
-                          : cl_entities && ent > 0 && ent < cl.num_entities ? geom::vec(cl_entities[ent].origin)
-                                                                            : glm::vec3{0.f};
+    const auto*     entities = cl_entities;
+    const glm::vec3 org      = ve                                             ? geom::vec(ve->ent.origin)
+                               : entities && ent > 0 && ent < cl.num_entities ? geom::vec(entities[ent].origin)
+                                                                              : glm::vec3{0.f};
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
     const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
     S_MixJoin();
@@ -301,7 +293,7 @@ void step(const WorldStep&)
     {
         for (int h = 0; h < 2; h++)
         {
-            Voice& v = voices[p][h];
+            Voice& v = drills.get().voices[p][h];
             if (v.live && !v.driven)
             {
                 for (int l = 0; l < LayerCount; l++)
@@ -324,7 +316,7 @@ void frame(const SeatStep&)
     }
     for (int h = 0; h < 2; h++)
     {
-        Voice&                  v     = voices[cl.viewentity][h];
+        Voice&                  v     = drills.get().voices[cl.viewentity][h];
         const view::ViewEntity* ve    = on ? view::heldWeapon(h) : nullptr;
         const bool              drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill);
         const int flags = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
@@ -341,7 +333,7 @@ void frame(const SeatStep&)
         const mpavatar::Avatar* av = p != cl.viewentity && seat::localSeatOf(p) < 0 ? mpavatar::of(p) : nullptr;
         for (int h = 0; h < 2; h++)
         {
-            Voice& v = voices[p][h];
+            Voice& v = drills.get().voices[p][h];
             const view::ViewEntity* ve = av && av->valid && mpavatar::drawnNow(p) ? mpavatar::drawnWeapon(p, h) : nullptr;
             const bool drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) &&
                                av->look[h].has(VrGunLook::gunBit);
@@ -362,13 +354,13 @@ float loadOf(int ent, int hand)
     {
         return 0.f;
     }
-    return voices[ent][hand].load;
+    return drills.get().voices[ent][hand].load;
 }
 
 Probe probe(int hand)
 {
     Probe        p;
-    const Voice& v = voices[za::clamp(cl.viewentity, 0, MAX_SCOREBOARD)][hand & 1];
+    const Voice& v = drills.get().voices[za::clamp(cl.viewentity, 0, MAX_SCOREBOARD)][hand & 1];
     for (int l = 0; l < LayerCount; l++)
     {
         p.level[l]     = v.level[l];

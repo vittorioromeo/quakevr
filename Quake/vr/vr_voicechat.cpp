@@ -959,11 +959,12 @@ void captureFrame()
 // Player entity `ent`'s head (his avatar's, or his eyes' height).
 [[nodiscard]] glm::vec3 headOf(int ent)
 {
-    if (!cl_entities || ent <= 0 || ent >= cl.num_entities)
+    const auto* net = seat::netIfMade(voiceSeat().index);
+    if (!net || !net->entities || ent <= 0 || ent >= net->cstate.num_entities)
     {
         return glm::vec3{0.f};
     }
-    const entity_t& e = cl_entities[ent];
+    const entity_t& e = net->entities[ent];
     glm::vec3       at{e.origin[0], e.origin[1], e.origin[2]};
     if (const mpavatar::Avatar* a = mpavatar::of(ent); a && a->valid)
     {

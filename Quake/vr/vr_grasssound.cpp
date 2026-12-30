@@ -165,10 +165,14 @@ void clientReset()
 // seat-shared: a registration, not state.
 mem::Reset clientStateReset{"grasssound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 
+[[nodiscard]] bool rustleEnabled()
+{
+    return vr_grass_sound.value != 0.f && vr_grass_sound_volume.value > 0.f && cls.state == ca_connected && cl.worldmodel;
+}
+
 [[nodiscard]] bool on()
 {
-    return vr_grass_sound.value != 0.f && vr_grass.value != 0.f && vr_grass_sound_volume.value > 0.f &&
-           cls.state == ca_connected && cl.worldmodel;
+    return vr_grass.value != 0.f && rustleEnabled();
 }
 
 void load()
@@ -273,10 +277,10 @@ void emit(const Kind k, const Source s, const glm::vec3& at, const float density
         {
             continue;
         }
-        const seatview_t* sv = V_SeatViewOf(i);
-        if (sv && sv->drawnframes > 0)
+        const seatview_t* view = V_SeatViewOf(i);
+        if (view && view->drawnframes > 0)
         {
-            const float d = glm::length(at - glm::vec3{sv->drawnorg[0], sv->drawnorg[1], sv->drawnorg[2]});
+            const float d = glm::length(at - glm::vec3{view->drawnorg[0], view->drawnorg[1], view->drawnorg[2]});
             dist          = za::min(dist, d);
         }
     }
@@ -410,18 +414,17 @@ void playerFrame(const float dt, const double now)
             st.lying[s] = false;
             continue;
         }
-        const clientseat_t* cs = s == 0 ? cl_seat : seat::netIfMade(s);
+        const clientseat_t* cs = seat::netIfMade(s);
         if (!cs || cs->cstatic.signon != SIGNONS)
         {
             m.has       = false;
             st.lying[s] = false;
             continue;
         }
-        const client_state_t& c = cs->cstate;
-        const entity_t* ent = s == 0 ? (c.viewentity > 0 && c.viewentity < c.num_entities ? &cl_entities[c.viewentity] : nullptr)
-                                     : (c.viewentity > 0 && c.viewentity < c.num_entities && cs->entities
-                                            ? &cs->entities[c.viewentity]
-                                            : nullptr);
+        const client_state_t& c   = cs->cstate;
+        const entity_t*       ent = c.viewentity > 0 && c.viewentity < c.num_entities && cs->entities
+                                        ? &cs->entities[c.viewentity]
+                                        : nullptr;
         if (!ent)
         {
             continue;
@@ -449,9 +452,9 @@ void playerFrame(const float dt, const double now)
             moved(m, Source::Player, feet, speed, dt, feetReach, 1.f, now);
         }
         // Lying down on the grass (your eyes this low over your feet): one crush, again only after you rise.
-        const seatview_t* sv    = s > 0 ? V_SeatViewOf(s) : nullptr;
+        const seatview_t* view  = s > 0 ? V_SeatViewOf(s) : nullptr;
         const float       eyeZ  = s == 0 ? r_refdef.vieworg[2]
-                                         : (sv && sv->drawnframes > 0 ? sv->drawnorg[2] : ent->origin[2] + 22.f);
+                                         : (view && view->drawnframes > 0 ? view->drawnorg[2] : ent->origin[2] + 22.f);
         const float       eyeUp = eyeZ - feet.z;
         const float       lie   = vr_grass_sound_lie_height.value;
         if (st.lying[s] && eyeUp > lie + lieRise)
@@ -890,7 +893,7 @@ void frame(const WorldStep&)
 
 void leaves(const glm::vec3& at, const float speed, double& last, const double now)
 {
-    if (vr_grass_sound.value == 0.f || vr_grass_sound_volume.value <= 0.f || cls.state != ca_connected || !cl.worldmodel)
+    if (!rustleEnabled())
     {
         return;
     }

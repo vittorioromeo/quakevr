@@ -762,7 +762,7 @@ Quake/vr/vr_lightning.cpp|scene ClientScene The map's storm, one sky and one clo
 Quake/vr/vr_lightning_test.cpp|scene ClientScene The storm's test, one at a time, gone with its map.
 Quake/vr/vr_thundersound.cpp|scene ClientScene The thunder at the one listener, stopped with the map.
 Quake/vr/vr_windsound.cpp|scene ClientScene The wind's looping voices at the one listener, stopped with the map.
-Quake/vr/vr_soundmix.cpp|scene ClientScene The Sound Mixer's rules read, Mute and Solo and meters for the one sound output, cleared with the map.
+Quake/vr/vr_soundmix.cpp|scene ClientScene The Sound Mixer's Mute and Solo and meters for the one sound output, cleared with the map.
 Quake/vr/vr_soundmix_test.cpp|scene ClientScene vr_soundmix_test's steps and measurements for the one sound output, cleared with the map.
 Quake/vr/vr_treesway.cpp|scene ClientScene The roots and swings of the map's boughs, found as the brush models' vertices are made.
 Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and burnt: one set of trees for all local views.
@@ -891,3 +891,12 @@ Quake/steam.c|steam_contacts NativeProcess The same: how often it was contacted.
 Quake/game/vr_armedgrunt.cpp|friendReleases SharedWorld Each server monster remembers the blocking actor across its firing checks until the next map or load.
 Quake/game/vr_leanaim.cpp|leanPlayer SharedWorld The authoritative monster tracks one target lifetime across all players on the map.
 Quake/game/vr_stealth.cpp|evidence SharedWorld Monster evidence tracks every player's beams and suspect lifetimes on this server map.
+Quake/vr/vr_voicenotes.cpp|capture Device Opening or closing a physical capture device is serialized across voice chat and voice notes.
+Quake/vr/vr_voice.cpp|voiceCopies ClientScene Both listeners use the same voice samples from the current sound table.
+Quake/vr/vr_music.cpp|musicAsync Process One decoder job feeds the shared music stream. Stopping or seeking joins it before the stream is released.
+Quake/vr/vr_playersteps.cpp|sfxCache ClientScene Sample handles for all local and remote footsteps and scrapes in this client world.
+Quake/vr/vr_rainsound.cpp|scene ClientScene The rain mix follows weather in the client world and is shared by the local listeners.
+Quake/vr/vr_slidesound.cpp|voices ClientScene The mixer tracks one slide and crawl sound per player entity for all listeners in this world.
+Quake/vr/vr_soundmix.cpp|rulesCache AssetCache Sound file category rules from the mounted game data apply to every local listener.
+Quake/vr/vr_drillsound.cpp|drills ClientScene The shared mix follows both hands of each player entity and releases the drill loops with the map.
+Quake/vr/vr_gunsfx.cpp|layers ClientScene Layer sound handles shared by all gunshots are valid for one client world.

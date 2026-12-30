@@ -32,6 +32,7 @@
 #include "vr_view.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_mem.hpp"
+#include "vr_client_scene.hpp"
 #include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
@@ -434,29 +435,28 @@ struct LayerCacheEntry
     const char* name{nullptr};
     sfx_t*      sfx{nullptr};
 };
-constexpr int   layerCacheMax = 32;
-LayerCacheEntry layerCache[layerCacheMax]{};
-int             layerCacheCount = 0;
-
-void resetLayerCache()
+constexpr int layerCacheMax = 32;
+struct LayerCache
 {
-    layerCacheCount = 0;
-}
-mem::Reset gunsfxLayerCacheReset{"gunsfx_layers", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetLayerCache};
+    LayerCacheEntry entries[layerCacheMax]{};
+    int             count{};
+};
+mem::ClientScene<LayerCache> layers{"gunsfx_layers"};
 
 [[nodiscard]] sfx_t* cachedLayerSfx(const char* name)
 {
-    for (int i = 0; i < layerCacheCount; i++)
+    auto& cache = layers.get();
+    for (int i = 0; i < cache.count; i++)
     {
-        if (layerCache[i].name == name)
+        if (cache.entries[i].name == name)
         {
-            return layerCache[i].sfx;
+            return cache.entries[i].sfx;
         }
     }
     sfx_t* sfx = S_PrecacheSound(name);
-    if (sfx && layerCacheCount < layerCacheMax)
+    if (sfx && cache.count < layerCacheMax)
     {
-        layerCache[layerCacheCount++] = LayerCacheEntry{name, sfx};
+        cache.entries[cache.count++] = LayerCacheEntry{name, sfx};
     }
     return sfx;
 }

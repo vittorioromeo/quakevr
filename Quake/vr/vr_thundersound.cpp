@@ -237,9 +237,9 @@ void after(const lightning::Strike& s)
     }
 }
 
-void frame(const glm::vec3& head)
+void frame(const glm::vec3& head, bool signedOn)
 {
-    if (!lightning::stormy() || cls.signon != SIGNONS)
+    if (!lightning::stormy() || !signedOn)
     {
         if (state().loaded)
         {
