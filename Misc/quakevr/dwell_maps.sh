@@ -2,7 +2,7 @@
 # dwell_maps.sh [frames]: Dwell P1b's acceptance (DWELL.md P1b). Two Copper custom maps from the Map Library (Ancient,
 # Underdark Overbright's udob1: copper_custom_setup.py installs them into the test base) played the same way first;
 # then Dwell's campaign (vr_campaign_native dwell), each of its
-# 24 maps loaded (skill 1), saved 3 frames after spawn (scratch/dwell_maps/), its ruleset printed, then run `frames`
+# 24 maps loaded (skill 1), saved after spawn (scratch/dwell_maps/), its ruleset printed, then run `frames`
 # game frames (default 600); then the exit chain (start's first exit, d1m1's exit), three saves loaded back, and a
 # verdict line. dwell_maps.py reads the log and the saves: missing spawn functions per map (only Dwell's own 14
 # classnames may miss: P2), errors, monsters (live + waiting for their trigger), coop-only placements present.
@@ -29,7 +29,10 @@ S="$S;echo dwell: map start;vr_campaign_native dwell;wait30"
 for m in $MAPS; do
     # (saved 15 frames after `map`: d2m8's 4,000 edicts' signon puts the player in about 8 frames after it, and a save
     # without him fails. vr_waitprint on "entered the game" does not see that line: it is printed off the main thread.)
-    S="$S;echo dwell: map $m;map $m;wait15;save dwc_$m;vr_ruleset_info;wait$FR;echo dwell: ran $m"
+    # Let all seven guards in D2M1 reach the floor and tick their liquid checks.
+    settle=15
+    if [ "$m" = d2m1 ]; then settle=90; fi
+    S="$S;echo dwell: map $m;map $m;wait$settle;save dwc_$m;vr_ruleset_info;wait$FR;echo dwell: ran $m"
 done
 S="$S;map start;wait30;vr_goto_exit;wait90;echo dwell: chain start exit;vr_ruleset_info"
 S="$S;map d1m1;wait30;god;vr_goto_exit;wait90;echo dwell: chain d1m1 exit;vr_ruleset_info"

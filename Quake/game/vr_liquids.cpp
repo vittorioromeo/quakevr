@@ -231,6 +231,14 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		qc::VR_Status_Soak (e, level);
 	}
 	float kind = G->vr_liquid_type;
+	// Keep the wet status above. A Copper monster can wade out of its
+	// starting pool, but going back in or entering another hazard hurts.
+	if ((int)e->cu_customflags & (int)qk::cu_CFL_LIQUID_IMMUNE)
+	{
+		if (kind == e->vr_liquid_in || qc::CU_Run (e))
+			return;
+		e.set (&qfields::cu_customflags, (float)((int)e->cu_customflags & ~(int)qk::cu_CFL_LIQUID_IMMUNE));
+	}
 	if (((kind == qk::CONTENT_WATER) && (level == 3.0f)) && hurt)
 	{
 		if (!QI (E (e)->vr_liquid_air))

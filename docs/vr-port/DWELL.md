@@ -362,6 +362,9 @@ against ours.
 - **Monsters** (our monster start, `ai_*` and `T_Damage`, so stealth, smarter AI, infighting and parries work): the
   Kamikaze (40 health; bursts for 60 within 32 units, falling to 0 at 190), the Brute (600), the Construct (600, a
   flyer).
+- **Guards in liquid**. Under Copper rules, walking and flying monsters that start in slime, lava or fully underwater
+  keep their health while in that liquid. Leaving it clears the protection. Wet status still applies. D2M1 starts
+  three ogres and two death knights in slime and two enforcers underwater. `dwell_maps.py` checks all seven.
 - **Bosses** (`dw_bosses.cpp`): the Awoken (`d1end`, three phases through `th_survive`, a generic field: a monster's
   refusal to die) and the Sculptor (`d2end`).
 - **Powerups**: Haste 20 s (refire x0.6), Berserk 30 s (melee x11, damage taken halved), Wetsuit 60 s (breath, a swim

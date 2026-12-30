@@ -18,12 +18,33 @@ DWELL_OWN = {"monster_kamikaze", "monster_brute", "monster_excavator", "monster_
 MAP_OWN = {("ancient", "OBJECT ERROR in cu_target_state")}
 
 
-def save_census(path):
-    live = waiting = coop_only = ents = 0
+def save_entities(path):
     with open(path, encoding="latin1") as f:
         text = f.read()
     for block in re.findall(r"\{([^{}]*)\}", text):
-        kv = dict(re.findall(r'"([^"]*)"\s+"([^"]*)"', block))
+        yield dict(re.findall(r'"([^"]*)"\s+"([^"]*)"', block))
+
+
+def d2m1_guards(path):
+    # Skill 1. The slime burns immediately. The submerged pair start a
+    # drowning timer long before the player reaches their pool.
+    safe = collections.Counter()
+    for kv in save_entities(path):
+        cls = kv.get("classname")
+        kind = float(kv.get("vr_liquid_in", 0))
+        in_slime = kind == -4 and cls in ("monster_ogre", "monster_hell_knight")
+        in_pool = kind == -3 and cls == "monster_enforcer" and float(kv["origin"].split()[2]) < 0
+        if not (in_slime or in_pool):
+            continue
+        if (float(kv.get("health", 0)) == float(kv.get("max_health", -1))
+                and not float(kv.get("vr_liquid_air", 0)) and not float(kv.get("vr_ag_saw_snd", 0))):
+            safe[cls] += 1
+    return safe == {"monster_ogre": 3, "monster_hell_knight": 2, "monster_enforcer": 2}
+
+
+def save_census(path):
+    live = waiting = coop_only = ents = 0
+    for kv in save_entities(path):
         cls = kv.get("classname", "")
         if not cls:
             continue
@@ -86,6 +107,8 @@ def main():
         own = sum(v for k, v in miss.items() if k in DWELL_OWN)
         sav = os.path.join(saves, "dwc_%s.sav" % mp)
         live, waiting, coop, _ = save_census(sav) if os.path.isfile(sav) else (-1, -1, -1, -1)
+        if mp == "d2m1" and live >= 0 and not d2m1_guards(sav):
+            errors.append((mp, "D2M1 guards in slime and water must start at full health with air and silent saws"))
         errs = [e for e in errors if e[0] == mp]
         ok = not bad and not own and coop == 0 and mp in ran and ruleset.get(mp) == "Copper" and not errs  # (P2a: Dwell's own spawn too)
         passed += ok

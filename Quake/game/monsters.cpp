@@ -76,6 +76,23 @@ void monster_death_use ()
 	qc::SUB_UseTargets ();
 }
 
+// Copper maps place live monsters in hazards (cu_monster_start_go). Sample
+// after floor placement, including deferred spawns. Dwell also places guards
+// fully underwater, where Quake VR would otherwise drown them before a fight.
+static void copperSpawnLiquid (Ent monster)
+{
+	if (!qc::CU_Rules ())
+		return;
+
+	const float kind = qc::VR_Liquid_AtFeet (monster);
+	if (kind == qk::CONTENT_SLIME || kind == qk::CONTENT_LAVA ||
+	    (kind == qk::CONTENT_WATER && qc::VR_Liquid_Level (monster) == 3.0f))
+	{
+		monster.set (&qfields::cu_customflags, (float)((int)monster->cu_customflags | (int)qk::cu_CFL_LIQUID_IMMUNE));
+		monster.set (&qfields::vr_liquid_in, kind);
+	}
+}
+
 // monsters.qc:73
 void walkmonster_start_go ()
 {
@@ -104,6 +121,7 @@ void walkmonster_start_go ()
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	QSETF (G->self, fld::flags, 186732, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
+	copperSpawnLiquid (game::self ());
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
 		game::self ().set (&qfields::movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
@@ -201,6 +219,7 @@ void flymonster_start_go ()
 	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	QSETF (G->self, fld::flags, 186887, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
+	copperSpawnLiquid (game::self ());
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
 		bi::dprint (QS ("flymonster in wall!\n"));
