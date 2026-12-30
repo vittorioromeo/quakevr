@@ -228,8 +228,8 @@ za::Vector<Item> pageDebugViews()
                   "a candidate (a hand or its gun in it, another deeper), green where a hand is (holding a gun: where it "
                   "goes when let go); white dots: the hand and its gun's grip and body. Sizes: Immersion > Holster Zones."),
         toggle("Show Holster Item Boxes", vr_holster_zones_show_items)
-            .help("vr_holster_zones_show_items: each zone's box as for a hand carrying an ammo box, a health box or a "
-                  "backpack (vr_holster_zone_item_*), magenta, on you and on the menu's body clone."),
+            .help("Shows storage zones for ammo, health, backpacks, keys and similar pickups in magenta on you "
+                  "and the menu's body clone (vr_holster_zone_item_*)."),
         command("Print Holster Zones", "vr_holster_zones_report")
             .help("vr_holster_zones_report: each zone's middle and size (units from the eyes) and how deep each hand's "
                   "points are in each (under 1: inside), the old spheres' share beside."),

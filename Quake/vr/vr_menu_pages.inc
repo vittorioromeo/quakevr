@@ -2513,8 +2513,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         items.pushBack(
             slider("Item Size", item, 1.f, 3.f, 0.05f, "%.2fx")
                 .extend(0.25f, 5.f)
-                .help("Carrying an ammo box, a health box or a backpack to put away: the box this much larger about its "
-                      "middle (a gun, a key or a grenade: as set above). 1: no larger."));
+                .help("Scales the zone around its center for ammo, health, backpacks and pickups like keys and runes. "
+                      "1 keeps the original size. Guns and grenades always use the original size."));
     };
     kind("Hip Holsters",
          vr_hip_holster_thresh,

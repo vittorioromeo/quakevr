@@ -7,7 +7,7 @@
 // way to its muzzle, the muzzle) for the holsters, the hand for the pouches, which only a hand without a gun can have
 // (a gun goes to a holster; the pouches give and take rounds, magazines and grenades). The zone a hand had keeps it
 // while within vr_holster_zone_hysteresis more of its size, and wins until another is that much deeper. A hand carrying
-// an ammo box, a health box or a backpack (STAT_QVR_CARRYITEM) has every box vr_holster_zone_item_<kind> times larger
+// supplies or a holster pickup such as a key (STAT_QVR_CARRYITEM) has every box vr_holster_zone_item_<kind> times larger
 // about its middle; a hand without a gun also has a sphere of vr_holster_zone_handle_radius round each holstered gun's
 // grip as drawn (publishGrip) as that holster's zone.
 // vr_holster_zones 0: the old spheres (body.cpp's hotspot: the hand's distance over the reach). vr_holster_zones_show:

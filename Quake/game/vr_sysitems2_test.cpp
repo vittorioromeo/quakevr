@@ -12,6 +12,7 @@
 //           touch as th_die, and a touch takes it (no itemTouch <-> VR_Carry_Handtouch loop)
 // Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h" // (itemTouch)
 #include "decls/items.h"
 #include "decls/vr.h"
@@ -40,18 +41,31 @@ constexpr float solidTrigger = 1.0f;
 
 using game::check;
 
+// Exercise the actual per-hand mask sent to the holster zones without changing the player's grip.
+float itemZones (Ent off, Ent main)
+{
+	const Ent holder = bi::spawn ();
+	holder.set (&qfields::offhand_held, off);
+	holder.set (&qfields::mainhand_held, main);
+	qc::VR_Carry_ItemsFrame (holder);
+	const float mask = holder->vr_carry_items;
+	bi::remove (holder);
+	return mask;
+}
+
 bool can (Ent p, Ent e, float how)
 {
 	return qc::VR_Grab_CanTake (p, e, how) != 0.0f;
 }
 
 // A Quake item at `at`, spawned as a map's (VR_ITT_Spawn's way): bare until VR_PickupObj_Place's think2 (0.3 s on).
-Ent item (const char* cls, const glm::vec3& at, void (*spawnFn) (Ent))
+Ent item (const char* cls, const glm::vec3& at, void (*spawnFn) (Ent), float spawnflags = 0)
 {
 	const Ent self0 = game::self ();
 	const Ent it = bi::spawn ();
 	bi::setorigin (it, at);
 	it.set (&qfields::classname, Str::engine (cls));
+	it.set (&qfields::spawnflags, spawnflags);
 	game::glob<QG_VIEW> ().self = it;
 	spawnFn (it);
 	qc::VRPlaceItemNow ();
@@ -99,7 +113,8 @@ void VR_SysItems2Test_Start ()
 
 	// rules + flat: a bare key, a bare Quad, a health box, a barrel
 	{
-		const Ent key = item ("item_key1", base + glm::vec3 (64.0f, 0.0f, 0.0f), qc::item_key1);
+		// 64 units to the east is inside the wall at E1M1's start.
+		const Ent key = item ("item_key1", base + glm::vec3 (32.0f, 0.0f, 0.0f), qc::item_key1);
 		const Ent quad = item ("item_artifact_super_damage",
 		                       base + glm::vec3 (0.0f, 64.0f, 0.0f),
 		                       qc::item_artifact_super_damage);
@@ -107,6 +122,8 @@ void VR_SysItems2Test_Start ()
 		const Ent bar = bi::spawn ();
 		bi::setorigin (bar, base + glm::vec3 (0.0f, -64.0f, 16.0f));
 		qc::vr_barrel (bar);
+		check (itemZones (bar, hp) == 2, "zones: health gets extra reach, a barrel does not");
+		check (itemZones (hp, hp) == 0, "zones: no extra reach during a two-hand carry");
 		Con_Printf (
 		    "sysitems2_test: rules: key hand %d flat %d force %d touch %d; quad flat %d force %d; health flat %d; "
 		    "barrel hand %d flat %d touch %d\n",
@@ -159,6 +176,25 @@ void VR_SysItems2Test_Start ()
 		bi::remove (bar);
 	}
 
+	// Physical inventory pickups share the supply zones. A map weapon and a grenade use their own handling.
+	{
+		const Ent gold = item ("item_key2", base + glm::vec3 (0, 64, 0), qc::item_key2);
+		const Ent rune = item ("item_sigil", base + glm::vec3 (0, -48, 16), qc::item_sigil, 1);
+		const Ent gun = bi::spawn ();
+		const Ent grenade = bi::spawn ();
+		bi::setmodel (gun, Str::engine ("progs/player.mdl"));
+		bi::setmodel (grenade, Str::engine ("progs/player.mdl"));
+		gun.set (&qfields::vr_pickup_obj, qk::QVR_PICKUPOBJ_WEAPON);
+		grenade.set (&qfields::vr_grenade, 1.0f);
+		const bool physical = qvr::vr_item_objects.value != 0.0f;
+		check (itemZones (gold, rune) == (physical ? 3 : 0), "zones: gold key and rune follow physical pickup mode");
+		check (itemZones (gun, grenade) == 0, "zones: no extra reach for weapons or grenades");
+		bi::remove (gold);
+		bi::remove (rune);
+		bi::remove (gun);
+		bi::remove (grenade);
+	}
+
 	// ad: AD's groups as hand pickups
 	{
 		const bool objects = qvr::vr_item_objects.value != 0.0f;
@@ -197,6 +233,10 @@ void VR_SysItems2Test_Start ()
 		            arm->vr_wearable);
 		check (!objects || artHeld, "ad: placed, an artifact is held by its carry, AD's touch its carry_use");
 		check (!wear || arm->vr_wearable != 0.0f, "ad: placed, AD armour is wearable");
+		check (itemZones (key, arm) == (objects ? 1 : 0), "zones: only the physical key gets extra reach, never armour");
+		check (itemZones (art, key) == (objects ? 3 : 0), "zones: an artifact and a key enlarge both hands independently");
+		check (!qc::VR_Carry_IsCollectable (key, 1) && !qc::VR_Carry_IsCollectable (art, 1),
+		       "zones: extra reach does not auto-collect holster pickups");
 		check (!objects || (can (p, art, VR_GRAB_HAND) && can (p, art, VR_GRAB_FLAT)),
 		       "ad: a VR hand's and the flat grab's");
 		bi::remove (art);

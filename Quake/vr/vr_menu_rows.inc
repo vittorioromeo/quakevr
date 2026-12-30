@@ -9829,8 +9829,8 @@ QVR_TOGGLE(vr_holster_zones_show,
            "menu too.")
 QVR_TOGGLE(vr_holster_zones_show_items,
            "Show Item Boxes",
-           "Each zone's box as for a hand carrying an ammo box, a health box or a backpack (its Item Size below), "
-           "in magenta, on you and on the clone. Also while an Item Size is chosen.")
+           "Shows the storage zones for ammo, health, backpacks, keys and similar pickups in magenta on you and "
+           "the clone. Also shown while adjusting Item Size.")
 QVR_TOGGLE(vr_holster_zone_hand_point,
            "Hand Point",
            "A hand holding a gun is tested at its palm as drawn too, beside the gun's grip and body: the hand in a "

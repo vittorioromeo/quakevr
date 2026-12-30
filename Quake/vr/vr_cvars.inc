@@ -1878,10 +1878,8 @@ QVR_CVAR(vr_holster_zone_grenade_z, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_holster_zone_grenade_depth, "0.85", CVAR_ARCHIVE)
 QVR_CVAR(vr_holster_zone_grenade_width, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_holster_zone_grenade_height, "1", CVAR_ARCHIVE)
-// A hand carrying a thing to put away (an ammo box, a health box, a backpack: STAT_QVR_CARRYITEM, QC VR_Carry_IsCollectable)
-// has each kind's zone this much larger about its middle (2026-10-17: "I drop a lot of items I want to collect"); not
-// a gun, a key, a grenade or anything else held. The ammo pouch's is for an ammo box (it takes those; anything else
-// let go of there goes into the pack too). 1: as a gun's.
+// VR_Carry_ItemsFrame enlarges each zone around its center for ammo, health, backpacks and physical
+// holster pickups such as keys and runes. Guns, grenades, wearable armour and props keep the base size.
 QVR_CVAR(vr_holster_zone_item_hip, "1.75", CVAR_ARCHIVE)
 QVR_CVAR(vr_holster_zone_item_upper, "1.75", CVAR_ARCHIVE)
 QVR_CVAR(vr_holster_zone_item_shoulder, "2.5", CVAR_ARCHIVE)

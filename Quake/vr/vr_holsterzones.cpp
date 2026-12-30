@@ -220,7 +220,7 @@ void frameOf(const hands::State& s, int zone, const glm::vec3& pivot, glm::vec3&
     }
 }
 
-// A hand carrying an ammo box, a health box or a backpack: its zones' size, times (vr_holster_zone_item_*).
+// Zone scale for a hand putting away supplies or a holster pickup such as a key.
 [[nodiscard]] float itemScale(int zone)
 {
     const cvar_t& c = zone == body::LeftHip || zone == body::RightHip             ? vr_holster_zone_item_hip

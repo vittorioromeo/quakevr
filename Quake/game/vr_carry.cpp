@@ -2184,26 +2184,16 @@ float VR_Carry_IsCollectable (Ent e, float xBackpack)
 void VR_Carry_ItemsFrame (Ent self)
 {
 	QCPP_FN (VR_Carry_ItemsFrame);
-	float ternary, ternary_77502;
-	int a = self->offhand_held.ofs ();
-	int b = self->mainhand_held.ofs ();
-	if (a != b && qc::VR_Carry_IsCollectable (Ent (a), 1.0f))
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	if (a != b && qc::VR_Carry_IsCollectable (Ent (b), 1.0f))
-	{
-		ternary_77502 = 2.0f;
-	}
-	else
-	{
-		ternary_77502 = 0.0f;
-	}
-	self.set (&qfields::vr_carry_items, ternary + ternary_77502);
+	// Match VR_Hand_StowAt without making keys and other holster pickups eligible for auto-collection.
+	const auto itemZone = [] (Ent e) {
+		return e && e->model.bits () &&
+		       (e->vr_pickup_obj == qk::QVR_PICKUPOBJ_HOLSTER || qc::VR_Carry_IsCollectable (e, 1.0f));
+	};
+	const Ent off = self->offhand_held;
+	const Ent main = self->mainhand_held;
+	// An object shared by both hands is still being carried when one hand lets go.
+	const int mask = off == main ? 0 : (itemZone (off) ? 1 : 0) | (itemZone (main) ? 2 : 0);
+	self.set (&qfields::vr_carry_items, float (mask));
 }
 
 // vr_carry.qc:1615
@@ -2364,7 +2354,7 @@ float VR_Carry_GivenHeld (Ent self, float xHand, Ent xBox)
 bool VR_Hand_StowAt (Ent p, float xHand, Ent box)
 {
 	QCPP_VM ();
-	if (E (box)->vr_pickup_obj == 3.0f) // QVR_PICKUPOBJ_HOLSTER
+	if (E (box)->vr_pickup_obj == qk::QVR_PICKUPOBJ_HOLSTER)
 	{
 		qc::VR_PickupObj_Holster (xHand, box);
 		return true;
