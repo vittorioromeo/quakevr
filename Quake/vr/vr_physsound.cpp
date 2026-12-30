@@ -677,22 +677,7 @@ void slide(int num, Material material, float mass, float slip, float press, cons
     {
         return;
     }
-    for (Slide& s : state.slides)
-    {
-        if (s.num == num)
-        {
-            if (scrapeVolume(material, mass, slip, press) > scrapeVolume(s.material, s.mass, s.slip, s.press))
-            {
-                s.material = material;
-                s.mass     = mass;
-                s.slip     = slip;
-                s.press    = press;
-                s.at       = at;
-                s.body     = body;
-            }
-            return;
-        }
-    }
+    // The active-slot walk publishes one slide per edict, using its strongest contact or ragdoll part.
     state.slides.pushBack({num, material, mass, slip, press, at, body});
 }
 
