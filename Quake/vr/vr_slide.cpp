@@ -34,6 +34,7 @@
 #include "vr_playersteps.hpp"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_units.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -144,6 +145,7 @@ struct VrTest
     int    index{0};
     double phaseAt{0.0};
     int    frame{0};
+    float  crouchWas{};
     float  slideWas{0.f}; // vr_slide, vr_snap_turn, vr_slide_camera before
     float  snapWas{0.f};
     float  cameraWas{1.f};
@@ -582,10 +584,11 @@ void testFrame()
             break;
         default:
         {
-            char cmd[96];
+            char cmd[256];
             q_snprintf(cmd,
                        sizeof(cmd),
-                       "vr_mock_look 0 0\nvr_mock_stick main 0 0\nvr_mock_stick off 0 0\nvr_slide %g\nvr_snap_turn %g\nvr_slide_camera %g\nvr_slide_legs %g\nvr_flat_slide_steer %g\n",
+                       "vr_crouch_button %g\nvr_mock_look 0 0\nvr_mock_stick main 0 0\nvr_mock_stick off 0 0\nvr_slide %g\nvr_snap_turn %g\nvr_slide_camera %g\nvr_slide_legs %g\nvr_flat_slide_steer %g\n",
+                       t.crouchWas,
                        t.slideWas,
                        t.snapWas,
                        t.cameraWas,
@@ -632,6 +635,7 @@ void vrTest_f()
         return;
     }
     vrTest           = VrTest{};
+    vrTest.crouchWas = vr_crouch_button.value;
     vrTest.slideWas  = vr_slide.value;
     vrTest.snapWas   = vr_snap_turn.value;
     vrTest.cameraWas = vr_slide_camera.value;
@@ -639,7 +643,8 @@ void vrTest_f()
     vrTest.steerWas  = vr_flat_slide_steer.value;
     vrTest.phase     = 1;
     vrTest.phaseAt   = svstatus::local().mapTime;
-    Cbuf_InsertText("vr_slide 0\n");
+    // The disabled-slide case exercises the original +movedown binding, without a crouch toggle.
+    Cbuf_InsertText("vr_crouch_button 0\nvr_slide 0\n");
     slidePlace();
 }
 
