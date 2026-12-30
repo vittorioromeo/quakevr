@@ -6680,15 +6680,26 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                                                       sideOf * poseNum(vr_flat_guard_out),
                                                       -poseNum(vr_flat_guard_down)} *
                                             span;
-                // Rotate the guard around the eye, keeping the fist's place in the view even looking down.
-                // Use the weapon pose's reach limit, leaving the relaxed arm and its walk swing body-relative.
-                const glm::vec3 root = shoulder(s, h) - s.head;
-                const glm::vec3 pivot{glm::dot(root, levelFwd), 0.f, root.z};
-                const glm::quat pitch = glm::angleAxis(glm::radians(placeAngles.x), glm::vec3{0.f, 1.f, 0.f});
-                const glm::vec3 guard = pitch * (pivot + guardAt) - pivot;
-                at                    = relaxedAt + (guard - relaxedAt) * g + swing;
-                pitchTo               = mixed(vr_flat_relaxed_pitch, vr_flat_guard_pitch) + placeAngles.x * g;
-                rollTo                = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
+                // Near level the guard follows the eye. Looking down, that arc folds the wrists into
+                // the armpits. Move the pivot to the shoulders so the fists reach down in front of
+                // the belt. Overhead, keep a little of the eye's arc to clear the face.
+                constexpr float guardDownLimit = 65.f;
+                const glm::vec3 root           = shoulder(s, h) - s.head;
+                const float steep    = propFist ? 0.f : geom::smoothstep(15.f, guardDownLimit, glm::abs(placeAngles.x));
+                const bool  overhead = placeAngles.x < 0.f;
+                const float shoulderShare = steep * (overhead ? 0.9f : 1.f);
+                const glm::vec3 pivot     = glm::vec3{glm::dot(root, levelFwd), 0.f, root.z} * (1.f - shoulderShare);
+                // Stop the guard at the belt even when vr_flat_pose_pitch lets weapons turn farther.
+                const float     guardPitch = propFist ? placeAngles.x : za::min(placeAngles.x, guardDownLimit);
+                const glm::quat pitch      = glm::angleAxis(glm::radians(guardPitch), glm::vec3{0.f, 1.f, 0.f});
+                // Reach above the head, or clear the belt and holsters on the way down.
+                const glm::vec3 reachBy = overhead ? glm::vec3{0.f, 0.f, 0.28f} : glm::vec3{0.16f, 0.f, 0.f};
+                const glm::vec3 guard   = pitch * (pivot + guardAt) - pivot + reachBy * (steep * natural);
+                at                      = relaxedAt + (guard - relaxedAt) * g + swing;
+                // Straighten the wrist as the arm rises above the shoulder.
+                const float wrist = overhead ? 15.f * steep : 0.f;
+                pitchTo           = mixed(vr_flat_relaxed_pitch, vr_flat_guard_pitch) + (guardPitch + wrist) * g;
+                rollTo            = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
                 // tpbody: the relaxed arm swings with the walk, opposite its leg (armSwing); lying down, the hands crawl
                 // (crawlPose). Not a bot's (its body is posed from the server's own gait), not under a punch or a shove.
                 if (!punching(h) && !shoving(h))

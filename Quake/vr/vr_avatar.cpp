@@ -1202,7 +1202,11 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     // The neck spans the rest of the way to the top of the neck; the head sits there. Neither is
     // drawn in 1P: the eyes are inside them.
-    // Bias the neck upright at steep angles. Remote flat eyes and sights also constrain the head.
+    // Let the lower neck lead a downward look. Keeping it vertical and rotating only at the
+    // skull buries the chin in the collar. Leave the eye, shoulders and weapon aim in place.
+    constexpr float flatNodLimit = 40.f;
+    const float nod = flatBody ? geom::smoothstep(5.f, flatNodLimit, s.headAngles.x) * (1.f - lying) * (1.f - water.swim)
+                               : 0.f;
     Bone& n = b.bones[Neck];
     n       = Bone{};
     n.pos   = childPos(b, Neck);
@@ -1213,7 +1217,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         const float     lookSteep    = za::clamp((za::abs(s.headAngles.x) - 15.f) / 70.f, 0.f, 1.f);
         const float     upShare      = za::min(0.88f, uprightBlend + 0.25f * lookSteep * (1.f - lying));
         const glm::vec3 neckDir      = safeNormalize(glm::mix(b.bones[Chest].rot[0], UP, upShare), UP);
-        const glm::vec3 attachedHead = n.pos + neckDir * neckLen;
+        const glm::vec3 attachedHead = n.pos + neckLen * (neckDir + nod * (0.6f * nf + 0.22f * UP));
         // A remote flat player's camera already includes the crouch and neck
         // offsets. Anchor the eyes there independently of the chest animation,
         // keeping the cheek offset only while the stock is shouldered.
@@ -1242,7 +1246,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     Bone& h = b.bones[Head];
     h       = Bone{};
     h.pos   = headAt;
-    // (terrainik4/5) Clamp visual Head bone pitch to natural human neck range (-55..+50 deg) when upright, and apply
+    // (terrainik4/5) Clamp visual Head bone pitch to natural human neck range when upright, and apply
     // coherent strafe/curve head roll matching the camera roll when vr_body_head_strafe_roll > 0.
     float headRoll = s.headAngles.z;
     if (vr_body_head_strafe_roll.value != 0.f && !posingOther() && localFlat() && lying < 0.5f && water.swim < 0.5f &&
@@ -1251,7 +1255,9 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         headRoll += V_CalcRoll(cl_entities[cl.viewentity].angles, cl.velocity) *
                     za::clamp(vr_body_head_strafe_roll.value, 0.f, 2.f);
     }
-    const float headPitch = (lying < 0.5f && water.swim < 0.5f) ? za::clamp(s.headAngles.x, -55.f, 50.f) : s.headAngles.x;
+    const float headPitch = (lying < 0.5f && water.swim < 0.5f)
+                                ? za::clamp(s.headAngles.x, -55.f, flatBody ? flatNodLimit : 50.f)
+                                : s.headAngles.x;
     if (headPitch != s.headAngles.x || headRoll != s.headAngles.z)
     {
         glm::vec3 vhf, vhr, vhu;

@@ -1045,6 +1045,10 @@ up out of the pose over `vr_flat_empty_take_time` (0.1 s; 0 at once, as before).
 pose: the hand leaves the rest for it and comes back after. Debug > Reports: Flatscreen Fly Camera: Look at Me
 (`vr_flat_flycam_place`) puts the fly camera in front of you to look at the pose.
 
+As the view tilts away from level, the empty fists gradually pivot around the shoulders. Looking down brings them
+in front of the belt with the elbows by the ribs. Looking up raises them overhead. With or without a weapon, the neck
+leans forward on a downward look to keep the face clear of the collar. The camera and weapon aim stay on the view line.
+
 ## The speed FOV
 
 `vr_flat_speed_fov 1` (Locomotion > Desktop Screen Play; `vr_flatspeedfov.cpp`): faster than a run along the floor the
@@ -1655,7 +1659,7 @@ an item, a carried body, a stuck blade; vr_flatplay.cpp `fistsOnly`):
   `vr_flat_fist_guard_push` (1). From the sides and behind, the headset's rules. `vr_flat_fist_guard` 0: the right button
   the left hand's punch. The pose is also the headset's crossed arms (`VR_Parry_ArmsCrossed`: wrists 5 apart, crossed).
 - Tunables > Flatscreen > Fists: Jabs and Guard. `vr_flatplay_status` prints `fists:` (jabs, the guard's share) and
-  `fist guard:` (the main fist off the off fist). Test: `Misc/quakevr/flatfists_test.sh` (17 checks).
+  `fist guard:` (the main fist off the off fist). `Misc/quakevr/flatfists_test.sh` also checks the arm and neck poses at steep angles.
 
 ## Game rules that differ from the headset's
 

@@ -38,15 +38,27 @@ SC="$SC; echo ff: guard; +offhandattack; wait20; vr_flatplay_status; -offhandatt
 SC="$SC; impulse 174; wait30; $grunt; echo ff: offgun; vr_flat_punch v; wait60; vr_test_kill 1; wait5"
 SC="$SC; impulse 170; impulse 154; wait30; $grunt; echo ff: maingun; vr_flat_punch v; wait60; vr_test_kill 1; wait5"
 SC="$SC; impulse 174; wait30; $grunt; echo ff: dual; vr_flat_punch v; wait60; vr_test_kill 1; wait5"
+SC="$SC; setpos 0 260 25 85 90 0; wait35; echo ff: armeddown; vr_body_neck_report"
+SC="$SC; impulse 150; impulse 170; wait35; echo ff: down; vr_body_neck_report; vr_debug_arm 1; wait4"
+SC="$SC; setpos 0 260 25 -85 90 0; wait35; echo ff: up; vr_debug_arm 1; wait4"
 SC="$SC; echo ff: done; toggleconsole; quit"
 bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "$SC" -QuitOn "^ff: done" -Timeout 240 \
-    -Filter '^ff:|^flatplay: (main|off) punch|^flatmelee: (main|off) punch|^flatfists|^  fist|^Damage:|ERROR|CRASH' > "$L" 2>&1
+    -Filter '^ff:|^flatplay: (main|off) punch|^flatmelee: (main|off) punch|^flatfists|^  fist|^Damage:|^arm [LR] S |^vr_body_neck_report:|ERROR|CRASH' > "$L" 2>&1
 # The lines of one block: from its marker to the next.
 block() { awk -v m="ff: $1" '$0==m || $0==m" "{on=1;next} /^ff:/{on=0} on' "$L"; }
 ok() { awk "BEGIN { exit !(${1}) }" && echo 1 || echo 0; }
 hands() { block "$1" | grep -a "^flatplay: .* punch (the left button" | awk '{ print $2 }' | tr '\n' ' '; }
 alternates() { awk -v s="$1" 'BEGIN { n = split(s, a, " "); if(n < 2) exit 1; for(i = 2; i <= n; i++) if(a[i] == a[i-1]) exit 1; exit 0 }' && echo 1 || echo 0; }
 check $(grep -aq "^ff: done" "$L" && echo 1 || echo 0) "run 1 reached its end"
+# vr_debug_arm reports shoulder, elbow, initial elbow and wrist in chest space (cm, forward/left/up).
+down=$(block down | awk '/^arm [LR] S / && $10 < $6-18 && $8 > $4-14 && $18 < $6-24 && $16 > $4+8 {seen[$2]=1} END {print seen["L"]+seen["R"]}')
+up=$(block up | awk '/^arm [LR] S / && $10 > $6 && $18 > $6+25 && $18-$6 > $16-$4 {seen[$2]=1} END {print seen["L"]+seen["R"]}')
+check $(ok "$down == 2") "looking down, elbows by the ribs and both wrists low in front"
+check $(ok "$up == 2") "looking up, elbows raised and both wrists reaching more up than forward"
+for pose in armeddown down; do
+    nod=$(block "$pose" | awk '/^vr_body_neck_report:/ && $10=="(forward" {print $11+0; exit}')
+    check $(ok "${nod:-0} > 10") "lower neck bends forward on a downward look ($pose, ${nod:-?} degrees)"
+done
 p=$(hands presses)
 check $([ "$p" = "main off main " ] && echo 1 || echo 0) "three presses: main, off, main (${p:-none})"
 hl=$(hands held); hn=$(wc -w <<<"$hl")
