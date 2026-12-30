@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 
 
-def run(args, name, scene, flat=False, game=None):
+def run(args, name, scene, flat=False, game=None, sound=False):
     commands = []
     script = ("vr_backend mock;sv_autosave 0;vr_mock_fast 2;vr_mock_eye_size 256;"
               "vr_fixed_frames 1;" + scene + ";echo FIXED_SCENE_DONE;disconnect;wait5;quit")
@@ -19,9 +19,12 @@ def run(args, name, scene, flat=False, game=None):
         cfg.write("\n".join(commands) + "\n")
     try:
         env = dict(os.environ, QVR_TEST_HIDDEN="1", QVR_NO_ERROR_DIALOG="1", QVR_TEST_BACKGROUND="1", SDL_ASSERT="abort")
+        if sound:
+            env["SDL_AUDIODRIVER"] = "dummy"
         argv = [str(args.exe.resolve()), "-basedir", str(args.base.resolve()), *mount, "-game", "quakevr", "-condebug",
                 "-condebugfile", str(log), "-foreignconfigs", "-window", "-width", "960", "-height", "540",
-                "-noconfigwrite", "-noautoexec", "-noaddons", "-nosound", "-flatscreenmode" if flat else "-vrmode",
+                "-noconfigwrite", "-noautoexec", "-noaddons", *([] if sound else ["-nosound"]),
+                "-flatscreenmode" if flat else "-vrmode",
                 "+vr_backend", "mock", "+exec", Path(cfg.name).name]
         subprocess.run(argv + ["-noudp"], cwd=args.base, env=env, check=True, timeout=180)
     finally:

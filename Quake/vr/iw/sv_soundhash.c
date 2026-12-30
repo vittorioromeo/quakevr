@@ -1,75 +1,27 @@
-// QVR: O(1) open-addressed hash table over sv.sound_precache[1..MAX_SOUNDS-1] (included by sv_main.c).
-// Avoids linear strcmp scans on every SV_StartSound2 / SV_LocalSound call during heavy combat.
-
-#define SV_SOUNDHASH_SIZE 2048
-#define SV_SOUNDHASH_MASK (SV_SOUNDHASH_SIZE - 1)
-
-typedef struct
+// QVR: map-local index of sv.sound_precache, shared by SV_StartSoundPitch and SV_LocalSound.
+// Index zero is reserved. At most MAX_SOUNDS - 1 names occupy a table of 2 * MAX_SOUNDS slots.
+static unsigned int SV_SoundSlot (const char *name)
 {
-	const char	*name;
-	int			index;
-} sv_soundhash_slot_t;
-
-static sv_soundhash_slot_t	sv_soundhash[SV_SOUNDHASH_SIZE];
-static const qmodel_t		*sv_soundhash_world;
-static int					sv_soundhash_count;
-
-static unsigned int SV_SoundHashStr (const char *s)
-{
-	unsigned int h = 2166136261u;
-	while (*s)
-	{
-		h ^= (unsigned char)*s++;
-		h *= 16777619u;
-	}
-	return h;
-}
-
-static void SV_SoundHashSync (void)
-{
-	if (sv_soundhash_world != sv.worldmodel ||
-		(sv_soundhash_count > 1 && !sv.sound_precache[1]) ||
-		sv_soundhash_count < 1)
-	{
-		memset (sv_soundhash, 0, sizeof(sv_soundhash));
-		sv_soundhash_world = sv.worldmodel;
-		sv_soundhash_count = 1;
-	}
-
-	while (sv_soundhash_count < MAX_SOUNDS && sv.sound_precache[sv_soundhash_count])
-	{
-		const char *name = sv.sound_precache[sv_soundhash_count];
-		unsigned int slot = SV_SoundHashStr (name) & SV_SOUNDHASH_MASK;
-		while (sv_soundhash[slot].name)
-		{
-			if (!strcmp (sv_soundhash[slot].name, name))
-				break;
-			slot = (slot + 1) & SV_SOUNDHASH_MASK;
-		}
-		if (!sv_soundhash[slot].name)
-		{
-			sv_soundhash[slot].name = name;
-			sv_soundhash[slot].index = sv_soundhash_count;
-		}
-		sv_soundhash_count++;
-	}
+	unsigned int slot = COM_HashString (name) % countof(sv.sound_index);
+	while (sv.sound_index[slot] && strcmp (sv.sound_precache[sv.sound_index[slot]], name))
+		slot = (slot + 1) % countof(sv.sound_index);
+	return slot;
 }
 
 static int SV_FindSoundPrecache (const char *sample)
 {
-	unsigned int slot;
+	int i;
 
 	if (!sample || !sample[0])
 		return 0;
 
-	SV_SoundHashSync ();
-
-	slot = SV_SoundHashStr (sample) & SV_SOUNDHASH_MASK;
-	while (sv_soundhash[slot].name)
+	// Precache entries can also be appended after spawn, including when restoring a save.
+	for (i = sv.sounds_indexed + 1; i < MAX_SOUNDS && sv.sound_precache[i]; ++i)
 	{
-		if (!strcmp (sv_soundhash[slot].name, sample))
-			return sv_soundhash[slot].index;
-		slot = (slot + 1) & SV_SOUNDHASH_MASK;
+		unsigned int slot = SV_SoundSlot (sv.sound_precache[i]);
+		if (!sv.sound_index[slot])
+			sv.sound_index[slot] = (unsigned short)i;
+		sv.sounds_indexed = i;
 	}
-	return 0;
+	return sv.sound_index[SV_SoundSlot (sample)];
 }

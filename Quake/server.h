@@ -75,6 +75,10 @@ typedef struct
 	const char	*model_precache[MAX_MODELS];	// NULL terminated
 	struct qmodel_s	*models[MAX_MODELS];
 	const char	*sound_precache[MAX_SOUNDS];	// NULL terminated
+	// QVR BEGIN: cleared with the precache, even if the next map reuses the same world model.
+	unsigned short	sound_index[2 * MAX_SOUNDS];	// indices into sound_precache, zero for an empty slot
+	int		sounds_indexed;
+	// QVR END
 	const char	*lightstyles[MAX_LIGHTSTYLES];
 	server_state_t	state;			// some actions are only valid during load
 
