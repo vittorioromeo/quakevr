@@ -753,11 +753,11 @@ void tunablesLoad()
     {
         return;
     }
-    configFile.fileLoaded      = true;
-    const bool takenFromConfig = configFile.fileDirty; // (tunableTakeConfigLine, just before: still to be written)
-    const za::String path      = filePath();
-    long             len       = 0;
-    char*            text      = reinterpret_cast<char*>(COM_LoadMallocFile_TextMode_OSPath(path.cStr(), &len));
+    configFile.fileLoaded = true;
+    bool takenFromConfig  = configFile.fileDirty; // (tunableTakeConfigLine, just before: still to be written)
+    const za::String path = filePath();
+    long             len  = 0;
+    char*            text = reinterpret_cast<char*>(COM_LoadMallocFile_TextMode_OSPath(path.cStr(), &len));
     if (!text)
     {
         return;
@@ -783,10 +783,13 @@ void tunablesLoad()
         const int id = tunableIndex(name);
         if (id < 0)
         {
-            // (a constant made a saved setting: vr_flat_model_fov; its old line still sets it)
+            // Former tunables such as Stand Your Ground are now saved settings. Retire that line
+            // on the next save so it cannot overwrite subsequent menu edits on every launch.
             if (cvar_t* const var = Cvar_FindVar(name))
             {
                 Cvar_Set(var->name, com_token);
+                if (var->flags & CVAR_ARCHIVE)
+                    takenFromConfig = true;
                 continue;
             }
             Con_Printf("\x02tunables.cfg: %s is no longer a tuning constant (left out)\n", name);

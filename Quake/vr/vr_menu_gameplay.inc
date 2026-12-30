@@ -885,6 +885,15 @@ void ikStretchReset()
 {
     const auto knob = [](const char* label, cvar_t& c, const char* what)
     { return slider(label, c, 0.f, 3.f, 0.05f, "%.2fx").extend(0.f, 10.f).help(what); };
+    const auto stand = [](const char* label, cvar_t& c)
+    {
+        return slider(label, c, 0.5f, 4.f, 0.05f, "%.2fx")
+            .extend(0.25f, 4.f)
+            .help(
+                "Higher values make this enemy fight closer, back off less and rush from farther away. "
+                "At 2x it aims for half the usual gun distance, subject to minimum range. "
+                "It also risks more splash damage from its own launcher.");
+    };
     return {
         header("Difficulty"),
         row(opt::vr_agrunt_ai_skill),
@@ -911,6 +920,14 @@ void ikStretchReset()
              "How readily a gun's holder backs off: the distance it backs away from you nearer than (its weapon's "
              "least), times this, and the health share it turns warier below (0.35 times this). 0: it never backs "
              "off (only from its own blast) (vr_agrunt_ai_retreat)."),
+        header("Stand Your Ground"),
+        stand("Grunts", vr_agrunt_stand_grunt),
+        stand("Enforcers", vr_agrunt_stand_enforcer),
+        stand("Knights", vr_agrunt_stand_knight),
+        stand("Death Knights", vr_agrunt_stand_dknight),
+        stand("Death Guards", vr_agrunt_stand_dguard),
+        stand("Crossbow Knights", vr_agrunt_stand_dcrossbow),
+        stand("Ogres", vr_agrunt_stand_ogre),
         header("Movement"),
         row(opt::vr_agrunt_speed),
         row(opt::vr_agrunt_speed_back),

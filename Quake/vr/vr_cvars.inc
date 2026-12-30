@@ -4287,6 +4287,14 @@ QVR_CVAR(vr_agrunt_ai_aggression, "1", CVAR_ARCHIVE | QVR_RULE)  // Aggressivene
 QVR_CVAR(vr_agrunt_ai_accuracy, "1", CVAR_ARCHIVE | QVR_RULE)    // Accuracy: their aim error and their guns' spread divided by this (2: half); 1 as before
 QVR_CVAR(vr_agrunt_ai_reaction, "1", CVAR_ARCHIVE | QVR_RULE)    // Reaction Time: seconds from first seeing you to their first attack (id's 1); Nightmare's none by Difficulty Impact
 QVR_CVAR(vr_agrunt_ai_retreat, "1", CVAR_ARCHIVE | QVR_RULE)     // Retreat Readiness: the distance a gun's holder backs off from (times this) and the health share it turns wary below (0.35 times this); 0 never backs off
+// Stand Your Ground divides each kind's preferred gun range. VR_AM_Stand also scales its rush and launcher risk.
+QVR_CVAR(vr_agrunt_stand_grunt, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_enforcer, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_knight, "1.25", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_dknight, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_dguard, "1.25", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_dcrossbow, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_agrunt_stand_ogre, "2", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_agrunt_ai_firerate, "1", CVAR_ARCHIVE | QVR_RULE)    // Fire Rate: their pause between attacks divided by this; 1 as before
 QVR_CVAR(vr_agtune_test, "0", CVAR_NONE)             // the QC tests of the armed humanoids' tuning (vr_agtune_test.qc; Debug > Tests): 1 fire interval, reload, speed sliders, swing steady, death knight's sweep (vrtesthall); 2 the loaded map's armour share; 3 a death knight with a gun over two minutes: his casts against his gun's attacks (vrtesthall); ends on "agtune: N passed, M failed"
 QVR_CVAR(vr_agrunt_speed, "1", CVAR_ARCHIVE | QVR_RULE)          // Movement Speed: every step they take times this (running, closing in, backing off, strafing); 1 as before

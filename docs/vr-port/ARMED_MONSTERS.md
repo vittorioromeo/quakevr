@@ -52,8 +52,12 @@ name; the settings keep their cvars): read "AG" as "armed".
 | `vr_am_classes` | the weapon classes it may hold (1 << `VR_AG_CLASS_*`) | all | all |
 | `vr_am_fit_scale`, `_fit_shift` | the poses (made on the grunt's body) onto its body: scaled, then moved | 1 1 1, 0 0 0 | 1 1.35 1.1, -3 0 7 |
 
-How much a kind stands its ground is not in the row but a tunable each (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`: archive/ROUND29.md,
-"ogrereach"): a new kind needs its own there.
+In **Advanced Settings > Combat > Armed Humanoids' AI Behaviour**, the **Stand Your Ground** section has
+a saved multiplier for each of the seven kinds (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`). Higher values
+shorten preferred gun range, move the switch to melee farther out and allow more risk from splash damage.
+At 1× the kind uses its normal weapon distances. Ogres default to 2×, halving the preferred range where
+weapon minimums allow. Use `vr_agrunt_stand_ogre 1` for the neutral multiplier. A new kind needs its own
+setting in the menu and an entry in `VR_AM_Stand`.
 
 The engine's row (`armedRigs` in `vr_hitreact.cpp`): its model id, vertex count, the right hand's and the gun's
 vertices (ranges: never a hand's), the gun's line, its arm bones' names (the ragdoll rig's), its chest anchor vertex.

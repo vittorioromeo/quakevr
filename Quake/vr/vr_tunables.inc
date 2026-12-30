@@ -1292,13 +1292,6 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
 QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)
 QVR_TUNABLE(vr_agrunt_aim_exposed_hold, "0.5") // seconds it keeps aiming at the part it picked while that part stays reachable (then the best reachable one again: the chest first)
 QVR_TUNABLE(vr_agrunt_range_scale, "1") // armed humanoids' fighting distances (vr_agrunt_range) times this
-QVR_TUNABLE(vr_agrunt_stand_grunt, "1") // stand your ground: an armed grunt with a gun keeps its fighting distances divided by this (its least, its best, its back-off; never inside its own blast), and goes for you up close from a little further (vr_agrunt_stand_rush); 1: as before
-QVR_TUNABLE(vr_agrunt_stand_enforcer, "1") // ... an armed enforcer
-QVR_TUNABLE(vr_agrunt_stand_knight, "1.25") // ... an armed knight
-QVR_TUNABLE(vr_agrunt_stand_dknight, "1.5") // ... an armed death knight
-QVR_TUNABLE(vr_agrunt_stand_dguard, "1.25") // ... an armed death guard
-QVR_TUNABLE(vr_agrunt_stand_dcrossbow, "1") // ... an armed crossbow knight
-QVR_TUNABLE(vr_agrunt_stand_ogre, "2") // ... an armed ogre
 QVR_TUNABLE(vr_agrunt_splash_share, "0.06") // an armed humanoid fires its launcher at you nearer than out of its own blast, as long as that costs it at most this share of the health it has left, times its stand your ground (an ogre's 2: 0.12, a fresh one from 144 units); never nearer than 100 units; 0: only from outside it, as before
 QVR_TUNABLE(vr_agrunt_patience, "1.5") // s an armed humanoid with a gun, ready to attack and you too near for it, puts up with that before it goes for you up close (its blade drawn, or its step in to a shove or a blow with the gun); 0: never
 QVR_TUNABLE(vr_agrunt_patience_rush, "3") // s it keeps at it then before it thinks of its gun again
