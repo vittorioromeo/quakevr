@@ -31,11 +31,15 @@ float CarveNoise(vec2 p)
 	vec4 h = fract(sin(vec4(dot(i, vec2(12.9898, 78.233)), dot(i + vec2(1.0, 0.0), vec2(12.9898, 78.233)), dot(i + vec2(0.0, 1.0), vec2(12.9898, 78.233)), dot(i + 1.0, vec2(12.9898, 78.233)))) * 4375.85453);
 	return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
 }
-float CarveDepth(vec2 t, float lod)
+float CarveDepth(float field)
 {
-	float d = CarveField(t, in_own, lod) - Burn.x, a = d + Cut.z;
+	float d = field - Burn.x, a = d + Cut.z;
 	float deep = Cut.x * (d >= Cut.z ? d : a <= 0.0 ? 0.0 : a * a / (4.0 * Cut.z));
 	return min(deep, Cut.y) * Up.w;
+}
+float CarveDepth(vec2 t, float lod)
+{
+	return CarveDepth(CarveField(t, in_own, lod));
 }
 
 void main()
@@ -44,12 +48,13 @@ void main()
 	float lod = max(log2(texel) - 0.5, 0.0);
 	float relief = 1.0 - smoothstep(1.4, 4.0, texel); // (small on the screen: flat, the colour alone)
 	vec2 t = in_line;
+	float origin = CarveField(t, in_own, lod), field = origin;
 	float light = 1.0, deepness = 0.5;
 	if (relief > 0.0)
 	{
 		vec3 view = normalize(in_pos - EyePos);
 		vec2 run = vec2(dot(view, Right.xyz), -dot(view, Up.xyz)) / max(-dot(view, Facing.xyz), 0.2);
-		float reach = Cut.y * Up.w, stride = reach / 12.0, z0 = 0.0, g0 = -CarveDepth(t, lod);
+		float reach = Cut.y * Up.w, stride = reach / 12.0, z0 = 0.0, g0 = -CarveDepth(origin);
 		if (g0 < 0.0)
 		{
 			float z1 = 0.0, g1 = g0;
@@ -63,28 +68,32 @@ void main()
 				g0 = g1;
 			}
 			t = in_line + run * mix(z0, z1, clamp(-g0 / max(g1 - g0, 1e-4), 0.0, 1.0));
+			field = CarveField(t, in_own, lod);
 		}
-		float e = max(0.75, texel * 0.5);
-		vec2 slope = vec2(CarveDepth(t + vec2(e, 0.0), lod) - CarveDepth(t - vec2(e, 0.0), lod),
-			CarveDepth(t + vec2(0.0, e), lod) - CarveDepth(t - vec2(0.0, e), lod)) / (2.0 * e);
-		vec3 n = normalize(Facing.xyz + Right.xyz * slope.x - Up.xyz * slope.y);
-		deepness = clamp(CarveDepth(t, lod) / max(reach, 1e-4), 0.0, 1.0);
+		deepness = clamp(CarveDepth(field) / max(reach, 1e-4), 0.0, 1.0);
 		float flat_light = Paint.w, cut_light = Paint.w * (1.0 - 0.45 * deepness);
-		for (int i = 0; i < int(Cut.w); i++)
+		if (Cut.w > 0.0)
 		{
-			vec3 to = normalize(CutLights[i].xyz - in_pos);
-			flat_light += CutLights[i].w * max(dot(Facing.xyz, to), 0.12);
-			cut_light += CutLights[i].w * max(dot(n, to), 0.0);
+			float e = max(0.75, texel * 0.5);
+			vec2 slope = vec2(CarveDepth(t + vec2(e, 0.0), lod) - CarveDepth(t - vec2(e, 0.0), lod),
+				CarveDepth(t + vec2(0.0, e), lod) - CarveDepth(t - vec2(0.0, e), lod)) / (2.0 * e);
+			vec3 n = normalize(Facing.xyz + Right.xyz * slope.x - Up.xyz * slope.y);
+			for (int i = 0; i < int(Cut.w); i++)
+			{
+				vec3 to = normalize(CutLights[i].xyz - in_pos);
+				flat_light += CutLights[i].w * max(dot(Facing.xyz, to), 0.12);
+				cut_light += CutLights[i].w * max(dot(n, to), 0.0);
+			}
 		}
 		light = mix(1.0, clamp(cut_light / max(flat_light, 1e-3), 0.12, 2.2), relief);
 	}
 	// (a little wider than cut once a stroke is a pixel or two: it stays legible)
-	float far = smoothstep(0.8, 2.5, texel), field = CarveField(t, in_own, lod);
+	float far = smoothstep(0.8, 2.5, texel);
 	float inside = clamp((field - Burn.x * (1.0 - far)) / max(texel, 0.5) + 0.5 + 0.45 * smoothstep(1.0, 4.0, texel), 0.0, 1.0);
 	vec3 wood = vec3(1.0);
 	if (inside < 1.0)
 	{
-		float near = max(CarveField(t, in_own, lod), max(CarveField(t, in_before, lod), CarveField(t, in_next, lod)));
+		float near = max(field, max(CarveField(t, in_before, lod), CarveField(t, in_next, lod)));
 		wood = mix(wood, Rim.rgb, clamp((near + Rim.w) / max(texel, 0.5) + 0.5, 0.0, 1.0));
 	}
 	// The scorched wood: its grain along the line (the boards' way), another piece of it and another tone in each
@@ -108,7 +117,7 @@ void main()
 	if (texel < 2.0 && Edge.w > 0.0)
 	{
 		vec2 at = (floor(in_line / Edge.w) + 0.5) * Edge.w; // (at the brink: they stay put as the head moves)
-		float soft = max(texel, 0.5), share = clamp(CarveField(in_line, in_own, lod) / soft + 0.5 - Burn.x / soft, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.0, texel)) * Up.w;
+		float soft = max(texel, 0.5), share = clamp(origin / soft + 0.5 - Burn.x / soft, 0.0, 1.0) * (1.0 - smoothstep(0.9, 2.0, texel)) * Up.w;
 		float upper = clamp(0.5 - (CarveField(at - vec2(Edge.w), in_own, lod) - Burn.x) / soft, 0.0, 1.0);
 		float lower = clamp(0.5 - (CarveField(at + vec2(Edge.w), in_own, lod) - Burn.x) / soft, 0.0, 1.0) * (1.0 - upper);
 		f = mix(f, Edge.rgb * clamp(light, 0.8, 1.5), lower * share);

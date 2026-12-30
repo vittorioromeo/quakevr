@@ -53,11 +53,13 @@ vec3 LiquidRipples(vec3 pos, uint kind, float fine)
 	for (int i = 0; i < n; i++)
 	{
 		vec4 e = RippleAt[i];
+		if (abs(pos.z - e.z) > 4.)
+			continue;
 		vec2 d = pos.xy - e.xy;
 		float dist = length(d);
 		float front = speed * e.w;
 		float u = (dist - front) / width;
-		if (abs(pos.z - e.z) > 4. || abs(u) > 3.)
+		if (abs(u) > 3.)
 			continue;
 		float a = amp * RippleAmp[i >> 2][i & 3] / sqrt(1.0 + dist * k * 0.16);
 		float env = exp(-u * u);
