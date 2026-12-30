@@ -301,68 +301,6 @@ void sortKeys(rigdata::Track& t)
 
 // ---- The rig's refit (the bones whose vertices changed: Horn's rigid fit, as vr_ragdoll.cpp's) ----
 
-glm::quat largestEigenQuat(float n[4][4])
-{
-    float v[4][4] = {{1.f, 0.f, 0.f, 0.f}, {0.f, 1.f, 0.f, 0.f}, {0.f, 0.f, 1.f, 0.f}, {0.f, 0.f, 0.f, 1.f}};
-    for (int sweep = 0; sweep < 24; sweep++)
-    {
-        float off = 0.f;
-        for (int p = 0; p < 4; p++)
-        {
-            for (int q = p + 1; q < 4; q++)
-            {
-                off += n[p][q] * n[p][q];
-            }
-        }
-        if (off < 1e-18f)
-        {
-            break;
-        }
-        for (int p = 0; p < 3; p++)
-        {
-            for (int q = p + 1; q < 4; q++)
-            {
-                if (za::abs(n[p][q]) < 1e-20f)
-                {
-                    continue;
-                }
-                const float theta = (n[q][q] - n[p][p]) / (2.f * n[p][q]);
-                const float t     = (theta >= 0.f ? 1.f : -1.f) / (za::abs(theta) + za::sqrt(theta * theta + 1.f));
-                const float c = 1.f / za::sqrt(t * t + 1.f), s = t * c;
-                for (int k = 0; k < 4; k++)
-                {
-                    const float a = n[k][p], b = n[k][q];
-                    n[k][p] = c * a - s * b;
-                    n[k][q] = s * a + c * b;
-                }
-                for (int k = 0; k < 4; k++)
-                {
-                    const float a = n[p][k], b = n[q][k];
-                    n[p][k] = c * a - s * b;
-                    n[q][k] = s * a + c * b;
-                }
-                for (int k = 0; k < 4; k++)
-                {
-                    const float a = v[k][p], b = v[k][q];
-                    v[k][p] = c * a - s * b;
-                    v[k][q] = s * a + c * b;
-                }
-            }
-        }
-    }
-    int best = 0;
-    for (int i = 1; i < 4; i++)
-    {
-        if (n[i][i] > n[best][best])
-        {
-            best = i;
-        }
-    }
-    const glm::quat q{v[0][best], v[1][best], v[2][best], v[3][best]};
-    const float     len = glm::length(q);
-    return len > 1e-12f ? q / len : glm::quat{1.f, 0.f, 0.f, 0.f};
-}
-
 struct Fit
 {
     glm::vec3 sa{0.f}, sb{0.f};
@@ -405,7 +343,7 @@ struct Fit
                                {syz - szy, sxx - syy - szz, sxy + syx, szx + sxz},
                                {szx - sxz, sxy + syx, -sxx + syy - szz, syz + szy},
                                {sxy - syx, szx + sxz, syz + szy, -sxx - syy + szz}};
-        rot                 = largestEigenQuat(N);
+        rot                 = rigdata::largestEigenQuat(N);
         pos                 = cb - rot * ca;
     }
 };
@@ -713,6 +651,68 @@ void loadEntry(Entry& e)
 
 namespace qvr::rigdata
 {
+
+glm::quat largestEigenQuat(float n[4][4])
+{
+    float v[4][4] = {{1.f, 0.f, 0.f, 0.f}, {0.f, 1.f, 0.f, 0.f}, {0.f, 0.f, 1.f, 0.f}, {0.f, 0.f, 0.f, 1.f}};
+    for (int sweep = 0; sweep < 24; sweep++)
+    {
+        float off = 0.f;
+        for (int p = 0; p < 4; p++)
+        {
+            for (int q = p + 1; q < 4; q++)
+            {
+                off += n[p][q] * n[p][q];
+            }
+        }
+        if (off < 1e-18f)
+        {
+            break;
+        }
+        for (int p = 0; p < 3; p++)
+        {
+            for (int q = p + 1; q < 4; q++)
+            {
+                if (za::abs(n[p][q]) < 1e-20f)
+                {
+                    continue;
+                }
+                const float theta = (n[q][q] - n[p][p]) / (2.f * n[p][q]);
+                const float t     = (theta >= 0.f ? 1.f : -1.f) / (za::abs(theta) + za::sqrt(theta * theta + 1.f));
+                const float c = 1.f / za::sqrt(t * t + 1.f), s = t * c;
+                for (int k = 0; k < 4; k++)
+                {
+                    const float a = n[k][p], b = n[k][q];
+                    n[k][p] = c * a - s * b;
+                    n[k][q] = s * a + c * b;
+                }
+                for (int k = 0; k < 4; k++)
+                {
+                    const float a = n[p][k], b = n[q][k];
+                    n[p][k] = c * a - s * b;
+                    n[q][k] = s * a + c * b;
+                }
+                for (int k = 0; k < 4; k++)
+                {
+                    const float a = v[k][p], b = v[k][q];
+                    v[k][p] = c * a - s * b;
+                    v[k][q] = s * a + c * b;
+                }
+            }
+        }
+    }
+    int best = 0;
+    for (int i = 1; i < 4; i++)
+    {
+        if (n[i][i] > n[best][best])
+        {
+            best = i;
+        }
+    }
+    const glm::quat q{v[0][best], v[1][best], v[2][best], v[3][best]};
+    const float     len = glm::length(q);
+    return len > 1e-12f ? q / len : glm::quat{1.f, 0.f, 0.f, 0.f};
+}
 
 glm::quat toQuat(const glm::vec3& rotDeg)
 {

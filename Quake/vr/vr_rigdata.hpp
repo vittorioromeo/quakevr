@@ -33,6 +33,9 @@
 namespace qvr::rigdata
 {
 
+// Horn's rigid fit for computed rigs and studio refits. Diagonalizes the symmetric matrix in place.
+[[nodiscard]] glm::quat largestEigenQuat(float n[4][4]);
+
 inline constexpr int maxBones   = ragdoll::maxBones;
 inline constexpr int maxWeights = 4; // influences a vertex
 
