@@ -1250,6 +1250,20 @@ void armedList_f()
     Con_Printf("armedlist: %d kinds, %d weapons\n", c.kindCount, static_cast<int>(c.weapons.size()));
 }
 
+[[nodiscard]] static bool armedTestPose(float ahead, float lift, glm::vec3& at, glm::vec3& angles)
+{
+    const progs::ServerVm vm;
+    const edict_t*        player = toolact::actor();
+    if (!player)
+        return false;
+    const float yaw = glm::radians(player->v.angles[1]);
+    at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * ahead,
+                                player->v.origin[1] + za::sin(yaw) * ahead,
+                                player->v.origin[2] + lift};
+    angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+    return true;
+}
+
 // vr_toolgun_armed_infected_test: the Armed Humanoid page's Infected With on what it spawns: each armed kind with each
 // outcome, spawned ahead of the player as the spawn tool does (spawnChoice), killed and looked at by QC
 // (VR_Infect_TestOne), the choices back to their defaults. Ends on "toolgun infected test: N passed, M failed".
@@ -1271,16 +1285,9 @@ void armedInfectedTest_f()
         return;
     }
     glm::vec3 at{0.f}, angles{0.f};
+    if (!armedTestPose(200.f, 8.f, at, angles))
     {
-        const progs::ServerVm vm;
-        const edict_t*        player = toolact::actor();
-        if (!player)
-            return;
-        const float yaw = glm::radians(player->v.angles[1]);
-        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                    player->v.origin[1] + za::sin(yaw) * 200.f,
-                                    player->v.origin[2] + 8.f};
-        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        return;
     }
     for (int kind = 0; kind < catalogue.get().kindCount; kind++)
     {
@@ -1340,16 +1347,9 @@ void armedEliteTest_f()
         return;
     }
     glm::vec3 at{0.f}, angles{0.f};
+    if (!armedTestPose(200.f, 8.f, at, angles))
     {
-        const progs::ServerVm vm;
-        const edict_t*        player = toolact::actor();
-        if (!player)
-            return;
-        const float yaw = glm::radians(player->v.angles[1]);
-        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                    player->v.origin[1] + za::sin(yaw) * 200.f,
-                                    player->v.origin[2] + 8.f};
-        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        return;
     }
     constexpr int combos[3][2] = {{1, 0}, {1, 1}, {0, 0}}; // (elite, infected row)
     for (int kind = 0; kind < catalogue.get().kindCount; kind++)
@@ -1411,16 +1411,9 @@ void armedAltAmmoTest_f()
         return;
     }
     glm::vec3 at{0.f}, angles{0.f};
+    if (!armedTestPose(200.f, 8.f, at, angles))
     {
-        const progs::ServerVm vm;
-        const edict_t*        player = toolact::actor();
-        if (!player)
-            return;
-        const float yaw = glm::radians(player->v.angles[1]);
-        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 200.f,
-                                    player->v.origin[1] + za::sin(yaw) * 200.f,
-                                    player->v.origin[2] + 8.f};
-        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        return;
     }
     constexpr int codes[2] = {8, 4}; // (WID_GRENADE_LAUNCHER, WID_SHOTGUN)
     for (const int code : codes)
@@ -1610,16 +1603,9 @@ void armedArmourTest_f()
         return;
     }
     glm::vec3 at{0.f}, angles{0.f};
+    if (!armedTestPose(128.f, 1.f, at, angles))
     {
-        const progs::ServerVm vm;
-        const edict_t*        player = toolact::actor();
-        if (!player)
-            return;
-        const float yaw = glm::radians(player->v.angles[1]);
-        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
-                                    player->v.origin[1] + za::sin(yaw) * 128.f,
-                                    player->v.origin[2] + 1.f};
-        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        return;
     }
     constexpr const char* kindModels[2]  = {"progs/vrgrunt.mdl", "progs/vrenforcer.mdl"};
     constexpr const char* armourNames[5] = {"None", "Green", "Yellow", "Red", "Random"};
@@ -1703,16 +1689,9 @@ void armedPairTest_f()
         return;
     }
     glm::vec3 at{0.f}, angles{0.f};
+    if (!armedTestPose(128.f, 1.f, at, angles))
     {
-        const progs::ServerVm vm;
-        const edict_t*        player = toolact::actor();
-        if (!player)
-            return;
-        const float yaw = glm::radians(player->v.angles[1]);
-        at              = glm::vec3{player->v.origin[0] + za::cos(yaw) * 128.f,
-                                    player->v.origin[1] + za::sin(yaw) * 128.f,
-                                    player->v.origin[2] + 1.f};
-        angles          = glm::vec3{0.f, player->v.angles[1] + 180.f, 0.f};
+        return;
     }
     struct Case
     {
