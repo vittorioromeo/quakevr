@@ -310,6 +310,11 @@ struct dtMeshTile
 	int dataSize;							///< Size of the tile data.
 	int flags;								///< Tile flags. (See: #dtTileFlags)
 	dtMeshTile* next;						///< The next free tile, or the next tile in the spatial grid.
+
+	// QVR: border directions present in each consecutive group of polygons.
+	// Rebuilt on insertion, never part of a saved tile.
+	unsigned char portalSides[32];
+	unsigned char portalShift;
 private:
 	dtMeshTile(const dtMeshTile&);
 	dtMeshTile& operator=(const dtMeshTile&);

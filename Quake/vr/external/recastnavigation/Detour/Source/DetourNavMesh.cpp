@@ -297,6 +297,16 @@ const dtNavMeshParams* dtNavMesh::getParams() const
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
+// QVR: reconnecting a tile used to scan the entire neighbouring tile for each
+// portal. Skip groups with no border on this side, keeping polygon and edge order.
+static inline int nextPortalPoly(const dtMeshTile* tile, int i, int side)
+{
+	if ((unsigned)side < 8)
+		while (i < tile->header->polyCount && !(tile->portalSides[i >> tile->portalShift] & (1u << side)))
+			i = ((i >> tile->portalShift) + 1) << tile->portalShift;
+	return i;
+}
+
 int dtNavMesh::findConnectingPolys(const float* va, const float* vb,
 								   const dtMeshTile* tile, int side,
 								   dtPolyRef* con, float* conarea, int maxcon) const
@@ -314,7 +324,7 @@ int dtNavMesh::findConnectingPolys(const float* va, const float* vb,
 	
 	dtPolyRef base = getPolyRefBase(tile);
 	
-	for (int i = 0; i < tile->header->polyCount; ++i)
+	for (int i = nextPortalPoly(tile, 0, side); i < tile->header->polyCount; i = nextPortalPoly(tile, i+1, side))
 	{
 		dtPoly* poly = &tile->polys[i];
 		const int nv = poly->vertCount;
@@ -389,7 +399,7 @@ void dtNavMesh::connectExtLinks(dtMeshTile* tile, dtMeshTile* target, int side)
 	if (!tile) return;
 	
 	// Connect border links.
-	for (int i = 0; i < tile->header->polyCount; ++i)
+	for (int i = nextPortalPoly(tile, 0, side); i < tile->header->polyCount; i = nextPortalPoly(tile, i+1, side))
 	{
 		dtPoly* poly = &tile->polys[i];
 
@@ -586,6 +596,10 @@ void dtNavMesh::connectIntLinks(dtMeshTile* tile)
 	if (!tile) return;
 
 	dtPolyRef base = getPolyRefBase(tile);
+	memset(tile->portalSides, 0, sizeof(tile->portalSides));
+	tile->portalShift = 0;
+	while ((unsigned)tile->header->polyCount > (sizeof(tile->portalSides) << tile->portalShift))
+		++tile->portalShift;
 
 	for (int i = 0; i < tile->header->polyCount; ++i)
 	{
@@ -600,7 +614,12 @@ void dtNavMesh::connectIntLinks(dtMeshTile* tile)
 		for (int j = poly->vertCount-1; j >= 0; --j)
 		{
 			// Skip hard and non-internal edges.
-			if (poly->neis[j] == 0 || (poly->neis[j] & DT_EXT_LINK)) continue;
+			if (poly->neis[j] & DT_EXT_LINK)
+			{
+				tile->portalSides[i >> tile->portalShift] |= (unsigned char)(1u << (poly->neis[j] & 7));
+				continue;
+			}
+			if (poly->neis[j] == 0) continue;
 
 			unsigned int idx = allocLink(tile);
 			if (idx != DT_NULL_LINK)
