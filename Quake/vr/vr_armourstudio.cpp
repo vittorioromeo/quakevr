@@ -1044,13 +1044,14 @@ void beastTestFrame()
         return;
     }
     auto&      t      = bt.tally;
+    const auto check  = t.named(beastTestName);
     const bool exists = qvr::localpose::host().armour.valid(st.subject);
     const int  dog    = beastTestDog - subjectBeasts;
     if (!exists)
     {
         if (bt.step > 1)
         {
-            t.check(false, beastTestName, "the subject gone");
+            check(false, "the subject gone");
             beastVerdict();
             return;
         }
@@ -1066,19 +1067,16 @@ void beastTestFrame()
             {
                 return;
             }
-            t.check(!ZA_STRCMP(subjectLabel(beastTestDog), "Rottweiler") && !ZA_STRCMP(subjectEntry(), beastTestModel),
-                    beastTestName,
-                    "the subject is not the rottweiler's entry");
-            t.check(partValid(beastTestDog, PartCuirass) && partValid(beastTestDog, PartPlate8) &&
-                        partValid(beastTestDog, PartPlate9) && !partValid(beastTestDog, PartBracer) &&
-                        !partValid(beastTestDog, PartShin) && partValid(beastTestDog, PartCuirassSleeve) &&
-                        !partValid(beastTestDog, PartPlate8Sleeve),
-                    beastTestName,
-                    "the rottweiler's parts (cuirass, plates 8 and 9, no bracers or shins, the croup the root)");
-            t.check(beastarmour::joins(dog, agarmor::PauldronL) == beastarmour::joins(dog, agarmor::PauldronR) &&
-                        beastarmour::joins(dog, agarmor::ThighL) == beastarmour::joins(dog, agarmor::ThighR),
-                    beastTestName,
-                    "the left and right shoulders' (haunches') junctions join different pieces");
+            check(!ZA_STRCMP(subjectLabel(beastTestDog), "Rottweiler") && !ZA_STRCMP(subjectEntry(), beastTestModel),
+                  "the subject is not the rottweiler's entry");
+            check(partValid(beastTestDog, PartCuirass) && partValid(beastTestDog, PartPlate8) &&
+                      partValid(beastTestDog, PartPlate9) && !partValid(beastTestDog, PartBracer) &&
+                      !partValid(beastTestDog, PartShin) && partValid(beastTestDog, PartCuirassSleeve) &&
+                      !partValid(beastTestDog, PartPlate8Sleeve),
+                  "the rottweiler's parts (cuirass, plates 8 and 9, no bracers or shins, the croup the root)");
+            check(beastarmour::joins(dog, agarmor::PauldronL) == beastarmour::joins(dog, agarmor::PauldronR) &&
+                      beastarmour::joins(dog, agarmor::ThighL) == beastarmour::joins(dog, agarmor::ThighR),
+                  "the left and right shoulders' (haunches') junctions join different pieces");
             const beastarmour::JunctionCheck
                 j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             Con_Printf("%s: cuirass's junction: %d vertices, its ends %.4f from its pieces, longest edge %.2f\n",
@@ -1086,9 +1084,7 @@ void beastTestFrame()
                        j.verts,
                        static_cast<double>(j.endError),
                        static_cast<double>(j.longestEdge));
-            t.check(j.found && j.verts > 0 && j.endError < beastNear,
-                    beastTestName,
-                    "the cuirass's junction's ends not on its pieces");
+            check(j.found && j.verts > 0 && j.endError < beastNear, "the cuirass's junction's ends not on its pieces");
             qvr::localpose::host().armour.plateWhere(st.subject, agarmor::Cuirass, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
@@ -1105,9 +1101,8 @@ void beastTestFrame()
             {
                 return;
             }
-            t.check(qvr::localpose::host().armour.cuirassGroup(st.subject) != 1 << agarmor::Cuirass,
-                    beastTestName,
-                    "the rottweiler's cuirass group is the cuirass alone (the check proves nothing)");
+            check(qvr::localpose::host().armour.cuirassGroup(st.subject) != 1 << agarmor::Cuirass,
+                  "the rottweiler's cuirass group is the cuirass alone (the check proves nothing)");
             Con_Printf("%s: worn alone: %d piece drawn (its cuirass group %d)\n",
                        beastTestName,
                        beastarmour::drawnCount(),
@@ -1143,10 +1138,10 @@ void beastTestFrame()
                 (now[0] - bt.origin0[0]) * (now[0] - bt.origin0[0]) + (now[1] - bt.origin0[1]) * (now[1] - bt.origin0[1]) +
                 (now[2] - bt.origin0[2]) * (now[2] - bt.origin0[2]));
             Con_Printf("%s: the cuirass moved %.3f units\n", beastTestName, static_cast<double>(moved));
-            t.check(za::abs(moved - 2.f) < 0.25f, beastTestName, "the cuirass did not move 2 units");
+            check(za::abs(moved - 2.f) < 0.25f, "the cuirass did not move 2 units");
             const beastarmour::JunctionCheck
                 j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
-            t.check(j.found && j.endError < beastNear, beastTestName, "the cuirass's junction did not follow it");
+            check(j.found && j.endError < beastNear, "the cuirass's junction did not follow it");
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronL, bt.lo, bt.hi);
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronR, bt.loR, bt.hiR);
             Cvar_SetValueQuick(&vr_armourstudio_part, static_cast<float>(PartPauldron));
@@ -1178,12 +1173,11 @@ void beastTestFrame()
                        beastTestName,
                        static_cast<double>(grew),
                        beastarmour::drawnModel(dog, agarmor::PauldronR));
-            t.check(za::abs(grew - 1.25f) < 0.01f, beastTestName, "the left shoulder not 1.25x");
+            check(za::abs(grew - 1.25f) < 0.01f, "the left shoulder not 1.25x");
             const float grewR = (hi3[0] - lo3[0]) / za::max(bt.hiR[0] - bt.loR[0], 1e-3f);
-            t.check(za::abs(grewR - 1.25f) < 0.01f, beastTestName, "the right shoulder not scaled as the left");
-            t.check(ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") != nullptr,
-                    beastTestName,
-                    "the shoulder not drawn shaped");
+            check(za::abs(grewR - 1.25f) < 0.01f, "the right shoulder not scaled as the left");
+            check(ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") != nullptr,
+                  "the shoulder not drawn shaped");
             // (drawn as detailed as its .mdl: the same skins and normal map, texture places, and shader values; his "much more
             // blocky" scaled plate: retro textures took the #tweak's skin for an IQM's, archive/ROUND26.md "armourlook")
             const beastarmour::LookCheck look = beastarmour::lookCheck(dog, agarmor::PauldronR, st.subject);
@@ -1196,10 +1190,9 @@ void beastTestFrame()
                        static_cast<double>(look.stError),
                        look.instanceDiffs,
                        look.firstDiff);
-            t.check(look.found && look.skins && look.normalMap && look.triangles && look.stError < 1e-3f &&
-                        look.instanceDiffs == 0,
-                    beastTestName,
-                    "the shaped shoulder not drawn as its .mdl (skins, normal map, texture places or the shader's values differ)");
+            check(look.found && look.skins && look.normalMap && look.triangles && look.stError < 1e-3f &&
+                      look.instanceDiffs == 0,
+                  "the shaped shoulder not drawn as its .mdl (skins, normal map, texture places or the shader's values differ)");
             Cvar_SetValueQuick(&vr_armourstudio_scale_x, 1.2f);
             bt.step = 50;
             return;
@@ -1224,9 +1217,8 @@ void beastTestFrame()
                        static_cast<double>(grew[0]),
                        static_cast<double>(grew[1]),
                        static_cast<double>(grew[2]));
-            t.check(za::abs(grew[0] - 1.5f) < 0.02f && za::abs(grew[1] - 1.25f) < 0.02f && za::abs(grew[2] - 1.25f) < 0.02f,
-                    beastTestName,
-                    "scale_x not the forward size alone (1.5, 1.25, 1.25)");
+            check(za::abs(grew[0] - 1.5f) < 0.02f && za::abs(grew[1] - 1.25f) < 0.02f && za::abs(grew[2] - 1.25f) < 0.02f,
+                  "scale_x not the forward size alone (1.5, 1.25, 1.25)");
             Cvar_SetValueQuick(&vr_armourstudio_scale_x, 1.f);
             Cvar_SetValueQuick(&vr_armourstudio_scale, 1.f);
             bt.step = 51;
@@ -1261,10 +1253,9 @@ void beastTestFrame()
                                     ((r.has >> TaperStart) & 1u && r.v[TaperStart] != 1.f) ||
                                     ((r.has >> TaperEnd) & 1u && r.v[TaperEnd] != 1.f);
             float      axes[3];
-            t.check(za::abs(size - 1.f) < 0.005f && !scaleAxes(r, axes) &&
-                        (ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") == nullptr) == !otherShape,
-                    beastTestName,
-                    "scale back to 1 not the piece as made (its own model unless another shape tweak)");
+            check(za::abs(size - 1.f) < 0.005f && !scaleAxes(r, axes) &&
+                      (ZA_STRSTR(beastarmour::drawnModel(dog, agarmor::PauldronR), "#tweak") == nullptr) == !otherShape,
+                  "scale back to 1 not the piece as made (its own model unless another shape tweak)");
             Cvar_SetValueQuick(&vr_armourstudio_scale, 1.25f); // (the read-back below wants it)
             bt.step = 52;
             return;
@@ -1297,9 +1288,7 @@ void beastTestFrame()
             {
                 return;
             }
-            t.check(beastarmour::junctionMade(dog, agarmor::PauldronR),
-                    beastTestName,
-                    "the right shoulder's junction went too");
+            check(beastarmour::junctionMade(dog, agarmor::PauldronR), "the right shoulder's junction went too");
             Cvar_SetValueQuick(&vr_armourstudio_part, static_cast<float>(PartCuirassSleeve));
             bt.step = 8;
             return;
@@ -1323,24 +1312,22 @@ void beastTestFrame()
             // (its middle ring dropped 2 at rest, carried by the pieces; the cuirass moved 2 forward meanwhile: the height alone)
             const float drop = bt.middle[2] - j.middle[2];
             Con_Printf("%s: the cuirass's junction's middle dropped %.3f\n", beastTestName, static_cast<double>(drop));
-            t.check(drop > 1.f && drop < 3.f, beastTestName, "the junction's middle did not drop about 2");
+            check(drop > 1.f && drop < 3.f, "the junction's middle did not drop about 2");
             // Saved, the table cleared, read back.
-            t.check(save(), beastTestName, "not saved");
+            check(save(), "not saved");
             clear(beastTestModel, -1, -1);
             changed();
-            t.check(!entry(beastTestModel, PartCuirass, SideBoth, false) ||
-                        !entry(beastTestModel, PartCuirass, SideBoth, false)->has,
-                    beastTestName,
-                    "not cleared");
+            check(!entry(beastTestModel, PartCuirass, SideBoth, false) ||
+                      !entry(beastTestModel, PartCuirass, SideBoth, false)->has,
+                  "not cleared");
             (void)load();
             const Override* a = entry(beastTestModel, PartCuirass, SideBoth, false);
             const Override* b = entry(beastTestModel, PartPauldron, SideBoth, false);
             const Override* c = entry(beastTestModel, PartPauldronSleeve, SideLeft, false);
             const Override* d = entry(beastTestModel, PartCuirassSleeve, SideBoth, false);
-            t.check(a && za::abs(a->v[OffsetX] - 2.f) < 1e-4f && b && za::abs(b->v[Scale] - 1.25f) < 1e-4f && c &&
-                        (c->has & fieldBit(Leather)) && c->v[Leather] < 0.5f && d && za::abs(d->v[Sag] - 2.f) < 1e-4f,
-                    beastTestName,
-                    "the saved tweaks not read back (offset, scale, leather off, sag)");
+            check(a && za::abs(a->v[OffsetX] - 2.f) < 1e-4f && b && za::abs(b->v[Scale] - 1.25f) < 1e-4f && c &&
+                      (c->has & fieldBit(Leather)) && c->v[Leather] < 0.5f && d && za::abs(d->v[Sag] - 2.f) < 1e-4f,
+                  "the saved tweaks not read back (offset, scale, leather off, sag)");
             // The junctions through an animation: its run's first frame and a later one.
             Cvar_SetValueQuick(&vr_armourstudio_part, static_cast<float>(PartThigh));
             int run = 0;
@@ -1376,9 +1363,8 @@ void beastTestFrame()
                        static_cast<double>(j.middle[0]),
                        static_cast<double>(j.middle[1]),
                        static_cast<double>(j.middle[2]));
-            t.check(j.found && j.endError < beastNear && j.longestEdge < 12.f,
-                    beastTestName,
-                    "the haunch's junction off its pieces in the run");
+            check(j.found && j.endError < beastNear && j.longestEdge < 12.f,
+                  "the haunch's junction off its pieces in the run");
             if (bt.step == 10)
             {
                 for (int c = 0; c < 3; c++)
@@ -1393,7 +1379,7 @@ void beastTestFrame()
             const float moved = za::sqrt((j.middle[0] - bt.middle[0]) * (j.middle[0] - bt.middle[0]) +
                                          (j.middle[1] - bt.middle[1]) * (j.middle[1] - bt.middle[1]) +
                                          (j.middle[2] - bt.middle[2]) * (j.middle[2] - bt.middle[2]));
-            t.check(moved > 0.2f, beastTestName, "the haunch's junction did not move with the run");
+            check(moved > 0.2f, "the haunch's junction did not move with the run");
             // His ragdoll: killed where he stands.
             Cvar_SetValueQuick(&vr_armourstudio_anim, 0.f);
             qvr::localpose::host().armour.kill(st.owner, st.subject);
@@ -1417,15 +1403,13 @@ void beastTestFrame()
                        static_cast<double>(j.longestEdge),
                        static_cast<double>(c.endError),
                        static_cast<double>(c.longestEdge));
-            t.check(j.found && c.found && j.endError < beastNear && c.endError < beastNear && j.longestEdge < 12.f &&
-                        c.longestEdge < 12.f,
-                    beastTestName,
-                    "a junction off its pieces on the ragdoll");
+            check(j.found && c.found && j.endError < beastNear && c.endError < beastNear && j.longestEdge < 12.f &&
+                      c.longestEdge < 12.f,
+                  "a junction off its pieces on the ragdoll");
             // AD's two knights (unsharead2): each its own kind and tweaks; an old file's shared ad_knight entry read as
             // both's (they start equal), written back as theirs; then an edit of one leaves the other.
-            t.check(kindOf("progs/vrdguard.mdl") == KindAdDeathGuard && kindOf("progs/vrdcrossbow.mdl") == KindAdCrossbow,
-                    beastTestName,
-                    "AD's knights not their own kinds");
+            check(kindOf("progs/vrdguard.mdl") == KindAdDeathGuard && kindOf("progs/vrdcrossbow.mdl") == KindAdCrossbow,
+                  "AD's knights not their own kinds");
             // The test file starts with the loaded armour table. Shipped side-specific
             // offsets would win over the shared row. Keep a known right-side override.
             clear(kindNames[KindAdDeathGuard], PartBracer, -1);
@@ -1437,13 +1421,12 @@ void beastTestFrame()
             old->v[OffsetY] = 0.7f;
             old->has |= fieldBit(OffsetY);
             changed();
-            t.check(save(), beastTestName, "the old ad_knight entry not saved");
+            check(save(), "the old ad_knight entry not saved");
             (void)load(); // (migrateAdKnight)
             Override specific;
-            t.check(resolve("progs/vrdcrossbow.mdl", agarmor::BracerR, false, specific) &&
-                        za::abs(specific.v[OffsetY] + 1.f) < 1e-4f,
-                    beastTestName,
-                    "migration preserves the crossbow knight's right bracer override");
+            check(resolve("progs/vrdcrossbow.mdl", agarmor::BracerR, false, specific) &&
+                      za::abs(specific.v[OffsetY] + 1.f) < 1e-4f,
+                  "migration preserves the crossbow knight's right bracer override");
             const auto bracerOf = [](const char* model)
             {
                 Override o;
@@ -1455,21 +1438,17 @@ void beastTestFrame()
                        beastTestName,
                        static_cast<double>(guard.v[OffsetY]),
                        static_cast<double>(crossbow.v[OffsetY]));
-            t.check(za::abs(guard.v[OffsetY] - 0.7f) < 1e-4f && za::abs(crossbow.v[OffsetY] - 0.7f) < 1e-4f &&
-                        guard.has == crossbow.has,
-                    beastTestName,
-                    "the old ad_knight tweak not read as both AD knights' (equal)");
-            t.check(!entry(oldAdKnightName, PartBracer, SideBoth, false),
-                    beastTestName,
-                    "the ad_knight entry kept after the read");
-            t.check(save(), beastTestName, "not saved after the migration");
+            check(za::abs(guard.v[OffsetY] - 0.7f) < 1e-4f && za::abs(crossbow.v[OffsetY] - 0.7f) < 1e-4f &&
+                      guard.has == crossbow.has,
+                  "the old ad_knight tweak not read as both AD knights' (equal)");
+            check(!entry(oldAdKnightName, PartBracer, SideBoth, false), "the ad_knight entry kept after the read");
+            check(save(), "not saved after the migration");
             {
                 za::String text;
-                t.check(files::readText(filePath(), text) && !ZA_STRSTR(text.cStr(), "kind \"ad_knight\"") &&
-                            ZA_STRSTR(text.cStr(), "kind \"ad_death_guard\"") &&
-                            ZA_STRSTR(text.cStr(), "kind \"ad_crossbow_knight\""),
-                        beastTestName,
-                        "the file not written back as the two AD kinds");
+                check(files::readText(filePath(), text) && !ZA_STRSTR(text.cStr(), "kind \"ad_knight\"") &&
+                          ZA_STRSTR(text.cStr(), "kind \"ad_death_guard\"") &&
+                          ZA_STRSTR(text.cStr(), "kind \"ad_crossbow_knight\""),
+                      "the file not written back as the two AD kinds");
             }
             Override* g   = entry(kindNames[KindAdDeathGuard], PartBracer, SideBoth, true);
             g->v[OffsetX] = 1.5f;
@@ -1482,19 +1461,17 @@ void beastTestFrame()
                        static_cast<double>(guard.v[OffsetX]),
                        static_cast<double>(crossbow.v[OffsetX]),
                        (crossbow.has & fieldBit(OffsetX)) ? 1 : 0);
-            t.check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f,
-                    beastTestName,
-                    "the death guard's tweak on the crossbow knight");
+            check(za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f && crossbow.v[OffsetX] == 0.f,
+                  "the death guard's tweak on the crossbow knight");
             Override* x   = entry(kindNames[KindAdCrossbow], PartBracer, SideBoth, true);
             x->v[OffsetZ] = -0.9f;
             x->has |= fieldBit(OffsetZ);
             changed();
             guard    = bracerOf("progs/vrdguard.mdl");
             crossbow = bracerOf("progs/vrdcrossbow.mdl");
-            t.check(za::abs(crossbow.v[OffsetZ] + 0.9f) < 1e-4f && guard.v[OffsetZ] == 0.f &&
-                        za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f,
-                    beastTestName,
-                    "the crossbow knight's tweak on the death guard");
+            check(za::abs(crossbow.v[OffsetZ] + 0.9f) < 1e-4f && guard.v[OffsetZ] == 0.f &&
+                      za::abs(guard.v[OffsetX] - 1.5f) < 1e-4f,
+                  "the crossbow knight's tweak on the death guard");
             // The scrag: his plate 8 in two parts (archive/ROUND26.md, "scragsplit"), its back half picked.
             Cvar_SetValueQuick(&vr_armourstudio_kind,
                                static_cast<float>(subjectBeasts + beastarmour::kindIndex(beastTestScrag)));
@@ -1512,16 +1489,14 @@ void beastTestFrame()
                 return;
             }
             const int subject = subjectBeasts + scrag;
-            t.check(partValid(subject, PartPlate8) && partValid(subject, PartPlate8Back) && partValid(subject, PartTail) &&
-                        beastarmour::partPieces(scrag, PartPlate8Back, SideBoth) == 1 << 8 &&
-                        !partValid(beastTestDog, PartPlate8Back),
-                    beastTestName,
-                    "the scrag's plate 8 not two parts (front, back) with his tail (or the rottweiler's split too)");
+            check(partValid(subject, PartPlate8) && partValid(subject, PartPlate8Back) && partValid(subject, PartTail) &&
+                      beastarmour::partPieces(scrag, PartPlate8Back, SideBoth) == 1 << 8 &&
+                      !partValid(beastTestDog, PartPlate8Back),
+                  "the scrag's plate 8 not two parts (front, back) with his tail (or the rottweiler's split too)");
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            t.check(qvr::localpose::host().armour.partFrame(st.subject, 1 << 8, st.selPart, back, parent),
-                    beastTestName,
-                    "the scrag's back half not placed");
+            check(qvr::localpose::host().armour.partFrame(st.subject, 1 << 8, st.selPart, back, parent),
+                  "the scrag's back half not placed");
             qvr::localpose::host().armour.plateWhere(st.subject, 8, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
@@ -1570,10 +1545,9 @@ void beastTestFrame()
                        static_cast<double>(still));
             // (the front half's own offset, his shipped one if any, not the back half's new one)
             // (bugsweep3: from its offset as picked, his shipped plate8_back z -0.352 since armour.txt has it: 2.352)
-            t.check(za::abs(moved - za::abs(2.f - bt.backZ0)) < 0.25f && still < 0.01f &&
-                        (!(f.has & fieldBit(OffsetZ)) || za::abs(f.v[OffsetZ] - o->v[OffsetZ]) > 1e-3f),
-                    beastTestName,
-                    "the back half not tweaked apart from the front (moved 2, the front still)");
+            check(za::abs(moved - za::abs(2.f - bt.backZ0)) < 0.25f && still < 0.01f &&
+                      (!(f.has & fieldBit(OffsetZ)) || za::abs(f.v[OffsetZ] - o->v[OffsetZ]) > 1e-3f),
+                  "the back half not tweaked apart from the front (moved 2, the front still)");
             Cvar_SetValueQuick(&vr_armourstudio_offset_z, 0.f);
             Cvar_SetValueQuick(&vr_armourstudio_alone, 1.f);
             bt.step = 62;
@@ -1622,13 +1596,12 @@ void beastTestFrame()
                 bt.kneeR.verts,
                 bt.kneeR.cols,
                 bt.kneeHash);
-            t.check(beastarmour::junctionMade(ogre, ogreKneeL) && beastarmour::junctionMade(ogre, ogreKneeL + 1) &&
-                        bt.knee.found && bt.kneeR.found && bt.knee.verts > 0 && bt.knee.endError < beastNear &&
-                        partValid(subjectBeasts + ogre, PartShinSleeve) &&
-                        beastarmour::joins(ogre, ogreKneeL) == agarmor::ThighL &&
-                        beastarmour::joins(ogre, ogreKneeL + 1) == agarmor::ThighR,
-                    beastTestName,
-                    "the ogre's knees' leather (each shin's junction to its own thigh) not made");
+            check(beastarmour::junctionMade(ogre, ogreKneeL) && beastarmour::junctionMade(ogre, ogreKneeL + 1) &&
+                      bt.knee.found && bt.kneeR.found && bt.knee.verts > 0 && bt.knee.endError < beastNear &&
+                      partValid(subjectBeasts + ogre, PartShinSleeve) &&
+                      beastarmour::joins(ogre, ogreKneeL) == agarmor::ThighL &&
+                      beastarmour::joins(ogre, ogreKneeL + 1) == agarmor::ThighR,
+                  "the ogre's knees' leather (each shin's junction to its own thigh) not made");
             bt.kneeStep = 0;
             Cvar_SetValueQuick(kneeKeys[0].cvar, kneeKeys[0].value);
             bt.step = 71;
@@ -1700,7 +1673,7 @@ void beastTestFrame()
             }
             char what[96];
             q_snprintf(what, sizeof(what), "the left knee's %s did not move the end it names alone", fieldNames[key.field]);
-            t.check(ok, beastTestName, what);
+            check(ok, what);
             Cvar_SetValueQuick(key.cvar, fieldDefault(key.field));
             if (++bt.kneeStep < kneeKeyCount)
             {
@@ -1720,7 +1693,7 @@ void beastTestFrame()
             const int     ogre = beastarmour::kindIndex(beastTestOgre);
             const za::U32 hash = beastarmour::leatherHash(ogre);
             Con_Printf("%s: the ogre's leather back as made: hash %08x (was %08x)\n", beastTestName, hash, bt.kneeHash);
-            t.check(hash == bt.kneeHash, beastTestName, "the keys back to as made: the ogre's leather not as before");
+            check(hash == bt.kneeHash, "the keys back to as made: the ogre's leather not as before");
             Override* both        = entry(beastTestOgre, PartShinSleeve, SideBoth, true);
             both->v[StartOffsetY] = 1.f;
             both->v[Twist]        = 10.f;
@@ -1728,7 +1701,7 @@ void beastTestFrame()
             both->has |= fieldBit(StartOffsetX) | fieldBit(StartOffsetY) | fieldBit(StartOffsetZ) | fieldBit(Twist) |
                          fieldBit(Fill);
             changed();
-            t.check(save(), beastTestName, "not saved");
+            check(save(), "not saved");
             clear(beastTestOgre, PartShinSleeve, -1);
             changed();
             (void)load();
@@ -1743,11 +1716,10 @@ void beastTestFrame()
                        static_cast<double>(right.v[StartOffsetY]),
                        static_cast<double>(right.v[Twist]),
                        static_cast<double>(right.v[Fill]));
-            t.check(left.v[StartOffsetY] == 1.f && left.v[Twist] == 10.f && left.v[Fill] == 1.f &&
-                        right.v[StartOffsetY] == -1.f && right.v[Twist] == -10.f && right.v[Fill] == 1.f &&
-                        (left.has & fieldBit(StartOffsetX)),
-                    beastTestName,
-                    "the sleeve keys not saved and read back (start_offset, twist, fill), or the right's not mirrored");
+            check(left.v[StartOffsetY] == 1.f && left.v[Twist] == 10.f && left.v[Fill] == 1.f &&
+                      right.v[StartOffsetY] == -1.f && right.v[Twist] == -10.f && right.v[Fill] == 1.f &&
+                      (left.has & fieldBit(StartOffsetX)),
+                  "the sleeve keys not saved and read back (start_offset, twist, fill), or the right's not mirrored");
             beastVerdict();
             return;
         }

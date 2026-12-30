@@ -145,7 +145,8 @@ void touchTestBox(const glm::vec3& c, const glm::vec3& half, const glm::vec3& ve
 
 void touchTestFrame()
 {
-    TouchTest& t = touchTest;
+    TouchTest& t     = touchTest;
+    const auto check = t.tally.named(touchTestName);
     t.frames++;
     edict_t* pl = firstPlayer();
     if (!pl)
@@ -209,14 +210,13 @@ void touchTestFrame()
             {
                 if (t.frames >= 72 * 2)
                 {
-                    t.tally.check(false, touchTestName, "he never landed (2 s)");
+                    check(false, "he never landed (2 s)");
                     next(99);
                 }
                 break;
             }
-            t.tally.check(!Cvar_FindVar("vr_rope_cut") && !Cvar_FindVar("vr_rope_hand_push_speed"),
-                          touchTestName,
-                          "no switch for cutting nor a least hand speed (retired)");
+            check(!Cvar_FindVar("vr_rope_cut") && !Cvar_FindVar("vr_rope_hand_push_speed"),
+                  "no switch for cutting nor a least hand speed (retired)");
             edict_t* e = box3d::spawnClass("vr_rope", cutTestSpot, glm::vec3{0.f});
             if (e)
             {
@@ -240,9 +240,7 @@ void touchTestFrame()
             if (t.frames == t.base + touchHold)
             {
                 const float moved = touchTestMoved(r, t.was);
-                t.tally.check(moved < 0.05f,
-                              touchTestName,
-                              va("a still hand a unit off the rope's skin doesn't move it (%.3f)", moved));
+                check(moved < 0.05f, va("a still hand a unit off the rope's skin doesn't move it (%.3f)", moved));
                 next(3);
             }
             break;
@@ -261,14 +259,13 @@ void touchTestFrame()
             }
             if (t.contact >= 0.f || t.frames > 72 * 2)
             {
-                t.tally.check(t.contact >= rad - 0.35f && t.contact <= rad + touchSkin + 0.2f,
-                              touchTestName,
-                              va("a slow hand (%.0f units/s) first moved it %.2f off its axis (its surface %.2f, the "
-                                 "skin %.2f)",
-                                 touchSlow,
-                                 t.contact,
-                                 rad,
-                                 touchSkin));
+                check(t.contact >= rad - 0.35f && t.contact <= rad + touchSkin + 0.2f,
+                      va("a slow hand (%.0f units/s) first moved it %.2f off its axis (its surface %.2f, the "
+                         "skin %.2f)",
+                         touchSlow,
+                         t.contact,
+                         rad,
+                         touchSkin));
                 testTouchers.list.clear();
                 next(4);
             }
@@ -288,7 +285,7 @@ void touchTestFrame()
             {
                 testTouchers.list.clear();
                 const float moved = touchTestMoved(r, t.was);
-                t.tally.check(moved > 4.f, touchTestName, va("a fast hand (300 units/s) pushed it %.1f", moved));
+                check(moved > 4.f, va("a fast hand (300 units/s) pushed it %.1f", moved));
                 next(5);
             }
             break;
@@ -333,13 +330,12 @@ void touchTestFrame()
                         moved = za::max(moved, glm::distance(r->p[i], q));
                     }
                 }
-                t.tally.check(moved < 0.15f, // (a settling rope's drift: a push moves it units)
-                              touchTestName,
-                              va("his body doesn't push it from %.1f off its axis (moved %.3f; his capsule %.1f + its "
-                                 "surface + 1.5; his box reached 16)",
-                                 bodyR + rad + touchSkin + 1.5f,
-                                 moved,
-                                 bodyR));
+                check(moved < 0.15f, // (a settling rope's drift: a push moves it units)
+                      va("his body doesn't push it from %.1f off its axis (moved %.3f; his capsule %.1f + its "
+                         "surface + 1.5; his box reached 16)",
+                         bodyR + rad + touchSkin + 1.5f,
+                         moved,
+                         bodyR));
             }
             if (t.frames > t.base + touchHold)
             {
@@ -348,7 +344,7 @@ void touchTestFrame()
             if (t.frames == t.base + 2 * touchHold)
             {
                 const float moved = touchTestMoved(r, t.was);
-                t.tally.check(moved > 0.5f, touchTestName, va("his body a unit into it pushes it (%.2f)", moved));
+                check(moved > 0.5f, va("his body a unit into it pushes it (%.2f)", moved));
                 pl->v.origin[0] = t.start.x;
                 pl->v.origin[1] = t.start.y;
                 pl->v.origin[2] = t.start.z;
@@ -368,7 +364,7 @@ void touchTestFrame()
                 c.t     = 0.5f;
                 c.at = glm::mix(r->p[static_cast<za::SizeT>(c.piece)], r->p[static_cast<za::SizeT>(c.piece) + 1], 0.5f);
                 c.vel = glm::vec3{0.f, 600.f, 0.f};
-                t.tally.check(cutRope(c) && static_cast<int>(ropes.size()) == before + 1, touchTestName, "the rope cut");
+                check(cutRope(c) && static_cast<int>(ropes.size()) == before + 1, "the rope cut");
                 for (const auto& kv : ropes)
                 {
                     if (kv.second.loose && kv.second.self != t.rope)
@@ -382,7 +378,7 @@ void touchTestFrame()
                 const Rope* lr = ropeOf(t.loose);
                 if (!lr)
                 {
-                    t.tally.check(false, touchTestName, "the loose piece");
+                    check(false, "the loose piece");
                     next(99);
                     break;
                 }
@@ -413,17 +409,12 @@ void touchTestFrame()
             {
                 testTouchers.list.clear();
                 const float moved = touchTestMoved(lr, t.was), braid = ropeView().touchTestBraid(t.loose);
-                t.tally.check(moved > 2.f, touchTestName, va("the loose piece pushed (%.1f)", moved));
-                t.tally.check((t.length0 - t.shortest) / za::max(t.rest0, 1.f) < 0.03f,
-                              touchTestName,
-                              va("its length kept: %.1f at least, %.1f at rest (its pieces' rest %.1f)",
-                                 t.shortest,
-                                 t.length0,
-                                 t.rest0));
-                t.tally.check(braid > 0.f && za::fabs(braid - t.braid0) / za::max(t.rest0, 1.f) < 0.01f &&
-                                  za::fabs(braid - t.rest0) / za::max(t.rest0, 1.f) < 0.03f,
-                              touchTestName,
-                              va("its braid's length kept: %.1f (%.1f before; the rest %.1f)", braid, t.braid0, t.rest0));
+                check(moved > 2.f, va("the loose piece pushed (%.1f)", moved));
+                check((t.length0 - t.shortest) / za::max(t.rest0, 1.f) < 0.03f,
+                      va("its length kept: %.1f at least, %.1f at rest (its pieces' rest %.1f)", t.shortest, t.length0, t.rest0));
+                check(braid > 0.f && za::fabs(braid - t.braid0) / za::max(t.rest0, 1.f) < 0.01f &&
+                          za::fabs(braid - t.rest0) / za::max(t.rest0, 1.f) < 0.03f,
+                      va("its braid's length kept: %.1f (%.1f before; the rest %.1f)", braid, t.braid0, t.rest0));
                 next(8);
             }
             break;
@@ -473,10 +464,9 @@ void touchTestFrame()
                 glm::vec3  centre, dir;
                 const bool drawn   = ropeView().channel(1, centre, dir);
                 const bool carried = lr->carryClient >= 0 && lr->carryHand == 1 && lr->carryPoint >= 0;
-                t.tally.check(carried,
-                              touchTestName,
-                              va("the grip took the loose piece (the fist's middle %.1f from its nearest point)",
-                                 [&]()
+                check(carried,
+                      va("the grip took the loose piece (the fist's middle %.1f from its nearest point)",
+                         [&]()
                 {
                     float best = 1e9f;
                     for (const glm::vec3& q : lr->p)
@@ -504,9 +494,7 @@ void touchTestFrame()
                         glm::dot(dir, rr),
                         glm::dot(dir, u));
                     const float off = glm::distance(held, centre);
-                    t.tally.check(off < 1.f,
-                                  touchTestName,
-                                  va("the carried point sits in the drawn fist's middle (%.2f units off it)", off));
+                    check(off < 1.f, va("the carried point sits in the drawn fist's middle (%.2f units off it)", off));
                     // (ropephys2) Through the fist along its grip channel, and the fingers round it as on a climbed
                     // rope (ropeWraps, thumbHolds: the climbing plays' checks). (ropecut: the drawn curve's steps either
                     // side of the carried point against the drawn channel; the points either side now hang off it)
@@ -520,23 +508,21 @@ void touchTestFrame()
                                             ? glm::degrees(
                                                   za::acos(za::min(1.f, za::fabs(glm::dot(glm::normalize(way), dir)))))
                                             : 90.f;
-                    t.tally.check(slant < touchChannelSlant,
-                                  touchTestName,
-                                  va("the piece runs through the fist along its grip channel (%.1f degrees off it, at "
-                                     "most %.0f)",
-                                     slant,
-                                     touchChannelSlant));
+                    check(slant < touchChannelSlant,
+                          va("the piece runs through the fist along its grip channel (%.1f degrees off it, at "
+                             "most %.0f)",
+                             slant,
+                             touchChannelSlant));
                     RopeWrap    wrap;
                     const int   wrapped = ropeView().ropeWraps(wrap);
                     const char* thumb   = "";
                     const bool  round   = thumbHolds(wrap, wrapped, touchThumbLeast, thumb);
-                    t.tally.check(wrapped >= 1 && wrap.fingers >= touchFingersLeast && round,
-                                  touchTestName,
-                                  va("the fingers wrap it as a climbed rope: the middle finger %.0f degrees round (at "
-                                     "least %.0f); %s",
-                                     wrapped ? wrap.fingers : 0.f,
-                                     touchFingersLeast,
-                                     thumb));
+                    check(wrapped >= 1 && wrap.fingers >= touchFingersLeast && round,
+                          va("the fingers wrap it as a climbed rope: the middle finger %.0f degrees round (at "
+                             "least %.0f); %s",
+                             wrapped ? wrap.fingers : 0.f,
+                             touchFingersLeast,
+                             thumb));
                     Con_Printf(
                         "%s: the loose piece in the fist: %.2f units off its middle, %.1f degrees off its "
                         "channel, the middle finger %.0f degrees round it, the thumb %.0f\n",
@@ -548,7 +534,7 @@ void touchTestFrame()
                 }
                 else
                 {
-                    t.tally.check(drawn, touchTestName, "the drawn hand's grip channel");
+                    check(drawn, "the drawn hand's grip channel");
                 }
                 if (t.shot)
                 {
@@ -567,7 +553,7 @@ void touchTestFrame()
             Rope* lr = ropeOf(t.loose);
             if (!lr || lr->carryPoint < 0)
             {
-                t.tally.check(false, touchTestName, "the piece still carried while he walks and turns");
+                check(false, "the piece still carried while he walks and turns");
                 Cbuf_AddText("vr_mock_button main grip 0\n");
                 next(99);
                 break;
@@ -708,38 +694,34 @@ void touchTestFrame()
                         t.thumbCurlJump[p],
                         t.thumbTurnJump[p],
                         t.flips[p]);
-                    t.tally.check(t.gripWasFrame > 0 && t.gripOff[p] < touchGripOff &&
-                                      t.fingerJump[p] < touchCurlJump && t.thumbCurlJump[p] < touchCurlJump &&
-                                      t.thumbTurnJump[p] < touchThumbJump && t.flips[p] == 0,
-                                  touchTestName,
-                                  va("carried, %s: held in the middle of the fist, the grip steady (the rope %.2f off "
-                                     "the axis the fingers wrap, at most %.2f; a frame's curl change %.3f, the thumb's "
-                                     "%.3f, at most %.2f; the thumb's base %.2f degrees, at most %.1f; turned round "
-                                     "%d times)",
-                                     names[p],
-                                     t.gripOff[p],
-                                     touchGripOff,
-                                     t.fingerJump[p],
-                                     t.thumbCurlJump[p],
-                                     touchCurlJump,
-                                     t.thumbTurnJump[p],
-                                     touchThumbJump,
-                                     t.flips[p]));
-                    t.tally.check(t.lagFrames[p] > 0 && t.lag[p][0] < touchCarryLag,
-                                  touchTestName,
-                                  va("carried, %s: its point in the drawn fist (%.2f units off it, at most %.1f)",
-                                     names[p],
-                                     t.lag[p][0],
-                                     touchCarryLag));
+                    check(t.gripWasFrame > 0 && t.gripOff[p] < touchGripOff && t.fingerJump[p] < touchCurlJump &&
+                              t.thumbCurlJump[p] < touchCurlJump && t.thumbTurnJump[p] < touchThumbJump && t.flips[p] == 0,
+                          va("carried, %s: held in the middle of the fist, the grip steady (the rope %.2f off "
+                             "the axis the fingers wrap, at most %.2f; a frame's curl change %.3f, the thumb's "
+                             "%.3f, at most %.2f; the thumb's base %.2f degrees, at most %.1f; turned round "
+                             "%d times)",
+                             names[p],
+                             t.gripOff[p],
+                             touchGripOff,
+                             t.fingerJump[p],
+                             t.thumbCurlJump[p],
+                             touchCurlJump,
+                             t.thumbTurnJump[p],
+                             touchThumbJump,
+                             t.flips[p]));
+                    check(t.lagFrames[p] > 0 && t.lag[p][0] < touchCarryLag,
+                          va("carried, %s: its point in the drawn fist (%.2f units off it, at most %.1f)",
+                             names[p],
+                             t.lag[p][0],
+                             touchCarryLag));
                     if (p == 1 || p == 2)
                     {
-                        t.tally.check(mean(p) < touchCarryShape,
-                                      touchTestName,
-                                      va("carried, %s: the piece drawn with the fist, not a tick off it (%.2f units "
-                                         "off the server's with its hand there on average, at most %.1f)",
-                                         names[p],
-                                         mean(p),
-                                         touchCarryShape));
+                        check(mean(p) < touchCarryShape,
+                              va("carried, %s: the piece drawn with the fist, not a tick off it (%.2f units "
+                                 "off the server's with its hand there on average, at most %.1f)",
+                                 names[p],
+                                 mean(p),
+                                 touchCarryShape));
                     }
                 }
                 next(10);
@@ -751,7 +733,7 @@ void touchTestFrame()
             Rope* lr = ropeOf(t.loose);
             if (!lr || lr->carryPoint < 0)
             {
-                t.tally.check(false, touchTestName, "the piece still carried when lifted");
+                check(false, "the piece still carried when lifted");
                 Cbuf_AddText("vr_mock_button main grip 0\n");
                 next(99);
                 break;
@@ -826,18 +808,16 @@ void touchTestFrame()
                     t.dropMost,
                     t.fistOff,
                     t.fistFrames);
-                t.tally.check(t.bendMost > touchBendLeast && t.bendMost <= carryBendMost + 1.f,
-                              touchTestName,
-                              va("lifted: the piece hangs from the fist, not a stick: its first pieces bend %.1f degrees "
-                                 "off the channel (at least %.0f, at most %.0f)",
-                                 t.bendMost,
-                                 touchBendLeast,
-                                 carryBendMost));
-                t.tally.check(t.fistFrames > 0 && t.fistOff < touchFistStraight,
-                              touchTestName,
-                              va("lifted: drawn straight in the fist (%.1f degrees off its channel, at most %.0f)",
-                                 t.fistOff,
-                                 touchFistStraight));
+                check(t.bendMost > touchBendLeast && t.bendMost <= carryBendMost + 1.f,
+                      va("lifted: the piece hangs from the fist, not a stick: its first pieces bend %.1f degrees "
+                         "off the channel (at least %.0f, at most %.0f)",
+                         t.bendMost,
+                         touchBendLeast,
+                         carryBendMost));
+                check(t.fistFrames > 0 && t.fistOff < touchFistStraight,
+                      va("lifted: drawn straight in the fist (%.1f degrees off its channel, at most %.0f)",
+                         t.fistOff,
+                         touchFistStraight));
                 Cbuf_AddText("vr_mock_button main grip 0\n");
                 next(99);
             }
@@ -849,7 +829,7 @@ void touchTestFrame()
     }
     if (t.stage != 0 && t.frames > 72 * 30)
     {
-        t.tally.check(false, touchTestName, "timed out");
+        check(false, "timed out");
         touchTestEnd(t);
     }
 }

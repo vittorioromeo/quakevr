@@ -154,7 +154,7 @@ struct Fg
     bool        limited             = false; // no room for even one extra present
     int         maxCount            = 1;     // most frames generated between two real ones (NGX's MultiFrameCountMax)
     Set         sets[kSets];
-    qvk_image   mapped{};  // A converted real frame, consumed in the same window pass sequence.
+    qvk_image   mapped{};   // A converted real frame, consumed in the same window pass sequence.
     qvk_image   shown[2]{}; // Tests render both presentations offscreen for pixel comparisons.
     int         w = 0, h = 0;
     int         cur          = 0;
@@ -419,7 +419,7 @@ void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
             fail("Couldn't read the frame generation HDR image.");
         return out;
     };
-    const float gain = images.gain;
+    const float             gain = images.gain;
     const za::Vector<float> bb = read(images.real), hud = read(images.hudless), gen = read(images.generated[0]);
     const za::Vector<float> shown = read(fg.shown[0]), presented = read(fg.shown[1]);
     const auto              same = [&](const float* got, const float* want)
@@ -781,12 +781,13 @@ namespace
 void finishTest()
 {
     testkit::Tally t;
+    const auto     check = t.named("dlssfg_test");
     if (force() > 0 || static_cast<int>(vr_flat_upscale.value) != kUpscaleDlss)
     {
         const char* why = reason();
         Con_Printf("dlssfg_test: forced %d (upscale %g): %s\n", force(), vr_flat_upscale.value, why ? why : "(none)");
-        t.check(!wanted() && why, "dlssfg_test", "on despite the reason");
-        t.check(fg.fgFrames == fg.test.fgFramesAtStart, "dlssfg_test", "generated while unavailable");
+        check(!wanted() && why, "on despite the reason");
+        check(fg.fgFrames == fg.test.fgFramesAtStart, "generated while unavailable");
         const float       was        = vr_nvidia_force_unavailable.value;
         const int         forced[]   = {7, 8, 5};
         const char* const expected[] = {"nvngx_dlssg.dll", "RTX 40", "nvngx_dlss.dll"};
@@ -795,7 +796,7 @@ void finishTest()
             Cvar_SetValueQuick(&vr_nvidia_force_unavailable, static_cast<float>(forced[k]));
             const char* r = reason();
             Con_Printf("dlssfg_test: forced %d: %s\n", forced[k], r ? r : "(none)");
-            t.check(!wanted() && r && strstr(r, expected[k]), "dlssfg_test", "a forced reason not reported");
+            check(!wanted() && r && strstr(r, expected[k]), "a forced reason not reported");
         }
         Cvar_SetValueQuick(&vr_nvidia_force_unavailable, was);
     }
@@ -826,35 +827,30 @@ void finishTest()
                    fg.test.smeared,
                    fg.test.movedPixels);
         Con_Printf("dlssfg: presented images: %d pixels wrong\n", fg.test.wrongPixels);
-        t.check(fg.test.wrongPixels == 0,
-                "dlssfg_test",
-                "the presented images aren't the frame and NGX's, the right way up, or not compared");
+        check(fg.test.wrongPixels == 0,
+              "the presented images aren't the frame and NGX's, the right way up, or not compared");
         Con_Printf("dlssfg: warp error %.3f mean, %.3f worst over %d generated frames\n",
                    fg.test.warpFrames > 0 ? fg.test.warpSum / fg.test.warpFrames : -1.0,
                    fg.test.warpWorst,
                    fg.test.warpFrames);
         Con_Printf("dlssfg: %s\n", reflex::statusLine());
-        t.check(wanted(), "dlssfg_test", "not on");
+        check(wanted(), "not on");
         // (flathdr3: the generated frames between their real neighbours, no band of rows warped; fixed frames only)
         const double warp = fg.test.warpFrames > 0 ? fg.test.warpSum / fg.test.warpFrames : -1.0;
-        t.check(vr_fixed_frames.value == 0.f || (fg.test.warpFrames >= fg.test.total / 4 && warp <= 2.0),
-                "dlssfg_test",
-                "the generated frames warped (warp error over 2) or not measured");
-        t.check(frames + 2 >= static_cast<unsigned>(fg.test.total) && fg.paused == fg.test.pausedAtStart,
-                "dlssfg_test",
-                "frames of play not generated");
-        t.check(fg.fails == 0, "dlssfg_test", "failures");
+        check(vr_fixed_frames.value == 0.f || (fg.test.warpFrames >= fg.test.total / 4 && warp <= 2.0),
+              "the generated frames warped (warp error over 2) or not measured");
+        check(frames + 2 >= static_cast<unsigned>(fg.test.total) && fg.paused == fg.test.pausedAtStart,
+              "frames of play not generated");
+        check(fg.fails == 0, "failures");
         const unsigned perReal = static_cast<unsigned>(multiplier() - 1);
-        t.check(st.real > 0 && st.generated + 4 * perReal >= st.real * perReal && st.generated <= st.real * perReal + 4,
-                "dlssfg_test",
-                "the presents aren't the multiplier's");
-        t.check(reflex::active(), "dlssfg_test", "Reflex not on with Frame Generation");
+        check(st.real > 0 && st.generated + 4 * perReal >= st.real * perReal && st.generated <= st.real * perReal + 4,
+              "the presents aren't the multiplier's");
+        check(reflex::active(), "Reflex not on with Frame Generation");
         if (vr_fixed_frames.value == 0.f) // (pacing is real time: -RealTime runs)
         {
             const double longer = q_max(st.meanGenToRealMs, st.meanRealToGenMs);
-            t.check(longer > 0.0 && za::abs(st.meanGenToRealMs - st.meanRealToGenMs) <= 0.35 * longer,
-                    "dlssfg_test",
-                    "generated and real frames unevenly spaced");
+            check(longer > 0.0 && za::abs(st.meanGenToRealMs - st.meanRealToGenMs) <= 0.35 * longer,
+                  "generated and real frames unevenly spaced");
             // The frame rates (fgperf): the presents the multiplier's x the real frames, and the real frames at the
             // FPS limit (the cap is theirs; the main thread never held back by the present thread: that ratchet ran
             // 2x at ~10 real frames a second, and the cap x the multiplier on the driver's limit gave a quarter of it)
@@ -863,23 +859,22 @@ void finishTest()
             const double shown   = (qvk_window_shown() - fg.test.presentsAtClock) / seconds;
             const float  cap     = Cvar_VariableValue("host_maxfps");
             Con_Printf("dlssfg: real %.1f fps, presented %.1f fps (cap %g)\n", real, shown, cap);
-            t.check(shown >= (multiplier() - 0.2) * real, "dlssfg_test", "presented frames not the multiplier's");
-            t.check(cap <= 0.f || real >= 0.8 * cap, "dlssfg_test", "real frames well under the FPS limit");
+            check(shown >= (multiplier() - 0.2) * real, "presented frames not the multiplier's");
+            check(cap <= 0.f || real >= 0.8 * cap, "real frames well under the FPS limit");
         }
-        t.check(fg.test.hudDone && fg.test.hudPixels > 50, "dlssfg_test", "the HUD not checked (or no HUD)");
-        t.check(fg.test.smeared * 20 <= fg.test.hudPixels, "dlssfg_test", "the HUD smeared on the generated frame (>5%)");
+        check(fg.test.hudDone && fg.test.hudPixels > 50, "the HUD not checked (or no HUD)");
+        check(fg.test.smeared * 20 <= fg.test.hudPixels, "the HUD smeared on the generated frame (>5%)");
         // (the HUD-less copy is this frame's view before the visor, crosshair and 2D pass: the HUD a part of the window
         // (e1m1's start: the visor's panels about 30%). It was the last frame's back buffer while the post-process ran:
         // 91% of the pixels "HUD", the generated frames all but the real one)
-        t.check(fg.test.hudPixels * 2 < fg.w * fg.h, "dlssfg_test", "the HUD-less copy is not this frame's view");
+        check(fg.test.hudPixels * 2 < fg.w * fg.h, "the HUD-less copy is not this frame's view");
         // (flathdr: frame generation on HDR output's scRGB images, the swapchain scRGB)
         Con_Printf("dlssfg: HDR output %s, images %s, swapchain %s\n",
                    flathdr::on() ? "on" : "off",
                    fg.hdr ? "scRGB" : "RGBA8",
                    (qvk_window_output() != QVK_SDR) ? "scRGB" : "SDR");
-        t.check(flathdr::presentsHdr() == fg.hdr && fg.hdr == (qvk_window_output() != QVK_SDR),
-                "dlssfg_test",
-                "HDR output and frame generation's images disagree");
+        check(flathdr::presentsHdr() == fg.hdr && fg.hdr == (qvk_window_output() != QVK_SDR),
+              "HDR output and frame generation's images disagree");
     }
     t.verdict("dlssfg_test");
 }

@@ -133,6 +133,7 @@ void testCmd()
 {
     testkit::Tally        t;
     constexpr const char* name    = "gameplaypreset";
+    const auto            check   = t.named(name);
     presetcore::Kind*     kinds[] = {&kind(), &gfxpresets::kind(), &gorepresets::kind()};
 
     // As they are now, to set back after.
@@ -183,34 +184,28 @@ void testCmd()
             }
         }
     }
-    t.check(overlap == 0, name, "no row of the Graphics or Gore preset's");
-    t.check(forbidden == 0, name, "no comfort, calibration, body, controls, sound or gore row");
+    check(overlap == 0, "no row of the Graphics or Gore preset's");
+    check(forbidden == 0, "no comfort, calibration, body, controls, sound or gore row");
 
     // A setting of your own, then the first apply keeps it as My Settings.
     Cvar_SetQuick(&vr_knockdown, "0");
     Cvar_SetQuick(&vr_crates, "0");
     Cvar_SetQuick(&vr_reload_mode_rl, "3"); // a gun's own override must not keep reloading alive at Classic
-    t.check(!kind().hasMine(), name, "no My Settings before the first apply");
+    check(!kind().hasMine(), "no My Settings before the first apply");
     kind().apply(levelClassic);
-    t.check(kind().hasMine(), name, "the first apply keeps My Settings");
-    t.check(kind().differing(levelClassic, true) == 0 && kind().matchingLevel() == levelClassic,
-            name,
-            "Classic sets every row");
-    t.check(vr_agrunt_repl.value == 0.f && vr_portals_walk.value == 0.f && vr_reload_mode.value == 0.f,
-            name,
-            "Classic: no armed grunts, Quake's teleporters, no reloading");
-    t.check(reloadModeBest() == 0, name, "Classic: no gun reloads, even with a per-gun override set before");
-    t.check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f && vr_agogre.value == 0.f,
-            name,
-            "Classic: plain grunts (no burst rifle), plain knights");
-    t.check(vr_weapon_recoil.value != 0.f, name, "Classic: the guns recoil (his call 2026-11-15)");
-    t.check(vr_enemy_held_drops.value == 0.f && vr_enemy_drops.value == 2.f, name, "Classic: enemies drop no weapons");
+    check(kind().hasMine(), "the first apply keeps My Settings");
+    check(kind().differing(levelClassic, true) == 0 && kind().matchingLevel() == levelClassic, "Classic sets every row");
+    check(vr_agrunt_repl.value == 0.f && vr_portals_walk.value == 0.f && vr_reload_mode.value == 0.f,
+          "Classic: no armed grunts, Quake's teleporters, no reloading");
+    check(reloadModeBest() == 0, "Classic: no gun reloads, even with a per-gun override set before");
+    check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f && vr_agogre.value == 0.f,
+          "Classic: plain grunts (no burst rifle), plain knights");
+    check(vr_weapon_recoil.value != 0.f, "Classic: the guns recoil (his call 2026-11-15)");
+    check(vr_enemy_held_drops.value == 0.f && vr_enemy_drops.value == 2.f, "Classic: enemies drop no weapons");
     kind().apply(levelLight);
-    t.check(kind().differing(levelLight, true) == 0 && kind().matchingLevel() == levelLight, name, "Light sets every row");
-    t.check(vr_knockdown.value == 0.f && vr_portals_walk.value != 0.f && vr_reload_mode.value != 0.f &&
-                vr_crates.value != 0.f,
-            name,
-            "Light: no knockdowns, seamless teleporters, reloading and crates kept");
+    check(kind().differing(levelLight, true) == 0 && kind().matchingLevel() == levelLight, "Light sets every row");
+    check(vr_knockdown.value == 0.f && vr_portals_walk.value != 0.f && vr_reload_mode.value != 0.f && vr_crates.value != 0.f,
+          "Light: no knockdowns, seamless teleporters, reloading and crates kept");
     kind().apply(levelUnleashed);
     int notDefault = 0;
     for (const presetcore::Row& row : kind().table())
@@ -221,27 +216,25 @@ void testCmd()
             Con_Printf("gameplaypreset: %s %s, default %s\n", row.var->name, row.var->string, row.var->default_string);
         }
     }
-    t.check(notDefault == 0 && kind().matchingLevel() == levelUnleashed, name, "Unleashed is every row's default");
+    check(notDefault == 0 && kind().matchingLevel() == levelUnleashed, "Unleashed is every row's default");
 
     // Custom: one row changed by hand.
     Cvar_SetQuick(&vr_bash, "0");
-    t.check(kind().matchingLevel() < 0 && !ZA_STRCMP(kind().stateName(), "Custom"), name, "a change by hand shows Custom");
+    check(kind().matchingLevel() < 0 && !ZA_STRCMP(kind().stateName(), "Custom"), "a change by hand shows Custom");
 
     // My Settings back exactly.
-    t.check(kind().restoreMine() && kind().matchesMine(), name, "My Settings set back");
-    t.check(vr_knockdown.value == 0.f && vr_crates.value == 0.f && presetcore::same(vr_bash.string, vr_bash.default_string),
-            name,
-            "My Settings are the settings before the first apply");
+    check(kind().restoreMine() && kind().matchesMine(), "My Settings set back");
+    check(vr_knockdown.value == 0.f && vr_crates.value == 0.f && presetcore::same(vr_bash.string, vr_bash.default_string),
+          "My Settings are the settings before the first apply");
 
     // Save as My Settings, and the console's button.
     Cvar_SetQuick(&vr_bash, "0");
     kind().saveMine();
     Cvar_SetValue("vr_gameplay_preset", static_cast<float>(levelLight));
-    t.check(kind().matchingLevel() == levelLight && vr_gameplay_preset.value == -1.f,
-            name,
-            "vr_gameplay_preset 1 applies Light and goes back to -1");
+    check(kind().matchingLevel() == levelLight && vr_gameplay_preset.value == -1.f,
+          "vr_gameplay_preset 1 applies Light and goes back to -1");
     Cvar_SetValue("vr_gameplay_preset", static_cast<float>(levelMine));
-    t.check(vr_bash.value == 0.f && kind().matchesMine(), name, "vr_gameplay_preset 3: the saved My Settings");
+    check(vr_bash.value == 0.f && kind().matchesMine(), "vr_gameplay_preset 3: the saved My Settings");
 
     // Classic Quake: the three presets, the line naming them; Back to My Settings: the three back.
     gfxpresets::apply(gfxpresets::levelHigh);
@@ -253,42 +246,35 @@ void testCmd()
     kind().saveMine();
     Cvar_SetValue("vr_classic_quake", 1.f);
     Con_Printf("gameplaypreset: Classic Quake: %s\n", classic.line);
-    t.check(gfxpresets::matchingLevel() == 0, name, "Classic Quake: Graphics Off (Quake)");
-    t.check(gorepresets::matching() == gorepresets::choiceMinimal, name, "Classic Quake: Gore Minimal");
-    t.check(kind().matchingLevel() == levelClassic, name, "Classic Quake: Gameplay Classic");
+    check(gfxpresets::matchingLevel() == 0, "Classic Quake: Graphics Off (Quake)");
+    check(gorepresets::matching() == gorepresets::choiceMinimal, "Classic Quake: Gore Minimal");
+    check(kind().matchingLevel() == levelClassic, "Classic Quake: Gameplay Classic");
     syncClassic();
-    t.check(classicActive() && vr_classic_quake.value == 1.f, name, "Classic Quake shown on");
-    t.check(ZA_STRSTR(classic.line, "Graphics Off (Quake)") && ZA_STRSTR(classic.line, "Gore Minimal") &&
-                ZA_STRSTR(classic.line, "Gameplay Classic"),
-            name,
-            "its line names the three");
+    check(classicActive() && vr_classic_quake.value == 1.f, "Classic Quake shown on");
+    check(ZA_STRSTR(classic.line, "Graphics Off (Quake)") && ZA_STRSTR(classic.line, "Gore Minimal") &&
+              ZA_STRSTR(classic.line, "Gameplay Classic"),
+          "its line names the three");
     Cvar_SetQuick(&vr_crates, "1");
     syncClassic();
-    t.check(!classicActive() && vr_classic_quake.value == 0.f, name, "a change by hand: Classic Quake shown off");
+    check(!classicActive() && vr_classic_quake.value == 0.f, "a change by hand: Classic Quake shown off");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetValue("vr_classic_quake", 0.f);
     Con_Printf("gameplaypreset: Back: %s\n", classic.line);
-    t.check(gfxpresets::matchesMine() && gfxpresets::matchingLevel() == gfxpresets::levelHigh,
-            name,
-            "Back: Graphics My Settings");
-    t.check(gorepresets::kind().matchesMine() && gorepresets::matching() == gorepresets::choiceFull,
-            name,
-            "Back: Gore My Settings");
-    t.check(kind().matchesMine() && kind().matchingLevel() == levelUnleashed, name, "Back: Gameplay My Settings");
+    check(gfxpresets::matchesMine() && gfxpresets::matchingLevel() == gfxpresets::levelHigh, "Back: Graphics My Settings");
+    check(gorepresets::kind().matchesMine() && gorepresets::matching() == gorepresets::choiceFull, "Back: Gore My Settings");
+    check(kind().matchesMine() && kind().matchingLevel() == levelUnleashed, "Back: Gameplay My Settings");
     // His report 2026-11-15: Back sets back exactly what the first press found, not an older My Settings; a row changed
     // by hand while Classic was on keeps its new value.
     Cvar_SetQuick(&vr_bloom, "0.37");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetValue("vr_classic_quake", 0.f);
-    t.check(ZA_STRCMP(vr_bloom.string, "0.37") == 0 && kind().matchingLevel() == levelUnleashed,
-            name,
-            "Back: a setting changed after My Settings was kept is as the press found it");
+    check(ZA_STRCMP(vr_bloom.string, "0.37") == 0 && kind().matchingLevel() == levelUnleashed,
+          "Back: a setting changed after My Settings was kept is as the press found it");
     Cvar_SetValue("vr_classic_quake", 1.f);
     Cvar_SetQuick(&vr_bloom, "0.21");
     Cvar_SetValue("vr_classic_quake", 0.f);
-    t.check(ZA_STRCMP(vr_bloom.string, "0.21") == 0 && kind().matchingLevel() == levelUnleashed,
-            name,
-            "Back: a setting changed by hand while Classic was on keeps its value");
+    check(ZA_STRCMP(vr_bloom.string, "0.21") == 0 && kind().matchingLevel() == levelUnleashed,
+          "Back: a setting changed by hand while Classic was on keeps its value");
 
     // As they were, and the players' own My Settings again.
     int i = 0;

@@ -39,6 +39,13 @@ struct Tally
         }
         return ok;
     }
+
+    // Bind the name for this scope. Like check(), only failures are printed.
+    [[nodiscard]] auto named(const char* name) &
+    {
+        return [this, name](bool ok, const char* what) { return check(ok, name, what); };
+    }
+
     // Some tests log each success as well as failures. Count both through check().
     bool report(bool ok, const char* name, const char* what)
     {

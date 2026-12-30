@@ -554,6 +554,7 @@ void paint(float x0, float y0, float x1, float y1, const glm::vec3& rgb)
 // with its first row at the top. (What the engine's own 2D functions draw into one is vr_gfx_selftest's.)
 void canvases(testkit::Tally& t)
 {
+    const auto      check = t.named(testName);
     const glm::vec3 dark{0.2f}, light{0.6f}, red{1.f, 0.f, 0.f};
     const auto      is = [](qvk_image image, int level, int x, int y, za::U8 r, za::U8 g)
     {
@@ -561,10 +562,9 @@ void canvases(testkit::Tally& t)
         return qvk_read(image, level, 0, {x, y, 1, 1}, QVK_RGBA8, v) && v[0] == r && v[1] == g && v[3] == 255;
     };
     RenderTarget canvas, panel, inner;
-    t.check(canvas.ensure(64, 32, {.mipmaps = true}, "vr_gfx_eyes_test canvas") && canvas.levels == 7 &&
-                inner.ensure(16, 16, {}, "vr_gfx_eyes_test canvas in a pass"),
-            testName,
-            "the canvases are made");
+    check(canvas.ensure(64, 32, {.mipmaps = true}, "vr_gfx_eyes_test canvas") && canvas.levels == 7 &&
+              inner.ensure(16, 16, {}, "vr_gfx_eyes_test canvas in a pass"),
+          "the canvases are made");
     const qvk_image runtime = makeImage("vr_gfx_eyes_test runtime", QVK_RGBA8, 32, 1);
     {
         begin2D(canvas, 64, 32);
@@ -572,14 +572,12 @@ void canvases(testkit::Tally& t)
         paint(0.5f, 0.f, 1.f, 1.f, light);
         end2D();
     }
-    t.check(is(canvas.image, 0, 5, 5, 51, 51) && is(canvas.image, 0, 60, 30, 153, 153),
-            testName,
-            "what begin2D's canvas shows");
-    t.check(is(canvas.image, 1, 2, 2, 51, 51) && is(canvas.image, 6, 0, 0, 102, 102), testName, "a canvas's levels");
+    check(is(canvas.image, 0, 5, 5, 51, 51) && is(canvas.image, 0, 60, 30, 153, 153), "what begin2D's canvas shows");
+    check(is(canvas.image, 1, 2, 2, 51, 51) && is(canvas.image, 6, 0, 0, 102, 102), "a canvas's levels");
     begin2D(canvas, 64, 32);
     paint(0.f, 0.75f, 0.25f, 1.f, red);
     end2D();
-    t.check(is(canvas.image, 0, 2, 31, 255, 0) && is(canvas.image, 0, 5, 5, 51, 51), testName, "a canvas keeps what it held");
+    check(is(canvas.image, 0, 2, 31, 255, 0) && is(canvas.image, 0, 5, 5, 51, 51), "a canvas keeps what it held");
 
     beginCanvas(panel, 32, 32, true, -0.5f);
     paint(0.f, 0.f, 1.f, 1.f, red);
@@ -589,13 +587,10 @@ void canvases(testkit::Tally& t)
     endCanvas();
     za::U8     under[4]{1, 1, 1, 1};
     const bool read = qvk_read(panel.image, 0, 0, {16, 2, 1, 1}, QVK_RGBA8, under);
-    t.check(is(panel.image, 0, 16, 30, 153, 153) && read && under[0] == 0 && under[3] == 0,
-            testName,
-            "the panel's canvas begins empty");
+    check(is(panel.image, 0, 16, 30, 153, 153) && read && under[0] == 0 && under[3] == 0, "the panel's canvas begins empty");
     copy(panel, runtime);
-    t.check(is(runtime, 0, 16, 1, 153, 153) && !is(runtime, 0, 16, 30, 153, 153),
-            testName,
-            "a runtime's image has its first row at the top");
+    check(is(runtime, 0, 16, 1, 153, 153) && !is(runtime, 0, 16, 30, 153, 153),
+          "a runtime's image has its first row at the top");
 
     // Asked for while a pass is open: drawn before it.
     r_view_t v = viewOf(1, 0, 1);
@@ -607,10 +602,10 @@ void canvases(testkit::Tally& t)
     begin2D(inner, 16, 16);
     paint(0.f, 0.f, 1.f, 1.f, light);
     end2D();
-    t.check(c && R_OpenPass(nullptr) == c, testName, "the pass around a canvas is open again");
+    check(c && R_OpenPass(nullptr) == c, "the pass around a canvas is open again");
     qvk_set_view(c, &v.set);
     R_EndPass(c);
-    t.check(is(inner.image, 0, 8, 8, 153, 153), testName, "a canvas drawn inside a pass");
+    check(is(inner.image, 0, 8, 8, 153, 153), "a canvas drawn inside a pass");
 
     // Two in one another inside a pass of the views, the second showing the first (the maps' menu panels).
     pass.name = "vr_gfx_eyes_test around";
@@ -627,7 +622,7 @@ void canvases(testkit::Tally& t)
         qvk_set_view(d, &v.set);
         R_EndPass(d);
     }
-    t.check(is(inner.image, 0, 8, 8, 255, 0), testName, "a canvas shown by another one inside a pass");
+    check(is(inner.image, 0, 8, 8, 255, 0), "a canvas shown by another one inside a pass");
 
     // One whose pass can't begin (its stream is taken): what is drawn for it isn't drawn into the pass that is open.
     const float    black[4]{0.f, 0.f, 0.f, 1.f};
@@ -637,9 +632,8 @@ void canvases(testkit::Tally& t)
     end2D();
     paint(0.f, 0.f, 0.5f, 1.f, red);
     R_EndPass(e);
-    t.check(is(canvas.image, 0, 60, 5, 0, 0) && is(canvas.image, 0, 5, 5, 255, 0) && is(inner.image, 0, 8, 8, 255, 0),
-            testName,
-            "a refused canvas is drawn elsewhere");
+    check(is(canvas.image, 0, 60, 5, 0, 0) && is(canvas.image, 0, 5, 5, 255, 0) && is(inner.image, 0, 8, 8, 255, 0),
+          "a refused canvas is drawn elsewhere");
 
     // A wide panel can have an odd number of columns. Its even height must still halve with no shift
     // between rows. These two-row stripes should be one row each at level 1, with no grey between them.
@@ -659,17 +653,16 @@ void canvases(testkit::Tally& t)
             centred = centred && pixel[0] == expected && pixel[1] == expected && pixel[2] == expected && pixel[3] == 255;
         }
     }
-    t.check(centred, testName, "an odd-width panel keeps its mip rows centred");
+    check(centred, "an odd-width panel keeps its mip rows centred");
     // At 5 by 4 the first output texel covers 2.5 columns. The even axis
     // clamps both taps to row zero, giving a one-pixel stroke a weight of 2/5.
-    t.check(canvas.ensure(5, 4, {.mipmaps = true, .stored = true}, "vr_gfx_eyes_test board"), testName, "a text board");
+    check(canvas.ensure(5, 4, {.mipmaps = true, .stored = true}, "vr_gfx_eyes_test board"), "a text board");
     begin2D(canvas, 5, 4);
     paint(0.f, 0.f, 1.f, 1.f, glm::vec3{0.f});
     paint(0.f, 0.f, 0.2f, 0.25f, red);
     end2D();
-    t.check(is(canvas.image, 1, 0, 0, 102, 0) && is(canvas.image, 1, 1, 0, 0, 0) && is(canvas.image, 1, 0, 1, 0, 0),
-            testName,
-            "a stroke survives an odd text board reduction");
+    check(is(canvas.image, 1, 0, 0, 102, 0) && is(canvas.image, 1, 1, 0, 0, 0) && is(canvas.image, 1, 0, 1, 0, 0),
+          "a stroke survives an odd text board reduction");
 
     canvas.destroy();
     panel.destroy();

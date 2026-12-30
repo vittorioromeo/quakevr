@@ -4432,7 +4432,8 @@ void flatPoseVerdict(FlatTest& t)
 
 void flatTestFrame()
 {
-    FlatTest& t = flatTest;
+    FlatTest&  t     = flatTest;
+    const auto check = t.tally.named(flatTestName);
     t.frames++;
     edict_t* player = firstPlayer();
     if (!player)
@@ -4465,7 +4466,7 @@ void flatTestFrame()
             edict_t* e = box3d::spawnClass(t.pole ? "vr_pole" : t.chain ? "vr_chain" : "vr_rope", at, glm::vec3{0.f});
             if (!e)
             {
-                t.tally.check(false, flatTestName, "the rope made");
+                check(false, "the rope made");
                 flatTestEnd(t, false, "");
                 return;
             }
@@ -4531,7 +4532,7 @@ void flatTestFrame()
                        gap,
                        -player->v.mins[0],
                        r ? static_cast<int>(r->solids.size()) : 0);
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4541,7 +4542,7 @@ void flatTestFrame()
             }
             if (taken > t.ropesBefore && climbing)
             {
-                t.tally.check(true, flatTestName, "walked into the rope: taken");
+                check(true, "walked into the rope: taken");
                 Con_Printf("%s: PASS walked into the rope: taken (feet at %.1f)\n", flatTestName, feet);
                 t.feet0      = feet;
                 t.serials    = 0;
@@ -4592,7 +4593,7 @@ void flatTestFrame()
                                       t.fastest,
                                       t.frames / 72.f,
                                       t.fastEarly);
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4664,15 +4665,14 @@ void flatTestFrame()
             {
                 const char* how = t.pitch >= 0.f ? "looking level (a pole: only climbed)" : "looking up";
                 const bool  ok  = climbing && feet >= t.feet0 + rise && t.serials >= 4 && t.handBits == 3;
-                t.tally.check(ok,
-                              flatTestName,
-                              va("climbed up %s: the feet from %.1f to %.1f, %d hand changes, hands drawn off %d main %d",
-                                 how,
-                                 t.feet0,
-                                 feet,
-                                 t.serials,
-                                 t.handBits & 1,
-                                 (t.handBits >> 1) & 1));
+                check(ok,
+                      va("climbed up %s: the feet from %.1f to %.1f, %d hand changes, hands drawn off %d main %d",
+                         how,
+                         t.feet0,
+                         feet,
+                         t.serials,
+                         t.handBits & 1,
+                         (t.handBits >> 1) & 1));
                 if (ok)
                 {
                     Con_Printf("%s: PASS climbed up %s: the feet from %.1f to %.1f, %d hand changes, both hands drawn\n",
@@ -4688,7 +4688,7 @@ void flatTestFrame()
                     int sounds = 0, clinks = 0;
                     (void)physsound::ropeSoundInfo(t.rope, sounds, &clinks);
                     const char* what = va("the chain clinks as he climbs it: %d clinks (at least 1)", clinks - t.clinks);
-                    t.tally.check(clinks - t.clinks >= 1, flatTestName, what);
+                    check(clinks - t.clinks >= 1, what);
                     if (clinks - t.clinks >= 1)
                     {
                         Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4718,7 +4718,7 @@ void flatTestFrame()
                         t.climbSide,
                         t.climbArmFrames,
                         vr_rope_elbow_wide.value);
-                    t.tally.check(out, flatTestName, what);
+                    check(out, what);
                     if (out)
                     {
                         Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4740,7 +4740,7 @@ void flatTestFrame()
                         swapsLeast,
                         t.altFrames,
                         feet - t.feet0);
-                    t.tally.check(alt, flatTestName, what);
+                    check(alt, what);
                     if (alt)
                     {
                         Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4779,7 +4779,7 @@ void flatTestFrame()
                        t.holstersStanding[0],
                        tilt,
                        t.holstersStanding[1]);
-                t.tally.check(on, flatTestName, what);
+                check(on, what);
                 if (on)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4799,7 +4799,7 @@ void flatTestFrame()
                 {
                     const bool  quiet = climbing && clinks == t.clinks;
                     const char* what  = va("held still on the chain for 2 s: %d clinks (none)", clinks - t.clinks);
-                    t.tally.check(quiet, flatTestName, what);
+                    check(quiet, what);
                     if (quiet)
                     {
                         Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4826,7 +4826,7 @@ void flatTestFrame()
                        za::min(ropeView().ropeHandPitch(0), ropeView().ropeHandPitch(1)),
                        elbowOut,
                        vr_rope_elbow_out.value);
-                t.tally.check(pitched && out, flatTestName, what);
+                check(pitched && out, what);
                 if (pitched && out)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -4839,13 +4839,12 @@ void flatTestFrame()
                 float       gap  = 0.f;
                 const float sink = ropeView().handsSink(held, part, gap);
                 const bool round = held == 2 && sink <= 0.5f && gap <= 0.5f; // (flat play's fingertips 0.44 in: ropes8a)
-                t.tally.check(round,
-                              flatTestName,
-                              va("the hands round the pole: %d drawn on it, the deepest %.2f in (%s), %.2f off at the nearest",
-                                 held,
-                                 sink,
-                                 part,
-                                 za::max(gap, 0.f)));
+                check(round,
+                      va("the hands round the pole: %d drawn on it, the deepest %.2f in (%s), %.2f off at the nearest",
+                         held,
+                         sink,
+                         part,
+                         za::max(gap, 0.f)));
                 if (round)
                 {
                     Con_Printf("%s: PASS the hands round the pole: both on it, the deepest %.2f units in (%s), %.2f off at the nearest\n",
@@ -4893,12 +4892,11 @@ void flatTestFrame()
             {
                 const bool  ok   = za::abs(feet) < 2.f && t.serials >= 2;
                 const char* look = t.pitch < 0.f ? "up" : "down";
-                t.tally.check(ok,
-                              flatTestName,
-                              va("climbed down looking %s (back held): off it standing, the feet at %.1f, %d hand changes",
-                                 look,
-                                 feet,
-                                 t.serials));
+                check(ok,
+                      va("climbed down looking %s (back held): off it standing, the feet at %.1f, %d hand changes",
+                         look,
+                         feet,
+                         t.serials));
                 if (ok)
                 {
                     Con_Printf("%s: PASS climbed down looking %s (back held): off it standing, the feet at %.1f, %d hand changes\n",
@@ -4914,7 +4912,7 @@ void flatTestFrame()
                     // (ropes7) Climbed up and down it: the pole stood where it was made.
                     const Rope* r = ropeOf(t.rope);
                     const float moved = r && r->params.pole && r->p.size() == t.made.size() ? displacement(*r, t.made) : 1e9f;
-                    t.tally.check(moved < 0.01f, flatTestName, va("the pole never moved (%.3f units)", moved));
+                    check(moved < 0.01f, va("the pole never moved (%.3f units)", moved));
                     if (moved < 0.01f)
                     {
                         Con_Printf("%s: PASS the pole never moved (%.3f units)\n", flatTestName, moved);
@@ -4939,7 +4937,7 @@ void flatTestFrame()
             }
             if (!t.first || !t.second)
             {
-                t.tally.check(false, flatTestName, "the map's swinging row (vrropes)");
+                check(false, "the map's swinging row (vrropes)");
                 flatTestEnd(t, false, "");
                 return;
             }
@@ -4955,7 +4953,7 @@ void flatTestFrame()
             glm::vec3 v{0.f};
             if (climbing && climbrope::riding(client, ent, v) && ent == t.first)
             {
-                t.tally.check(true, flatTestName, "set in the air by a rope: taken");
+                check(true, "set in the air by a rope: taken");
                 Con_Printf("%s: PASS set in the air by a rope: taken (rope %d, the hands at %.1f)\n",
                            flatTestName,
                            ent,
@@ -4977,7 +4975,7 @@ void flatTestFrame()
             glm::vec3 v{0.f};
             if (!climbing || !climbrope::riding(client, ent, v))
             {
-                t.tally.check(false, flatTestName, va("pumping: fell off the rope (feet at %.1f)", feet));
+                check(false, va("pumping: fell off the rope (feet at %.1f)", feet));
                 flatTestEnd(t, false, "");
                 return;
             }
@@ -4987,7 +4985,7 @@ void flatTestFrame()
             t.lastVx        = v.x;
             if (peak && t.fastest >= 0.85f * za::max(vr_rope_swing_cap.value, 0.f))
             {
-                t.tally.check(true, flatTestName, "pumped the swing");
+                check(true, "pumped the swing");
                 Con_Printf("%s: PASS pumped the swing to %.0f units/s at the hands (cap %.0f) in %.1f s; let go flying past the next, %.0f on\n",
                            flatTestName,
                            t.fastest,
@@ -5021,13 +5019,12 @@ void flatTestFrame()
             if (t.frames > 4 && climbing && climbrope::riding(client, ent, v)) // (on the first until the jump)
             {
                 const bool ok = ent == t.second;
-                t.tally.check(ok,
-                              flatTestName,
-                              va("rope to rope: caught rope %d (the next %d) after %.2f s, feet at %.1f",
-                                 ent,
-                                 t.second,
-                                 t.frames / 72.f,
-                                 feet));
+                check(ok,
+                      va("rope to rope: caught rope %d (the next %d) after %.2f s, feet at %.1f",
+                         ent,
+                         t.second,
+                         t.frames / 72.f,
+                         feet));
                 if (ok)
                 {
                     Con_Printf("%s: PASS rope to rope: caught the next rope after %.2f s, feet at %.1f\n",
@@ -5039,13 +5036,12 @@ void flatTestFrame()
             }
             else if (ground || t.frames > 72 * 3)
             {
-                t.tally.check(false,
-                              flatTestName,
-                              va("rope to rope: not caught (%s, at %.1f %.1f %.1f)",
-                                 ground ? "landed" : "3 s",
-                                 player->v.origin[0],
-                                 player->v.origin[1],
-                                 player->v.origin[2]));
+                check(false,
+                      va("rope to rope: not caught (%s, at %.1f %.1f %.1f)",
+                         ground ? "landed" : "3 s",
+                         player->v.origin[0],
+                         player->v.origin[1],
+                         player->v.origin[2]));
                 flatTestEnd(t, false, "");
             }
             return;
@@ -5063,7 +5059,7 @@ void flatTestFrame()
                                            glm::vec3{0.f});
             if (!e)
             {
-                t.tally.check(false, flatTestName, "the rope made");
+                check(false, "the rope made");
                 flatTestEnd(t, false, "");
                 return;
             }
@@ -5151,7 +5147,7 @@ void flatTestFrame()
                        up,
                        under,
                        gap);
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5170,13 +5166,12 @@ void flatTestFrame()
                 // (ropes8a: a level pole doesn't sag)
                 const bool  ok  = climbing && (t.pole ? za::abs(now - t.feet0) < 0.5f : now <= t.feet0 - 2.f);
                 const char* how = t.pole ? "the pole level" : "sagging under him";
-                t.tally.check(ok,
-                              flatTestName,
-                              va("jumped up to the strung %s: taken, a monkey traverse, %s from %.1f to %.1f",
-                                 t.pole ? "pole" : "rope",
-                                 how,
-                                 t.feet0,
-                                 now));
+                check(ok,
+                      va("jumped up to the strung %s: taken, a monkey traverse, %s from %.1f to %.1f",
+                         t.pole ? "pole" : "rope",
+                         how,
+                         t.feet0,
+                         now));
                 if (ok)
                 {
                     Con_Printf("%s: PASS jumped up to the strung %s: taken, a monkey traverse, %s from %.1f to %.1f\n",
@@ -5222,7 +5217,7 @@ void flatTestFrame()
                 const char* way = t.side          ? (t.stage == 24 ? "right (strafe)" : "left (strafe)")
                                   : t.stage == 24 ? "forward"
                                                   : "back";
-                t.tally.check(ok, flatTestName, va("along it %s: %.1f units, %d hand changes", way, gone, t.serials));
+                check(ok, va("along it %s: %.1f units, %d hand changes", way, gone, t.serials));
                 if (ok)
                 {
                     Con_Printf("%s: PASS along it %s: %.1f units, %d hand changes\n", flatTestName, way, gone, t.serials);
@@ -5241,7 +5236,7 @@ void flatTestFrame()
                                "%.1f units left of the left one",
                                t.crossed,
                                t.crossWorst);
-                        t.tally.check(kept, flatTestName, what);
+                        check(kept, what);
                         if (kept)
                         {
                             Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5300,7 +5295,7 @@ void flatTestFrame()
                                     level,
                                     ahead,
                                     0.85f * vr_rope_jump_push.value);
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5343,7 +5338,7 @@ void flatTestFrame()
                                       off,
                                       t.pole ? "pole" : "rope",
                                       taken > t.ropesBefore || climbing ? "TAKEN AGAIN" : "not taken again");
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5367,7 +5362,7 @@ void flatTestFrame()
             if (taken > t.ropesBefore && climbing)
             {
                 const char* what = va("landed, walked into the same rope again: taken after %.2f s", t.frames / 72.f);
-                t.tally.check(true, flatTestName, what);
+                check(true, what);
                 Con_Printf("%s: PASS %s\n", flatTestName, what);
                 flatTestEnd(t, false, "");
             }
@@ -5400,7 +5395,7 @@ void flatTestFrame()
                                           : ground ? "standing on the floor"
                                                    : "IN THE AIR",
                                           feet);
-                    t.tally.check(ok, flatTestName, what);
+                    check(ok, what);
                     if (ok)
                     {
                         Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5413,7 +5408,7 @@ void flatTestFrame()
             {
                 const bool held = t.slideOff < 2.f;
                 const char* off = va("off it at the floor only: first off it with the feet at %.1f (under 2)", t.slideOff);
-                t.tally.check(held, flatTestName, off);
+                check(held, off);
                 if (held)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, off);
@@ -5437,7 +5432,7 @@ void flatTestFrame()
                     t.serials,
                     sounds - t.sounds0,
                     sliding ? "STILL SCRAPING" : "the scrape stopped");
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5463,7 +5458,7 @@ void flatTestFrame()
                                     t.shakeMost[0] <= flatSlideShakeMost &&
                                     t.shakeMost[1] <= (t.pole ? flatSlideElbowShake : flatSlideRopeElbowShake) &&
                                     t.gapFrames == 0;
-                t.tally.check(smooth, flatTestName, arms);
+                check(smooth, arms);
                 if (smooth)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, arms);
@@ -5494,7 +5489,7 @@ void flatTestFrame()
                            flatTestName,
                            ent,
                            feet);
-                t.tally.check(true, flatTestName, "set in the air by a rope: taken");
+                check(true, "set in the air by a rope: taken");
                 t.slideOff = -1e9f;
                 Cbuf_AddText("+flatcrouch\n");
                 flatTestNext(t, 63);
@@ -5519,7 +5514,7 @@ void flatTestFrame()
                                                : "IN THE AIR",
                                       feet,
                                       t.slideOff < -1e8f ? "" : va(", LET GO IN THE AIR at %.1f", t.slideOff));
-                t.tally.check(ok, flatTestName, what);
+                check(ok, what);
                 if (ok)
                 {
                     Con_Printf("%s: PASS %s\n", flatTestName, what);
@@ -5533,7 +5528,7 @@ void flatTestFrame()
             if (!climbing)
             {
                 Cbuf_AddText(t.crouchDrop ? "-flatcrouch\n" : "-movedown\n");
-                t.tally.check(true, flatTestName, va("dropped from it with %s", key));
+                check(true, va("dropped from it with %s", key));
                 Con_Printf("%s: PASS dropped from it with %s (feet at %.1f)\n", flatTestName, key, feet);
                 flatTestEnd(t, false, "");
             }

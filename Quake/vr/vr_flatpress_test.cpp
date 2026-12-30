@@ -454,9 +454,10 @@ void pressFrame(const TestView& v)
     {
         return;
     }
+    const auto check = pt.tally.named(testName);
     if (++pt.frames > 900)
     {
-        pt.tally.check(false, testName, va("step %d case %d: timed out", pt.step, pt.phase));
+        check(false, va("step %d case %d: timed out", pt.step, pt.phase));
         testEnd();
         return;
     }
@@ -483,7 +484,7 @@ void pressFrame(const TestView& v)
             pt.button = nearestButton(true, player);
             pt.shot   = nearestButton(false, player);
             Con_Printf("%s: hand button %d, shot button %d (%s)\n", testName, pt.button, pt.shot, sv.name);
-            if (!pt.tally.check(pt.button > 0, testName, "a button a hand presses on this map"))
+            if (!check(pt.button > 0, "a button a hand presses on this map"))
             {
                 testEnd();
                 return;
@@ -521,7 +522,7 @@ void pressFrame(const TestView& v)
                 {
                     pt.button = nearestButton(true, player);
                 }
-                if (!pt.tally.check(pt.button > 0, testName, va("case %d: a button left to press", pt.phase)))
+                if (!check(pt.button > 0, va("case %d: a button left to press", pt.phase)))
                 {
                     testEnd();
                     return;
@@ -533,13 +534,12 @@ void pressFrame(const TestView& v)
             }
             else if (pt.frames > 400)
             {
-                pt.tally.check(false,
-                               testName,
-                               va("case %d: the hands set (main held %d, off on grip %d, off free %d)",
-                                  pt.phase,
-                                  v.held,
-                                  v.gripOff ? 1 : 0,
-                                  v.freeOff ? 1 : 0));
+                check(false,
+                      va("case %d: the hands set (main held %d, off on grip %d, off free %d)",
+                         pt.phase,
+                         v.held,
+                         v.gripOff ? 1 : 0,
+                         v.freeOff ? 1 : 0));
                 testEnd();
             }
             return;
@@ -549,9 +549,7 @@ void pressFrame(const TestView& v)
             if (rs.ent == pt.button && rs.share >= 1.f && pt.frames >= 12)
             {
                 const bool right = rs.hand == pt.wantHand;
-                pt.tally.check(right,
-                               testName,
-                               va("case %d: the hand that reaches is %d (wanted %d)", pt.phase, rs.hand, pt.wantHand));
+                check(right, va("case %d: the hand that reaches is %d (wanted %d)", pt.phase, rs.hand, pt.wantHand));
                 Con_Printf("%s: case %d reaching: hand %d (%s), %.0f units, %.0f deg off, the hand %.1f off the face\n",
                            testName,
                            pt.phase,
@@ -562,9 +560,9 @@ void pressFrame(const TestView& v)
                            rs.faceGap);
                 if (pt.phase == 2)
                 {
-                    pt.tally.check(!v.helpingOff && !v.gripOff, testName, "case 2: the off hand let go of the shotgun's grip");
+                    check(!v.helpingOff && !v.gripOff, "case 2: the off hand let go of the shotgun's grip");
                 }
-                pt.tally.check(progs::buttonPressable(EDICT_NUM(pt.button)), testName, "not pressed before the hand touches it");
+                check(progs::buttonPressable(EDICT_NUM(pt.button)), "not pressed before the hand touches it");
                 if (pt.phase == 2)
                 {
                     // btnhand5: the shotgun's case: the ironsight asked for first (steps 8 and 9).
@@ -578,15 +576,14 @@ void pressFrame(const TestView& v)
             }
             else if (pt.frames > 200)
             {
-                pt.tally.check(false,
-                               testName,
-                               va("case %d: a hand reaches for button %d (ent %d, hand %d, share %.2f, why %s)",
-                                  pt.phase,
-                                  pt.button,
-                                  rs.ent,
-                                  rs.hand,
-                                  rs.share,
-                                  flathand::whyName(rs.why)));
+                check(false,
+                      va("case %d: a hand reaches for button %d (ent %d, hand %d, share %.2f, why %s)",
+                         pt.phase,
+                         pt.button,
+                         rs.ent,
+                         rs.hand,
+                         rs.share,
+                         flathand::whyName(rs.why)));
                 testEnd();
             }
             return;
@@ -611,19 +608,15 @@ void pressFrame(const TestView& v)
                            touching,
                            gap,
                            bodyOn ? 1 : 0);
-                pt.tally.check(touching == h,
-                               testName,
-                               va("case %d: pressed by hand %d's touch (fired by %d's)", pt.phase, h, touching));
-                pt.tally.check(gap < 8.f,
-                               testName,
-                               va("case %d: the hand on the button as it fired (%.1f off)", pt.phase, gap));
+                check(touching == h, va("case %d: pressed by hand %d's touch (fired by %d's)", pt.phase, h, touching));
+                check(gap < 8.f, va("case %d: the hand on the button as it fired (%.1f off)", pt.phase, gap));
                 pt.used[pt.usedCount < 8 ? pt.usedCount++ : 7] = pt.button;
                 Cbuf_AddText("-forward\nscreenshot\n");
                 next();
             }
             else if (pt.frames > 300)
             {
-                pt.tally.check(false, testName, va("case %d: walking in presses the button", pt.phase));
+                check(false, va("case %d: walking in presses the button", pt.phase));
                 testEnd();
             }
             return;
@@ -641,7 +634,7 @@ void pressFrame(const TestView& v)
                            testName,
                            pt.phase,
                            pt.phase == 2 ? ", the off hand on the shotgun's grip again" : "");
-                pt.tally.check(!v.busyOff && !v.busyMain, testName, "no hand held after the reach");
+                check(!v.busyOff && !v.busyMain, "no hand held after the reach");
                 // btnhand5 (his note vrstart 15-52-17: "the hand button pose can end up penetrating the button if I move
                 // forward ... always get pushed back ... sitting on its model ... the depth change of the button as
                 // they animate"): the palm never past the face, walking in and on the way back as the button moves in.
@@ -650,23 +643,21 @@ void pressFrame(const TestView& v)
                            pt.phase,
                            pt.sinkMost,
                            pt.sinkFrames);
-                pt.tally.check(pt.sinkFrames > 0 && pt.sinkMost <= 0.5f,
-                               testName,
-                               va("case %d: walking in, the palm stays on the button's face (%.2f past it at most, %d "
-                                  "frames)",
-                                  pt.phase,
-                                  pt.sinkMost,
-                                  pt.sinkFrames));
+                check(pt.sinkFrames > 0 && pt.sinkMost <= 0.5f,
+                      va("case %d: walking in, the palm stays on the button's face (%.2f past it at most, %d "
+                         "frames)",
+                         pt.phase,
+                         pt.sinkMost,
+                         pt.sinkFrames));
                 pt.sinkMost   = -99.f;
                 pt.sinkFrames = 0;
                 // pressthumb (his flat note 2026-12-19: "the thumb seems to be curled in"; his pick: straight beside the palm).
-                pt.tally.check(pt.thumbOut >= 0.f && pt.thumbOut <= 0.5f && pt.thumbStep <= 1.5f,
-                               testName,
-                               va("case %d: the thumb open with the palm (curled %.2f of 5 as it presses), no "
-                                  "jump (%.2f in a frame at most)",
-                                  pt.phase,
-                                  pt.thumbOut,
-                                  pt.thumbStep));
+                check(pt.thumbOut >= 0.f && pt.thumbOut <= 0.5f && pt.thumbStep <= 1.5f,
+                      va("case %d: the thumb open with the palm (curled %.2f of 5 as it presses), no "
+                         "jump (%.2f in a frame at most)",
+                         pt.phase,
+                         pt.thumbOut,
+                         pt.thumbStep));
                 pt.thumbLast = pt.thumbOut = -1.f;
                 pt.thumbStep               = 0.f;
                 if (pt.phase == 2)
@@ -698,13 +689,12 @@ void pressFrame(const TestView& v)
             }
             else if (pt.frames > 300)
             {
-                pt.tally.check(false,
-                               testName,
-                               va("case %d: the hand back (share %.2f, hand %d, off on grip %d)",
-                                  pt.phase,
-                                  rs.share,
-                                  rs.hand,
-                                  v.gripOff ? 1 : 0));
+                check(false,
+                      va("case %d: the hand back (share %.2f, hand %d, off on grip %d)",
+                         pt.phase,
+                         rs.share,
+                         rs.hand,
+                         v.gripOff ? 1 : 0));
                 testEnd();
             }
             return;
@@ -715,7 +705,7 @@ void pressFrame(const TestView& v)
             {
                 pt.shot = pt.shot > 0 ? pt.shot : nearestButton(false, player);
                 Con_Printf("%s: shot button %d (%s)\n", testName, pt.shot, sv.name);
-                if (!pt.tally.check(pt.shot > 0, testName, "a shot button on e1m2"))
+                if (!check(pt.shot > 0, "a shot button on e1m2"))
                 {
                     testEnd();
                     return;
@@ -732,9 +722,8 @@ void pressFrame(const TestView& v)
             // A shot button looked at from near: no hand for it (a second: the reach would be out in a fifth of that).
             if (pt.frames >= 72)
             {
-                pt.tally.check(rs.ent != pt.shot && rs.share <= 0.f,
-                               testName,
-                               va("the shot button %d gets no hand (reached for %d, share %.2f)", pt.shot, rs.ent, rs.share));
+                check(rs.ent != pt.shot && rs.share <= 0.f,
+                      va("the shot button %d gets no hand (reached for %d, share %.2f)", pt.shot, rs.ent, rs.share));
                 Con_Printf("%s: shot button %d looked at from %.0f units: reached for %d, share %.2f\n",
                            testName,
                            pt.shot,
@@ -754,9 +743,8 @@ void pressFrame(const TestView& v)
             // the off hand at the button: it goes back onto the shotgun's grip and stays there while aiming.
             if (rs.share <= 0.f && v.gripOff && pt.frames >= 24)
             {
-                pt.tally.check(rs.ent == 0 && !v.busyOff,
-                               testName,
-                               "case 2: aiming down the sights by the button, the off hand back on the shotgun's grip");
+                check(rs.ent == 0 && !v.busyOff,
+                      "case 2: aiming down the sights by the button, the off hand back on the shotgun's grip");
                 Con_Printf("%s: case 2 aiming: the reach off (share %.2f), the off hand on the grip; %d frames yielded\n",
                            testName,
                            rs.share,
@@ -767,12 +755,11 @@ void pressFrame(const TestView& v)
             }
             else if (pt.frames > 200)
             {
-                pt.tally.check(false,
-                               testName,
-                               va("case 2: aiming, the hand back on the grip (share %.2f, hand %d, on grip %d)",
-                                  rs.share,
-                                  rs.hand,
-                                  v.gripOff ? 1 : 0));
+                check(false,
+                      va("case 2: aiming, the hand back on the grip (share %.2f, hand %d, on grip %d)",
+                         rs.share,
+                         rs.hand,
+                         v.gripOff ? 1 : 0));
                 Cbuf_AddText("vr_flat_aim 0\n");
                 pt.step   = 9;
                 pt.frames = 0;
@@ -782,29 +769,28 @@ void pressFrame(const TestView& v)
             // The aim let go: the hand out to the button again, then walking in as before.
             if (rs.ent == pt.button && rs.share >= 1.f && pt.frames >= 12)
             {
-                pt.tally.check(rs.hand == HAND_OFF, testName, "case 2: the aim let go, the off hand reaches again");
+                check(rs.hand == HAND_OFF, "case 2: the aim let go, the off hand reaches again");
                 Cbuf_AddText("+forward\n");
                 pt.step   = 4;
                 pt.frames = 0;
             }
             else if (pt.frames > 200)
             {
-                pt.tally.check(false,
-                               testName,
-                               va("case 2: the aim let go, the hand reaches again (%.1f units from the eye, %.1f deg "
-                                  "pitch, share %.2f, seen %d, aim %d %.2f, off on grip %d busy %d, takes %s)",
-                                  glm::distance(rs.eye,
-                                                glm::clamp(rs.eye,
-                                                           geom::vec(EDICT_NUM(pt.button)->v.absmin),
-                                                           geom::vec(EDICT_NUM(pt.button)->v.absmax))),
-                                  v.pitch,
-                                  rs.share,
-                                  rs.seen,
-                                  v.ads ? 1 : 0,
-                                  v.adsShare,
-                                  v.gripOff ? 1 : 0,
-                                  v.busyOff ? 1 : 0,
-                                  flathand::whyName(v.why)));
+                check(false,
+                      va("case 2: the aim let go, the hand reaches again (%.1f units from the eye, %.1f deg "
+                         "pitch, share %.2f, seen %d, aim %d %.2f, off on grip %d busy %d, takes %s)",
+                         glm::distance(rs.eye,
+                                       glm::clamp(rs.eye,
+                                                  geom::vec(EDICT_NUM(pt.button)->v.absmin),
+                                                  geom::vec(EDICT_NUM(pt.button)->v.absmax))),
+                         v.pitch,
+                         rs.share,
+                         rs.seen,
+                         v.ads ? 1 : 0,
+                         v.adsShare,
+                         v.gripOff ? 1 : 0,
+                         v.busyOff ? 1 : 0,
+                         flathand::whyName(v.why)));
                 testEnd();
             }
             return;
@@ -812,10 +798,9 @@ void pressFrame(const TestView& v)
             // A headset: a second in front of a button, nothing reaches, no hand held, the body's touch not held back.
             if (pt.frames >= 72)
             {
-                pt.tally.check(rs.share <= 0.f && rs.hand < 0 && !v.busyOff && !v.busyMain &&
-                                   !flatpress::claims(NUM_FOR_EDICT(player), pt.button),
-                               testName,
-                               va("in a headset no hand reaches for the button (share %.2f, hand %d)", rs.share, rs.hand));
+                check(rs.share <= 0.f && rs.hand < 0 && !v.busyOff && !v.busyMain &&
+                          !flatpress::claims(NUM_FOR_EDICT(player), pt.button),
+                      va("in a headset no hand reaches for the button (share %.2f, hand %d)", rs.share, rs.hand));
                 testEnd();
             }
             return;
@@ -908,27 +893,27 @@ void rangeFrame(const TestView& v)
     {
         return;
     }
+    const auto check = rt.tally.named(rangeName);
     if (++rt.frames > 900)
     {
-        rt.tally.check(false,
-                       rangeName,
-                       va("step %d pass %d: timed out (button %d, hand %d, share %.2f, %.0f units, %.0f deg; main held %d, "
-                          "free main %d off %d, on grip off %d; presses %d, seen %d, lost %d, ads %d)",
-                          rt.step,
-                          rt.pass,
-                          rs.ent,
-                          rs.hand,
-                          rs.share,
-                          rs.dist,
-                          rs.angle,
-                          v.held,
-                          v.freeMain ? 1 : 0,
-                          v.freeOff ? 1 : 0,
-                          v.gripOff ? 1 : 0,
-                          rs.presses,
-                          rs.seen,
-                          rs.lostWhy,
-                          v.ads ? 1 : 0));
+        check(false,
+              va("step %d pass %d: timed out (button %d, hand %d, share %.2f, %.0f units, %.0f deg; main held %d, "
+                 "free main %d off %d, on grip off %d; presses %d, seen %d, lost %d, ads %d)",
+                 rt.step,
+                 rt.pass,
+                 rs.ent,
+                 rs.hand,
+                 rs.share,
+                 rs.dist,
+                 rs.angle,
+                 v.held,
+                 v.freeMain ? 1 : 0,
+                 v.freeOff ? 1 : 0,
+                 v.gripOff ? 1 : 0,
+                 rs.presses,
+                 rs.seen,
+                 rs.lostWhy,
+                 v.ads ? 1 : 0));
         rangeEnd();
         return;
     }
@@ -949,14 +934,14 @@ void rangeFrame(const TestView& v)
         case 0:
         {
             // The row: the hand buttons nearest the player's start, on one wall at one height, in order along it.
-            if (!rt.tally.check(v.flat, rangeName, "flat play (-flatscreenmode)"))
+            if (!check(v.flat, "flat play (-flatscreenmode)"))
             {
                 rangeEnd();
                 return;
             }
             pt.usedCount   = 0;
             const int near = nearestButton(true, player);
-            if (!rt.tally.check(near > 0, rangeName, "a hand button on this map"))
+            if (!check(near > 0, "a hand button on this map"))
             {
                 rangeEnd();
                 return;
@@ -997,7 +982,7 @@ void rangeFrame(const TestView& v)
                        sv.name,
                        rt.out.x,
                        rt.out.y);
-            if (!rt.tally.check(rt.rowCount >= 3, rangeName, "a row of 3 buttons or more"))
+            if (!check(rt.rowCount >= 3, "a row of 3 buttons or more"))
             {
                 for (int i = 1; i < qcvm->num_edicts; i++)
                 {
@@ -1056,22 +1041,19 @@ void rangeFrame(const TestView& v)
                 }
                 else if (rt.step == 2)
                 {
-                    rt.tally.check(rs.autoErr < 0.5f || (rs.limited & 1) != 0,
-                                   rangeName,
-                                   va("the aim puts the palm's middle on the face's middle (%.2f off)", rs.autoErr));
-                    rt.tally.check(za::fabs(drawn - rs.finalErr) < 1.f,
-                                   rangeName,
-                                   va("the drawn palm where the pose puts it (%.2f, aimed %.2f)", drawn, rs.finalErr));
+                    check(rs.autoErr < 0.5f || (rs.limited & 1) != 0,
+                          va("the aim puts the palm's middle on the face's middle (%.2f off)", rs.autoErr));
+                    check(za::fabs(drawn - rs.finalErr) < 1.f,
+                          va("the drawn palm where the pose puts it (%.2f, aimed %.2f)", drawn, rs.finalErr));
                     Cbuf_AddText(
                         "screenshot\ntune vr_flat_press_right 0\ntune vr_flat_press_up 0\ntune vr_flat_press_fwd 0\n");
                 }
                 else
                 {
-                    rt.tally.check(drawn >= 0.f && drawn < 1.f && drawn < rt.lastPos.x,
-                                   rangeName,
-                                   va("no manual offsets: the drawn palm on the face's middle (%.2f off; the old aim %.2f)",
-                                      drawn,
-                                      rt.lastPos.x));
+                    check(drawn >= 0.f && drawn < 1.f && drawn < rt.lastPos.x,
+                          va("no manual offsets: the drawn palm on the face's middle (%.2f off; the old aim %.2f)",
+                             drawn,
+                             rt.lastPos.x));
                     Cbuf_AddText(
                         va("screenshot\ntune vr_flat_press_right %g\ntune vr_flat_press_up %g\ntune "
                            "vr_flat_press_fwd %g\ntune vr_flat_press_switch_time 0.02\n",
@@ -1131,7 +1113,7 @@ void rangeFrame(const TestView& v)
                            rt.pass == 0 ? "with a near-snap switch (0.02 s, the before)" : "with the blend",
                            sw,
                            rt.maxStep);
-                rt.tally.check(sw >= rt.rowCount - 1, rangeName, va("sweep %d: each button taken (%d switches)", rt.pass, sw));
+                check(sw >= rt.rowCount - 1, va("sweep %d: each button taken (%d switches)", rt.pass, sw));
                 if (rt.pass == 0)
                 {
                     rt.pass = 1;
@@ -1140,9 +1122,8 @@ void rangeFrame(const TestView& v)
                     rt.frames = 0;
                     return;
                 }
-                rt.tally.check(rt.maxStep <= rt.stepMost,
-                               rangeName,
-                               va("sweep: no jump (%.2f units in a frame at most, %.1f allowed)", rt.maxStep, rt.stepMost));
+                check(rt.maxStep <= rt.stepMost,
+                      va("sweep: no jump (%.2f units in a frame at most, %.1f allowed)", rt.maxStep, rt.stepMost));
                 Cbuf_AddText("screenshot\n");
                 // (C) between the middle two buttons.
                 // (The way between them: the bisector of the eye's ways to their middles, as lookedAt measures.)
@@ -1175,7 +1156,7 @@ void rangeFrame(const TestView& v)
                            vr_flat_press_switch_margin.value);
                 if (rt.pass == 0)
                 {
-                    rt.tally.check(sw <= 1, rangeName, va("between two buttons the choice holds (%d switches)", sw));
+                    check(sw <= 1, va("between two buttons the choice holds (%d switches)", sw));
                     rt.heldSwitches = sw; // (kept: the margin's)
                     rt.pass         = 1;
                     Cbuf_AddText("tune vr_flat_press_switch_margin 0\n");
@@ -1183,11 +1164,8 @@ void rangeFrame(const TestView& v)
                     rt.frames = 0;
                     return;
                 }
-                rt.tally.check(sw > rt.heldSwitches,
-                               rangeName,
-                               va("the jitter flips the choice without the margin (%d switches, %d with it)",
-                                  sw,
-                                  rt.heldSwitches));
+                check(sw > rt.heldSwitches,
+                      va("the jitter flips the choice without the margin (%d switches, %d with it)", sw, rt.heldSwitches));
                 // (D) the shotgun in both hands.
                 Cbuf_AddText(
                     va("tune vr_flat_press_switch_margin %g\nimpulse %d\ntune vr_flat_regrip_wait -1\nvr_flat_press 0\n",
@@ -1254,7 +1232,7 @@ void rangeFrame(const TestView& v)
                     rt.frames = 0;
                     return;
                 }
-                rt.tally.check(rt.settled >= 12, rangeName, va("gun %d: the off hand back on the grip", rt.gun));
+                check(rt.settled >= 12, va("gun %d: the off hand back on the grip", rt.gun));
                 n.check(rt.tally, rangeName, va("gun %d", rt.gun));
                 Cbuf_AddText("screenshot\n");
                 if (rt.gun == 0)

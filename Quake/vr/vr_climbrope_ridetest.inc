@@ -256,6 +256,7 @@ void rideMeasure(RideTest& t, int client)
 
 void rideEnd(RideTest& t)
 {
+    const auto check = t.tally.named(rideTestName);
     sendNow("vr_mock_stick off 0 0\n");
     rideSetGrip(0, false);
     rideSetGrip(1, false);
@@ -299,29 +300,22 @@ void rideEnd(RideTest& t)
         t.regrabs,
         t.catchTries,
         t.catchFar);
-    t.tally.check(t.riding >= t.total / 4,
-                  rideTestName,
-                  va("on a chain %d of %d frames (at least a quarter)", t.riding, t.total));
-    t.tally.check(t.grabs >= 10 && t.regrabs >= 2,
-                  rideTestName,
-                  va("%d holds taken (at least 10), %d after a drop (at least 2)", t.grabs, t.regrabs));
-    t.tally.check(t.missed <= rideMissedMost,
-                  rideTestName,
-                  va("%d placings took no hold (at most %d)", t.missed, rideMissedMost));
-    t.tally.check(t.shortest >= rideShortLeast,
-                  rideTestName,
-                  va("the shortest piece %.3f of its rest (at least %.2f; frame %d, piece %d, %s)",
-                     t.shortest,
-                     rideShortLeast,
-                     t.shortestFrame,
-                     t.shortestPiece,
-                     t.shortestRidden ? "ridden" : "free"));
-    t.tally.check(t.laidClosest >= rideShortLeast,
-                  rideTestName,
-                  va("the laid links' closest two %.3f of a rest apart (at least %.2f; frame %d)",
-                     t.laidClosest,
-                     rideShortLeast,
-                     t.laidFrame));
+    check(t.riding >= t.total / 4, va("on a chain %d of %d frames (at least a quarter)", t.riding, t.total));
+    check(t.grabs >= 10 && t.regrabs >= 2,
+          va("%d holds taken (at least 10), %d after a drop (at least 2)", t.grabs, t.regrabs));
+    check(t.missed <= rideMissedMost, va("%d placings took no hold (at most %d)", t.missed, rideMissedMost));
+    check(t.shortest >= rideShortLeast,
+          va("the shortest piece %.3f of its rest (at least %.2f; frame %d, piece %d, %s)",
+             t.shortest,
+             rideShortLeast,
+             t.shortestFrame,
+             t.shortestPiece,
+             t.shortestRidden ? "ridden" : "free"));
+    check(t.laidClosest >= rideShortLeast,
+          va("the laid links' closest two %.3f of a rest apart (at least %.2f; frame %d)",
+             t.laidClosest,
+             rideShortLeast,
+             t.laidFrame));
     // (chaincap) the over-the-top cap: a swing that came near it slowed smoothly, never stopped at once
     Con_Printf(
         "%s: the top cap: %d swings into its last %.0f degrees (%d steps), the closest %.2f under it, the "
@@ -339,14 +333,13 @@ void rideEnd(RideTest& t)
         vr_rope_top_soft.string);
     if (!rideSlackKept && capTrace.entries > 0)
     {
-        t.tally.check(capTrace.stopMost <= rideCapStopMost && capTrace.stepMost <= rideCapStepMost,
-                      rideTestName,
-                      va("near the top cap: the largest speed step %.1f (at most %.0f), the hard stop took %.1f "
-                         "(at most %.0f) units/s",
-                         capTrace.stepMost,
-                         rideCapStepMost,
-                         capTrace.stopMost,
-                         rideCapStopMost));
+        check(capTrace.stopMost <= rideCapStopMost && capTrace.stepMost <= rideCapStepMost,
+              va("near the top cap: the largest speed step %.1f (at most %.0f), the hard stop took %.1f "
+                 "(at most %.0f) units/s",
+                 capTrace.stepMost,
+                 rideCapStepMost,
+                 capTrace.stopMost,
+                 rideCapStopMost));
     }
     capTrace.on    = false;
     capTrace.print = false;

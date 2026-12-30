@@ -590,7 +590,8 @@ void settingsTest(testkit::Tally& t)
 void testCmd()
 {
     testkit::Tally        t;
-    constexpr const char* name = "runsetup";
+    constexpr const char* name  = "runsetup";
+    const auto            check = t.named(name);
     gameplaypresets::kind().useTestFile(true);
     gorepresets::kind().useTestFile(true);
     gameplaypresets::kind().keepMine(); // (the test files: the settings as they are now, set back at the end)
@@ -603,12 +604,11 @@ void testCmd()
         picks[i]         = m.pick->value;
         if (m.active != &skill)
         {
-            t.check(!ZA_STRCMP(m.active->name, va("vr_run_%s", m.id)) && !ZA_STRCMP(m.pick->name, va("vr_runpick_%s", m.id)),
-                    name,
-                    va("%s: its cvars named after it", m.id));
-            t.check(atoi(m.pick->default_string) == m.def, name, va("%s: the pick's default is the registry's", m.id));
+            check(!ZA_STRCMP(m.active->name, va("vr_run_%s", m.id)) && !ZA_STRCMP(m.pick->name, va("vr_runpick_%s", m.id)),
+                  va("%s: its cvars named after it", m.id));
+            check(atoi(m.pick->default_string) == m.def, va("%s: the pick's default is the registry's", m.id));
         }
-        t.check(m.def >= 0 && m.def < m.optionCount() && m.help && m.help[0], name, va("%s: a default, a help", m.id));
+        check(m.def >= 0 && m.def < m.optionCount() && m.help && m.help[0], va("%s: a default, a help", m.id));
         if (m.order)
         {
             int seen = 0; // (each value once: a bit for each)
@@ -616,7 +616,7 @@ void testCmd()
             {
                 seen |= m.order[o] >= 0 && m.order[o] < m.optionCount() ? 1 << m.order[o] : 0;
             }
-            t.check(seen == (1 << m.optionCount()) - 1, name, va("%s: its screen order shows every value once", m.id));
+            check(seen == (1 << m.optionCount()) - 1, va("%s: its screen order shows every value once", m.id));
         }
     }
     // The packed choices (STAT_QVR_NEXTRUN): every row of the screen in it, each value back as it went in.
@@ -632,15 +632,14 @@ void testCmd()
                        packedValue(0, i) == -1;
             }
         }
-        t.check(kept, name, "a guest's Next Run panel: every row's value sent and read back");
+        check(kept, "a guest's Next Run panel: every row's value sent and read back");
     }
     // (flatpunch, his words 2026-11-28: the melee weapon's Nothing after the Spear, as the gun's is last; the values kept.)
     {
         const Mutator& sm = registry[find("startmelee")];
-        t.check(sm.order && !ZA_STRCMP(sm.options[sm.order[2]], "Spear") && !ZA_STRCMP(sm.options[sm.order[3]], "Nothing") &&
-                    !ZA_STRCMP(sm.options[2], "Nothing") && !ZA_STRCMP(sm.options[3], "Spear"),
-                name,
-                "Starting melee weapon shown Axe, Dagger, Spear, Nothing; saved values kept (Nothing 2, Spear 3)");
+        check(sm.order && !ZA_STRCMP(sm.options[sm.order[2]], "Spear") && !ZA_STRCMP(sm.options[sm.order[3]], "Nothing") &&
+                  !ZA_STRCMP(sm.options[2], "Nothing") && !ZA_STRCMP(sm.options[3], "Spear"),
+              "Starting melee weapon shown Axe, Dagger, Spear, Nothing; saved values kept (Nothing 2, Spear 3)");
     }
 
     // A run: Classic, Minimal gore, armed on over it, the revolver, glass cannon.
@@ -658,21 +657,17 @@ void testCmd()
     Cvar_Set("vr_runpick_wildweapons", "1");
     Cvar_Set("vr_runpick_armoredfoes", "1");
     start(false);
-    t.check(vr_run_rangedknights.value == 1.f && vr_run_wildweapons.value == 1.f && vr_run_armoredfoes.value == 1.f,
-            name,
-            "start: Ranged Knights, Wild Weaponry, Armored Foes (Armed Humanoids on)");
-    t.check(vr_run_pickups.value == 2.f && vr_run_ironman.value == 1.f && ironman() && vr_run_seed.value >= 1.f,
-            name,
-            "start: Randomized Pickups (anything goes), Ironman, the run's seed");
-    t.check(gameplaypresets::kind().matchingLevel() == -1 && vr_agrunt_repl.value == 1.f &&
-                vr_ai_enhanced.value == 0.f && vr_nav.value == 0.f,
-            name,
-            "start: Classic with armed humanoids on over it");
-    t.check(gorepresets::matching() == gorepresets::choiceMinimal, name, "start: Gore Minimal");
-    t.check(vr_run_startgun.value == 2.f && vr_run_startmelee.value == 1.f && vr_run_glasscannon.value == 1.f &&
-                vr_run_meleeonly.value == 0.f,
-            name,
-            "start: the mutators' cvars from the picks");
+    check(vr_run_rangedknights.value == 1.f && vr_run_wildweapons.value == 1.f && vr_run_armoredfoes.value == 1.f,
+          "start: Ranged Knights, Wild Weaponry, Armored Foes (Armed Humanoids on)");
+    check(vr_run_pickups.value == 2.f && vr_run_ironman.value == 1.f && ironman() && vr_run_seed.value >= 1.f,
+          "start: Randomized Pickups (anything goes), Ironman, the run's seed");
+    check(gameplaypresets::kind().matchingLevel() == -1 && vr_agrunt_repl.value == 1.f && vr_ai_enhanced.value == 0.f &&
+              vr_nav.value == 0.f,
+          "start: Classic with armed humanoids on over it");
+    check(gorepresets::matching() == gorepresets::choiceMinimal, "start: Gore Minimal");
+    check(vr_run_startgun.value == 2.f && vr_run_startmelee.value == 1.f && vr_run_glasscannon.value == 1.f &&
+              vr_run_meleeonly.value == 0.f,
+          "start: the mutators' cvars from the picks");
     char saved[1024];
     q_strlcpy(saved, saveLine(), sizeof(saved));
     {
@@ -683,18 +678,16 @@ void testCmd()
         {
             longest += ZA_STRLEN(registry[i].id) + 4; // " id=vv"
         }
-        t.check(longest < sizeof(runsetupState.line) && ZA_STRSTR(saved, " seed=") && saved[ZA_STRLEN(saved) - 1] == '\n',
-                name,
-                va("the save line fits (%d of %d characters at the longest)",
-                   static_cast<int>(longest),
-                   static_cast<int>(sizeof(runsetupState.line))));
+        check(longest < sizeof(runsetupState.line) && ZA_STRSTR(saved, " seed=") && saved[ZA_STRLEN(saved) - 1] == '\n',
+              va("the save line fits (%d of %d characters at the longest)",
+                 static_cast<int>(longest),
+                 static_cast<int>(sizeof(runsetupState.line))));
     }
-    t.check(ZA_STRSTR(saved, "style=1") && ZA_STRSTR(saved, "gore=2") && ZA_STRSTR(saved, "startgun=2") &&
-                ZA_STRSTR(saved, "startmelee=1") && ZA_STRSTR(saved, "glasscannon=1") &&
-                ZA_STRSTR(saved, "pickups=2") && ZA_STRSTR(saved, "ironman=1") && ZA_STRSTR(saved, "rangedknights=1") &&
-                ZA_STRSTR(saved, "wildweapons=1") && ZA_STRSTR(saved, "armoredfoes=1"),
-            name,
-            "the save line holds the run");
+    check(ZA_STRSTR(saved, "style=1") && ZA_STRSTR(saved, "gore=2") && ZA_STRSTR(saved, "startgun=2") &&
+              ZA_STRSTR(saved, "startmelee=1") && ZA_STRSTR(saved, "glasscannon=1") && ZA_STRSTR(saved, "pickups=2") &&
+              ZA_STRSTR(saved, "ironman=1") && ZA_STRSTR(saved, "rangedknights=1") &&
+              ZA_STRSTR(saved, "wildweapons=1") && ZA_STRSTR(saved, "armoredfoes=1"),
+          "the save line holds the run");
 
     // Armed Humanoids off holds the three armed-only rows Off (Off, or As Style with Classic or Light); on frees them.
     {
@@ -708,21 +701,20 @@ void testCmd()
             }
             return ok;
         };
-        t.check(held(false), name, "armed-only rows free while Armed Humanoids is On");
+        check(held(false), "armed-only rows free while Armed Humanoids is On");
         Cvar_Set("vr_runpick_armed", "1");
-        t.check(held(true), name, "Armed Humanoids Off: Ranged Knights, Wild Weaponry, Armored Foes held Off");
+        check(held(true), "Armed Humanoids Off: Ranged Knights, Wild Weaponry, Armored Foes held Off");
         Cvar_Set("vr_runpick_armed", "0");
-        t.check(held(true), name, "As Style with Classic: held Off");
+        check(held(true), "As Style with Classic: held Off");
         Cvar_Set("vr_runpick_style", "3");
-        t.check(held(false), name, "As Style with Unleashed: free");
+        check(held(false), "As Style with Unleashed: free");
         Cvar_Set("vr_runpick_style", "2");
-        t.check(held(true), name, "As Style with Light: held Off");
+        check(held(true), "As Style with Light: held Off");
         Cvar_Set("vr_runpick_armed", "1");
         start(false);
-        t.check(vr_run_rangedknights.value == 0.f && vr_run_wildweapons.value == 0.f && vr_run_armoredfoes.value == 0.f,
-                name,
-                "a run with Armed Humanoids Off starts them Off (the picks kept)");
-        t.check(vr_runpick_rangedknights.value == 1.f, name, "the held pick itself is kept for next time");
+        check(vr_run_rangedknights.value == 0.f && vr_run_wildweapons.value == 0.f && vr_run_armoredfoes.value == 0.f,
+              "a run with Armed Humanoids Off starts them Off (the picks kept)");
+        check(vr_runpick_rangedknights.value == 1.f, "the held pick itself is kept for next time");
         Cvar_Set("vr_runpick_style", "1");
         Cvar_Set("vr_runpick_armed", "2");
     }
@@ -730,13 +722,12 @@ void testCmd()
 
     // Melee Only holds the Starting gun at nothing (the melee weapon is still the pick).
     Cvar_Set("vr_runpick_meleeonly", "1");
-    t.check(forcedValue(find("startgun")) == startGunNothing && pickValue(find("startgun")) == startGunNothing &&
-                forcedValue(find("startmelee")) == -1 && pickValue(find("startmelee")) == 1,
-            name,
-            "Melee Only holds the Starting gun at nothing, the melee weapon free");
+    check(forcedValue(find("startgun")) == startGunNothing && pickValue(find("startgun")) == startGunNothing &&
+              forcedValue(find("startmelee")) == -1 && pickValue(find("startmelee")) == 1,
+          "Melee Only holds the Starting gun at nothing, the melee weapon free");
     const int key = pageKey();
     Cvar_Set("vr_runpick_meleeonly", "0");
-    t.check(pageKey() != key && forcedValue(find("startgun")) == -1, name, "let go: the screen's key changes");
+    check(pageKey() != key && forcedValue(find("startgun")) == -1, "let go: the screen's key changes");
 
     // Another run: Unleashed, gore as mine, no mutators.
     Cvar_Set("vr_runpick_style", "3");
@@ -751,36 +742,32 @@ void testCmd()
     Cvar_Set("vr_runpick_wildweapons", "0");
     Cvar_Set("vr_runpick_armoredfoes", "0");
     start(false);
-    t.check(gameplaypresets::kind().matchingLevel() == gameplaypresets::levelUnleashed &&
-                vr_run_glasscannon.value == 0.f && vr_run_pickups.value == 0.f && !ironman() &&
-                vr_run_rangedknights.value == 0.f && vr_run_armoredfoes.value == 0.f,
-            name,
-            "run B: Unleashed, no glass cannon, pickups as the map's, saving allowed");
+    check(gameplaypresets::kind().matchingLevel() == gameplaypresets::levelUnleashed &&
+              vr_run_glasscannon.value == 0.f && vr_run_pickups.value == 0.f && !ironman() &&
+              vr_run_rangedknights.value == 0.f && vr_run_armoredfoes.value == 0.f,
+          "run B: Unleashed, no glass cannon, pickups as the map's, saving allowed");
 
     // The first run's save loaded: its choices and the presets' values back.
     char text[1100];
     q_snprintf(text, sizeof(text), "header\n%s// qvr_sound x\n", saved);
     readSaveLines(text);
     onLoadGame();
-    t.check(vr_run_style.value == 1.f && vr_run_startgun.value == 2.f && vr_run_startmelee.value == 1.f &&
-                vr_run_glasscannon.value == 1.f && vr_run_pickups.value == 2.f && vr_run_ironman.value == 1.f &&
-                vr_run_rangedknights.value == 1.f && vr_run_wildweapons.value == 1.f && vr_run_armoredfoes.value == 1.f,
-            name,
-            "load A: the run's choices back");
-    t.check(vr_agrunt_repl.value == 1.f && vr_nav.value == 0.f && gorepresets::matching() == gorepresets::choiceMinimal,
-            name,
-            "load A: the presets' values back (Classic + armed, Gore Minimal)");
+    check(vr_run_style.value == 1.f && vr_run_startgun.value == 2.f && vr_run_startmelee.value == 1.f &&
+              vr_run_glasscannon.value == 1.f && vr_run_pickups.value == 2.f && vr_run_ironman.value == 1.f &&
+              vr_run_rangedknights.value == 1.f && vr_run_wildweapons.value == 1.f && vr_run_armoredfoes.value == 1.f,
+          "load A: the run's choices back");
+    check(vr_agrunt_repl.value == 1.f && vr_nav.value == 0.f && gorepresets::matching() == gorepresets::choiceMinimal,
+          "load A: the presets' values back (Classic + armed, Gore Minimal)");
 
     settingsTest(t);
 
     // An old save (no line): the mutators' defaults, the presets as they are.
     readSaveLines("header\n// qvr_save 3 progs 0 build x\n");
     onLoadGame();
-    t.check(vr_run_startgun.value == 0.f && vr_run_startmelee.value == 0.f && vr_run_glasscannon.value == 0.f &&
-                vr_run_style.value == 0.f && vr_run_pickups.value == 0.f && vr_run_ironman.value == 0.f &&
-                gorepresets::matching() == gorepresets::choiceMinimal,
-            name,
-            "an old save: mutators at their defaults, presets left as they are");
+    check(vr_run_startgun.value == 0.f && vr_run_startmelee.value == 0.f && vr_run_glasscannon.value == 0.f &&
+              vr_run_style.value == 0.f && vr_run_pickups.value == 0.f && vr_run_ironman.value == 0.f &&
+              gorepresets::matching() == gorepresets::choiceMinimal,
+          "an old save: mutators at their defaults, presets left as they are");
 
     // A save from before the gun and the melee weapon were two choices: startweapon 1 (revolver), 2 (axe alone), 3
     // (unarmed) become gun, melee.
@@ -789,10 +776,9 @@ void testCmd()
     {
         readSaveLines(va("header\n// qvr_run style=0 startweapon=%d\n", v));
         onLoadGame();
-        t.check(vr_run_startgun.value == static_cast<float>(oldWant[v - 1][0]) &&
-                    vr_run_startmelee.value == static_cast<float>(oldWant[v - 1][1]),
-                name,
-                va("an old save's startweapon=%d becomes gun %d, melee %d", v, oldWant[v - 1][0], oldWant[v - 1][1]));
+        check(vr_run_startgun.value == static_cast<float>(oldWant[v - 1][0]) &&
+                  vr_run_startmelee.value == static_cast<float>(oldWant[v - 1][1]),
+              va("an old save's startweapon=%d becomes gun %d, melee %d", v, oldWant[v - 1][0], oldWant[v - 1][1]));
     }
 
     // Bloody Nightmare out of the menus (runsetup3): Difficulty's four choices, no row and no pick of its own; an old
@@ -802,35 +788,30 @@ void testCmd()
         const int skillPick = cvarInt(vr_maps_skill);
         const int bn        = find("bn");
         const int sk        = find("skill");
-        t.check(registry[sk].optionCount() == 4 && !registry[bn].ownRow && !registry[bn].forced && !registry[bn].apply,
-                name,
-                "Difficulty: Easy..Nightmare only; the bn row no row, no rule, nothing applied");
+        check(registry[sk].optionCount() == 4 && !registry[bn].ownRow && !registry[bn].forced && !registry[bn].apply,
+              "Difficulty: Easy..Nightmare only; the bn row no row, no rule, nothing applied");
         Cvar_Set("vr_maps_skill", "4");
-        t.check(cvarInt(vr_maps_skill) == 3, name, "an old config's vr_maps_skill 4 (Bloody Nightmare): Nightmare");
+        check(cvarInt(vr_maps_skill) == 3, "an old config's vr_maps_skill 4 (Bloody Nightmare): Nightmare");
         Cvar_Set("vr_maps_skill", "1");
         Cvar_Set("vr_runpick_bn", "1");
-        t.check(cvarInt(vr_maps_skill) == 3 && vr_runpick_bn.value == 0.f,
-                name,
-                "an old config's vr_runpick_bn 1: Nightmare, the old pick cleared");
+        check(cvarInt(vr_maps_skill) == 3 && vr_runpick_bn.value == 0.f,
+              "an old config's vr_runpick_bn 1: Nightmare, the old pick cleared");
         Cvar_Set("vr_mg3_bn_start", "0");
         start(false);
-        t.check(pickValue(bn) == 0 && skill.value == 3.f && vr_run_bn.value == 0.f && vr_mg3_bn_start.value == 0.f &&
-                    ZA_STRSTR(saveLine(), " bn=0 ") != nullptr,
-                name,
-                "Nightmare started: skill 3, no Bloody Nightmare (vr_run_bn 0, vr_mg3_bn_start 0, bn=0)");
+        check(pickValue(bn) == 0 && skill.value == 3.f && vr_run_bn.value == 0.f && vr_mg3_bn_start.value == 0.f &&
+                  ZA_STRSTR(saveLine(), " bn=0 ") != nullptr,
+              "Nightmare started: skill 3, no Bloody Nightmare (vr_run_bn 0, vr_mg3_bn_start 0, bn=0)");
         readSaveLines("x\n// qvr_run skill=3 bn=1 style=3\n");
         onLoadGame();
         char sum[256];
         q_strlcpy(sum, summary(false), sizeof(sum));
-        t.check(vr_run_bn.value == 1.f && !ZA_STRNCMP(sum, "Bloody Nightmare", 16) && !ZA_STRSTR(sum + 16, "Nightmare"),
-                name,
-                va("a save with bn=1 loaded: vr_run_bn 1, summary \"%s\"", sum));
-        t.check(ZA_STRSTR(saveSummary("x\n// qvr_run skill=3 bn=1 style=3\n", 3), "Bloody Nightmare") != nullptr,
-                name,
-                "a save's (an older one's) skill=3 bn=1: Bloody Nightmare in its summary");
+        check(vr_run_bn.value == 1.f && !ZA_STRNCMP(sum, "Bloody Nightmare", 16) && !ZA_STRSTR(sum + 16, "Nightmare"),
+              va("a save with bn=1 loaded: vr_run_bn 1, summary \"%s\"", sum));
+        check(ZA_STRSTR(saveSummary("x\n// qvr_run skill=3 bn=1 style=3\n", 3), "Bloody Nightmare") != nullptr,
+              "a save's (an older one's) skill=3 bn=1: Bloody Nightmare in its summary");
         Cvar_Set("vr_maps_skill", "2");
         start(false);
-        t.check(skill.value == 2.f && vr_run_bn.value == 0.f, name, "the next start (Hard): Bloody Nightmare gone");
+        check(skill.value == 2.f && vr_run_bn.value == 0.f, "the next start (Hard): Bloody Nightmare gone");
         Cvar_SetValueQuick(&vr_maps_skill, static_cast<float>(skillPick));
     }
 
@@ -857,32 +838,28 @@ void testCmd()
         {
             shownRows += arenaShows(i) ? 1 : 0;
         }
-        t.check(shownRows == 5 && arenaShows(find("skill")) && arenaShows(find("gore")) && !arenaShows(find("ironman")) &&
-                    arenaShows(find("glasscannon")) && arenaShows(find("meleeonly")) && arenaShows(find("allelites")),
-                name,
-                "Arena Mode: its screen's six choices");
+        check(shownRows == 5 && arenaShows(find("skill")) && arenaShows(find("gore")) && !arenaShows(find("ironman")) &&
+                  arenaShows(find("glasscannon")) && arenaShows(find("meleeonly")) && arenaShows(find("allelites")),
+              "Arena Mode: its screen's six choices");
         startArena();
-        t.check(skill.value == 2.f && vr_run_gore.value == 2.f && vr_run_ironman.value == 0.f &&
-                    vr_run_glasscannon.value == 1.f && vr_run_meleeonly.value == 1.f,
-                name,
-                "Arena Mode: Difficulty, Gore, Glass Cannon, Melee Only as picked, Ironman forced off");
-        t.check(vr_run_style.value == 3.f && vr_run_armed.value == 2.f && vr_run_smartai.value == 2.f &&
-                    vr_run_rangedknights.value == 0.f && vr_run_pickups.value == 0.f && vr_run_enemycount.value == 0.f &&
-                    vr_run_startgun.value == static_cast<float>(startGunNothing) && vr_run_startmelee.value == 0.f,
-                name,
-                va("Arena Mode: Unleashed, armed and smarter AI on, the rest off (%s)", summary(false)));
-        t.check(vr_agrunt_repl.value != 0.f && vr_ai_enhanced.value != 0.f, name, "Arena Mode: their settings on");
+        check(skill.value == 2.f && vr_run_gore.value == 2.f && vr_run_ironman.value == 0.f &&
+                  vr_run_glasscannon.value == 1.f && vr_run_meleeonly.value == 1.f,
+              "Arena Mode: Difficulty, Gore, Glass Cannon, Melee Only as picked, Ironman forced off");
+        check(vr_run_style.value == 3.f && vr_run_armed.value == 2.f && vr_run_smartai.value == 2.f &&
+                  vr_run_rangedknights.value == 0.f && vr_run_pickups.value == 0.f && vr_run_enemycount.value == 0.f &&
+                  vr_run_startgun.value == static_cast<float>(startGunNothing) && vr_run_startmelee.value == 0.f,
+              va("Arena Mode: Unleashed, armed and smarter AI on, the rest off (%s)", summary(false)));
+        check(vr_agrunt_repl.value != 0.f && vr_ai_enhanced.value != 0.f, "Arena Mode: their settings on");
         bool kept = true;
         for (int i = 0; i < registryCount; i++)
         {
             kept = kept && registry[i].pick->value == before[i];
         }
-        t.check(kept, name, "Arena Mode: the picks untouched");
+        check(kept, "Arena Mode: the picks untouched");
         start(false);
-        t.check(vr_run_style.value == 1.f && vr_run_armed.value == 1.f && vr_run_smartai.value == 1.f &&
-                    vr_run_pickups.value == 2.f && vr_run_enemycount.value == 2.f && vr_agrunt_repl.value == 0.f,
-                name,
-                va("the next run's Start: the picks again (%s)", summary(false)));
+        check(vr_run_style.value == 1.f && vr_run_armed.value == 1.f && vr_run_smartai.value == 1.f &&
+                  vr_run_pickups.value == 2.f && vr_run_enemycount.value == 2.f && vr_agrunt_repl.value == 0.f,
+              va("the next run's Start: the picks again (%s)", summary(false)));
         Cvar_Set("vr_runpick_meleeonly", "0");
         Cvar_Set("vr_runpick_ironman", "0");
     }
@@ -891,7 +868,7 @@ void testCmd()
     Cvar_Set("vr_run_meleeonly", "1");
     Cvar_Set("vr_run_ironman", "1");
     endRun();
-    t.check(vr_run_meleeonly.value == 0.f && vr_run_ironman.value == 0.f, name, "the hub ends the run: mutators off");
+    check(vr_run_meleeonly.value == 0.f && vr_run_ironman.value == 0.f, "the hub ends the run: mutators off");
 
     // Everything set back.
     for (int i = 0; i < registryCount; i++)

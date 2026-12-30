@@ -2299,10 +2299,11 @@ void testFrame()
     {
         return;
     }
-    constexpr const char* name = "worldui_test";
+    constexpr const char* name  = "worldui_test";
+    const auto            check = t.tally.named(name);
     if (++t.frames > testGiveUp)
     {
-        t.tally.check(false, name, va("step %d: timed out", t.step));
+        check(false, va("step %d: timed out", t.step));
         testEnd();
         return;
     }
@@ -2318,11 +2319,10 @@ void testFrame()
         case 0:
         {
             const bool any = !st.panels.empty();
-            t.tally.check(any && st.panels[0].page >= 0,
-                          name,
-                          va("the map's panel read: %d panel(s), the first's page \"%s\" found",
-                             static_cast<int>(st.panels.size()),
-                             any ? st.panels[0].pageName.cStr() : ""));
+            check(any && st.panels[0].page >= 0,
+                  va("the map's panel read: %d panel(s), the first's page \"%s\" found",
+                     static_cast<int>(st.panels.size()),
+                     any ? st.panels[0].pageName.cStr() : ""));
             if (!any || st.panels[0].page < 0)
             {
                 testEnd();
@@ -2332,7 +2332,7 @@ void testFrame()
             if (!pm().hit.valid)
             {
                 const bool taken = worldui::attack(true);
-                t.tally.check(!taken, name, "pointing at no panel: the attack button is the game's");
+                check(!taken, "pointing at no panel: the attack button is the game's");
             }
             next();
             return;
@@ -2340,21 +2340,19 @@ void testFrame()
         case 1:
             if (st.panels[0].drawn && st.panels[0].face.tex)
             {
-                t.tally.check(true,
-                              name,
-                              va("drawn: its image %d x %d, %.0f x %.0f units",
-                                 st.panels[0].facePixels.x,
-                                 st.panels[0].facePixels.y,
-                                 st.panels[0].halfW * 2.f,
-                                 st.panels[0].halfH * 2.f));
+                check(true,
+                      va("drawn: its image %d x %d, %.0f x %.0f units",
+                         st.panels[0].facePixels.x,
+                         st.panels[0].facePixels.y,
+                         st.panels[0].halfW * 2.f,
+                         st.panels[0].halfH * 2.f));
                 // A world panel never shows the menu's "Advanced" footer (Reset This Page, Menu Detail; wuicrisp, his
                 // note 2026-12-05), on any page; the menu keeps it on the same page.
                 const int cal   = menu::pageByTitle("Calibration Settings");
                 const int world = menu::footerRowsShown(menu::worldSlot(0), cal);
                 const int flat  = menu::footerRowsShown(0, cal);
-                t.tally.check(cal >= 0 && world == 0 && flat > 0,
-                              name,
-                              va("the menu's Advanced footer: %d row(s) on a world panel, %d in the menu", world, flat));
+                check(cal >= 0 && world == 0 && flat > 0,
+                      va("the menu's Advanced footer: %d row(s) on a world panel, %d in the menu", world, flat));
                 t.scanV = 0.04f;
                 st.mock[HAND_MAIN] = {true, 0, {0.67f, t.scanV}}; // (over the rows' widgets: a click there changes a setting)
                 next();
@@ -2379,7 +2377,7 @@ void testFrame()
             t.scanV += 0.04f;
             if (t.scanV > 0.97f)
             {
-                t.tally.check(false, name, "a row with a setting under the pointer somewhere down the face");
+                check(false, "a row with a setting under the pointer somewhere down the face");
                 testEnd();
                 return;
             }
@@ -2392,9 +2390,8 @@ void testFrame()
             Con_Printf("worldui_test: +attack: %s %s -> %s\n", t.setting->name, t.was.cStr(), t.setting->string);
             if (t.changed || !t.suppressChecked)
             {
-                t.tally.check(pm().held && (in->attack.state & 1) == 0,
-                              name,
-                              "+attack on it: the attack not pressed in the game (the menu's click held instead)");
+                check(pm().held && (in->attack.state & 1) == 0,
+                      "+attack on it: the attack not pressed in the game (the menu's click held instead)");
                 t.suppressChecked = true;
             }
             Cmd_ExecuteString("-attack", src_command);
@@ -2405,13 +2402,13 @@ void testFrame()
             if (!t.changed)
             {
                 // (A row a click leaves as it was: a drop-down's, a label: the next one down.)
-                t.tally.check(!pm().held, name, "-attack: the click let go");
+                check(!pm().held, "-attack: the click let go");
                 Cvar_Set(t.setting->name, t.was.cStr());
                 t.setting = nullptr;
                 t.scanV += 0.04f;
                 if (t.scanV > 0.97f)
                 {
-                    t.tally.check(false, name, "a row a click changes, somewhere down the face");
+                    check(false, "a row a click changes, somewhere down the face");
                     testEnd();
                     return;
                 }
@@ -2420,14 +2417,14 @@ void testFrame()
                 t.frames                  = 0;
                 return;
             }
-            t.tally.check(true, name, va("the click changed %s: %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
-            t.tally.check(!pm().held && (in->attack.state & 1) == 0, name, "-attack: the click let go");
+            check(true, va("the click changed %s: %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
+            check(!pm().held && (in->attack.state & 1) == 0, "-attack: the click let go");
             {
                 // (menupause) The click's sound the panel's own terminal sound, not the menu's.
                 const int   played = menuui::worldSoundsPlayed() - t.soundsAtClick;
                 const char* last   = menuui::worldSoundLast();
                 const bool  own    = played > 0 && !q_strncasecmp(last, "vr/worldui_", 11);
-                if (t.tally.check(own, name, va("the click's sound the panel's own (%d played, last %s)", played, last)))
+                if (check(own, va("the click's sound the panel's own (%d played, last %s)", played, last)))
                 {
                     Con_Printf("worldui_test: PASS the click's sound the panel's own (%d played, last %s)\n", played, last);
                 }
@@ -2452,11 +2449,10 @@ void testFrame()
         case 5:
             if (pm().hit.valid && pm().hit.source == Source::View && pm().hit.panel == 0)
             {
-                t.tally.check(true,
-                              name,
-                              va("the view's middle from in front: on it at %.2f %.2f of its face",
-                                 pm().hit.face.x,
-                                 pm().hit.face.y));
+                check(true,
+                      va("the view's middle from in front: on it at %.2f %.2f of its face",
+                         pm().hit.face.x,
+                         pm().hit.face.y));
                 if (!flatplay::active())
                 {
                     testEnd();
@@ -2472,12 +2468,10 @@ void testFrame()
             // pose), the drawn index finger on the line to the cursor, the other hand down at his side.
             if (fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
             {
-                t.tally.check(fp.off < 8.f,
-                              name,
-                              va("flat, hands empty: the drawn index finger points at the cursor (%.1f deg off)", fp.off));
-                t.tally.check(fp.restDrop > 0.4f * flatplay::armReach(),
-                              name,
-                              va("the other hand rests at his side (%.1f units below its shoulder)", fp.restDrop));
+                check(fp.off < 8.f,
+                      va("flat, hands empty: the drawn index finger points at the cursor (%.1f deg off)", fp.off));
+                check(fp.restDrop > 0.4f * flatplay::armReach(),
+                      va("the other hand rests at his side (%.1f units below its shoulder)", fp.restDrop));
                 Cbuf_AddText("screenshot\n"); // (his review: pointing, then as before)
                 t.scanV = 0.5f;
                 next();
@@ -2515,7 +2509,7 @@ void testFrame()
             t.scanV = t.scanV >= 0.96f ? 0.04f : t.scanV + 0.04f;
             if (t.frames > 120)
             {
-                t.tally.check(false, name, "a slider row under the view's middle somewhere on the face");
+                check(false, "a slider row under the view's middle somewhere on the face");
                 testEnd();
             }
             return;
@@ -2529,9 +2523,7 @@ void testFrame()
             }
             if (t.settled++ == 0)
             {
-                t.tally.check((in->attack.state & 1) == 0,
-                              name,
-                              "the attack key held on the slider: the game's attack not pressed");
+                check((in->attack.state & 1) == 0, "the attack key held on the slider: the game's attack not pressed");
             }
             if (t.setting->value != t.lastValue)
             {
@@ -2565,15 +2557,13 @@ void testFrame()
                        t.was.cStr(),
                        t.setting->string,
                        t.valueSteps);
-            t.tally.check(t.valueSteps >= 3,
-                          name,
-                          va("the attack key held, the view swept along the slider: it followed (%d changes, %s -> %s)",
-                             t.valueSteps,
-                             t.was.cStr(),
-                             t.setting->string));
-            t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
-                          name,
-                          va("the press poked the pointing hand towards the cursor (%.1f units at its most)", fp.clickMost));
+            check(t.valueSteps >= 3,
+                  va("the attack key held, the view swept along the slider: it followed (%d changes, %s -> %s)",
+                     t.valueSteps,
+                     t.was.cStr(),
+                     t.setting->string));
+            check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
+                  va("the press poked the pointing hand towards the cursor (%.1f units at its most)", fp.clickMost));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             aimView(0.5f, 0.5f);
@@ -2583,7 +2573,7 @@ void testFrame()
         case 10:
             if (fp.share <= 0.f && ++t.settled >= 36)
             {
-                t.tally.check(true, name, "vr_flat_wuipoint 0: the hands back to their own pose");
+                check(true, "vr_flat_wuipoint 0: the hands back to their own pose");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\n", t.wasPoint));
                 t.step = 15; // (flathandpress's phase, steps 16 to 20; the off hand's, 13 to 15; then on to step 11)
                 next();
@@ -2600,10 +2590,9 @@ void testFrame()
             if (flatplay::heldIn(HAND_MAIN) >= 0 && fp.hand == HAND_OFF && fp.share >= 1.f && fp.off >= 0.f &&
                 ++t.settled >= 72)
             {
-                t.tally.check(fp.off < 8.f,
-                              name,
-                              va("flat, the main hand holds the axe: the off hand's index finger points at the cursor (%.1f deg off)",
-                                 fp.off));
+                check(fp.off < 8.f,
+                      va("flat, the main hand holds the axe: the off hand's index finger points at the cursor (%.1f deg off)",
+                         fp.off));
                 Con_Printf("worldui_test: the main hand busy: hand %d points (%s), %.1f deg off\n",
                            fp.hand,
                            flathand::whyName(fp.why),
@@ -2614,13 +2603,12 @@ void testFrame()
             }
             else if (t.frames > 300)
             {
-                t.tally.check(false,
-                              name,
-                              va("the off hand points with the axe in the main hand (main held %d, hand %d, share %.2f, off %.1f)",
-                                 flatplay::heldIn(HAND_MAIN),
-                                 fp.hand,
-                                 fp.share,
-                                 fp.off));
+                check(false,
+                      va("the off hand points with the axe in the main hand (main held %d, hand %d, share %.2f, off %.1f)",
+                         flatplay::heldIn(HAND_MAIN),
+                         fp.hand,
+                         fp.share,
+                         fp.off));
                 t.step = 20;
                 next();
             }
@@ -2636,12 +2624,11 @@ void testFrame()
             }
             else if (t.frames > 250)
             {
-                t.tally.check(false,
-                              name,
-                              va("the shotgun in both hands, the pose off (share %.2f, main held %d, off on grip %d)",
-                                 fp.share,
-                                 flatplay::heldIn(HAND_MAIN),
-                                 flathand::onGrip(HAND_OFF) ? 1 : 0));
+                check(false,
+                      va("the shotgun in both hands, the pose off (share %.2f, main held %d, off on grip %d)",
+                         fp.share,
+                         flatplay::heldIn(HAND_MAIN),
+                         flathand::onGrip(HAND_OFF) ? 1 : 0));
                 t.step = 20;
                 next();
             }
@@ -2654,9 +2641,8 @@ void testFrame()
             {
                 if (fp.share <= 0.f && flathand::onGrip(HAND_OFF) && ++t.settled >= 24)
                 {
-                    t.tally.check(!flathand::busy(HAND_OFF),
-                                  name,
-                                  "flat, aiming down the sights at a panel: the pointing hand back on the shotgun's grip");
+                    check(!flathand::busy(HAND_OFF),
+                          "flat, aiming down the sights at a panel: the pointing hand back on the shotgun's grip");
                     Con_Printf("worldui_test: aiming: the pointing off, the off hand on the grip after %d frames\n",
                                t.frames);
                     Cbuf_AddText("screenshot\nvr_flat_aim 0\n");
@@ -2666,11 +2652,10 @@ void testFrame()
                 }
                 else if (t.frames > 250)
                 {
-                    t.tally.check(false,
-                                  name,
-                                  va("aiming at a panel: the off hand back on the grip (share %.2f, on grip %d)",
-                                     fp.share,
-                                     flathand::onGrip(HAND_OFF) ? 1 : 0));
+                    check(false,
+                          va("aiming at a panel: the off hand back on the grip (share %.2f, on grip %d)",
+                             fp.share,
+                             flathand::onGrip(HAND_OFF) ? 1 : 0));
                     Cbuf_AddText("vr_flat_aim 0\n");
                     t.adsPhase = 2;
                     t.settled  = 0;
@@ -2681,12 +2666,11 @@ void testFrame()
             // The off hand off the grip and pointing (the shotgun one-handed meanwhile).
             if (fp.hand == HAND_OFF && fp.share >= 1.f && fp.off >= 0.f && ++t.settled >= 72)
             {
-                t.tally.check(fp.why == flathand::Why::TwoHand && fp.off < 8.f && !flathand::onGrip(HAND_OFF),
-                              name,
-                              va("flat, the shotgun in both hands: the off hand let go and points (%s, %.1f deg off)%s",
-                                 flathand::whyName(fp.why),
-                                 fp.off,
-                                 t.adsPhase == 2 ? ", again after the aim" : ""));
+                check(fp.why == flathand::Why::TwoHand && fp.off < 8.f && !flathand::onGrip(HAND_OFF),
+                      va("flat, the shotgun in both hands: the off hand let go and points (%s, %.1f deg off)%s",
+                         flathand::whyName(fp.why),
+                         fp.off,
+                         t.adsPhase == 2 ? ", again after the aim" : ""));
                 Con_Printf("worldui_test: two-handed: hand %d points (%s), %.1f deg off\n",
                            fp.hand,
                            flathand::whyName(fp.why),
@@ -2704,13 +2688,12 @@ void testFrame()
             }
             else if (t.frames > 250)
             {
-                t.tally.check(false,
-                              name,
-                              va("the off hand leaves the shotgun's grip and points (hand %d, why %s, share %.2f, off %.1f)",
-                                 fp.hand,
-                                 flathand::whyName(fp.why),
-                                 fp.share,
-                                 fp.off));
+                check(false,
+                      va("the off hand leaves the shotgun's grip and points (hand %d, why %s, share %.2f, off %.1f)",
+                         fp.hand,
+                         flathand::whyName(fp.why),
+                         fp.share,
+                         fp.off));
                 Cbuf_AddText("tune vr_flat_wuipoint 0\n");
                 next();
             }
@@ -2718,17 +2701,16 @@ void testFrame()
         case 20:
             if (fp.share <= 0.f && flathand::onGrip(HAND_OFF) && ++t.settled >= 36)
             {
-                t.tally.check(!flathand::busy(HAND_OFF), name, "the pointing off: the off hand back on the shotgun's grip");
+                check(!flathand::busy(HAND_OFF), "the pointing off: the off hand back on the shotgun's grip");
                 Cbuf_AddText(va("screenshot\ntune vr_flat_wuipoint %g\nimpulse 150\n", t.wasPoint));
                 next();
             }
             else if (t.frames > 250)
             {
-                t.tally.check(false,
-                              name,
-                              va("the off hand takes the shotgun's grip again (share %.2f, on grip %d)",
-                                 fp.share,
-                                 flathand::onGrip(HAND_OFF) ? 1 : 0));
+                check(false,
+                      va("the off hand takes the shotgun's grip again (share %.2f, on grip %d)",
+                         fp.share,
+                         flathand::onGrip(HAND_OFF) ? 1 : 0));
                 Cbuf_AddText(va("tune vr_flat_wuipoint %g\nimpulse 150\n", t.wasPoint));
                 next();
             }
@@ -2742,7 +2724,7 @@ void testFrame()
             }
             else if (t.frames > 250)
             {
-                t.tally.check(false, name, "the main hand empty again (impulse 150)");
+                check(false, "the main hand empty again (impulse 150)");
                 t.step = 12;
                 next();
             }
@@ -2758,23 +2740,21 @@ void testFrame()
             if (!held::handEmpty(HAND_OFF) && held::handEmpty(HAND_MAIN) && fp.share >= 1.f && fp.off >= 0.f &&
                 ++t.settled >= 72)
             {
-                t.tally.check(fp.off < 8.f,
-                              name,
-                              va("flat, the off hand holds a gib, the main hand empty: the drawn index finger points at the cursor (%.1f deg off)",
-                                 fp.off));
-                t.tally.check(fp.restDrop == 0.f, name, "the off hand keeps its gib (not dropped to his side)");
+                check(fp.off < 8.f,
+                      va("flat, the off hand holds a gib, the main hand empty: the drawn index finger points at the cursor (%.1f deg off)",
+                         fp.off));
+                check(fp.restDrop == 0.f, "the off hand keeps its gib (not dropped to his side)");
                 Cbuf_AddText("screenshot\n"); // (his review)
                 Key_Event(K_MOUSE1, true);    // the attack key: the poke
                 next();
             }
             else if (t.frames > 150)
             {
-                t.tally.check(false,
-                              name,
-                              va("the pointing hand with a gib in the off hand (off hand empty %d, share %.2f, off %.1f)",
-                                 held::handEmpty(HAND_OFF) ? 1 : 0,
-                                 fp.share,
-                                 fp.off));
+                check(false,
+                      va("the pointing hand with a gib in the off hand (off hand empty %d, share %.2f, off %.1f)",
+                         held::handEmpty(HAND_OFF) ? 1 : 0,
+                         fp.share,
+                         fp.off));
                 t.step = 10;
                 next();
             }
@@ -2786,11 +2766,10 @@ void testFrame()
             }
             if (t.frames >= 40)
             {
-                t.tally.check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
-                              name,
-                              va("the click poked the pointing hand with a gib in the off hand (%.1f units at its most)",
-                                 fp.clickMost));
-                t.tally.check(!held::handEmpty(HAND_OFF), name, "the off hand's gib is still held after the click");
+                check(fp.clickMost > 0.5f * za::clamp(vr_flat_wuipoint_click_reach.value, 0.f, 32.f),
+                      va("the click poked the pointing hand with a gib in the off hand (%.1f units at its most)",
+                         fp.clickMost));
+                check(!held::handEmpty(HAND_OFF), "the off hand's gib is still held after the click");
                 Cbuf_AddText(va("tune vr_flat_wuipoint %g\n", t.wasPoint));
                 t.step = 10;
                 next();
@@ -2826,7 +2805,7 @@ void testFrame()
                     }
                 }
             }
-            t.tally.check(pair == 2 && t.modePanel >= 0, name, va("the settings room's two panels read and drawn (%d)", pair));
+            check(pair == 2 && t.modePanel >= 0, va("the settings room's two panels read and drawn (%d)", pair));
             if (t.modePanel < 0)
             {
                 testEnd();
@@ -2851,12 +2830,11 @@ void testFrame()
                 return;
             }
             const bool vr = vrActive();
-            t.tally.check(vr ? t.seenTurning && !t.seenMouse : t.seenMouse && !t.seenTurning,
-                          name,
-                          va("the Turning panel shows this mode's rows alone (%s): Turning %s, Mouse Speed %s",
-                             vr ? "headset" : "flat screen",
-                             t.seenTurning ? "shown" : "not shown",
-                             t.seenMouse ? "shown" : "not shown"));
+            check(vr ? t.seenTurning && !t.seenMouse : t.seenMouse && !t.seenTurning,
+                  va("the Turning panel shows this mode's rows alone (%s): Turning %s, Mouse Speed %s",
+                     vr ? "headset" : "flat screen",
+                     t.seenTurning ? "shown" : "not shown",
+                     t.seenMouse ? "shown" : "not shown"));
             testEnd();
             return;
         }
@@ -3013,10 +2991,11 @@ void panelsTestFrame()
     {
         return;
     }
-    constexpr const char* name = "worldui_panels_test";
+    constexpr const char* name  = "worldui_panels_test";
+    const auto            check = t.tally.named(name);
     if (++t.frames > 300)
     {
-        t.tally.check(false, name, va("step %d: timed out", t.step));
+        check(false, va("step %d: timed out", t.step));
         panelsTestEnd();
         return;
     }
@@ -3046,12 +3025,11 @@ void panelsTestFrame()
                 t.turning         = !ZA_STRCMP(title, "Turning and Looking") ? i : t.turning;
                 t.moving          = !ZA_STRCMP(title, "Moving") ? i : t.moving;
             }
-            t.tally.check(true,
-                          name,
-                          va("vrtutorial's panels read: %d, Turning %d, Moving %d",
-                             static_cast<int>(st.panels.size()),
-                             t.turning,
-                             t.moving));
+            check(true,
+                  va("vrtutorial's panels read: %d, Turning %d, Moving %d",
+                     static_cast<int>(st.panels.size()),
+                     t.turning,
+                     t.moving));
             t.wasRefresh = vr_worldui_refresh.value;
             Cvar_SetValueQuick(&vr_worldui_refresh, 0.f); // (drawn again on a change alone)
             const Panel& p = st.panels[0];
@@ -3104,10 +3082,9 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(!pm().hit.valid, name, "a panel behind a wall: the view's middle on it doesn't point at it");
-            t.tally.check(st.panels[t.hidden].redraws == 0,
-                          name,
-                          va("a panel behind a wall: not drawn (%d times)", st.panels[t.hidden].redraws));
+            check(!pm().hit.valid, "a panel behind a wall: the view's middle on it doesn't point at it");
+            check(st.panels[t.hidden].redraws == 0,
+                  va("a panel behind a wall: not drawn (%d times)", st.panels[t.hidden].redraws));
             mock = {true, t.hidden, {0.5f, 0.5f}};
             next();
             return;
@@ -3116,7 +3093,7 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(!pm().hit.valid, name, "a laser (the mock's) through the wall onto it: not pointing");
+            check(!pm().hit.valid, "a laser (the mock's) through the wall onto it: not pointing");
             mock.on                    = vrActive(); // (a headset: the mock's laser; flat: the view's middle)
             st.panels[t.hidden].origin = st.panels[0].origin + st.panels[0].normal * 1.f;
             next();
@@ -3127,14 +3104,12 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(pm().hit.valid && pm().hit.panel == t.hidden,
-                          name,
-                          vrActive() ? "the same panel in front of the wall: the mock's laser points at it"
-                                     : "the same panel in front of the wall: pointed at");
+            check(pm().hit.valid && pm().hit.panel == t.hidden,
+                  vrActive() ? "the same panel in front of the wall: the mock's laser points at it"
+                             : "the same panel in front of the wall: pointed at");
             mock.on = false;
-            t.tally.check(st.panels[t.hidden].redraws >= 1,
-                          name,
-                          va("the same panel in front of the wall: drawn (%d times)", st.panels[t.hidden].redraws));
+            check(st.panels[t.hidden].redraws >= 1,
+                  va("the same panel in front of the wall: drawn (%d times)", st.panels[t.hidden].redraws));
             for (Pointer& ptr : st.ptrs)
             {
                 ptr.hit = {};
@@ -3156,9 +3131,8 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(totalRedraws() == t.before,
-                          name,
-                          va("nothing changed for 36 frames: no panel drawn again (%d drawings)", totalRedraws() - t.before));
+            check(totalRedraws() == t.before,
+                  va("nothing changed for 36 frames: no panel drawn again (%d drawings)", totalRedraws() - t.before));
             Cvar_SetValueQuick(&vr_worldui_reach, vr_worldui_reach.value + 1.f);
             next();
             return;
@@ -3168,9 +3142,8 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(totalRedraws() > t.before,
-                          name,
-                          va("a setting changed: the panels drawn again (%d drawings)", totalRedraws() - t.before));
+            check(totalRedraws() > t.before,
+                  va("a setting changed: the panels drawn again (%d drawings)", totalRedraws() - t.before));
             Cvar_SetValueQuick(&vr_worldui_reach, vr_worldui_reach.value - 1.f);
             mock = {true, 0, {0.3f, 0.5f}};
             next();
@@ -3192,13 +3165,12 @@ void panelsTestFrame()
                 return;
             }
             // (Its rows under the pointer are the same all along: the arrow alone is drawn again.)
-            t.tally.check(st.panels[0].arrows - t.arrowsBefore >= 8 && st.panels[0].redraws - t.before <= 2 &&
-                              totalRedraws() - st.panels[0].redraws == t.othersBefore,
-                          name,
-                          va("the pointer moving on a panel: its arrow drawn again %d times in 10 frames, its menu %d, the others %d",
-                             st.panels[0].arrows - t.arrowsBefore,
-                             st.panels[0].redraws - t.before,
-                             totalRedraws() - st.panels[0].redraws - t.othersBefore));
+            check(st.panels[0].arrows - t.arrowsBefore >= 8 && st.panels[0].redraws - t.before <= 2 &&
+                      totalRedraws() - st.panels[0].redraws == t.othersBefore,
+                  va("the pointer moving on a panel: its arrow drawn again %d times in 10 frames, its menu %d, the others %d",
+                     st.panels[0].arrows - t.arrowsBefore,
+                     st.panels[0].redraws - t.before,
+                     totalRedraws() - st.panels[0].redraws - t.othersBefore));
             mock.face = {0.5f, 0.5f};
             next();
             return;
@@ -3212,12 +3184,11 @@ void panelsTestFrame()
             const float was  = p.scroll;
             const bool  took = worldui::wheel(K_MWHEELDOWN, true);
             Con_Printf("worldui_panels_test: panel 0 scrolls %g .. %g, at %g -> %g\n", p.scrollLeast, p.scrollMost, was, p.scroll);
-            t.tally.check(took && p.scrollMost > 0.f && p.scroll == za::min(was + 8.f, p.scrollMost),
-                          name,
-                          va("the wheel on the clipped Locomotion panel (its page longer than its clip): scrolled a row (%g -> %g of %g)",
-                             was,
-                             p.scroll,
-                             p.scrollMost));
+            check(took && p.scrollMost > 0.f && p.scroll == za::min(was + 8.f, p.scrollMost),
+                  va("the wheel on the clipped Locomotion panel (its page longer than its clip): scrolled a row (%g -> %g of %g)",
+                     was,
+                     p.scroll,
+                     p.scrollMost));
             next();
             return;
         }
@@ -3228,14 +3199,13 @@ void panelsTestFrame()
                 return;
             }
             Panel& p = st.panels[0];
-            t.tally.check(za::fabs(p.view.y - (p.clip.y + p.scroll)) < 0.01f,
-                          name,
-                          va("it shows its page lower down (%g, its clip from %g)", p.view.y, p.clip.y));
+            check(za::fabs(p.view.y - (p.clip.y + p.scroll)) < 0.01f,
+                  va("it shows its page lower down (%g, its clip from %g)", p.view.y, p.clip.y));
             for (int i = 0; i < 3; i++)
             {
                 (void)worldui::wheel(K_MWHEELUP, true);
             }
-            t.tally.check(p.scroll <= 0.f, name, va("and back up (%g)", p.scroll));
+            check(p.scroll <= 0.f, va("and back up (%g)", p.scroll));
             p.scroll      = 0.f;
             t.wasDropdown = vr_menu_dropdown.value;
             Cvar_SetValueQuick(&vr_menu_dropdown, 2.f); // (every choice row a drop-down)
@@ -3253,10 +3223,9 @@ void panelsTestFrame()
             if (menu::worldSelection(0) >= 1000)
             {
                 t.selection = menu::worldSelection(0);
-                t.tally.check(true,
-                              name,
-                              va("a click on a choice row (%s): its drop-down open on the panel",
-                                 t.setting ? t.setting->name : "-"));
+                check(true,
+                      va("a click on a choice row (%s): its drop-down open on the panel",
+                         t.setting ? t.setting->name : "-"));
                 mock.face.y += faceDown(0, 2.f);
                 next();
                 return;
@@ -3270,7 +3239,7 @@ void panelsTestFrame()
                 t.frames    = 0;
                 if (t.v > 0.97f)
                 {
-                    t.tally.check(false, name, "a choice row with a drop-down on panel 0");
+                    check(false, "a choice row with a drop-down on panel 0");
                     panelsTestEnd();
                 }
                 return;
@@ -3294,7 +3263,7 @@ void panelsTestFrame()
             t.frames    = 0;
             if (t.v > 0.97f)
             {
-                t.tally.check(false, name, "a choice row with a drop-down on panel 0");
+                check(false, "a choice row with a drop-down on panel 0");
                 panelsTestEnd();
             }
             return;
@@ -3310,11 +3279,8 @@ void panelsTestFrame()
             Cbuf_AddText("screenshot\n");
             {
                 const int now = menu::worldSelection(0);
-                t.tally.check(now >= 1000 && now != t.selection,
-                              name,
-                              va("the pointer moved down it: another choice highlighted (%d -> %d)",
-                                 t.selection - 1000,
-                                 now - 1000));
+                check(now >= 1000 && now != t.selection,
+                      va("the pointer moved down it: another choice highlighted (%d -> %d)", t.selection - 1000, now - 1000));
             }
             (void)worldui::attack(true);
             (void)worldui::attack(false);
@@ -3325,12 +3291,8 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(menu::worldSelection(0) < 1000 && ZA_STRCMP(t.setting->string, t.was.cStr()) != 0,
-                          name,
-                          va("a click on it picked it, the list closed: %s %s -> %s",
-                             t.setting->name,
-                             t.was.cStr(),
-                             t.setting->string));
+            check(menu::worldSelection(0) < 1000 && ZA_STRCMP(t.setting->string, t.was.cStr()) != 0,
+                  va("a click on it picked it, the list closed: %s %s -> %s", t.setting->name, t.was.cStr(), t.setting->string));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             Cvar_SetValueQuick(&vr_menu_dropdown, t.wasDropdown);
@@ -3351,9 +3313,8 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(pm().ticks - t.ticksBefore >= 3,
-                          name,
-                          va("the pointer down the panel: %d ticks (rows crossed)", pm().ticks - t.ticksBefore));
+            check(pm().ticks - t.ticksBefore >= 3,
+                  va("the pointer down the panel: %d ticks (rows crossed)", pm().ticks - t.ticksBefore));
             t.v       = 0.04f;
             t.x       = acrossAt(0, 212.f);
             mock.face = {t.x, t.v};
@@ -3389,7 +3350,7 @@ void panelsTestFrame()
             t.frames    = 0;
             if (t.v > 0.97f)
             {
-                t.tally.check(false, name, "a slider on panel 0");
+                check(false, "a slider on panel 0");
                 panelsTestEnd();
             }
             return;
@@ -3402,18 +3363,17 @@ void panelsTestFrame()
                 return;
             }
             (void)worldui::attack(false);
-            t.tally.check(pm().ticks - t.ticksBefore >= 3,
-                          name,
-                          va("a held slider dragged (%s %s -> %s): %d ticks",
-                             t.setting->name,
-                             t.was.cStr(),
-                             t.setting->string,
-                             pm().ticks - t.ticksBefore));
+            check(pm().ticks - t.ticksBefore >= 3,
+                  va("a held slider dragged (%s %s -> %s): %d ticks",
+                     t.setting->name,
+                     t.was.cStr(),
+                     t.setting->string,
+                     pm().ticks - t.ticksBefore));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             if (t.turning < 0 || t.moving < 0)
             {
-                t.tally.check(false, name, "the Turning and Moving panels for two hands");
+                check(false, "the Turning and Moving panels for two hands");
                 panelsTestEnd();
                 return;
             }
@@ -3429,11 +3389,10 @@ void panelsTestFrame()
             }
             const Pointer& a = st.ptrs[HAND_MAIN];
             const Pointer& b = st.ptrs[HAND_OFF];
-            t.tally.check(a.hit.valid && b.hit.valid && a.hit.panel == t.turning && b.hit.panel == t.moving,
-                          name,
-                          va("two hands on two panels: the main hand's on %d, the off hand's on %d",
-                             a.hit.valid ? a.hit.panel : -1,
-                             b.hit.valid ? b.hit.panel : -1));
+            check(a.hit.valid && b.hit.valid && a.hit.panel == t.turning && b.hit.panel == t.moving,
+                  va("two hands on two panels: the main hand's on %d, the off hand's on %d",
+                     a.hit.valid ? a.hit.panel : -1,
+                     b.hit.valid ? b.hit.panel : -1));
             (void)menu::worldRow(t.turning, t.setting);
             (void)menu::worldRow(t.moving, t.setting2);
             t.was               = za::String{t.setting ? t.setting->string : ""};
@@ -3441,12 +3400,11 @@ void panelsTestFrame()
             const int  clicks   = st.clicks;
             const bool mainTook = worldui::button(HAND_MAIN, posing::Button::Trigger, true);
             const bool offTook  = worldui::button(HAND_OFF, posing::Button::Trigger, true);
-            t.tally.check(mainTook && offTook && a.held && b.held && st.clicks == clicks + 2,
-                          name,
-                          "both triggers: each panel's click, both held at once");
+            check(mainTook && offTook && a.held && b.held && st.clicks == clicks + 2,
+                  "both triggers: each panel's click, both held at once");
             (void)worldui::button(HAND_MAIN, posing::Button::Trigger, false);
             (void)worldui::button(HAND_OFF, posing::Button::Trigger, false);
-            t.tally.check(!a.held && !b.held, name, "both let go");
+            check(!a.held && !b.held, "both let go");
             st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;
             if (vrActive())
             {
@@ -3490,9 +3448,8 @@ void panelsTestFrame()
                     found += p.page >= 0 && !ZA_STRCMP(menu::pageTitle(p.page), c.title) ? 1 : 0;
                 }
             }
-            t.tally.check(found == tutPanelCount,
-                          name,
-                          va("the pool's, the range's and the darkness lesson's panels read (%d of %d)", found, tutPanelCount));
+            check(found == tutPanelCount,
+                  va("the pool's, the range's and the darkness lesson's panels read (%d of %d)", found, tutPanelCount));
             t.tutAt = 0;
             next();
             return;
@@ -3513,7 +3470,7 @@ void panelsTestFrame()
             }
             if (t.tutPanel < 0)
             {
-                t.tally.check(false, name, va("the %s panel", tutPanelChecks[t.tutAt].title));
+                check(false, va("the %s panel", tutPanelChecks[t.tutAt].title));
                 t.tutAt++;
                 t.frames = 0;
                 return;
@@ -3521,12 +3478,11 @@ void panelsTestFrame()
             const Panel&         p    = st.panels[t.tutPanel];
             const TutPanelCheck& c    = tutPanelChecks[t.tutAt];
             const char*          want = vrActive() ? c.vrWant : c.flatWant;
-            t.tally.check(shown(p) == (want != nullptr),
-                          name,
-                          va("the %s panel %s (%s)",
-                             c.title,
-                             shown(p) ? "shown" : "not shown",
-                             vrActive() ? "a headset" : "a flat screen"));
+            check(shown(p) == (want != nullptr),
+                  va("the %s panel %s (%s)",
+                     c.title,
+                     shown(p) ? "shown" : "not shown",
+                     vrActive() ? "a headset" : "a flat screen"));
             if (!want || !shown(p))
             {
                 t.tutAt++;
@@ -3558,12 +3514,11 @@ void panelsTestFrame()
                 return;
             }
             const Panel& p = st.panels[t.tutPanel];
-            t.tally.check(p.drawn && p.fit,
-                          name,
-                          va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
-                             tutPanelChecks[t.tutAt].title,
-                             p.halfW * 2.f,
-                             p.halfH * 2.f));
+            check(p.drawn && p.fit,
+                  va("the %s panel drawn, fitted to its rows (%.0f x %.0f units)",
+                     tutPanelChecks[t.tutAt].title,
+                     p.halfW * 2.f,
+                     p.halfH * 2.f));
             t.v  = 0.02f;
             mock = {true, t.tutPanel, {0.5f, t.v}};
             next();
@@ -3612,15 +3567,14 @@ void panelsTestFrame()
             {
                 return;
             }
-            t.tally.check(t.tutSawWant && t.tutWrong == 0,
-                          name,
-                          va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples",
-                             c.title,
-                             vrActive() ? "a headset" : "a flat screen",
-                             vrActive() ? c.vrWant : c.flatWant,
-                             t.tutWrong,
-                             t.tutWrong ? t.tutWrongName.cStr() : "none",
-                             t.tutRows));
+            check(t.tutSawWant && t.tutWrong == 0,
+                  va("the %s panel's rows: %s's %s shown, %d of the other mode's (%s) over %d samples",
+                     c.title,
+                     vrActive() ? "a headset" : "a flat screen",
+                     vrActive() ? c.vrWant : c.flatWant,
+                     t.tutWrong,
+                     t.tutWrong ? t.tutWrongName.cStr() : "none",
+                     t.tutRows));
             mock.on = false;
             next();
             return;
@@ -4496,10 +4450,11 @@ void mapTestFrame()
     {
         return;
     }
-    constexpr const char* name = "worldui_map_test";
+    constexpr const char* name  = "worldui_map_test";
+    const auto            check = t.tally.named(name);
     if (++t.frames > 300)
     {
-        t.tally.check(false, name, va("panel %d, step %d: timed out", t.panel, t.step));
+        check(false, va("panel %d, step %d: timed out", t.panel, t.step));
         if (t.setting)
         {
             Cvar_Set(t.setting->name, t.was.cStr());
@@ -4518,12 +4473,11 @@ void mapTestFrame()
     {
         case 0:
         {
-            t.tally.check(count > 0, name, va("the map's panels read: %d", count));
+            check(count > 0, va("the map's panels read: %d", count));
             for (int i = 0; i < count; i++)
             {
-                t.tally.check(st.panels[i].page >= 0 || st.panels[i].bindScreen, // (tutbinds: a screen, no menu page)
-                              name,
-                              va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
+                check(st.panels[i].page >= 0 || st.panels[i].bindScreen, // (tutbinds: a screen, no menu page)
+                      va("panel %d: its page \"%s\" found", i, st.panels[i].pageName.cStr()));
             }
             for (const za::String& w : t.want)
             {
@@ -4532,14 +4486,12 @@ void mapTestFrame()
                 {
                     found = found || (st.panels[i].page >= 0 && !ZA_STRCMP(menu::pageTitle(st.panels[i].page), w.cStr()));
                 }
-                t.tally.check(found, name, va("a panel shows \"%s\"", w.cStr()));
+                check(found, va("a panel shows \"%s\"", w.cStr()));
             }
             if (t.noButtons)
             {
                 const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
-                t.tally.check(ents && !ZA_STRSTR(ents, "vr_setup_option"),
-                              name,
-                              "no setting buttons (vr_setup_option) left in the map");
+                check(ents && !ZA_STRSTR(ents, "vr_setup_option"), "no setting buttons (vr_setup_option) left in the map");
             }
             if (count == 0)
             {
@@ -4557,9 +4509,8 @@ void mapTestFrame()
             if (!shown(p))
             {
                 // (A page with none of this mode's rows: no panel at all, tutfix3. Not drawn, not pointed at.)
-                t.tally.check(p.page >= 0 || p.bindScreen,
-                              name,
-                              va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
+                check(p.page >= 0 || p.bindScreen,
+                      va("panel %d \"%s\": none of this mode's rows, not shown", t.panel, p.pageName.cStr()));
                 next(6);
                 t.frames = 2;
                 return;
@@ -4582,13 +4533,12 @@ void mapTestFrame()
             {
                 return;
             }
-            t.tally.check(true,
-                          name,
-                          va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)",
-                             t.panel,
-                             p.bindScreen ? p.pageName.cStr() : menu::pageTitle(p.page),
-                             p.halfW * 2.f,
-                             p.halfH * 2.f));
+            check(true,
+                  va("panel %d \"%s\": drawn from in front (%.0f x %.0f units)",
+                     t.panel,
+                     p.bindScreen ? p.pageName.cStr() : menu::pageTitle(p.page),
+                     p.halfW * 2.f,
+                     p.halfH * 2.f));
             if (p.bindScreen)
             {
                 next(6); // (no menu rows on it)
@@ -4621,20 +4571,19 @@ void mapTestFrame()
             const Panel& p = st.panels[t.panel];
             if (t.sweepAt >= static_cast<int>(t.sweepSettings.size()))
             {
-                t.tally.check(t.sweepMoved == 0,
-                              name,
-                              va("panel %d \"%s\": the same layout through its rows' %d values (%.0f..%.0f x %.0f..%.0f, %dx%d px)%s%s",
-                                 t.panel,
-                                 menu::pageTitle(p.page),
-                                 static_cast<int>(t.sweepSettings.size()),
-                                 t.sweepView.x,
-                                 t.sweepView.z,
-                                 t.sweepView.y,
-                                 t.sweepView.w,
-                                 t.sweepPixels.x,
-                                 t.sweepPixels.y,
-                                 t.sweepMoved ? ": changed with " : "",
-                                 t.sweepFirstMoved.cStr()));
+                check(t.sweepMoved == 0,
+                      va("panel %d \"%s\": the same layout through its rows' %d values (%.0f..%.0f x %.0f..%.0f, %dx%d px)%s%s",
+                         t.panel,
+                         menu::pageTitle(p.page),
+                         static_cast<int>(t.sweepSettings.size()),
+                         t.sweepView.x,
+                         t.sweepView.z,
+                         t.sweepView.y,
+                         t.sweepView.w,
+                         t.sweepPixels.x,
+                         t.sweepPixels.y,
+                         t.sweepMoved ? ": changed with " : "",
+                         t.sweepFirstMoved.cStr()));
                 sweepRestore();
                 st.mock[HAND_MAIN] = {true, t.panel, {0.67f, t.scanV}};
                 next(3);
@@ -4719,19 +4668,18 @@ void mapTestFrame()
             const Panel& p = st.panels[t.panel];
             // (A page with one row of this mode's, the tutorial's Moving on a flat screen, shows that one.)
             const int pageRows = menu::worldPageRows(p.page);
-            t.tally.check(t.rows >= za::max(za::min(pageRows, 2), 1) && t.wrong == 0,
-                          name,
-                          va("panel %d \"%s\": %d rows down its face of its %d, this mode's (%s) alone%s%s",
-                             t.panel,
-                             menu::pageTitle(p.page),
-                             t.rows,
-                             pageRows,
-                             vr ? "headset" : "flat screen",
-                             t.wrong ? ": the other mode's " : "",
-                             t.wrongNames.cStr()));
+            check(t.rows >= za::max(za::min(pageRows, 2), 1) && t.wrong == 0,
+                  va("panel %d \"%s\": %d rows down its face of its %d, this mode's (%s) alone%s%s",
+                     t.panel,
+                     menu::pageTitle(p.page),
+                     t.rows,
+                     pageRows,
+                     vr ? "headset" : "flat screen",
+                     t.wrong ? ": the other mode's " : "",
+                     t.wrongNames.cStr()));
             if (!t.setting)
             {
-                t.tally.check(false, name, va("panel %d: a row with a setting", t.panel));
+                check(false, va("panel %d: a row with a setting", t.panel));
                 next(6);
                 return;
             }
@@ -4756,13 +4704,12 @@ void mapTestFrame()
             {
                 Cmd_ExecuteString("-attack", src_command);
                 menu::worldCaptureKey(K_ESCAPE);
-                t.tally.check(menu::worldCapture() < 0 && !ZA_STRCMP(t.setting->string, t.was.cStr()),
-                              name,
-                              va("panel %d: a click on the key row \"%s\" waits for a key, Escape cancels (%s %s)",
-                                 t.panel,
-                                 t.clickRow.cStr(),
-                                 t.setting->name,
-                                 t.setting->string));
+                check(menu::worldCapture() < 0 && !ZA_STRCMP(t.setting->string, t.was.cStr()),
+                      va("panel %d: a click on the key row \"%s\" waits for a key, Escape cancels (%s %s)",
+                         t.panel,
+                         t.clickRow.cStr(),
+                         t.setting->name,
+                         t.setting->string));
                 t.setting = nullptr;
                 next(6);
                 return;
@@ -4780,13 +4727,8 @@ void mapTestFrame()
                 next(4);
                 return;
             }
-            t.tally.check(changed,
-                          name,
-                          va("panel %d: a click changed %s (%s -> %s)",
-                             t.panel,
-                             t.setting->name,
-                             t.was.cStr(),
-                             t.setting->string));
+            check(changed,
+                  va("panel %d: a click changed %s (%s -> %s)", t.panel, t.setting->name, t.was.cStr(), t.setting->string));
             Cvar_Set(t.setting->name, t.was.cStr());
             t.setting = nullptr;
             next(6);
@@ -4978,10 +4920,11 @@ void runPanelTestFrame()
     {
         return;
     }
-    const char* name = runPanelName;
+    const char* name  = runPanelName;
+    const auto  check = t.tally.named(name);
     if (++t.frames > runPanelGiveUp)
     {
-        t.tally.check(false, name, va("step %d: timed out", t.step));
+        check(false, va("step %d: timed out", t.step));
         runPanelEnd();
         return;
     }
@@ -5001,8 +4944,8 @@ void runPanelTestFrame()
                 t.panel = st.panels[i].page == page && page >= 0 ? i : t.panel;
             }
             const bool portal = runPanelPortal(t.portal, t.floor);
-            t.tally.check(t.panel >= 0, name, "the map has the Next Run panel (func_vr_worldui \"Next Run\")");
-            t.tally.check(portal, name, "the map has the teleporter to the start map");
+            check(t.panel >= 0, "the map has the Next Run panel (func_vr_worldui \"Next Run\")");
+            check(portal, "the map has the teleporter to the start map");
             if (t.panel < 0 || !portal || !t.pick)
             {
                 runPanelEnd();
@@ -5012,32 +4955,28 @@ void runPanelTestFrame()
             const glm::vec3 facing{0.f, 1.f, 0.f}, left{-1.f, 0.f, 0.f};
             t.stand        = {t.floor.x - facing.x * 56.f, t.floor.y - facing.y * 56.f, t.floor.z + 26.f};
             const Panel& p = st.panels[t.panel];
-            t.tally.check(shown(p) && worldui::showsPage(page),
-                          name,
-                          va("the panel is shown (%s: both modes', runpanel2)", vr ? "a headset" : "a flat screen"));
+            check(shown(p) && worldui::showsPage(page),
+                  va("the panel is shown (%s: both modes', runpanel2)", vr ? "a headset" : "a flat screen"));
             const glm::vec2 to{p.origin.x - t.stand.x, p.origin.y - t.stand.y};
             const glm::vec2 dir      = glm::normalize(to);
             const float     side     = glm::dot(dir, glm::vec2{left.x, left.y});
             const float     facesYou = glm::dot(glm::vec2{p.normal.x, p.normal.y}, -dir);
-            t.tally.check(side > 0.85f,
-                          name,
-                          va("the panel is left of the teleporter as one faces it (%.0f degrees off the left, %.0f units)",
-                             glm::degrees(za::acos(za::clamp(side, -1.f, 1.f))),
-                             glm::length(to)));
-            t.tally.check(facesYou > 0.85f, name, "... its face turned to the teleporter's step");
-            t.tally.check(za::fabs(p.origin.z - (t.floor.z + 46.f)) < 20.f,
-                          name,
-                          va("... its middle near eye height (%.0f units over the step)", p.origin.z - t.floor.z));
+            check(side > 0.85f,
+                  va("the panel is left of the teleporter as one faces it (%.0f degrees off the left, %.0f units)",
+                     glm::degrees(za::acos(za::clamp(side, -1.f, 1.f))),
+                     glm::length(to)));
+            check(facesYou > 0.85f, "... its face turned to the teleporter's step");
+            check(za::fabs(p.origin.z - (t.floor.z + 46.f)) < 20.f,
+                  va("... its middle near eye height (%.0f units over the step)", p.origin.z - t.floor.z));
             // runpanel2 (his words 2026-12-03: "move it to the platform before the portal"): on the dais, in front of the
             // portal and near its step, beside the way in, which stays clear (a player's walk from the step into it).
             const float ahead = (t.portal.y - p.origin.y) * facing.y + (t.portal.x - p.origin.x) * facing.x;
-            t.tally.check(ahead > 0.f && ahead < 96.f && glm::length(to) < 96.f,
-                          name,
-                          va("... on the platform before the portal (%.0f units in front of it, %.0f from the step)",
-                             ahead,
-                             glm::length(to)));
+            check(ahead > 0.f && ahead < 96.f && glm::length(to) < 96.f,
+                  va("... on the platform before the portal (%.0f units in front of it, %.0f from the step)",
+                     ahead,
+                     glm::length(to)));
             const glm::vec3 in{t.portal.x, t.portal.y, t.stand.z};
-            t.tally.check(clearWalk(t.stand, in), name, "... the walk from the step into the portal clear");
+            check(clearWalk(t.stand, in), "... the walk from the step into the portal clear");
             Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n",
                                t.stand.x,
                                t.stand.y,
@@ -5054,30 +4993,26 @@ void runPanelTestFrame()
             {
                 return;
             }
-            t.tally.check(p.halfH > p.halfW,
-                          name,
-                          va("the panel is drawn, taller than wide (%.0f x %.0f units)", p.halfW * 2.f, p.halfH * 2.f));
+            check(p.halfH > p.halfW,
+                  va("the panel is drawn, taller than wide (%.0f x %.0f units)", p.halfW * 2.f, p.halfH * 2.f));
             // Its rows' spacing over Quake's (its face's shape over its view's, in menu pixels): the recap lines gone
             // (runpanel3), their room spent on the rows' breathing room, the panel no taller than before (106.5).
             const float viewW   = p.view.z - p.view.x;
             const float viewH   = p.view.w - p.view.y;
             const float spacing = viewH > 0.f && p.halfW > 0.f ? (p.halfH / p.halfW) * (viewW / viewH) : 0.f;
-            t.tally.check(spacing > 1.4f && p.halfH * 2.f < 108.f,
-                          name,
-                          va("... its rows spaced out (%.2f apart over Quake's; was 1.33), no taller than it was "
-                             "(%.1f units; was 106.5)",
-                             spacing,
-                             p.halfH * 2.f));
+            check(spacing > 1.4f && p.halfH * 2.f < 108.f,
+                  va("... its rows spaced out (%.2f apart over Quake's; was 1.33), no taller than it was "
+                     "(%.1f units; was 106.5)",
+                     spacing,
+                     p.halfH * 2.f));
             Con_Printf("%s: the panel %.1f units tall, its rows %.2f apart over Quake's\n", name, p.halfH * 2.f, spacing);
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
             Hit             h;
             const float     reach = za::max(vr_worldui_reach.value, p.reach);
-            t.tally.check(intersect(t.panel, eye, glm::normalize(p.origin - eye), reach, h) &&
-                              clearLine(eye, h.point + p.normal),
-                          name,
-                          va("a laser from the teleporter's step meets it (%.0f units, reach %.0f)",
-                             glm::distance(eye, p.origin),
-                             reach));
+            check(intersect(t.panel, eye, glm::normalize(p.origin - eye), reach, h) && clearLine(eye, h.point + p.normal),
+                  va("a laser from the teleporter's step meets it (%.0f units, reach %.0f)",
+                     glm::distance(eye, p.origin),
+                     reach));
             runPanelPoint(0.67f, 0.01f);
             t.scanV = 0.01f;
             next(2);
@@ -5118,21 +5053,19 @@ void runPanelTestFrame()
                     names += za::String{va("%s ", m.id)};
                 }
             }
-            t.tally.check(missing == 0,
-                          name,
-                          va("every Run Setup choice has its row on the panel (%d settings found)%s%s",
-                             static_cast<int>(t.seen.size()),
-                             missing ? ": missing " : "",
-                             names.cStr()));
+            check(missing == 0,
+                  va("every Run Setup choice has its row on the panel (%d settings found)%s%s",
+                     static_cast<int>(t.seen.size()),
+                     missing ? ": missing " : "",
+                     names.cStr()));
             const int skillRow = runsetup::find("skill");
-            t.tally.check(skillRow >= 0 && !za::anyOf(t.seen.begin(),
-                                                      t.seen.end(),
-                                                      [&](const cvar_t* c) { return c == runsetup::at(skillRow).pick; }),
-                          name,
-                          "... and no Difficulty (the start map's halls choose it)");
+            check(skillRow >= 0 && !za::anyOf(t.seen.begin(),
+                                              t.seen.end(),
+                                              [&](const cvar_t* c) { return c == runsetup::at(skillRow).pick; }),
+                  "... and no Difficulty (the start map's halls choose it)");
             if (t.clickV < 0.f)
             {
-                t.tally.check(false, name, "Glass Cannon's row found");
+                check(false, "Glass Cannon's row found");
                 runPanelEnd();
                 return;
             }
@@ -5158,15 +5091,12 @@ void runPanelTestFrame()
             }
             Cmd_ExecuteString("-attack", src_command);
             t.want = t.pick->value;
-            t.tally.check(changed,
-                          name,
-                          va("a click on Glass Cannon's row changed %s (%g -> %g)", t.pick->name, t.was, t.want));
+            check(changed, va("a click on Glass Cannon's row changed %s (%g -> %g)", t.pick->name, t.was, t.want));
             za::Vector<cvar_t*>    settings;
             za::Vector<za::String> values;
             menu::worldPageValues(menu::pageByTitle("Run Setup"), settings, values);
-            t.tally.check(za::anyOf(settings.begin(), settings.end(), [&](const cvar_t* c) { return c == t.pick; }),
-                          name,
-                          "... the flat Run Setup screen's own setting");
+            check(za::anyOf(settings.begin(), settings.end(), [&](const cvar_t* c) { return c == t.pick; }),
+                  "... the flat Run Setup screen's own setting");
             st.mock[HAND_MAIN].on = false;
             // vr_worldui 0 (no panels): the teleporter's command opens the Run Setup screen as before.
             Cvar_SetValueQuick(&vr_worldui, 0.f);
@@ -5180,9 +5110,8 @@ void runPanelTestFrame()
             {
                 return;
             }
-            t.tally.check(cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"),
-                          name,
-                          "vr_worldui 0: the teleporter's vr_runsetup hub opens the Run Setup screen (the map stays)");
+            check(cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"),
+                  "vr_worldui 0: the teleporter's vr_runsetup hub opens the Run Setup screen (the map stays)");
             key_dest = key_game; // (closed unstarted, as a player's Back out of it)
             m_state  = m_none;
             Cvar_SetValueQuick(&vr_worldui, t.wasWorldui);
@@ -5199,12 +5128,11 @@ void runPanelTestFrame()
                 return;
             }
             const int gc = runsetup::find("glasscannon");
-            t.tally.check(runsetup::activeValue(gc) == static_cast<int>(t.want),
-                          name,
-                          va("into the teleporter: the start map with the panel's run (vr_run_glasscannon %d, %s)",
-                             runsetup::activeValue(gc),
-                             runsetup::summary(false, false)));
-            t.tally.check(key_dest == key_game, name, "... no Run Setup screen opened");
+            check(runsetup::activeValue(gc) == static_cast<int>(t.want),
+                  va("into the teleporter: the start map with the panel's run (vr_run_glasscannon %d, %s)",
+                     runsetup::activeValue(gc),
+                     runsetup::summary(false, false)));
+            check(key_dest == key_game, "... no Run Setup screen opened");
             runPanelEnd();
             return;
         }
@@ -5377,10 +5305,11 @@ void calRoomTestFrame()
         return;
     }
     constexpr const char* name      = calRoomName;
+    const auto            check     = t.tally.named(name);
     const bool            waitsLong = t.step == 6 && calActions[t.action].action == CalAction::Height;
     if (++t.frames > (waitsLong ? 1800 : 300))
     {
-        t.tally.check(false, name, va("step %d (row %d): timed out", t.step, t.action));
+        check(false, va("step %d (row %d): timed out", t.step, t.action));
         calRoomEnd();
         return;
     }
@@ -5400,27 +5329,21 @@ void calRoomTestFrame()
     const auto placed = [&](int i, const char* title)
     {
         const Panel& p = st.panels[i];
-        t.tally.check(p.halfW * 2.f <= 104.f && p.halfH * 2.f <= 120.f,
-                      name,
-                      va("\"%s\" drawn, inside its board (%.0f x %.0f units; the board 104 x 120)",
-                         title,
-                         p.halfW * 2.f,
-                         p.halfH * 2.f));
-        t.tally.check(za::fabs(p.origin.y) + p.halfW < 100.f && za::fabs(p.origin.x) > 120.f,
-                      name,
-                      va("\"%s\" on a side wall (%.0f %.0f), clear of the figure and the front board",
-                         title,
-                         p.origin.x,
-                         p.origin.y));
+        check(p.halfW * 2.f <= 104.f && p.halfH * 2.f <= 120.f,
+              va("\"%s\" drawn, inside its board (%.0f x %.0f units; the board 104 x 120)", title, p.halfW * 2.f, p.halfH * 2.f));
+        check(za::fabs(p.origin.y) + p.halfW < 100.f && za::fabs(p.origin.x) > 120.f,
+              va("\"%s\" on a side wall (%.0f %.0f), clear of the figure and the front board",
+                 title,
+                 p.origin.x,
+                 p.origin.y));
         const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
         Hit             h;
         const float     reach = za::max(vr_worldui_reach.value, p.reach);
-        t.tally.check(intersect(i, eye, glm::normalize(p.origin - eye), reach, h) && clearLine(eye, h.point + p.normal),
-                      name,
-                      va("\"%s\": a laser from the calibration spot meets it (%.0f units, reach %.0f)",
-                         title,
-                         glm::distance(eye, p.origin),
-                         reach));
+        check(intersect(i, eye, glm::normalize(p.origin - eye), reach, h) && clearLine(eye, h.point + p.normal),
+              va("\"%s\": a laser from the calibration spot meets it (%.0f units, reach %.0f)",
+                 title,
+                 glm::distance(eye, p.origin),
+                 reach));
     };
     // Down the face a step a frame (the mouse moved there last frame): each row's name and first spot. True when done.
     const auto scan = [&]() -> bool
@@ -5447,9 +5370,8 @@ void calRoomTestFrame()
         {
             t.right = calPanel("Calibrations");
             t.left  = calPanel("Calibration Settings");
-            t.tally.check(t.right >= 0 && t.left >= 0,
-                          name,
-                          va("the room's panels read: Calibrations %d, Calibration Settings %d", t.right, t.left));
+            check(t.right >= 0 && t.left >= 0,
+                  va("the room's panels read: Calibrations %d, Calibration Settings %d", t.right, t.left));
             if (t.right < 0 || t.left < 0)
             {
                 calRoomEnd();
@@ -5457,9 +5379,8 @@ void calRoomTestFrame()
             }
             if (!vrActive())
             {
-                t.tally.check(!shown(st.panels[t.right]) && !shown(st.panels[t.left]),
-                              name,
-                              "flat screen: neither panel shown (calibration is the headset's)");
+                check(!shown(st.panels[t.right]) && !shown(st.panels[t.left]),
+                      "flat screen: neither panel shown (calibration is the headset's)");
                 calRoomEnd();
                 return;
             }
@@ -5490,7 +5411,7 @@ void calRoomTestFrame()
             }
             for (const CalActionRow& a : calActions)
             {
-                t.tally.check(calRowV(a.row) >= 0.f, name, va("Calibrations: its row \"%s\" found", a.row));
+                check(calRowV(a.row) >= 0.f, va("Calibrations: its row \"%s\" found", a.row));
             }
             t.action = 0;
             next(3);
@@ -5539,13 +5460,13 @@ void calRoomTestFrame()
             {
                 if (t.frames >= 60)
                 {
-                    t.tally.check(false, name, va("\"%s\" clicked: its flow started", a.row));
+                    check(false, va("\"%s\" clicked: its flow started", a.row));
                     t.action++;
                     next(3);
                 }
                 return;
             }
-            t.tally.check(true, name, va("\"%s\" clicked: its flow started (%d frames)", a.row, t.frames));
+            check(true, va("\"%s\" clicked: its flow started (%d frames)", a.row, t.frames));
             st.mock[HAND_MAIN].on = false; // (the pointer away, as the player's hands go to the flow)
             calFinish(a.action);
             next(6);
@@ -5568,20 +5489,18 @@ void calRoomTestFrame()
             }
             if (a.action == CalAction::Height)
             {
-                t.tally.check(vr_height_calibration.value != 1.234f,
-                              name,
-                              va("\"%s\": the height step ran to its end and set the height (%.2f m), back to the room",
-                                 a.row,
-                                 vr_height_calibration.value));
+                check(vr_height_calibration.value != 1.234f,
+                      va("\"%s\": the height step ran to its end and set the height (%.2f m), back to the room",
+                         a.row,
+                         vr_height_calibration.value));
                 Cvar_SetValueQuick(&vr_height_calibration, t.wasHeight);
             }
             else
             {
-                t.tally.check(a.action != CalAction::Body || t.pageSeen,
-                              name,
-                              va("\"%s\": ended, back to the room (the game's keys, nothing running)%s",
-                                 a.row,
-                                 a.action == CalAction::Body ? "; its page reopened on the way" : ""));
+                check(a.action != CalAction::Body || t.pageSeen,
+                      va("\"%s\": ended, back to the room (the game's keys, nothing running)%s",
+                         a.row,
+                         a.action == CalAction::Body ? "; its page reopened on the way" : ""));
             }
             t.action++;
             next(3);
@@ -5612,7 +5531,7 @@ void calRoomTestFrame()
             }
             for (const char* row : calSettingsRows)
             {
-                t.tally.check(calRowV(row) >= 0.f, name, va("Calibration Settings: its row \"%s\" found", row));
+                check(calRowV(row) >= 0.f, va("Calibration Settings: its row \"%s\" found", row));
             }
             const float v = calRowV("Hand Forward");
             if (v < 0.f)
@@ -5653,15 +5572,14 @@ void calRoomTestFrame()
                 next(9);
                 return;
             }
-            t.tally.check(done,
-                          name,
-                          va("a click on Hand Forward's bar: %g -> %g cm, the drawn hand moved %.2f units at once, the "
-                             "panel redrawn (%d -> %d)",
-                             t.wasHandX,
-                             vr_menu_hands_x.value,
-                             moved,
-                             t.redrawsBefore,
-                             st.panels[t.left].redraws));
+            check(done,
+                  va("a click on Hand Forward's bar: %g -> %g cm, the drawn hand moved %.2f units at once, the "
+                     "panel redrawn (%d -> %d)",
+                     t.wasHandX,
+                     vr_menu_hands_x.value,
+                     moved,
+                     t.redrawsBefore,
+                     st.panels[t.left].redraws));
             Cvar_SetValueQuick(&vr_menu_hands_x, t.wasHandX);
             const float v = calRowV("Position");
             if (v < 0.f)
@@ -5692,9 +5610,7 @@ void calRoomTestFrame()
             {
                 return;
             }
-            t.tally.check(changed,
-                          name,
-                          va("a click on Position: %s", vr_bodycal_seated.value != 0.f ? "Seated" : "Standing"));
+            check(changed, va("a click on Position: %s", vr_bodycal_seated.value != 0.f ? "Seated" : "Standing"));
             calRoomEnd();
             return;
         }
@@ -5863,7 +5779,8 @@ void keysTestFrame()
         keysEnd();
         return;
     }
-    testkit::Tally& t = kt.tally;
+    testkit::Tally& t     = kt.tally;
+    const auto      check = t.named(keysTestName);
     switch (kt.step)
     {
         case 0: // the wall read and drawn
@@ -5875,16 +5792,14 @@ void keysTestFrame()
             {
                 if (kt.screen >= 0 && st.panels[kt.screen].drawn && kt.frames > 2)
                 {
-                    t.check(!shown(st.panels[kt.moving]), keysTestName, "headset: no keys panel");
+                    check(!shown(st.panels[kt.moving]), "headset: no keys panel");
                     keysNext(20);
                 }
                 return;
             }
             if (kt.moving >= 0 && st.panels[kt.moving].drawn && kt.frames > 2)
             {
-                t.check(kt.screen >= 0 && !shown(st.panels[kt.screen]),
-                        keysTestName,
-                        "keyboard: the Controller Bindings panel hidden");
+                check(kt.screen >= 0 && !shown(st.panels[kt.screen]), "keyboard: the Controller Bindings panel hidden");
                 keysNext(1);
                 kt.v = 0.9f; // (first low on it: the selection off its first row, so the sweep sees it arrive)
                 keysPoint(kt.moving, {0.3f, kt.v});
@@ -5919,7 +5834,7 @@ void keysTestFrame()
             bool all = true;
             for (int r = 0; r < keysRowCount; r++)
             {
-                all = all && t.check(kt.rowV[r] > 0.f, keysTestName, va("row \"%s\" found on the panel", keysRows[r]));
+                all = all && check(kt.rowV[r] > 0.f, va("row \"%s\" found on the panel", keysRows[r]));
             }
             if (!all)
             {
@@ -5935,15 +5850,15 @@ void keysTestFrame()
             {
                 return;
             }
-            t.check(menu::worldCapture() >= 0, keysTestName, "a click on Forward: it waits for a key");
+            check(menu::worldCapture() >= 0, "a click on Forward: it waits for a key");
             int       was[3];
             const int n = keysCount("+forward", was);
             keysPress(K_ESCAPE);
             keysRelease(K_ESCAPE);
             int now[3];
-            t.check(menu::worldCapture() < 0, keysTestName, "Escape: it stops waiting");
-            t.check(key_dest == key_game, keysTestName, "Escape while waiting: no menu");
-            t.check(keysCount("+forward", now) == n && now[0] == was[0], keysTestName, "Escape: Forward's keys as they were");
+            check(menu::worldCapture() < 0, "Escape: it stops waiting");
+            check(key_dest == key_game, "Escape while waiting: no menu");
+            check(keysCount("+forward", now) == n && now[0] == was[0], "Escape: Forward's keys as they were");
             keysNext(3);
             return;
         }
@@ -5959,13 +5874,12 @@ void keysTestFrame()
                 const int n = keysCount("+forward", was);
                 keysPress('i');
                 kt.sub++;
-                t.check(menu::worldCapture() < 0, keysTestName, "I: no longer waiting");
-                t.check(!Key_Seat()->down['i'], keysTestName, "I: not down for the game");
-                t.check(keysBound('i', "+forward"), keysTestName, "I: bound to Forward");
+                check(menu::worldCapture() < 0, "I: no longer waiting");
+                check(!Key_Seat()->down['i'], "I: not down for the game");
+                check(keysBound('i', "+forward"), "I: bound to Forward");
                 int now[3];
-                t.check(keysCount("+forward", now) == (n < 3 ? n + 1 : 1),
-                        keysTestName,
-                        "I: added to Forward's keys (the Keys menu's rule)");
+                check(keysCount("+forward", now) == (n < 3 ? n + 1 : 1),
+                      "I: added to Forward's keys (the Keys menu's rule)");
                 return;
             }
             if (kt.sub == 5)
@@ -5985,7 +5899,7 @@ void keysTestFrame()
                 kt.sub++;
                 return;
             }
-            t.check((seat::current().input.forward.state & 1) != 0, keysTestName, "I held: the game moves forward");
+            check((seat::current().input.forward.state & 1) != 0, "I held: the game moves forward");
             keysRelease('i');
             keysNext(4);
             return;
@@ -5998,7 +5912,7 @@ void keysTestFrame()
             }
             if (kt.sub == 4)
             {
-                t.check(menu::worldCapture() >= 0, keysTestName, "Forward waits again");
+                check(menu::worldCapture() >= 0, "Forward waits again");
                 Key_SetBinding(K_DPAD_UP, "+forward"); // (gemrev3 1.1: a gamepad key the keyboard clear must keep)
                 keysPress('s');
                 kt.sub++;
@@ -6010,14 +5924,11 @@ void keysTestFrame()
                 return;
             }
             int keys[3];
-            t.check((seat::current().input.back.state & 1) == 0, keysTestName, "S while waiting: the game never stepped back");
-            t.check(!Key_Seat()->down['s'], keysTestName, "S while waiting: not down for the game");
-            t.check(keysBound('s', "+forward") && keysCount("+forward", keys) == 1,
-                    keysTestName,
-                    "S: Forward's one key (its three cleared first, as the Keys menu does)");
-            t.check(keysBound(K_DPAD_UP, "+forward"),
-                    keysTestName,
-                    "S: Forward's gamepad key kept (only the keyboard's cleared)");
+            check((seat::current().input.back.state & 1) == 0, "S while waiting: the game never stepped back");
+            check(!Key_Seat()->down['s'], "S while waiting: not down for the game");
+            check(keysBound('s', "+forward") && keysCount("+forward", keys) == 1,
+                  "S: Forward's one key (its three cleared first, as the Keys menu does)");
+            check(keysBound(K_DPAD_UP, "+forward"), "S: Forward's gamepad key kept (only the keyboard's cleared)");
             keysRelease('s');
             keysNext(5);
             return;
@@ -6039,9 +5950,9 @@ void keysTestFrame()
                 kt.sub++;
                 return;
             }
-            t.check(key_dest == key_game, keysTestName, "Enter while waiting: no menu");
-            t.check((seat::current().input.jump.state & 1) == 0, keysTestName, "Enter while waiting: no jump");
-            t.check(keysBound(K_ENTER, "+jump"), keysTestName, "Enter: bound to Jump");
+            check(key_dest == key_game, "Enter while waiting: no menu");
+            check((seat::current().input.jump.state & 1) == 0, "Enter while waiting: no jump");
+            check(keysBound(K_ENTER, "+jump"), "Enter: bound to Jump");
             keysRelease(K_ENTER);
             keysNext(6);
             return;
@@ -6053,8 +5964,8 @@ void keysTestFrame()
                 return;
             }
             keysPress('k');
-            t.check(flatplay::keyNum(vr_flat_key_crouch, 0) == 'k', keysTestName, "K: Crouch's first key");
-            t.check(!Key_Seat()->down['k'], keysTestName, "K: not down for the game");
+            check(flatplay::keyNum(vr_flat_key_crouch, 0) == 'k', "K: Crouch's first key");
+            check(!Key_Seat()->down['k'], "K: not down for the game");
             keysRelease('k');
             keysNext(7);
             return;
@@ -6066,15 +5977,13 @@ void keysTestFrame()
                 return;
             }
             int keys[3];
-            t.check(keysBound('w', "+forward") && keysBound(K_UPARROW, "+forward") && keysCount("+forward", keys) == 2,
-                    keysTestName,
-                    "Reset: Forward's W and UPARROW again");
-            t.check(keysBound('s', "+back"), keysTestName, "Reset: S steps back again");
-            t.check(!keysBound(K_ENTER, "+jump") && keysBound(K_SPACE, "+jump"), keysTestName, "Reset: Jump's SPACE alone");
-            t.check(!ZA_STRCMP(vr_flat_key_crouch.string, vr_flat_key_crouch.default_string),
-                    keysTestName,
-                    "Reset: Crouch's keys its default's");
-            t.check(keysBound(K_DPAD_UP, "+forward"), keysTestName, "Reset: Forward's gamepad key kept");
+            check(keysBound('w', "+forward") && keysBound(K_UPARROW, "+forward") && keysCount("+forward", keys) == 2,
+                  "Reset: Forward's W and UPARROW again");
+            check(keysBound('s', "+back"), "Reset: S steps back again");
+            check(!keysBound(K_ENTER, "+jump") && keysBound(K_SPACE, "+jump"), "Reset: Jump's SPACE alone");
+            check(!ZA_STRCMP(vr_flat_key_crouch.string, vr_flat_key_crouch.default_string),
+                  "Reset: Crouch's keys its default's");
+            check(keysBound(K_DPAD_UP, "+forward"), "Reset: Forward's gamepad key kept");
             keysNext(8);
             return;
         }
@@ -6086,7 +5995,7 @@ void keysTestFrame()
             }
             if (kt.sub == 4)
             {
-                t.check(menu::worldCapture() >= 0, keysTestName, "Forward waits (before vr_worldui 0)");
+                check(menu::worldCapture() >= 0, "Forward waits (before vr_worldui 0)");
                 Cvar_SetValueQuick(&vr_worldui, 0.f);
                 kt.sub++;
                 return;
@@ -6096,7 +6005,7 @@ void keysTestFrame()
                 kt.sub++;
                 return;
             }
-            t.check(menu::worldCapture() < 0, keysTestName, "vr_worldui 0: Forward no longer waits");
+            check(menu::worldCapture() < 0, "vr_worldui 0: Forward no longer waits");
             Cvar_SetValueQuick(&vr_worldui, 1.f);
             sessionForced = 2; // (the gamepad's wall)
             keysNext(20);
@@ -6108,7 +6017,7 @@ void keysTestFrame()
             {
                 if (kt.frames == 2)
                 {
-                    t.check(kt.screen >= 0 && shown(st.panels[kt.screen]), keysTestName, "a controller: its screen shown");
+                    check(kt.screen >= 0 && shown(st.panels[kt.screen]), "a controller: its screen shown");
                 }
                 return;
             }
@@ -6116,7 +6025,7 @@ void keysTestFrame()
             {
                 if (!vrActive())
                 {
-                    t.check(!shown(st.panels[kt.moving]), keysTestName, "a controller: the keys panels hidden");
+                    check(!shown(st.panels[kt.moving]), "a controller: the keys panels hidden");
                 }
                 float box[4];
                 int   key = -1;
@@ -6127,7 +6036,7 @@ void keysTestFrame()
                         break;
                     }
                 }
-                if (!t.check(key >= 0, keysTestName, "a label with a button"))
+                if (!check(key >= 0, "a label with a button"))
                 {
                     keysEnd();
                     return;
@@ -6147,7 +6056,7 @@ void keysTestFrame()
             {
                 r++;
             }
-            if (!t.check(bindsetup::worldListRow(r, x, y, command), keysTestName, "the label's click: its action list"))
+            if (!check(bindsetup::worldListRow(r, x, y, command), "the label's click: its action list"))
             {
                 Con_Printf("worldui_keys_test: (no list: key %s, bound '%s', row %d, hit %d on panel %d, mock %.3f %.3f, view %.1f %.1f %.1f %.1f)\n",
                            Key_KeynumToString(kt.padKey),
@@ -6175,11 +6084,10 @@ void keysTestFrame()
             {
                 return;
             }
-            t.check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padPick),
-                    keysTestName,
-                    va("the button bound to the action picked (%s, is %s)", kt.padPick, bindsetup::worldBinding(kt.padKey)));
+            check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padPick),
+                  va("the button bound to the action picked (%s, is %s)", kt.padPick, bindsetup::worldBinding(kt.padKey)));
             float x = 0.f, y = 0.f;
-            t.check(bindsetup::worldResetButton(x, y), keysTestName, "the screen's Reset to Defaults");
+            check(bindsetup::worldResetButton(x, y), "the screen's Reset to Defaults");
             keysPointMenu(kt.screen, x, y);
             keysNext(22);
             return;
@@ -6190,9 +6098,8 @@ void keysTestFrame()
             {
                 return;
             }
-            t.check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padBefore.cStr()),
-                    keysTestName,
-                    va("Reset to Defaults: the button's action back (%s)", kt.padBefore.cStr()));
+            check(!ZA_STRCMP(bindsetup::worldBinding(kt.padKey), kt.padBefore.cStr()),
+                  va("Reset to Defaults: the button's action back (%s)", kt.padBefore.cStr()));
             keysEnd();
             return;
         }

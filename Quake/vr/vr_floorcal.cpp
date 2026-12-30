@@ -592,9 +592,10 @@ void testFrame()
     {
         return;
     }
+    const auto check = T.tally.named(testName);
     if (++T.total > testGiveUp)
     {
-        T.tally.check(false, testName, va("timed out (phase %d)", T.phase));
+        check(false, va("timed out (phase %d)", T.phase));
         testEnd();
         return;
     }
@@ -628,7 +629,7 @@ void testFrame()
             T.rel = lowestY(tracking(), HAND_MAIN, currentShape()) - tracking().hands[HAND_MAIN].position.y;
             if (!start(-1, false))
             {
-                T.tally.check(false, testName, "couldn't start");
+                check(false, "couldn't start");
                 testEnd();
                 return;
             }
@@ -643,16 +644,15 @@ void testFrame()
                 return;
             }
             const bool ok = ses.active && ses.confirming && za::fabs(ses.floorY - testFloor) <= 0.003f;
-            T.tally.check(ok,
-                          testName,
-                          va("%s turned %.0f %.0f %.0f: the floor at %.1f mm, not %.1f (%s)",
-                             shapeName(currentShape()),
-                             static_cast<double>(turn[0]),
-                             static_cast<double>(turn[1]),
-                             static_cast<double>(turn[2]),
-                             static_cast<double>(ses.floorY * 1000.f),
-                             static_cast<double>(testFloor * 1000.f),
-                             ses.confirming ? "confirming" : ses.message.cStr()));
+            check(ok,
+                  va("%s turned %.0f %.0f %.0f: the floor at %.1f mm, not %.1f (%s)",
+                     shapeName(currentShape()),
+                     static_cast<double>(turn[0]),
+                     static_cast<double>(turn[1]),
+                     static_cast<double>(turn[2]),
+                     static_cast<double>(ses.floorY * 1000.f),
+                     static_cast<double>(testFloor * 1000.f),
+                     ses.confirming ? "confirming" : ses.message.cStr()));
             mockTrigger(true); // keep
             next(2);
             return;
@@ -666,12 +666,11 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(!ses.active && lastOutcome() == Outcome::Measured &&
-                              za::fabs(vr_floor_offset.value - (boxFloor - testFloor * u)) <= 0.003f * u,
-                          testName,
-                          va("kept: Floor Offset %.2f, not %.2f",
-                             static_cast<double>(vr_floor_offset.value),
-                             static_cast<double>(boxFloor - testFloor * u)));
+            check(!ses.active && lastOutcome() == Outcome::Measured &&
+                      za::fabs(vr_floor_offset.value - (boxFloor - testFloor * u)) <= 0.003f * u,
+                  va("kept: Floor Offset %.2f, not %.2f",
+                     static_cast<double>(vr_floor_offset.value),
+                     static_cast<double>(boxFloor - testFloor * u)));
             if (++T.index < testCases)
             {
                 next(0);
@@ -701,9 +700,7 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(ses.active && !ses.confirming && ses.takes.empty(),
-                          testName,
-                          "a fast swing through the floor was taken");
+            check(ses.active && !ses.confirming && ses.takes.empty(), "a fast swing through the floor was taken");
             next(4);
             return;
         case 4: // two jittery takes
@@ -712,9 +709,8 @@ void testFrame()
                 (void)playTake(TestTake::Jitter, f, level, T.rel);
                 if (f == 60)
                 {
-                    T.tally.check(ses.active && !ses.confirming && ses.takes.size() == 1,
-                                  testName,
-                                  "one jittery take (8 mm apart) was enough");
+                    check(ses.active && !ses.confirming && ses.takes.size() == 1,
+                          "one jittery take (8 mm apart) was enough");
                 }
                 return;
             }
@@ -722,9 +718,8 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(ses.confirming && za::fabs(ses.floorY - testFloor) <= 0.003f,
-                          testName,
-                          va("two jittery takes: the floor at %.1f mm", static_cast<double>(ses.floorY * 1000.f)));
+            check(ses.confirming && za::fabs(ses.floorY - testFloor) <= 0.003f,
+                  va("two jittery takes: the floor at %.1f mm", static_cast<double>(ses.floorY * 1000.f)));
             T.kept = vr_floor_offset.value;
             mockButton("primary");
             next(5);
@@ -740,11 +735,10 @@ void testFrame()
             }
             if (f == 4)
             {
-                T.tally.check(za::fabs(vr_floor_offset.value - (T.kept - fineStep * u)) <= 0.01f,
-                              testName,
-                              va("A/X: Floor Offset %.2f, not %.2f",
-                                 static_cast<double>(vr_floor_offset.value),
-                                 static_cast<double>(T.kept - fineStep * u)));
+                check(za::fabs(vr_floor_offset.value - (T.kept - fineStep * u)) <= 0.01f,
+                      va("A/X: Floor Offset %.2f, not %.2f",
+                         static_cast<double>(vr_floor_offset.value),
+                         static_cast<double>(T.kept - fineStep * u)));
                 Cmd_ExecuteString("togglemenu", src_command);
                 return;
             }
@@ -752,12 +746,11 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(!ses.active && lastOutcome() == Outcome::Cancelled &&
-                              za::fabs(vr_floor_offset.value - T.wasOffset) <= 0.001f,
-                          testName,
-                          va("the menu: cancelled, Floor Offset %.2f (was %.2f)",
-                             static_cast<double>(vr_floor_offset.value),
-                             static_cast<double>(T.wasOffset)));
+            check(!ses.active && lastOutcome() == Outcome::Cancelled &&
+                      za::fabs(vr_floor_offset.value - T.wasOffset) <= 0.001f,
+                  va("the menu: cancelled, Floor Offset %.2f (was %.2f)",
+                     static_cast<double>(vr_floor_offset.value),
+                     static_cast<double>(T.wasOffset)));
             if (key_dest == key_menu)
             {
                 Cmd_ExecuteString("togglemenu", src_command);
@@ -781,10 +774,8 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(!ses.active && lastOutcome() == Outcome::Skipped &&
-                              za::fabs(vr_floor_offset.value - T.wasOffset) <= 0.001f,
-                          testName,
-                          "B/Y: not skipped, or the Floor Offset changed");
+            check(!ses.active && lastOutcome() == Outcome::Skipped && za::fabs(vr_floor_offset.value - T.wasOffset) <= 0.001f,
+                  "B/Y: not skipped, or the Floor Offset changed");
             next(qvr::svstatus::local().onMap("vrcalibration") ? 7 : 99);
             return;
         case 7: // VR Calibration: its first step
@@ -802,12 +793,12 @@ void testFrame()
             {
                 if (f > 30)
                 {
-                    T.tally.check(false, testName, va("VR Calibration's step: %s, not floor", setup::stepName()));
+                    check(false, va("VR Calibration's step: %s, not floor", setup::stepName()));
                     next(99);
                 }
                 return;
             }
-            T.tally.check(ses.inSetup, testName, "VR Calibration's floor step isn't marked as such");
+            check(ses.inSetup, "VR Calibration's floor step isn't marked as such");
             mockButton("secondary"); // can't be skipped there
             next(8);
             return;
@@ -818,9 +809,7 @@ void testFrame()
             }
             if (f == 5)
             {
-                T.tally.check(ses.active && !q_strcasecmp(setup::stepName(), "floor"),
-                              testName,
-                              "B/Y skipped VR Calibration's floor step");
+                check(ses.active && !q_strcasecmp(setup::stepName(), "floor"), "B/Y skipped VR Calibration's floor step");
             }
             if (f < 6)
             {
@@ -842,9 +831,8 @@ void testFrame()
             {
                 return;
             }
-            T.tally.check(lastOutcome() == Outcome::Measured && !q_strcasecmp(setup::stepName(), "intro"),
-                          testName,
-                          va("VR Calibration after the floor: %s", setup::stepName()));
+            check(lastOutcome() == Outcome::Measured && !q_strcasecmp(setup::stepName(), "intro"),
+                  va("VR Calibration after the floor: %s", setup::stepName()));
             Cmd_ExecuteString("vr_setup_stop", src_command);
             next(99);
             return;

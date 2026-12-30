@@ -335,7 +335,8 @@ void status_f()
 
 void ladderTest(testkit::Tally& t)
 {
-    constexpr const char* name = "vr_eyecheck_test";
+    constexpr const char* name  = "vr_eyecheck_test";
+    const auto            check = t.named(name);
     constexpr Look        good{true, 0.9f, 1.f}, black{true, 0.f, 1.f};
     constexpr Look        darkRoom{true, 0.f, 0.2f}, fade{false, 0.f, 1.f};
     const auto            feedAll = [](Ladder& l, const Look& look, int times)
@@ -349,66 +350,53 @@ void ladderTest(testkit::Tally& t)
     };
     {
         Ladder l;
-        t.check(feed(l, good) == Answer::Picture && l.way == Way::Usual && l.known, name, "a good image ends it at once");
-        t.check(feedAll(l, black, 9) == Answer::Wait && l.way == Way::Usual, name, "nothing more on that map");
+        check(feed(l, good) == Answer::Picture && l.way == Way::Usual && l.known, "a good image ends it at once");
+        check(feedAll(l, black, 9) == Answer::Wait && l.way == Way::Usual, "nothing more on that map");
     }
     {
         Ladder l;
-        t.check(feedAll(l, darkRoom, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a dark room never counts");
+        check(feedAll(l, darkRoom, 50) == Answer::Wait && l.way == Way::Usual && !l.known, "a dark room never counts");
         Ladder loading;
-        t.check(feedAll(loading, fade, 50) == Answer::Wait && loading.black == 0 && feed(loading, black) == Answer::Black &&
-                    feed(loading, good) == Answer::Picture && loading.way == Way::Usual && loading.black == 0,
-                name,
-                "a black loading frame before a picture keeps the usual path");
+        check(feedAll(loading, fade, 50) == Answer::Wait && loading.black == 0 && feed(loading, black) == Answer::Black &&
+                  feed(loading, good) == Answer::Picture && loading.way == Way::Usual && loading.black == 0,
+              "a black loading frame before a picture keeps the usual path");
         Ladder lamp;
-        t.check(feed(lamp, Look{true, 0.3f, 0.2f}) == Answer::Picture && lamp.known, name, "a picture in one ends it");
-        t.check(feedAll(l, fade, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a covered view never counts");
+        check(feed(lamp, Look{true, 0.3f, 0.2f}) == Answer::Picture && lamp.known, "a picture in one ends it");
+        check(feedAll(l, fade, 50) == Answer::Wait && l.way == Way::Usual && !l.known, "a covered view never counts");
     }
     {
         Ladder l;
-        t.check(feedAll(l, black, blackLooks - 1) == Answer::Black && l.way == Way::Usual,
-                name,
-                "two black looks change nothing");
-        t.check(feed(l, black) == Answer::Next && l.way == Way::PlainImages, name, "the third: plain images");
-        t.check(feedAll(l, black, blackLooks) == Answer::Next && l.way == Way::WholeShaders,
-                name,
-                "still black: the whole shaders");
+        check(feedAll(l, black, blackLooks - 1) == Answer::Black && l.way == Way::Usual, "two black looks change nothing");
+        check(feed(l, black) == Answer::Next && l.way == Way::PlainImages, "the third: plain images");
+        check(feedAll(l, black, blackLooks) == Answer::Next && l.way == Way::WholeShaders, "still black: the whole shaders");
         Ladder second = l;
-        t.check(feed(second, good) == Answer::Picture && second.way == Way::WholeShaders, name, "a picture there: kept");
-        t.check(feedAll(l, black, blackLooks) == Answer::AllBlack && l.way == Way::Usual && l.triedAll,
-                name,
-                "none: the usual way");
+        check(feed(second, good) == Answer::Picture && second.way == Way::WholeShaders, "a picture there: kept");
+        check(feedAll(l, black, blackLooks) == Answer::AllBlack && l.way == Way::Usual && l.triedAll, "none: the usual way");
         l.known = false; // (the next map)
-        t.check(feedAll(l, black, blackLooks) == Answer::AllBlack && l.way == Way::Usual, name, "and no second climb");
+        check(feedAll(l, black, blackLooks) == Answer::AllBlack && l.way == Way::Usual, "and no second climb");
     }
     {
         Ladder           l{Way::PlainImages, 0, false, true};
         const za::String text = memoryText(l, "Adreno (TM) 650 | 819.0.0", "1.2.0 abc");
         Ladder           r;
-        t.check(remember(r, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.0 abc") && r.way == Way::PlainImages &&
-                    !r.known && !r.triedAll,
-                name,
-                "the way remembered, and looked at again");
+        check(remember(r, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.0 abc") && r.way == Way::PlainImages &&
+                  !r.known && !r.triedAll,
+              "the way remembered, and looked at again");
         Ladder other;
-        t.check(!remember(other, text.cStr(), "Adreno (TM) 740 | 819.0.0", "1.2.0 abc") && other.way == Way::Usual,
-                name,
-                "another chip's not taken");
-        t.check(!remember(other, text.cStr(), "Adreno (TM) 650 | 837.0.0", "1.2.0 abc") && other.way == Way::Usual,
-                name,
-                "a driver update starts again");
-        t.check(!remember(other, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.1 def") && other.way == Way::Usual,
-                name,
-                "another version's not taken");
-        t.check(!remember(other, "way 7\nchip a\napp b\n", "a", "b") && !remember(other, "", "a", "b") &&
-                    other.way == Way::Usual,
-                name,
-                "a damaged file not taken");
+        check(!remember(other, text.cStr(), "Adreno (TM) 740 | 819.0.0", "1.2.0 abc") && other.way == Way::Usual,
+              "another chip's not taken");
+        check(!remember(other, text.cStr(), "Adreno (TM) 650 | 837.0.0", "1.2.0 abc") && other.way == Way::Usual,
+              "a driver update starts again");
+        check(!remember(other, text.cStr(), "Adreno (TM) 650 | 819.0.0", "1.2.1 def") && other.way == Way::Usual,
+              "another version's not taken");
+        check(!remember(other, "way 7\nchip a\napp b\n", "a", "b") && !remember(other, "", "a", "b") &&
+                  other.way == Way::Usual,
+              "a damaged file not taken");
         Ladder none{Way::Usual, 0, true, true};
-        t.check(remember(r, memoryText(none, "a", "b").cStr(), "a", "b") && r.triedAll && r.way == Way::Usual,
-                name,
-                "\"none\" remembered");
+        check(remember(r, memoryText(none, "a", "b").cStr(), "a", "b") && r.triedAll && r.way == Way::Usual,
+              "\"none\" remembered");
     }
-    t.check(sharePicture(qvk_image{}, 0, 0, 0, 16, 16) < 0.f, name, "an image that can't be read is no black one");
+    check(sharePicture(qvk_image{}, 0, 0, 0, 16, 16) < 0.f, "an image that can't be read is no black one");
     {
         const qvk_image_desc desc{.name   = "eyes check: a test",
                                   .format = QVK_RGBA8,
@@ -418,14 +406,13 @@ void ladderTest(testkit::Tally& t)
         constexpr float      grey[4] = {0.5f, 0.5f, 0.5f, 1.f};
         qvk_image            image   = qvk_image_create(&desc);
         qvk_image_clear(image, grey);
-        t.check(sharePicture(image, 0, 0, 0, 64, 48) == 1.f, name, "a grey image is a picture");
+        check(sharePicture(image, 0, 0, 0, 64, 48) == 1.f, "a grey image is a picture");
         paintBlack(image, 0, 0, 0, 32, 48, false);
-        t.check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, name, "painted black on its left half: half of one");
-        t.check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, name, "... and that half alone is black");
+        check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, "painted black on its left half: half of one");
+        check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, "... and that half alone is black");
         paintBlack(image, 0, 0, 0, 64, 24, false);
-        t.check(sharePicture(image, 0, 0, 0, 64, 24) == 0.f && sharePicture(image, 0, 0, 24, 64, 24) == 0.5f,
-                name,
-                "a partial-height mock eye uses its first rows");
+        check(sharePicture(image, 0, 0, 0, 64, 24) == 0.f && sharePicture(image, 0, 0, 24, 64, 24) == 0.5f,
+              "a partial-height mock eye uses its first rows");
         qvk_image_destroy(&image);
     }
     {
@@ -440,9 +427,8 @@ void ladderTest(testkit::Tally& t)
             p[3]               = 255;
         }
         vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2, true); }, rows.data(), w, h, wrong);
-        t.check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
-                name,
-                va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
+        check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
+              va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
     }
 }
 

@@ -1496,9 +1496,10 @@ void strikeTestTick()
     {
         return;
     }
-    Studio::Swing&  s    = sw();
-    testkit::Tally& t    = stest.tally;
-    const char*     name = "rigstudio strike";
+    Studio::Swing&  s     = sw();
+    testkit::Tally& t     = stest.tally;
+    const char*     name  = "rigstudio strike";
+    const auto      check = t.named(name);
     stest.waited++;
     const auto next = [&]()
     {
@@ -1512,7 +1513,7 @@ void strikeTestTick()
     };
     if (stest.waited > 72 * 20)
     {
-        t.check(false, name, va("timed out (step %d)", stest.step));
+        check(false, va("timed out (step %d)", stest.step));
         stest.step = 99;
     }
     switch (stest.step)
@@ -1546,12 +1547,10 @@ void strikeTestTick()
                 float tw = 0.18f, ts = 0.12f, th = 0.1f, tr = 0.16f;
                 meleetell::shoveTimes(tw, ts, th, tr);
                 const float want = tw + ts + th + tr;
-                t.check(za::abs(len - want) < 0.002f,
-                        name,
-                        va("the shove's length %.4f (want %.4f)", static_cast<double>(len), static_cast<double>(want)));
-                t.check(s.keys[0] < s.keys[1] && s.keys[1] < s.keys[2] && s.keys[2] < len,
-                        name,
-                        va("its keys in order %.3f %.3f %.3f", s.keys[0], s.keys[1], s.keys[2]));
+                check(za::abs(len - want) < 0.002f,
+                      va("the shove's length %.4f (want %.4f)", static_cast<double>(len), static_cast<double>(want)));
+                check(s.keys[0] < s.keys[1] && s.keys[1] < s.keys[2] && s.keys[2] < len,
+                      va("its keys in order %.3f %.3f %.3f", s.keys[0], s.keys[1], s.keys[2]));
                 Con_Printf("rigstudio strike: shove %.3f s, keys %.4f %.4f %.4f\n", len, s.keys[0], s.keys[1], s.keys[2]);
                 next();
             }
@@ -1559,7 +1558,7 @@ void strikeTestTick()
         case 2: // played once, not looping: back on the key
             if (!s.playing && stest.waited > 2)
             {
-                t.check(s.parked, name, "after one play: parked on the key");
+                check(s.parked, "after one play: parked on the key");
                 st.pdPhase = 0;
                 strikePark();
                 next();
@@ -1574,7 +1573,7 @@ void strikeTestTick()
                 // (the window shown by now: moved clear of the view for the screenshots)
                 ImGui::SetWindowPos("Pose Studio Data", ImVec2{ImGui::GetIO().DisplaySize.x - 300.f, 30.f});
                 ImGui::SetWindowSize("Pose Studio Data", ImVec2{296.f, 330.f});
-                t.check(za::abs(s.t - s.keys[k]) < 1e-4f, name, va("parked on key %d: t %.4f", k, s.t));
+                check(za::abs(s.t - s.keys[k]) < 1e-4f, va("parked on key %d: t %.4f", k, s.t));
                 stest.hand[k] = hand();
                 if (k < 2)
                 {
@@ -1583,12 +1582,10 @@ void strikeTestTick()
                 }
                 else
                 {
-                    t.check(glm::length(stest.hand[0] - stest.hand[1]) > 2.f,
-                            name,
-                            va("the hand moves wind-up -> push: %.2f", glm::length(stest.hand[0] - stest.hand[1])));
-                    t.check(glm::length(stest.hand[1] - stest.hand[2]) > 0.5f,
-                            name,
-                            va("the hand moves push -> recover: %.2f", glm::length(stest.hand[1] - stest.hand[2])));
+                    check(glm::length(stest.hand[0] - stest.hand[1]) > 2.f,
+                          va("the hand moves wind-up -> push: %.2f", glm::length(stest.hand[0] - stest.hand[1])));
+                    check(glm::length(stest.hand[1] - stest.hand[2]) > 0.5f,
+                          va("the hand moves push -> recover: %.2f", glm::length(stest.hand[1] - stest.hand[2])));
                     strikeSetTime((s.keys[0] + s.keys[1]) * 0.5f); // (scrubbed between)
                 }
                 next();
@@ -1599,21 +1596,18 @@ void strikeTestTick()
             {
                 const glm::vec3 m = hand();
                 const float     a = glm::length(m - stest.hand[0]), b = glm::length(m - stest.hand[1]);
-                t.check(!s.parked && a > 0.2f && b > 0.2f,
-                        name,
-                        va("scrubbed between: off both keys' hands (%.2f, %.2f)", a, b));
+                check(!s.parked && a > 0.2f && b > 0.2f, va("scrubbed between: off both keys' hands (%.2f, %.2f)", a, b));
                 // the ghosts' weapon where the game draws it (its origin, its barrel: the aim lines' reading)
                 const GhostPose g = poseFromNote(st.note);
                 AimLineReading  r;
-                if (t.check(g.weapon[0].model && readAimLine(0, r), name, "ghost weapon: a weapon and its drawn reading"))
+                if (check(g.weapon[0].model && readAimLine(0, r), "ghost weapon: a weapon and its drawn reading"))
                 {
                     const glm::vec3 o{g.weapon[0].own[3]};
                     const glm::vec3 f    = glm::normalize(glm::vec3{g.weapon[0].own[0]});
                     const float     off  = glm::length(o - r.origin);
                     const float     turn = glm::degrees(za::acos(za::clamp(glm::dot(f, r.barrel), -1.f, 1.f)));
-                    t.check(off < 0.5f && turn < 1.f,
-                            name,
-                            va("ghost weapon on the drawn one: %.3f units, %.2f deg off", off, turn));
+                    check(off < 0.5f && turn < 1.f,
+                          va("ghost weapon on the drawn one: %.3f units, %.2f deg off", off, turn));
                     Con_Printf("rigstudio strike: the ghost weapon %.3f units, %.2f deg off the drawn one\n", off, turn);
                 }
                 Cbuf_AddText("screenshot\n");
@@ -1634,9 +1628,8 @@ void strikeTestTick()
             if (stest.waited == 36)
             {
                 const float game = static_cast<float>(svstatus::local().mapTime - stest.s0);
-                t.check(za::abs((s.t - stest.t0) - game * 0.5f) < 2.f * frameStep,
-                        name,
-                        va("0.5x: %.4f s of the act in %.4f s of the game", s.t - stest.t0, game));
+                check(za::abs((s.t - stest.t0) - game * 0.5f) < 2.f * frameStep,
+                      va("0.5x: %.4f s of the act in %.4f s of the game", s.t - stest.t0, game));
                 s.playing = false;
                 // the onion skin: its ghosts taken (Auto Refresh), drawn
                 Cvar_SetValueQuick(&vr_rigstudio_onion, 1.f);
@@ -1662,13 +1655,12 @@ void strikeTestTick()
                 {
                     have += ghostAt(times[i]) ? 1 : 0;
                 }
-                t.check(m == 4 && have == m, name, va("onion: %d of %d ghosts taken", have, m));
+                check(m == 4 && have == m, va("onion: %d of %d ghosts taken", have, m));
                 const GhostPose* a = m > 0 ? ghostAt(times[0]) : nullptr;
                 const GhostPose* b = m > 1 ? ghostAt(times[1]) : nullptr;
-                t.check(a && b && glm::length(a->hand[0] - b->hand[0]) > 1.f,
-                        name,
-                        va("onion: its ghosts' hands apart (%.2f)", a && b ? glm::length(a->hand[0] - b->hand[0]) : 0.f));
-                t.check(za::abs(s.t - s.keys[1]) < 1e-4f, name, va("onion: back on the key after taking them (t %.4f)", s.t));
+                check(a && b && glm::length(a->hand[0] - b->hand[0]) > 1.f,
+                      va("onion: its ghosts' hands apart (%.2f)", a && b ? glm::length(a->hand[0] - b->hand[0]) : 0.f));
+                check(za::abs(s.t - s.keys[1]) < 1e-4f, va("onion: back on the key after taking them (t %.4f)", s.t));
                 next();
             }
             break;
@@ -1695,7 +1687,7 @@ void strikeTestTick()
             {
                 const posestudio::Note& n   = st.note;
                 const float             gap = glm::length(n.t.weapon[0].pos - n.placed.weapon[0].pos);
-                t.check(gap > 5.f, name, va("IK ghost: the weapon held %.2f units off its set place", gap));
+                check(gap > 5.f, va("IK ghost: the weapon held %.2f units off its set place", gap));
                 Con_Printf("rigstudio strike: the right weapon set %.2f units past where the IK put it (reach %.2f)\n",
                            gap,
                            n.placed.reach[0]);
@@ -1708,16 +1700,15 @@ void strikeTestTick()
             {
                 undo();
                 const agpose::Key k = agpose::value(stest.code);
-                t.check(ZA_MEMCMP(&k, &stest.key0, sizeof(k)) == 0, name, "IK ghost: the key undone exactly");
+                check(ZA_MEMCMP(&k, &stest.key0, sizeof(k)) == 0, "IK ghost: the key undone exactly");
                 Cvar_SetValueQuick(&vr_rigstudio_ikghost, 0.f);
                 // the fly camera: a second forward at Shift
                 stest.cam0 = st.cam.focus;
                 flyCamera(glm::vec3{1.f, 0.f, 0.f}, true, 0.05f);
                 const float moved = glm::length(st.cam.focus - stest.cam0);
                 const float want  = za::max(vr_rigstudio_fly_speed.value, 1.f) * 3.f * 0.05f;
-                t.check(za::abs(moved - want) < 0.01f && glm::dot(st.cam.focus - stest.cam0, st.view.fwd) > 0.f,
-                        name,
-                        va("fly: moved %.2f along the view (want %.2f)", moved, want));
+                check(za::abs(moved - want) < 0.01f && glm::dot(st.cam.focus - stest.cam0, st.view.fwd) > 0.f,
+                      va("fly: moved %.2f along the view (want %.2f)", moved, want));
                 st.cam.focus = stest.cam0;
                 next();
             }

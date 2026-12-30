@@ -630,7 +630,8 @@ void testFrame()
     {
         return;
     }
-    testkit::Tally& t = test.tally;
+    testkit::Tally& t     = test.tally;
+    const auto      check = t.named(testName);
     test.stepFrames++;
     const Pose p    = readPose();
     const auto next = [&]()
@@ -641,15 +642,14 @@ void testFrame()
     };
     if (test.stepFrames > stepFramesMost)
     {
-        t.check(false,
-                testName,
-                va("timed out at step %d (subject %d, shield %.2f, drawn %d %d, dual %d)",
-                   test.step,
-                   sub.num,
-                   static_cast<double>(p.shieldw),
-                   p.shown[TargetElbow],
-                   p.shown[TargetGun],
-                   p.dual));
+        check(false,
+              va("timed out at step %d (subject %d, shield %.2f, drawn %d %d, dual %d)",
+                 test.step,
+                 sub.num,
+                 static_cast<double>(p.shieldw),
+                 p.shown[TargetElbow],
+                 p.shown[TargetGun],
+                 p.dual));
         testVerdict();
         return;
     }
@@ -663,10 +663,9 @@ void testFrame()
         case 1: // a frozen shotgun grunt, its keys zero: shielding, settled
             if (settled(p, 20, 0))
             {
-                t.check(vr_agrunt_freeze.value != 0.f, testName, "the armed humanoids held still");
-                t.check(keyNow(false) == dazzleCode(0, agpose::Gun) && keyNow(true) == dazzleCode(0, agpose::Gun),
-                        testName,
-                        va("its shotgun shields with the grunt's Rifle key (%d %d)", keyNow(false), keyNow(true)));
+                check(vr_agrunt_freeze.value != 0.f, "the armed humanoids held still");
+                check(keyNow(false) == dazzleCode(0, agpose::Gun) && keyNow(true) == dazzleCode(0, agpose::Gun),
+                      va("its shotgun shields with the grunt's Rifle key (%d %d)", keyNow(false), keyNow(true)));
                 for (int i = 0; i < TargetCount; i++)
                 {
                     test.base[i] = p.at[i];
@@ -692,13 +691,12 @@ void testFrame()
             {
                 const glm::vec3 want = test.base[TargetHand] + toWorld(p.yaw, handTweak);
                 const glm::vec3 d    = p.at[TargetHand] - test.base[TargetHand];
-                t.check(near3(p.at[TargetHand], want, 0.02f),
-                        testName,
-                        va("Hand Place moves the hand by itself (moved %.3f %.3f %.3f, %.3f off)",
-                           static_cast<double>(d.x),
-                           static_cast<double>(d.y),
-                           static_cast<double>(d.z),
-                           static_cast<double>(glm::distance(p.at[TargetHand], want))));
+                check(near3(p.at[TargetHand], want, 0.02f),
+                      va("Hand Place moves the hand by itself (moved %.3f %.3f %.3f, %.3f off)",
+                         static_cast<double>(d.x),
+                         static_cast<double>(d.y),
+                         static_cast<double>(d.z),
+                         static_cast<double>(glm::distance(p.at[TargetHand], want))));
                 setPart(keyNow(false), agpose::LPos, glm::vec3{0.f});
                 setPart(keyNow(true), agpose::RPos, glm::vec3{0.f, -4.f, 0.f});
                 next();
@@ -709,12 +707,9 @@ void testFrame()
             {
                 const glm::vec3 d     = p.at[TargetGun] - test.base[TargetGun];
                 const float     right = -glm::dot(d, toWorld(p.yaw, glm::vec3{0.f, 1.f, 0.f}));
-                t.check(right > 2.f,
-                        testName,
-                        va("Gun Place moves the gun hand to its right (%.2f units of 4)", static_cast<double>(right)));
-                t.check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f),
-                        testName,
-                        "the shield's hand back with its place zero");
+                check(right > 2.f,
+                      va("Gun Place moves the gun hand to its right (%.2f units of 4)", static_cast<double>(right)));
+                check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f), "the shield's hand back with its place zero");
                 setPart(keyNow(true), agpose::RPos, glm::vec3{0.f});
                 setPart(keyNow(false), agpose::ElbowL, glm::vec3{0.f, 0.f, -1.f});
                 next();
@@ -724,7 +719,7 @@ void testFrame()
             if (settled(p, 10, 0))
             {
                 const float down = test.base[TargetElbow].z - p.at[TargetElbow].z;
-                t.check(down > 1.f, testName, va("Elbow lowers the elbow (%.2f units)", static_cast<double>(down)));
+                check(down > 1.f, va("Elbow lowers the elbow (%.2f units)", static_cast<double>(down)));
                 setPart(keyNow(false), agpose::ElbowL, glm::vec3{0.f});
                 setPart(keyNow(false), agpose::DazzleExtra, glm::vec3{40.f, 0.f, 0.f});
                 next();
@@ -734,10 +729,8 @@ void testFrame()
             if (settled(p, 10, 0))
             {
                 const float moved = glm::distance(p.at[TargetElbow], test.base[TargetElbow]);
-                t.check(moved > 1.f, testName, va("Forearm Twist moves the elbow (%.2f units)", static_cast<double>(moved)));
-                t.check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f),
-                        testName,
-                        "the twist keeps the hand where it was");
+                check(moved > 1.f, va("Forearm Twist moves the elbow (%.2f units)", static_cast<double>(moved)));
+                check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f), "the twist keeps the hand where it was");
                 // The keys as the runtime reads them (dazzledata::shieldOf, QC's dazzletweak): each class its own key,
                 // the classes held alike one. (The Death Knight's keys zero first: his shipped ones aside.)
                 zeroKeys(3);
@@ -748,41 +741,35 @@ void testFrame()
                 setPart(dazzleCode(3, agpose::Pistol), agpose::RPos, glm::vec3{4.f, 0.f, 0.f});
                 setPart(dazzleCode(3, agpose::Launcher), agpose::RPos, glm::vec3{0.f, 0.f, 2.f});
                 const dazzledata::Shield g = dazzledata::shieldOf(0, 0, false, agpose::Gun);
-                t.check(near3(g.hand, handTweak, 1e-3f) && turnApart(g.handTurn, glm::vec3{5.f, -6.f, 7.f}) < keyTurnMost &&
-                            za::abs(g.twist - 40.f) < 1e-3f,
-                        testName,
-                        va("the grunt's Rifle key read back (hand %.3f %.3f %.3f, turn %.2f %.2f %.2f, twist %.2f)",
-                           static_cast<double>(g.hand.x),
-                           static_cast<double>(g.hand.y),
-                           static_cast<double>(g.hand.z),
-                           static_cast<double>(g.handTurn.x),
-                           static_cast<double>(g.handTurn.y),
-                           static_cast<double>(g.handTurn.z),
-                           static_cast<double>(g.twist)));
+                check(near3(g.hand, handTweak, 1e-3f) && turnApart(g.handTurn, glm::vec3{5.f, -6.f, 7.f}) < keyTurnMost &&
+                          za::abs(g.twist - 40.f) < 1e-3f,
+                      va("the grunt's Rifle key read back (hand %.3f %.3f %.3f, turn %.2f %.2f %.2f, twist %.2f)",
+                         static_cast<double>(g.hand.x),
+                         static_cast<double>(g.hand.y),
+                         static_cast<double>(g.hand.z),
+                         static_cast<double>(g.handTurn.x),
+                         static_cast<double>(g.handTurn.y),
+                         static_cast<double>(g.handTurn.z),
+                         static_cast<double>(g.twist)));
                 const dazzledata::Shield two = dazzledata::shieldOf(3, 1, false, agpose::TwoGuns);
-                t.check(near3(two.gunOff, glm::vec3{1.f, 2.f, 3.f}, 1e-3f) &&
-                            turnApart(two.gunTurn, glm::vec3{-8.f, 9.f, 10.f}) < keyTurnMost,
-                        testName,
-                        "the Death Knight's Two Guns key read back (gun place and turn)");
-                t.check(near3(dazzledata::shieldOf(3, 0, false, agpose::Pistol).gunOff, glm::vec3{4.f, 0.f, 0.f}, 1e-3f) &&
-                            dazzledata::shieldOf(3, 0, false, agpose::Gun).gunOff == glm::vec3{0.f} &&
-                            dazzledata::shieldOf(3, 0, false, agpose::Fists).gunOff == glm::vec3{0.f},
-                        testName,
-                        "each class its own key (the pistol's alone moved its gun hand)");
-                t.check(near3(dazzledata::shieldOf(3, 0, false, agpose::Sprayer).gunOff, glm::vec3{0.f, 0.f, 2.f}, 1e-3f) &&
-                            agpose::editTarget(dazzleCode(3, agpose::Sprayer)) == dazzleCode(3, agpose::Launcher) &&
-                            agpose::editTarget(dazzleCode(3, agpose::Saw)) == dazzleCode(3, agpose::Melee),
-                        testName,
-                        "the classes held alike share one key (the sprayer the launcher's, the saw the melee weapon's)");
-                t.check(dazzledata::shieldClass(1, false, agpose::Gun) == agpose::TwoGuns &&
-                            dazzledata::shieldClass(0, true, agpose::Gun) == agpose::Melee &&
-                            dazzledata::shieldClass(0, false, agpose::Fists) == agpose::Fists,
-                        testName,
-                        "a class its set can't be held with falls back to the set's own key");
+                check(near3(two.gunOff, glm::vec3{1.f, 2.f, 3.f}, 1e-3f) &&
+                          turnApart(two.gunTurn, glm::vec3{-8.f, 9.f, 10.f}) < keyTurnMost,
+                      "the Death Knight's Two Guns key read back (gun place and turn)");
+                check(near3(dazzledata::shieldOf(3, 0, false, agpose::Pistol).gunOff, glm::vec3{4.f, 0.f, 0.f}, 1e-3f) &&
+                          dazzledata::shieldOf(3, 0, false, agpose::Gun).gunOff == glm::vec3{0.f} &&
+                          dazzledata::shieldOf(3, 0, false, agpose::Fists).gunOff == glm::vec3{0.f},
+                      "each class its own key (the pistol's alone moved its gun hand)");
+                check(near3(dazzledata::shieldOf(3, 0, false, agpose::Sprayer).gunOff, glm::vec3{0.f, 0.f, 2.f}, 1e-3f) &&
+                          agpose::editTarget(dazzleCode(3, agpose::Sprayer)) == dazzleCode(3, agpose::Launcher) &&
+                          agpose::editTarget(dazzleCode(3, agpose::Saw)) == dazzleCode(3, agpose::Melee),
+                      "the classes held alike share one key (the sprayer the launcher's, the saw the melee weapon's)");
+                check(dazzledata::shieldClass(1, false, agpose::Gun) == agpose::TwoGuns &&
+                          dazzledata::shieldClass(0, true, agpose::Gun) == agpose::Melee &&
+                          dazzledata::shieldClass(0, false, agpose::Fists) == agpose::Fists,
+                      "a class its set can't be held with falls back to the set's own key");
                 const char* text = vr_agrunt_poses.string ? vr_agrunt_poses.string : "";
-                t.check(ZA_STRSTR(text, va("%d ", dazzleCode(3, agpose::TwoGuns))) != nullptr,
-                        testName,
-                        "the keys kept in the pose keys' setting (vr_agrunt_poses)");
+                check(ZA_STRSTR(text, va("%d ", dazzleCode(3, agpose::TwoGuns))) != nullptr,
+                      "the keys kept in the pose keys' setting (vr_agrunt_poses)");
                 zeroKeys(0);
                 zeroKeys(3);
                 next();
@@ -791,22 +778,19 @@ void testFrame()
         case 6: // zero again: the pose as with none, exactly
             if (settled(p, 20, 0))
             {
-                t.check(near3(p.at[TargetHand], test.base[TargetHand], 0.001f),
-                        testName,
-                        va("keys zero: the hand as before (%.4f off)",
-                           static_cast<double>(glm::distance(p.at[TargetHand], test.base[TargetHand]))));
-                t.check(near3(p.at[TargetElbow], test.base[TargetElbow], 0.01f) &&
-                            near3(p.at[TargetGun], test.base[TargetGun], 0.01f),
-                        testName,
-                        va("keys zero: the arms as before (elbow %.4f, gun hand %.4f off)",
-                           static_cast<double>(glm::distance(p.at[TargetElbow], test.base[TargetElbow])),
-                           static_cast<double>(glm::distance(p.at[TargetGun], test.base[TargetGun]))));
+                check(near3(p.at[TargetHand], test.base[TargetHand], 0.001f),
+                      va("keys zero: the hand as before (%.4f off)",
+                         static_cast<double>(glm::distance(p.at[TargetHand], test.base[TargetHand]))));
+                check(near3(p.at[TargetElbow], test.base[TargetElbow], 0.01f) &&
+                          near3(p.at[TargetGun], test.base[TargetGun], 0.01f),
+                      va("keys zero: the arms as before (elbow %.4f, gun hand %.4f off)",
+                         static_cast<double>(glm::distance(p.at[TargetElbow], test.base[TargetElbow])),
+                         static_cast<double>(glm::distance(p.at[TargetGun], test.base[TargetGun]))));
                 const float r0 = turnedBy(p.rot[0], test.baseRot[0]), r1 = turnedBy(p.rot[1], test.baseRot[1]);
-                t.check(r0 < 0.05f && r1 < 0.05f,
-                        testName,
-                        va("keys zero: both hands turned as before (%.3f, %.3f deg)",
-                           static_cast<double>(r0),
-                           static_cast<double>(r1)));
+                check(r0 < 0.05f && r1 < 0.05f,
+                      va("keys zero: both hands turned as before (%.3f, %.3f deg)",
+                         static_cast<double>(r0),
+                         static_cast<double>(r1)));
                 // One weapon: the bare shielding hand turned at the wrist, the gun hand's weapon turned; its kind's IK
                 // stretch for its class changed.
                 setPart(keyNow(false), agpose::LTurn, dazzledata::turnVector(handTurnTweak));
@@ -823,28 +807,23 @@ void testFrame()
                 const float offL  = turnOff(p.rot[1], test.baseRot[1], handTurnTweak);
                 const float offR  = turnOff(p.rot[0], test.baseRot[0], gunTurnTweak);
                 float       sizeR = 0.f;
-                t.check(offL < 1.f,
-                        testName,
-                        va("one weapon: Hand Turn turns the bare hand at the wrist (%.1f deg, %.2f off)",
-                           static_cast<double>(turnedBy(p.rot[1], test.baseRot[1])),
-                           static_cast<double>(offL)));
-                t.check(weaponTurnOk(p.rot[0], test.baseRot[0], gunTurnTweak, 8.f, sizeR),
-                        testName,
-                        va("one weapon: Gun Turn turns the gun hand (%.1f deg, size %.2f off, %.2f off in its body's frame)",
-                           static_cast<double>(turnedBy(p.rot[0], test.baseRot[0])),
-                           static_cast<double>(sizeR),
-                           static_cast<double>(offR)));
-                t.check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f),
-                        testName,
-                        "the turns keep the hand sent where it was");
+                check(offL < 1.f,
+                      va("one weapon: Hand Turn turns the bare hand at the wrist (%.1f deg, %.2f off)",
+                         static_cast<double>(turnedBy(p.rot[1], test.baseRot[1])),
+                         static_cast<double>(offL)));
+                check(weaponTurnOk(p.rot[0], test.baseRot[0], gunTurnTweak, 8.f, sizeR),
+                      va("one weapon: Gun Turn turns the gun hand (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                         static_cast<double>(turnedBy(p.rot[0], test.baseRot[0])),
+                         static_cast<double>(sizeR),
+                         static_cast<double>(offR)));
+                check(near3(p.at[TargetHand], test.base[TargetHand], 0.01f), "the turns keep the hand sent where it was");
                 float      sent = 0.f;
                 const bool got  = carveobs::view().actors.poseStretch(sub.num, sent);
-                t.check(got && za::abs(sent - stretchTest) < 0.005f,
-                        testName,
-                        va("its kind and class's IK stretch sent with its pose (%s: x%.3f, set x%.2f)",
-                           agpose::classTitle(sub.stretchClass),
-                           static_cast<double>(sent),
-                           static_cast<double>(stretchTest)));
+                check(got && za::abs(sent - stretchTest) < 0.005f,
+                      va("its kind and class's IK stretch sent with its pose (%s: x%.3f, set x%.2f)",
+                         agpose::classTitle(sub.stretchClass),
+                         static_cast<double>(sent),
+                         static_cast<double>(stretchTest)));
                 setPart(keyNow(false), agpose::DazzleExtra, glm::vec3{0.f, dazzleStretchTest, 0.f});
                 next();
             }
@@ -855,13 +834,12 @@ void testFrame()
                 float       sent = 0.f;
                 const bool  got  = carveobs::view().actors.poseStretch(sub.num, sent);
                 const float want = stretchTest + dazzleStretchTest;
-                t.check(got && za::abs(sent - want) < 0.005f,
-                        testName,
-                        va("Extra IK Stretch +%.2f on its kind's x%.2f: x%.3f sent (want x%.2f)",
-                           static_cast<double>(dazzleStretchTest),
-                           static_cast<double>(stretchTest),
-                           static_cast<double>(sent),
-                           static_cast<double>(want)));
+                check(got && za::abs(sent - want) < 0.005f,
+                      va("Extra IK Stretch +%.2f on its kind's x%.2f: x%.3f sent (want x%.2f)",
+                         static_cast<double>(dazzleStretchTest),
+                         static_cast<double>(stretchTest),
+                         static_cast<double>(sent),
+                         static_cast<double>(want)));
                 setPart(keyNow(false), agpose::DazzleExtra, glm::vec3{0.f, 0.45f, 0.f}); // (past the most: the sum clamped)
                 next();
             }
@@ -871,12 +849,11 @@ void testFrame()
             {
                 float      sent = 0.f;
                 const bool got  = carveobs::view().actors.poseStretch(sub.num, sent);
-                t.check(got && za::abs(sent - agpose::stretchMost) < 0.005f,
-                        testName,
-                        va("Extra IK Stretch +0.45 on x%.2f: the sum clamped to x%.2f (x%.3f sent)",
-                           static_cast<double>(stretchTest),
-                           static_cast<double>(agpose::stretchMost),
-                           static_cast<double>(sent)));
+                check(got && za::abs(sent - agpose::stretchMost) < 0.005f,
+                      va("Extra IK Stretch +0.45 on x%.2f: the sum clamped to x%.2f (x%.3f sent)",
+                         static_cast<double>(stretchTest),
+                         static_cast<double>(agpose::stretchMost),
+                         static_cast<double>(sent)));
                 agpose::setStretch(0, sub.stretchClass, sub.stretchWas);
                 sub.stretchClass = -1;
                 zeroKeys(0);
@@ -890,9 +867,7 @@ void testFrame()
                 test.dualBase   = p.at[TargetHand];
                 test.baseRot[0] = p.rot[0];
                 test.baseRot[1] = p.rot[1];
-                t.check(keyNow(false) == dazzleCode(0, agpose::TwoGuns),
-                        testName,
-                        "two revolvers shield with the Two Guns key");
+                check(keyNow(false) == dazzleCode(0, agpose::TwoGuns), "two revolvers shield with the Two Guns key");
                 setPart(keyNow(false), agpose::LPos, glm::vec3{0.f, 0.f, 2.f});
                 setPart(keyNow(false), agpose::LTurn, dazzledata::turnVector(handTurnTweak));
                 setPart(keyNow(true), agpose::RTurn, dazzledata::turnVector(gunTurnTweak));
@@ -904,25 +879,22 @@ void testFrame()
             if (settled(p, 10, 1))
             {
                 const glm::vec3 want = test.dualBase + glm::vec3{0.f, 0.f, 2.f};
-                t.check(near3(p.at[TargetHand], want, 0.02f),
-                        testName,
-                        va("two weapons: their own key alone moves the hand (%.3f off)",
-                           static_cast<double>(glm::distance(p.at[TargetHand], want))));
+                check(near3(p.at[TargetHand], want, 0.02f),
+                      va("two weapons: their own key alone moves the hand (%.3f off)",
+                         static_cast<double>(glm::distance(p.at[TargetHand], want))));
                 const float offL  = turnOff(p.rot[1], test.baseRot[1], handTurnTweak);
                 const float offR  = turnOff(p.rot[0], test.baseRot[0], gunTurnTweak);
                 float       sizeL = 0.f, sizeR = 0.f;
-                t.check(weaponTurnOk(p.rot[1], test.baseRot[1], handTurnTweak, 10.f, sizeL),
-                        testName,
-                        va("two weapons: the left hand turned by its Hand Turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
-                           static_cast<double>(turnedBy(p.rot[1], test.baseRot[1])),
-                           static_cast<double>(sizeL),
-                           static_cast<double>(offL)));
-                t.check(weaponTurnOk(p.rot[0], test.baseRot[0], gunTurnTweak, 10.f, sizeR),
-                        testName,
-                        va("two weapons: the right hand turned by its Gun Turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
-                           static_cast<double>(turnedBy(p.rot[0], test.baseRot[0])),
-                           static_cast<double>(sizeR),
-                           static_cast<double>(offR)));
+                check(weaponTurnOk(p.rot[1], test.baseRot[1], handTurnTweak, 10.f, sizeL),
+                      va("two weapons: the left hand turned by its Hand Turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                         static_cast<double>(turnedBy(p.rot[1], test.baseRot[1])),
+                         static_cast<double>(sizeL),
+                         static_cast<double>(offL)));
+                check(weaponTurnOk(p.rot[0], test.baseRot[0], gunTurnTweak, 10.f, sizeR),
+                      va("two weapons: the right hand turned by its Gun Turn (%.1f deg, size %.2f off, %.2f off in its body's frame)",
+                         static_cast<double>(turnedBy(p.rot[0], test.baseRot[0])),
+                         static_cast<double>(sizeR),
+                         static_cast<double>(offR)));
                 test.posesAt = za::String{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
                 askSubject(0, 1, WID_NAILPISTOL, 0, 0); // (two nail pistols: the left the same as the right)
                 next();
@@ -931,10 +903,9 @@ void testFrame()
         case 12:
             if (heldIs(WID_NAILPISTOL, WID_NAILPISTOL, 0, p))
             {
-                t.check(p.dual, testName, "weapon: two nail pistols, shielding");
-                t.check(listed(sub.weapons[0], WID_REVOLVER) && !listed(sub.weapons[0], WID_ROCKET_LAUNCHER),
-                        testName,
-                        va("weapon: two weapons' list holds the guns that pair, not big ones (%d)", sub.weapons[0].count));
+                check(p.dual, "weapon: two nail pistols, shielding");
+                check(listed(sub.weapons[0], WID_REVOLVER) && !listed(sub.weapons[0], WID_ROCKET_LAUNCHER),
+                      va("weapon: two weapons' list holds the guns that pair, not big ones (%d)", sub.weapons[0].count));
                 askSubject(0, 1, WID_NAILPISTOL, WID_REVOLVER, 0);
                 next();
             }
@@ -942,7 +913,7 @@ void testFrame()
         case 13:
             if (heldIs(WID_NAILPISTOL, WID_REVOLVER, 0, p))
             {
-                t.check(true, testName, "weapon: a nail pistol and a revolver in its left hand");
+                check(true, "weapon: a nail pistol and a revolver in its left hand");
                 askSubject(0, 0, WID_SUPER_SHOTGUN, 0, 1); // (one weapon: a two-handed gun with a bayonet asked for)
                 next();
             }
@@ -951,13 +922,10 @@ void testFrame()
             if (heldIs(WID_SUPER_SHOTGUN, 0, -1, p))
             {
                 const glm::vec3 h = qcSubjectCall("VR_DazzleStudio_Held", 0.f);
-                t.check(!p.dual && listed(sub.weapons[0], WID_ROCKET_LAUNCHER),
-                        testName,
-                        va("weapon: one weapon, a super shotgun; its list holds the big guns too (%d)",
-                           sub.weapons[0].count));
-                t.check((h.z != 0.f) == sub.bayonetOn,
-                        testName,
-                        va("weapon: its bayonet as asked (%s)", sub.bayonetOn ? "on" : "none fits"));
+                check(!p.dual && listed(sub.weapons[0], WID_ROCKET_LAUNCHER),
+                      va("weapon: one weapon, a super shotgun; its list holds the big guns too (%d)", sub.weapons[0].count));
+                check((h.z != 0.f) == sub.bayonetOn,
+                      va("weapon: its bayonet as asked (%s)", sub.bayonetOn ? "on" : "none fits"));
                 askSubject(0, 0, -1, 0, 1);
                 next();
             }
@@ -965,7 +933,7 @@ void testFrame()
         case 15:
             if (heldIs(-1, 0, 0, p))
             {
-                t.check(true, testName, "weapon: its fists");
+                check(true, "weapon: its fists");
                 askSubject(0, 0, 0, 0, 1); // (its own shotgun, the bayonet still asked for)
                 next();
             }
@@ -973,23 +941,21 @@ void testFrame()
         case 16:
             if (heldIs(WID_SHOTGUN, 0, 1, p))
             {
-                t.check(true, testName, "weapon: its own shotgun with a bayonet fitted");
-                t.check(ZA_STRCMP(test.posesAt.cStr(), vr_agrunt_poses.string ? vr_agrunt_poses.string : "") == 0,
-                        testName,
-                        "weapon: the changes left the keys as they were");
+                check(true, "weapon: its own shotgun with a bayonet fitted");
+                check(ZA_STRCMP(test.posesAt.cStr(), vr_agrunt_poses.string ? vr_agrunt_poses.string : "") == 0,
+                      "weapon: the changes left the keys as they were");
                 const int subject = sub.num;
                 removeSubject();
                 {
                     const progs::ServerVm vm;
-                    t.check(progs::edictAt(subject) == nullptr, testName, "after: the subject gone");
+                    check(progs::edictAt(subject) == nullptr, "after: the subject gone");
                 }
-                t.check(vr_agrunt_freeze.value == sub.freezeWas, testName, "after: the armed humanoids as they were");
+                check(vr_agrunt_freeze.value == sub.freezeWas, "after: the armed humanoids as they were");
                 const za::String mine{vr_agrunt_poses.string ? vr_agrunt_poses.string : ""};
                 restoreKeys();
-                t.check(ZA_STRCMP(vr_agrunt_poses.string ? vr_agrunt_poses.string : "", sub.posesWas.cStr()) == 0 &&
-                            ZA_STRCMP(mine.cStr(), sub.posesWas.cStr()) != 0,
-                        testName,
-                        "after: the pose keys put back as they were");
+                check(ZA_STRCMP(vr_agrunt_poses.string ? vr_agrunt_poses.string : "", sub.posesWas.cStr()) == 0 &&
+                          ZA_STRCMP(mine.cStr(), sub.posesWas.cStr()) != 0,
+                      "after: the pose keys put back as they were");
                 testVerdict();
             }
             break;

@@ -2557,8 +2557,9 @@ void adGripTest_f()
         adGripStart(agpose::adKnight);
         return;
     }
-    testkit::Tally& t = adGrip.t;
-    if (!t.check(adGrip.kind >= 0, "adgrip", "started (vr_adgrip_test first)"))
+    testkit::Tally& t         = adGrip.t;
+    const auto      checkGrip = t.named("adgrip");
+    if (!checkGrip(adGrip.kind >= 0, "started (vr_adgrip_test first)"))
     {
         t.verdict("adgrip");
         return;
@@ -2582,47 +2583,40 @@ void adGripTest_f()
                    found ? found->seenKind : -1,
                    moved,
                    keyed);
-        t.check(found && found->seenKind == row,
-                "adgrip",
-                va("ent %d row %d: solved with pose kind %d (want its own, %d)",
-                   adGrip.ent[i],
-                   row,
-                   found ? found->seenKind : -1,
-                   row));
+        checkGrip(found && found->seenKind == row,
+                  va("ent %d row %d: solved with pose kind %d (want its own, %d)",
+                     adGrip.ent[i],
+                     row,
+                     found ? found->seenKind : -1,
+                     row));
         if (mine)
         {
-            t.check(moved > adGripShift * 0.5f && moved < adGripShift * 1.5f,
-                    "adgrip",
-                    va("ent %d row %d: the hand moved %.2f in its weapon's frame (its grip %.0f)",
-                       adGrip.ent[i],
-                       row,
-                       moved,
-                       adGripShift));
-            t.check(keyed > adGripKeyShift * 0.4f,
-                    "adgrip",
-                    va("ent %d row %d: its hand's target moved %.2f (its keys %.0f)", adGrip.ent[i], row, keyed, adGripKeyShift));
+            checkGrip(moved > adGripShift * 0.5f && moved < adGripShift * 1.5f,
+                      va("ent %d row %d: the hand moved %.2f in its weapon's frame (its grip %.0f)",
+                         adGrip.ent[i],
+                         row,
+                         moved,
+                         adGripShift));
+            checkGrip(keyed > adGripKeyShift * 0.4f,
+                      va("ent %d row %d: its hand's target moved %.2f (its keys %.0f)", adGrip.ent[i], row, keyed, adGripKeyShift));
         }
         else
         {
             // (the other AD knight and the regular knight: their own kinds, untouched)
-            t.check(moved >= 0.f && moved < 0.25f,
-                    "adgrip",
-                    va("ent %d row %d: the hand moved %.2f in its weapon's frame (want none)", adGrip.ent[i], row, moved));
-            t.check(keyed >= 0.f && keyed < 0.25f,
-                    "adgrip",
-                    va("ent %d row %d: its hand's target moved %.2f (want none)", adGrip.ent[i], row, keyed));
+            checkGrip(moved >= 0.f && moved < 0.25f,
+                      va("ent %d row %d: the hand moved %.2f in its weapon's frame (want none)", adGrip.ent[i], row, moved));
+            checkGrip(keyed >= 0.f && keyed < 0.25f,
+                      va("ent %d row %d: its hand's target moved %.2f (want none)", adGrip.ent[i], row, keyed));
         }
         rows[row == 4 ? 0 : row == 5 ? 1 : 2]++;
     }
-    t.check(rows[0] > 0 && rows[1] > 0 && rows[2] > 0,
-            "adgrip",
-            va("death guards %d, crossbow knights %d, knights %d seen", rows[0], rows[1], rows[2]));
+    checkGrip(rows[0] > 0 && rows[1] > 0 && rows[2] > 0,
+              va("death guards %d, crossbow knights %d, knights %d seen", rows[0], rows[1], rows[2]));
     Cvar_Set("vr_agrunt_grips", adGrip.grips.cStr());
     Cvar_Set("vr_agrunt_poses", adGrip.poses.cStr());
-    t.check(!ZA_STRCMP(vr_agrunt_grips.string, adGrip.grips.cStr()) &&
-                !ZA_STRCMP(vr_agrunt_poses.string, adGrip.poses.cStr()),
-            "adgrip",
-            "the grips and keys put back");
+    checkGrip(!ZA_STRCMP(vr_agrunt_grips.string, adGrip.grips.cStr()) &&
+                  !ZA_STRCMP(vr_agrunt_poses.string, adGrip.poses.cStr()),
+              "the grips and keys put back");
     if (adGrip.kind == agpose::adKnight)
     {
         adGrip.kind = -2; // (the second round: `next` once the put-back is drawn, then `check` again)

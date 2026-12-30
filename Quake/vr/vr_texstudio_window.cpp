@@ -2921,8 +2921,9 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
 // One step a call, the mouse's fed frames done: what the last ones did looked at, the next fed. True: all done.
 [[nodiscard]] bool paintTest()
 {
-    auto&            t  = win.tally;
-    const texture_t* tx = textureAt(numberOf(win.name));
+    auto&            t     = win.tally;
+    const auto       check = t.named(testName);
+    const texture_t* tx    = textureAt(numberOf(win.name));
     const int        W = tx ? static_cast<int>(tx->width) : 0, H = tx ? static_cast<int>(tx->height) : 0;
     const PaintView& v    = win.view;
     const int        step = win.paintStep++;
@@ -2930,7 +2931,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
     if (step == 0)
     {
         const texture_t* pick = paintable();
-        if (!t.check(pick != nullptr, testName, "no texture with lamps on this map to paint on"))
+        if (!check(pick != nullptr, "no texture with lamps on this map to paint on"))
         {
             return true;
         }
@@ -2944,7 +2945,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
     if (step == 1) // a fast stroke along a row, out of the picture, across the window and back over it
     {
         Con_Printf("%s: painting on %s, %d x %d, %.2f px a texel fitted\n", testName, win.name, W, H, v.px);
-        t.check(v.scale == 0.f && v.px * static_cast<float>(za::max(W, H)) <= v.side + 0.5f, testName, "not fitted at first");
+        check(v.scale == 0.f && v.px * static_cast<float>(za::max(W, H)) <= v.side + 0.5f, "not fitted at first");
         win.fileBegan  = dataFile(geomodtex::paintFileName());
         win.maskFirst  = win.paintMask;
         win.undoBegan  = win.undo.size();
@@ -2967,9 +2968,9 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
         }
         checkMask(wanted, "a fast stroke");
         checkPlace("a stroke that left the picture");
-        t.check(win.undo.size() == win.undoBegan + 1 && maskStep(win.undo), testName, "a stroke is not one step of Undo");
+        check(win.undo.size() == win.undoBegan + 1 && maskStep(win.undo), "a stroke is not one step of Undo");
         win.fileStroke = dataFile(geomodtex::paintFileName());
-        t.check(win.fileStroke != win.fileBegan, testName, "the stroke was not written");
+        check(win.fileStroke != win.fileBegan, "the stroke was not written");
         win.maskStroke = win.paintMask;
         click("mask_undo");
         return false;
@@ -2977,7 +2978,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
     if (step == 3) // Undo by its button, then by Ctrl+Z: the mask, the lamps and the file back
     {
         checkMask(win.maskFirst, "Undo");
-        t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan, testName, "Undo: the file is not back byte for byte");
+        check(dataFile(geomodtex::paintFileName()) == win.fileBegan, "Undo: the file is not back byte for byte");
         checkPlace("Undo");
         click("mask_redo");
         return false;
@@ -2985,14 +2986,14 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
     if (step == 4)
     {
         checkMask(win.maskStroke, "Redo");
-        t.check(dataFile(geomodtex::paintFileName()) == win.fileStroke, testName, "Redo: the file is not the stroke's");
+        check(dataFile(geomodtex::paintFileName()) == win.fileStroke, "Redo: the file is not the stroke's");
         feedKey(texelSpot(W / 2, row), ImGuiKey_Z);
         return false;
     }
     if (step == 5)
     {
         checkMask(win.maskFirst, "Ctrl+Z over the picture");
-        t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan, testName, "Ctrl+Z: the file is not back byte for byte");
+        check(dataFile(geomodtex::paintFileName()) == win.fileBegan, "Ctrl+Z: the file is not back byte for byte");
         checkPlace("Ctrl+Z");
         feedKey(texelSpot(W / 2, row), ImGuiKey_Y);
         return false;
@@ -3044,7 +3045,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
                     win.aimY = i / W;
                 }
             }
-            t.check(win.paintTool == tool, testName, what("not the tool in hand"));
+            check(win.paintTool == tool, what("not the tool in hand"));
             if (win.paintCase / 3 == 2)
             {
                 feed(texelSpot(win.aimX, win.aimY), 3);
@@ -3057,18 +3058,15 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             notePlace();
             win.fillsBegan = win.preview.fills;
             win.fileBegan  = dataFile(geomodtex::paintFileName());
-            t.check(win.texelX == win.aimX && win.texelY == win.aimY && win.previewed,
-                    testName,
-                    what(va("the mouse is over texel %d %d, not %d %d", win.texelX, win.texelY, win.aimX, win.aimY)));
-            t.check(win.paintCase / 3 < 2 || v.px > 1.5f * v.side / static_cast<float>(za::max(W, H)),
-                    testName,
-                    what("not zoomed in"));
+            check(win.texelX == win.aimX && win.texelY == win.aimY && win.previewed,
+                  what(va("the mouse is over texel %d %d, not %d %d", win.texelX, win.texelY, win.aimX, win.aimY)));
+            check(win.paintCase / 3 < 2 || v.px > 1.5f * v.side / static_cast<float>(za::max(W, H)), what("not zoomed in"));
             feed(ImVec2{win.clickX, win.clickY}, 4); // (held still: nothing worked out again)
             return false;
         case 13:
         {
-            t.check(win.preview.fills == win.fillsBegan, testName, what("the region worked out again with nothing changed"));
-            t.check(win.preview.changed > 0, testName, what("the preview shows nothing"));
+            check(win.preview.fills == win.fillsBegan, what("the region worked out again with nothing changed"));
+            check(win.preview.changed > 0, what("the preview shows nothing"));
             win.foreseen.assign(win.paintMask.size(), 0);
             for (za::SizeT i = 0; i < win.foreseen.size(); ++i)
             {
@@ -3088,7 +3086,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
                 off += is != (win.foreseen[i] != 0);
                 changed += is;
             }
-            t.check(off == 0 && changed > 0, testName, what(va("%d texels changed, %d not as previewed", changed, off)));
+            check(off == 0 && changed > 0, what(va("%d texels changed, %d not as previewed", changed, off)));
             Con_Printf("%s: %s\n", testName, what(va("%d texels changed as previewed, %.1f px a texel", changed, v.px)));
             checkMask(za::Vector<za::U8>{win.paintMask}, what("the click"));
             checkPlace("a click");
@@ -3108,9 +3106,7 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             return false;
         case 16:
             checkMask(win.maskFirst, what("taken back"));
-            t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan,
-                    testName,
-                    what("the file is not back byte for byte"));
+            check(dataFile(geomodtex::paintFileName()) == win.fileBegan, what("the file is not back byte for byte"));
             checkPlace(what("taken back"));
             win.paintStep = ++win.paintCase < cases ? 10 : 17;
             return false;
@@ -3121,15 +3117,14 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             feed(texelSpot(win.aimX, win.aimY), 3);
             return false;
         case 18:
-            t.check(v.px > win.wasScale * 1.5f && win.texelX == win.aimX && win.texelY == win.aimY,
-                    testName,
-                    va("the wheel: %.1f px a texel, was %.1f; texel %d %d, was %d %d",
-                       v.px,
-                       win.wasScale,
-                       win.texelX,
-                       win.texelY,
-                       win.aimX,
-                       win.aimY));
+            check(v.px > win.wasScale * 1.5f && win.texelX == win.aimX && win.texelY == win.aimY,
+                  va("the wheel: %.1f px a texel, was %.1f; texel %d %d, was %d %d",
+                     v.px,
+                     win.wasScale,
+                     win.texelX,
+                     win.texelY,
+                     win.aimX,
+                     win.aimY));
             checkPlace("the wheel", false);
             notePlace(); // (the middle button drags the picture)
             feed(ImVec2{v.left + 90.f, v.top + 90.f}, 2);
@@ -3138,16 +3133,15 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             feed(ImVec2{v.left + 60.f, v.top + 70.f}, 3);
             return false;
         case 19:
-            t.check(za::fabs(v.x - win.wasViewX) + za::fabs(v.y - win.wasViewY) > 0.5f && v.px == win.wasScale,
-                    testName,
-                    "the middle button does not drag the picture");
+            check(za::fabs(v.x - win.wasViewX) + za::fabs(v.y - win.wasViewY) > 0.5f && v.px == win.wasScale,
+                  "the middle button does not drag the picture");
             checkPlace("the middle button", false);
             checkMask(win.maskFirst, "the middle button");
             click("zoom_fit");
             return false;
         case 20: // Fit; then a change that is not the mask's on top of one that is
         {
-            t.check(v.scale == 0.f, testName, "Fit");
+            check(v.scale == 0.f, "Fit");
             za::Vector<za::U8> one = win.maskFirst;
             one[0]                 = one[0] ? 0 : 1;
             keepMask("Paint Lamps", one, W, H);
@@ -3158,22 +3152,17 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             return false;
         }
         case 21:
-            t.check(win.undo.size() == win.undoBegan && textweaks::lookOf(win.name).bright == 1.5f && !maskStep(win.undo),
-                    testName,
-                    "Ctrl+Z over the picture took back another change");
+            check(win.undo.size() == win.undoBegan && textweaks::lookOf(win.name).bright == 1.5f && !maskStep(win.undo),
+                  "Ctrl+Z over the picture took back another change");
             click("undo"); // (the window's: the brightness)
             return false;
         case 22:
-            t.check(textweaks::lookOf(win.name).bright == 1.f && maskStep(win.undo),
-                    testName,
-                    "the window's Undo: the look first");
+            check(textweaks::lookOf(win.name).bright == 1.f && maskStep(win.undo), "the window's Undo: the look first");
             click("mask_undo");
             return false;
         case 23: // the title bar still moves the window; another texture starts whole
             checkMask(win.maskFirst, "the mask's Undo after the window's");
-            t.check(dataFile(geomodtex::paintFileName()) == win.fileBegan,
-                    testName,
-                    "at the end: the file is not back byte for byte");
+            check(dataFile(geomodtex::paintFileName()) == win.fileBegan, "at the end: the file is not back byte for byte");
             notePlace();
             win.view.scale = 30.f;
             show(win.testOther, true);
@@ -3183,13 +3172,12 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
             feed(ImVec2{win.x + 170.f, win.y + 20.f}, 3);
             return false;
         case 24:
-            t.check(win.x < win.wasX && win.y > win.wasY,
-                    testName,
-                    va("the title bar moved the window by %.0f %.0f", win.x - win.wasX, win.y - win.wasY));
-            t.check(win.view.scale == 0.f, testName, "another texture does not start whole");
+            check(win.x < win.wasX && win.y > win.wasY,
+                  va("the title bar moved the window by %.0f %.0f", win.x - win.wasX, win.y - win.wasY));
+            check(win.view.scale == 0.f, "another texture does not start whole");
             return true;
         default:
-            t.check(false, testName, va("no step %d", step));
+            check(false, va("no step %d", step));
             return true;
     }
 }

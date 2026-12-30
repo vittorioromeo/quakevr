@@ -63,9 +63,10 @@ void strikeKeysTestTick()
     {
         return;
     }
-    Studio::Swing&  s    = sw();
-    testkit::Tally& t    = ktest.tally;
-    const char*     name = "rigstudio strikekeys";
+    Studio::Swing&  s     = sw();
+    testkit::Tally& t     = ktest.tally;
+    const char*     name  = "rigstudio strikekeys";
+    const auto      check = t.named(name);
     ktest.waited++;
     const auto next = [&]()
     {
@@ -90,7 +91,7 @@ void strikeKeysTestTick()
     };
     if (ktest.waited > 72 * 20)
     {
-        t.check(false, name, va("timed out (step %d)", ktest.step));
+        check(false, va("timed out (step %d)", ktest.step));
         ktest.step = 99;
     }
     switch (ktest.step)
@@ -123,7 +124,7 @@ void strikeKeysTestTick()
                     ktest.waited = 0;
                     break;
                 }
-                t.check(keyCount() == agpose::numPhases, name, va("the strike's keys: %d (want the named 3)", keyCount()));
+                check(keyCount() == agpose::numPhases, va("the strike's keys: %d (want the named 3)", keyCount()));
                 for (int i = 0; i < 4; i++)
                 {
                     ktest.times0[i] = s.times[i];
@@ -161,17 +162,15 @@ void strikeKeysTestTick()
                 ktest.target0 = st.note.t.weapon[0].pos;
                 ktest.fitted0 = localpose::host().actors.fitStatus().fitted;
                 ktest.phase   = strikeAddKey();
-                const bool ok = t.check(ktest.phase >= agpose::numPhases && keyCount() == agpose::numPhases + 1,
-                                        name,
-                                        va("added: phase %d, %d keys", ktest.phase, keyCount()));
+                const bool ok = check(ktest.phase >= agpose::numPhases && keyCount() == agpose::numPhases + 1,
+                                      va("added: phase %d, %d keys", ktest.phase, keyCount()));
                 if (ok)
                 {
                     const float kt = s.keys[ktest.phase];
-                    t.check(za::abs(kt - ktest.sample[2]) < 0.002f && kt > s.keys[0] && kt < s.keys[1],
-                            name,
-                            va("at the playhead between its neighbours: %.4f (%.4f .. %.4f)", kt, s.keys[0], s.keys[1]));
+                    check(za::abs(kt - ktest.sample[2]) < 0.002f && kt > s.keys[0] && kt < s.keys[1],
+                          va("at the playhead between its neighbours: %.4f (%.4f .. %.4f)", kt, s.keys[0], s.keys[1]));
                     const float moved = blendMoved();
-                    t.check(moved < 0.06f, name, va("the blend unchanged at five times: %.4f at most", moved));
+                    check(moved < 0.06f, va("the blend unchanged at five times: %.4f at most", moved));
                 }
                 next();
             }
@@ -182,19 +181,17 @@ void strikeKeysTestTick()
                 ktest.hand1    = hand();
                 const float d  = glm::length(ktest.hand1 - ktest.hand0);
                 const float dt = glm::length(st.note.t.weapon[0].pos - ktest.target0);
-                t.check(d < 0.1f && dt < 0.1f,
-                        name,
-                        va("the hand drawn where it was before the add: %.3f units (its weapon's goal %.3f)", d, dt));
+                check(d < 0.1f && dt < 0.1f,
+                      va("the hand drawn where it was before the add: %.3f units (its weapon's goal %.3f)", d, dt));
                 if (agpose::swingTimed(st.pdClass, st.pdPose) && !agpose::isGunClass(st.pdClass))
                 {
                     const agpose::SwingFit& fit = localpose::host().actors.fitStatus();
-                    t.check(fit.fitted == ktest.fitted0 + 1 && fit.lastOff < 0.05f && fit.lastTurn < 0.5f,
-                            name,
-                            va("the added key fitted to the weapon on its straight way: %d fit, %.3f units and %.2f "
-                               "degrees from where it was",
-                               fit.fitted - ktest.fitted0,
-                               fit.lastOff,
-                               fit.lastTurn));
+                    check(fit.fitted == ktest.fitted0 + 1 && fit.lastOff < 0.05f && fit.lastTurn < 0.5f,
+                          va("the added key fitted to the weapon on its straight way: %d fit, %.3f units and %.2f "
+                             "degrees from where it was",
+                             fit.fitted - ktest.fitted0,
+                             fit.lastOff,
+                             fit.lastTurn));
                 }
                 ktest.target0 = st.note.t.weapon[0].pos;
                 const int c   = pickedCode(ktest.phase);
@@ -210,29 +207,26 @@ void strikeKeysTestTick()
             {
                 // (the game's goal for the weapon, before the arm's IK and reach: QC's blend of the keys, whole on this one)
                 const glm::vec3 dg = st.note.t.weapon[0].pos - ktest.target0;
-                t.check(za::abs(dg.z - 8.f) < 0.3f && za::abs(dg.x) + za::abs(dg.y) < 0.3f,
-                        name,
-                        va("the edited in-between played: the weapon's goal moved %.2f %.2f %.2f (want 0 0 8; the hand %.2f, in "
-                           "reach as it allows)",
-                           dg.x,
-                           dg.y,
-                           dg.z,
-                           glm::length(hand() - ktest.hand1)));
+                check(za::abs(dg.z - 8.f) < 0.3f && za::abs(dg.x) + za::abs(dg.y) < 0.3f,
+                      va("the edited in-between played: the weapon's goal moved %.2f %.2f %.2f (want 0 0 8; the hand %.2f, in "
+                         "reach as it allows)",
+                         dg.x,
+                         dg.y,
+                         dg.z,
+                         glm::length(hand() - ktest.hand1)));
                 Cbuf_AddText("screenshot\n");
                 // retimed: 0.02 s on; then past the blow's key (kept before it), undone
                 const float kt = s.keys[ktest.phase];
                 strikeKeyTime(kt + 0.02f, true);
-                t.check(za::abs(s.keys[ktest.phase] - (kt + 0.02f)) < 0.002f,
-                        name,
-                        va("retimed: %.4f (want %.4f)", s.keys[ktest.phase], kt + 0.02f));
+                check(za::abs(s.keys[ktest.phase] - (kt + 0.02f)) < 0.002f,
+                      va("retimed: %.4f (want %.4f)", s.keys[ktest.phase], kt + 0.02f));
                 ktest.keyT = s.keys[ktest.phase];
                 strikeKeyTime(s.keys[1] + 0.1f, true);
-                t.check(s.keys[ktest.phase] < s.keys[1] && s.keys[ktest.phase] > s.keys[1] - 0.01f,
-                        name,
-                        va("dragged past the blow: kept before it (%.4f < %.4f)", s.keys[ktest.phase], s.keys[1]));
+                check(s.keys[ktest.phase] < s.keys[1] && s.keys[ktest.phase] > s.keys[1] - 0.01f,
+                      va("dragged past the blow: kept before it (%.4f < %.4f)", s.keys[ktest.phase], s.keys[1]));
                 undo();
                 readKeyTimes();
-                t.check(za::abs(s.keys[ktest.phase] - ktest.keyT) < 1e-4f, name, va("undone: %.4f", s.keys[ktest.phase]));
+                check(za::abs(s.keys[ktest.phase] - ktest.keyT) < 1e-4f, va("undone: %.4f", s.keys[ktest.phase]));
                 // the blow's key retimed, then on its own place again
                 st.pdPhase = 1;
                 strikeKeyTime(ktest.keys0[1] + 0.01f, true);
@@ -240,9 +234,8 @@ void strikeKeysTestTick()
                 pushPoseUndo(pickedCode(1));
                 agpose::clearKeyTime(pickedCode(1));
                 readKeyTimes();
-                t.check(za::abs(moved - ktest.keys0[1] - 0.01f) < 0.002f && za::abs(s.keys[1] - ktest.keys0[1]) < 1e-5f,
-                        name,
-                        va("the blow's key retimed %.4f, Default Time %.4f (was %.4f)", moved, s.keys[1], ktest.keys0[1]));
+                check(za::abs(moved - ktest.keys0[1] - 0.01f) < 0.002f && za::abs(s.keys[1] - ktest.keys0[1]) < 1e-5f,
+                      va("the blow's key retimed %.4f, Default Time %.4f (was %.4f)", moved, s.keys[1], ktest.keys0[1]));
                 st.pdPhase = ktest.phase;
                 strikePark();
                 next();
@@ -266,18 +259,15 @@ void strikeKeysTestTick()
             if (ktest.waited > 2 && !mockBusy())
             {
                 const float moved = s.keys[ktest.phase] - ktest.keyT;
-                t.check(za::abs(moved - 0.02f) < 0.004f && st.pdPhase == ktest.phase &&
-                            static_cast<int>(st.undo.size()) == ktest.undos + 1,
-                        name,
-                        va("its diamond dragged: moved %.4f s (want 0.02), picked %d, %d undo steps",
-                           moved,
-                           st.pdPhase,
-                           static_cast<int>(st.undo.size()) - ktest.undos));
+                check(za::abs(moved - 0.02f) < 0.004f && st.pdPhase == ktest.phase &&
+                          static_cast<int>(st.undo.size()) == ktest.undos + 1,
+                      va("its diamond dragged: moved %.4f s (want 0.02), picked %d, %d undo steps",
+                         moved,
+                         st.pdPhase,
+                         static_cast<int>(st.undo.size()) - ktest.undos));
                 undo();
                 readKeyTimes();
-                t.check(za::abs(s.keys[ktest.phase] - ktest.keyT) < 1e-4f,
-                        name,
-                        va("the drag undone: %.4f", s.keys[ktest.phase]));
+                check(za::abs(s.keys[ktest.phase] - ktest.keyT) < 1e-4f, va("the drag undone: %.4f", s.keys[ktest.phase]));
                 strikeSetTime((s.keys[1] + s.keys[2]) * 0.5f);
                 mockLine(keysUi.add, keysUi.add); // (Add Key at Playhead clicked)
                 next();
@@ -286,9 +276,8 @@ void strikeKeysTestTick()
         case 7:
             if (ktest.waited > 2 && !mockBusy())
             {
-                t.check(keyCount() == agpose::numPhases + 2 && st.pdPhase != ktest.phase && st.pdPhase >= agpose::numPhases,
-                        name,
-                        va("Add Key clicked: %d keys, picked %d", keyCount(), st.pdPhase));
+                check(keyCount() == agpose::numPhases + 2 && st.pdPhase != ktest.phase && st.pdPhase >= agpose::numPhases,
+                      va("Add Key clicked: %d keys, picked %d", keyCount(), st.pdPhase));
                 mockLine(keysUi.remove, keysUi.remove); // (Remove Key clicked: the one just added)
                 next();
             }
@@ -296,9 +285,8 @@ void strikeKeysTestTick()
         case 8:
             if (ktest.waited > 2 && !mockBusy())
             {
-                t.check(keyCount() == agpose::numPhases + 1 && agpose::hasKey(pickedCode(ktest.phase)),
-                        name,
-                        va("Remove Key clicked: %d keys, the first in-between kept", keyCount()));
+                check(keyCount() == agpose::numPhases + 1 && agpose::hasKey(pickedCode(ktest.phase)),
+                      va("Remove Key clicked: %d keys, the first in-between kept", keyCount()));
                 st.pdPhase = ktest.phase;
                 strikePark();
                 next();
@@ -314,22 +302,19 @@ void strikeKeysTestTick()
                 const bool gone = !agpose::hasKey(c);
                 Cvar_SetQuick(&vr_agrunt_poses, text.cStr());
                 const agpose::Key after = agpose::value(c);
-                t.check(gone && agpose::hasKey(c) && ZA_MEMCMP(&before, &after, sizeof(before)) == 0,
-                        name,
-                        va("saved and read back: the key exactly (text %d chars)",
-                           static_cast<int>(ZA_STRLEN(text.cStr()))));
+                check(gone && agpose::hasKey(c) && ZA_MEMCMP(&before, &after, sizeof(before)) == 0,
+                      va("saved and read back: the key exactly (text %d chars)", static_cast<int>(ZA_STRLEN(text.cStr()))));
                 za::String dump;
                 localpose::host().actors.dumpText(dump);
                 (void)agoffgrip::dumpText(dump); // (riggrip: the off hand's hotspots)
-                t.check(ZA_STRSTR(dump.cStr(), va("%s, in-between", agpose::poseName(st.pdClass, st.pdPose))) != nullptr,
-                        name,
-                        "the dump's row names the in-between");
+                check(ZA_STRSTR(dump.cStr(), va("%s, in-between", agpose::poseName(st.pdClass, st.pdPose))) != nullptr,
+                      "the dump's row names the in-between");
                 bool same = true;
                 for (int i = 0; i < 4; i++)
                 {
                     same = same && s.times[i] == ktest.times0[i];
                 }
-                t.check(same, name, "the act's phases (its blow's time) unchanged by its keys");
+                check(same, "the act's phases (its blow's time) unchanged by its keys");
                 next();
             }
             break;
@@ -338,21 +323,19 @@ void strikeKeysTestTick()
             {
                 st.pdPhase         = ktest.phase;
                 const bool removed = strikeRemoveKey();
-                t.check(removed && keyCount() == agpose::numPhases && st.pdPhase < agpose::numPhases,
-                        name,
-                        va("removed: %d keys, picked %d", keyCount(), st.pdPhase));
+                check(removed && keyCount() == agpose::numPhases && st.pdPhase < agpose::numPhases,
+                      va("removed: %d keys, picked %d", keyCount(), st.pdPhase));
                 const float moved = blendMoved();
-                t.check(moved < 1e-4f, name, va("the blend back as it was: %.5f", moved));
+                check(moved < 1e-4f, va("the blend back as it was: %.5f", moved));
                 st.pdPhase = 1;
-                t.check(!strikeRemoveKey(), name, "a named key is never removed");
+                check(!strikeRemoveKey(), "a named key is never removed");
                 undo();
                 readKeyTimes();
-                t.check(keyCount() == agpose::numPhases + 1, name, va("the removal undone: %d keys", keyCount()));
+                check(keyCount() == agpose::numPhases + 1, va("the removal undone: %d keys", keyCount()));
                 Cvar_SetQuick(&vr_agrunt_poses, ktest.text0.cStr());
                 readKeyTimes();
-                t.check(keyCount() == agpose::numPhases && ZA_STRCMP(vr_agrunt_poses.string, ktest.text0.cStr()) == 0,
-                        name,
-                        "the text put back");
+                check(keyCount() == agpose::numPhases && ZA_STRCMP(vr_agrunt_poses.string, ktest.text0.cStr()) == 0,
+                      "the text put back");
                 next();
             }
             break;

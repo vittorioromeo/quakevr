@@ -203,36 +203,33 @@ void adUnshareTweak(testkit::Tally& t, int a, int b)
 QVR_DEBUG_CMD void adUnshareTest_f()
 {
     testkit::Tally t;
+    const auto     check = t.named("adunshare");
     const int      dg = agpose::adKnight, xb = agpose::adCrossbow;
-    t.check(dg != xb && ZA_STRCMP(agpose::kindTitle(dg), agpose::kindTitle(xb)) != 0, "adunshare", "two kinds, two names");
-    t.check(!ZA_STRCMP(agpose::kindTitle(dg), "AD Death Guard") && !ZA_STRCMP(agpose::kindTitle(xb), "AD Crossbow Knight"),
-            "adunshare",
-            va("the names: %s, %s", agpose::kindTitle(dg), agpose::kindTitle(xb)));
-    t.check(agpose::shippedKind(xb) != dg && agpose::shippedKind(dg) != xb,
-            "adunshare",
-            va("neither follows the other's keys (%d follows %d, %d follows %d)",
-               dg,
-               agpose::shippedKind(dg),
-               xb,
-               agpose::shippedKind(xb)));
+    check(dg != xb && ZA_STRCMP(agpose::kindTitle(dg), agpose::kindTitle(xb)) != 0, "two kinds, two names");
+    check(!ZA_STRCMP(agpose::kindTitle(dg), "AD Death Guard") && !ZA_STRCMP(agpose::kindTitle(xb), "AD Crossbow Knight"),
+          va("the names: %s, %s", agpose::kindTitle(dg), agpose::kindTitle(xb)));
+    check(agpose::shippedKind(xb) != dg && agpose::shippedKind(dg) != xb,
+          va("neither follows the other's keys (%d follows %d, %d follows %d)",
+             dg,
+             agpose::shippedKind(dg),
+             xb,
+             agpose::shippedKind(xb)));
     // (unsharead2: neither follows the knight (kind 2); every key and stretch of each its own row, so a change of the
     // knight's rows moves neither; the knight still follows the grunt's)
     constexpr int knight = 2;
-    t.check(agpose::shippedKind(dg) == dg && agpose::shippedKind(xb) == xb,
-            "adunshare",
-            va("each AD knight its own shipped kind (%d follows %d, %d follows %d)",
-               dg,
-               agpose::shippedKind(dg),
-               xb,
-               agpose::shippedKind(xb)));
+    check(agpose::shippedKind(dg) == dg && agpose::shippedKind(xb) == xb,
+          va("each AD knight its own shipped kind (%d follows %d, %d follows %d)",
+             dg,
+             agpose::shippedKind(dg),
+             xb,
+             agpose::shippedKind(xb)));
     const int bdg = agpose::shippedBorrowed(dg), bxb = agpose::shippedBorrowed(xb), bkn = agpose::shippedBorrowed(knight);
     Con_Printf("adunshare: shipped values from no row of their own: death guard %d, crossbow knight %d, knight %d\n",
                bdg,
                bxb,
                bkn);
-    t.check(bdg == 0 && bxb == 0 && bkn > 0,
-            "adunshare",
-            va("an AD knight's shipped value from another's rows (death guard %d, crossbow knight %d; knight %d)", bdg, bxb, bkn));
+    check(bdg == 0 && bxb == 0 && bkn > 0,
+          va("an AD knight's shipped value from another's rows (death guard %d, crossbow knight %d; knight %d)", bdg, bxb, bkn));
     // (both start out equal: every code's shipped key)
     int codes = 0, keyed = 0, differ = 0;
     for (int klass = 0; klass < agpose::NumClasses; klass++)
@@ -255,7 +252,7 @@ QVR_DEBUG_CMD void adUnshareTest_f()
     }
     // (bugsweep: "both start out equal" held for unsharead's copied rows only; he has tuned the crossbow knight on its
     // own since (his promoted rows), so the differences are his, printed, not failed)
-    t.check(keyed > 0, "adunshare", va("the death guard's shipped keys: %d of %d codes keyed", keyed, codes));
+    check(keyed > 0, va("the death guard's shipped keys: %d of %d codes keyed", keyed, codes));
     int sdiff = 0, gdiff = 0;
     for (int klass = 0; klass < agpose::NumClasses; klass++)
     {
@@ -288,22 +285,17 @@ QVR_DEBUG_CMD void adUnshareTest_f()
     }
     // (an old text: its death guard grip copied to the crossbow knight once, the text marked; a marked one never again)
     Cvar_Set("vr_agrunt_grips", "4 * 0 1 2 3 4 5 6;");
-    t.check(sameOffset(global(xb, Main), Offset{glm::vec3{1.f, 2.f, 3.f}, glm::vec3{4.f, 5.f, 6.f}}),
-            "adunshare",
-            "an old death guard grip copied to the crossbow knight");
-    t.check(ZA_STRSTR(vr_agrunt_grips.string, "adsplit;") == vr_agrunt_grips.string &&
-                ZA_STRSTR(vr_agrunt_grips.string, "5 * 0 1 2 3 4 5 6;"),
-            "adunshare",
-            va("the old text written back marked: \"%s\"", vr_agrunt_grips.string));
+    check(sameOffset(global(xb, Main), Offset{glm::vec3{1.f, 2.f, 3.f}, glm::vec3{4.f, 5.f, 6.f}}),
+          "an old death guard grip copied to the crossbow knight");
+    check(ZA_STRSTR(vr_agrunt_grips.string, "adsplit;") == vr_agrunt_grips.string &&
+              ZA_STRSTR(vr_agrunt_grips.string, "5 * 0 1 2 3 4 5 6;"),
+          va("the old text written back marked: \"%s\"", vr_agrunt_grips.string));
     Cvar_Set("vr_agrunt_grips", "adsplit;4 * 0 1 2 3 4 5 6;");
-    t.check(sameOffset(global(xb, Main), shipped(xb, allWeapons, Main)),
-            "adunshare",
-            "a marked text's death guard grip stays his own");
+    check(sameOffset(global(xb, Main), shipped(xb, allWeapons, Main)), "a marked text's death guard grip stays his own");
     Cvar_Set("vr_agrunt_grips", grips.cStr());
-    t.check(!ZA_STRCMP(vr_agrunt_poses.string, poses.cStr()) && !ZA_STRCMP(vr_agrunt_grips.string, grips.cStr()) &&
-                !ZA_STRCMP(vr_agrunt_ik_stretch.string, stretch.cStr()),
-            "adunshare",
-            "the cvars put back");
+    check(!ZA_STRCMP(vr_agrunt_poses.string, poses.cStr()) && !ZA_STRCMP(vr_agrunt_grips.string, grips.cStr()) &&
+              !ZA_STRCMP(vr_agrunt_ik_stretch.string, stretch.cStr()),
+          "the cvars put back");
     t.verdict("adunshare");
 }
 
