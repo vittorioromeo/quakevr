@@ -1603,7 +1603,8 @@ void DW_PushTest_Fire (Ent p, Ent t, float xTrial)
 		// Choose a clear side of the pelvis before firing once. A folded limb in front of it can
 		// otherwise take the whole impact while we measure the wrong part.
 		float nearest = 64.0f;
-		for (const glm::vec3 side : {G->v_forward, G->v_right, -G->v_forward, -G->v_right})
+		const glm::vec3 sides[] = {G->v_forward, G->v_right, -G->v_forward, -G->v_right};
+		for (const glm::vec3& side : sides)
 		{
 			const glm::vec3 src = at - side * 64.0f + glm::vec3 (0.0f, 0.0f, 12.0f);
 			bi::traceline (src, at, MOVE_HITGIBS | MOVE_HITMODEL, p);

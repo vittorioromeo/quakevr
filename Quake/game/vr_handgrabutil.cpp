@@ -217,7 +217,7 @@ float VR_PouchTrig_Pressing (game::Ent p, float hand)
 float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 {
 	QCPP_FN (VR_FoeGrab_HandHolds);
-	const Ent held = qc::VR_Carry_Held (p, xHand);
+	const game::Ent held = qc::VR_Carry_Held (p, xHand);
 	return held && held->health > 0 && bi::isragdoll (held);
 }
 } // namespace qc
