@@ -23,7 +23,10 @@
 #include "vr_flatplay.hpp"
 #include "vr_client_scene.hpp"
 #include "vr_coil.hpp"
+#include "vr_device.hpp"
+#include "vr_gadget.hpp"
 #include "vr_gfx.hpp"
+#include "vr_glutil.hpp"
 #include "vr_hand.hpp"
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
@@ -31,12 +34,14 @@
 #include "vr_text3d.hpp"
 #include "vr_view_internal.hpp"
 #include "vr_weapons.hpp"
+#include "cvars/vr_cvars_weapon.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Floor.hpp"
+#include "Zancle/Math/Fmod.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -59,6 +64,8 @@ struct Face
     int  places{2};
     int  ticks{0};
     bool spent{false};
+
+    bool operator==(const Face&) const = default;
 };
 
 // Laying a screen's triangles out in the world: a point of its glass's plane (font pixels) or of its bezel's.
@@ -77,6 +84,8 @@ struct Queued
     glm::vec3 pos{};
     glm::mat3 basis{}; // the glass's axes (unit)
     Face      screen{};
+    double    phase{};
+    int       hand{-1};
     float     pixel{};
     bool      hasBezel{};
     Place     trim{};
@@ -191,20 +200,25 @@ using Loop = za::Array<glm::vec3, 8>;
             glm::vec3{h.x - c, -h.y, z}};
 }
 
-void emissiveQuad(const Place&     at,
-                  const glm::vec3& a,
-                  const glm::vec3& b,
-                  const glm::vec3& c,
-                  const glm::vec3& d,
-                  const glm::vec3& colour)
+// One layout for the CRT image and the direct geometry (CRT off or the spent X).
+struct FacePlane
 {
-    const glm::vec4 col{colour, 1.f};
-    scratch.batch.reserveMore(4);
-    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(a), {}, col});
-    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(b), {}, col});
-    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(c), {}, col});
-    scratch.batch.unsafeEmplaceBack(gfx::Vertex{at(d), {}, col});
-}
+    glm::vec2    half;
+    const Place* world;
+
+    void rect(float l, float b, float r, float t, float z, const glm::vec3& colour) const
+    {
+        if (!world)
+        {
+            gfx::draw2D::fill(half.x + l, half.y - t, r - l, t - b, colour);
+            return;
+        }
+        const glm::vec4 col{colour, 1.f};
+        scratch.batch.reserveMore(4);
+        for (const glm::vec3 p : {glm::vec3{l, b, z}, glm::vec3{r, b, z}, glm::vec3{r, t, z}, glm::vec3{l, t, z}})
+            scratch.batch.unsafeEmplaceBack(gfx::Vertex{(*world)(p), {}, col});
+    }
+};
 
 // A block's own random number (0..1), the same every frame.
 [[nodiscard]] float blockNoise(int x, int y, int salt)
@@ -380,8 +394,9 @@ void makeBezel(Mesh& mesh, const glm::vec2& g)
 
 // The glass: a dark face in blocks, a little lighter at its top, dirty towards its edges, with smears of dust. Blocks
 // of one colour in a row are one quad.
-void glass(const Place& at, const glm::vec2& g, const glm::vec3& top, const glm::vec3& bottom)
+void glass(const FacePlane& at, const glm::vec3& top, const glm::vec3& bottom)
 {
+    const glm::vec2 g = at.half;
     constexpr glm::vec3 dust{0.060f, 0.050f, 0.036f};
     const int  cols = static_cast<int>(2.f * g.x / cell + 0.5f), rows = static_cast<int>(2.f * g.y / cell + 0.5f);
     const auto kind = [&](int x, int y) // 0 clean, 1 dusty, 2 grime
@@ -411,24 +426,24 @@ void glass(const Place& at, const glm::vec2& g, const glm::vec3& top, const glm:
                 end++;
             }
             const glm::vec3 colour = k == 0 ? clean : k == 1 ? clean + dust * 0.55f : clean * 0.4f + dust * 0.45f;
-            emissiveQuad(at, {x0(x), y0, 0.f}, {x0(end), y0, 0.f}, {x0(end), y1, 0.f}, {x0(x), y1, 0.f}, colour);
+            at.rect(x0(x), y0, x0(end), y1, 0.f, colour);
             x = end;
         }
     }
 }
 
 // A block of ink, its middle at `c`; lit ones burn a little unevenly.
-void inkBlock(const Place& at, const glm::vec2& c, float z, const glm::vec3& colour)
+void inkBlock(const FacePlane& at, const glm::vec2& c, float z, const glm::vec3& colour)
 {
     constexpr float h = cell * 0.5f;
     const float uneven = 0.84f +
                          0.16f *
                              blockNoise(static_cast<int>(za::floor(c.x * 2.f)), static_cast<int>(za::floor(c.y * 2.f)), 1);
-    emissiveQuad(at, {c.x - h, c.y - h, z}, {c.x + h, c.y - h, z}, {c.x + h, c.y + h, z}, {c.x - h, c.y + h, z}, colour * uneven);
+    at.rect(c.x - h, c.y - h, c.x + h, c.y + h, z, colour * uneven);
 }
 
 // A digit: each segment three blocks, and a block in each joint whose segments (all but one of them) are lit.
-void digit(const Place& at, const glm::vec2& centre, unsigned bits, const glm::vec3& ink, const glm::vec3& ghost)
+void digit(const FacePlane& at, const glm::vec2& centre, unsigned bits, const glm::vec3& ink, const glm::vec3& ghost)
 {
     // a..g: the middle block, and whether it stands
     constexpr struct
@@ -469,11 +484,11 @@ void digit(const Place& at, const glm::vec2& centre, unsigned bits, const glm::v
     }
 }
 
-void face(const Place& at, const Face& f, const glm::vec2& g)
+void face(const FacePlane& at, const Face& f)
 {
     const glm::vec3& ink   = f.spent ? redInk : amberInk;
     const glm::vec3& ghost = f.spent ? redGhost : amberGhost;
-    glass(at, g, f.spent ? redGlassTop : amberGlassTop, f.spent ? redGlassBottom : amberGlassBottom);
+    glass(at, f.spent ? redGlassTop : amberGlassTop, f.spent ? redGlassBottom : amberGlassBottom);
 
     // The digits, right-aligned (the places before the number's ghosts alone); spent: ghosts under the X.
     const float firstX = -(static_cast<float>(f.places - 1) * digitPitch) * 0.5f;
@@ -518,7 +533,7 @@ void face(const Place& at, const Face& f, const glm::vec2& g)
     // Spent: the big X, corner to corner, in steps of a block, two high.
     if (f.spent)
     {
-        const glm::vec2 h{g.x - 1.5f, g.y - 2.f};
+        const glm::vec2 h{at.half.x - 1.5f, at.half.y - 2.f};
         const int       steps = static_cast<int>(2.f * h.x / cell + 0.5f);
         for (int i = 0; i <= steps; i++)
         {
@@ -531,6 +546,52 @@ void face(const Place& at, const Face& f, const glm::vec2& g)
             }
         }
     }
+}
+
+// Only the readout goes into the image. All eyes and seats showing the same
+// digits and ticks can share it, with their own CRT timing on the final quad.
+struct Readout
+{
+    gfx::RenderTarget target;
+    Face              face;
+    za::U64           used{};
+};
+struct Images
+{
+    za::Array<Readout, 32> entries{};
+};
+mem::Device<Images> images;
+
+[[nodiscard]] gfx::Texture readout(const Face& f, const glm::vec2& half)
+{
+    const auto frame  = qvk_frame_number();
+    Readout*   oldest = nullptr;
+    Readout*   same   = nullptr;
+    for (auto& image : images.entries)
+    {
+        if (image.target.tex && image.face == f)
+        {
+            image.used = frame;
+            return image.target.tex;
+        }
+        // A BEFORE pass must never overwrite an image referenced by this frame.
+        if (image.target.tex && image.used == frame)
+            continue;
+        if (!oldest || image.used < oldest->used)
+            oldest = &image;
+        if (image.target.tex && image.face.places == f.places && (!same || image.used < same->used))
+            same = &image;
+    }
+    Readout*  image = same ? same : oldest;
+    const int w = static_cast<int>(2.f * half.x), h = static_cast<int>(2.f * half.y);
+    if (!image || !image->target.ensure(w * 4, h * 4, {.mipmaps = true}, "one-use ammo"))
+        return 0;
+    gfx::begin2D(image->target, w, h, QVK_BEFORE);
+    face({half, nullptr}, f);
+    gfx::end2D();
+    image->face = f;
+    image->used = frame;
+    return image->target.tex;
 }
 
 [[nodiscard]] glm::mat3 localTurn(const glm::vec3& angles)
@@ -565,6 +626,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.slot == Q_atoi(Cmd_Argv(3)), prefix, what);
     }
     const bool empty = !q_strcasecmp(state, "empty");
+    t.check(s.crt == (!empty && vr_weapon_screen_crt.value > 0.f), prefix, "CRT on the amber glass only when enabled");
     q_snprintf(what, sizeof(what), "%s: shown %d of full %d, ticks %d, spent %d", state, s.shown, s.full, s.ticks, s.spent ? 1 : 0);
     t.check(s.spent == empty && (empty ? s.ticks == 0 && s.count == 0 : s.ticks > 0 && s.count > 0), prefix, what);
     if (!q_strcasecmp(state, "full"))
@@ -575,7 +637,7 @@ QVR_DEBUG_CMD void test_f()
     {
         t.check(s.ticks < tickBars, prefix, what);
     }
-    Con_Printf("%s: slot %d, count %d of %d%s, shows %d, ticks %d, %s\n",
+    Con_Printf("%s: slot %d, count %d of %d%s, shows %d, ticks %d, %s, CRT %d glitch %.3f\n",
                prefix,
                s.slot,
                s.count,
@@ -583,7 +645,9 @@ QVR_DEBUG_CMD void test_f()
                s.fuel ? " (fuel)" : "",
                s.shown,
                s.ticks,
-               s.spent ? "spent (red X)" : "amber");
+               s.spent ? "spent (red X)" : "amber",
+               s.crt ? 1 : 0,
+               s.glitch);
     t.verdict(prefix);
 }
 
@@ -621,6 +685,9 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
         bezelAngles.z = -bezelAngles.z;
     }
     q.screen               = faceOf(count, full, fuel);
+    q.hand                 = hand;
+    // Keep a held gun's timing stable as other weapons enter and leave the view.
+    q.phase                = 1.7 * slot + 3.7 * (hand >= 0 ? hand : 2 + static_cast<int>(scratch.queued.size()));
     q.pixel                = pixel;
     const glm::vec2 g      = glassHalf(q.screen.places);
     float           extent = glm::length(glm::vec3{g, xLift});
@@ -676,26 +743,54 @@ void drawOpaque(const glm::mat4& viewProjection)
                 continue;
             }
         }
-        if (!q.vertCount)
-        {
-            q.firstVert       = scratch.batch.size();
-            const glm::vec2 g = glassHalf(q.screen.places);
-            face({q.pos, q.basis * q.pixel}, q.screen, g);
-            q.vertCount = scratch.batch.size() - q.firstVert;
-        }
         const gfx::State state{.shade        = gfx::Shade::Color,
                                .blend        = gfx::Blend::Opaque,
                                .depthTest    = true,
                                .depthWrite   = true,
                                .flatModelFov = true,
                                .prevFromNow  = motion};
-        gfx::drawQuads(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount}, viewProjection, state);
+        const glm::vec2 g = glassHalf(q.screen.places);
+        const Place at{q.pos, q.basis * q.pixel};
+        const float crt = q.screen.spent ? 0.f : za::clamp(vr_weapon_screen_crt.value, 0.f, 2.f);
+        if (const auto texture = crt > 0.f ? readout(q.screen, g) : 0)
+        {
+            const double clock  = realtime + q.phase;
+            const float  glitch = gadget::glitch(clock) * za::min(crt, 1.f);
+            gfx::State   screen = state;
+            screen.shade        = gfx::Shade::Screen;
+            screen.params       = {static_cast<float>(za::fmod(clock, 1000.0)), crt, glitch, gadget::textGlow()};
+            screen.screen       = {g * 4.f, 1.f}; // two scanlines per block
+            screen.trueColor    = true;
+            const glm::vec4   tint{amberInk, 1.f};
+            const gfx::Vertex bl{at({-g.x, -g.y, 0.f}), {0.f, 0.f}, tint};
+            const gfx::Vertex br{at({g.x, -g.y, 0.f}), {1.f, 0.f}, tint};
+            const gfx::Vertex tr{at({g.x, g.y, 0.f}), {1.f, 1.f}, tint};
+            const gfx::Vertex tl{at({-g.x, g.y, 0.f}), {0.f, 1.f}, tint};
+            const gfx::Vertex quad[]{bl, br, tr, bl, tr, tl};
+            gfx::draw(quad, viewProjection, screen, texture);
+            if (q.hand == HAND_MAIN || q.hand == HAND_OFF)
+            {
+                Shown& shown = shownBy.get()[static_cast<za::SizeT>(q.hand)];
+                shown.crt    = true;
+                shown.glitch = glitch;
+            }
+        }
+        else
+        {
+            if (!q.vertCount)
+            {
+                q.firstVert = scratch.batch.size();
+                face({g, &at}, q.screen);
+                q.vertCount = scratch.batch.size() - q.firstVert;
+            }
+            gfx::drawQuads(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount}, viewProjection, state);
+        }
         if (q.hasBezel)
         {
             const auto digits = static_cast<za::SizeT>(q.screen.places);
             Mesh&      mesh   = bezels.meshes[digits];
             if (mesh.empty())
-                makeBezel(mesh, glassHalf(q.screen.places));
+                makeBezel(mesh, g);
             glm::mat4 model{q.trim.axes};
             model[3] = {q.trim.origin, 1.f};
             gfx::drawBezel(bezels.uploads[digits], {mesh.data(), mesh.size()}, viewProjection, model, q.light, state);

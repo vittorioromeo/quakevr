@@ -1,8 +1,8 @@
 // vr_oneusescreen.hpp -- the One-Use ammo screen (ROUND28 "oneusescreen"): the screen of a gun that is never reloaded
 // (the grunts' burst rifle, the enforcers' laser rifle, AD's soldiers' guns and the crossbow, the flare gun; the
-// chainsaw's and the drill's fuel), told apart from the reloadable guns' CRT glass (vr_text3d.cpp) at a glance: amber
+// chainsaw's and the drill's fuel), with the weapons' CRT look (vr_weapon_screen_crt) on its amber
 // seven-segment digits (rounds left, or the fuel's percentage) between two columns of tick bars that empty with it, on
-// dark glass; spent, the glass turns red and a big red X fills it. It sits in a small riveted metal bezel of its own,
+// dark glass. When spent, a steady red X fills the glass. It sits in a small riveted metal bezel of its own,
 // made here (not baked into the gun's model) and lit by the world's light as the gun is, its place, turn and size
 // tweakable apart from the glass's (Weapon Offsets > Ammo Screen: weapons.txt's wpntxt_style, wpntxt_full, wpntxt_fuel,
 // wpnbez_*; vr_weapons.inc). Drawn in each eye's opaque scene with the ammo screens (VR_DrawSceneOpaque), with their
@@ -31,14 +31,16 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
 // each side), and whether it is spent (red, the X).
 struct Shown
 {
-    int  frame{-1};
-    int  slot{-1};
-    int  count{0};
-    int  full{0};
-    int  shown{0};
-    int  ticks{0};
-    bool fuel{false};
-    bool spent{false};
+    int   frame{-1};
+    int   slot{-1};
+    int   count{0};
+    int   full{0};
+    int   shown{0};
+    int   ticks{0};
+    bool  fuel{false};
+    bool  spent{false};
+    bool  crt{false}; // the glass actually drawn through the CRT shader
+    float glitch{0.f};
 };
 
 // Each eye's opaque scene (VR_DrawSceneOpaque, not through a portal): this seat's queued screens.
