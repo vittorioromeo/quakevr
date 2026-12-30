@@ -345,18 +345,15 @@ void testEnd()
     return best;
 }
 
-// The player placed `back` units out from button `b`'s face (the side open to the room), on the floor, looking at it.
-void standBefore(int b, float back, edict_t* player)
+// The level direction with the longest unobstructed trace out of the button's box.
+[[nodiscard]] glm::vec3 openSide(edict_t* e, const glm::vec3& mid, const glm::vec3& halfSize)
 {
-    edict_t*        e  = EDICT_NUM(b);
-    const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax), mid = (lo + hi) * 0.5f;
-    // The open side: the level way out of the box the longest trace from its middle goes (its face is on it).
     glm::vec3 out{1.f, 0.f, 0.f};
     float     longest = -1.f;
     for (const glm::vec3 way :
          {glm::vec3{1.f, 0.f, 0.f}, glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{0.f, -1.f, 0.f}})
     {
-        const float     half = glm::dot(glm::abs(way), (hi - lo) * 0.5f);
+        const float     half = glm::dot(glm::abs(way), halfSize);
         const glm::vec3 from = mid + way * (half + 1.f);
         vec3_t s{from.x, from.y, from.z}, t{from.x + way.x * 128.f, from.y + way.y * 128.f, from.z}, zero{0.f, 0.f, 0.f};
         const trace_t tr   = SV_Move(s, zero, zero, t, MOVE_NOMONSTERS, e);
@@ -367,11 +364,20 @@ void standBefore(int b, float back, edict_t* player)
             out     = way;
         }
     }
-    const float   half = glm::dot(glm::abs(out), (hi - lo) * 0.5f);
-    glm::vec3     at   = mid + out * (half + back);
-    vec3_t        s{at.x, at.y, at.z}, t{at.x, at.y, at.z - 256.f}, zero{0.f, 0.f, 0.f};
-    const trace_t down = SV_Move(s, zero, zero, t, MOVE_NOMONSTERS, player);
-    at.z               = down.endpos[2] + 24.f + 1.f; // (the player's origin over the floor)
+    return out;
+}
+
+// The player placed `back` units out from button `b`'s face (the side open to the room), on the floor, looking at it.
+void standBefore(int b, float back, edict_t* player)
+{
+    edict_t*        e  = EDICT_NUM(b);
+    const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax), mid = (lo + hi) * 0.5f;
+    const glm::vec3 out  = openSide(e, mid, (hi - lo) * 0.5f);
+    const float     half = glm::dot(glm::abs(out), (hi - lo) * 0.5f);
+    glm::vec3       at   = mid + out * (half + back);
+    vec3_t          s{at.x, at.y, at.z}, t{at.x, at.y, at.z - 256.f}, zero{0.f, 0.f, 0.f};
+    const trace_t   down = SV_Move(s, zero, zero, t, MOVE_NOMONSTERS, player);
+    at.z                 = down.endpos[2] + 24.f + 1.f; // (the player's origin over the floor)
     const glm::vec3 eye{at.x, at.y, at.z + 22.f};
     const glm::vec3 to    = mid - eye;
     const float     yaw   = glm::degrees(za::atan2(to.y, to.x));
@@ -859,28 +865,11 @@ constexpr const char* rangeName = "flatpress_range_test";
     return (geom::vec(e->v.absmin) + geom::vec(e->v.absmax)) * 0.5f;
 }
 
-// The level way out of button `b`'s box into the room (the longest free trace from its middle), as standBefore finds it.
 [[nodiscard]] glm::vec3 openSide(int b)
 {
     edict_t*        e  = EDICT_NUM(b);
     const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax), mid = (lo + hi) * 0.5f;
-    glm::vec3       out{1.f, 0.f, 0.f};
-    float           longest = -1.f;
-    for (const glm::vec3 way :
-         {glm::vec3{1.f, 0.f, 0.f}, glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{0.f, -1.f, 0.f}})
-    {
-        const float     half = glm::dot(glm::abs(way), (hi - lo) * 0.5f);
-        const glm::vec3 from = mid + way * (half + 1.f);
-        vec3_t s{from.x, from.y, from.z}, t{from.x + way.x * 128.f, from.y + way.y * 128.f, from.z}, zero{0.f, 0.f, 0.f};
-        const trace_t tr   = SV_Move(s, zero, zero, t, MOVE_NOMONSTERS, e);
-        const float   free = tr.startsolid || tr.allsolid ? 0.f : tr.fraction; // (from inside the wall: none)
-        if (free > longest)
-        {
-            longest = free;
-            out     = way;
-        }
-    }
-    return out;
+    return openSide(e, mid, (hi - lo) * 0.5f);
 }
 
 [[nodiscard]] float yawTo(const glm::vec3& from, const glm::vec3& to)
