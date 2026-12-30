@@ -108,6 +108,8 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     {
         return;
     }
+    const int      throwhit = fields().throwhit;
+    const bool     thrown   = throwhit >= 0 && fieldFloat(ent, throwhit) == 0.f;
     edict_t* const worldEnt = qcvm->edicts;
     // Fast broadphase: touchNearby only impacts damageable non-world entities. When no damageable entity lies near
     // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs). As far
@@ -122,13 +124,19 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
         SV_AreaEdictsUnordered(lo, hi, nearEdicts, &nNear, 64);
         if (nNear < 64)
         {
-            edict_t* const owner  = PROG_TO_EDICT(ent->v.owner);
-            bool           anyHit = false;
+            edict_t* const owner = PROG_TO_EDICT(ent->v.owner);
+            // SV_ClipToLinks passes through non-solid gibs once the throw has hit. A tossed
+            // prop is neither a flying missile (VR_ItemShotClip) nor a shot (VR_ShotTargetClip).
+            const int  move     = static_cast<int>(ent->v.movetype);
+            const bool passGibs = !thrown && (move == MOVETYPE_TOSS || move == MOVETYPE_BOUNCE);
+            bool       anyHit   = false;
             for (int i = 0; i < nNear; ++i)
             {
                 edict_t* const e = nearEdicts[i];
                 if (e && !e->free && e != ent && e != worldEnt && e != owner && e->v.takedamage != 0.f)
                 {
+                    if (passGibs && e->v.solid == SOLID_NOT_BUT_TOUCHABLE && NUM_FOR_EDICT(e) > svs.maxclients)
+                        continue;
                     anyHit = true;
                     break;
                 }
@@ -143,8 +151,6 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     store(from, start);
     store(to, end);
     world->pre.svMoves += stepTiming ? 1u : 0u;
-    const int  throwhit = fields().throwhit;
-    const bool thrown   = throwhit >= 0 && fieldFloat(ent, throwhit) == 0.f;
     // Precise hits (vr_hitmodel.cpp): a monster is met at its model as drawn, grown by the hit box's
     // half-size and the thrown tolerance, not at its box.
     const int precise = MOVE_HITMODEL | (static_cast<int>(hitmodel::Class::Thrown) << MOVE_HITMODEL_CLASS_SHIFT);
