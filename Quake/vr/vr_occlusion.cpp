@@ -554,65 +554,62 @@ void draw(const Buffer& b, float* depth, const Face& f, const glm::vec3* corners
             return;
         }
     }
+    // A convex face crosses each row once in each direction. Keep the two crossings
+    // separate so an edge writes its span without clearing or reading either array.
+    int rowAt[mostCorners + 2], y0 = b.rows, y1 = 0;
     for (int i = 0; i < count; i++) // onto the picture
     {
-        const Corner& c                = cut ? out[static_cast<za::SizeT>(i)] : clip[static_cast<za::SizeT>(i)];
-        const float   k                = 0.5f / c.w;
-        out[static_cast<za::SizeT>(i)] = {(c.x * k + 0.5f) * width, (c.y * k + 0.5f) * height, 1.f};
+        const auto    j = static_cast<za::SizeT>(i);
+        const Corner& c = cut ? out[j] : clip[j];
+        const float   k = 0.5f / c.w;
+        out[j]          = {(c.x * k + 0.5f) * width, (c.y * k + 0.5f) * height, 1.f};
+        rowAt[i]        = static_cast<int>(za::ceil(za::clamp(out[j].y, 0.f, height) - 0.5f));
+        y0              = za::min(y0, rowAt[i]);
+        y1              = za::max(y1, rowAt[i]);
     }
-    float top = out[0].y, bottom = out[0].y;
-    for (int i = 1; i < count; i++)
-    {
-        top    = za::min(top, out[static_cast<za::SizeT>(i)].y);
-        bottom = za::max(bottom, out[static_cast<za::SizeT>(i)].y);
-    }
-    // The rows and columns whose middles are inside.
-    const int y0 = static_cast<int>(za::ceil(za::clamp(top, 0.f, height) - 0.5f));
-    const int y1 = static_cast<int>(za::ceil(za::clamp(bottom, 0.f, height) - 0.5f));
     if (y0 >= y1)
-    {
         return;
-    }
-    float left[mostRows], right[mostRows];
-    for (int y = y0; y < y1; y++)
-    {
-        left[y]  = width;
-        right[y] = 0.f;
-    }
+
+    float across[2][mostRows];
+    int   crossings = 0;
     // Android's profile-guided build otherwise emits scalar loops for the edges, pixel depths
     // and face tests. They have independent lanes, including on short spans.
     for (int i = 0; i < count; i++)
     {
-        const Corner *c = &out[static_cast<za::SizeT>(i)], *d = &out[static_cast<za::SizeT>(i + 1 == count ? 0 : i + 1)];
-        if (c->y > d->y)
-        {
-            const Corner* t = c;
-            c               = d;
-            d               = t;
-        }
-        const int   from = za::max(y0, static_cast<int>(za::ceil(za::clamp(c->y, 0.f, height) - 0.5f)));
-        const int   to   = za::min(y1, static_cast<int>(za::ceil(za::clamp(d->y, 0.f, height) - 0.5f)));
-        const float step = to > from ? (d->x - c->x) / (d->y - c->y) : 0.f;
+        const int j = i + 1 == count ? 0 : i + 1;
+        if (rowAt[i] == rowAt[j])
+            continue;
+        const bool  reversed = rowAt[i] > rowAt[j];
+        const int   first = reversed ? j : i, last = reversed ? i : j;
+        const auto& c    = out[static_cast<za::SizeT>(first)];
+        const auto& d    = out[static_cast<za::SizeT>(last)];
+        const int   from = rowAt[first], to = rowAt[last];
+        const float step = (d.x - c.x) / (d.y - c.y);
+        float*      span = across[reversed];
+        crossings += to - from;
 #if defined(__clang__) && defined(__aarch64__)
     #pragma clang loop vectorize_width(4) interleave_count(1)
 #endif
         for (int y = from; y < to; y++)
         {
-            const float x = c->x + (static_cast<float>(y) + 0.5f - c->y) * step;
-            left[y]       = za::min(left[y], x);
-            right[y]      = za::max(right[y], x);
+            const float x = c.x + (static_cast<float>(y) + 0.5f - c.y) * step;
+            span[y]       = za::clamp(x, 0.f, width);
         }
     }
+    if (crossings != 2 * (y1 - y0)) // a non-convex projection cannot safely hide anything
+        return;
     // 1 / the depth is flat over the picture: at a pixel's middle, less what it changes to the pixel's corner.
     const float scale = 1.f / (f.dist - glm::dot(f.normal, b.eye));
     const float gx = glm::dot(f.normal, b.x) * scale * 2.f / width, gy = glm::dot(f.normal, b.y) * scale * 2.f / height;
     const float at = glm::dot(f.normal, b.w - b.x - b.y) * scale + 0.5f * (gx + gy) - 0.5f * (za::abs(gx) + za::abs(gy));
     for (int y = y0; y < y1; y++)
     {
-        const int   x0   = static_cast<int>(za::ceil(za::max(left[y], 0.f) - 0.5f));
-        const int   x1   = static_cast<int>(za::ceil(za::min(right[y], width) - 0.5f));
-        const float base = at + gy * static_cast<float>(y);
-        float*      row  = depth + y * bufferWidth;
+        const float left  = za::min(across[0][y], across[1][y]);
+        const float right = za::max(across[0][y], across[1][y]);
+        const int   x0    = static_cast<int>(za::ceil(left - 0.5f));
+        const int   x1    = static_cast<int>(za::ceil(right - 0.5f));
+        const float base  = at + gy * static_cast<float>(y);
+        float*      row   = depth + y * bufferWidth;
 #if defined(__clang__) && defined(__aarch64__)
     #pragma clang loop vectorize_width(4) interleave_count(1)
 #endif
