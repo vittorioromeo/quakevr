@@ -29,11 +29,6 @@ vec3 LinearToGamma(vec3 v)
 #endif
 }
 
-// get the max value between three values
-float max3(vec3 v)
-{
-	return max(max(v.x, v.y), v.z);
-}
 
 void main()
 {
@@ -44,10 +39,8 @@ void main()
 	//	discard;
 
 	vec4 accumulation = FetchSample(TexAccum, coords);
-	// suppress overflow
-	if (isinf(max3(abs(accumulation.rgb))))
-		accumulation.rgb = vec3(accumulation.a);
-
-	vec3 average_color = accumulation.rgb / max(accumulation.a, 1e-5);
+	// The old white fallback must cover the denominator too, including Inf / Inf.
+	bool invalid = any(isinf(accumulation)) || any(isnan(accumulation));
+	vec3 average_color = invalid ? vec3(1.0) : accumulation.rgb / max(accumulation.a, 1e-5 * OIT_WEIGHT_SCALE);
 	out_fragcolor = vec4(LinearToGamma(average_color), 1.0 - revealage);
 }

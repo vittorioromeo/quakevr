@@ -14,6 +14,9 @@
 #define ALIASSHADER_DITHER 1 // Quake/glquake.h
 #define ALIASSHADER_NOPERSP 2 // Quake/glquake.h
 #define LINEAR_SPACE_OIT 0 // Quake/gl_shaders.h
+// Uniform power-of-two scale for both sums in RGBA16F. At colour 4 and weight
+// 3000 a pixel can now hold 43 fully opaque layers before overflowing, up from 5.
+#define OIT_WEIGHT_SCALE (1.0 / 8.0)
 #define SHOW_ACTIVE_LIGHT_CLUSTERS 0 // Quake/gl_shaders.h
 #define SHOW_WORLD_NORMALS 0 // Quake/gl_shaders.h
 #define MOSS_MAX_PUSHERS 24 // Quake/gl_shaders.h
