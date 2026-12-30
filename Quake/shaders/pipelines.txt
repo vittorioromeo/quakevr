@@ -1639,6 +1639,10 @@ play   alias_depth_layered[POSEVERTTYPE=1]                      -           1   
 play   alias_depth_layered[POSEVERTTYPE=2]                      -           0+1  NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
 play   alias_depth_layered[POSEVERTTYPE=2]                      -           1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1
 play   alias_depth_layered[POSEVERTTYPE=2]                      -           1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1/viewports
+play   shadow_fence                                            -           -    NONE|RGBA|-|WORLD|TRIANGLES                shadow:-/D32F/x1/v1
+play   shadow_fence                                            -           0    NONE|RGBA|-|WORLD|TRIANGLES                shadow:-/D32F/x1/v1
+quest  shadow_fence                                            -           -    NONE|RGBA|-|WORLD|TRIANGLES                shadow:-/D32F/x1/v1
+quest  shadow_fence                                            -           0    NONE|RGBA|-|WORLD|TRIANGLES                shadow:-/D32F/x1/v1
 play   shadow_depth                                             -           -    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
 play   shadow_depth                                             -           0    NONE|RGBA|-|SHADOW|TRIANGLES               shadow:-/D32F/x1/v1
 play   shadow_depth_holes                                       -           -    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1

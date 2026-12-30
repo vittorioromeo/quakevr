@@ -333,6 +333,8 @@ program carved_text vs=ambient/carvedtext.vert fs=ambient/carvedtext.frag   # ca
 program shadow_depth vs=lighting/shadow.vert   # vr shadow depth
 program shadow_depth_holes vs=lighting/shadow.vert fs=lighting/shadow_holes.frag   # vr shadow depth holes
     define QVR_HOLES 1
+program shadow_fence vs=lighting/shadow.vert fs=lighting/shadow_fence.frag
+    define QVR_FENCE 1
 program shadow_depth_layered vs=lighting/shadow_layered.vert   # vr shadow depth layered
     only pc
 program shadow_depth_layered_holes vs=lighting/shadow_layered.vert fs=lighting/shadow_holes.frag   # vr shadow depth layered holes

@@ -305,16 +305,10 @@ void spotBounds(const glm::vec3& light, const glm::vec3& dir, float radius, floa
 
 za::Vector<za::U32> indices;
 
-void addSurface(const msurface_t* s)
+using Fences = za::Vector<const msurface_t*>;
+
+void addPolygon(const msurface_t* s)
 {
-    if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB))
-    {
-        return;
-    }
-    if (s->numedges < 3)
-    {
-        return;
-    }
     // One capacity check per polygon, keeping the same triangle fan and surface order.
     za::U32*& out = indices.reserveMore(static_cast<za::SizeT>(s->numedges - 2) * 3);
     for (int k = 2; k < s->numedges; k++)
@@ -325,8 +319,19 @@ void addSurface(const msurface_t* s)
     }
 }
 
+// Keep alpha-tested faces out of the opaque depth pass. Only their batches need the texture and UVs.
+void addSurface(const msurface_t* s, Fences& fences)
+{
+    if (s->numedges < 3 || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)))
+        return;
+    if (s->flags & SURF_DRAWFENCE)
+        fences.pushBack(s);
+    else
+        addPolygon(s);
+}
+
 // The world's surfaces within `radius` of `p` (walking the BSP like R_MarkLights).
-void collectWorld(const mnode_t* node, const glm::vec3& p, float radius)
+void collectWorld(const mnode_t* node, const glm::vec3& p, float radius, Fences& fences)
 {
     while (node->contents >= 0)
     {
@@ -350,20 +355,49 @@ void collectWorld(const mnode_t* node, const glm::vec3& p, float radius)
             {
                 continue;
             }
-            addSurface(s);
+            addSurface(s, fences);
         }
-        collectWorld(node->children[0], p, radius);
+        collectWorld(node->children[0], p, radius, fences);
         node = node->children[1];
     }
 }
 
 struct BrushCaster
 {
-    entity_t* e;            // (null: a carved world's group, in the world's own place: collectGroups)
-    za::SizeT first, count; // in `indices`
+    entity_t*  e;            // null for world fences and carved world groups
+    za::SizeT  first, count; // in `indices`
+    texture_t* mask{};       // null for solid casters
 };
 za::Vector<BrushCaster> brushCasters;
 za::Vector<entity_t*>   aliasCasters;
+
+// Group by material within one transform, so a vine split by the BSP still takes one draw.
+// The cached world list is sorted on first use and reused until its light moves.
+void appendFences(Fences& fences, const qmodel_t* model, entity_t* owner = nullptr)
+{
+    if (fences.empty())
+        return;
+    const auto byTexture = [](const msurface_t* a, const msurface_t* b)
+    { return a->texinfo->texnum < b->texinfo->texnum; };
+    for (za::SizeT i = 1; i < fences.size(); ++i)
+    {
+        if (byTexture(fences[i], fences[i - 1]))
+        {
+            za::quickSort(fences.begin(), fences.end(), byTexture);
+            break;
+        }
+    }
+    for (za::SizeT i = 0; i < fences.size();)
+    {
+        const auto texnum = fences[i]->texinfo->texnum;
+        const auto first  = indices.size();
+        do
+        {
+            addPolygon(fences[i++]);
+        } while (i < fences.size() && fences[i]->texinfo->texnum == texnum);
+        brushCasters.pushBack({owner, first, indices.size() - first, model->textures[texnum]});
+    }
+}
 
 // Rebuilt for every shadow-render invocation, including each portal camera. Pre-filters active brush entities and
 // caches per-entity bounds/orientation once per frame instead of recomputing VR_EntityScale/touches/bounds per light.
@@ -461,6 +495,7 @@ struct AliasCandidates
 // A shadow map's draw's buffers (the main thread).
 struct CasterScratch
 {
+    Fences                      fences, portalFences;
     AliasCandidates             dynamicAliases;
     za::Vector<glm::mat4>       brushModels; // the brush casters' model matrices
     za::Vector<entity_t*>       faceCasters; // the alias casters drawn in this face (layered: in their faces)
@@ -473,7 +508,9 @@ struct CasterScratch
     za::Vector<IndirectCommand> commands;    // and commands
     auto                        members()
     {
-        return qvr::mem::list(dynamicAliases.collected,
+        return qvr::mem::list(fences,
+                              portalFences,
+                              dynamicAliases.collected,
                               dynamicAliases.all,
                               dynamicAliases.selected,
                               brushModels,
@@ -514,6 +551,7 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
 // `cutouts`: the cut-out faces too (lighting::dlightPastCutouts' lights: not).
 void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, float radius, bool itemsOnly, bool cutouts = true)
 {
+    auto&     fences  = casterScratch.fences;
     const int skipped = cutouts ? 0 : SURF_DRAWFENCE;
     brushCasters.clear();
     for (const BrushCandidate& c : candidates)
@@ -538,6 +576,7 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         {
             continue;
         }
+        fences.clear();
         const za::SizeT   first = indices.size();
         const msurface_t* s     = e.model->surfaces + e.model->firstmodelsurface;
         if (c.unturned)
@@ -556,7 +595,7 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
                 }
                 if (boxNear(geom::vec(s->mins), geom::vec(s->maxs), lp, radius))
                 {
-                    addSurface(s);
+                    addSurface(s, fences);
                 }
             }
         }
@@ -566,7 +605,7 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
             {
                 if (!(s->flags & skipped))
                 {
-                    addSurface(s);
+                    addSurface(s, fences);
                 }
             }
         }
@@ -574,6 +613,7 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         {
             brushCasters.pushBack({&e, first, indices.size() - first});
         }
+        appendFences(fences, e.model, &e);
     }
     // A box put away, shrinking into its holster (vr_collectfx.cpp): it cast its shadow in the hand a moment ago.
     for (int c = 0; c < collectfx::maxCopies; c++)
@@ -583,16 +623,18 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         {
             continue;
         }
+        fences.clear();
         const za::SizeT   first = indices.size();
         const msurface_t* s     = e->model->surfaces + e->model->firstmodelsurface;
         for (int k = 0; k < e->model->nummodelsurfaces; k++, s++)
         {
-            addSurface(s);
+            addSurface(s, fences);
         }
         if (indices.size() > first)
         {
             brushCasters.pushBack({e, first, indices.size() - first});
         }
+        appendFences(fences, e->model, e);
     }
 }
 
@@ -603,25 +645,28 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
 void collectGroups(const glm::vec3& light, float radius)
 {
     brushCasters.clear();
+    auto& fences = casterScratch.fences;
     brushes::forEachGroupModel([&](qmodel_t* model)
     {
         if (!boxNear(geom::vec(model->mins), geom::vec(model->maxs), light, radius))
         {
             return;
         }
+        fences.clear();
         const za::SizeT   first = indices.size();
         const msurface_t* s     = model->surfaces + model->firstmodelsurface;
         for (int k = 0; k < model->nummodelsurfaces; k++, s++)
         {
             if (boxNear(geom::vec(s->mins), geom::vec(s->maxs), light, radius))
             {
-                addSurface(s);
+                addSurface(s, fences);
             }
         }
         if (indices.size() > first)
         {
             brushCasters.pushBack({nullptr, first, indices.size() - first});
         }
+        appendFences(fences, model);
     });
 }
 
@@ -855,6 +900,31 @@ void drawIndices(qvk_cmd*         c,
     qvk_draw(c, &draw);
 }
 
+void drawFence(qvk_cmd* cmd, qvk_range ibuf, const BrushCaster& caster, const glm::mat4& mvp, const glm::vec4& clip, bool clipped)
+{
+    const texture_t* t = R_TextureAnimation(caster.mask, caster.e ? caster.e->frame : 0);
+    if (!t || !t->gltexture)
+        return;
+    qvk_block_shadow_fence block{};
+    ZA_MEMCPY(block.MVP, &mvp[0][0], sizeof(block.MVP));
+    ZA_MEMCPY(block.ClipPlane, &clip[0], sizeof(block.ClipPlane));
+    block.Mask_ = TexMgr_Use(t->gltexture);
+    const qvk_state     state{.program = QVK_SHADOW_FENCE,
+                              .vertex  = QVK_V_WORLD,
+                              .cull    = QVK_CULL_NONE,
+                              .z       = QVK_Z_WRITE,
+                              .planes  = static_cast<uint8_t>(clipped)};
+    const qvk_draw_desc draw{.state      = &state,
+                             .block      = &block,
+                             .blocksize  = sizeof(block),
+                             .vertices   = {qvk_all(gl_bmodel_vbo)},
+                             .indices    = ibuf,
+                             .indexbytes = 4,
+                             .count      = static_cast<uint32_t>(caster.count),
+                             .first      = static_cast<uint32_t>(caster.first)};
+    qvk_draw(cmd, &draw);
+}
+
 bool sphereInView(const mplane_t planes[4], const float c[3], float r)
 {
     for (int p = 0; p < 4; p++)
@@ -1007,6 +1077,8 @@ void drawLayered(
         add(0, worldCount, nullptr, plane);
         for (za::SizeT i = 0; brushes && i < cs.brushModels.size(); i++)
         {
+            if (brushCasters[i].mask)
+                continue;
             add(brushCasters[i].first, brushCasters[i].count, &cs.brushModels[i], glm::transpose(cs.brushModels[i]) * plane);
         }
         if (!cs.commands.empty())
@@ -1148,6 +1220,22 @@ void drawLayered(
             ZA_MEMCPY(frustum, savedFrustum, sizeof(savedFrustum));
         }
     }
+    // Like holey aliases, cutout brushes need their material. Keep the opaque multi-draw intact.
+    for (za::SizeT i = 0; brushes && i < cs.brushModels.size(); ++i)
+    {
+        const auto& caster = brushCasters[i];
+        if (!caster.mask)
+            continue;
+        const auto& model      = cs.brushModels[i];
+        const auto  localPlane = glm::transpose(model) * plane;
+        for (int face = 0; face < numViews; ++face)
+        {
+            if (!(visible & (1u << face)))
+                continue;
+            qvk_viewports(pass.cmd, &rects[face], 1);
+            drawFence(pass.cmd, ibuf, caster, vps[face] * model, localPlane, clipped);
+        }
+    }
 }
 
 // Renders a light's views (tiles of `size` texels) in `target`: `worldCount` indices of the world
@@ -1247,6 +1335,16 @@ void renderLight(AtlasPass&        pass,
             drawIndices(pass.cmd, world.size ? world : ibuf, vp, 0, worldCount, plane, worldHoles, clip != nullptr);
             for (za::SizeT i = 0; i < brushModels.size(); i++)
             {
+                if (brushCasters[i].mask)
+                {
+                    drawFence(pass.cmd,
+                              ibuf,
+                              brushCasters[i],
+                              vp * brushModels[i],
+                              glm::transpose(brushModels[i]) * plane,
+                              clip != nullptr);
+                    continue;
+                }
                 drawIndices(pass.cmd,
                             ibuf,
                             vp * brushModels[i],
@@ -1482,6 +1580,7 @@ struct WorldCasters
     glm::vec3       center{0.f};
     float           reach = -1.f; // collected for: the world's surfaces within `reach` of `center` (-1: none yet)
     qvk_range       range{};
+    Fences          fences;
     uint64_t        used{};
 };
 WorldCasters worldCasters[seat::maxSeats][MAX_DLIGHTS]; // seat-shared storage, one cache per client slot
@@ -1497,27 +1596,30 @@ int casterCacheOverride = -1; // vr_shadow_layered_check casters: the mode it dr
 // in the frame upload. A buffer referenced this frame is retired by qvk.
 qvk_range collectWorldCached(int seatIndex, int slot, const glm::vec3& center, float reach)
 {
-    auto& wc = worldCasters[seatIndex][slot];
+    const auto* world = cl.worldmodel;
+    auto&       wc    = worldCasters[seatIndex][slot];
     const float mode = casterCacheOverride >= 0 ? static_cast<float>(casterCacheOverride) : vr_shadow_caster_cache.value;
     if (mode <= 0.f)
     {
         wc.reach = -1.f;
-        collectWorld(cl.worldmodel->nodes, center, reach);
+        wc.fences.clear();
+        collectWorld(world->nodes, center, reach, wc.fences);
         return {};
     }
     wc.used = qvk_frame_number();
-    if (mode < 2.f && wc.world == cl.worldmodel && wc.generation == worldGeneration() && wc.reach >= 0.f &&
+    if (mode < 2.f && wc.world == world && wc.generation == worldGeneration() && wc.reach >= 0.f &&
         glm::distance(center, wc.center) + reach <= wc.reach)
     {
         ++shadowPassCount.hits;
         return wc.range;
     }
     const bool changed = wc.reach >= 0.f || mode >= 2.f;
-    wc.world           = cl.worldmodel;
+    wc.world           = world;
     wc.generation      = worldGeneration();
     wc.center          = center;
     wc.reach           = reach + (changed ? worldCasterMargin : 0.f);
-    collectWorld(cl.worldmodel->nodes, wc.center, wc.reach);
+    wc.fences.clear();
+    collectWorld(world->nodes, wc.center, wc.reach, wc.fences);
     auto& range = wc.range;
     range.size  = static_cast<uint32_t>(indices.size() * sizeof(za::U32));
     if (range.size)
@@ -1579,6 +1681,7 @@ struct MapSlot
     glm::vec3           worldPos{0.f};
     float               worldReach = -1.f;
     za::Vector<za::U32> world;
+    Fences              fences;
 };
 // Whether a cached slot's world depth is to be drawn again now: a carve near its light since (its boxes, or the pieces'
 // stamp `groups`), and its pieces in -- their vertices are written over a few frames after the boxes: until the stamp
@@ -2278,6 +2381,7 @@ void selectPortalLights(const glm::vec3& eye, Cameras cameras)
 
 void renderPortalLight(AtlasPass& pass, PortalLight& l, const BrushCandidates& candidates)
 {
+    const auto*     world  = cl.worldmodel;
     const dlight_t& source = cl_dlights[l.index];
     const glm::vec3 origin{source.origin[0], source.origin[1], source.origin[2]};
     const int       own = source.key > 0 && source.key < cl.num_entities ? source.key : 0;
@@ -2286,18 +2390,23 @@ void renderPortalLight(AtlasPass& pass, PortalLight& l, const BrushCandidates& c
     pass.cameras        = {};
     ShadowView views[6];
     indices.clear();
-    collectWorld(cl.worldmodel->nodes, origin, source.radius);
+    auto& fences = casterScratch.portalFences;
+    fences.clear();
+    collectWorld(world->nodes, origin, source.radius, fences);
     za::SizeT worldCount = indices.size();
     collectBrushes(candidates, origin, source.radius, false);
+    appendFences(fences, world);
     collectAliases(origin, source.radius, own, source.key != cl.viewentity, true);
     renderLight(pass, origin, source.radius, views, cubeViews(l.sourceTile, l.size, views), l.size, worldCount, true, true);
     pass.cameras           = saved;
     const glm::vec3 normal = l.gate.turn * -l.gate.normal;
     const glm::vec4 clip{normal, -glm::dot(normal, l.gate.to)};
     indices.clear();
-    collectWorld(cl.worldmodel->nodes, l.pos, source.radius);
+    fences.clear();
+    collectWorld(world->nodes, l.pos, source.radius, fences);
     worldCount = indices.size();
     collectBrushes(candidates, l.pos, source.radius, false);
+    appendFences(fences, world);
     collectAliases(l.pos, source.radius, own, source.key != cl.viewentity, true);
     renderLight(pass, l.pos, source.radius, views, cubeViews(l.exitTile, l.size, views), l.size, worldCount, true, true, nullptr, &clip);
 }
@@ -2605,10 +2714,11 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
     if (seatNow == 0)
         for (auto& seatCache : worldCasters)
             for (auto& wc : seatCache)
-                if (wc.range.buf.id && (wc.used + 180 < qvk_frame_number() || wc.world != cl.worldmodel ||
-                                        wc.generation != worldGeneration()))
+                if ((wc.range.buf.id || !wc.fences.empty()) &&
+                    (wc.used + 180 < qvk_frame_number() || wc.world != cl.worldmodel || wc.generation != worldGeneration()))
                 {
-                    qvk_buffer_destroy(&wc.range.buf);
+                    if (wc.range.buf.id)
+                        qvk_buffer_destroy(&wc.range.buf);
                     wc = {};
                 }
     int first = 0;
@@ -2923,13 +3033,15 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
             else
             {
                 indices.clear();
-                collectWorld(viewCtx.client().worldmodel->nodes, l.pos, reach);
+                s.fences.clear();
+                collectWorld(viewCtx.client().worldmodel->nodes, l.pos, reach, s.fences);
                 s.world      = indices;
                 s.worldPos   = l.pos;
                 s.worldReach = reach;
             }
             const za::SizeT worldCount = indices.size();
             collectGroups(l.pos, l.value / l.scale);
+            appendFences(s.fences, viewCtx.client().worldmodel);
             // All six faces: the cache must not depend on where the viewer looks.
             ShadowView views[6];
             renderLight(cached,
@@ -2999,6 +3111,7 @@ extern "C" void VR_ShadowMaps_Frame(const r_view_t* round, int count)
             profile::begin("dlight brush casters", false);
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
             collectBrushes(candidates, center, reach, false, !l.noShadow && !l.cutoutsOnly);
+            appendFences(worldCasters[seatNow][i].fences, viewCtx.client().worldmodel);
             profile::end();
             profile::begin("dlight alias casters", false);
             collectAliases(center,
