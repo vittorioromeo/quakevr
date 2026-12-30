@@ -142,18 +142,15 @@ void main()
 #if QVR_LITSPLIT // a solid or fence surface a light's sphere touches: to its texture's lit command (C4v)
 	if (texnum < litinfo.z)
 	{
-		for (uint l = 0u; l < litinfo.x; l++)
+		// Marked faces already need the lit shader, regardless of the lights' reach.
+		bool lit = litinfo.w != 0u && (vis[litinfo.w + (mark.surfindex >> 5u)] & (1u << (mark.surfindex & 31u))) != 0u;
+		for (uint l = 0u; !lit && l < litinfo.x; l++)
 		{
 			vec4 s = litspheres[l];
 			vec3 d = max(max(mins - s.xyz, s.xyz - maxs), vec3(0.0));
-			if (dot(d, d) <= s.w * s.w)
-			{
-				cmdbase = (litinfo.y + texnum) * uint(SIZEOF_CMD);
-				break;
-			}
+			lit = dot(d, d) <= s.w * s.w;
 		}
-		// a face with marks on it: the marks' split (R_WorldMarkSplit)
-		if (litinfo.w != 0u && (vis[litinfo.w + (mark.surfindex >> 5u)] & (1u << (mark.surfindex & 31u))) != 0u)
+		if (lit)
 			cmdbase = (litinfo.y + texnum) * uint(SIZEOF_CMD);
 	}
 #endif

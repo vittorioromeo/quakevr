@@ -56,7 +56,8 @@ void main()
 		for (uint k = lane / width; k < n; k += 64u / width)
 			for (uint j = lane % width; j < lengths[k]; j += width)
 				dst_indices[offsets[k] + j] = src_indices[starts[k] + j];
-		barrier();
+		if (tile + n < end)
+			barrier();
 	}
 	if (lane == 0u)
 		dst_cmds[group] = DrawElementsIndirectCommand(dst - base, 1u, uint(IndexBase) + base, 0u, 0u);
