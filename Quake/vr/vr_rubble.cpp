@@ -40,6 +40,7 @@
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_rubble.hpp"
 #include "vr_textweaks.hpp"
 
@@ -68,14 +69,16 @@ struct Chunk
     int       shape{0};
     int       model{0}; // index into State::models
     bool      resting{false};
-    bool      heard{false}; // (yardmaps) its landing played
-    za::U8    sound{0};     // a physsound::Material: what it is made of
+    bool      worldSupported{false}; // last scheduled probe hit the static BSP
+    bool      heard{false};          // (yardmaps) its landing played
+    za::U8    sound{0};              // a physsound::Material: what it is made of
     entity_t  ent{};
 };
 
 struct State
 {
     za::Vector<Chunk>     chunks; // the oldest first
+    cells::Taken          dirty;  // reused for support invalidation
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
     za::Vector<za::U32>   modelKeys;
     double                lastLanding{-1.0}; // (yardmaps) the last landing heard, cl.time
@@ -84,7 +87,8 @@ struct State
     za::Vector<za::U32>   colourKeys;
     za::Vector<glm::vec3> colours;
 };
-State state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
+State             state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
+cells::Subscriber supports{"rubble", cells::KindBox | cells::KindBrush, 1.f}; // seat-shared: the world's changes
 
 // FNV-1a of a texture name, case folded.
 [[nodiscard]] za::U32 nameKey(const char* s)
@@ -398,6 +402,11 @@ void             landed(Chunk& c, float into)
                            za::clamp(1.25f - 0.25f * c.size, 0.8f, 1.3f));
 }
 
+glm::vec3 supportEnd(const Chunk& c)
+{
+    return c.pos - glm::vec3{0.f, 0.f, c.size * half + 2.f};
+}
+
 void step(Chunk& c, float dt)
 {
     if (c.resting)
@@ -406,16 +415,19 @@ void step(Chunk& c, float dt)
         {
             return;
         }
-        c.nextCheck                      = cl.time + 0.5;
-        const za::Optional<trace_t> down = worldtrace::move(c.pos,
-                                                            glm::vec3{0.f},
-                                                            glm::vec3{0.f},
-                                                            c.pos - glm::vec3{0.f, 0.f, c.size * half + 2.f},
-                                                            MOVE_NOMONSTERS);
+        // Even a skipped probe advances the clock. A later carve must wake this piece on the same tick.
+        c.nextCheck = cl.time + 0.5;
+        if (c.worldSupported)
+            return;
+        const auto down = worldtrace::move(c.pos, glm::vec3{0.f}, glm::vec3{0.f}, supportEnd(c), MOVE_NOMONSTERS);
         if (down.hasValue() && down.value().fraction >= 1.f && !down.value().startsolid)
         {
             c.resting = false; // the floor under it carved away
         }
+        // MOVE_NOMONSTERS can only stop on BSP solids. Keep polling doors, lifts, ambiguous starts and
+        // remote traces (no edict to distinguish a moving brush from the world).
+        else if (down && down->fraction < 1.f && !down->startsolid && down->ent && !worldtrace::host().hitNonPlayer(*down))
+            c.worldSupported = true;
         return;
     }
     c.vel.z -= gravity * dt;
@@ -661,8 +673,11 @@ void step(const WorldStep& now)
     const float dt = now.seconds(0.05);
     if (dt > 0.f)
     {
+        const bool changed = cells::take(supports, state.dirty);
         for (Chunk& c : state.chunks)
         {
+            if (changed && c.worldSupported && state.dirty.meets(supportEnd(c), c.pos))
+                c.worldSupported = false;
             step(c, dt);
         }
     }

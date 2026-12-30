@@ -203,9 +203,9 @@ void pickTexture(const Plan& p, char (&out)[16])
     cells::listIn(cells::brushIndex(), glm::vec3{p.centre - p.shape.radius}, glm::vec3{p.centre + p.shape.radius}, near);
     for (const int id : near)
     {
-        const brushes::Brush* bp = brushes::find(id);
         glm::dvec3            lo{}, hi{};
-        if (!bp || !brushes::bounds(*bp, lo, hi))
+        const brushes::Brush* bp = brushes::findWithBounds(id, lo, hi);
+        if (!bp)
         {
             continue;
         }
@@ -455,10 +455,10 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
     cells::listIn(cells::brushIndex(), glm::vec3{lo}, glm::vec3{hi}, ids);
     for (const int id : ids)
     {
-        const brushes::Brush* b = brushes::find(id);
         MergeItem             it;
-        if (b && geomod::isWorldPiece(b->group) && brushes::bounds(*b, it.lo, it.hi) && it.lo.x <= hi.x &&
-            it.hi.x >= lo.x && it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
+        const brushes::Brush* b = brushes::findWithBounds(id, it.lo, it.hi);
+        if (b && geomod::isWorldPiece(b->group) && it.lo.x <= hi.x && it.hi.x >= lo.x && it.lo.y <= hi.y &&
+            it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
         {
             it.b = *b;
             brushes::noteTextures(*b, w.textures);

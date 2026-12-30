@@ -558,9 +558,9 @@ void cutGather(const Carve& s, CutWork& w)
     cells::listIn(cells::brushIndex(), glm::vec3{slo}, glm::vec3{shi}, ids);
     for (const int id : ids)
     {
-        const brushes::Brush* b = brushes::find(id);
         glm::dvec3            lo{}, hi{};
-        if (b && !geomod::isUncarvable(b->group) && brushes::bounds(*b, lo, hi) && reaches(s, lo, hi))
+        const brushes::Brush* b = brushes::findWithBounds(id, lo, hi);
+        if (b && !geomod::isUncarvable(b->group) && reaches(s, lo, hi))
         {
             w.chunks.pushBack(*b);
             // (carvefast2: its pieces' textures: its faces', and its inside's -- cutSolve's `tex`)

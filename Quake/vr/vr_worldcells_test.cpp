@@ -161,6 +161,23 @@ struct Lcg
         met += any ? 1 : 0;
         differ += any != hull::carvedReach(lo, hi) ? 1 : 0;
     }
+    // Cross the indexed path with disjoint boxes. Appending a bridge exactly one unit from each side
+    // joins two components. Replacing the bridge in place (load/rollback) must split them again.
+    za::Vector<glm::dvec3> row;
+    for (int i = 0; i < 66; ++i)
+    {
+        row.pushBack(glm::dvec3{16.0 * i, 0.0, 0.0});
+        row.pushBack(row.back() + 8.0);
+    }
+    geomod::setBoxes(row);
+    t.check(geomod::visStats().openings == 66, name, "separate boxes have separate openings");
+    row.pushBack(glm::dvec3{9.0, 0.0, 0.0});
+    row.pushBack(glm::dvec3{15.0, 8.0, 8.0});
+    geomod::setBoxes(row);
+    t.check(geomod::visStats().openings == 65, name, "appended box joins two openings at the tolerance");
+    row.back().x -= 0.125;
+    geomod::setBoxes(row);
+    t.check(geomod::visStats().openings == 66, name, "replaced box splits the joined opening");
     geomod::setBoxes(boxes);
     t.check(differ == 0 && met > 2000 && met < 18000,
             name,

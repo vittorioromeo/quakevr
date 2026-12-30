@@ -64,6 +64,19 @@ const Brush* find(int id)
     return e ? &e->brush : nullptr;
 }
 
+const Brush* findWithBounds(int id, glm::dvec3& lo, glm::dvec3& hi)
+{
+    const Entry* e = entryOf(id);
+    if (!e)
+        return nullptr;
+    // Each entry owns its build, even inside a group. A swap or edit replaces the build along with the brush.
+    if (!e->built || e->built->surfaces.empty())
+        return bounds(e->brush, lo, hi) ? &e->brush : nullptr;
+    lo = e->built->worldLo;
+    hi = e->built->worldHi;
+    return hi.x - lo.x >= minExtent && hi.y - lo.y >= minExtent && hi.z - lo.z >= minExtent ? &e->brush : nullptr;
+}
+
 int count()
 {
     int n = 0;

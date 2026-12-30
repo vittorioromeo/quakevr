@@ -259,6 +259,8 @@ bool change(int id, const Brush& b);
 // Removed with its entity.
 bool                       remove(int id);
 [[nodiscard]] const Brush* find(int id);
+// Live registry only. Equivalent to find followed by bounds, null for a missing or degenerate brush.
+[[nodiscard]] const Brush* findWithBounds(int id, glm::dvec3& lo, glm::dvec3& hi);
 [[nodiscard]] int          ofEntity(int num); // the brush entity `num` is (0: none)
 // ... a group's entity's (geomodcap2: a cell's world pieces): its piece nearest `at` (world space: a trace's end)
 [[nodiscard]] int ofEntityAt(int num, const glm::vec3& at);

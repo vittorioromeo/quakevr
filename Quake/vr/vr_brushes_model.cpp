@@ -746,6 +746,8 @@ bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* 
     out.origin               = glm::vec3{origin};
     out.mins                 = glm::vec3{lo - origin};
     out.maxs                 = glm::vec3{hi - origin};
+    out.worldLo              = lo;
+    out.worldHi              = hi;
 
     buildHulls(bb, out, bake);
     buildEdges(bb, out);

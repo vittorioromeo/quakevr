@@ -52,7 +52,9 @@ struct Built
     za::SmallVector<glm::dvec4, 6> partPlanes;  // Point hull, outward in model space (Box3D group parts).
     glm::vec3                      origin{0.f}; // the entity's (model space = world - origin)
     glm::vec3                      mins{0.f}, maxs{0.f};
-    int                            texofs[TEXTYPE_COUNT + 1]{};
+    // Single brush only. Keep the winding extrema before translation and float rounding for subsequent CSG.
+    glm::dvec3      worldLo{0.0}, worldHi{0.0};
+    int             texofs[TEXTYPE_COUNT + 1]{};
     bool            worldSpace{false}; // geomodcap2: built in world space (origin 0): a group's member (merge)
     za::Vector<int> partTextures;      // geomodcap2: a group's (merge): each part's first texture in `textures`
 };

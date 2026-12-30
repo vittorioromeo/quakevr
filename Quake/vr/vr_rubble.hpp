@@ -2,7 +2,8 @@
 // own stone thrown out of the crater -- falling at the world's gravity, bouncing off the level (worldtrace::move: the
 // local server's carved world while hosting), tumbling, settling on the floor, fading out after vr_geomod_rubble_life
 // -- and a puff of dust (particles' WallDust) over the crater. The client's own: no entities, no network; at most
-// vr_geomod_rubble_max at once (the oldest go first), resting ones cost no traces.
+// vr_geomod_rubble_max at once (the oldest go first). A settled piece on static world geometry rechecks its
+// support only after nearby changes. Moving and unknown supports keep their regular probes.
 //
 // The chunks are alias models made in memory, one a texture ("progs/vr_rubble.mdl#<texture>", Mod_LoadModel's
 // VR_DerivedModelFile): six irregular blocks (frames: each corner of a cube pushed about, its proportions varied), the

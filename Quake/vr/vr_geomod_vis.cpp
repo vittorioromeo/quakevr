@@ -35,6 +35,7 @@
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_worldcells.hpp"
 
 namespace qvr::geomod
 {
@@ -59,6 +60,7 @@ struct CarveVis
     int                   rowBytes = 0; // a PVS's bytes (the map's leaves less the solid one, 8 a byte)
     za::Vector<Opening>   openings;
     za::Vector<glm::vec3> boxes;  // lo, hi pairs (geomod::box)
+    za::Vector<int>       parent; // connected components of boxes, retained across appends
     za::Vector<za::U8>    before; // SV_FatPVS's as it was (opened in place)
     za::Vector<za::U8>    view;   // the client's view's (R_ChooseVis: valid until its next call)
     za::Vector<za::U8>    none;   // an empty PVS (a view in the solid)
@@ -173,6 +175,61 @@ void orInto(za::U8* dst, const za::U8* src, za::SizeT row)
     return i;
 }
 
+// A new box can join several previously separate openings. On load or replica rollback even a list of the
+// same length can describe different boxes. Only extend the forest when the entire old prefix still matches.
+void connectBoxes(CarveVis& cv, int n)
+{
+    auto& parent = cv.parent;
+    int   first  = static_cast<int>(parent.size());
+    if (n < first)
+        first = 0;
+    const auto& index   = cells::boxIndex();
+    bool        indexed = n > 64 && index.world == cv.world && index.world == cells::grid().world &&
+                          index.lo.size() == static_cast<za::SizeT>(n) + 1;
+    cv.boxes.resize(static_cast<za::SizeT>(n) * 2);
+    for (int i = 0; i < n; ++i)
+    {
+        const za::SizeT k = static_cast<za::SizeT>(i) * 2;
+        glm::vec3       lo{}, hi{};
+        box(i, lo, hi);
+        if (i < first && (cv.boxes[k] != lo || cv.boxes[k + 1] != hi))
+            first = 0;
+        // A replica can replace the list without changing its size. Never query a stale grid.
+        const za::SizeT id = static_cast<za::SizeT>(i) + 1;
+        indexed            = indexed && index.lo[id] == lo && index.hi[id] == hi;
+        cv.boxes[k]        = lo;
+        cv.boxes[k + 1]    = hi;
+    }
+
+    parent.resize(static_cast<za::SizeT>(n));
+    for (int j = first; j < n; ++j)
+    {
+        const za::SizeT b                 = static_cast<za::SizeT>(j) * 2;
+        parent[static_cast<za::SizeT>(j)] = j;
+        const auto join                   = [&](int i)
+        {
+            const za::SizeT a = static_cast<za::SizeT>(i) * 2;
+            if (boxesMeet(cv.boxes[a], cv.boxes[a + 1], cv.boxes[b], cv.boxes[b + 1], 1.f))
+                parent[static_cast<za::SizeT>(rootOf(parent, i))] = j;
+        };
+        if (j < 64 || !indexed)
+        {
+            for (int i = 0; i < j; ++i)
+                join(i);
+            continue;
+        }
+        // The exact test grows the older box. Pad the reverse query beyond one unit for float rounding.
+        cells::forEachIn(index,
+                         cv.boxes[b] - 2.f,
+                         cv.boxes[b + 1] + 2.f,
+                         [&](int id)
+        {
+            if (id <= j)
+                join(id - 1);
+        });
+    }
+}
+
 void makeOpenings()
 {
     QVR_PROFILE("carve openings");
@@ -180,7 +237,6 @@ void makeOpenings()
     cv.version   = version();
     cv.world     = hull::carvedWorldModel(); // (a remote client: its replica, vr_geomod_net.cpp)
     cv.openings.clear();
-    cv.boxes.clear();
     qmodel_t* w = hull::carvedWorldModel();
     const int n = boxCount();
     if (!cv.world || n == 0)
@@ -213,35 +269,12 @@ void makeOpenings()
         cv.seen.resize(static_cast<za::SizeT>(w->numleafs), 0);
         cv.seenStamp = 0;
     }
-    for (int i = 0; i < n; ++i)
-    {
-        glm::vec3 lo{}, hi{};
-        box(i, lo, hi);
-        cv.boxes.pushBack(lo);
-        cv.boxes.pushBack(hi);
-    }
-    // The openings: the boxes that meet, joined.
-    za::Vector<int> parent;
-    for (int i = 0; i < n; ++i)
-    {
-        parent.pushBack(i);
-    }
-    for (int i = 0; i < n; ++i)
-    {
-        for (int j = i + 1; j < n; ++j)
-        {
-            const za::SizeT a = static_cast<za::SizeT>(i) * 2, b = static_cast<za::SizeT>(j) * 2;
-            if (boxesMeet(cv.boxes[a], cv.boxes[a + 1], cv.boxes[b], cv.boxes[b + 1], 1.f))
-            {
-                parent[static_cast<za::SizeT>(rootOf(parent, i))] = rootOf(parent, j);
-            }
-        }
-    }
+    connectBoxes(cv, n);
     za::Vector<int> openingOf;
     openingOf.resize(static_cast<za::SizeT>(n), -1);
     for (int i = 0; i < n; ++i)
     {
-        int& o = openingOf[static_cast<za::SizeT>(rootOf(parent, i))];
+        int& o = openingOf[static_cast<za::SizeT>(rootOf(cv.parent, i))];
         if (o < 0)
         {
             o = static_cast<int>(cv.openings.size());

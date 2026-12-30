@@ -628,6 +628,17 @@ bool perfCheck(testkit::Tally& t)
         t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
     }
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
+    // After the last measured frame, compare the installed builds against fresh double-precision windings.
+    int different = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        glm::dvec3  lo{}, hi{}, cachedLo{}, cachedHi{};
+        const auto* cached = brushes::findWithBounds(b.id, cachedLo, cachedHi);
+        const bool  valid  = brushes::bounds(b, lo, hi);
+        if (valid != (cached != nullptr) || (valid && (cached != &b || lo != cachedLo || hi != cachedHi)))
+            ++different;
+    });
+    t.check(different == 0, "geomodx_perf", "all installed brush bounds match freshly clipped faces");
     return true;
 }
 

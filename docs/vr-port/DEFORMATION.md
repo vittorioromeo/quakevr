@@ -312,6 +312,44 @@ Physics > Carved World: Cost a Frame) prints recent frames; `vr_geomodx_test per
 `vr_geomodx_test soak <n> <seconds>` with `geomodsoak_test.sh` (REALTIME=1 FLAT=1: as the author plays) measures a run
 of blasts. `vr_debug_box3d 2` explains slow Box3D steps.
 
+### Repeated cuts and settled rubble (2026-12-30)
+
+- `brushes::findWithBounds` reads the installed brush's double-precision winding extrema before translation or
+  rounding. The cell index keeps its padded floats. Temporary pieces still compute their own bounds.
+  `vr_geomodx_test perfcheck` compares the installed bounds with freshly clipped faces after timing.
+- Visibility keeps the connected components of unchanged boxes. Each appended box looks for neighbours in
+  `cells::boxIndex()` after the first 64, then applies the same one-unit test in the original operand order.
+  A changed prefix or shorter list rebuilds the components. `vr_cells_test hull` checks joining and splitting.
+- A settled chunk's first successful support probe on the static BSP lets it skip further traces until its
+  support segment meets a changed cell. The half-second clock still advances. Moving brushes, ambiguous hits
+  and remote traces without an entity keep polling.
+
+Windows Release, drawn mock, 256-pixel eyes, fixed frames, four runs per build in ABBA order twice against
+`420c9a3` with the same local edits. Median main-thread carve time over the full window, in milliseconds.
+
+| Case | Total before / after | Per-frame p99 before / after | Brushes | Brush hash on both |
+|---|---:|---:|---:|---|
+| e1m1, 40 drill spheres | 157.81 / 111.91 | 1.430 / 1.170 | 573 | `1e4a0387665664d7` |
+| e1m1, ten rockets | 37.60 / 38.11 | 0.903 / 0.963 | 153 | `5dc7e7acf28c31e4` |
+| vrstart, three rockets | 67.20 / 65.40 | 1.577 / 1.445 | 162 | `f06fffcf3fee4fc6` |
+
+Use the test baseline with `vr_mock_fast 1` and `vr_fixed_frames 1`. Load each map fresh, wait 30 frames on e1m1
+or 45 on vrstart, enable god and notarget, and give impulse 9. Run `vr_geomod_perf reset`, then
+`vr_geomodx_test perf sweep 40` and `vr_geomodx_test sweep 0 40 6` (or just `vr_geomodx_test perf ten` or
+`vr_geomodx_test perf triple`). Finish with `vr_geomodx_test perfcheck case 100` and `vr_geomod_perf sum case`.
+Use the latter for timing because the sweep exceeds the 256-frame history.
+
+The sweep's merge time fell from 42.75 to 11.27 ms and cut time from 39.76 to 24.76 ms. The rocket cases spent
+most of their time baking and showed no consistent total improvement. Separate in-engine comparisons with the old
+code measured a warm visibility rebuild on 702 boxes at 0.942 / 0.188 ms (0.119 ms for one append), with identical
+groups, leaves and visibility rows. A batch of 81 due rubble probes cost 55 / 22 microseconds with 60 cached.
+This isolates the probes and excludes change notification overhead. No headset timing was measured.
+
+Separate save runs matched every `// qvrb` and `// qvrgeo` line byte for byte on all three workloads. In the
+rubble comparison, carving a sphere under a settled piece invalidated three cached supports. Two pieces woke on
+the same ticks as with the old polling loop. A longer 80-sphere sweep produced 1,124 brushes on both builds
+with hash `c1adc9ef3195a58d`.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as
