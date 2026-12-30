@@ -51,8 +51,11 @@ void main()
     float shown = 1.0 - smoothstep(edge - 0.10, edge, away);
     float rim = exp(-abs(away - edge) * 9.0);
 
-    float patches = Noise(d.yz * 5.0) * 0.65 + Noise(d.yz * 13.0 + 5.0) * 0.35;
-    shown *= 1.0 - smoothstep(patches * 0.45, patches * 0.45 + 0.55, Up[QVR_VIEW].w);
+    if (Up[QVR_VIEW].w > 0.0)
+    {
+        float patches = Noise(d.yz * 5.0) * 0.65 + Noise(d.yz * 13.0 + 5.0) * 0.35;
+        shown *= 1.0 - smoothstep(patches * 0.45, patches * 0.45 + 0.55, Up[QVR_VIEW].w);
+    }
     shown = max(shown, Head[QVR_VIEW].w);
 
     // Sparks thrown off the rim: one a slice of it, each with its own speed, starting again as it dies.

@@ -32,8 +32,8 @@ void main()
     float perT = (1.0 / QVR_FRAGCOORD.w) / tFrag; // distance along the view per unit along the ray
     float tScene = Params.y > 0. ? SceneDistance(QVR_FRAGCOORD.xy) / perT : 1e9;
     int mode = int(Params.z + 0.5);
-    float t0, t1, amount;
-    vec3 q, push = vec3(0.0);
+    float t0, t1, amount, qDist;
+    vec3 push = vec3(0.0);
     if (mode != 1)
     {
         // The layer over lava, Params.w deep: the ray from where it enters (this face, or the eye in it) until it
@@ -55,7 +55,7 @@ void main()
         float ua = clamp(1.0 - (eye.z + dir.z * t0 - z0) / depth, 0.0, 1.0);
         float ub = clamp(1.0 - (eye.z + dir.z * t1 - z0) / depth, 0.0, 1.0);
         amount = 1.0 - exp(-(t1 - t0) * (ua * ua + ua * ub + ub * ub) / (3.0 * 40.0));
-        q = eye + dir * mix(t0, t1, 0.4);
+        qDist = mix(t0, t1, 0.4);
     }
     else
     {
@@ -74,11 +74,11 @@ void main()
             discard;
         float l = sqrt(dd), s0 = (t0 - tc) * l, s1 = (t1 - tc) * l;
         amount = ((1.0 - p2) * (s1 - s0) - (s1 * s1 * s1 - s0 * s0 * s0) / 3.0) * 0.75 * Center.w;
-        q = eye + dir * clamp(tc, t0, t1);
+        qDist = clamp(tc, t0, t1);
         if (Radii.w >= 0.0)
         {
             float x = (sqrt(p2) - Radii.w) / 0.12;
-            push = normalize(q - Center.xyz + vec3(1e-4)) * (exp(-x * x) * (1.0 - Radii.w) * 1.5);
+            push = normalize(eye + dir * qDist - Center.xyz + vec3(1e-4)) * (exp(-x * x) * (1.0 - Radii.w) * 1.5);
         }
     }
     if (amount < 0.003 && dot(push, push) < 1e-6)
@@ -86,10 +86,11 @@ void main()
     // The bend is measured at q at least a unit from the eye: with the eye in the hot air the densest point may be the
     // eye itself (the chord starts there), where the projection divides by zero and the shift ran off to the copy's
     // edge (large flat patches of one colour over the view: standing in a burning corpse's flames).
-    q = eye + dir * max(dot(q - eye, dir), 1.0);
+    qDist = max(qDist, 1.0);
+    vec3 q = eye + dir * qDist;
 
     // The bend: a shift of q in the world (an angle of up to about a degree), projected.
-    vec3 w = (Shimmer(q, Time) * amount + push) * (Params.x * 0.012 * distance(q, eye));
+    vec3 w = (Shimmer(q, Time) * amount + push) * (Params.x * 0.012 * qDist);
     vec4 c0 = ViewProj * vec4(q, 1.0), c1 = ViewProj * vec4(q + w, 1.0);
     vec2 shift = (c1.xy / c1.w - c0.xy / c0.w) * 0.5 * Viewport.zw;
     if (Params.y > 0. && SceneDistance(QVR_FRAGCOORD.xy + shift) < t0 * perT)

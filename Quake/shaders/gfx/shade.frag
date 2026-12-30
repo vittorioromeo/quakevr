@@ -200,12 +200,11 @@ vec3 hoseShade(float foot)
 {
     float r = max(tubeLamp.a, 1e-3);
     float s = tubeKey.w;
-    float th = atan(worldPos.y, worldPos.x);
     float pitch = 0.9 * r;
     float ribFade = 1.0 - smoothstep(0.22, 0.60, foot / pitch);
     float relief = 0.85 * ribFade;
     float hu = 0.28 * r * relief;
-    vec3 nrm = vec3(cos(th), sin(th), 0.0);
+    vec3 nrm = dot(worldPos.xy, worldPos.xy) > 0.0 ? vec3(normalize(worldPos.xy), 0.0) : vec3(1.0, 0.0, 0.0);
     vec3 v = normalize(tubeEye - nrm * r);
 #ifndef QVR_QUEST
     if(relief > 0.0)
@@ -248,7 +247,7 @@ vec4 metalPoleSample(float th, float s, float r, out vec3 noise)
     float band   = 1.0 - smoothstep(0.95, 1.40, dz);
     float gDist  = (dz - 1.65) * 2.8;
     float groove = exp(-gDist * gDist);
-    float bolts  = band * smoothstep(0.55, 0.90, cos(th * 6.0) * 0.5 + 0.5) * smoothstep(0.85, 0.0, dz);
+    float bolts  = band * smoothstep(0.55, 0.90, cos(th * 6.0) * 0.5 + 0.5) * (1.0 - smoothstep(0.0, 0.85, dz));
     // Ragged, crusty Quake rust patches pooling around joints/collars and spreading across the iron.
     float rustField = nBroad * 0.40 + nMed * 0.30 + nFine * 0.20 + nMicro * 0.10 + 0.24 * groove + 0.08 * band;
     float rustMask  = smoothstep(0.49, 0.63, rustField);
@@ -322,7 +321,7 @@ vec3 metalPoleShade(float foot)
     float bare = (1.0 - 0.92 * m0.y) * smoothstep(0.14, 0.54, m0.x);
     float nh = max(dot(bent, normalize(key + v)), 0.0);
     float spec = pow(nh, 18.0) * 0.95 * bare * tubeLit.a;
-    float fresnel = pow(1.0 - max(dot(bent, v), 0.0), 3.0) * 0.20 * bare * tubeLit.a;
+    float fresnel = pow(1.0 - clamp(dot(bent, v), 0.0, 1.0), 3.0) * 0.20 * bare * tubeLit.a;
     vec3 specCol = vec3(0.64, 0.80, 1.0) * (spec + fresnel);
     return clamp(light * tint * ao + specCol, 0.0, 1.0);
 }
@@ -416,7 +415,7 @@ vec3 chainShade(float foot)
     float bare = (1.0 - 0.90 * m0.y) * (1.0 - 0.65 * tubeWear.y) * smoothstep(0.16, 0.54, m0.x);
     float nh = max(dot(bent, normalize(key + v)), 0.0);
     float spec = pow(nh, 16.0) * 0.64 * bare * tubeLit.a;
-    float fresnel = pow(1.0 - max(dot(bent, v), 0.0), 3.0) * 0.15 * bare * tubeLit.a;
+    float fresnel = pow(1.0 - clamp(dot(bent, v), 0.0, 1.0), 3.0) * 0.15 * bare * tubeLit.a;
     return clamp(baseCol * light * ao + vec3(0.84, 0.88, 0.96) * (spec + fresnel), 0.0, 1.0);
 }
 // (ropefray) A cut rope's face (tubeEnd +-1; worldPos.xy across it in radii, tubeKey.w where along the rope) and its
@@ -565,7 +564,17 @@ vec4 screen()
     float split = (0.144 * k + 1.44 * g) / Size.x;
     // The three reads once (phosphor's and texel's level, the same places): the phosphor's brightness and the true
     // colours both from them
+    // The footprint needs an intact quad. Reject the bezel before the screen and glow samples.
     float slod = sharpLod();
+    float y = uv.y * Size.y * Size.z;
+    float scanFade = clamp(1.0 - (fwidth(y) - 0.25) * 2.5, 0.0, 1.0);
+    float x = uv.x * Size.x;
+    float grilleFade = clamp(1.0 - (fwidth(x) - 0.25) * 2.5, 0.0, 1.0);
+    bool framed = Frame.x != 0.0 || Frame.y > 0.0;
+    vec2 px = uv * Size.xy;
+    float frameDistance = framed ? opening(px, Size.xy) : 0.0;
+    if(frameDistance > 0.0)
+        discard;
     vec3 cl = textureLod(Tex, at - vec2(split, 0.0), slod).rgb;
     vec3 c = textureLod(Tex, at, slod).rgb;
     vec3 cr = textureLod(Tex, at + vec2(split, 0.0), slod).rgb;
@@ -600,11 +609,7 @@ vec4 screen()
     }
     rgb *= 1.0 - 0.3 * g;
 
-    float y = uv.y * Size.y * Size.z;
-    float scanFade = clamp(1.0 - (fwidth(y) - 0.25) * 2.5, 0.0, 1.0);
     float scan = 1.0 - 0.3 * k * scanFade * (0.5 + 0.5 * cos(y * 6.2831853));
-    float x = uv.x * Size.x;
-    float grilleFade = clamp(1.0 - (fwidth(x) - 0.25) * 2.5, 0.0, 1.0);
     float grille = 1.0 - 0.12 * k * grilleFade * (0.5 + 0.5 * cos(x * 6.2831853));
     vec2 p = uv * 2.0 - 1.0;
     float rim = 1.0 - 0.15 * k * dot(p, p);
@@ -615,7 +620,7 @@ vec4 screen()
     rgb += color.rgb * (0.05 * k * exp(-d * d * 400.0));
     float noise = hash(floor(uv * Size.xy) + vec2(seed, seed * 0.37));
     rgb += color.rgb * (noise * k * (0.025 + 0.25 * g));
-    if(Frame.x != 0.0 || Frame.y > 0.0)
+    if(framed)
     {
         // Deep glass set in its frame (the ammo screens: vr_screenstyle.hpp). The opening's shape: Frame.x > 0 rounded
         // corners of that radius, < 0 corners chamfered by that much (pixels of the virtual screen; a housing's opening
@@ -625,10 +630,8 @@ vec4 screen()
         // top edge and an inner bevel all round (dark, a faint lit lip along the bottom), a vignette and a faint
         // diagonal sheen.
         // (Tapered, Taper < 1: a trapezoid, and the glass's shading, the vignette too, follows its slanted sides.)
-        vec2 px = uv * Size.xy, h = Size.xy * 0.5;
-        float d = opening(px, Size.xy); // < 0 inside, in pixels from the opening's edge
-        if(d > 0.0)
-            discard;
+        vec2 h = Size.xy * 0.5;
+        float d = frameDistance;
         // The same shape's distance from a point a little higher: what the top edge's lip shades.
         float lift = max(Frame.y, 1.0) * 1.6;
         float ds = opening(px + vec2(0.0, lift), Size.xy);

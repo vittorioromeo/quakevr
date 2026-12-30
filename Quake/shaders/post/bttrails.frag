@@ -1,9 +1,9 @@
 #include "common/stereo_views.glsl"
 #include "post/bttrails_block.glsl"
 QVR_VIEW_IMAGE(QVR_VI_DISTANCES) sampler2DArray Distances; // how far the opaque scene is along the view (half size)
-layout(location = 0) in vec4 WorldPos;
-layout(location = 1) in vec4 Side;
-layout(location = 2) in vec4 Data;
+layout(location = 0) in vec4 ClipPos;
+layout(location = 1) in vec4 SideClip;
+layout(location = 2) in vec3 Data;
 layout(location = 0) out vec4 Out;
 
 float SceneDistance(vec2 p) // along the view
@@ -14,7 +14,7 @@ float SceneDistance(vec2 p) // along the view
 
 void main()
 {
-    float a = clamp(WorldPos.w, -1.0, 1.0);
+    float a = clamp(ClipPos.w, -1.0, 1.0);
     float edge = 1.0 - a * a;
     float f = Data.x * edge * edge;
     if (f < 0.003)
@@ -23,10 +23,8 @@ void main()
     float o = Data.y, t = Eye.w, s = Data.z;
     float ripple = 0.6 * sin(o * 0.19 + s - t * 6.5) + 0.35 * sin(o * 0.43 - 1.7 * s + t * 3.9 + a * 2.5);
     float across = -1.1 * a + ripple * edge;
-    vec3 q = WorldPos.xyz;
-    vec3 w = Side.xyz * (across * Side.w * Params.x * Data.x);
-    vec4 c0 = ViewProj * vec4(q, 1.0), c1 = ViewProj * vec4(q + w, 1.0);
-    vec2 shift = (c1.xy / c1.w - c0.xy / c0.w) * 0.5 * Viewport.zw;
+    vec3 moved = ClipPos.xyz + SideClip.xyz * (across * SideClip.w * Params.x * Data.x);
+    vec2 shift = (moved.xy / moved.z - ClipPos.xy / ClipPos.z) * 0.5 * Viewport.zw;
     if (Params.y > 0.0 && SceneDistance(QVR_FRAGCOORD.xy + shift) < 1.0 / QVR_FRAGCOORD.w - 4.0)
         shift = vec2(0.0); // not what is in front of the trail (a hand, a gun, a monster): its colours would smear
     vec2 p = clamp(QVR_FRAGCOORD.xy - Viewport.xy + shift, CopyRect.xy + 0.5, CopyRect.zw - 0.5);
