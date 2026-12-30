@@ -81,7 +81,8 @@ const char* SuddenWhy (Ent g, Ent p)
 	}
 	if (E (g)->vr_headless != 0.0f || E (g)->vr_death_hit == 1.0f) // (its ragdoll collapses: vr_box3d_ragdoll.cpp)
 	{
-		return "a headshot";
+		// killHeld also requests an immediate collapse when an arm or leg is torn off.
+		return E (g)->vr_headless ? "beheaded" : E (g)->vr_limbcut ? "a limb torn off" : "a headshot";
 	}
 	if (GunHandCut (g, p))
 	{

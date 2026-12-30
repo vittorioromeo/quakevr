@@ -258,7 +258,7 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     mgroups::StruggleProfile sc{};
     const char*              classname = PR_GetString(ent->v.classname);
     const bool               humanoid  = mgroups::struggleOfClass(classname, mgroups::groupOf(ent), sc);
-    // These rigs can be held by a limb but have no humanoid struggle profile.
+    // Keep head and voice reactions for held beasts and for ogres with Struggle turned off.
     const bool other = !ZA_STRCMP(classname, "monster_ogre") || !ZA_STRCMP(classname, "monster_demon1") ||
                        !ZA_STRCMP(classname, "monster_dog");
     if ((!humanoid && !other) || holdsOf(r, in))

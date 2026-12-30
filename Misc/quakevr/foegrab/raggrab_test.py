@@ -39,7 +39,8 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
   kindlook (foeshove s0) each new kind held by the belly and led 0.3 m aside: at three looks its joints at most 1 unit
            apart (no limb drawn stretched: the mesh is drawn from the parts), its start pose within 3 units rms of the
            animation's (no pop as it is taken).
-  ogre     an ogre (vr_test_spawn 1) the same: a limb grab, it catches itself (heavy, hard to topple).
+  ogre     both ogre groups struggle when held after a knockdown and respect their own toggle.
+           An upright ogre (vr_test_spawn 1) catches itself during a limb grab (heavy, hard to topple).
   hurt     (foelimbs s3: hurt enemies resist less) the knight case's pull on a knight left with a fifth of its health
            (vr_foegrab_hurt 0.2): its resistance 0.52 of its group's, it goes over where the healthy one catches itself.
   kindsave (foeshove s0) each new kind (zombie, mummy, ogre, mini boss) taken by the belly, saved and loaded mid-grab: its
@@ -423,7 +424,24 @@ def by_class(name, spawn, cls_want, stands, hold=None, led_most=None, part=None)
             f"(led {st:.1f} units{', at most ' + str(led_most) if led_most else ''})")
 
 
+def ogre_struggle():
+    # Drop in place so the mock can actually reach the chest. The two groups share a classname.
+    for group, mon in (("armedogre", "monster_vr_ogre"), ("ogre", "monster_ogre")):
+        for enabled in (True, False):
+            disable = "" if enabled else f"vr_mgrp_{group}_struggle 0;"
+            flat = run(f"{group}_struggle_{int(enabled)}", "vr_agogre 0;" + pre(mon) +
+                       f";{disable}vr_struggle_debug 2;vr_knockdown_test 32;wait30;"
+                       "vr_mock_hand_to main ragdoll chest;wait2;+grabmain;wait58;vr_struggle_status;"
+                       "-grabmain;wait40;vr_struggle_status;quit")
+            held = bool(re.search(r"ragdoll: \d+ part \d+ held ", flat))
+            started = bool(re.search(r"struggle: \d+ begins", flat))
+            released = bool(re.search(r"struggle: \d+ ends .*let go", flat))
+            verdict(held and started == enabled and released == enabled and not bad(flat),
+                    f"{group} struggle {enabled}: held {held}, started {started}, released {released}")
+
+
 def case_ogre():
+    ogre_struggle()
     stood = 0
     takes = TAKES + (67,)
     for take in takes:

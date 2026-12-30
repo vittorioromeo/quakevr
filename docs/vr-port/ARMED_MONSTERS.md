@@ -231,7 +231,14 @@ it stays one through a save and load and the toolgun's Pick (Permanent keeps no 
 - **Heavy** (ogretough): its own monster group, `armedogre` ("Armed Ogres"; `groupOf` by its kind: a stock ogre stays in
   `ogre`). `disarm` divides every way of losing the weapon, `surprise` and `shovestagger` make a surprise shove's fall and a
   failed topple's stagger a chance, `sweep` is a leg sweep's; staggered it keeps its feet. Test 285: the table, before and now.
-- **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
+- **Holding and tearing**. Both stock and armed ogres [struggle](STRUGGLE.md) when held after a knockdown.
+  Each group allows tearing with Quad Damage or Berserk. Enable Limb Gore and select the powerup rule in
+  Combat > Holding Enemies > Tear Limbs Off (`vr_foegrab_rip 1`). The global Off and Always choices still apply.
+- **Armour**. Armed and stock ogres use the same fitted plates (`beastarmour.txt`, `twin`). A cuirass covers
+  chest, back and belly in three independently damageable slots. A helmet, two shoulders, two forearms
+  and two legs complete the ten slots. The thigh and shin on each leg share durability. Exposed flesh
+  stays vulnerable. `vr_agarmor_beasts` controls random armour on these models and `vr_agarmor_pool_ogre`
+  scales the durability of an ogre's armour. The default scale is 1×.
 - **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:
   any, thrust, swing, smash), `Misc/quakevr/agcam_strip.py` (picture strips). Scenes `ogre_armed`, `ogre_armed_calm`,
   `ogre_armed_drill`, `ogre_armed_fists`, `ogre_armed_axe`, `ogre_armed_toolgun`, `ogre_armed_studio`. Tests: `vr_agrunt_test_kind 6`, then any `vr_agrunt_test`.

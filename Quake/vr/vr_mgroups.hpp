@@ -111,12 +111,11 @@ struct StruggleProfile
     const char* classname;
     float       strength, speed, health, arms;
 };
-// Its own profile, or nullptr: a class without one never struggles (ogres, fiends...).
+// Its own profile, or nullptr when only a group's base profile could apply.
 [[nodiscard]] const StruggleProfile* struggleProfile(const char* classname);
 // A class's struggle as its group sets it (vr_box3d_struggle.cpp): its profile (none of its own: its group's base
-// profile, struggleBaseOf, unless it is one of the few left out: the centurion, the death knight ghost, the Shub
-// zombie) with the group's Struggle on, strength, speed and arms times the group's (clamped 0..3, 0.2..3, 1..2.5), its
-// full health 0 without Weaker When Hurt. False: it does not struggle.
+// profile, except for struggleLeftOut) with the group's Struggle on, strength, speed and arms times the group's
+// (clamped 0..3, 0.2..3, 1..2.5), its full health 0 without Weaker When Hurt. False: it does not struggle.
 [[nodiscard]] bool struggleOfClass(const char* classname, int group, StruggleProfile& out);
 // Group `g`'s members with a profile, each "name strength/speed/health/arms", comma-separated (its menu page's help).
 [[nodiscard]] const char* struggleProfilesText(int g);

@@ -84,7 +84,7 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      MgroupToggle,
      "Held while knocked down, it struggles against your hands (Holding Enemies > Struggle): its members with a "
      "struggle of their own (each class's strength, speed, full health and arm drive: Struggle Profiles below). On "
-     "for the humanoids; never ogres, fiends or beasts."},
+     "for humanoids and ogres. Groups without a profile cannot struggle."},
     {"Struggle Strength", MgroupTimes, "Its struggle's strength (each class's own) times this."},
     {"Struggle Speed", MgroupTimes, "Its struggle's speed (each class's own) times this."},
     {"Struggle Arm Drive",
@@ -119,8 +119,8 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
     {"Tear Limbs Off",
      MgroupRip,
      "Whether your hands can tear its arms, legs and head off (Holding Enemies > Tear Limbs Off): never, only while "
-     "you have Quad Damage or Berserk, or always. Zombies and mummies always; grunts, enforcers, knights and death "
-     "knights with a powerup."},
+     "you have Quad Damage or Berserk, or always. With the powerup rule, zombies and mummies always qualify. "
+     "Grunts, enforcers, knights, death knights and ogres need a powerup."},
     {"Disarm Resistance",
      MgroupTough,
      "How hard an armed one's weapon is to take from it, every way: a strike on its weapon or hand must be this many "

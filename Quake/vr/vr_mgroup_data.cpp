@@ -383,18 +383,19 @@ void makeMemberText()
     descriptions.memberTextMade = true;
 }
 
-// The classes that struggle in a player's hands, each its own (STRUGGLE.md, "Classes"; vr_struggle_classes's last
-// default, configVersion 183): strength, speed, full health (0: always full effort), arm drive. A member of a struggling
+// The classes that struggle in a player's hands, each its own (STRUGGLE.md, "Classes"): strength, speed,
+// full health (0: always full effort), arm drive. A member of a struggling
 // group missing here struggles with its group's base profile (struggleBases, since 2026-10-23), a few left out. Zombies
 // since configVersion 175; mummies, AD's zombie knight, deflector, death lord and Quoth's death guard since 181; AD's
-// Dark Prince since 183. Arms: an enforcer's forearms (his gun hands, 5 kg) hang on 1-2 kg upper arms and a zombie's whole
-// arm is 2.4 kg, and a Box3D joint's spring acts on its two bodies' own inertia: their hands lagged their goals.
+// Dark Prince since 183. Arms: an enforcer's forearms (his gun hands, 5 kg) hang on 1-2 kg upper arms and a zombie's
+// whole arm is 2.4 kg, and a Box3D joint's spring acts on its two bodies' own inertia: their hands lagged their goals.
 constexpr StruggleProfile struggleProfiles[] = {
     // clang-format off
     {"monster_army", 1.f, 1.f, 30.f, 1.f},
     {"monster_enforcer", 1.1f, 0.9f, 80.f, 2.5f},
     {"monster_knight", 1.f, 1.1f, 75.f, 2.f},
     {"monster_hell_knight", 1.25f, 1.f, 250.f, 1.5f},
+    {"monster_ogre", 1.3f, 0.85f, 200.f, 1.5f},
     {"monster_zombie", 1.f, 0.9f, 60.f, 1.5f},
     {"monster_army_grenade", 1.f, 1.f, 30.f, 1.f},
     {"monster_army_plasma", 1.f, 1.f, 30.f, 1.f},
@@ -419,7 +420,7 @@ constexpr StruggleProfile struggleProfiles[] = {
 // A struggling group's base profile: the one its members without a profile of their own struggle with (the author,
 // 2026-10-23: the minotaur, golem, drole and justice knight as the Dark Prince; AD's point knight, Dawn of the
 // Machine's ranged knight and Quoth's death knight as a death knight; Dawn of the Machine's infected as the class they
-// look like; Honey's soldier as a grunt). Groups not here (ogres, fiends...) have no humanoid rig to struggle with.
+// look like; Honey's soldier as a grunt). Groups missing here require an explicit class profile.
 struct StruggleBase
 {
     int         group;
@@ -429,12 +430,21 @@ constexpr StruggleBase struggleBases[] = {
     // clang-format off
     {armyGroup, "monster_army"}, {enforcerGroup, "monster_enforcer"}, {knightGroup, "monster_knight"},
     {hknightGroup, "monster_hell_knight"}, {minibossGroup, "monster_dprince"},
+    {ogreGroup, "monster_ogre"}, {armedogreGroup, "monster_ogre"},
     {zombieGroup, "monster_zombie"}, {mummyGroup, "monster_mummy"}, {eliteknightGroup, "monster_dsergeant"},
     // clang-format on
 };
 // Members of a struggling group left without a struggle: AD's centurion (on its hover board, a flyer), the death knight
-// ghost (AD's: no body to hold), Dawn of the Machine's Shub zombie (rising from the floor, scripted).
-constexpr const char* struggleLeftOut[] = {"monster_centurion", "monster_dknightghost", "monster_szombie"};
+// ghost (AD's: no body to hold), Dawn of the Machine's Shub zombie (rising from the floor, scripted),
+// the fishing ogres (scenery) and Freddie/Edie (metal chassis).
+constexpr const char* struggleLeftOut[] =
+    {"monster_centurion",
+     "monster_dknightghost",
+     "monster_szombie",
+     "monster_ogre_fishing",
+     "monster_ogre_fishing_ghost",
+     "monster_freddie",
+     "monster_edie"};
 
 // The menu's lists of each group's profiles (struggleProfilesText), made once.
 
@@ -766,12 +776,17 @@ const char* struggleProfilesText(int g)
         descriptions.struggleTextMade = true;
         for (int k = 0; k < groupCount; ++k)
         {
-            char*     out  = descriptions.struggleText[k];
-            za::SizeT used = 0;
-            out[0]         = '\0';
+            char*     out               = descriptions.struggleText[k];
+            za::SizeT used              = 0;
+            out[0]                      = '\0';
+            const StruggleProfile* base = nullptr;
+            for (const StruggleBase& b : struggleBases)
+                if (b.group == k)
+                    base = struggleProfile(b.classname);
             for (const StruggleProfile& p : struggleProfiles)
             {
-                if (groupOfClass(p.classname) != k)
+                // A shared base (armed ogres) belongs on both groups' pages.
+                if (groupOfClass(p.classname) != k && &p != base)
                 {
                     continue;
                 }
@@ -790,12 +805,9 @@ const char* struggleProfilesText(int g)
                 }
                 used += static_cast<za::SizeT>(n);
             }
-            for (const StruggleBase& b : struggleBases)
+            if (base && used && groupOfClass(base->classname) == k)
             {
-                if (b.group == k && used)
-                {
-                    snprintf(out + used, sizeof(descriptions.struggleText[k]) - used, "; the rest as %s", b.classname + 8);
-                }
+                snprintf(out + used, sizeof(descriptions.struggleText[k]) - used, "; the rest as %s", base->classname + 8);
             }
         }
     }
@@ -806,10 +818,15 @@ void migrateStruggleClasses(const char* classes)
 {
     OldStruggleList old;
     parseOldStruggle(classes, old);
-    // A list of exactly the profiles (as the last default had it): nothing to move.
-    bool same = old.count == static_cast<int>(sizeof(struggleProfiles) / sizeof(struggleProfiles[0]));
+    // Ogres gained a profile after the last vr_struggle_classes default. An old list with no
+    // ogre entry must leave the new group's defaults alone, even for a custom list.
+    const bool    noOgre       = !findOld(old, "monster_ogre");
+    constexpr int profileCount = static_cast<int>(sizeof(struggleProfiles) / sizeof(struggleProfiles[0]));
+    bool          same         = old.count == profileCount - (noOgre ? 1 : 0);
     for (const StruggleProfile& p : struggleProfiles)
     {
+        if (noOgre && groupOfClass(p.classname) == ogreGroup)
+            continue;
         const StruggleProfile* o = findOld(old, p.classname);
         same = same && o && za::fabs(o->strength - p.strength) < 1e-3f && za::fabs(o->speed - p.speed) < 1e-3f &&
                za::fabs(o->health - p.health) < 1e-3f && za::fabs(o->arms - p.arms) < 1e-3f;
@@ -837,11 +854,13 @@ void migrateStruggleClasses(const char* classes)
     {
         if (!struggleProfile(old.entry[i].classname))
         {
-            Con_Printf("  %s: no struggle of its own (ogres, fiends...); left out\n", old.entry[i].classname);
+            Con_Printf("  %s: no struggle of its own, left out\n", old.entry[i].classname);
         }
     }
     for (int g = 0; g < groupCount; g++)
     {
+        if (g == ogreGroup && noOgre)
+            continue;
         int   profiled = 0, present = 0, hurtless = 0;
         float sums[3] = {0.f, 0.f, 0.f}, lows[3] = {1e9f, 1e9f, 1e9f}, highs[3] = {-1e9f, -1e9f, -1e9f};
         for (const StruggleProfile& p : struggleProfiles)

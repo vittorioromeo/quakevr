@@ -121,13 +121,16 @@ effort = ramp in (0.35 s) x (1 - fatigue x (1 - Effort When Tired)) x burst x fl
 
 The monster groups' Struggle settings (Combat > Monster Groups; archive/ROUND22.md, "Struggle in the monster groups"): on/off,
 Strength, Speed and Arm Drive (times each class's own) and Weaker When Hurt, per group; each class's own strength, speed,
-full health and arm drive are `vr_mgroups.cpp`'s `struggleProfiles` (`vr_struggle_classes` until configVersion 190).
-The profiles: grunt, enforcer, knight, death knight, zombie, mummy, and AD's soldiers and knights (defender, eliminator,
+full health and arm drive are in `struggleProfiles` in `vr_mgroup_data.cpp` (`vr_struggle_classes` until configVersion 190).
+Stock and armed ogres share the `monster_ogre` profile with 1.3× strength, 0.85× speed, 200 reference health
+and 1.5× arm drive. **Ogres** and **Armed Ogres** have separate group controls, both enabled by default.
+Other combat ogres inherit that profile. Fishing ogres and the mechanical Freddie and Edie are excluded.
+Other profiles include grunt, enforcer, knight, death knight, zombie, mummy, and AD's soldiers and knights (defender, eliminator,
 pyro, fumigator, deflector, crossbow, fury, guard, dknight, sergeant, zombie knight, death lord, Dark Prince; Quoth's
 death guard). A struggling group's member with no profile struggles with its group's base profile (`struggleBases`,
 2026-10-23: the minotaur, golem, drole and justice knight as the Dark Prince, the point and ranged knights as the death
 knight, Honey's soldier as the grunt...); left out: the centurion, the death knight ghost, the Shub zombie
-(`struggleLeftOut`). Not ogres, fiends, shamblers or vores. Health is its full health, used for its
+(`struggleLeftOut`). Fiends, shamblers and vores have no profile. Health is its full health, used for its
 effort. Arms (1..2.5, 1 if left out): while it struggles its arms' joint springs (and their 20 Hz cap) are that many
 times stiffer. A Box3D joint's spring acts on its two bodies' own inertia, so an arm whose forearm outweighs its upper
 arm lags its goals: the enforcer's forearms (his gun hands) are 5 kg on 0.9-2.3 kg upper arms and a 58 kg chest (the
@@ -142,6 +145,9 @@ sample named `sight` is skipped. With Voice Lip Sync on, the grunts’ and ogres
 
 ## Debug and tests
 
+- In `Misc/quakevr/foegrab`, the `ogre` case in `raggrab_test.py` checks both groups with Struggle
+  enabled and disabled, including release. The `ogre` case in `limbrip_test.py` checks arm pulls with
+  Quad Damage, Berserk and neither powerup, plus a leg pull with Quad Damage on each model.
 - `vr_struggle_debug 1`: a panel over each struggling enemy with the seven weights (bars), effort, fatigue, what is
   held, contact, drag, prone, inverted, the hold's lag and the guard. `2` also prints a `struggle:` line 4 times a
   second. The same rows are under Debug > Tests > Holding Enemies.

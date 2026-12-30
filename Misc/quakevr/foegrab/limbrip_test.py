@@ -9,6 +9,7 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
   quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk).
+  ogre     armed and stock ogres require Quad Damage or Berserk in powerup mode.
   kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad: torn;
            with no powerup: not.
   always   a grunt's arm at Tear Limbs Off: Always.
@@ -66,9 +67,9 @@ def go_rel(t, hand, d):
     return (t, "rel %s %.3f %.3f %.3f" % (hand, *d))
 
 
-def go(name, mon, keys, extra="", wait=260, end=""):
+def go(name, mon, keys, extra="", wait=260, end="", before=""):
     path = motion("limbrip_" + name, keys)
-    return rg.run("rip_" + name, rg.pre(mon, extra=EXTRA + (";" + extra if extra else "")) +
+    return rg.run("rip_" + name, before + rg.pre(mon, extra=EXTRA + (";" + extra if extra else "")) +
                   f";vr_mock_play {path};wait{wait};{end}echo MARK end;vr_ragdoll_list;wait600;echo MARK late;vr_ragdoll_list;"
                   "toggleconsole;quit")
 
@@ -149,6 +150,26 @@ def case_quad():
 
 def case_berserk():
     is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_foegrab_berserk 60"), GRUNT)
+
+
+def case_ogre():
+    # Moving the mock hand instantly to the upper arm can itself register as a yank.
+    # Arm the detector after both grips have settled and before the measured pull.
+    arm = GRUNT_HARD
+    leg = pull({"main": SHIN}, {"main": (0.2, -0.05, 0.9)}, 0.15)
+    enable = [(HELD - 0.2, "cmd vr_foegrab_rip 1")]
+    for model, mon in (("vrogre", "monster_vr_ogre"), ("ogre", "monster_ogre")):
+        for label, power, keys in (("quad", QUAD, arm), ("berserk", "vr_foegrab_berserk 60", arm),
+                                   ("none", "", arm), ("leg", QUAD, leg)):
+            name = model + "_" + label
+            flat = go(name, mon, keys + enable, "vr_foegrab_rip 0;" + power, before="vr_agogre 0;")
+            if power:
+                is_torn(name, flat, mon)
+                verdict(f"progs/{model}.mdl#limb" in flat, f"{name}: piece from the expected ogre model")
+                if label == "leg":
+                    verdict("held by its shin_l" in flat, f"{name}: the hand kept the leg")
+            else:
+                not_torn(name, flat, held="it holds (no Quad Damage, no Berserk)")
 
 
 def case_kinds():

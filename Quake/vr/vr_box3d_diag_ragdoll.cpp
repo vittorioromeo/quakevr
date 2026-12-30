@@ -194,7 +194,9 @@ void ragdollList_f()
                    lo.z,
                    hi.z,
                    static_cast<int>(ent->v.frame),
-                   r.cut ? ", headless" : "");
+                   r.rig && r.rig->head >= 0 && r.rig->head < r.count && partCut(r, r.rig->head) ? ", headless"
+                   : r.cut                                                                       ? ", missing limb"
+                                                                                                 : "");
         int       pairs = 0, deep = 0;
         const int overlapping = partsOverlapping(r, pairs, deep);
         Con_Printf("  self: %d of its %d unjointed part pairs overlapping, %d deep\n", overlapping, pairs, deep);
