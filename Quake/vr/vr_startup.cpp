@@ -15,6 +15,7 @@
 #include "sys.h"
 #include "common.h"
 #include "cmd.h"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "console.h"
 #include "host.h"
 #include "vr_files.hpp"
@@ -35,6 +36,8 @@
 #include "vr_api_fs.h"
 
 #include "vr_platform.h" // (includes10: no <windows.h>)
+
+#include <stdlib.h>
 
 namespace qvr::timing
 {
@@ -125,8 +128,10 @@ qvr::mem::Process<Timings> timings;
 // for the loader lock that the quit itself waits for.
 struct QuitBound
 {
-    za::Atomic<int>         ms{0};            // 0: no such quit
-    za::Atomic<const char*> stage{"nothing"}; // the last one done, for the log (a literal)
+    za::Atomic<int> ms{0}; // 0: no such quit
+#ifdef __ANDROID__
+    za::Atomic<const char*> stage{"nothing"}; // last completed stage for logcat (a literal)
+#endif
 };
 constinit qvr::mem::Process<QuitBound> quitBound;
 
@@ -428,12 +433,12 @@ extern "C" void VR_TimeQuitMark(const char* stage)
 {
     if (timings.quit.open)
     {
-        quitBound.stage.storeRelease(stage);
         mark(timings.quit, stage, Sys_DoubleTime());
         // (as it goes: the log of a quit that never ends shows the last stage done; never a redraw)
         Con_SafePrintf("quit: %-40s %8.1f ms\n", stage, timings.quit.marks.back().ms);
         LOG_Flush();
 #ifdef __ANDROID__
+        quitBound.stage.storeRelease(stage);
         // (logcat as it goes: a quit that never ends, e.g. the activity's destroy, shows the last stage done)
         VR_AndroidLog(va("quit: %s done\n", stage));
 #endif
@@ -478,6 +483,12 @@ extern "C" int VR_QuitBounded()
 // the rest up (quithang: 45 s), the Quest's sound too: past `ms` the process ends where it is.
 extern "C" void VR_QuitBound(int ms)
 {
+#ifdef _WIN32
+    // Allow VTune to finalize the captured stacks during process detach. A
+    // five-second timeout truncates the collection even after a normal quit.
+    if (qvr::vr_bench_profiler.value && getenv("INTEL_LIBITTNOTIFY64"))
+        ms = 30000;
+#endif
     quitBound.ms.storeRelease(ms);
     quitBound.ms.notifyAll();
 }
@@ -489,17 +500,17 @@ void quitWatch()
     quitBound.ms.waitUntilAcquire([](int ms) { return ms != 0; });
     const int ms = quitBound.ms.loadAcquire();
     za::ThisThread::sleepFor(za::milliseconds(ms));
+    // The main thread flushes each stage. It can already be in CRT teardown here:
+    // even printing to stdout can fault, and the game's own log lock may be held.
+#ifdef __ANDROID__
     char text[256];
     q_snprintf(text,
                sizeof(text),
                "quit: held up after the stage \"%s\": the process ends now (%d ms), its files are written\n",
                quitBound.stage.loadAcquire(),
                ms);
-    Con_SafePrintf("%s", text);
-#ifdef __ANDROID__
     VR_AndroidLog(text);
 #endif
-    LOG_Flush();
     qvr::plat::endProcess(0);
 }
 } // namespace
