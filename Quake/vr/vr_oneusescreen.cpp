@@ -19,6 +19,8 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "glquake.h"
+#include "vr_flatplay.hpp"
 #include "vr_client_scene.hpp"
 #include "vr_coil.hpp"
 #include "vr_gfx.hpp"
@@ -50,17 +52,42 @@ namespace
 {
 using weapons::Key;
 
+// What a screen shows: the number (-1: "--"), its digits' places, the ticks lit, spent.
+struct Face
+{
+    int  number{0};
+    int  places{2};
+    int  ticks{0};
+    bool spent{false};
+};
+
+// Laying a screen's triangles out in the world: a point of its glass's plane (font pixels) or of its bezel's.
+struct Place
+{
+    glm::vec3               origin;
+    glm::mat3               axes; // world from local (each column a world axis, a font pixel long)
+    [[nodiscard]] glm::vec3 operator()(const glm::vec3& p) const
+    {
+        return origin + axes * p;
+    }
+};
+
 struct Queued
 {
     glm::vec3 pos{};
-    glm::vec3 right{}, up{}, out{}; // the glass's axes (unit)
-    za::SizeT firstVert{0};         // slice in scratch.batch (built once in queue(), drawn per eye)
+    glm::mat3 basis{}; // the glass's axes (unit)
+    Face      screen{};
+    float     pixel{};
+    bool      hasBezel{};
+    Place     trim{};
+    glm::vec3 light{};
+    float     radius{};
+    za::SizeT firstVert{0}; // slice in scratch.batch (built by the first eye that can see it)
     za::SizeT vertCount{0};
     int       seat{0};
 };
 
-// This frame's queue (each entry its seat's: drawn in that seat's pass alone; emptied once a frame, clear) and a pass's
-// vertices (laid out anew for each screen drawn).
+// Each seat draws only its entries. Both eyes can reuse the vertices until clear() ends the frame.
 struct OneUseScratch
 {
     za::Vector<Queued>      queued;
@@ -86,6 +113,8 @@ constexpr float tickGap      = 2.f;  // between the digits and a column of ticks
 constexpr float glassMargin  = 1.5f; // beyond the ticks to the glass's edge
 constexpr float glassMarginY = 2.f;
 constexpr float inkLift      = 0.15f; // the digits and ticks over the glass (no fighting for depth)
+constexpr float bezelWidth   = 3.6f;
+constexpr float bezelDepth   = 6.f;
 constexpr float xLift        = 0.25f; // the X over them
 
 // The palette: emissive, so the same in any light (the glass's dark face, its unlit segments' ghost, the lit ink).
@@ -122,15 +151,6 @@ constexpr unsigned char dashSegments   = 0x40;
     }
     return d;
 }
-
-// What a screen shows: the number (-1: "--"), its digits' places, the ticks lit, spent.
-struct Face
-{
-    int  number{0};
-    int  places{2};
-    int  ticks{0};
-    bool spent{false};
-};
 
 [[nodiscard]] Face faceOf(int count, int full, bool fuel)
 {
@@ -171,17 +191,6 @@ using Loop = za::Array<glm::vec3, 8>;
             glm::vec3{-h.x + c, -h.y, z},
             glm::vec3{h.x - c, -h.y, z}};
 }
-
-// Laying a screen's triangles out in the world: a point of its glass's plane (font pixels) or of its bezel's.
-struct Place
-{
-    glm::vec3               origin;
-    glm::mat3               axes; // world from local (each column a world axis, a font pixel long)
-    [[nodiscard]] glm::vec3 operator()(const glm::vec3& p) const
-    {
-        return origin + axes * p;
-    }
-};
 
 void emissiveTri(const Place& at, const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec3& colour)
 {
@@ -369,14 +378,14 @@ void bezel(const Place& at, const glm::vec2& g, const glm::vec3& light, za::Size
 {
     auto&           strips = bezels.strips[places];
     auto&           blocks = bezels.blocks[places];
-    constexpr float c      = 0.8f;                                      // the glass's corner cut
-    const Loop      back   = loop(g + glm::vec2{3.6f}, c + 0.9f, -6.f); // Deep enough to enclose a tilted glass.
+    constexpr float c      = 0.8f;                                            // the glass's corner cut
+    const Loop back = loop(g + glm::vec2{bezelWidth}, c + 0.9f, -bezelDepth); // Deep enough to enclose a tilted glass.
     if (strips.empty())
     {
         const Loop lipIn  = loop(g, c, -0.3f);
         const Loop lipOut = loop(g + glm::vec2{0.7f}, c + 0.3f, 1.3f);
         const Loop front  = loop(g + glm::vec2{2.9f}, c + 0.6f, 1.3f);
-        const Loop edge   = loop(g + glm::vec2{3.6f}, c + 0.9f, 0.6f);
+        const Loop edge   = loop(g + glm::vec2{bezelWidth}, c + 0.9f, 0.6f);
         band(strips, blocks, lipIn, lipOut, -1.f, 0.6f, 1, Part::Lip); // the inner lip, facing in and out
         band(strips, blocks, lipOut, front, 0.f, 1.f, 2, Part::Front); // the front
         band(strips, blocks, front, edge, 1.f, 1.f, 1, Part::Chamfer); // the chamfer
@@ -630,9 +639,9 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
     q.pos = pos;
     vec3_t av{angles.x, angles.y, angles.z}, f, r, u;
     AngleVectors(av, f, r, u);
-    q.right = {r[0], r[1], r[2]};
-    q.up    = {u[0], u[1], u[2]};
-    q.out   = glm::normalize(glm::cross(q.right, q.up)); // (facing back along the gun: as the CRT screens' glass)
+    q.basis[0] = {r[0], r[1], r[2]};
+    q.basis[1] = {u[0], u[1], u[2]};
+    q.basis[2] = glm::normalize(glm::cross(q.basis[0], q.basis[1])); // (facing back along the gun: as the CRT screens' glass)
     const float pixel       = 0.1f * weapons::value(slot, Key::WpnTextScale);
     const int   full        = static_cast<int>(weapons::value(slot, Key::WpnTextFull) + 0.5f);
     const bool  fuel        = weapons::value(slot, Key::WpnTextFuel) != 0.f;
@@ -646,21 +655,23 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
         bezelAngles.y = -bezelAngles.y;
         bezelAngles.z = -bezelAngles.z;
     }
-    const Face screenFace = faceOf(count, full, fuel);
-    if (pixel > 0.f)
+    q.screen               = faceOf(count, full, fuel);
+    q.pixel                = pixel;
+    const glm::vec2 g      = glassHalf(q.screen.places);
+    float           extent = glm::length(glm::vec3{g, xLift});
+    if (pixel > 0.f && bezelScale > 0.f)
     {
-        q.firstVert       = scratch.batch.size();
-        const glm::vec2 g = glassHalf(screenFace.places);
-        const glm::mat3 axes{q.right * pixel, q.up * pixel, q.out * pixel};
-        face({q.pos, axes}, screenFace, g);
-        if (bezelScale > 0.f)
-        {
-            const glm::mat3 turned = axes * localTurn(bezelAngles) * bezelScale;
-            bezel({q.pos + axes * bezelOffset, turned}, g, coil::lightAt(q.pos), static_cast<za::SizeT>(screenFace.places));
-        }
-        q.vertCount = scratch.batch.size() - q.firstVert;
+        const glm::mat3 axes = q.basis * pixel;
+        q.hasBezel           = true;
+        q.trim               = {pos + axes * bezelOffset, axes * localTurn(bezelAngles) * bezelScale};
+        q.light              = coil::lightAt(pos);
+        // Include the deepest corners of the bezel, however it is turned or offset.
+        extent = za::max(extent,
+                         glm::length(bezelOffset) +
+                             bezelScale * glm::length(glm::vec3{g + glm::vec2{bezelWidth}, bezelDepth}));
     }
-    q.seat = CL_SeatIndex();
+    q.radius = pixel * extent + 0.1f;
+    q.seat   = CL_SeatIndex();
     scratch.queued.pushBack(q);
     if (hand == HAND_MAIN || hand == HAND_OFF)
     {
@@ -669,10 +680,10 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
              .slot  = slot,
              .count = count,
              .full  = full,
-             .shown = screenFace.number,
-             .ticks = screenFace.ticks,
+             .shown = q.screen.number,
+             .ticks = q.screen.ticks,
              .fuel  = fuel,
-             .spent = screenFace.spent};
+             .spent = q.screen.spent};
     }
 }
 
@@ -680,15 +691,37 @@ void drawOpaque(const glm::mat4& viewProjection)
 {
     const int seat  = CL_SeatIndex();
     int       index = 0;
-    for (const Queued& q : scratch.queued)
+    for (Queued& q : scratch.queued)
     {
         const int slot = index++; // (seat-shared motion table: keep slot indices distinct across splitscreen seats)
-        if (q.seat != seat || q.vertCount == 0)
+        if (q.seat != seat || q.pixel <= 0.f)
         {
             continue;
         }
-        glm::mat4 now{glm::mat3{q.right, q.up, q.out}};
-        now[3] = glm::vec4{q.pos, 1.f};
+        glm::mat4 now{q.basis};
+        now[3]                  = glm::vec4{q.pos, 1.f};
+        const glm::mat4* motion = text3d::otherScreenMotion(slot, now, &scratch);
+        // The current eye's frustum is only available here. Flat model FOV can extend beyond it.
+        if (!flatplay::active())
+        {
+            vec3_t mins{q.pos.x - q.radius, q.pos.y - q.radius, q.pos.z - q.radius};
+            vec3_t maxs{q.pos.x + q.radius, q.pos.y + q.radius, q.pos.z + q.radius};
+            if (R_CullBox(mins, maxs))
+            {
+                continue;
+            }
+        }
+        if (!q.vertCount)
+        {
+            q.firstVert       = scratch.batch.size();
+            const glm::vec2 g = glassHalf(q.screen.places);
+            face({q.pos, q.basis * q.pixel}, q.screen, g);
+            if (q.hasBezel)
+            {
+                bezel(q.trim, g, q.light, static_cast<za::SizeT>(q.screen.places));
+            }
+            q.vertCount = scratch.batch.size() - q.firstVert;
+        }
         gfx::draw(za::Span<const gfx::Vertex>{scratch.batch.data() + q.firstVert, q.vertCount},
                   viewProjection,
                   {.shade        = gfx::Shade::Color,
@@ -696,7 +729,7 @@ void drawOpaque(const glm::mat4& viewProjection)
                    .depthTest    = true,
                    .depthWrite   = true,
                    .flatModelFov = true,
-                   .prevFromNow  = text3d::otherScreenMotion(slot, now, &scratch)});
+                   .prevFromNow  = motion});
     }
 }
 
