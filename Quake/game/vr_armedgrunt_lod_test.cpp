@@ -253,6 +253,18 @@ void VR_AGLOD_WakeFrame ()
 	{
 		if (G->aglod_trial >= qk::AGLOD_TRIALS)
 		{
+			// A shot can gain velocity after it was linked, before its first physics step.
+			Ent shot = bi::spawn ();
+			const glm::vec3 at (8192.0f, 8192.0f, 8192.0f);
+			shot.set (&qfields::solid, qk::SOLID_BBOX);
+			bi::setorigin (shot, at);
+			const bool still = !bi::movernear (at, 1.0f);
+			shot.set (&qfields::velocity, glm::vec3 (100.0f, 0.0f, 0.0f));
+			const bool moving = bi::movernear (at, 1.0f) != 0.0f;
+			shot.set (&qfields::velocity, glm::vec3 (0.0f));
+			qc::VR_AGT_Check (QS ("movernear sees a shot start and stop before relinking"),
+			                  float (still && moving && !bi::movernear (at, 1.0f)));
+			bi::remove (shot);
 			qc::VR_AGPT_Clear ();
 			bi::tune_set (QS ("vr_agrunt_pose_lod_near"), Str (QI (bi::ftos (G->aglod_keepnear).bits ())));
 			QSETF (p, fld::flags, 735361, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));

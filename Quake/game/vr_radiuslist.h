@@ -29,6 +29,11 @@ public:
 	{
 		return RadiusList (VR_FoundList_Moving (&at.x, radius, minSpeed));
 	}
+	// Existence only. The weapon's broad check needs no list or edict order.
+	[[nodiscard]] static bool anyMoving (const glm::vec3& at, float radius, float minSpeed)
+	{
+		return VR_FindRadius_AnyMoving (&at.x, radius, minSpeed) != 0;
+	}
 	// Everything with a model within `range` of `from`, also as a teleporter shows it, in the cone along `aim` (a unit
 	// vector) of cosine `minCos` (a little wider: test each again).
 	[[nodiscard]] static RadiusList portalCone (const glm::vec3& from, float range, const glm::vec3& aim, float minCos)

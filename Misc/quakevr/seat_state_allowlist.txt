@@ -561,7 +561,6 @@ Quake/vr/vr_emissive.cpp|emissiveScratch Scratch Reusable emissive buffers, rele
 Quake/vr/vr_extmaps.cpp|results Cache Map discovery results belong to the active campaign.
 Quake/vr/vr_findradius.cpp|findradiusTracking Cache Server spatial query tracking follows the edict pool.
 Quake/vr/vr_findradius.cpp|lists Scratch Reusable findradius buffers, released at map change.
-Quake/vr/vr_findradius.cpp|movers Cache The server maintains one moving entity set.
 Quake/vr/vr_findradius.cpp|mayMove Cache Mover lookup accelerates server queries for every player.
 Quake/vr/vr_fireparticles.cpp|emitters Cache Emission state belongs to scene fire sources.
 Quake/vr/vr_flame_wind_test.cpp|scene ClientScene The flame wind test's run, one for all local views, gone with its map.

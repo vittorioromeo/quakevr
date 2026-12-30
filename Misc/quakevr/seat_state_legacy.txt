@@ -1859,7 +1859,7 @@ Quake/vr/vr_fgfx.cpp|flatPass 1
 Quake/vr/vr_fgfx.cpp|glows 1
 Quake/vr/vr_fgfx.cpp|lastTime 1
 Quake/vr/vr_findradius.cpp|@qcvm 9
-Quake/vr/vr_findradius.cpp|@sv 41
+Quake/vr/vr_findradius.cpp|@sv 32
 Quake/vr/vr_findradius.cpp|moverSpeed 1
 Quake/vr/vr_findradius.cpp|stats 1
 Quake/vr/vr_fireparticles.cpp|@cl 11
@@ -4689,8 +4689,6 @@ reviewed:Quake/vr/vr_edictindex.cpp|physCheckWrong 1
 reviewed:Quake/vr/vr_fgfx.cpp|tintOf 1
 reviewed:Quake/vr/vr_findradius.cpp|moverCheck 1
 reviewed:Quake/vr/vr_findradius.cpp|moverDiffs 1
-reviewed:Quake/vr/vr_findradius.cpp|moversFrame 1
-reviewed:Quake/vr/vr_findradius.cpp|moversTurns 1
 reviewed:Quake/vr/vr_fistcontact_test.cpp|fct 1
 reviewed:Quake/vr/vr_flashlight.cpp|beamCost 1
 reviewed:Quake/vr/vr_flashlight.cpp|bobTrace 1

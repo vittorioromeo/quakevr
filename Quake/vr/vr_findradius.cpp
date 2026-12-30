@@ -179,72 +179,6 @@ void dirty(Tracking& t, int e)
     s = stateDirty | stateListed;
 }
 
-// The movers (QC movernear, agent aglod): every edict linked, or its origin, size or solid stored, in this server frame
-// or the last while it was moving (velocity not zero; never a player, a monster or a pusher: findradiusmoving's
-// movers), each listed once a frame. Whatever moves is linked by its physics each frame it moves (SV_PushEntity, the
-// noclip step), so this frame's list and the last's hold every mover findradiusmoving could find, read where it is now;
-// one made this frame that has not moved yet stands where it was made (a shot at its shooter's gun) and is listed from
-// its first move.
-struct Movers
-{
-    za::Vector<int>    now, last; // this frame's, the last's
-    za::Vector<double> at;        // [max_edicts] the server time it was listed this frame (-1: not this frame)
-    auto               members()
-    {
-        return mem::list(now, last, at);
-    }
-};
-mem::Cache<Movers> movers{"findradius movers", mem::Never}; // seat-shared: the server's movers (one server)
-double             moversFrame = -1.;                       // seat-shared: the server's; Movers::now's server time
-int moversTurns = 0; // seat-shared: the server's; frames turned since the lists began (under 2: the last's not whole)
-
-// The movers' lists for the server's frame now (a new frame: this one's becomes the last's).
-[[nodiscard]] Movers* moversNow()
-{
-    if (!sv.qcvm.edicts || sv.qcvm.max_edicts <= 0)
-    {
-        return nullptr;
-    }
-    Movers& m = movers;
-    if (static_cast<int>(m.at.size()) != sv.qcvm.max_edicts)
-    {
-        m.at.assign(static_cast<za::SizeT>(sv.qcvm.max_edicts), -1.);
-        m.now.clear();
-        m.last.clear();
-        moversFrame = sv.qcvm.time;
-        moversTurns = 0;
-    }
-    if (moversFrame != sv.qcvm.time)
-    {
-        m.last.clear();
-        for (int e : m.now)
-        {
-            m.last.pushBack(e);
-        }
-        m.now.clear();
-        moversFrame = sv.qcvm.time;
-        moversTurns = za::min(moversTurns + 1, 2);
-    }
-    return &m;
-}
-
-void moverNote(int e, const edict_t* ent)
-{
-    if (e <= 0 || ent->free || DotProduct(ent->v.velocity, ent->v.velocity) <= 0.f ||
-        ((int)ent->v.flags & (FL_CLIENT | FL_MONSTER)) ||
-        static_cast<int>(ent->v.movetype) == static_cast<int>(MOVETYPE_PUSH))
-    {
-        return;
-    }
-    Movers* m = moversNow();
-    if (!m || e >= static_cast<int>(m->at.size()) || m->at[static_cast<za::SizeT>(e)] == sv.qcvm.time)
-    {
-        return;
-    }
-    m->at[static_cast<za::SizeT>(e)] = sv.qcvm.time;
-    m->now.pushBack(e);
-}
-
 // What findradiusmoving can find (its `wanted` with any speed): in use, moving (velocity not 0), never a player, a
 // monster or a pusher.
 [[nodiscard]] inline bool isMover(const edict_t* ent)
@@ -536,7 +470,7 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
 
 // findradiusmoving's search through the possible movers (MayMove): the listed ones it wants, sorted into edict order;
 // those no longer movers dropped.
-void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za::Vector<edict_t*>& out)
+void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za::Vector<edict_t*>& out, bool any)
 {
     out.clear();
     const int      numEdicts = sv.qcvm.num_edicts;
@@ -564,6 +498,11 @@ void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za:
             if (wanted(ent, org, rad))
             {
                 out.pushBack(ent);
+                // The first query refreshes every box. Finish any compaction we started, too.
+                if (any && !sweep && kept == i)
+                {
+                    return;
+                }
             }
         }
         if (kept != i)
@@ -576,7 +515,7 @@ void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za:
     }
     m.list.resize(kept);
     m.box.resize(kept);
-    if (out.size() > 1)
+    if (!any && out.size() > 1)
     {
         za::quickSort(out.data(), out.data() + out.size());
     }
@@ -621,7 +560,7 @@ void stats_f()
 }
 
 // The search: lists.found, in edict order.
-void search(const float* org, float rad)
+void search(const float* org, float rad, bool any = false)
 {
     rad *= rad;
     const unsigned long long start = ticks();
@@ -647,14 +586,14 @@ void search(const float* org, float rad)
     MayMove*              m     = moverSpeed >= 0.f && t ? mayMoveReady() : nullptr;
     if (m)
     {
-        moverSearch(*t, *m, org, rad, found);
+        moverSearch(*t, *m, org, rad, found, any);
         if (moverCheck)
         {
             za::Vector<edict_t*>& other = lists.candidates; // (the grid's own scratch: gridSearch's after it is read)
             const auto&           mine  = found;
             walk(org, rad, other);
-            bool same = other.size() == mine.size();
-            for (za::SizeT i = 0; same && i < mine.size(); i++)
+            bool same = any ? other.empty() == mine.empty() : other.size() == mine.size();
+            for (za::SizeT i = 0; !any && same && i < mine.size(); i++)
             {
                 same = other[i] == mine[i];
             }
@@ -751,59 +690,17 @@ extern "C" void VR_FoundList_Share(int by)
 extern "C" int VR_FindRadius_AnyMoving(const float* org, float rad, float minSpeed)
 {
     moverSpeed = za::max(0.f, minSpeed);
-    search(org, rad);
+    search(org, rad, true);
     return !lists.found.empty();
 }
 
-// QC movernear: whether findradiusmoving(org, rad, 0) could find anything, from the movers' lists alone (the same test
-// on each listed edict, no search): false only when none of this frame's or the last's movers is within `rad` now.
-// True whenever the lists can't tell (just begun, a map loading). The armed humanoids' think LOD (QC VR_AG_ThinkLod):
-// a far, unseen one's weapon scans skipped on a frame only when nothing moves near it.
 extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
 {
-    Movers* m = moversNow();
-    if (!m || moversTurns < 2 || qcvm != &sv.qcvm)
+    if (qcvm != &sv.qcvm || sv.state != ss_active)
     {
         return 1;
     }
-    const int      count           = sv.qcvm.num_edicts;
-    const float    r2              = rad * rad;
-    const MoverBox sphere          = sphereBox(org, ZA_MATH_FABSF(rad));
-    const MayMove& listed          = mayMove;
-    const bool     boxes           = mayMoveKnown(listed);
-    moverSpeed                     = 0.f;
-    bool                   near    = false;
-    const za::Vector<int>* both[2] = {&m->now, &m->last};
-    for (const za::Vector<int>* list : both)
-    {
-        for (int e : *list)
-        {
-            const int slot = boxes ? listed.slot[static_cast<za::SizeT>(e)] : 0;
-            if (slot && apart(listed.box[static_cast<za::SizeT>(slot - 1)], sphere))
-            {
-                continue; // (MayMove: its middle is not near, its edict not read)
-            }
-            if (e < count && wanted(findradiusEdictAt(e), org, r2))
-            {
-                near = true;
-                break;
-            }
-        }
-        if (near)
-        {
-            break;
-        }
-    }
-    if (moverCheck)
-    {
-        bool reference = false;
-        for (int i = 1; i < count && !reference; ++i)
-            reference = wanted(findradiusEdictAt(i), org, r2);
-        if (reference != near && ++moverDiffs <= 8)
-            Con_Printf("findradius movers: near %d, the walk %d\n", near, reference);
-    }
-    moverSpeed = -1.f;
-    return near ? 1 : 0;
+    return VR_FindRadius_AnyMoving(org, rad, 0.f);
 }
 
 extern "C" void VR_FindRadius_Dirty(edict_t* ed)
@@ -825,7 +722,6 @@ extern "C" void VR_FindRadius_Linked(edict_t* ed)
     {
         return;
     }
-    moverNote(e, ed);
     if (isMover(ed))
     {
         mayMoveAdd(e);
@@ -851,8 +747,6 @@ extern "C" void VR_FindRadius_Reset()
     if (sv.qcvm.edicts && sv.qcvm.max_edicts > 0)
     {
         resetAll(findradiusTracking);
-        Movers& m = movers;
-        m.at.clear(); // (the movers' lists begin again: movernear can't tell for two frames)
         MayMove& mm = mayMove;
         mm.slot.clear(); // (every edict read again at the next search)
     }
@@ -893,7 +787,6 @@ void markDirty(int e)
     if (t && e < static_cast<int>(t->state.size()))
     {
         dirtied(*t, e);
-        moverNote(e, findradiusEdictAt(e));
     }
 }
 

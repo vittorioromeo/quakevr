@@ -797,8 +797,7 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 {
 	QCPP_FN (VR_AGS_Projectiles);
 	float ternary, ternary_77513;
-	// if(findradiusmoving(p.origin, 128 + VR_AG_LINE_REACH, 0) == world)
-	if (!RadiusList::moving (E (p)->origin, 320.0f, 0.0f).next ())
+	if (!RadiusList::anyMoving (E (p)->origin, 320.0f, 0.0f))
 	{
 		// (the throw scan's first look settled too: vr_qc_scan_share)
 		G->vr_ags_quiet = p;

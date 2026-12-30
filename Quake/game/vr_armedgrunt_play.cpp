@@ -1553,9 +1553,7 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 	{
 		return 0.0f;
 	}
-	// float none = findradiusmoving(p.origin, 48 + VR_AG_LINE_REACH, 99) == world;
-	float none = !RadiusList::moving (E (p)->origin, 240.0f, 99.0f).next ();
-	if (none != 0.0f)
+	if (!RadiusList::anyMoving (E (p)->origin, 240.0f, 99.0f))
 	{
 		return 0.0f;
 	}

@@ -1619,9 +1619,7 @@ void PF_heldbox()
         box3d::heldBox(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(lo), geom::vec(hi), G_FLOAT(OFS_PARM3)));
 }
 
-// float movernear(vector org, float rad): 1 when VR_FoundList_Moving(org, rad, 0) could find something (a mover of this
-// frame's or the last's within rad now; or the lists can't tell yet), 0 when nothing moves within rad
-// (VR_FindRadius_MoverNear: no search). The armed humanoids' think LOD (QC VR_AG_ThinkLod).
+// VR_AG_ThinkLod must see the same movers as the weapon scan, including velocity changes before the next link.
 void PF_movernear()
 {
     G_FLOAT(OFS_RETURN) = static_cast<float>(VR_FindRadius_MoverNear(G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1)));
