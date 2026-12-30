@@ -24,6 +24,7 @@ struct PoseVertex
 {
 	vec3 pos;
 	vec3 nor;
+	float ao;
 };
 
 #if POSEVERTTYPE == 1 // PV_IQM (Skeletal)
@@ -49,7 +50,8 @@ struct PoseVertex
 			blendmat += BonePoses[pose + uint(in_indices.w)] * in_weights.w;
 		}
 		mat4x3 anim = transpose(blendmat);
-		return PoseVertex((anim * vec4(bind_pos, 1.0)).xyz, (anim * vec4(in_nor.xyz, 0.0)).xyz); // the IQM bind pose (bind_pos)
+		// Ragdoll occlusion is negated in the fourth byte of the bind normal.
+		return PoseVertex((anim * vec4(bind_pos, 1.0)).xyz, (anim * vec4(in_nor.xyz, 0.0)).xyz, in_nor.w < 0.0 ? -in_nor.w : 1.0);
 	}
 
 #else // PV_QUAKE1 || PV_MD3
@@ -85,9 +87,12 @@ struct PoseVertex
 		ret.nor.x = coslng * sinlat;
 		ret.nor.y = sinlng * sinlat;
 		ret.nor.z = coslat;
+		ret.ao = 1.0;
 		return ret;
 #else // PV_QUAKE1
-		return PoseVertex(Dequantised(vec3((data.xxx >> uvec3(0, 8, 16)) & 255u), pose + uint(ALIAS_VERTEX_ID)), unpackSnorm4x8(data.y).xyz); // QVR: dequantised
+		// Pose occlusion is the fourth position byte, except on muzzle flashes (gl_mesh.c).
+		float ao = (data.y & 0x80000000u) != 0u ? 1.0 : float(data.x >> 24) * (1.0 / 255.0);
+		return PoseVertex(Dequantised(vec3((data.xxx >> uvec3(0, 8, 16)) & 255u), pose + uint(ALIAS_VERTEX_ID)), unpackSnorm4x8(data.y).xyz, ao); // QVR: dequantised
 #endif // POSEVERTTYPE
 	}
 
@@ -105,6 +110,7 @@ struct PoseVertex
 // declarations (after the instance buffer).
 #include "common/framedata.glsl"
 #include "lighting/lights.glsl"
+#if !QVR_DEPTH_ONLY && !WOUNDPAINT
 layout(location=14) out vec3 out_vlight;
 layout(location=15) out vec3 out_vdyn;
 vec3 VertexLights(vec3 pos, vec3 n)
@@ -146,16 +152,19 @@ float r_avertexnormal_dot(vec3 vertexnormal, vec3 dir) // from MH
 	else
 		return 1.0 + d;
 }
+#endif
 
+#if !QVR_DEPTH_ONLY
 #if MODE == ALIASSHADER_NOPERSP // QVR: ES without the extension: w-multiplied
 	layout(location=0) noperspective out vec2 out_texcoord;
 #else
 	layout(location=0) out vec2 out_texcoord;
 #endif
-layout(location=1) out vec4 out_color;
 layout(location=2) out vec3 out_pos;
 // the alias vertex shader's Quake VR outputs
 layout(location=3) out vec3 out_nor; // QVR: per-pixel dynamic lights (vr/vr_lighting.cpp)
+#if !WOUNDPAINT
+layout(location=1) out vec4 out_color;
 layout(location=2, component=3) out float out_depth; // QVR
 layout(location=4) noperspective out vec2 out_coord; // QVR
 layout(location=7) flat out float out_glow; // QVR
@@ -172,9 +181,11 @@ layout(location=11) out vec3 out_restpos; // QVR: flesh dents (vr/vr_dents.cpp):
 layout(location=12) out vec4 out_restnor; // QVR: ... its normal there, and its flesh (w: 0 a weapon)
 // the alias vertex shader's Quake VR outputs
 layout(location=13) out vec4 out_stump; // QVR: a ragdoll's stumps (StumpFlesh): xyz the rest pose's place (units), w how near a cut joint (1: inst.Stump.y; 2 none)
-#include "common/temporal.glsl" // temporal AA's motion vectors (vr/vr_temporal.cpp): each vertex's world position kept a frame
 // The vertex's clip position a frame ago (0: it does not move by itself; the camera's motion comes from the depth).
 layout(location=6) out vec4 out_prevclip;
+#endif // !WOUNDPAINT
+#endif // !QVR_DEPTH_ONLY
+#include "common/temporal.glsl" // temporal AA's motion vectors (vr/vr_temporal.cpp): each vertex's world position kept a frame
 #if !LAYERED && !WOUNDPAINT
 QVR_BUFFER(13) writeonly buffer MotionCurBuffer { vec4 MotionCur[]; };
 QVR_BUFFER(14) readonly buffer MotionPrevBuffer { vec4 MotionPrev[]; };
@@ -193,10 +204,16 @@ void main()
 {
 	InstanceData inst = instances[ALIAS_INSTANCE_ID];
 #if !QVR_DEPTH_ONLY
+	out_texcoord = in_uv;
+#endif
+#if QVR_DEPTH_ONLY || WOUNDPAINT
+	// Dents still deform the mesh, but these paths do not shade the dent.
+	vec3 out_restpos;
+	vec4 out_restnor;
+#else
 	out_glow = inst.Glow.x; // QVR
 	out_fbboost = inst.Glow.z; // QVR
 	out_pdepth = inst.Glow.w; // QVR: parallax mapping's depth (vr_parallax_models)
-	out_texcoord = in_uv;
 #endif
 // a jointed hand on a bare forearm (vr/vr_view.cpp skinTint: SkinTint.w < 0): its end inside the arm (bind x below
 // SkinTintRange.x) folded onto the wrist's middle line (SkinTintRange.yz), a cone within the arm however the wrist
@@ -207,7 +224,10 @@ void main()
 		bind_pos.yz = inst.SkinTintRange.yz;
 #endif // a bare forearm's hand's end inside the arm folded in (vr/vr_view.cpp skinTint)
 	PoseVertex pose1 = GetPoseVertex(uint(inst.Pose1));
-	PoseVertex pose2 = GetPoseVertex(uint(inst.Pose2));
+	PoseVertex pose2 = pose1;
+	// A spline can still give Pose2 weight when the two-pose blend is zero.
+	if (inst.Pose2 != inst.Pose1 && (inst.Blend != 0.0 || inst.Smooth.w != 0))
+		pose2 = GetPoseVertex(uint(inst.Pose2));
 	mat4x3 worldmatrix = transpose(mat3x4(inst.WorldMatrix[0], inst.WorldMatrix[1], inst.WorldMatrix[2]));
 // r_lerpmodels 3: along a spline through four poses, the limbs swung round their joints
 	vec3 lerpedPos = mix(pose1.pos, pose2.pos, inst.Blend);
@@ -247,7 +267,7 @@ void main()
 	if (inst.Dent.y > 0.5)
 	{
 #if POSEVERTTYPE == 1
-		PoseVertex rest = PoseVertex(in_pos, in_nor.xyz);
+		PoseVertex rest = PoseVertex(in_pos, in_nor.xyz, 1.0);
 #else
 		PoseVertex rest = GetPoseVertex(0u);
 #endif
@@ -282,7 +302,12 @@ void main()
 	vec3 lerpedVert = (worldmatrix * vec4(lerpedPos, 1.0)).xyz;
 	QVR_CLIP(0, dot(vec4(lerpedVert, 1.0), ShadowClip)); // QVR: virtual light exit plane
 	QVR_CLIP(1, dot(vec4(lerpedVert, 1.0), inst.PortalClip)); // QVR: split model
-#if LAYERED // QVR: the face this draw is for
+#if WOUNDPAINT
+	// The fragment only needs the skin coordinates, position and normal.
+	out_pos = lerpedVert - EyePos;
+	out_nor = mat3(worldmatrix) * mix(pose1.nor, pose2.nor, inst.Blend); // QVR
+	float out_woundside;
+#elif LAYERED // QVR: the face this draw is for
 	uint face = FaceDraws[gl_InstanceIndex] >> 16;
 	gl_Position = FaceViewProj[face] * vec4(lerpedVert, 1.0);
 	gl_ViewportIndex = int(face);
@@ -291,9 +316,9 @@ void main()
 	gl_Position = ViewProj * vec4(flatfov ? FlatFovPoint(lerpedVert, EyePos, vec3(ViewProj[0][3], ViewProj[1][3], ViewProj[2][3]), vec3(FlatFovScale, FlatFovNear, FlatFovFar)) : lerpedVert, 1.0);
 #endif
 // The plain depth pass has no fragment shader. Keep its exact position and clip distances above.
-#if !QVR_DEPTH_ONLY
+#if !QVR_DEPTH_ONLY && !WOUNDPAINT
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where this vertex was drawn a frame ago
-#if !LAYERED && !WOUNDPAINT
+#if !LAYERED
 	// The eyes share world-space positions. In multiview only view 0 stores them.
 	if ((QVR_SETTINGS & QVR_NO_MOTION) == 0u && QVR_VIEW == 0 && inst.Motion.x >= 0)
 		MotionCur[inst.Motion.x + ALIAS_VERTEX_ID] = vec4(lerpedVert, 1.0);
@@ -317,7 +342,7 @@ void main()
 	vec3 shadevector = orientation * lightdir;
 	out_instance = ALIAS_INSTANCE_ID; // QVR: its instance (a layered shadow draw's: FaceDraws)
 	out_morph = inst.Ambient[2].w; // QVR
-	out_vao = inst.AO.y > 0. ? max(1.0 - inst.AO.y * (1.0 - mix(PoseAO(uint(inst.Pose1)), PoseAO(uint(inst.Pose2)), inst.Blend)), 0.0) : 1.0; // QVR
+	out_vao = inst.AO.y > 0. ? max(1.0 - inst.AO.y * (1.0 - mix(pose1.ao, pose2.ao, inst.Blend)), 0.0) : 1.0; // QVR
 	out_morphpos = vec4(lerpedPos, 0.0); // QVR: the pose's space (Morph scales it to the model's units)
 #if POSEVERTTYPE == 1
 	if (inst.Ambient[2].w != 0.0) // QVR: a skeletal model morphing (your armour's plates): its rest pose, so the noise rides it
@@ -369,28 +394,16 @@ void main()
 	}
 	else
 		out_vlight = out_vdyn = vec3(0.0);
-// which side's wound mask a vertex reads (vr/vr_wounds.cpp): your body's arms and legs share their skin's texels,
-// mirrored, so its mask is two layers, the left side's (with the middle's) and the right side's; a vertex's side is its
-// heaviest bone's (InstanceData's WoundSide.xy: the right side's bones). A triangle's corners are all on one side.
-	out_woundside = 0.0;
-#if POSEVERTTYPE == 1
-	if (inst.WoundSide.x + inst.WoundSide.y > 0.5)
-	{
-		int bone = HeaviestBone();
-		uint bits = bone < 24 ? uint(inst.WoundSide.x) >> uint(bone) : bone < 48 ? uint(inst.WoundSide.y) >> uint(bone - 24) : 0u;
-		out_woundside = float(bits & 1u);
-	}
-#endif
 	out_stump = vec4(0.0, 0.0, 0.0, 2.0); // QVR: a ragdoll's stumps (inst.Stump: vr/vr_ragdoll.cpp stumpLook): how near a joint cut
 #if POSEVERTTYPE == 1
 	if (inst.Stump.x > 0.5) // ... its bone's vertices shrunk to it (neckShrink): any of them there, this one's too
 	{
-		uint cuts = uint(inst.Stump.x);
+		uint cuts = uint(inst.Stump.x) & 0xFFFFFFu;
 		float near = 2.0;
-		for (uint c = 0u; c < 24u; c++)
+		while (cuts != 0u)
 		{
-			if ((cuts & (1u << c)) == 0u)
-				continue;
+			uint c = uint(findLSB(cuts));
+			cuts &= cuts - 1u;
 			mat3x4 sb = BonePoses[uint(inst.Pose1) + c];
 			float sk = length(vec3(sb[0].x, sb[1].x, sb[2].x));
 			if (sk < 1e-6) // (a hidden bone's: all of it at nothing)
@@ -414,6 +427,20 @@ void main()
 		out_retroset += float(bits.x & 1u) + 2.0 * float(bits.y & 1u);
 	}
 #endif // its retro textures' set (your body's: by part, vr/vr_retro.cpp)
+#endif // !QVR_DEPTH_ONLY && !WOUNDPAINT
+#if !QVR_DEPTH_ONLY
+// which side's wound mask a vertex reads (vr/vr_wounds.cpp): your body's arms and legs share their skin's texels,
+// mirrored, so its mask is two layers, the left side's (with the middle's) and the right side's; a vertex's side is its
+// heaviest bone's (InstanceData's WoundSide.xy: the right side's bones). A triangle's corners are all on one side.
+	out_woundside = 0.0;
+#if POSEVERTTYPE == 1
+	if (inst.WoundSide.x + inst.WoundSide.y > 0.5)
+	{
+		int bone = HeaviestBone();
+		uint bits = bone < 24 ? uint(inst.WoundSide.x) >> uint(bone) : bone < 48 ? uint(inst.WoundSide.y) >> uint(bone - 24) : 0u;
+		out_woundside = float(bits & 1u);
+	}
+#endif
 #if WOUNDPAINT // QVR: drawn into its wound mask (vr/vr_wounds.cpp), laid out by the skin's coordinates
 	gl_Position = vec4(in_uv * 2.0 - 1.0, 0.0, 1.0);
 	if (inst.WoundSide.z > 0.5 && abs(out_woundside - (inst.WoundSide.z - 1.0)) > 0.5) // the other side's: not in this layer

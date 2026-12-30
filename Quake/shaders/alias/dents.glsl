@@ -15,15 +15,18 @@ float DentDepth(vec3 p, vec3 rn, uint first, uint count, float reach, out float 
 	for (uint k = 0u; k < count; k++)
 	{
 		uint i = first + 3u * k;
-		vec4 c = Dents[i], m = Dents[i + 1u], a = Dents[i + 2u];
+		vec4 m = Dents[i + 1u];
 		float face = smoothstep(-0.1, 0.45, dot(rn, m.xyz));
+		if (face <= 0.0)
+			continue;
+		vec4 c = Dents[i], a = Dents[i + 2u];
 		vec3 d = p - c.xyz;
 		float squash = 1.0 - 1.0 / max(a.w, 1.0);
 		vec3 q = d - a.xyz * (dot(d, a.xyz) * squash);
 		float rr = c.w * c.w;
 		float off = dot(q, m.xyz); // off its surface (in front of it, behind it): flattened, a gun held before the chest left out
 		float t2 = (dot(q, q) + 3.0 * off * off) / rr;
-		if (face <= 0.0 || t2 >= reach * reach)
+		if (t2 >= reach * reach)
 			continue;
 		t = min(t, sqrt(t2) / face);
 		if (t2 < 1.0)

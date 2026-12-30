@@ -4,9 +4,13 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst) { return pos; }
 // QVR: the recoil steadied (vr/vr_render.cpp): the pose blended towards frame 0 (Padding: the zero pose times the
 // vertex count, the blend * 255 in the top byte). A muzzle flash's vertex (the top bit of its normal's 4th byte,
 // gl_mesh.c) keeps the flash's size: moved only as far as the gun vertex it rides on (its 4th bytes) is steadied.
+vec3 PackedPos(uint index, uint packed)
+{
+	return Dequantised(vec3((uvec3(packed) >> uvec3(0, 8, 16)) & 255u), index);
+}
 vec3 PackedPos(uint index)
 {
-	return Dequantised(vec3((PackedPosNor[ALIAS_POSE_BASE + index].xxx >> uvec3(0, 8, 16)) & 255u), index); // dequantised (vr_mdldequant.cpp)
+	return PackedPos(index, PackedPosNor[ALIAS_POSE_BASE + index].x);
 }
 vec3 ZeroBlend(vec3 pos, InstanceData inst)
 {
@@ -16,7 +20,7 @@ vec3 ZeroBlend(vec3 pos, InstanceData inst)
 	float blend = float(uint(inst.Padding) >> 24) / 255.0;
 	uvec2 z = PackedPosNor[ALIAS_POSE_BASE + zero + uint(ALIAS_VERTEX_ID)];
 	if ((z.y & 0x80000000u) == 0u)
-		return mix(pos, PackedPos(zero + uint(ALIAS_VERTEX_ID)), blend);
+		return mix(pos, PackedPos(zero + uint(ALIAS_VERTEX_ID), z.x), blend);
 	uint ref = (z.x >> 24) | ((z.y >> 16) & 0x7F00u);
 	vec3 gun = mix(PackedPos(uint(inst.Pose1) + ref), PackedPos(uint(inst.Pose2) + ref), inst.Blend);
 	return pos - (gun - PackedPos(zero + ref)) * blend;
@@ -257,17 +261,4 @@ vec3 RigRebuild(uint base, vec3 pos, inout vec3 nor)
 	return pos;
 }
 
-// QVR: the model's own occlusion at this vertex in a pose (vr/vr_ao.cpp: 1 open), in its position's 4th byte
-// (gl_mesh.c); a muzzle flash's vertex keeps its gun vertex there (the flag in its normal's 4th byte): none.
-float PoseAO(uint pose)
-{
-	uvec2 data = PackedPosNor[ALIAS_POSE_BASE + pose + uint(ALIAS_VERTEX_ID)];
-	return (data.y & 0x80000000u) != 0u ? 1.0 : float(data.x >> 24) * (1.0 / 255.0);
-}
-#elif POSEVERTTYPE == 1 // PV_IQM
-// QVR: a ragdoll's skinned model's occlusion (vr/vr_ragdoll.cpp: its .mdl's over all its poses), negated in its normal's
-// 4th byte; 0 (every other skeletal model): none.
-float PoseAO(uint pose) { return in_nor.w < 0.0 ? -in_nor.w : 1.0; }
-#else
-float PoseAO(uint pose) { return 1.0; }
-#endif
+#endif // POSEVERTTYPE == 0

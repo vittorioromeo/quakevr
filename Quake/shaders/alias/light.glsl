@@ -20,7 +20,8 @@
 		vec2 ts = vec2(textureSize(SkinMaskTex, 0));
 		vec4 mx = vec4(0.5), my = vec4(0.5);
 		vec2 dhem = vec2(0.0);
-		if (glove.w > 0.0 && gm > 0.3)
+		// Painted leather replaces the seams. Only its hem needs the mask's slope.
+		if (glove.w > 0.0 && gm > 0.3 && (gpaint <= 0.5 || (hem > 0.0 && hem < 1.0)))
 		{
 			mx = textureGrad(SkinMaskTex, uv + vec2(1.0 / ts.x, 0.0), duvdx, duvdy);
 			my = textureGrad(SkinMaskTex, uv + vec2(0.0, 1.0 / ts.y), duvdx, duvdy);

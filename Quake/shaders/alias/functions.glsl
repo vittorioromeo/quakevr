@@ -301,9 +301,8 @@ float WoundNoise(vec2 p)
 
 // A fine mask (wi.x: -(its layer + 1)) read bilinearly, kept inside its region (wi.yz texels from the corner). Your
 // body's right side reads its other layer, the last (vr/vr_wounds.cpp: its arms and legs share their skin's texels).
-vec4 WoundFine(vec2 uv, vec4 wi)
+vec4 WoundFine(vec2 uv, vec4 wi, ivec3 size)
 {
-	ivec3 size = textureSize(WoundMasksFine, 0);
 	vec2 p = clamp(clamp(uv, 0.0, 1.0) * wi.yz, vec2(0.5), wi.yz - 0.5) / vec2(size.xy);
 	return textureLod(WoundMasksFine, vec3(p, in_woundside > 0.5 ? float(size.z - 1) : -wi.x - 1.0), 0.0); // (one level: in a per-pixel branch)
 }
@@ -348,7 +347,8 @@ Wounds WoundsAt(vec2 uv, vec3 skin)
 	float h, spot, flick, soft;
 	if (fine) // smooth: the values' own ramps over their edges, noise for the char's colour and the embers
 	{
-		m = WoundFine(uv, wi);
+		ivec3 fineSize = textureSize(WoundMasksFine, 0);
+		m = WoundFine(uv, wi, fineSize);
 		m.r = max(m.r, WoundOther(uv, wi)); // (its relief its own wounds' alone: the rest lies on the skin)
 		if (m == vec4(0.0))
 			return w;
@@ -361,7 +361,6 @@ Wounds WoundsAt(vec2 uv, vec3 skin)
 		soft = 1.0;
 		if (Water3.z + Water3.w > 0.0 && m.r + m.g > 0.0)
 		{
-			ivec3 fineSize = textureSize(WoundMasksFine, 0);
 			vec2 e = 1.5 / wi.yz; // central differences, a texel and a half each way (soft rims)
 			w.slope = vec2(WoundHeight(uv + vec2(e.x, 0.0), wi, fineSize) - WoundHeight(uv - vec2(e.x, 0.0), wi, fineSize),
 				WoundHeight(uv + vec2(0.0, e.y), wi, fineSize) - WoundHeight(uv - vec2(0.0, e.y), wi, fineSize)) / (2.0 * e);

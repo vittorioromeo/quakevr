@@ -113,7 +113,10 @@ float PaintLiquid(vec3 p, vec4 s0, vec4 s3, vec4 s4)
 {
 	if (p.z > s0.z + 1.5)
 		return 0.0;
-	float under = s0.z - p.z + (PaintNoise(p * 0.45 + s3.w) - 0.5) * 3.0;
+	float under = s0.z - p.z;
+	if (under < -1.5) // above even the highest crest
+		return 0.0;
+	under += (PaintNoise(p * 0.45 + s3.w) - 0.5) * 3.0;
 	if (under < 0.0)
 		return 0.0;
 	float val = clamp(0.5 + 0.5 * under / s0.w, 0.0, 1.0);

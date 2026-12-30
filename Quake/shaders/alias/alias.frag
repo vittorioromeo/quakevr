@@ -309,8 +309,8 @@ void main()
 #else
 	result.rgb = mix(result.rgb, result.rgb * light, result.a); // light: the model's own (QVR_ALIAS_FS_LIGHT)
 #endif
-	result.rgb += spec; // QVR
 #if !QVR_ALIAS_LEAN
+	result.rgb += spec; // QVR
 	if ((QVR_SETTINGS & QVR_MODEL_NO_WOUNDS) == 0u)
 		result.rgb += WoundSheen(wounds, bumped); // QVR: wet blood and water shine
 #endif
