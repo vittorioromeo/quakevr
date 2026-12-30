@@ -19,7 +19,9 @@ QVR_BLOCK
 #define RainLight QVR_2D(RainLight_)
 QVR_VIEW_IMAGE(QVR_VI_RAIN_MAP) isampler2D RainMap; // (QVR_WET_UNIT)
 layout(location = 0) flat out vec4 vColor; // premultiplied
+#ifdef RAIN_SPLASH
 layout(location = 1) out vec3 vRing;       // xy over a ring's square (-1..1), z its radius (0: a solid streak)
+#endif
 
 uint RainPcg(uint v)
 {
@@ -89,7 +91,9 @@ void main()
 {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     vColor = vec4(0.0);
+#ifdef RAIN_SPLASH
     vRing = vec3(0.0);
+#endif
     uint id = uint(QVR_INSTANCE) * 2654435761u + uint(Box.w);
     vec4 r = RainRand4(id);
     float B = 2.0 * Box.x;

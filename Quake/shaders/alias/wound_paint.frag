@@ -47,19 +47,26 @@ float PaintWound(vec3 v, vec3 nrm, vec4 s0, vec4 s1, vec4 s3, vec4 s4)
 	e = dot(e, e) > 1e-4 ? normalize(e) : normalize(cross(a, abs(a.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
 	vec2 k = vec2(dot(q, e) / max(s4.z, 1.0), dot(q, cross(a, e)));
 	float r = length(k);
-	if (abs(h) <= s4.x)
+	// Drops reach at most (2.0 + 0.22) radii. The run below can extend much farther.
+	if (abs(h) <= s4.x && r < 2.25 * r0)
 	{
-		// 6..9 spikes of their own widths and lengths round a round middle, the edge ragged
-		float spikes = 6.0 + floor(PaintHash(seed) * 4.0);
-		float sa = (atan(k.y, k.x) / 6.2831853 + 0.5) * spikes + PaintHash(seed + 1.7);
-		float si = mod(floor(sa), spikes);
-		float width = 0.55 + 0.4 * PaintHash(seed + si * 3.3);
-		float prof = max(1.0 - abs(fract(sa) - 0.5) / (0.5 * width), 0.0);
-		float len = 0.55 + 0.75 * PaintHash(seed + si * 7.13);
-		float rag = 1.0 + 0.25 * (PaintHash(seed + floor(sa * 5.0) * 1.31) - 0.5);
-		float rs = r0 * (0.5 + 0.5 * len * prof) * rag;
-		if (r < rs)
-			val = mix(0.5, 1.0, clamp(1.0 - r / (0.8 * r0), 0.0, 1.0));
+		// Maximum spike length is 1.15 * 1.125 radii.
+		if (r == 0.0)
+			return 1.0; // the centre, where atan(0, 0) has no direction
+		if (r < 1.3 * r0)
+		{
+			// 6..9 spikes of their own widths and lengths round a round middle, the edge ragged
+			float spikes = 6.0 + floor(PaintHash(seed) * 4.0);
+			float sa = (atan(k.y, k.x) / 6.2831853 + 0.5) * spikes + PaintHash(seed + 1.7);
+			float si = mod(floor(sa), spikes);
+			float width = 0.55 + 0.4 * PaintHash(seed + si * 3.3);
+			float prof = max(1.0 - abs(fract(sa) - 0.5) / (0.5 * width), 0.0);
+			float len = 0.55 + 0.75 * PaintHash(seed + si * 7.13);
+			float rag = 1.0 + 0.25 * (PaintHash(seed + floor(sa * 5.0) * 1.31) - 0.5);
+			float rs = r0 * (0.5 + 0.5 * len * prof) * rag;
+			if (r < rs)
+				val = mix(0.5, 1.0, clamp(1.0 - r / (0.8 * r0), 0.0, 1.0));
+		}
 		for (int j = 0; j < 5; j++) // drops spattered round it
 		{
 			float fj = float(j);
@@ -104,6 +111,8 @@ float PaintBurn(vec3 v, vec3 p, vec3 nrm, vec4 s0, vec4 s1, vec4 s3, vec4 s4, bo
 // in patches (lava, slime eating in).
 float PaintLiquid(vec3 p, vec4 s0, vec4 s3, vec4 s4)
 {
+	if (p.z > s0.z + 1.5)
+		return 0.0;
 	float under = s0.z - p.z + (PaintNoise(p * 0.45 + s3.w) - 0.5) * 3.0;
 	if (under < 0.0)
 		return 0.0;

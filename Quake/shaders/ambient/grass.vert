@@ -148,17 +148,19 @@ void main()
 	float maxBend = GrassParams3.z;
 
 #if GRASS_SHADOW
-	float dist = length(rootPos - GrassShadowReach.xyz); // (you: no eye's frame data in a shadow pass)
+	// No eye data in a shadow pass. Reject blades outside the reach before thinning.
+	vec3 fromReach = rootPos - GrassShadowReach.xyz;
+	if (dot(fromReach, fromReach) > GrassShadowReach.w * GrassShadowReach.w)
+	{
+		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+		return;
+	}
+	float dist = length(fromReach);
 #else
 	float dist = length(rootPos - EyePos);
 #endif
-	float wide;
-	float distFade = GrassSize(seed, dist, wide);
-	if (clip)
-	{
-		wide = 1.0;
-		distFade = 1.0 - smoothstep(GrassParams1.x, maxDist, dist);
-	}
+	float wide = 1.0;
+	float distFade = clip ? 1.0 - smoothstep(GrassParams1.x, maxDist, dist) : GrassSize(seed, dist, wide);
 	if (distFade <= 0.001)
 	{
 		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -168,15 +170,6 @@ void main()
 		out_fire = vec4(0.0);
 		return;
 	}
-#if GRASS_SHADOW
-	// (a blade past the reach left out: past the clip volume, its triangles culled)
-	vec3 fromReach = rootPos - GrassShadowReach.xyz;
-	if (dot(fromReach, fromReach) > GrassShadowReach.w * GrassShadowReach.w)
-	{
-		gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-		return;
-	}
-#endif
 
 	int numVerts = segments * 2 + 1;
 	bool isTip = (gl_VertexIndex >= numVerts - 1);

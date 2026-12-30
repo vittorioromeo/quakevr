@@ -16,7 +16,7 @@ void main()
 	vec4 layer = texture(AlphaLayer, uv + Time / 8.0);
 	result.rgb = mix(result.rgb, layer.rgb, layer.a);
 	result.rgb = mix(result.rgb, SkyFog.rgb, SkyFog.a);
-	result.rgb = QvrSkyFlash(result.rgb, normalize(vec3(in_dir.xy, in_dir.z / 3.0))); // QVR: lightning (the way there, not flattened)
+	result.rgb = QvrSkyFlash(result.rgb, vec3(in_dir.xy, in_dir.z / 3.0)); // QVR: lightning (the way there, not flattened)
 	out_fragcolor = result;
 	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
 }

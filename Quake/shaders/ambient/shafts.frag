@@ -44,6 +44,8 @@ void main()
     }
     f *= smoothstep(Params2.z * 0.2, Params2.z, dist);      // none at the eye (walking through a shaft)
     f *= 1.0 - smoothstep(Params.z * 0.75, Params.z, dist); // nor far off
+    if (f <= 0.0)
+        discard;
     if (Params.w > 0.0)
     {
         // Dust drifting through the light: 3D value noise anchored in the world, drifting down and along.

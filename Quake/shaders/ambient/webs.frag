@@ -26,7 +26,9 @@ void main()
 	vec4 t = texture(Tex, in_uv);
 	float a = t.a * in_color.a;
 	vec3 lit = t.rgb * in_color.rgb * 2.0;
-	if (in_fire > -1.0)
+	if (t.a < 0.004)
+        discard; // fire glow also needs a visible thread (alpha above 0.02)
+    if (in_fire > 0.0)
 	{
 		// (the front's unevenness small beside the grass's: a web is a hand or two across, and what the front leaves
 		// behind for a moment hangs in the air)

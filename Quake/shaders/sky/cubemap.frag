@@ -28,11 +28,14 @@ void main()
 	out_fragcolor = texture(Skybox, in_dir);
 #endif
 	out_fragcolor.rgb = mix(out_fragcolor.rgb, SkyFog.rgb, SkyFog.a);
-	out_fragcolor.rgb = QvrSkyFlash(out_fragcolor.rgb, normalize(vec3(in_dir.z, -in_dir.x, in_dir.y))); // QVR: lightning
+	out_fragcolor.rgb = QvrSkyFlash(out_fragcolor.rgb, vec3(in_dir.z, -in_dir.x, in_dir.y)); // QVR: lightning
 #if DITHER
-	out_fragcolor.rgb = sqrt(out_fragcolor.rgb);
-	if (ScreenDither != 0.) out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither; // QVR: 0 in the eyes (vr_dither: VR_SceneDither): no noise made to be multiplied by 0
-	out_fragcolor.rgb *= out_fragcolor.rgb;
+	if (ScreenDither != 0.)
+	{
+		out_fragcolor.rgb = sqrt(out_fragcolor.rgb);
+		out_fragcolor.rgb += SCREEN_SPACE_NOISE() * ScreenDither;
+		out_fragcolor.rgb *= out_fragcolor.rgb;
+	}
 #else
 	if (ScreenDither != 0.) out_fragcolor.rgb += QvrScreenDither(out_fragcolor.rgb, ScreenDither); // QVR: 0 in the eyes (vr_dither: VR_SceneDither), but drawn straight into an image (negative: the eyes' own dither); no noise made to be multiplied by 0
 #endif
