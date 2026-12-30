@@ -336,8 +336,9 @@ extern "C"
         float barrel[4]; // a hot gun barrel's glow (vr_hotblade.cpp barrelInstance; the shaders' Barrel): 1 + its
                          // mask's place in BarrelMasks (1 + first word; 1 alone: no mask; 0: not a barrel), its ramp
                          // along the rest pose's x (x * [1] + [2]), [3] 1: the mask shown flat (painted)
-        float recolor[4][4]; // an armed humanoid's recolour by its weapon (vr_humlook.cpp instanceRows; the shaders' Recolor):
-                             // the clothes' and the pack's colours, their lightness and tint, the mask ([3][0] 0: none)
+        float recolor[4][4]; // an armed humanoid's recolour by its weapon (vr_humlook.cpp instanceRows; the shaders'
+                             // Recolor): the clothes' and the pack's colours, their lightness and tint, the mask
+                             // ([3][0] 0: none) [3][3] positive for the studio overlay, negative for a speaking face
         float elite[4]; // eliteGlow / EliteMarker: emission RGB, w negative for eyes (-(layout + 1 + phase)), positive
                         // for the old rim (power in halves plus half the fill), zero for none
     } vraliasinstance_t;

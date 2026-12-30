@@ -24,6 +24,7 @@
 #include "vr_server.hpp"
 
 #include "vr_mgroups.hpp"
+#include "vr_monster_voices.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_text3d.hpp"
 
@@ -110,21 +111,6 @@ namespace
 // (ad_pain_sound, ad_pain_sound2, ad_sight_sound, ad_idle_sound); id1's from this table (each precached by its spawn).
 // Only those precached are played. Never its sight sound (its cry on noticing the player: wrong in a struggle, his
 // note).
-struct VoiceSet
-{
-    const char* classname;
-    const char* samples[6];
-};
-constexpr VoiceSet voiceSets[] = {
-    {"monster_ogre", {"ogre/ogpain1.wav", "ogre/ogidle.wav", "ogre/ogidle2.wav"}},
-    {"monster_demon1", {"demon/dpain1.wav", "demon/idle1.wav"}},
-    {"monster_dog", {"dog/dpain1.wav", "dog/idle.wav"}},
-    {"monster_army", {"soldier/pain1.wav", "soldier/pain2.wav", "soldier/idle.wav"}},
-    {"monster_enforcer", {"enforcer/pain1.wav", "enforcer/pain2.wav", "enforcer/idle1.wav"}},
-    {"monster_knight", {"knight/khurt.wav", "knight/idle.wav"}},
-    {"monster_hell_knight", {"hknight/pain1.wav", "hknight/grunt.wav", "hknight/idle.wav"}},
-    {"monster_zombie", {"zombie/z_pain.wav", "zombie/z_pain1.wav", "zombie/z_idle.wav", "zombie/z_idle1.wav"}},
-};
 constexpr const char* voiceFields[] = {"ad_pain_sound", "ad_pain_sound2", "ad_idle_sound"};
 constexpr int         mostVoices    = 10;
 
@@ -169,7 +155,7 @@ int voicesOf(edict_t* ent, za::Array<const char*, mostVoices>& out, int& idleFro
         }
         out[static_cast<za::SizeT>(n++)] = s;
     };
-    const char* name = PR_GetString(ent->v.classname);
+    const auto* set = qvr::monstervoice::forClass(PR_GetString(ent->v.classname));
     for (int pass = 0; pass < 2; pass++) // (the cries, then the idles)
     {
         for (const char* field : voiceFields)
@@ -181,13 +167,9 @@ int voicesOf(edict_t* ent, za::Array<const char*, mostVoices>& out, int& idleFro
                 add(v && v->string ? PR_GetString(v->string) : nullptr);
             }
         }
-        for (const VoiceSet& set : voiceSets)
+        if (set)
         {
-            if (ZA_STRCMP(set.classname, name) != 0)
-            {
-                continue;
-            }
-            for (const char* sample : set.samples)
+            for (const char* sample : set->samples)
             {
                 if (sample && (ZA_STRSTR(sample, "idle") != nullptr) == (pass == 1))
                 {

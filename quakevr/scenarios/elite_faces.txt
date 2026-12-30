@@ -1,0 +1,17 @@
+# Seven living elites for checking both the animated faces and weapon dyes.
+title Elite eyes and voices
+map vrtesthall
+start 0 -308 25 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_run_allelites 1
+spawnarmed monster_vr_grunt 15 0 148 174
+spawnarmed monster_vr_enforcer 16 0 180 120
+spawnarmed monster_vr_knight 13 0 194 64
+spawnarmed monster_vr_hknight 13 0 200 6
+spawnarmed monster_vr_ogre 11 0 194 -58
+spawnarmed monster_vr_dguard 13 0 180 -122
+spawnarmed monster_vr_dcrossbow 13 0 148 -174
+cmd vr_grass_lightstyle 0 e
+hint Walk up to a face and use vr_humlook_voice to hear a grunt. Look behind the lightning ogre for its blue backpack. Adjust the eyes and embers under Combat > Armed Humanoid Replacements.

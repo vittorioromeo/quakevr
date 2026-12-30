@@ -741,6 +741,8 @@ void armedGripsDragMode()
         row(opt::vr_agrunt_repl_dguard),
         header("Look"),
         row(opt::vr_humlook),
+        toggle("Voice Lip Sync", vr_humlook_mouth)
+            .help("Grunts and ogres open their mouths as they shout, with or without weapons. Helmets stay unchanged."),
         toggle("Glowing Elite Eyes", vr_elite_eyes)
             .help("Give elites glowing eyes and drifting embers. Turn this off for the gold outline, dye and armour trim."),
         slider("Elite Eye Colour", vr_elite_eye_hue, 0.f, 355.f, 5.f, "%.0f")

@@ -40,6 +40,9 @@
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
 #include "vr_protocol.hpp"
+#include "vr_monster_voices.hpp"
+#include "vr_soundmix.hpp"
+#include "q_sound.h"
 #include "vr_testkit.hpp"
 #include "tunables/vr_tunables_elite.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
@@ -824,6 +827,13 @@ void describe(int look)
     Con_Printf(": colour %g %g %g strength %g light %g tint %g\n", s->rgb[0], s->rgb[1], s->rgb[2], s->strength, s->light, s->tint);
 }
 
+entity_t* selectedActor(HostedLook& result)
+{
+    if (!localpose::host().actors.look(CL_SeatIndex(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
+        return nullptr;
+    return cl_entities && result.num > 0 && result.num < cl_max_edicts ? &cl_entities[result.num] : nullptr;
+}
+
 // A posed copy wears the source model's skin. A gib can inherit a body's look briefly.
 const char* faceName(const entity_t& e, char (&source)[MAX_QPATH])
 {
@@ -832,7 +842,25 @@ const char* faceName(const entity_t& e, char (&source)[MAX_QPATH])
     return modelmeta::sourceName(e.model->name, source, sizeof(source)) ? source : e.model->name;
 }
 
-// vr_humlook_info [entity]: the table, the client's looks, and the server's armed humanoid nearest you (or that one).
+struct JawPose
+{
+    int   kind{-1};
+    float open{};
+};
+
+JawPose jawPose(const entity_t& e, int num)
+{
+    const float open = vr_humlook_mouth.value ? soundmix::mouthOpen(num) : 0.f;
+    if (open > 0.05f)
+    {
+        char source[MAX_QPATH];
+        if (const int kind = mouthKind(faceName(e, source)); kind >= 0)
+            return {kind, open};
+    }
+    return {};
+}
+
+// vr_humlook_info [entity]: the table, the client's looks, and the nearest humanoid (or that one).
 void info_f()
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
@@ -903,11 +931,44 @@ void info_f()
                    count[2]);
     }
 
-    HostedLook result;
-    if (!localpose::host().actors.look(CL_SeatIndex(), Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : -1, result))
+    HostedLook      result;
+    const entity_t* actor = selectedActor(result);
+    if (!actor)
         return;
-    Con_Printf("  entity %d (%s), the client's look %d:\n", result.num, result.name, lookOf(result.num));
-    describe(result.look);
+    const int look = lookOf(result.num);
+    Con_Printf("  entity %d (%s), the client's look %d, voice %.2f, mouth %.2f:\n",
+               result.num,
+               result.name,
+               look,
+               soundmix::mouthOpen(result.num),
+               jawPose(*actor, result.num).open);
+    if (result.look)
+        describe(result.look);
+    else
+        Con_Printf("  no weapon colour\n");
+}
+
+// Preview a pain call without damaging the actor or unfreezing the lineup.
+void voice_f()
+{
+    HostedLook result;
+    entity_t*  actor = selectedActor(result);
+    if (!actor)
+        return;
+    char        source[MAX_QPATH];
+    const int   kind = result.look ? keyOf(result.look) : mouthKind(faceName(*actor, source));
+    const auto* set  = monstervoice::forClass(result.name);
+    if (kind < 0 || kind >= numKinds || !set)
+    {
+        Con_Printf("  entity %d has no humanoid voice preview\n", result.num);
+        return;
+    }
+    const char* pain = set->samples[0];
+    if (sfx_t* sfx = S_PrecacheSound(pain))
+    {
+        S_StartSound(result.num, 2, sfx, actor->origin, 1.f, 1.f);
+        Con_Printf("humlook voice: %d %s\n", result.num, pain);
+    }
 }
 
 // The shader's HumDye (shaders/alias/alias.frag) on the CPU: `c` dyed by the row `col` (rgb, strength) at light/tint `lt`.
@@ -1747,6 +1808,7 @@ void registerCommands()
         Con_Printf("humlook: %d rows from %s, masks from %s\n", table.rows, tableName(), masksName());
     });
     Cmd_AddCommand("vr_humlook_info", info_f);
+    Cmd_AddCommand("vr_humlook_voice", voice_f);
     Cmd_AddCommand("vr_humlook_dyetest", dyeTest_f);
     Cmd_AddCommand("vr_humlook_schemetest", schemeTest_f);
     Cmd_AddCommand("vr_humlook_glowtest", glowTest_f);
@@ -1924,11 +1986,19 @@ void instanceRows(const entity_t* e, float rows[4][4])
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ZA_MEMSET(rows, 0, sizeof(float) * 16);
-    if (vr_humlook.value == 0.f || numLooks <= 0 || !cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
+    if (!cl_entities || e < cl_entities || e >= cl_entities + cl_max_edicts)
     {
         return;
     }
-    const int look = lookOf(static_cast<int>(e - cl_entities));
+    const int num = static_cast<int>(e - cl_entities);
+    if (const JawPose jaw = jawPose(*e, num); jaw.kind >= 0)
+    {
+        // A negative overlay encodes the face layout and jaw opening (alias.frag).
+        rows[3][3] = -1.f - static_cast<float>(eyeLayout(jaw.kind)) - jaw.open * 0.5f;
+    }
+    if (numLooks <= 0 || !vr_humlook.value)
+        return;
+    const int look = lookOf(num);
     const int key  = keyOf(look);
     if (key < 0)
     {
@@ -1971,10 +2041,9 @@ void instanceRows(const entity_t* e, float rows[4][4])
             // (the elite's pulse: its dark gold row glows towards bright gold and back, brighter as it does; each one
             // on its own phase by its number. The MP test reads the row at rest: rows[0] is the table's colour at t 0.)
             const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f +
-                                static_cast<float>(e - cl_entities) * 1.7f;
+                                static_cast<float>(num) * 1.7f;
             // (dead: the pulse fades out with the marker, eliteFade; the elite dye itself stays)
-            const float     t       = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase)) *
-                                      eliteFade(static_cast<int>(e - cl_entities));
+            const float t = za::clamp(vr_elite_pulse.value, 0.f, 1.f) * (0.5f + 0.5f * za::sin(phase)) * eliteFade(num);
             constexpr float gold[3] = {1.f, 0.85f, 0.35f};
             for (int c = 0; c < 3; c++)
             {
@@ -1995,7 +2064,8 @@ void instanceRows(const entity_t* e, float rows[4][4])
     rows[3][0] = static_cast<float>(first + 1);
     rows[3][1] = static_cast<float>(s->w);
     rows[3][2] = static_cast<float>(s->h);
-    rows[3][3] = overlay ? 1.f : 0.f;
+    if (overlay)
+        rows[3][3] = 1.f;
 }
 
 bool isElite(int num)

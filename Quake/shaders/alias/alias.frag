@@ -101,6 +101,30 @@ vec4 FaceGrid(int kind)
 	return grid[kind];
 }
 
+// The grunt and ogre have exposed jaws. Keep their teeth and lips on the original texel grid.
+vec3 VoiceMouth(vec3 skin, vec2 uv, float voice)
+{
+	int kind = int(voice) - 1;
+	if (kind != 0 && kind != 5)
+		return skin;
+	float open = fract(voice) * 2.0;
+	// Centre at the top lip, half width, maximum depth.
+	vec4 j = kind == 0 ? vec4(66, 228, 7, 6) : vec4(150, 46, 14, 9);
+	vec2 p = floor(uv * FaceGrid(kind).xy) + vec2(0.5, 0) - j.xy;
+	float x = p.x / j.z;
+	float depth = floor(1.5 + open * (j.w - 1.0));
+	float y = p.y - floor(2.0 * x * x);
+	if (abs(x) >= 1.0 || y < 0.0 || y >= depth - floor(x*x*depth*0.75))
+		return skin;
+	vec3 inside = vec3(0.047, 0.016, 0.012);
+	float tooth = mod(floor(p.x), kind == 5 ? 4.0 : 3.0);
+	if (y < 1.0 + float(kind == 5 && tooth == 1.0) && abs(x) < 0.8 && depth >= 3.0)
+		inside = vec3(0.53, 0.39, 0.27) * (tooth == 0.0 ? 0.45 : 1.0);
+	else if (y >= depth - 1.0 && abs(x) < 0.55)
+		inside = vec3(0.30, 0.072, 0.050);
+	return mix(skin, inside, 0.90);
+}
+
 // A trail of six short-lived particles per eye. Draw them in skin coordinates so they stay
 // on the moving lids and share the eyes' emission, pulse, depth test and stereo placement.
 float EyeFlame(vec2 p, float phase)
@@ -242,10 +266,12 @@ void main()
 			seamFlat = 1.0 - smoothstep(sr.w, sr.w - st.w - 1.0, in_stump.x);
 		result.rgb = mix(result.rgb, st.rgb, seamFlat);
 	}
-// the skin's masked texels dyed (Recolor: vr/vr_humlook.cpp instanceRows; [3].x 0: none); [3].w the mask shown (the
-// Texture Studio's overlay: clothes green, pack blue, the rest dark red)
+// [3].x selects the skin mask. [3].w > 0 shows the Texture Studio overlay (clothes green,
+// pack blue, the rest dark red). A negative value carries -(face layout + 1 + jaw opening / 2).
 	{
 		vec4 rm = instances[in_instance].Recolor[3];
+		if (rm.w < 0.0)
+			result.rgb = VoiceMouth(result.rgb, uv, -rm.w);
 		if (rm.x > 0.0)
 		{
 			ivec2 rs = ivec2(rm.yz);

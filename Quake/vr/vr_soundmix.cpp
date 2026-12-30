@@ -25,10 +25,12 @@
 
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_api_content.h"
+#include "vr_api_host.h"
 #include "vr_client_scene.hpp"
 #include "vr_dynamite_fx.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
+#include "vr_monster_voices.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_soundmix_test.hpp"
 #include "vr_svstatus.hpp"
@@ -105,6 +107,12 @@ struct Rule
     signed char own{noCategory}; // the player's own: this one instead (noCategory: the same)
 };
 
+struct Mouth
+{
+    int   entity;
+    float open;
+};
+
 struct RulesCache
 {
     za::Vector<Rule> rules;
@@ -117,15 +125,18 @@ RulesCache rulesCache;
 
 struct State
 {
-    za::Array<bool, CategoryCount>   mute{};
-    za::Array<bool, CategoryCount>   solo{};
-    za::Array<float, CategoryCount>  lastDb{};
-    za::Array<float, CategoryCount>  linear{};
-    bool                             gainsMade{false};
-    za::Array<float, CategoryCount>  peak{};         // the meter: the loudest held
-    za::Array<double, CategoryCount> peakAt{};       // ... since
-    float                            hold{1.f};      // the held loops' gain (VR_SndHold): 0 while the world stands
-    double                           holdLast{-1.0}; // ... last stepped (realtime)
+    za::Array<bool, CategoryCount>         mute{};
+    za::Array<bool, CategoryCount>         solo{};
+    za::Array<float, CategoryCount>        lastDb{};
+    za::Array<float, CategoryCount>        linear{};
+    bool                                   gainsMade{false};
+    za::Array<float, CategoryCount>        peak{};    // the meter: the loudest held
+    za::Array<double, CategoryCount>       peakAt{};  // ... since
+    float                                  hold{1.f}; // the held loops' gain (VR_SndHold): 0 while the world stands
+    double                                 holdLast{-1.0}; // ... last stepped (realtime)
+    za::Array<Mouth, MAX_DYNAMIC_CHANNELS> mouths{};
+    int                                    speaking{};
+    double                                 voicesAt{};
 };
 mem::ClientScene<State> scene{"sound mixer"}; // Mute and Solo, the meters (a map change clears them)
 
@@ -304,6 +315,31 @@ void makeGains()
     return sfx->mixpeak;
 }
 
+// Sample the voice itself while the mixer is joined. About 40 ms of speech smooths out
+// individual cycles. Follow the audible sample, accounting for the queued mix.
+float voiceLevel(const channel_t* ch, float peak)
+{
+    const auto* sc = static_cast<const sfxcache_t*>(Cache_Check(&ch->sfx->cache));
+    if (!sc || sc->loopstart >= 0 || sc->speed <= 0)
+    {
+        return 0.f;
+    }
+    const int pos   = ch->pos -
+                      static_cast<int>(static_cast<float>(paintedtime - soundtime) * VR_SndRate() * S_CHANPITCH(ch));
+    const int half  = sc->speed / 50;
+    const int end   = za::min(sc->length, pos + half);
+    const int step  = za::max(sc->speed / 5000, 1);
+    int       total = 0, count = 0;
+    for (int i = za::max(0, pos - half); i < end; i += step)
+    {
+        const int s = S_HeldAt(sc, i);
+        total += s < 0 ? -s : s;
+        count++;
+    }
+    const float level = count ? static_cast<float>(total) / (32768.f * peak * static_cast<float>(count)) : 0.f;
+    return za::clamp((level - 0.015f) * 3.8f, 0.f, 1.f);
+}
+
 [[nodiscard]] int argCategory(int arg)
 {
     const char* name = Cmd_Argv(arg);
@@ -478,6 +514,24 @@ void check_f()
 }
 
 } // namespace
+
+float mouthOpen(int entity)
+{
+    const State& s    = st();
+    float        open = 0.f;
+    if (realtime - s.voicesAt < 0.2)
+    {
+        for (int i = 0; i < s.speaking; i++)
+        {
+            if (s.mouths[i].entity == entity)
+            {
+                // A struggle cry can overlap a pain call on the same monster.
+                open = za::max(open, s.mouths[i].open);
+            }
+        }
+    }
+    return open;
+}
 
 const char* id(int category)
 {
@@ -658,6 +712,9 @@ extern "C" void VR_SndMixMeter(void)
 {
     using namespace qvr::soundmix;
     za::Array<float, CategoryCount> now{};
+    State&                          sceneState = st();
+    sceneState.speaking                        = 0;
+    sceneState.voicesAt                        = realtime;
     for (int i = 0; i < total_channels; i++)
     {
         channel_t* ch = &snd_channels[i];
@@ -666,8 +723,15 @@ extern "C" void VR_SndMixMeter(void)
             continue;
         }
         const int   c     = channelCategory(ch);
-        const float level = static_cast<float>(za::max(ch->leftvol, ch->rightvol)) / 255.f * soundPeak(ch->sfx);
+        const float peak  = soundPeak(ch->sfx);
+        const float level = static_cast<float>(za::max(ch->leftvol, ch->rightvol)) / 255.f * peak;
         now[c]            = za::max(now[c], level);
+        if (c == Monsters && ch->entnum > 0 && i >= NUM_AMBIENTS && i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS &&
+            (ch->entchannel == 2 /* CHAN_VOICE */ ||
+             (ch->entchannel == 0 && qvr::monstervoice::isStruggleSample(ch->sfx->name))))
+        {
+            sceneState.mouths[sceneState.speaking++] = Mouth{ch->entnum, voiceLevel(ch, peak)};
+        }
     }
     for (int c = 0; c < CategoryCount; c++)
     {

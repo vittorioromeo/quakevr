@@ -509,6 +509,20 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   texel on the flesh or blood rows; "humrepl2_test: PASS"). Screens: `Misc/quakevr/humrepl_shots.sh [out] [overlay]`
   (`vr_ad_test 221`: each type's row before and after, or the masks shown).
 
+### Voice lip sync
+
+**Voice Lip Sync** (`vr_humlook_mouth 1`) under Advanced Settings > Combat > Armed Humanoid Replacements
+animates the exposed mouths of grunts (including fists-only and stock grunts) and both stock and armed ogres.
+Voice volume drives a few rows of jaw movement on the original skin grid. When a struggle cry and a pain
+call overlap, the louder one drives the mouth. Enforcers and all knight variants
+keep their helmet textures unchanged during voice calls. This works independently of weapon colours and
+elite status.
+
+Use `vr_humlook_voice [entity]` in a local game to preview a pain call on the nearest living humanoid or
+a specific one. The preview uses the monster's gameplay class, so the armed AD Death Guard uses the knight's
+pain call. It leaves the monster's health and AI alone. The preview needs sound enabled.
+Run `vr_scenario unarmed_voice` followed by `vr_humlook_voice` to check a fists-only grunt in isolation.
+
 ### Elite eyes and embers
 
 Under Advanced Settings > Combat > Armed Humanoid Replacements, **Glowing Elite Eyes** is on by default.
@@ -523,6 +537,7 @@ Elites keep their usual weapon colours and armour. The eyes or visor glow in dar
 - Set `vr_elite_eyes 0` for the original gold outline, armour trim and pulsing dye. The rim, light adaptation and
   RGB controls in Tunables apply to that style. `vr_elite_glow` controls brightness in either style.
 
+Run `vr_scenario elite_faces` to see all seven armed types and try `vr_humlook_voice` on the nearest one.
 Use `vr_scenario elite_marker` for an armoured elite beside two ordinary guards. Each client chooses its own look.
 
 ## Adding a monster

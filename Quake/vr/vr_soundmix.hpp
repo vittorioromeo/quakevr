@@ -53,6 +53,9 @@ void                setSoloed(int category, bool on);
 // played), from each playing channel's volumes and its sound's loudest sample.
 [[nodiscard]] float meterDb(int category);
 
+// Current voice envelope for an armed humanoid, independent of listener distance.
+[[nodiscard]] float mouthOpen(int entity);
+
 // One of its sounds played as an example (the player's own for his categories, else ahead of you); false: none found.
 bool play(int category);
 

@@ -88,7 +88,7 @@ void writeState(sizebuf_t* msg, int num, unsigned short look)
 } // namespace
 bool hostedLook(int seat, int requested, HostedLook& out)
 {
-    if (!sv.active || progs::fields().vr_hum_look < 0)
+    if (!sv.active)
     {
         return false;
     }
@@ -101,7 +101,12 @@ bool hostedLook(int seat, int requested, HostedLook& out)
         for (int i = svs.maxclients + 1; i < sv.qcvm.num_edicts; i++)
         {
             edict_t* e = EDICT_NUM(i);
-            if (const auto look = stateOf(e); !look || (look & partPack))
+            if (e->free || e->v.health <= 0.f)
+            {
+                continue;
+            }
+            const auto look = stateOf(e);
+            if ((look & partPack) || (!look && mouthKind(PR_GetString(e->v.model)) < 0))
             {
                 continue;
             }
@@ -118,7 +123,7 @@ bool hostedLook(int seat, int requested, HostedLook& out)
     edict_t* e = progs::edictAt(best);
     if (!e)
     {
-        Con_Printf("  no armed humanoid with a look\n");
+        Con_Printf("  no humanoid found for preview\n");
         return false;
     }
 

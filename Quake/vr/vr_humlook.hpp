@@ -55,6 +55,22 @@ inline constexpr int numKinds  = keyPack; // the kinds with a body key (the Text
 // no table row: its colour is the player's).
 inline constexpr int kindPlayer = numKinds;
 
+// A fists-only grunt has no weapon look. The stock and disarmed skins share a face grid.
+[[nodiscard]] inline int mouthKind(const char* model)
+{
+    switch (modelmeta::identifyPath(model))
+    {
+        case modelmeta::Id::Soldier:
+        case modelmeta::Id::VrGrunt:
+            return 0;
+        case modelmeta::Id::Ogre:
+        case modelmeta::Id::VrOgre:
+            return 6;
+        default:
+            return -1; // helmets and models without a mouth layout
+    }
+}
+
 // A texel's class: painted (ClassNone: its palette row decides), or a row's (none, clothes, pack).
 inline constexpr unsigned char ClassNone = 0, ClassClothes = 1, ClassPack = 2, ClassNever = 3;
 

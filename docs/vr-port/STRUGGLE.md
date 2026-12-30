@@ -130,7 +130,7 @@ surface is within 10 units more of the hand (`ragdollHoldSoft`'s `torso`): the e
 (the rifle in both hands), so a chest lift took a forearm and that arm hung slack.
 
 Voices never use a sight sound (its cry on noticing you): the table has none, AD's `ad_sight_sound` is not read, and a
-sample named `sight` is skipped.
+sample named `sight` is skipped. With Voice Lip Sync on, the grunts’ and ogres’ mouths follow their struggle cries.
 
 ## Debug and tests
 

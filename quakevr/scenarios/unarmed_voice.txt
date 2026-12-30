@@ -1,0 +1,10 @@
+# A single grunt with no weapon colours, so the client has no appearance entries.
+title Unarmed grunt voice
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_run_allelites 0
+spawn "Armed Grunt: Fists" 90 0 0 180
+hint Walk up to the grunt and run vr_humlook_voice with sound enabled. Watch the mouth open and close during the pain call.

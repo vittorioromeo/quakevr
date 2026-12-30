@@ -61,6 +61,7 @@ extern cvar_t vr_hit_head_priority;
 extern cvar_t vr_headshot_sound;
 extern cvar_t vr_haste_full_auto;
 extern cvar_t vr_humlook;
+extern cvar_t vr_humlook_mouth;
 extern cvar_t vr_humlook_known;
 extern cvar_t vr_humlook_file;
 extern cvar_t vr_humlook_masks_file;
