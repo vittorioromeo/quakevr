@@ -44,6 +44,12 @@
 [
 ]
 
+@BaseClass base(Appearflags, Targetname) =
+	VRLooseWeapon
+[
+	angles(string) : "Pitch yaw roll" :  : "Orientation when As Placed is set."
+]
+
 @BaseClass base(Appearflags, Target, Targetname) =
 	Item
 [
@@ -70,6 +76,18 @@
 	spawnflags(flags) =
 	[
 		1 : "Large box" : 0
+	]
+]
+
+@BaseClass base(Item, Appearflags) =
+	VRKey
+[
+	worldtype(choices) : "Key style" : 0 : "Overrides the map theme for this key's model and sound." =
+	[
+		0 : "Use map theme"
+		1 : "Metal (runekey)"
+		2 : "Base (keycard)"
+		3 : "Medieval (key)"
 	]
 ]
 
@@ -125,6 +143,7 @@
 		4 : "Fast strobe"
 		9 : "Slow strobe"
 	]
+	_shadow(integer) : "Shadow override" :  : "Leave blank for the compiler default."
 	_color(color1) : "Colour" :  : "ericw-tools: R G B, 0 to 1 (for example 1 0.8 0.6); needs light -lit (.lit output)."
 	_deviance(float) : "Area light radius" :  : "ericw-tools: units: the light is spread over a ball this size (soft shadows); see _samples."
 	_samples(integer) : "Area light samples" :  : "ericw-tools: points for _deviance (16 by default)."
@@ -152,6 +171,12 @@
 		2 : "Right"
 	]
 	worldtext_scale(float) : "Scale" : 1 : "Letter size: 8 units per letter times this (1: 8 units, about 24 cm at the default world scale)."
+	worldtext_look(choices) : "Lettering" : 0 =
+	[
+		0 : "Screen"
+		1 : "Carved wood"
+	]
+	worldtext_box(string) : "Label area" :  : "Width and height in map units followed by 0, e.g. 122 28 0."
 ]
 
 @BaseClass =
@@ -181,10 +206,12 @@
 		30 : "Flare gun (Quake VR; two flares)"
 		31 : "Heavy revolver (Quake VR; six slugs chambered)"
 	]
-	weaponflags(choices) : "Variant" : 0 : "The weapon's variant: its alternative ammunition (Dissolution of Eternity's), or the hell knight's sword." =
+	weaponflags(choices) : "Variant" : 0 : "Select the corresponding base weapon first." =
 	[
 		0 : "Standard"
-		1 : "Alternative: lava nailguns, multi grenade and rocket launchers, plasma gun, the hell knight's sword"
+		1 : "Alternate ammo, death knight sword or drill (chainsaw)"
+		3072 : "Dagger (sword)"
+		3328 : "Spear (sword)"
 	]
 ]
 
@@ -200,6 +227,18 @@
 	]
 	delay(string) : "Delay before trigger" : "0"
 	message(string) : "Message"
+]
+
+@BaseClass base(Angle, Target) =
+	VRWoodenProp
+[
+	skin(choices) : "Finish" : 0 =
+	[
+		0 : "Pine"
+		1 : "Brown"
+		2 : "Weathered"
+	]
+	vr_hpscale(float) : "Health multiplier" : 1
 ]
 
 //
@@ -224,15 +263,33 @@ does by default)."
 	light(integer) : "Minimum light (light)" :  : "The ambient (minimum) light level of the whole map, for ericw-tools' light."
 	_sunlight(integer) : "Sun brightness" :  : "ericw-tools: a sun: the brightness of the direct light from sky faces."
 	_sun_mangle(string) : "Sun direction (yaw pitch roll)" :  : "ericw-tools: where the sun shines from (for example 200 -40 0)."
+	skyfog(float) : "Sky fog opacity" :  : "0 to 1 when fog is active. Leave blank for the engine setting."
+	_qvr_moon(string) : "Moon direction" :  : "Yaw and elevation in degrees for water reflections, e.g. 148 27."
+	_qvr_prelit(choices) : "Keep compiled lighting" : 0 =
+	[
+		0 : "Default"
+		1 : "Already lit by the Quake VR pipeline"
+	]
+	_vr_skyhole_gain(float) : "Light through sky openings" : 1 : "Multiplier from 0 to 4."
+	_vr_dynamite(choices) : "Dynamite placement" : 1 =
+	[
+		0 : "Disabled"
+		1 : "Use player settings"
+	]
 	_vr_debris(float) : "Rocks and bricks" : 1 : "Quake VR's loose rocks and bricks, placed at the foot of walls by what the textures are made of (natural ground and rock walls: rocks; brick walls: bricks). 0: none in this map; another number times their chance (0.5 half as many places, 2 twice). The player's settings (Carrying: Rocks and Bricks) apply on top."
 	_vr_crates(float) : "Wooden crates" : 1 : "Quake VR's wooden crates, placed by walls and in corners (sometimes two stacked), clear of every entity and never narrowing a passage. 0: none in this map; another number times their chance. The player's settings (Carrying: Crates) apply on top."
 	_vr_tips_repeat(float) : "Repeat map tips" : 0 : "1: every func_vr_tip in this map shows again every time the player comes near it, instead of once (a tutorial map)."
 	_vr_tips_reset_on_start(float) : "Tips again each start" : 0 : "1: every func_vr_tip in this map shows again each time the map is started (map, changelevel, restart, a new game into it), once in each play; loading a saved game of it keeps the tips its play has shown (a tutorial map)."
+	_minlight(integer) : "Minimum light (_minlight)" :  : "Alternative to light for the map's minimum light level."
 	_minlight_color(color1) : "Minimum light colour" :  : "The colour of the minimum light (R G B, 0 to 1)."
+	_sunlight_mangle(string) : "Sun direction (_sunlight_mangle)" :  : "Alternative to _sun_mangle, as used in vrstart."
 	_sunlight_color(color1) : "Sun colour" :  : "ericw-tools: the sun's colour (R G B, 0 to 1)."
 	_sunlight_penumbra(float) : "Sun penumbra" :  : "ericw-tools: degrees of soft shadow edge."
 	_sunlight2(integer) : "Sky dome brightness" :  : "ericw-tools: soft light from the whole sky (a dome of suns)."
 	_sunlight2_color(color1) : "Sky dome colour" :  : "ericw-tools: the sky dome's colour."
+	_sun2(integer) : "Second directional light brightness"
+	_sun2_mangle(string) : "Second light direction (yaw pitch roll)"
+	_sun2_color(color1) : "Second light colour"
 	_dirt(choices) : "Ambient occlusion" : 0 : "ericw-tools: dark corners (dirtmapping); light -dirt turns it on for the whole map." =
 	[
 		0 : "Default (light's -dirt)"
@@ -265,10 +322,11 @@ Used as a helpful aim target for rockets."
 	lip(integer) : "Lip" :  : "Units of the brush left showing at the end of its move."
 ]
 
-@PointClass color(0 204 204) size(-16 -16 -16, 16 16 16) =
+@PointClass base(Angle) color(0 204 204) size(-16 -16 -16, 16 16 16) =
 	info_arena_banner : "A Survival Arena board: the run's wave, foes left, time and score, live, while the arena runs in this map. The origin is the middle of the board's face (its depth goes behind it: keep 5.6 x its scale clear). 'angle' the way it faces.
 'worldtext_scale': units a pixel of its 250 x 40 face (default 2.2: 550 by 88, with its bezel 566 by 104). With no arena running here it does nothing."
 [
+	worldtext_scale(float) : "Map units per pixel" : 2.2
 ]
 
 @PointClass color(0 204 128) size(-16 -16 0, 16 16 32) =
@@ -276,14 +334,20 @@ Used as a helpful aim target for rockets."
 [
 ]
 
-@PointClass color(204 128 0) size(-8 -8 0, 8 8 16) =
+@PointClass base(Targetname) color(204 128 0) size(-8 -8 0, 8 8 16) =
 	info_arena_nav : "One end of a flight of stairs or a ramp a walking monster can use, on the step or the floor itself. Pairs: the lower end has 'target', the upper end 'targetname'. A monster whose enemy's feet are on another level walks through the pair that serves it best. Maps with none: Quake's own chase."
 [
+	target(target_destination) : "Upper navigation point"
 ]
 
 @PointClass color(0 128 204) size(-16 -16 -16, 16 16 16) =
 	info_arena_spawn : "A wave's foe comes in here. 'kind': 1 (or unset) a ground point, 2 a high one: a wave's ranged and flying foes come in above the floor there. The waves use these round robin; a point used twice in a wave is stepped aside. With none in the map, its foes come in a ring 400 units off the player instead."
 [
+	kind(choices) : "Spawn type" : 1 =
+	[
+		1 : "Ground"
+		2 : "High"
+	]
 ]
 
 @PointClass color(255 0 0) size(-16 -16 -24, 16 16 32) =
@@ -424,6 +488,9 @@ Used as a positional target for lightning."
 Used as a positional target for spotlights, etc."
 [
 	targetname(target_source) : "Name"
+	_vr_mark(string) : "Hub marker" :  : "Use ray for a map selection beam in vrstart."
+	_vr_choice(integer) : "Hub choice index" :  : "Zero-based index for the beam."
+	_caldemo(string) : "Calibration marker" :  : "Use figure for the demonstration pose in vrcalibration."
 ]
 
 @PointClass color(128 128 128) size(-8 -8 -8, 8 8 32) =
@@ -530,11 +597,16 @@ This is the destination marker for a teleporter. It should have a 'targetname' f
 [
 ]
 
-@PointClass color(76 255 76) size(-16 -16 -24, 16 16 32) =
+@PointClass base(Angle, Targetname) color(76 255 76) size(-16 -16 -24, 16 16 32) =
 	info_vr_checkpoint : "Quake VR: where a player who dies comes back (single player), instead of the level restarting: taken when he comes within 'distance' (default 96) of it, or when it is used. He comes back at the latest one taken, facing its 'angle', with a new life (the level's starting items and health; the keys he holds kept), the level as he left it. No checkpoint taken: the level restarts, as Quake's.
 SAVE: taken, the game is saved ('<map>_checkpoint', written over each time) and 'message' centerprinted; while it is the latest one taken, a death loads that save (the level as it was then: a fight after it starts again) instead."
 [
-	distance(float) : "Distance" :  : "A distance (units) or an angle (degrees): see the help for this entity."
+	spawnflags(flags) =
+	[
+		1 : "Save game" : 0
+	]
+	message(string) : "Save message"
+	distance(float) : "Activation radius" : 96
 ]
 
 @PointClass color(0 204 204) size(-16 -16 -24, 16 16 32) =
@@ -550,7 +622,7 @@ SAVE: taken, the game is saved ('<map>_checkpoint', written over each time) and 
 // Weapons
 //
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_axe.mdl" }) =
 	weapon_axe : "The axe lying ready to be picked up (Quake VR): a melee weapon. It falls from its origin and settles on the floor, a physics object as func_weapon_grabbable's weapons (the same as one with weapon 2). In an Arcane Dimensions map AD's own axe pickup spawns instead. AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -571,7 +643,7 @@ SAVE: taken, the game is saved ('<map>_checkpoint', written over each time) and 
 [
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_chainsaw.mdl" }) =
 	weapon_chainsaw : "An ogre's chainsaw lying ready to be picked up (Quake VR): a melee weapon with a full tank of fuel. It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 14). AS_PLACED: it lies as 'angles' turn it (none:
 any way)."
 [
@@ -592,7 +664,7 @@ func_weapon_grabbable's weapons (the same as one with weapon 17). It gives no am
 	angles(string) : "Pitch yaw roll" :  : "How it lies before it falls (none: any way)."
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_dagger.mdl" }) =
 	weapon_dagger : "A dagger lying ready to be picked up (Quake VR): a short one-handed blade, the knight's sword's kind (it swings, stabs, sticks in and is thrown as a sword does). It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 13, weaponflags 3072). AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -602,7 +674,17 @@ func_weapon_grabbable's weapons (the same as one with weapon 17). It gives no am
 	]
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_drill.mdl" }) =
+	weapon_drill : "A huge two-handed step drill lying ready to be picked up (Quake VR): started with its ripcord as the chainsaw is, its spinning bit grinds monsters and, with the destructible world on (vr_geomod), bores holes in walls. A full tank of fuel. It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 14, weaponflags 1). AS_PLACED: it lies as 'angles' turn it (none: any way)."
+[
+	spawnflags(flags) =
+	[
+		1 : "AS PLACED" : 0
+		2 : "BY HANDLE" : 0
+	]
+]
+
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_enfrifle.mdl" }) =
 	weapon_enfrifle : "An enforcer's laser rifle lying ready to be picked up (Quake VR): its cell full (it takes no ammunition of yours). It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 16). AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -629,7 +711,7 @@ Floats at torso height in VR (vr_item_float_height); taken by a hand's grip."
 [
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_gruntgun.mdl" }) =
 	weapon_gruntgun : "A grunt's burst rifle lying ready to be picked up (Quake VR): a 3-round burst, its magazine full (it takes no ammunition of yours). It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 15). AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -644,7 +726,7 @@ Floats at torso height in VR (vr_item_float_height); taken by a hand's grip."
 [
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_hksword.mdl" }) =
 	weapon_hknight_sword : "A death knight's sword lying ready to be picked up (Quake VR): a melee weapon, one hand or two. It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 13, weaponflags 1). AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -654,7 +736,7 @@ Floats at torso height in VR (vr_item_float_height); taken by a hand's grip."
 	]
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_ksword.mdl" }) =
 	weapon_knight_sword : "A knight's sword lying ready to be picked up (Quake VR): a melee weapon, one hand or two. It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 13). AS_PLACED: it lies as 'angles' turn it (none: any way)."
 [
 	spawnflags(flags) =
@@ -742,7 +824,7 @@ weapons float at torso height (vr_item_float_height, 26 units above the floor): 
 [
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(VRLooseWeapon) color(0 128 204) size(-8 -8 -8, 8 8 8) model({ "path": "progs/v_spear.mdl" }) =
 	weapon_spear : "A spear lying ready to be picked up (Quake VR): an ash shaft with a steel head, held as a pole weapon as the Crystal Lance is (the other hand anywhere on it); it thrusts, sticks in by its point, is thrown point first and uses no ammo. It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 13, weaponflags 3328). AS_PLACED: it lies as
 'angles' turn it (none: any way)."
 [
@@ -753,7 +835,7 @@ weapons float at torso height (vr_item_float_height, 26 units above the floor): 
 	]
 ]
 
-@PointClass color(0 128 204) size(-16 -16 0, 16 16 32) model({ "path": "owned/mg3/progs/g_hammer.mdl" }) =
+@PointClass color(0 128 204) size(-16 -16 0, 16 16 32) =
 	weapon_superaxe : "Dawn of the Machine's Super Axe (Quake VR; needs the owned Dawn of the Machine data, else nothing spawns): a great axe, twice the axe's blow; a second blow on the same monster within Super Axe Burst Window fires a lightning burst (15 cells). SILENT_TELEPORT (128): taking it drops the taker straight down by 'height' (-2048 when unset), as MG3's map2.
 'target': fired when it is taken."
 [
@@ -834,7 +916,7 @@ Worn by hand in VR: carried and let go of over the torso."
 [
 ]
 
-@PointClass color(0 128 204) size(-16 -16 0, 16 16 56) model({ "path": "progs/armorshard.mdl" }) =
+@PointClass color(0 128 204) size(-16 -16 0, 16 16 56) =
 	item_armor_shard : "5 armour (green when none is worn), up to 200 (Dawn of the Machine; needs its model)."
 [
 ]
@@ -950,7 +1032,7 @@ The flag waves 90 degrees off from the entity angle. If you want the flag to poi
 [
 ]
 
-@PointClass color(0 128 204) size(-16 -16 -16, 16 16 40) model({ "path": "progs/g_bunny.mdl" }) =
+@PointClass color(0 128 204) size(-16 -16 -16, 16 16 40) model({ "path": "progs/h_hellkn.mdl" }) =
 	item_head_hellknight : "The hell knight's head: taking it starts Bloody Nightmare (skill 3, harder monsters) and makes it selectable for good (Dawn of the Machine)."
 [
 ]
@@ -982,6 +1064,7 @@ are physics objects: carried by hand, taken at a holster or by walking over them
 @PointClass color(76 76 255) size(-8 -8 0, 8 8 32) =
 	item_healthvial : "2-5 health (Arcane Dimensions; needs its data)."
 [
+	healamount(integer) : "Health to restore" :  : "Leave empty for a random 2 to 5."
 	noise(string) : "Sound" :  : "A sound, relative to sound/ (for example misc/secret.wav)."
 ]
 
@@ -992,23 +1075,25 @@ Horn of Conjuring. You must make func_spawn entities connected to this entity to
 [
 ]
 
-@PointClass base(Item, Appearflags) color(0 128 204) size(-16 -16 -24, 16 16 32) model({ "path": ":progs/w_s_key.mdl" }) =
-	item_key1 : "Silver key
-
-SILVER key In order for keys to work you MUST set your maps worldtype to one of the following:
-0: medieval
-1: metal
-2: base"
+@PointClass base(VRKey) color(0 128 204) size(-8 -8 -24, 8 8 32) model(
+	{{
+		worldtype == "1" -> "progs/m_s_key.mdl",
+		worldtype == "2" -> "progs/b_s_key.mdl",
+		"progs/w_s_key.mdl"
+	}}
+) =
+	item_key1 : "Silver key. In physical pickup mode, release it at a holster or pouch to collect it."
 [
 ]
 
-@PointClass base(Item, Appearflags) color(0 128 204) size(-16 -16 -24, 16 16 32) model({ "path": ":progs/w_g_key.mdl" }) =
-	item_key2 : "Gold key
-
-GOLD key In order for keys to work you MUST set your maps worldtype to one of the following:
-0: medieval
-1: metal
-2: base"
+@PointClass base(VRKey) color(0 128 204) size(-8 -8 -24, 8 8 32) model(
+	{{
+		worldtype == "1" -> "progs/m_g_key.mdl",
+		worldtype == "2" -> "progs/b_g_key.mdl",
+		"progs/w_g_key.mdl"
+	}}
+) =
+	item_key2 : "Gold key. In physical pickup mode, release it at a holster or pouch to collect it."
 [
 ]
 
@@ -1472,7 +1557,7 @@ The final boss (end.bsp): killed only by telefragging it (a teleporter onto its 
 	health(integer) : "Health" :  : "If set, it must be shot (this much damage) instead of touched."
 ]
 
-@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) model({ "path": "owned/mg3/progs/teleporter_eye_blink.mdl" }) =
+@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) =
 	monster_orb : "Dawn of the Machine's orb (needs the owned Dawn of the Machine data, else nothing spawns): a flying eye of 300 health that sees behind it too, bursts spheres at you (18 each) and throws lightning when hurt; killed, it is flung and blows up (100) where it lands."
 [
 	spawnflags(flags) =
@@ -1546,7 +1631,7 @@ Only one per level please!"
 	]
 ]
 
-@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) model({ "path": "owned/mg3/progs/shambler_blood.mdl" }) =
+@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) model({ "path": "progs/shambler.mdl" }) =
 	monster_super_shambler : "Dawn of the Machine's blood shambler (needs the owned Dawn of the Machine data, else nothing spawns): 2000 health; its smashes and claws spray plasma, it casts lightning near and far (600 to 1000 units), half damage from explosions. 'health_target': its health relays."
 [
 	spawnflags(flags) =
@@ -1631,13 +1716,17 @@ delay - seconds after first sighting before it attacks (default 10)"
 	]
 ]
 
-@PointClass color(255 0 0) size(-16 -16 -24, 16 16 40) =
+@PointClass base(Monster) color(255 0 0) size(-16 -16 -24, 16 16 40) model({ "path": "progs/soldier.mdl" }) =
 	monster_vr_grunt : "An armed grunt (experimental): a grunt holding one of your weapons. 'weapon': its weapon (WID_*: 2 axe, 4 shotgun, 5 super shotgun, 6 nailgun, 7 super nailgun, 8 grenade launcher, 10 rocket launcher, 11 thunderbolt, 13 sword, 14 chainsaw, 15 grunt's rifle, 16 laser rifle, 17 crowbar; with Arcane Dimensions' data 20 AD rocket launcher, 21 AD grenade launcher, 22 plasma rifle, 23 defender's shotgun, 25 centurion's plasma gun, 26 flamethrower, 27 poison sprayer, 28 crossbow, 101 Shadow Axe, 102 Widowmaker, 103 Plasma Gun, 107 drill (any campaign), 108 and 109 Dwell's Rotary Shotgun and Crystal Lance (with Dwell's data), 111..116 AD's swords, hammer and mace, 118 Dark Prince's sword, 119 justice knight's, 120 judicator's; with Rogue's data 117 Phantom sword; any campaign 104 the death knight's sword (13 with its secondary flag); -1 its fists; 0 or unset: one from the pool). 'weaponflags': that weapon's flags. 'weapon2', 'weaponflags2': a second weapon in its left hand (both one-handed: 2 axe, 13 sword, 17 crowbar, 101 Shadow Axe, 111..114 and 117..120 AD's swords; two guns not too big; a gun and a one-handed blade, fought as the replacements' gun and axe; else one weapon)."
 [
 	spawnflags(flags) =
 	[
 		1 : "Ambush" : 0
 	]
+	weapon(integer) : "Weapon ID" : 0 : "0 picks from the pool. Use -1 for fists."
+	weaponflags(integer) : "Weapon flags" : 0
+	weapon2(integer) : "Left-hand weapon ID" : 0
+	weaponflags2(integer) : "Left-hand weapon flags" : 0
 ]
 
 @PointClass color(255 0 0) size(-16 -16 -24, 16 16 40) =
@@ -1932,6 +2021,7 @@ console command (its targetname, for example map vrfiringrange)."
 		32 : "Key required each time (official campaigns)" : 0
 	]
 	angle(integer) : "Direction" : 0 : "The direction it moves when pressed (-1 up, -2 down)."
+	worldtext_at(string) : "Label center" :  : "Optional world coordinates (x y z) for a carved label."
 	buttonEffect(choices) : "Effect (Quake VR)" : 0 : "What else it does when pressed." =
 	[
 		0 : "None"
@@ -2026,6 +2116,7 @@ This is just a solid wall if not inhibitted Only appears in CTF teamplay"
 		16 : "Silver Key required" : 0
 		32 : "Toggle" : 0
 	]
+	_shadow(integer) : "Shadow override" :  : "Leave blank for the compiler default."
 	speed2(float) : "Return speed (official campaigns)" : 0 : "Zero uses speed."
 	movedir(string) : "Exact translation (official campaigns)" : "0 0 0"
 	pos2(string) : "Travel (x y z)" :  : "A vector, in units: see the help for this entity."
@@ -2251,6 +2342,7 @@ Spawns an explosion when triggered. Triggers any targets.
 
 A simple entity that looks solid but lets you walk through it."
 [
+	_shadow(integer) : "Shadow override" :  : "Leave blank for the compiler default."
 ]
 
 @SolidClass color(0 128 204) =
@@ -2695,16 +2787,19 @@ Trains are moving platforms that players can ride. The targets origin specifies 
 	noise1(string) : "Sound 1" :  : "A sound, relative to sound/."
 ]
 
-@PointClass color(76 204 255) size(-8 -8 -8, 8 8 8) =
+@PointClass base(Targetname) color(76 204 255) size(-8 -8 -8, 8 8 8) =
 	func_vr_restock : "Quake VR: keeps a supply going (single player). Every 'wait' seconds (default 5; -1: only when used), when fewer than
 'count' (default 1) of 'contents' lie within 'distance' (default 96) of it, it puts a new one here: item_shells, item_spikes, item_rockets, item_cells, item_health, item_key1, item_key2, weapon_shotgun, weapon_supershotgun, weapon_nailgun, weapon_supernailgun, vr_debris_piece (a rock or a brick: 'model', e.g. progs/vr_rock3.mdl) or vr_crate. 'contentsflags': its spawnflags (item_health 1: the small kit). Its origin is the middle of the new one's floor. Place one of them in the map as well (what it makes is precached by it)."
 [
-	count(integer) : "Count" :  : "A count: see the help for this entity."
-	distance(float) : "Distance" :  : "A distance (units) or an angle (degrees): see the help for this entity."
-	wait(float) : "Wait" :  : "Seconds to wait (before it returns, resets or repeats). -1: never."
+	contents(string) : "Class to restock" :  : "Required. Enter a pickup classname such as item_shells or item_key2."
+	contentsflags(integer) : "Spawnflags for contents" : 0
+	model(string) : "Debris model" :  : "For vr_debris_piece, e.g. progs/vr_rock3.mdl."
+	count(integer) : "Supply limit" : 1
+	distance(float) : "Supply radius" : 96
+	wait(float) : "Seconds between checks" : 5 : "Set to -1 to restock only when triggered."
 ]
 
-@PointClass color(255 102 51) size(-16 -16 -24, 16 16 40) =
+@PointClass base(Angle, Targetname) color(255 102 51) size(-16 -16 -24, 16 16 40) =
 	func_vr_spawner : "Quake VR: makes monsters here when used, with a teleporter's flash: 'weapon' which kind (as func_enemy_dispenser's: 0 grunt, 1 ogre, 2 zombie, 7 dog, 8 enforcer...; with 'weapon' 0, 'vr_spawn_arm' makes armed grunts holding that weapon, monster_vr_grunt's codes: 2 an axe, 13 a sword...), 'count' how many a use makes (default 1), 'wait' the seconds between them (default 0.5; one waits while something stands on the spot), 'angle' the way they face. 'target' is fired (the user the activator) once every monster of its latest use is dead: chain waves with trigger_counter and trigger_relay.
 ONE_AT_A_TIME: a use while one of its monsters lives makes none ('message' centerprinted to the player who used it).
 ANGRY: they go for the player who used it at once. One stranded more than 64 units below the spot it came in at, out of the player's sight for 10 seconds (a pit it can't climb out of), comes back to that spot."
@@ -2714,16 +2809,19 @@ ANGRY: they go for the player who used it at once. One stranded more than 64 uni
 		1 : "ONE AT A TIME" : 0
 		2 : "ANGRY" : 0
 	]
-	weapon(integer) : "Weapon / kind" :  : "A number: see the help for this entity."
-	count(integer) : "Count" :  : "A count: see the help for this entity."
-	wait(float) : "Wait" :  : "Seconds to wait (before it returns, resets or repeats). -1: never."
+	target(target_destination) : "Fire when wave is dead"
+	message(string) : "Message while wave is alive"
+	weapon(integer) : "Monster ID" : 0 : "Uses the monster IDs from func_enemy_dispenser."
+	vr_spawn_arm(integer) : "Grunt weapon ID" : 0 : "For monster ID 0, use a weapon ID from monster_vr_grunt."
+	count(integer) : "Monsters per wave" : 1
+	wait(float) : "Seconds between spawns" : 0.5
 ]
 
-@SolidClass color(204 128 51) =
+@SolidClass base(Target) color(204 128 51) =
 	func_vr_target : "Quake VR: a target board (a brush) that breaks into splinters when it is shot, struck or blown up ('health', default
 10), firing its 'target' (the activator: what broke it). vrtutorial's firing range: a trigger_counter opens the way on."
 [
-	health(integer) : "Health" :  : "If set, it must be shot (this much damage) instead of touched."
+	health(integer) : "Health" : 10
 ]
 
 @PointClass base(Appearflags, Target, Targetname) color(50 180 230) size(-8 -8 -8, 8 8 8) =
@@ -2780,6 +2878,10 @@ This is just a solid wall if not inhibitted"
 		weapon == "15" -> "progs/v_gruntgun.mdl",
 		weapon == "16" -> "progs/v_enfrifle.mdl",
 		weapon == "17" -> "progs/v_crowbar.mdl",
+		weapon == "19" -> "progs/v_toolgun.mdl",
+		weapon == "29" -> "progs/v_nailpistol.mdl",
+		weapon == "30" -> "progs/v_flaregun.mdl",
+		weapon == "31" -> "progs/v_revolver.mdl",
 		"progs/v_shot.mdl"
 	}}
 ) =
@@ -2833,12 +2935,19 @@ func_weapon_grabbable). Only the standard variant. A point entity, despite its n
 		weapon == "11" && (weaponflags & 1) == 1 -> "progs/v_light_plasma.mdl",
 		weapon == "11" -> "progs/v_light.mdl",
 		weapon == "12" -> "progs/v_laserg.mdl",
+		weapon == "13" && weaponflags == "3072" -> "progs/v_dagger.mdl",
+		weapon == "13" && weaponflags == "3328" -> "progs/v_spear.mdl",
 		weapon == "13" && (weaponflags & 1) == 1 -> "progs/v_hksword.mdl",
 		weapon == "13" -> "progs/v_ksword.mdl",
+		weapon == "14" && (weaponflags & 1) == 1 -> "progs/v_drill.mdl",
 		weapon == "14" -> "progs/v_chainsaw.mdl",
 		weapon == "15" -> "progs/v_gruntgun.mdl",
 		weapon == "16" -> "progs/v_enfrifle.mdl",
 		weapon == "17" -> "progs/v_crowbar.mdl",
+		weapon == "19" -> "progs/v_toolgun.mdl",
+		weapon == "29" -> "progs/v_nailpistol.mdl",
+		weapon == "30" -> "progs/v_flaregun.mdl",
+		weapon == "31" -> "progs/v_revolver.mdl",
 		"progs/v_shot.mdl"
 	}}
 ) =
@@ -3525,9 +3634,11 @@ Variable sized single use trigger that requires a key to trigger targets. Must b
 	]
 ]
 
-@SolidClass color(128 128 128) =
+@SolidClass base(Target) color(128 128 128) =
 	trigger_vr_health_gate : "Quake VR: fires its 'target' once, when the player touches it at full health (his max_health, or 'health' if set: a door that opens only then, as vrtutorial's). Below it, 'message' is centerprinted (every 2 seconds while he stays in it)."
 [
+	health(integer) : "Required health" :  : "Leave empty for the player's maximum health."
+	message(string) : "Message below required health"
 ]
 
 @SolidClass color(51 128 51) =
@@ -3546,7 +3657,7 @@ Pushes the player in the direction specified by angles.
 // Quake VR
 //
 
-@PointClass color(153 115 64) size(-11 -11 -16, 11 11 16) model({ "path": "progs/vr_barrel.mdl" }) =
+@PointClass base(VRWoodenProp) color(153 115 64) size(-11 -11 -16, 11 11 16) model({ "path": "progs/vr_barrel.mdl" }) =
 	vr_barrel : "Quake VR: a wooden barrel, placed by hand (vrstart's, by the pier and the pavilion): a crate in all but its shape (a heavy physics prop: pushed, tipped, rolled, stood on, carried by hand; broken into boards by shots, blows, explosions and hard hits, sometimes holding a small box of ammo or health; it hides the player from monsters behind it). 22 units across, 32 high; its origin is its middle. 'angle': its yaw; 'skin': 0 pine, 1 brown, 2 weathered; LYING: on its side (along its yaw's left). It rests on whatever is below its origin (within 128 units). Placed whatever Crates' options are."
 [
 	spawnflags(flags) =
@@ -3555,7 +3666,7 @@ Pushes the player in the direction specified by angles.
 	]
 ]
 
-@PointClass color(128 128 153) size(-1 -1 -1, 7 1 1) model({ "path": "progs/bayonet.mdl" }) =
+@PointClass base(Angle) color(128 128 153) size(-1 -1 -1, 7 1 1) model({ "path": "progs/bayonet.mdl" }) =
 	vr_bayonet : "Quake VR: a bayonet lying loose (progs/bayonet.mdl): taken, swung and thrown as it is (a small knife; the toolgun's Props, 'Bayonet'). 'angle': its yaw. It lies on its side on whatever is below its origin (within 128 units)."
 [
 ]
@@ -3580,7 +3691,12 @@ A vr_rope drawn as a chain of iron links (20 kg by default), with the same keys 
 	rope_slack(float) : "Slack" : 0 : "With a target or end point: its length over the straight line between its ends (0.1: 10% longer)."
 ]
 
-@PointClass color(153 115 64) size(-16 -16 0, 16 16 32) =
+@PointClass base(VRWoodenProp) color(153 115 64) size(-16 -16 0, 16 16 32) model(
+	{{
+		(spawnflags & 1) == 1 -> "progs/vr_crate2.mdl",
+		"progs/vr_crate1.mdl"
+	}}
+) =
 	vr_crate : "Quake VR: a wooden crate, placed by hand: a heavy physics prop (pushed, tipped, stacked, stood on, carried by hand) that breaks into light pieces when shot, struck, blown up or hit hard, sometimes holding a small box of ammo or health (Crates' settings), and hides the player from monsters behind it. Small: 32 units a side; LARGE: 40 x 40 x 48. 'angle':
 its yaw; 'skin': 0 pine, 1 brown, 2 weathered. It rests on whatever is below its origin (within 128 units). Placed whatever Crates' options are. 'contents': what it holds instead of the random box (a classname, as func_vr_restock's: item_key1, item_health...; 'none': nothing); 'contents_name': the targetname given to what it holds (a GRABBED func_vr_tip's
 target: a tip on it once a hand takes it); 'target': fired as it breaks (the activator: what broke it); 'vr_hpscale': its health times this (0.7: 70% of a crate's; none: as Crates' settings make it)."
@@ -3589,6 +3705,8 @@ target: a tip on it once a hand takes it); 'target': fired as it breaks (the act
 	[
 		1 : "LARGE" : 0
 	]
+	contents(string) : "Contents" :  : "Pickup classname, e.g. item_key1. Use none for an empty crate or leave blank for random supplies."
+	contents_name(target_source) : "Name assigned to contents"
 ]
 
 @PointClass base(Appearflags) color(153 128 102) size(-6 -6 0, 6 6 8) model(
@@ -3631,9 +3749,10 @@ on whatever is below its origin (within 128 units), whatever Rocks and Bricks' o
 [
 ]
 
-@PointClass color(255 128 0) size(-8 -8 -8, 8 8 8) =
+@PointClass base(Angle, Targetname) color(255 128 0) size(-8 -8 -8, 8 8 8) =
 	vr_dummy_attack_toggle : "Quake VR: the switch of the training dummies' attacks (vr_dummy_attacks: parry practice). Used by the button whose target it is, it turns them on or off, and it shows which on a label at its origin ('angle': the way the label faces, as a func_worldtext_banner's; 'worldtext_scale', 0.75 if not given). The button stays lit while they're on. Not saved: off at every map load."
 [
+	worldtext_scale(float) : "Label scale" : 0.75
 ]
 
 @PointClass base(Appearflags, Targetname) color(128 89 51) size(-4 -4 -4, 4 4 4) =
@@ -4813,10 +4932,22 @@ Dwell: a crystal cluster.
 style: 1-8, its shape
 mangle: its angles"
 [
+	style(choices) : "Crystal shape" : 1 =
+	[
+		1 : "Small 1"
+		2 : "Small 2"
+		3 : "Small cluster"
+		4 : "Medium 1"
+		5 : "Medium 2"
+		6 : "Medium cluster 1"
+		7 : "Medium cluster 2"
+		8 : "Large"
+		9 : "Medium 1 (alternate ID)"
+	]
 	mangle(string) : "Angles (pitch yaw roll)" :  : "Pitch, yaw and roll in degrees."
 ]
 
-@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) model({ "path": "progs/e2/mon_brute.mdl" }) =
+@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) =
 	monster_brute : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell's Brute: 600 health; punches (60, throwing up) and lobs grenade volleys; drops 3 rockets."
@@ -4827,7 +4958,7 @@ Dwell's Brute: 600 health; punches (60, throwing up) and lobs grenade volleys; d
 	]
 ]
 
-@PointClass color(255 0 0) size(-32 -32 -96, 32 32 96) model({ "path": "progs/mon_d1boss.mdl" }) =
+@PointClass color(255 0 0) size(-32 -32 -96, 32 32 96) =
 	monster_d1boss : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell's first boss, the Awoken: 1400 health, three phases. target, target2, target3: fired as each phase ends target4: fired at its death
@@ -4835,7 +4966,7 @@ include: where it wakes after a phase"
 [
 ]
 
-@PointClass color(255 0 0) size(-48 -48 -48, 48 48 48) model({ "path": "progs/mon_d2boss.mdl" }) =
+@PointClass color(255 0 0) size(-48 -48 -48, 48 48 48) =
 	monster_d2boss : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell's second boss, the Sculptor: dormant until used.
@@ -4851,7 +4982,7 @@ target: fired as each phase ends target2: its arena's centre target4: fired at i
 	targetname(target_source) : "Name" :  : "The name that other entities' target and killtarget use to trigger this one."
 ]
 
-@PointClass color(255 0 0) size(-32 -32 -16, 32 32 72) model({ "path": "progs/e2/mon_excavator.mdl" }) =
+@PointClass color(255 0 0) size(-32 -32 -16, 32 32 72) =
 	monster_excavator : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell's Construct: a flyer, 600 health; fires crystals (40); below 340 health it dives and bursts (60 around)."
@@ -4862,7 +4993,7 @@ Dwell's Construct: a flyer, 600 health; fires crystals (40); below 340 health it
 	]
 ]
 
-@PointClass color(255 0 0) size(-16 -16 -24, 16 16 24) model({ "path": "progs/e1/mon_kami.mdl" }) =
+@PointClass color(255 0 0) size(-16 -16 -24, 16 16 24) =
 	monster_kamikaze : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell's Kamikaze: 40 health; runs screaming at its enemy and bursts on contact (60 near, nothing at 190 units)."
@@ -4873,12 +5004,24 @@ Dwell's Kamikaze: 40 health; runs screaming at its enemy and bursts on contact (
 	]
 ]
 
-@PointClass color(128 128 128) size(-8 -8 -8, 8 8 8) model({ "path": "progs/e2/hell_rocket.mdl" }) =
+@PointClass base(Targetname) color(128 128 128) size(-8 -8 -8, 8 8 8) =
 	target_bullethell : "From Dwell (rebuilt on Copper and Quake VR): spawns in any map while Dwell's data is installed, or by the toolgun as dw_<classname>.
 
 Dwell: used, a bullet-hell pattern out from it.
 style: 0 random (1-7), 1 a line at each player, 2 two lines, 3 ring, 4 two spirals, 5 moving wheel, 6 rocket barrage, 7 pulse, 8 Dwell's program A"
 [
+	style(choices) : "Pattern" : 0 =
+	[
+		0 : "Random"
+		1 : "Line"
+		2 : "Double line"
+		3 : "Ring"
+		4 : "Two spirals"
+		5 : "Moving wheel"
+		6 : "Rocket barrage"
+		7 : "Pulse"
+		8 : "Program A"
+	]
 ]
 
 @PointClass color(128 128 128) size(-8 -8 -8, 8 8 8) =
@@ -5243,6 +5386,7 @@ Set the LT_TOGGLE checkbox if you want the lightning shooter to continuously fir
 @PointClass =
 	misc_corpse : "Official decorative corpse or head, selected by style; does not count as a live monster."
 [
+	style(integer) : "Pose (0 to 37)" : 0
 ]
 
 @PointClass base(Appearflags) color(0 128 204) size(0 0 0, 32 32 64) model({ "path": ":maps/b_explob.bsp" }) =
@@ -5270,14 +5414,16 @@ Lava Balls"
 ]
 
 @PointClass =
-	misc_model : "Official decorative model with static, looping or once-only animation. frame/cnt define its range."
+	misc_model : "Official decorative model with static, looping or once-only animation. Animated models require a targetname."
 [
 	spawnflags(flags) =
 	[
 		1 : "Misc model animated" : 0
 		2 : "Misc model animated once" : 0
 	]
-	cnt(integer) : "Count (cnt)" :  : "A count: see the help for this entity."
+	model(string) : "Model path" :  : "Required, e.g. progs/player.mdl."
+	frame(integer) : "First frame" : 0
+	cnt(integer) : "End of animation range" :  : "The loop restarts when it reaches this frame."
 	targetname(target_source) : "Name" :  : "The name that other entities' target and killtarget use to trigger this one."
 ]
 
@@ -5308,7 +5454,7 @@ For optimzation testing, starts a lot of sounds."
 	]
 ]
 
-@PointClass color(255 0 0) size(-16 -16 -56, 16 16 0) model({ "path": "owned/mg3/progs/player_hanging.mdl" }) =
+@PointClass color(255 0 0) size(-16 -16 -56, 16 16 0) =
 	misc_sacrifice : "Dawn of the Machine's hanging sacrifice (needs the owned Dawn of the Machine data, else nothing spawns): gibbed when used or killed (100 health), firing its targets. CANNOT_BE_KILLED (1): only using it gibs it. STILL_BOBBING (2): a still body that bobs and turns, else one swaying."
 [
 	spawnflags(flags) =
@@ -5597,6 +5743,7 @@ when touched."
 	target_vr_message : "Quake VR: a message ('message') floating in the middle of every player's view (at eye level, as VR Calibration's text; not in the wrist's hologram) for 'wait' seconds (default 8), not a centre print's 2; on a flat screen a centre print held that long. No new tip shows until it is gone. Shown when used, or with no 'targetname' by itself
 'delay' seconds (default 1) after the map starts."
 [
+	message(string) : "Message"
 	wait(float) : "Wait" :  : "Seconds to wait (before it returns, resets or repeats). -1: never."
 	targetname(target_source) : "Name" :  : "The name that other entities' target and killtarget use to trigger this one."
 	delay(float) : "Delay" :  : "Seconds before it acts after it is triggered."
@@ -5814,9 +5961,14 @@ targets enemies in vicinity and fires at them
 	delay(float) : "Delay" :  : "Seconds before it acts after it is triggered."
 ]
 
-@PointClass color(0 128 204) size(-8 -8 -8, 8 8 8) =
+@PointClass base(Targetname) color(0 128 204) size(-8 -8 -8, 8 8 8) =
 	trap_vr_shooter : "Quake VR: when used, fires at the player who used it (single player: the player): 'style' 0 a spike straight at him, 1 a grenade lobbed to come down at him a second later (the ogre's: catch it and throw it back). For batting and catching practice (vrtutorial's lesson 13)."
 [
+	style(choices) : "Projectile" : 0 =
+	[
+		0 : "Spike"
+		1 : "Grenade"
+	]
 ]
 
 @PointClass color(0 128 204) size(16 16 16) model({ "path": "progs/player.mdl" }) =
@@ -5847,6 +5999,7 @@ Places a sprite on a wall. Angles should be opposite of face.
 @SolidClass =
 	func_detail : "Group of brushes for certain compilers"
 [
+	_shadow(integer) : "Shadow override" :  : "Leave blank for the compiler default."
 ]
 
 @SolidClass =

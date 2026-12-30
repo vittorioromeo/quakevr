@@ -5,7 +5,9 @@ code, C++ in `Quake/game/` since 2026-11-29.
 
 TrenchBroom has no plugins: Quake VR is a **game configuration** ("Quake VR") with its own **entity definitions**
 (`quakevr.fgd`), generated from the game code so that every entity the game can spawn is in TrenchBroom's entity
-browser with help, key types, choices and a model preview.
+browser with help, key types, choices and model previews where available. Entities that need optional campaign
+assets may use a bounding box or a base-game stand-in. For silver and gold keys, **Key style** selects the preview.
+With **Use map theme**, the editor previews the medieval key and the game chooses the model from the map's theme.
 
 ## Your steps (the author's)
 
@@ -304,7 +306,8 @@ lightning on the sky, the rain and the models only, not on the ground and the wa
 
 1. Write its spawn function in the game code ([QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) section 3.4). Give it a
    `/*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */` comment (`?` in place of the sizes for a brush entity):
-   colour, size, flags and help come from it.
+   colour, size, flags and help come from it. The generator needs this comment to discover a native C++ spawn
+   function without a QuakeC line marker, such as `weapon_drill`.
 2. If it has no QUAKED comment, or to do better (key types, choices, a model preview, better help), add a definition to
    `Misc/trenchbroom/entities.fgd` (FGD syntax; it is merged into the generated one, key by key). A model preview
    that depends on keys uses TrenchBroom's expression language: `&&` and `||` take Booleans only, so test a bit as

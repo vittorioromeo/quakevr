@@ -38,6 +38,16 @@
 
 // No preview: the model is not shipped with Quake VR (TrenchBroom would report it missing).
 //! nomodel misc_tree   progs/tree1.mdl is Honey's
+//! nomodel weapon_superaxe         Dawn of the Machine hammer
+//! nomodel item_armor_shard        Dawn of the Machine armour shard
+//! nomodel monster_orb             Dawn of the Machine eye
+//! nomodel misc_sacrifice          Dawn of the Machine hanging player
+//! nomodel monster_brute           Dwell
+//! nomodel monster_d1boss          Dwell
+//! nomodel monster_d2boss          Dwell
+//! nomodel monster_excavator       Dwell
+//! nomodel monster_kamikaze        Dwell
+//! nomodel target_bullethell       The precached rocket is a projectile, not the emitter
 
 // ------------------------------------------------------------------------------------------------------------------
 // The glossary: the keys that spawn functions read (self.<field>), added to an entity that reads one and has no
@@ -139,10 +149,12 @@
 		30 : "Flare gun (Quake VR; two flares)"
 		31 : "Heavy revolver (Quake VR; six slugs chambered)"
 	]
-	weaponflags(choices) : "Variant" : 0 : "The weapon's variant: its alternative ammunition (Dissolution of Eternity's), or the hell knight's sword." =
+	weaponflags(choices) : "Variant" : 0 : "Select the corresponding base weapon first." =
 	[
 		0 : "Standard"
-		1 : "Alternative: lava nailguns, multi grenade and rocket launchers, plasma gun, the hell knight's sword"
+		1 : "Alternate ammo, death knight sword or drill (chainsaw)"
+		3072 : "Dagger (sword)"
+		3328 : "Spear (sword)"
 	]
 ]
 
@@ -156,6 +168,8 @@
 		2 : "Right"
 	]
 	worldtext_scale(float) : "Scale" : 1 : "Letter size: 8 units per letter times this (1: 8 units, about 24 cm at the default world scale)."
+	worldtext_look(choices) : "Lettering" : 0 = [ 0 : "Screen" 1 : "Carved wood" ]
+	worldtext_box(string) : "Label area" : : "Width and height in map units followed by 0, e.g. 122 28 0."
 ]
 
 // ------------------------------------------------------------------------------------------------------------------
@@ -176,18 +190,28 @@ does by default)."
 		2 : "Base"
 	]
 	sounds(integer) : "CD track" : 0 : "The music track to play."
+	skyfog(float) : "Sky fog opacity" : : "0 to 1 when fog is active. Leave blank for the engine setting."
+	_qvr_moon(string) : "Moon direction" : : "Yaw and elevation in degrees for water reflections, e.g. 148 27."
+	_qvr_prelit(choices) : "Keep compiled lighting" : 0 = [ 0 : "Default" 1 : "Already lit by the Quake VR pipeline" ]
+	_vr_skyhole_gain(float) : "Light through sky openings" : 1 : "Multiplier from 0 to 4."
+	_vr_dynamite(choices) : "Dynamite placement" : 1 = [ 0 : "Disabled" 1 : "Use player settings" ]
 	_vr_debris(float) : "Rocks and bricks" : 1 : "Quake VR's loose rocks and bricks, placed at the foot of walls by what the textures are made of (natural ground and rock walls: rocks; brick walls: bricks). 0: none in this map; another number times their chance (0.5 half as many places, 2 twice). The player's settings (Carrying: Rocks and Bricks) apply on top."
 	_vr_crates(float) : "Wooden crates" : 1 : "Quake VR's wooden crates, placed by walls and in corners (sometimes two stacked), clear of every entity and never narrowing a passage. 0: none in this map; another number times their chance. The player's settings (Carrying: Crates) apply on top."
 	_vr_tips_repeat(float) : "Repeat map tips" : 0 : "1: every func_vr_tip in this map shows again every time the player comes near it, instead of once (a tutorial map)."
 	_vr_tips_reset_on_start(float) : "Tips again each start" : 0 : "1: every func_vr_tip in this map shows again each time the map is started (map, changelevel, restart, a new game into it), once in each play; loading a saved game of it keeps the tips its play has shown (a tutorial map)."
 	light(integer) : "Minimum light (light)" : : "The ambient (minimum) light level of the whole map, for ericw-tools' light."
+	_minlight(integer) : "Minimum light (_minlight)" : : "Alternative to light for the map's minimum light level."
 	_minlight_color(color1) : "Minimum light colour" : : "The colour of the minimum light (R G B, 0 to 1)."
 	_sunlight(integer) : "Sun brightness" : : "ericw-tools: a sun: the brightness of the direct light from sky faces."
 	_sun_mangle(string) : "Sun direction (yaw pitch roll)" : : "ericw-tools: where the sun shines from (for example 200 -40 0)."
+	_sunlight_mangle(string) : "Sun direction (_sunlight_mangle)" : : "Alternative to _sun_mangle, as used in vrstart."
 	_sunlight_color(color1) : "Sun colour" : : "ericw-tools: the sun's colour (R G B, 0 to 1)."
 	_sunlight_penumbra(float) : "Sun penumbra" : : "ericw-tools: degrees of soft shadow edge."
 	_sunlight2(integer) : "Sky dome brightness" : : "ericw-tools: soft light from the whole sky (a dome of suns)."
 	_sunlight2_color(color1) : "Sky dome colour" : : "ericw-tools: the sky dome's colour."
+	_sun2(integer) : "Second directional light brightness"
+	_sun2_mangle(string) : "Second light direction (yaw pitch roll)"
+	_sun2_color(color1) : "Second light colour"
 	_dirt(choices) : "Ambient occlusion" : 0 : "ericw-tools: dark corners (dirtmapping); light -dirt turns it on for the whole map." =
 	[
 		0 : "Default (light's -dirt)"
@@ -453,6 +477,7 @@ A floating caster of homing balls. Models and sounds from rogue." []
 
 @BaseClass = Light
 [
+	_shadow(integer) : "Shadow override" : : "Leave blank for the compiler default."
 	_color(color1) : "Colour" : : "ericw-tools: R G B, 0 to 1 (for example 1 0.8 0.6); needs light -lit (.lit output)."
 	_deviance(float) : "Area light radius" : : "ericw-tools: units: the light is spread over a ball this size (soft shadows); see _samples."
 	_samples(integer) : "Area light samples" : : "ericw-tools: points for _deviance (16 by default)."
@@ -494,6 +519,7 @@ console command (its targetname, for example map vrfiringrange)."
 		2 : "Metallic click"
 		3 : "In-out"
 	]
+	worldtext_at(string) : "Label center" : : "Optional world coordinates (x y z) for a carved label."
 	buttonEffect(choices) : "Effect (Quake VR)" : 0 : "What else it does when pressed." =
 	[
 		0 : "None"
@@ -538,6 +564,112 @@ sequence." []
 // ------------------------------------------------------------------------------------------------------------------
 // Quake VR
 // ------------------------------------------------------------------------------------------------------------------
+
+// VR_KeyStyle uses the map theme when worldtype is unset. The preview defaults to medieval in that case.
+@BaseClass base(Item, Appearflags) = VRKey
+[
+	worldtype(choices) : "Key style" : 0 : "Overrides the map theme for this key's model and sound." =
+	[
+		0 : "Use map theme"
+		1 : "Metal (runekey)"
+		2 : "Base (keycard)"
+		3 : "Medieval (key)"
+	]
+]
+@PointClass base(VRKey) size(-8 -8 -24, 8 8 32) model({{
+	worldtype == "1" -> "progs/m_s_key.mdl",
+	worldtype == "2" -> "progs/b_s_key.mdl",
+	"progs/w_s_key.mdl"
+}}) = item_key1 : "Silver key. In physical pickup mode, release it at a holster or pouch to collect it." []
+@PointClass base(VRKey) size(-8 -8 -24, 8 8 32) model({{
+	worldtype == "1" -> "progs/m_g_key.mdl",
+	worldtype == "2" -> "progs/b_g_key.mdl",
+	"progs/w_g_key.mdl"
+}}) = item_key2 : "Gold key. In physical pickup mode, release it at a holster or pouch to collect it." []
+
+@PointClass model({ "path": "progs/h_hellkn.mdl" }) = item_head_hellknight []
+@PointClass model({ "path": "progs/shambler.mdl" }) = monster_super_shambler []
+@PointClass = item_healthvial [ healamount(integer) : "Health to restore" : : "Leave empty for a random 2 to 5." ]
+
+@BaseClass base(Appearflags, Targetname) = VRLooseWeapon
+[
+	angles(string) : "Pitch yaw roll" : : "Orientation when As Placed is set."
+]
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_drill.mdl" }) = weapon_drill []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_axe.mdl" }) = weapon_axe []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_ksword.mdl" }) = weapon_knight_sword []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_hksword.mdl" }) = weapon_hknight_sword []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_spear.mdl" }) = weapon_spear []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_dagger.mdl" }) = weapon_dagger []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_chainsaw.mdl" }) = weapon_chainsaw []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_gruntgun.mdl" }) = weapon_gruntgun []
+@PointClass base(VRLooseWeapon) model({ "path": "progs/v_enfrifle.mdl" }) = weapon_enfrifle []
+
+@BaseClass base(Angle, Target) = VRWoodenProp
+[
+	skin(choices) : "Finish" : 0 = [ 0 : "Pine" 1 : "Brown" 2 : "Weathered" ]
+	vr_hpscale(float) : "Health multiplier" : 1
+]
+@PointClass base(VRWoodenProp) = vr_barrel []
+@PointClass base(VRWoodenProp) model({{
+	(spawnflags & 1) == 1 -> "progs/vr_crate2.mdl",
+	"progs/vr_crate1.mdl"
+}}) = vr_crate
+[
+	contents(string) : "Contents" : : "Pickup classname, e.g. item_key1. Use none for an empty crate or leave blank for random supplies."
+	contents_name(target_source) : "Name assigned to contents"
+]
+@PointClass base(Angle) = vr_bayonet []
+@PointClass base(Angle, Targetname) = vr_dummy_attack_toggle [ worldtext_scale(float) : "Label scale" : 0.75 ]
+
+@PointClass base(Angle) = info_arena_banner [ worldtext_scale(float) : "Map units per pixel" : 2.2 ]
+@PointClass = info_null
+[
+	_vr_mark(string) : "Hub marker" : : "Use ray for a map selection beam in vrstart."
+	_vr_choice(integer) : "Hub choice index" : : "Zero-based index for the beam."
+	_caldemo(string) : "Calibration marker" : : "Use figure for the demonstration pose in vrcalibration."
+]
+@PointClass base(Targetname) = info_arena_nav [ target(target_destination) : "Upper navigation point" ]
+@PointClass = info_arena_spawn [ kind(choices) : "Spawn type" : 1 = [ 1 : "Ground" 2 : "High" ] ]
+@PointClass base(Angle, Targetname) = info_vr_checkpoint
+[
+	spawnflags(flags) = [ 1 : "Save game" : 0 ]
+	message(string) : "Save message"
+	distance(float) : "Activation radius" : 96
+]
+@PointClass base(Targetname) = trap_vr_shooter [ style(choices) : "Projectile" : 0 = [ 0 : "Spike" 1 : "Grenade" ] ]
+@PointClass = target_vr_message [ message(string) : "Message" ]
+@SolidClass base(Target) = trigger_vr_health_gate
+[
+	health(integer) : "Required health" : : "Leave empty for the player's maximum health."
+	message(string) : "Message below required health"
+]
+@SolidClass base(Target) = func_vr_target [ health(integer) : "Health" : 10 ]
+@PointClass base(Targetname) = func_vr_restock
+[
+	contents(string) : "Class to restock" : : "Required. Enter a pickup classname such as item_shells or item_key2."
+	contentsflags(integer) : "Spawnflags for contents" : 0
+	model(string) : "Debris model" : : "For vr_debris_piece, e.g. progs/vr_rock3.mdl."
+	count(integer) : "Supply limit" : 1
+	distance(float) : "Supply radius" : 96
+	wait(float) : "Seconds between checks" : 5 : "Set to -1 to restock only when triggered."
+]
+@PointClass base(Angle, Targetname) = func_vr_spawner
+[
+	target(target_destination) : "Fire when wave is dead"
+	message(string) : "Message while wave is alive"
+	weapon(integer) : "Monster ID" : 0 : "Uses the monster IDs from func_enemy_dispenser."
+	vr_spawn_arm(integer) : "Grunt weapon ID" : 0 : "For monster ID 0, use a weapon ID from monster_vr_grunt."
+	count(integer) : "Monsters per wave" : 1
+	wait(float) : "Seconds between spawns" : 0.5
+]
+@PointClass base(Monster) model({ "path": "progs/soldier.mdl" }) = monster_vr_grunt
+[
+	weapon(integer) : "Weapon ID" : 0 : "0 picks from the pool. Use -1 for fists."
+	weaponflags(integer) : "Weapon flags" : 0
+	weapon2(integer) : "Left-hand weapon ID" : 0
+	weaponflags2(integer) : "Left-hand weapon flags" : 0
+]
 
 @PointClass base(Appearflags, Angle, VRWorldText) size(-8 -8 -8, 8 8 8) color(255 200 40) = func_worldtext_banner : "Text banner (Quake VR)
 
@@ -598,12 +730,19 @@ this tip. Try one with vr_tips_test <tipname>." [
 	weapon == "11" && (weaponflags & 1) == 1 -> "progs/v_light_plasma.mdl",
 	weapon == "11" -> "progs/v_light.mdl",
 	weapon == "12" -> "progs/v_laserg.mdl",
+	weapon == "13" && weaponflags == "3072" -> "progs/v_dagger.mdl",
+	weapon == "13" && weaponflags == "3328" -> "progs/v_spear.mdl",
 	weapon == "13" && (weaponflags & 1) == 1 -> "progs/v_hksword.mdl",
 	weapon == "13" -> "progs/v_ksword.mdl",
+	weapon == "14" && (weaponflags & 1) == 1 -> "progs/v_drill.mdl",
 	weapon == "14" -> "progs/v_chainsaw.mdl",
 	weapon == "15" -> "progs/v_gruntgun.mdl",
 	weapon == "16" -> "progs/v_enfrifle.mdl",
 	weapon == "17" -> "progs/v_crowbar.mdl",
+	weapon == "19" -> "progs/v_toolgun.mdl",
+	weapon == "29" -> "progs/v_nailpistol.mdl",
+	weapon == "30" -> "progs/v_flaregun.mdl",
+	weapon == "31" -> "progs/v_revolver.mdl",
 	"progs/v_shot.mdl"
 }}) = func_weapon_grabbable : "Weapon lying about (Quake VR)
 
@@ -679,6 +818,10 @@ func_weapon_grabbable's weapons (the same as one with weapon 17). It gives no am
 	weapon == "15" -> "progs/v_gruntgun.mdl",
 	weapon == "16" -> "progs/v_enfrifle.mdl",
 	weapon == "17" -> "progs/v_crowbar.mdl",
+	weapon == "19" -> "progs/v_toolgun.mdl",
+	weapon == "29" -> "progs/v_nailpistol.mdl",
+	weapon == "30" -> "progs/v_flaregun.mdl",
+	weapon == "31" -> "progs/v_revolver.mdl",
 	"progs/v_shot.mdl"
 }}) = func_weapon_dispenser : "Weapon dispenser (Quake VR)
 
@@ -904,6 +1047,8 @@ load unless Honey's files are installed." []
 A floating mine that drifts towards the player and explodes. Models from hipnotic." []
 
 // Compiler entities (ericw-tools' qbsp) that Quake.fgd lacks.
+@SolidClass = func_detail [ _shadow(integer) : "Shadow override" : : "Leave blank for the compiler default." ]
+@SolidClass = func_illusionary [ _shadow(integer) : "Shadow override" : : "Leave blank for the compiler default." ]
 @SolidClass = func_detail_fence : "Detail with see-through texels (ericw-tools)
 
 A func_detail for fences and grates: brushes with a { texture (a masked texture: palette index 255 is see-through),
@@ -1019,9 +1164,28 @@ on whatever is below its origin (within 128 units), whatever Rocks and Bricks' o
 
 @SolidClass = func_shatter : "Official falling brush pieces directed from pos1 toward pos2 on activation." []
 
-@PointClass = misc_corpse : "Official decorative corpse or head, selected by style; does not count as a live monster." []
+@PointClass = misc_corpse : "Official decorative corpse or head, selected by style; does not count as a live monster." [
+	style(integer) : "Pose (0 to 37)" : 0
+]
 
-@PointClass = misc_model : "Official decorative model with static, looping or once-only animation. frame/cnt define its range." []
+@PointClass = misc_model : "Official decorative model with static, looping or once-only animation. Animated models require a targetname." [
+	model(string) : "Model path" : : "Required, e.g. progs/player.mdl."
+	frame(integer) : "First frame" : 0
+	cnt(integer) : "End of animation range" : : "The loop restarts when it reaches this frame."
+]
+
+@PointClass = misc_crystal [
+	style(choices) : "Crystal shape" : 1 = [
+		1 : "Small 1" 2 : "Small 2" 3 : "Small cluster" 4 : "Medium 1" 5 : "Medium 2"
+		6 : "Medium cluster 1" 7 : "Medium cluster 2" 8 : "Large" 9 : "Medium 1 (alternate ID)"
+	]
+]
+@PointClass base(Targetname) = target_bullethell [
+	style(choices) : "Pattern" : 0 = [
+		0 : "Random" 1 : "Line" 2 : "Double line" 3 : "Ring" 4 : "Two spirals"
+		5 : "Moving wheel" 6 : "Rocket barrage" 7 : "Pulse" 8 : "Program A"
+	]
+]
 
 @PointClass = misc_rope : "Official segmented rope spanning floor to ceiling; follows geometry each server frame." []
 
@@ -1079,6 +1243,7 @@ on whatever is below its origin (within 128 units), whatever Rocks and Bricks' o
 @PointClass base(Targetname) = trigger_cleanup_corpses : "Cooperative-only one-shot removal of dead monsters; preserves living monsters and players." []
 
 @SolidClass = func_door : "Sliding door; official campaigns support movedir as an exact translation, speed2 as the return speed, and bit64 as crusher (Honey uses bit64 for trigger-on-end)." [
+	_shadow(integer) : "Shadow override" : : "Leave blank for the compiler default."
     speed2(float) : "Return speed (official campaigns)" : 0 : "Zero uses speed."
     movedir(string) : "Exact translation (official campaigns)" : "0 0 0"
 ]

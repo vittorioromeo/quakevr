@@ -378,9 +378,9 @@ def game_code_files():
     return files
 
 
-# A game function in the C++: its `// <file>.qc:<line>` line, then its definition line.
+# Converted functions have a QC line marker. Native C++ spawns such as weapon_drill have only a QUAKED comment.
 # (Any spacing: the game files are clang-formatted; a long parameter list wrapped onto several lines.)
-CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*)[ \t]*\(([^()]*)\)[ \t]*\n\{\n(.*?)\n\}$", re.S | re.M)
+CPP_FUNC_RE = re.compile(r"^(?:(// \S+\.qc:\d+)\n[^\n]*?|void[ \t]+)\b([A-Za-z_]\w*)[ \t]*\(([^()]*)\)[ \t]*\n\{\n(.*?)\n\}$", re.S | re.M)
 
 
 # What a spawn function's C++ says, in the short form the scans below read (QuakeC's: `self.field`, `self.field = v`,
@@ -454,6 +454,8 @@ def load_qc():
         qc_part = raw.split("\nnamespace qct\n", 1)[0]  # (the table's thunks after it have the same names)
         for m in CPP_FUNC_RE.finditer(qc_part):
             name, cbody = m.group(2), m.group(4)
+            if not m.group(1) and name not in quaked:
+                continue  # Native helpers without an entity definition are not map spawns.
             view = cpp_view(cbody)
             assigned.update(re.findall(r"@(\w+)", view))  # (a think, a touch, SUB_CalcMove's callback...)
             if name not in funcs:
