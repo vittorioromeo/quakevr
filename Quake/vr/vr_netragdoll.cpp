@@ -7,6 +7,7 @@
 #include "vr_netragdoll.hpp"
 #include "vr_ragbody.hpp"
 #include "vr_drawnpose.hpp"
+#include "vr_model_lerp.h"
 #include "q_types.h"
 #include "vr_netquat.hpp"
 #include <glm/vec3.hpp>
@@ -252,7 +253,9 @@ void logArmedClient(const SeatCtx& ctx, BodyLog& log)
 {
     if (log.seconds <= 0 || ctx.viewEntity() <= 0 || ctx.viewEntity() >= ctx.client().num_entities)
         return;
-    const double t = netsnap::drawClock(ctx).time;
+    // Stepping monsters use the renderer's movement clock (CL_RelinkEntities),
+    // not the delayed snapshot clock used for remote ragdolls.
+    const double t = r_lerpmove.value ? ctx.client().time : netsnap::drawClock(ctx).time;
     if (!log.sample(t, 1.0 / 144.0))
         return;
     struct Body
