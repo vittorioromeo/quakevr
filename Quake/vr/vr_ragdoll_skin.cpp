@@ -23,7 +23,11 @@ Neck neckOf(const Rig& rig, za::U32 cut, float scale, int b, const glm::quat* ro
     return n;
 }
 
-bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, const glm::mat3* aliasCorrection)
+bool skin(const NetPose&         p,
+          za::Vector<glm::vec3>& out,
+          za::Vector<glm::vec3>* normals,
+          const glm::mat3*       aliasCorrection,
+          const za::Vector<int>* only)
 {
     const Rig&  rig  = *p.rig;
     const auto* rots = p.rot;
@@ -43,8 +47,12 @@ bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* n
             necks[static_cast<za::SizeT>(b)] = neckOf(rig, p.cut, p.scale, b, rots, poss);
         }
     }
-    for (int v = 0; v < rig.numVerts; v++)
+    const int count = only ? static_cast<int>(only->size()) : rig.numVerts;
+    for (int index = 0; index < count; index++)
     {
+        const int v = only ? (*only)[static_cast<za::SizeT>(index)] : index;
+        if (only && (v < 0 || v >= rig.numVerts))
+            continue;
         const trivertx_t& t = tv[v]; // the rest pose (0)
         const glm::vec3   r{t.v[0] * hdr->scale[0] + hdr->scale_origin[0],
                             t.v[1] * hdr->scale[1] + hdr->scale_origin[1],

@@ -19,5 +19,6 @@ inline constexpr float neckShrink = 1e-3f;
 [[nodiscard]] bool skin(const NetPose&         pose,
                         za::Vector<glm::vec3>& out,
                         za::Vector<glm::vec3>* normals,
-                        const glm::mat3*       aliasCorrection = nullptr);
+                        const glm::mat3*       aliasCorrection = nullptr,
+                        const za::Vector<int>* only            = nullptr);
 } // namespace qvr::ragdoll

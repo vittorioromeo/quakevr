@@ -1659,7 +1659,7 @@ bool drawMatrix(const entity_t* e, float matrix[16])
     return true;
 }
 
-bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, bool drawn)
+bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, bool drawn, const za::Vector<int>* only)
 {
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.pose(num).rig)
     {
@@ -1676,9 +1676,9 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
         za::Array<glm::mat3, maxBones> correction;
         for (int b = 0; b < p.bodies; ++b)
             correction[static_cast<za::SizeT>(b)] = aliasCorrection(p, b);
-        return skin(pose, out, normals, correction.data());
+        return skin(pose, out, normals, correction.data(), only);
     }
-    return skin(pose, out, normals);
+    return skin(pose, out, normals, nullptr, only);
 }
 
 bool drawnBleeds(int num)

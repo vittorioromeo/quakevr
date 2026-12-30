@@ -270,8 +270,13 @@ const Rig* stumpLook(int num, float out[4]);
 // A ragdoll's mesh as drawn now, in the world (units): its .mdl vertices skinned to its bodies (rigid: one bone each),
 // and their normals (the rest pose's turned with them) if `normals`. False if edict `num` has no ragdoll published.
 // `drawn`: as drawn this frame (between the steps, after the hands: the client's model collisions), else the latest
-// step received by this client.
-bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals = nullptr, bool drawn = false);
+// step received by this client. With 'only', the outputs still use model vertex indices, but only
+// the requested in-range slots are written. Use those slots alone, e.g. to fit a weapon to a hand.
+bool skinnedVertices(int                    num,
+                     za::Vector<glm::vec3>& out,
+                     za::Vector<glm::vec3>* normals = nullptr,
+                     bool                   drawn   = false,
+                     const za::Vector<int>* only    = nullptr);
 #endif
 
 // vr_drawn_motion_test <frames> [<entity> | nearest | held]: the drawn motion of the nearest ragdoll's parts, of a prop

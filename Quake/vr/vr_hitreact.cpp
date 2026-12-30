@@ -801,15 +801,15 @@ struct RagWeaponScratch
 RagWeaponScratch ragWeaponScratch;
 
 // Ragdoll `num`'s hand `side` as drawn now: its vertices (agarms::handSkin's, the ones the posed arms hold a weapon by)
-// fitted rest (times `scale`) -> drawn (world). False: none (no skin, not drawn). Leaves ragWeaponScratch.drawn the
-// ragdoll's drawn vertices. `asDrawn` false: its latest physics step's vertices instead (the gun shape's, ragdollWeaponStep).
+// fitted rest (times `scale`) -> drawn (world). Only skin the vertices used by the fit.
+// `asDrawn` false: its latest physics step's vertices instead (the gun shape's, ragdollWeaponStep).
 bool drawnHandFit(int num, const qmodel_t* src, int side, float scale, rigpose::Rigid& out, bool asDrawn = true)
 {
     const za::Vector<int>*       verts = nullptr;
     const za::Vector<glm::vec3>* rest  = nullptr;
     rigpose::Rigid               grip;
     za::Vector<glm::vec3>&       drawn = ragWeaponScratch.drawn;
-    if (!agarms::handSkin(src, side, verts, rest, grip) || !ragdoll::skinnedVertices(num, drawn, nullptr, asDrawn))
+    if (!agarms::handSkin(src, side, verts, rest, grip) || !ragdoll::skinnedVertices(num, drawn, nullptr, asDrawn, verts))
     {
         return false;
     }
