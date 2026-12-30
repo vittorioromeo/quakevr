@@ -264,7 +264,7 @@ edict_t* make(const glm::vec3& at, const glm::vec3& velocity, const glm::vec3& s
     }
     const progs::FieldOffsets& f = progs::fields();
     edict_t*                   e = ED_Alloc();
-    e->v.classname               = PR_SetEngineString(className);
+    e->v.classname               = PR_SetConstEngineString(className);
     e->v.model                   = PR_SetEngineString(modelName);
     e->v.modelindex              = static_cast<float>(index);
     e->v.movetype                = MOVETYPE_BOUNCE;

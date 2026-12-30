@@ -36,6 +36,7 @@
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_debris.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
@@ -1602,11 +1603,10 @@ int sightBlocked(const glm::vec3& start, const glm::vec3& end, int ignoreA, int 
     {
         c.time = qcvm->time;
         c.fixed.clear();
-        for (int i = svs.maxclients + 1; i < qcvm->num_edicts; i++)
+        for (int i = edictindex::nextNonzero(svs.maxclients, field); i; i = edictindex::nextNonzero(i, field))
         {
             edict_t* e = EDICT_NUM(i);
-            if (!e->free && progs::fieldFloat(e, field) > 0.f && static_cast<int>(e->v.solid) == SOLID_BBOX &&
-                !box3d::isBox3DProp(i))
+            if (progs::fieldFloat(e, field) > 0.f && static_cast<int>(e->v.solid) == SOLID_BBOX && !box3d::isBox3DProp(i))
             {
                 c.fixed.pushBack(i);
             }

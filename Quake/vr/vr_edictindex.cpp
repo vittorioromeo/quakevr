@@ -100,6 +100,7 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_climb_ladder", 1, true}, // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
     {"handtouch", 1, true, true}, // what a hand's touch does something to: each flatscreen player's button search
     {"effects", EF_MUZZLEFLASH}, // the flashes, a tick long: SV_CleanupEnts (the engine's own stores report themselves)
+    {"vr_blocksight", 1, true},  // fixed sight blockers among the crates and explosive boxes (vr_crates.cpp)
     {"vr_rigid", 1, true},       // the rigid props: Box3D's hulls made ahead (prebuildPropHulls; the engine's as well)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
@@ -658,27 +659,18 @@ extern "C" int VR_EdictIndex_Find(int start, int field, const char* s)
     const za::U64* bucket = it != ix->bucketOfText.end()
                                 ? ix->classBits.data() + static_cast<za::SizeT>(it->second) * ix->words
                                 : nullptr;
-    int            found  = 0;
-    for (int e = start + 1; e < end;)
+    // The next stable match cannot move while we check the earlier volatile names.
+    const int   b     = bucket ? nextBit(bucket, start + 1, end) : end;
+    const auto* names = ix->volatileBits.data();
+    for (int v = nextBit(names, start + 1, b); v < b; v = nextBit(names, v + 1, b))
     {
-        const int b = bucket ? nextBit(bucket, e, end) : end;
-        const int v = nextBit(ix->volatileBits.data(), e, b);
-        if (v < b)
+        const char* t = PR_GetString(fieldInt(edictAt(v), field));
+        if (t && !ZA_STRCMP(t, s))
         {
-            // (a volatile classname: find()'s own test)
-            const char* t = PR_GetString(fieldInt(edictAt(v), field));
-            if (t && !ZA_STRCMP(t, s))
-            {
-                found = v;
-                break;
-            }
-            e = v + 1;
-            continue;
+            return v;
         }
-        found = b < end ? b : 0;
-        break;
     }
-    return found;
+    return b < end ? b : 0;
 }
 
 extern "C" int VR_EdictIndex_FindFlags(int start, int field, int flags)

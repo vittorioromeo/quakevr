@@ -54,7 +54,7 @@ static void setup (Ent e, bool many)
 	bi::setsize (e, -extent, extent);
 	bi::setorigin (e, e->origin);
 	VR_Debris_Setup (e, many ? 4.f : 3.f);
-	e.set (&qfields::classname, Str::engine (many ? "vr_dynbundle" : "vr_dynamite"));
+	e.set (&qfields::classname, Str (PR_SetConstEngineString (many ? "vr_dynbundle" : "vr_dynamite")));
 	e.set (&qfields::health, 1.f);
 	e.set (&qfields::takedamage, 1.f);
 	e.set (&qfields::vr_shot_radius, r + 1.f);

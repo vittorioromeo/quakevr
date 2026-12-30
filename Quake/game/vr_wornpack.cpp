@@ -530,7 +530,8 @@ void item_vr_enfpack (Ent self)
 	qc::Backpack_Setup (self, s);
 	bi::setmodel (self, model);
 	bi::setsize (self, glm::vec3 (-7.0f, -10.0f, 0.0f) * s, glm::vec3 (7.0f, 10.0f, 28.0f) * s);
-	self.set (&qfields::classname, Str::engine ("item_vr_enfpack")); // (kept for the toolgun's permanent placements)
+	// Kept for the toolgun's permanent placements.
+	self.set (&qfields::classname, Str (PR_SetConstEngineString ("item_vr_enfpack")));
 	self.set (&qfields::netname, QS ("backpack"));
 	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
 	self.set (&qfields::nextthink2, 0.0f);

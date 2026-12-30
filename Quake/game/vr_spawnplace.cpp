@@ -246,7 +246,7 @@ void VR_SpawnPlace_Tdeath (game::Ent self)
 	const game::Ent death = qc::spawn_tdeath (self->origin, self);
 	if (!G->deathmatch)
 	{
-		death.set (&qfields::classname, game::Str::engine (place::arrivalDeath));
+		death.set (&qfields::classname, game::Str (PR_SetConstEngineString (place::arrivalDeath)));
 	}
 }
 

@@ -438,7 +438,7 @@ void quietField(edict_t* master, int ofs, func_t subNull)
 edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
 {
     edict_t* b      = ED_Alloc();
-    b->v.classname  = PR_SetEngineString(bodyClass);
+    b->v.classname  = PR_SetConstEngineString(bodyClass);
     b->v.model      = p->v.model;
     b->v.modelindex = p->v.modelindex;
     VectorCopy(p->v.origin, b->v.origin);
@@ -634,7 +634,7 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     const glm::mat3 axes     = held::axesFromAngles(&parent.angles[0], false);
     edict_t*        b        = ED_Alloc();
     forgetHandled(NUM_FOR_EDICT(b)); // A script may have removed the former occupant directly.
-    b->v.classname  = PR_SetEngineString(bitClass);
+    b->v.classname  = PR_SetConstEngineString(bitClass);
     b->v.model      = PR_SetEngineString(sv.model_precache[index]);
     b->v.modelindex = static_cast<float>(index);
     geom::store(parent.origin + axes * (inf.centroid - parent.centroid), b->v.origin);

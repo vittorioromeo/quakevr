@@ -96,7 +96,7 @@ void VR_AM_OgreRow ()
 	QCPP_VM ();
 	G->vr_am_name = game::Str::engine ("Ogre");
 	G->vr_am_spawnname = game::Str::engine ("monster_vr_ogre");
-	G->vr_am_classname = game::Str::engine ("monster_ogre");
+	G->vr_am_classname = game::Str (PR_SetConstEngineString ("monster_ogre"));
 	G->vr_am_model = game::Str::engine ("progs/vrogre.mdl");
 	G->vr_am_spawn = game::Fn (fnum::monster_ogre);
 	G->vr_am_hand = glm::vec3 (371.0f, 375.0f, 381.0f);

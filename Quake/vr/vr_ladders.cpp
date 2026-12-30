@@ -778,7 +778,7 @@ edict_t* make(const glm::vec3& foot, float yaw, const Params& p)
         return nullptr;
     }
     edict_t* e     = ED_Alloc();
-    e->v.classname = PR_SetEngineString(className);
+    e->v.classname = PR_SetConstEngineString(className);
     VR_EdictIndex_Touch(e); // (the edict index: a classname set in C)
     e->v.solid    = SOLID_NOT;
     e->v.movetype = MOVETYPE_NONE;

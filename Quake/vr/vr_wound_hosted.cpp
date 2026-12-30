@@ -34,7 +34,7 @@ void spawnRestGib(int seat)
 
     const progs::ServerVm vm;
     edict_t*              g = ED_Alloc();
-    g->v.classname          = PR_SetEngineString("gib");
+    g->v.classname          = PR_SetConstEngineString("gib");
     g->v.model              = PR_SetEngineString(sv.model_precache[mi]);
     g->v.modelindex         = static_cast<float>(mi);
     g->v.movetype           = MOVETYPE_NONE;
