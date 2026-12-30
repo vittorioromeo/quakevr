@@ -144,23 +144,26 @@ Ent spawnFor (QG_VIEW* G, const Case& c)
 		SetCvar ("vr_agrunt_test_kind", c.who == Grunt ? 0.0f : c.who == Enforcer ? 1.0f : 6.0f);
 		g = qc::VR_AGT_Spawn (c.who == Drill ? kDrill : kSaw, 160.0f);
 	}
-	// Exercise the real saw tick on both sides of the first acquisition.
-	const bool firstSaw = c.who == Thrust && st.sums[Thrust][Still].n == 0;
-	if (firstSaw)
+	// Exercise both ogre engines on either side of the first acquisition.
+	const bool checkStart = (c.who == Thrust || c.who == Drill) && st.sums[c.who][Still].n == 0;
+	if (checkStart)
 	{
 		const Ent saw = g->vr_ag_prop;
+		const bool drill = ((int)saw->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0;
 		const float fuel = saw->weaponinst->wi_clip;
 		qc::VR_AGP_Saw (g, saw);
-		Check (fuel > 0.0f && saw->weaponinst->wi_clip == fuel && g->vr_ag_saw_snd == qk::VR_SAW_LOOP_NONE &&
-		           g->vr_ag_saw_puff == 0.0f,
-		       "ogresaw: an unaware ogre keeps its saw off without burning fuel or puffing smoke");
+		Check (drill == (c.who == Drill) && fuel > 0.0f && saw->weaponinst->wi_clip == fuel &&
+		           g->vr_ag_saw_snd == qk::VR_SAW_LOOP_NONE && g->vr_ag_saw_puff == 0.0f,
+		       c.who == Drill ? "ogresaw: an unaware ogre keeps its drill off without burning fuel or puffing smoke"
+		                      : "ogresaw: an unaware ogre keeps its saw off without burning fuel or puffing smoke");
 	}
 	qc::VR_AGT_Hunt (g);
-	if (firstSaw)
+	if (checkStart)
 	{
 		qc::VR_AGP_Saw (g, g->vr_ag_prop);
 		Check (g->vr_ag_saw_snd == qk::VR_SAW_LOOP_IDLE && g->vr_ag_saw_puff > G->time,
-		       "ogresaw: acquiring a target starts the idle loop and exhaust");
+		       c.who == Drill ? "ogresaw: acquiring a target starts the drill idle loop and exhaust"
+		                      : "ogresaw: acquiring a target starts the chainsaw idle loop and exhaust");
 	}
 	g.set (&qfields::nextthink, G->time + 99.0f);
 	return g;

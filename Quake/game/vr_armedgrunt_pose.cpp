@@ -1157,11 +1157,11 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	QCPP_FN (VR_AGP_Saw);
 	const bool one = qc::VR_AM_OneSaw (g_->vr_ag_kind);
 	const bool drill = ((int)p->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0;
-	const bool ogreSaw = one && !drill;
-	// FoundTarget sets show_hostile when combat begins, including infighting.
+	// Both ogre tools start on first contact. FoundTarget sets show_hostile
+	// when combat begins, including infighting.
 	// It stays nonzero after losing sight. Until then the engine is off,
 	// so there is no idle loop, exhaust or fuel use, even on a loaded map.
-	if (ogreSaw && g_->show_hostile <= 0.0f)
+	if (one && g_->show_hostile <= 0.0f)
 		return;
 
 	float t0;
@@ -1255,7 +1255,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		}
 		else if (want != qk::VR_SAW_LOOP_NONE)
 		{
-			const float volume = ogreSaw && want == qk::VR_SAW_LOOP_IDLE ? 0.85f : 1.0f;
+			const float volume = one && !drill && want == qk::VR_SAW_LOOP_IDLE ? 0.85f : 1.0f;
 			qc::sound (p, qk::CHAN_WEAPON, qc::VR_Saw_MonsterSound (p->weaponflags, want), volume, qk::ATTN_NORM);
 		}
 		g_.set (&qfields::vr_ag_saw_snd, want);

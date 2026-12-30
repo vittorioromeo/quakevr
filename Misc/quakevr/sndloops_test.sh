@@ -18,6 +18,7 @@
 #   stopped by what replaces them or by ED_Free, the removed case).
 # ogre     a calm ogre's chainsaw is off, including on load. After acquiring a target check the loop near and far, back
 #   after hundreds of sounds, chasing from out of sight (placecheck), after a stroke and saving near it and far away.
+#   In a mixed group the drill also stays silent through a load until the ogre sees the player.
 # Prints PASS/FAIL; exits 1 on a failure.
 AGENT=$1; WHAT=${2:-weapons saw ogre}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -59,11 +60,13 @@ if [[ " $WHAT " == *" ogre "* ]]; then
 	S="$S;$H ogre_near 1 1 saw_idle;$far;wait30;$H ogre_far 0 0 saw_$others;$near;wait30;$H ogre_back 1 1 saw_idle"
 	S="$S;save sndloops1;wait5;load sndloops1;wait150;$H ogre_loaded 1 1 saw_idle"
 	S="$S;$far;wait30;save sndloops2;wait5;load sndloops2;wait150;$near;wait30;$H ogre_loaded_far 1 1 saw_idle"
-	S="$S;vr_agogre 1;map e1m2;wait15;notarget;wait135;$L clientcheck map_ogres 0 0 saw_;$L end sndloops_ogre;toggleconsole;quit"
+	S="$S;vr_agogre 1;map e1m2;wait15;notarget;wait135;$L clientcheck map_ogres 0 0 saw_"
+	S="$S;vr_scenario ogre_armed_calm;wait150;$L clientcheck calm_drill 0 0 vr/drill/;save snddrillcalm;wait5;load snddrillcalm;wait150"
+	S="$S;$L clientcheck calm_drill_loaded 0 0 vr/drill/;notarget;wait150;$H alert_drill 1 1 vr/drill/;$L end sndloops_ogre;toggleconsole;quit"
 	log=$(bash $KIT/run.sh $AGENT -Sound -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "sndloops_ogre: \d+ passed" -Timeout 300 \
 		-Filter "^sndloops|TIMEOUT|exit=|Host_Error" 2>&1 | tr -d '\r')
 	grep -a "^sndloops\|TIMEOUT\|Host_Error" <<<"$log" | cut -c1-200
-	expect_verdict "$log" "sndloops_ogre" "an ogre starts its saw on acquiring a target and keeps it through a load"
+	expect_verdict "$log" "sndloops_ogre" "ogre chainsaw and drill loops across alert and load"
 fi
 verdict
 exit $fail
