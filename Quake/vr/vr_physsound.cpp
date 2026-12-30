@@ -254,11 +254,13 @@ int precacheName(const char* name)
 {
     for (int i = 1; i < MAX_SOUNDS; i++)
     {
-        if (!sv.sound_precache[i])
+        auto& entry = sv.sound_precache[i];
+        if (!entry)
         {
-            sv.sound_precache[i] = name;
+            entry = name;
+            return i;
         }
-        if (!ZA_STRCMP(sv.sound_precache[i], name))
+        if (!ZA_STRCMP(entry, name))
         {
             return i;
         }

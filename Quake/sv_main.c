@@ -428,7 +428,8 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 
 // find precache number for sound
 	// QVR: O(1) hash lookup over sv.sound_precache (vr/iw/sv_soundhash.c)
-	sound_num = SV_FindSoundPrecache (sample);
+	server_t *server = &sv; // QVR
+	sound_num = SV_FindSoundPrecache (server, sample); // QVR
 	if (!sound_num)
 	{
 		Con_Printf ("SV_StartSound: %s not precached\n", sample);
@@ -438,7 +439,7 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 
 	// QVR: a loop's end (or a loop again after one this frame) goes reliably: never lost from a full broadcast (vr/vr_server.cpp)
 	reliable = VR_SoundLoopNote (ent, channel, sound_num);
-	if (!reliable && sv.datagram.cursize > MAX_DATAGRAM-24)
+	if (!reliable && server->datagram.cursize > MAX_DATAGRAM-24)
 	{
 		VR_SoundLog (ent, channel, sample, volume, 2); // QVR: vr_debug_sound_log (vr/vr_server.cpp)
 		return;
@@ -459,7 +460,7 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 		qboolean sent = SV_WriteSound (&sv.reliable_datagram, ent, channel, sound_num, volume, attenuation, origin, pitch);
 		VR_SoundLoopWritten (ent, channel, sound_num, sent);
 	}
-	else if (SV_WriteSound (&sv.datagram, ent, channel, sound_num, volume, attenuation, origin, pitch))
+	else if (SV_WriteSound (&server->datagram, ent, channel, sound_num, volume, attenuation, origin, pitch))
 		VR_BroadcastMessageEnd (); // QVR: a boundary (vr/vr_server.cpp)
 		// QVR END
 }
@@ -474,7 +475,7 @@ void SV_LocalSound (client_t *client, const char *sample)
 	int	sound_num, field_mask;
 
 	// QVR: O(1) hash lookup over sv.sound_precache (vr/iw/sv_soundhash.c)
-	sound_num = SV_FindSoundPrecache (sample);
+	sound_num = SV_FindSoundPrecache (&sv, sample); // QVR
 	if (!sound_num)
 	{
 		Con_Printf ("SV_LocalSound: %s not precached\n", sample);

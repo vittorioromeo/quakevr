@@ -451,7 +451,7 @@ bool analyse(ModelSteps& m, qmodel_t* model)
     return true;
 }
 
-[[nodiscard]] ModelSteps* stepsOf(int modelindex)
+[[nodiscard]] ModelSteps* stepsOf(int modelindex, qmodel_t* const* models)
 {
     if (modelindex <= 0 || modelindex >= MAX_MODELS)
     {
@@ -462,7 +462,7 @@ bool analyse(ModelSteps& m, qmodel_t* model)
         return state.byIndex[modelindex];
     }
     state.looked[modelindex] = true;
-    qmodel_t* model          = sv.models[modelindex];
+    qmodel_t* model          = models[modelindex];
     if (!model || model->type != mod_alias)
     {
         return nullptr;
@@ -756,9 +756,10 @@ void qvr::footsteps::prewarm()
     {
         return;
     }
-    for (int i = 1; i < MAX_MODELS && sv.models[i]; i++)
+    auto* models = sv.models;
+    for (int i = 1; i < MAX_MODELS && models[i]; i++)
     {
-        (void)stepsOf(i);
+        (void)stepsOf(i, models);
     }
 }
 
@@ -778,7 +779,8 @@ void qvr::footsteps::registerCommands()
 
 extern "C" void VR_Footsteps_Frame(void)
 {
-    if (!state.ready || qcvm != &sv.qcvm || vr_footstep_volume.value <= 0.f)
+    const auto& server = sv;
+    if (!state.ready || qcvm != &server.qcvm || vr_footstep_volume.value <= 0.f)
     {
         return;
     }
@@ -836,7 +838,7 @@ extern "C" void VR_Footsteps_Frame(void)
         {
             st            = EntSteps{};
             st.modelindex = modelindex;
-            st.steps      = stepsOf(modelindex);
+            st.steps      = stepsOf(modelindex, server.models);
             st.at         = glm::vec2{e->v.origin[0], e->v.origin[1]};
         }
         if (!st.steps)

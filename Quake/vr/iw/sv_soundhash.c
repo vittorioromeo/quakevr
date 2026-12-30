@@ -1,14 +1,14 @@
-// QVR: map-local index of sv.sound_precache, shared by SV_StartSoundPitch and SV_LocalSound.
+// QVR: map-local index of server->sound_precache, shared by SV_StartSoundPitch and SV_LocalSound.
 // Index zero is reserved. At most MAX_SOUNDS - 1 names occupy a table of 2 * MAX_SOUNDS slots.
-static unsigned int SV_SoundSlot (const char *name)
+static unsigned int SV_SoundSlot (const server_t *server, const char *name)
 {
-	unsigned int slot = COM_HashString (name) % countof(sv.sound_index);
-	while (sv.sound_index[slot] && strcmp (sv.sound_precache[sv.sound_index[slot]], name))
-		slot = (slot + 1) % countof(sv.sound_index);
+	unsigned int slot = COM_HashString (name) % countof(server->sound_index);
+	while (server->sound_index[slot] && strcmp (server->sound_precache[server->sound_index[slot]], name))
+		slot = (slot + 1) % countof(server->sound_index);
 	return slot;
 }
 
-static int SV_FindSoundPrecache (const char *sample)
+static int SV_FindSoundPrecache (server_t *server, const char *sample)
 {
 	int i;
 
@@ -16,12 +16,12 @@ static int SV_FindSoundPrecache (const char *sample)
 		return 0;
 
 	// Precache entries can also be appended after spawn, including when restoring a save.
-	for (i = sv.sounds_indexed + 1; i < MAX_SOUNDS && sv.sound_precache[i]; ++i)
+	for (i = server->sounds_indexed + 1; i < MAX_SOUNDS && server->sound_precache[i]; ++i)
 	{
-		unsigned int slot = SV_SoundSlot (sv.sound_precache[i]);
-		if (!sv.sound_index[slot])
-			sv.sound_index[slot] = (unsigned short)i;
-		sv.sounds_indexed = i;
+		unsigned int slot = SV_SoundSlot (server, server->sound_precache[i]);
+		if (!server->sound_index[slot])
+			server->sound_index[slot] = (unsigned short)i;
+		server->sounds_indexed = i;
 	}
-	return sv.sound_index[SV_SoundSlot (sample)];
+	return server->sound_index[SV_SoundSlot (server, sample)];
 }
