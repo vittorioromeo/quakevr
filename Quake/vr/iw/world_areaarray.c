@@ -11,16 +11,23 @@ typedef struct
 	uint64_t	order;	// 0 for trigger links, otherwise insertion order with the low bit set for players
 } areaentry_t;
 
+#include "../vr_boxpack.h"
+typedef struct
+{
+	vr_boxpack_t bounds;
+	unsigned players;
+} areagroup_t;
+
 typedef struct
 {
 	areaentry_t	*ents;
-	float	(*boxes)[6];	// [space] absmin, absmax when linked
+	areagroup_t *boxes; // linked bounds in groups
 	int		count, space;
 } areaarray_t;
 
 // Most nodes hold only a few edicts. Keep the first slots separate from the compact node descriptors
 // so queries of empty subtrees do not touch the box storage. Larger nodes keep their heap arrays across maps.
-enum { AREA_LOCAL = 8 };
+enum { AREA_LOCAL = VR_BOX_LANES };
 static struct
 {
 	areaarray_t nodes[AREA_NODES];
@@ -28,7 +35,7 @@ static struct
 	struct
 	{
 		areaentry_t ents[AREA_LOCAL];
-		float boxes[AREA_LOCAL][6];
+		areagroup_t boxes[AREA_LOCAL / VR_BOX_LANES];
 	} local[AREA_NODES];
 } sv_areaarrays;
 
@@ -46,9 +53,11 @@ static void SV_AreaArrayAdd (edict_t *ent, int node)
 		const qboolean local = a->space == AREA_LOCAL;
 		a->space *= 2;
 		a->ents = (areaentry_t *) VR_HeapRealloc (local ? NULL : a->ents, a->space * sizeof (*a->ents));
-		a->boxes = (float (*)[6]) VR_HeapRealloc (local ? NULL : a->boxes, a->space * sizeof (a->boxes[0]));
+		a->boxes = (areagroup_t *) VR_HeapRealloc (local ? NULL : a->boxes, a->space / VR_BOX_LANES * sizeof (*a->boxes));
 		if (!a->ents || !a->boxes)
 			Sys_Error ("SV_AreaArrayAdd: out of memory");
+		const int added = a->space / (2 * VR_BOX_LANES);
+		memset (a->boxes + added, 0, added * sizeof (*a->boxes));
 		if (local)
 		{
 			memcpy (a->ents, sv_areaarrays.local[node].ents, sizeof (sv_areaarrays.local[node].ents));
@@ -57,9 +66,11 @@ static void SV_AreaArrayAdd (edict_t *ent, int node)
 	}
 	ent->areanode = node;
 	ent->areaslot = a->count;
-	VectorCopy (ent->v.absmin, a->boxes[a->count]);
-	VectorCopy (ent->v.absmax, a->boxes[a->count] + 3);
+	areagroup_t *b = &a->boxes[a->count / VR_BOX_LANES];
+	const int lane = a->count % VR_BOX_LANES;
+	VR_BoxPackSet (&b->bounds, lane, ent->v.absmin, ent->v.absmax);
 	const uint64_t order = ent->v.solid == SOLID_TRIGGER ? 0 : (++sv_areaarrays.linkSerial << 1) | (((int)ent->v.flags & FL_CLIENT) != 0);
+	b->players = (b->players & ~(1u << lane)) | ((unsigned)(order & 1) << lane);
 	a->ents[a->count++] = (areaentry_t) {ent, order};
 }
 
@@ -76,15 +87,25 @@ static void SV_AreaArrayRemove (edict_t *ent)
 		return;
 	last = a->ents[a->count];
 	a->ents[ent->areaslot] = last;
-	memcpy (a->boxes[ent->areaslot], a->boxes[a->count], sizeof (a->boxes[0]));
+	areagroup_t *dst = &a->boxes[ent->areaslot / VR_BOX_LANES];
+	const areagroup_t *src = &a->boxes[a->count / VR_BOX_LANES];
+	const int to = ent->areaslot % VR_BOX_LANES, from = a->count % VR_BOX_LANES;
+	for (int i = 0; i < 3; i++)
+	{
+		dst->bounds.lo[i][to] = src->bounds.lo[i][from];
+		dst->bounds.hi[i][to] = src->bounds.hi[i][from];
+	}
+	dst->players = (dst->players & ~(1u << to)) | ((unsigned)(last.order & 1) << to);
 	last.ent->areaslot = ent->areaslot;
 }
 
-static inline int SV_AreaOutside (const float *mins, const float *maxs, const float *b)
+static inline unsigned SV_AreaHits (const areaarray_t *a, int base, const float *mins, const float *maxs, qboolean players)
 {
-	// Read all six packed bounds together. A rejection takes one branch, whichever axis separated them.
-	return (mins[0] > b[3]) | (mins[1] > b[4]) | (mins[2] > b[5]) |
-		(maxs[0] < b[0]) | (maxs[1] < b[1]) | (maxs[2] < b[2]);
+	const areagroup_t *b = &a->boxes[base / VR_BOX_LANES];
+	unsigned mask = VR_BoxPackHits (&b->bounds, mins, maxs);
+	if (players)
+		mask |= b->players;
+	return mask & ((1u << q_min (a->count - base, (int)VR_BOX_LANES)) - 1);
 }
 
 // Clip tests can spend more time chasing the solid links than testing the few boxes in the way.
@@ -96,20 +117,23 @@ static int SV_ClipCandidates (const areaarray_t *a, const float *mins, const flo
 	int n = 0;
 	if (a->count < 6)
 		return -1;
-	for (int i = 0; i < a->count; i++)
+	for (int i = 0; i < a->count; i += VR_BOX_LANES)
 	{
-		const areaentry_t e = a->ents[i];
-		if (!e.order || (SV_AreaOutside (mins, maxs, a->boxes[i]) && !(e.order & 1)))
-			continue;
-		if (n == CLIP_PACKED_MAX)
-			return -1;
-		int j = n++;
-		while (j && found[j-1].order > e.order)
+		for (unsigned hits = SV_AreaHits (a, i, mins, maxs, true); hits; hits &= hits - 1)
 		{
-			found[j] = found[j-1];
-			j--;
+			const areaentry_t e = a->ents[i + __builtin_ctz (hits)];
+			if (!e.order)
+				continue;
+			if (n == CLIP_PACKED_MAX)
+				return -1;
+			int j = n++;
+			while (j && found[j-1].order > e.order)
+			{
+				found[j] = found[j-1];
+				j--;
+			}
+			found[j] = e;
 		}
-		found[j] = e;
 	}
 	return n;
 }

@@ -27,10 +27,12 @@
 #include "pr_bicore.h"
 #include "server.h"
 #include "console.h"
+#include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "vr_boxpack.h"
 #include "vr_engine_server.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_mem.hpp"
@@ -201,7 +203,7 @@ void dirty(Tracking& t, int e)
 //   (SV_LinkEdict), and every C store that can make a velocity not 0 or clear FL_CLIENT/FL_MONSTER
 //   (VR_FindRadius_MayMove: sv_phys.c's gravity, Box3D's bodies, the throws, the tools);
 // - a reset (a map, a load, the edicts' count changed): every edict in use read again at the next search.
-// A search drops the listed ones that are no movers now (a change lists them again). vr_findradius_movercheck 1: each
+// The first search of a tick drops stopped movers (a change lists them again). vr_findradius_movercheck 1: each
 // search and proximity test checked against a full walk.
 // Each listed edict's box as it was last linked is kept beside the list (nearboxes): a clean edict's middle is in it
 // (what the grid stands on, above), so one whose box is outside the sphere's is passed over without its edict being
@@ -211,13 +213,18 @@ struct MoverBox
 {
     float lo[3], hi[3];
 };
+constexpr za::SizeT moverLanes = VR_BOX_LANES;
 struct MayMove
 {
     za::Vector<int> slot; // [max_edicts] its place in `list` + 1 (0: not listed); empty: every edict to be read again
     za::Vector<int> list; // in no order
-    za::Vector<MoverBox> box;          // [list] its linked box; `everywhere` while it is dirty
-    double               sweptAt{-1.}; // the server time every listed edict was last read
-    auto                 members()
+    za::Vector<vr_boxpack_t> box;          // [list] its linked box; `everywhere` while it is dirty
+    double                   sweptAt{-1.}; // the server time every listed edict was last read
+    void                     setBox(za::SizeT at, const MoverBox& b)
+    {
+        VR_BoxPackSet(&box[at / moverLanes], static_cast<int>(at % moverLanes), b.lo, b.hi);
+    }
+    auto members()
     {
         return mem::list(slot, list, box, sweptAt);
     }
@@ -242,7 +249,10 @@ void mayMoveAdd(int e)
         return; // (none, every edict to be read again, or listed)
     }
     m.list.pushBack(e);
-    m.box.pushBack(everywhere);
+    const za::SizeT i = m.list.size() - 1;
+    if (i % moverLanes == 0)
+        m.box.pushBack(vr_boxpack_t{});
+    m.setBox(i, everywhere);
     m.slot[static_cast<za::SizeT>(e)] = static_cast<int>(m.list.size());
 }
 
@@ -252,7 +262,8 @@ void mayMoveBox(int e, const MoverBox& box)
     MayMove& m = mayMove;
     if (mayMoveKnown(m) && m.slot[static_cast<za::SizeT>(e)])
     {
-        m.box[static_cast<za::SizeT>(m.slot[static_cast<za::SizeT>(e)] - 1)] = box;
+        const auto i = static_cast<za::SizeT>(m.slot[static_cast<za::SizeT>(e)] - 1);
+        m.setBox(i, box);
     }
 }
 
@@ -293,13 +304,6 @@ void dirtied(Tracking& t, int e)
         b.hi[k]            = org[k] + r + margin;
     }
     return b;
-}
-
-// Whether two boxes are apart (one that is not a number: no).
-[[nodiscard]] inline bool apart(const MoverBox& a, const MoverBox& b)
-{
-    return (a.lo[0] > b.hi[0]) | (a.hi[0] < b.lo[0]) | (a.lo[1] > b.hi[1]) | (a.hi[1] < b.lo[1]) | (a.lo[2] > b.hi[2]) |
-           (a.hi[2] < b.lo[2]);
 }
 
 // The list, every edict read again if it must be; nullptr without the server's edicts.
@@ -476,45 +480,43 @@ void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za:
     const int      numEdicts = sv.qcvm.num_edicts;
     const MoverBox sphere    = sphereBox(org, ZA_MATH_SQRTF(rad));
     const double   now       = sv.qcvm.time;
-    const bool     sweep     = m.sweptAt != now;
-    m.sweptAt                = now;
-    za::SizeT kept           = 0;
-    for (za::SizeT i = 0; i < m.list.size(); i++)
+    // Refresh and compact once per tick. New and moved entries update their bounds
+    // immediately. A stopped one can stay until the next sweep: wanted tests it again.
+    if (m.sweptAt != now)
     {
-        const int e = m.list[i];
-        if (sweep || !apart(m.box[i], sphere))
+        m.sweptAt      = now;
+        za::SizeT kept = 0;
+        for (const int e : m.list)
         {
             edict_t* ent = findradiusEdictAt(e);
             if (e >= numEdicts || !isMover(ent))
             {
-                m.slot[static_cast<za::SizeT>(e)] = 0; // (taken again, or made a mover: listed then)
+                m.slot[static_cast<za::SizeT>(e)] = 0;
                 continue;
             }
-            if (sweep)
-            {
-                const bool clean = !(t.state[static_cast<za::SizeT>(e)] & stateDirty) && middleInBox(ent);
-                m.box[i]         = clean ? linkedBox(ent) : everywhere; // (listed without being linked since: a store)
-            }
-            if (wanted(ent, org, rad))
-            {
-                out.pushBack(ent);
-                // The first query refreshes every box. Finish any compaction we started, too.
-                if (any && !sweep && kept == i)
-                {
-                    return;
-                }
-            }
+            const bool clean = !(t.state[static_cast<za::SizeT>(e)] & stateDirty) && middleInBox(ent);
+            m.list[kept]     = e;
+            m.setBox(kept, clean ? linkedBox(ent) : everywhere);
+            m.slot[static_cast<za::SizeT>(e)] = static_cast<int>(++kept);
         }
-        if (kept != i)
-        {
-            m.list[kept]                      = e;
-            m.box[kept]                       = m.box[i];
-            m.slot[static_cast<za::SizeT>(e)] = static_cast<int>(kept) + 1;
-        }
-        kept++;
+        m.list.resize(kept);
+        m.box.resize((kept + moverLanes - 1) / moverLanes);
     }
-    m.list.resize(kept);
-    m.box.resize(kept);
+    for (za::SizeT base = 0; base < m.list.size(); base += moverLanes)
+    {
+        const auto count = za::min(m.list.size() - base, moverLanes);
+        unsigned   mask  = VR_BoxPackHits(&m.box[base / moverLanes], sphere.lo, sphere.hi) & ((1u << count) - 1);
+        for (; mask; mask &= mask - 1)
+        {
+            const int e = m.list[base + static_cast<za::SizeT>(ZA_CTZLL(mask))];
+            if (e < numEdicts && wanted(findradiusEdictAt(e), org, rad))
+            {
+                out.pushBack(findradiusEdictAt(e));
+                if (any)
+                    return;
+            }
+        }
+    }
     if (!any && out.size() > 1)
     {
         za::quickSort(out.data(), out.data() + out.size());

@@ -58,13 +58,14 @@ static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const 
 	const areaarray_t *a = &sv_areaarrays.nodes[node - sv_areanodes];
 	int			i;
 
-	for (i = 0; i < a->count; i++)
+	for (i = 0; i < a->count; i += VR_BOX_LANES)
 	{
-		if (SV_AreaOutside (mins, maxs, a->boxes[i]))
-			continue;
-		if (*listcount == listspace)
-			return;
-		list[(*listcount)++] = a->ents[i].ent;
+		for (unsigned hits = SV_AreaHits (a, i, mins, maxs, false); hits; hits &= hits - 1)
+		{
+			if (*listcount == listspace)
+				return;
+			list[(*listcount)++] = a->ents[i + __builtin_ctz (hits)].ent;
+		}
 	}
 
 	if (node->axis == -1)

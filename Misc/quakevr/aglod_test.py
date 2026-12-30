@@ -20,6 +20,9 @@ overs = re.findall(r"test 228 over: (\d+) passed, (\d+) failed", text)
 check(len(overs) == 4, "four runs ended (%d)" % len(overs))
 for i, (p, f) in enumerate(overs):
     check(int(f) == 0 and int(p) > 0, "run %d: %s passed, %s failed" % (i + 1, p, f))
+diffs = re.findall(r"findradius movers: (\d+) differences from the walk \((\d+) listed\)", text)
+check(len(diffs) == 4 and all(int(d) == 0 and int(n) > 0 for d, n in diffs),
+      f"moving object searches agree with the full scan in all four runs {diffs}")
 pk = re.findall(r"test 229 over: (\d+) passed, (\d+) failed", text)
 check(len(pk) == 1 and int(pk[0][1]) == 0 and int(pk[0][0]) > 0, "229 (a worn pack walked into view): %s" % pk)
 traces = re.findall(r"aglod wake (\d) trace (-?[0-9.]+)", text)
