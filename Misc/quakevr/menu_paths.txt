@@ -121,7 +121,6 @@ vr_enemy_held_drops|0|Options - Gameplay|Dead Enemies' Weapons|Options > Gamepla
 vr_enemy_shove|0|Options - Gameplay|Enemy Shoves|Options > Gameplay > Enemy Shoves
 vr_enemy_melee_arc|0|Options - Gameplay|Melee Arc|Options > Gameplay > Melee Arc
 vr_knockdown|0|Options - Gameplay|Knockdowns|Options > Gameplay > Knockdowns
-vr_foegrab|0|Options - Gameplay|Holding Enemies|Options > Gameplay > Holding Enemies
 vr_foegrab_ragdoll|0|Options - Gameplay|Grab Limbs as Ragdolls|Options > Gameplay > Grab Limbs as Ragdolls
 vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
 vr_embed_hold_strength|0|Options - Gameplay|Blade Hold Strength|Options > Gameplay > Blade Hold Strength
@@ -154,6 +153,20 @@ vr_flashlight|0|Options - Body and Flashlight|Flashlight|Options > Body and Flas
 vr_lighter|0|Options - Body and Flashlight|Belt Lighter|Options > Body and Flashlight > Belt Lighter
 vr_flashlight_side|0|Options - Body and Flashlight|Flashlight Side|Options > Body and Flashlight > Flashlight Side
 |0|Options - Body and Flashlight|Reset This Page|Options > Body and Flashlight > Reset This Page
+@page|0|Co-op Settings||Options > Co-op Settings
+vr_menu_coop_preset|0|Co-op Settings|Preset|Options > Co-op Settings > Preset
+vr_mp_friendly_fire|0|Co-op Settings|Friendly Fire|Options > Co-op Settings > Friendly Fire
+vr_mp_respawn_ammo|0|Co-op Settings|Respawn Ammunition|Options > Co-op Settings > Respawn Ammunition
+vr_mp_ammo_delay|0|Co-op Settings|Ammo Respawn Time|Options > Co-op Settings > Ammo Respawn Time
+vr_mp_respawn_health|0|Co-op Settings|Respawn Health Packs|Options > Co-op Settings > Respawn Health Packs
+vr_mp_health_delay|0|Co-op Settings|Health Respawn Time|Options > Co-op Settings > Health Respawn Time
+vr_mp_keep_weapons|0|Co-op Settings|Keep Weapons|Options > Co-op Settings > Keep Weapons
+vr_mp_keep_ammo|0|Co-op Settings|Keep Ammunition|Options > Co-op Settings > Keep Ammunition
+vr_mp_min_ammo|0|Co-op Settings|Minimum Ammunition|Options > Co-op Settings > Minimum Ammunition
+vr_mp_spawn_health|0|Co-op Settings|Respawn Health|Options > Co-op Settings > Respawn Health
+vr_mp_share_keys|0|Co-op Settings|Shared Keys|Options > Co-op Settings > Shared Keys
+vr_mp_rejoin_keep|0|Co-op Settings|Keep Inventory on Rejoin|Options > Co-op Settings > Keep Inventory on Rejoin
+|0|Co-op Settings|Reset This Page|Options > Co-op Settings > Reset This Page
 @page|0|Options - Player Appearance||Options > Player Appearance
 vr_body_build|0|Options - Player Appearance|Body Shape|Options > Player Appearance > Body Shape
 vr_skin_tone|0|Options - Player Appearance|Skin Tone|Options > Player Appearance > Skin Tone
@@ -195,6 +208,8 @@ vr_ghost_hands_ignore_recoil|0|Options - Player Appearance|No Ghost from Recoil|
 vr_ghost_hands_ignore_bodies|0|Options - Player Appearance|No Ghost Holding Bodies|Options > Player Appearance > No Ghost Holding Bodies
 vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Options > Player Appearance > No Ghost Climbing
 vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
+|0|Options - Player Appearance|Hostname|Options > Player Appearance > Hostname
+|0|Options - Player Appearance|Your Name|Options > Player Appearance > Your Name
 |0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
 vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
@@ -1282,8 +1297,6 @@ vr_agrunt_w_judge|1|Armed Grunts|Judicator's Sword|Advanced Settings > Combat > 
 vr_agrunt_w_phantom|1|Armed Grunts|Phantom Sword (Rogue's Data)|Advanced Settings > Combat > Armed Grunts > Phantom Sword (Rogue's Data)
 |1|Armed Grunts|Reset This Page|Advanced Settings > Combat > Armed Grunts > Reset This Page
 @page|1|Worn Backpacks||Advanced Settings > Combat > Worn Backpacks
-vr_worn_backpack_lift_force|1|Worn Backpacks|Pull That Lifts|Advanced Settings > Combat > Worn Backpacks > Pull That Lifts
-vr_worn_backpack_two_hand_mult|1|Worn Backpacks|Two-Hand Pull|Advanced Settings > Combat > Worn Backpacks > Two-Hand Pull
 vr_worn_backpack_pool|1|Worn Backpacks|Damage That Tears It|Advanced Settings > Combat > Worn Backpacks > Damage That Tears It
 vr_worn_backpack_pool_blast|1|Worn Backpacks|Explosions' Share|Advanced Settings > Combat > Worn Backpacks > Explosions' Share
 vr_worn_backpack_pool_fire|1|Worn Backpacks|Fire's Share|Advanced Settings > Combat > Worn Backpacks > Fire's Share
@@ -1299,6 +1312,7 @@ vr_agrunt_repl|1|Armed Humanoid Replacements|Replace All Humanoids|Advanced Sett
 vr_agknight|1|Armed Humanoid Replacements|Armed Knights|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights
 vr_agdknight|1|Armed Humanoid Replacements|Armed Death Knights|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Death Knights
 vr_agogre|1|Armed Humanoid Replacements|Armed Ogres|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Ogres
+vr_agogre_ammo|1|Armed Humanoid Replacements|Ogre Launcher Grenades|Advanced Settings > Combat > Armed Humanoid Replacements > Ogre Launcher Grenades
 vr_agdknight_cast_cooldown|1|Armed Humanoid Replacements|Armed Death Knights: Gun Cast Cooldown|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Death Knights: Gun Cast Cooldown
 vr_agknight_ranged_pickup|1|Armed Humanoid Replacements|Armed Knights: Pick Up Ranged Weapons|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights: Pick Up Ranged Weapons
 |1|Armed Humanoid Replacements|Loadout Rules (Flat Screen)|Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules (Flat Screen)
@@ -1323,6 +1337,13 @@ vr_agrunt_repl_variants|1|Armed Humanoid Replacements|AD and Quoth Variants|Adva
 vr_agrunt_repl_crossbow|1|Armed Humanoid Replacements|AD Crossbow Knights|Advanced Settings > Combat > Armed Humanoid Replacements > AD Crossbow Knights
 vr_agrunt_repl_dguard|1|Armed Humanoid Replacements|AD Death Guards|Advanced Settings > Combat > Armed Humanoid Replacements > AD Death Guards
 vr_humlook|1|Armed Humanoid Replacements|Recolour by Weapon|Advanced Settings > Combat > Armed Humanoid Replacements > Recolour by Weapon
+vr_humlook_mouth|1|Armed Humanoid Replacements|Voice Lip Sync|Advanced Settings > Combat > Armed Humanoid Replacements > Voice Lip Sync
+vr_elite_eyes|1|Armed Humanoid Replacements|Glowing Elite Eyes|Advanced Settings > Combat > Armed Humanoid Replacements > Glowing Elite Eyes
+vr_elite_eye_hue|1|Armed Humanoid Replacements|Elite Eye Colour|Advanced Settings > Combat > Armed Humanoid Replacements > Elite Eye Colour
+vr_elite_eye_flames|1|Armed Humanoid Replacements|Elite Eye Flames|Advanced Settings > Combat > Armed Humanoid Replacements > Elite Eye Flames
+vr_elite_eye_pulse|1|Armed Humanoid Replacements|Elite Eye Pulse|Advanced Settings > Combat > Armed Humanoid Replacements > Elite Eye Pulse
+vr_elite_motes|1|Armed Humanoid Replacements|Elite Embers|Advanced Settings > Combat > Armed Humanoid Replacements > Elite Embers
+vr_elite_mote_size|1|Armed Humanoid Replacements|Elite Ember Size|Advanced Settings > Combat > Armed Humanoid Replacements > Elite Ember Size
 |1|Armed Humanoid Replacements|Reset This Page|Advanced Settings > Combat > Armed Humanoid Replacements > Reset This Page
 @page|1|Armed Grunts - AI Behaviour||Advanced Settings > Combat > Armed Humanoids' AI Behaviour
 vr_agrunt_ai_skill|1|Armed Grunts - AI Behaviour|Difficulty Impact|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Difficulty Impact
@@ -1333,6 +1354,13 @@ vr_agrunt_ai_reaction|1|Armed Grunts - AI Behaviour|Reaction Time|Advanced Setti
 vr_agrunt_ai_firerate|1|Armed Grunts - AI Behaviour|Fire Rate|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Fire Rate
 vr_agrunt_range|1|Armed Grunts - AI Behaviour|Keep Their Distance|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Keep Their Distance
 vr_agrunt_ai_retreat|1|Armed Grunts - AI Behaviour|Retreat Readiness|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Retreat Readiness
+vr_agrunt_stand_grunt|1|Armed Grunts - AI Behaviour|Grunts|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Grunts
+vr_agrunt_stand_enforcer|1|Armed Grunts - AI Behaviour|Enforcers|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Enforcers
+vr_agrunt_stand_knight|1|Armed Grunts - AI Behaviour|Knights|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Knights
+vr_agrunt_stand_dknight|1|Armed Grunts - AI Behaviour|Death Knights|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Death Knights
+vr_agrunt_stand_dguard|1|Armed Grunts - AI Behaviour|Death Guards|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Death Guards
+vr_agrunt_stand_dcrossbow|1|Armed Grunts - AI Behaviour|Crossbow Knights|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Crossbow Knights
+vr_agrunt_stand_ogre|1|Armed Grunts - AI Behaviour|Ogres|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Ogres
 vr_agrunt_speed|1|Armed Grunts - AI Behaviour|Movement Speed|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Movement Speed
 vr_agrunt_speed_back|1|Armed Grunts - AI Behaviour|Backpedal Speed|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Backpedal Speed
 vr_agrunt_speed_strafe|1|Armed Grunts - AI Behaviour|Strafe Speed|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Strafe Speed
@@ -1480,46 +1508,17 @@ vr_knockdown_debug|1|Knockdowns|Print Rolls|Advanced Settings > Combat > Knockdo
 vr_knockdown_ledge_show|1|Knockdowns|Show Ledge Shove Zones|Advanced Settings > Combat > Knockdowns > Show Ledge Shove Zones
 |1|Knockdowns|Reset This Page|Advanced Settings > Combat > Knockdowns > Reset This Page
 @page|1|Holding Enemies||Advanced Settings > Combat > Holding Enemies
-vr_foegrab|1|Holding Enemies|Holding Enemies|Advanced Settings > Combat > Holding Enemies > Holding Enemies
 vr_foegrab_ragdoll|1|Holding Enemies|Grab Limbs as Ragdolls|Advanced Settings > Combat > Holding Enemies > Grab Limbs as Ragdolls
 vr_foegrab_shoveoff|1|Holding Enemies|Held Enemies Shove You Off|Advanced Settings > Combat > Holding Enemies > Held Enemies Shove You Off
 vr_foegrab_leniency|1|Holding Enemies|Touch Leniency|Advanced Settings > Combat > Holding Enemies > Touch Leniency
-vr_foegrab_break|1|Holding Enemies|Let Go Beyond|Advanced Settings > Combat > Holding Enemies > Let Go Beyond
 vr_foegrab_slip|1|Holding Enemies|Held Body Slips Beyond|Advanced Settings > Combat > Holding Enemies > Held Body Slips Beyond
 vr_foegrab_slip_far|1|Holding Enemies|Slips At Once Beyond|Advanced Settings > Combat > Holding Enemies > Slips At Once Beyond
 vr_foegrab_slip_time|1|Holding Enemies|Slip Grace|Advanced Settings > Combat > Holding Enemies > Slip Grace
 vr_foegrab_control_hurt|1|Holding Enemies|Hurt: Easier to Control|Advanced Settings > Combat > Holding Enemies > Hurt: Easier to Control
 vr_foegrab_control_pain|1|Holding Enemies|In Pain: Easier to Control|Advanced Settings > Combat > Holding Enemies > In Pain: Easier to Control
 vr_foegrab_control_pain_time|1|Holding Enemies|Pain Lasts|Advanced Settings > Combat > Holding Enemies > Pain Lasts
-vr_foegrab_by_mass|1|Holding Enemies|Hold By|Advanced Settings > Combat > Holding Enemies > Hold By
-vr_foegrab_slow|1|Holding Enemies|Slow Down|Advanced Settings > Combat > Holding Enemies > Slow Down
-vr_foegrab_follow|1|Holding Enemies|Follow the Hand|Advanced Settings > Combat > Holding Enemies > Follow the Hand
-vr_foegrab_drag|1|Holding Enemies|Pull|Advanced Settings > Combat > Holding Enemies > Pull
-vr_foegrab_drag_onehand|1|Holding Enemies|One Hand Drags By|Advanced Settings > Combat > Holding Enemies > One Hand Drags By
-vr_foegrab_shove|1|Holding Enemies|Held Enemy's Shove|Advanced Settings > Combat > Holding Enemies > Held Enemy's Shove
 vr_body_monster_inset|1|Holding Enemies|Body Inset|Advanced Settings > Combat > Holding Enemies > Body Inset
-vr_foegrab_step_in|1|Holding Enemies|Step In|Advanced Settings > Combat > Holding Enemies > Step In
-vr_foegrab_step_in_depth|1|Holding Enemies|Step In Depth|Advanced Settings > Combat > Holding Enemies > Step In Depth
-vr_foegrab_throw|1|Holding Enemies|Two-Hand Throw|Advanced Settings > Combat > Holding Enemies > Two-Hand Throw
-vr_foegrab_throw_debug|1|Holding Enemies|Show Diagnostic|Advanced Settings > Combat > Holding Enemies > Show Diagnostic
-vr_foegrab_throw_away|1|Holding Enemies|Throw Away From You|Advanced Settings > Combat > Holding Enemies > Throw Away From You
-vr_foegrab_throw_by_mass|1|Holding Enemies|Who Can Be Thrown|Advanced Settings > Combat > Holding Enemies > Who Can Be Thrown
-vr_foegrab_throw_hold|1|Holding Enemies|Hold On After Throw|Advanced Settings > Combat > Holding Enemies > Hold On After Throw
-vr_foegrab_throw_grace|1|Holding Enemies|Passes Through You|Advanced Settings > Combat > Holding Enemies > Passes Through You
-vr_foegrab_throw_grunt_sound|1|Holding Enemies|Throw Grunt Sound|Advanced Settings > Combat > Holding Enemies > Throw Grunt Sound
-|1|Holding Enemies|Hear Throw Grunt|Advanced Settings > Combat > Holding Enemies > Hear Throw Grunt
-vr_foegrab_lift|1|Holding Enemies|Lift|Advanced Settings > Combat > Holding Enemies > Lift
-vr_foegrab_lift_debug|1|Holding Enemies|Show Diagnostic|Advanced Settings > Combat > Holding Enemies > Show Diagnostic
-vr_foegrab_lift_speed|1|Holding Enemies|Lift Speed|Advanced Settings > Combat > Holding Enemies > Lift Speed
-vr_foegrab_lift_reach|1|Holding Enemies|Lift Reach|Advanced Settings > Combat > Holding Enemies > Lift Reach
-vr_foegrab_lift_time|1|Holding Enemies|Breaks Free After|Advanced Settings > Combat > Holding Enemies > Breaks Free After
 vr_foegrab_free_sound|1|Holding Enemies|Break-Free Sound|Advanced Settings > Combat > Holding Enemies > Break-Free Sound
-vr_foegrab_manhandle_stagger|1|Holding Enemies|Grab While Staggered|Advanced Settings > Combat > Holding Enemies > Grab While Staggered
-vr_foegrab_manhandle_health|1|Holding Enemies|Grab When Weak|Advanced Settings > Combat > Holding Enemies > Grab When Weak
-vr_foegrab_leggrab|1|Holding Enemies|Leg Grabs|Advanced Settings > Combat > Holding Enemies > Leg Grabs
-vr_foegrab_leggrab_debug|1|Holding Enemies|Show Diagnostic|Advanced Settings > Combat > Holding Enemies > Show Diagnostic
-vr_foegrab_leggrab_thigh|1|Holding Enemies|Thigh Grip|Advanced Settings > Combat > Holding Enemies > Thigh Grip
-vr_foegrab_legpull_onehand|1|Holding Enemies|One-Hand Pull|Advanced Settings > Combat > Holding Enemies > One-Hand Pull
 vr_foegrab_necksnap|1|Holding Enemies|Neck Snap|Advanced Settings > Combat > Holding Enemies > Neck Snap
 vr_foegrab_necksnap_debug|1|Holding Enemies|Show Diagnostic|Advanced Settings > Combat > Holding Enemies > Show Diagnostic
 vr_foegrab_necksnap_angle|1|Holding Enemies|Twist Angle|Advanced Settings > Combat > Holding Enemies > Twist Angle
@@ -2649,6 +2648,7 @@ vr_gadget_screen_brightness|1|Colours|Screen Brightness|Advanced Settings > HUD 
 vr_gadget_screen_background|1|Colours|Screen Background|Advanced Settings > HUD and Menus > Colours > Screen Background
 vr_gadget_screen_text_white|1|Colours|Screen Text Whiteness|Advanced Settings > HUD and Menus > Colours > Screen Text Whiteness
 vr_gadget_tint|1|Colours|Casing Colour|Advanced Settings > HUD and Menus > Colours > Casing Colour
+vr_elite_eye_hue|1|Colours|Elite Eye Colour|Advanced Settings > HUD and Menus > Colours > Elite Eye Colour
 vr_sight_hue|1|Colours|Weapon Sight Colour|Advanced Settings > HUD and Menus > Colours > Weapon Sight Colour
 vr_forcegrab_hue|1|Colours|Force Grab Colour|Advanced Settings > HUD and Menus > Colours > Force Grab Colour
 vr_teleport_hue|1|Colours|Teleport Arc Colour|Advanced Settings > HUD and Menus > Colours > Teleport Arc Colour
@@ -4150,13 +4150,6 @@ vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced Settings > Debug
 vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced Settings > Debug > Tunables > Bayonet Thrust Damage
 vr_agrunt_aim_exposed_hold|2|Tunables|Keep Aim On a Part|Advanced Settings > Debug > Tunables > Keep Aim On a Part
 vr_agrunt_range_scale|2|Tunables|Distance Scale|Advanced Settings > Debug > Tunables > Distance Scale
-vr_agrunt_stand_grunt|2|Tunables|Stand Your Ground: Grunts|Advanced Settings > Debug > Tunables > Stand Your Ground: Grunts
-vr_agrunt_stand_enforcer|2|Tunables|Stand Your Ground: Enforcers|Advanced Settings > Debug > Tunables > Stand Your Ground: Enforcers
-vr_agrunt_stand_knight|2|Tunables|Stand Your Ground: Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Knights
-vr_agrunt_stand_dknight|2|Tunables|Stand Your Ground: Death Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Death Knights
-vr_agrunt_stand_dguard|2|Tunables|Stand Your Ground: Death Guards|Advanced Settings > Debug > Tunables > Stand Your Ground: Death Guards
-vr_agrunt_stand_dcrossbow|2|Tunables|Stand Your Ground: Crossbow Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Crossbow Knights
-vr_agrunt_stand_ogre|2|Tunables|Stand Your Ground: Ogres|Advanced Settings > Debug > Tunables > Stand Your Ground: Ogres
 vr_agrunt_splash_share|2|Tunables|Launchers: Own Splash Accepted|Advanced Settings > Debug > Tunables > Launchers: Own Splash Accepted
 vr_agrunt_patience|2|Tunables|Patience: You Too Near|Advanced Settings > Debug > Tunables > Patience: You Too Near
 vr_agrunt_patience_rush|2|Tunables|Patience: Rush For|Advanced Settings > Debug > Tunables > Patience: Rush For
@@ -4413,41 +4406,8 @@ vr_enforcer_laser_speed|2|Tunables|Enforcer Laser Speed|Advanced Settings > Debu
 vr_adknight_bolt_scale|2|Tunables|AD Knight Bolt Speed|Advanced Settings > Debug > Tunables > AD Knight Bolt Speed
 vr_enfrifle_ammo|2|Tunables|Shots|Advanced Settings > Debug > Tunables > Shots
 vr_enemygun_spent_volume|2|Tunables|Crackle Volume|Advanced Settings > Debug > Tunables > Crackle Volume
-vr_foegrab_drag_speed|2|Tunables|Pull Speed|Advanced Settings > Debug > Tunables > Pull Speed
-vr_foegrab_strength_small|2|Tunables|Small Enemies|Advanced Settings > Debug > Tunables > Small Enemies
-vr_foegrab_strength_medium|2|Tunables|Big Enemies|Advanced Settings > Debug > Tunables > Big Enemies
-vr_foegrab_strength_large|2|Tunables|Huge Enemies|Advanced Settings > Debug > Tunables > Huge Enemies
-vr_foegrab_mass_light|2|Tunables|Light (Mass)|Advanced Settings > Debug > Tunables > Light (Mass)
-vr_foegrab_mass_heavy|2|Tunables|Heavy (Mass)|Advanced Settings > Debug > Tunables > Heavy (Mass)
-vr_foegrab_shove_resist|2|Tunables|Shove Resistance|Advanced Settings > Debug > Tunables > Shove Resistance
-vr_foegrab_throw_twist|2|Tunables|Turn to Throw|Advanced Settings > Debug > Tunables > Turn to Throw
-vr_foegrab_throw_speed|2|Tunables|Hands' Speed|Advanced Settings > Debug > Tunables > Hands' Speed
-vr_foegrab_throw_hurt|2|Tunables|Hurt Below|Advanced Settings > Debug > Tunables > Hurt Below
-vr_foegrab_throw_mass_always|2|Tunables|Always (Mass)|Advanced Settings > Debug > Tunables > Always (Mass)
-vr_foegrab_throw_mass_hurt|2|Tunables|When Hurt (Mass)|Advanced Settings > Debug > Tunables > When Hurt (Mass)
-vr_foegrab_throw_push|2|Tunables|Throw Push|Advanced Settings > Debug > Tunables > Throw Push
-vr_foegrab_throw_lift|2|Tunables|Throw Lift|Advanced Settings > Debug > Tunables > Throw Lift
-vr_foegrab_throw_topple|2|Tunables|Topple|Advanced Settings > Debug > Tunables > Topple
-vr_foegrab_throw_grunt|2|Tunables|Throw Grunt|Advanced Settings > Debug > Tunables > Throw Grunt
-vr_foegrab_throw_feet_speed|2|Tunables|Feet Speed|Advanced Settings > Debug > Tunables > Feet Speed
-vr_foegrab_throw_spin|2|Tunables|Twist Spin|Advanced Settings > Debug > Tunables > Twist Spin
-vr_foegrab_throw_hold_strength|2|Tunables|Held On Strength|Advanced Settings > Debug > Tunables > Held On Strength
-vr_foegrab_throw_hold_hertz|2|Tunables|Held On Spring|Advanced Settings > Debug > Tunables > Held On Spring
-vr_foegrab_lift_strength|2|Tunables|Lift Strength|Advanced Settings > Debug > Tunables > Lift Strength
-vr_foegrab_lift_up|2|Tunables|Lift Launch|Advanced Settings > Debug > Tunables > Lift Launch
 vr_foegrab_free_push|2|Tunables|Break-Free Push|Advanced Settings > Debug > Tunables > Break-Free Push
-vr_foegrab_leggrab_heavy|2|Tunables|Heavy Mass|Advanced Settings > Debug > Tunables > Heavy Mass
-vr_foegrab_legpull_speed|2|Tunables|Pull Speed|Advanced Settings > Debug > Tunables > Pull Speed
-vr_foegrab_legpull_distance|2|Tunables|Pull Distance|Advanced Settings > Debug > Tunables > Pull Distance
-vr_foegrab_legpull_topple|2|Tunables|Pull Topple Speed|Advanced Settings > Debug > Tunables > Pull Topple Speed
-vr_foegrab_legpull_feet|2|Tunables|Pull Feet Slide|Advanced Settings > Debug > Tunables > Pull Feet Slide
-vr_foegrab_legpull_drag_strength|2|Tunables|Pull Drag Strength|Advanced Settings > Debug > Tunables > Pull Drag Strength
-vr_foegrab_legpull_hold_strength|2|Tunables|Pull Hold Strength|Advanced Settings > Debug > Tunables > Pull Hold Strength
-vr_foegrab_leglift_speed|2|Tunables|Leg Lift Speed|Advanced Settings > Debug > Tunables > Leg Lift Speed
-vr_foegrab_leglift_topple|2|Tunables|Leg Lift Swing|Advanced Settings > Debug > Tunables > Leg Lift Swing
 vr_foegrab_necksnap_volume|2|Tunables|Crack Volume|Advanced Settings > Debug > Tunables > Crack Volume
-vr_foegrab_necksnap_strength|2|Tunables|Snapped Body Hold|Advanced Settings > Debug > Tunables > Snapped Body Hold
-vr_foegrab_necksnap_hertz|2|Tunables|Snapped Body Spring|Advanced Settings > Debug > Tunables > Snapped Body Spring
 vr_foegrab_necksnap_cone|2|Tunables|Broken Neck Swing|Advanced Settings > Debug > Tunables > Broken Neck Swing
 vr_foegrab_necksnap_twist|2|Tunables|Broken Neck Twist|Advanced Settings > Debug > Tunables > Broken Neck Twist
 vr_foegrab_necksnap_friction|2|Tunables|Broken Neck Friction|Advanced Settings > Debug > Tunables > Broken Neck Friction
@@ -4920,8 +4880,6 @@ vr_menu_bindpanel_max_height|2|Tunables|Bindings Panel Max Height|Advanced Setti
 vr_menu_kofi_glow|2|Tunables|Ko-fi Glow|Advanced Settings > Debug > Tunables > Ko-fi Glow
 vr_menu_kofi_pulse|2|Tunables|Ko-fi Pulse|Advanced Settings > Debug > Tunables > Ko-fi Pulse
 vr_menu_kofi_scale|2|Tunables|Ko-fi Scale|Advanced Settings > Debug > Tunables > Ko-fi Scale
-vr_worn_backpack_lift_hold|2|Tunables|Worn Backpack Lift Hold|Advanced Settings > Debug > Tunables > Worn Backpack Lift Hold
-vr_worn_backpack_lift_stiffness|2|Tunables|Worn Backpack Lift Stiffness|Advanced Settings > Debug > Tunables > Worn Backpack Lift Stiffness
 vr_climb_prop_pull|2|Tunables|Light Prop Pull|Advanced Settings > Debug > Tunables > Light Prop Pull
 vr_climb_prop_tilt|2|Tunables|Prop Hold Tips Off At|Advanced Settings > Debug > Tunables > Prop Hold Tips Off At
 vr_climb_2h_release_time|2|Tunables|Climb: 2H Hand Release Time|Advanced Settings > Debug > Tunables > Climb: 2H Hand Release Time
@@ -6801,7 +6759,7 @@ vr_moss_sway|2|Tunables|Sway|Advanced Settings > Debug > Tunables > Sway
 vr_moss_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
 vr_moss_push_you|2|Tunables|Push: Your Body|Advanced Settings > Debug > Tunables > Push: Your Body
 vr_moss_push_hand|2|Tunables|Push: Hands|Advanced Settings > Debug > Tunables > Push: Hands
-vr_moss_cut|2|Tunables|Cut by Blades|Advanced Settings > Debug > Tunables > Cut by Blades
+vr_moss_cut|2|Tunables|Cut Strands|Advanced Settings > Debug > Tunables > Cut Strands
 vr_moss_cut_speed|2|Tunables|Cut: Blade Speed|Advanced Settings > Debug > Tunables > Cut: Blade Speed
 vr_moss_burn|2|Tunables|Burns|Advanced Settings > Debug > Tunables > Burns
 vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > Tunables > Burn: Explosion Reach
@@ -7534,7 +7492,6 @@ snd_deferstarts|2|Debug - Profiling and Memory|Sounds Started After the Mix|Adva
 snd_precachenowait|2|Debug - Profiling and Memory|Loaded Sounds' Precaches Don't Wait|Advanced Settings > Debug > Profiling and Memory > Loaded Sounds' Precaches Don't Wait
 snd_mixtrace|2|Debug - Profiling and Memory|Trace Sound Mixes Over (ms)|Advanced Settings > Debug > Profiling and Memory > Trace Sound Mixes Over (ms)
 snd_testclock|2|Debug - Profiling and Memory|Sound Clock From Frames (Hz)|Advanced Settings > Debug > Profiling and Memory > Sound Clock From Frames (Hz)
-|2|Debug - Profiling and Memory|Spatial Voice Start Stats|Advanced Settings > Debug > Profiling and Memory > Spatial Voice Start Stats
 |2|Debug - Profiling and Memory|Sound Mix Stats|Advanced Settings > Debug > Profiling and Memory > Sound Mix Stats
 |2|Debug - Profiling and Memory|Sounds Cut Off|Advanced Settings > Debug > Profiling and Memory > Sounds Cut Off
 |2|Debug - Profiling and Memory|Log Sounds Cut Off|Advanced Settings > Debug > Profiling and Memory > Log Sounds Cut Off
@@ -7899,7 +7856,6 @@ vr_net_hud|2|Debug - Reports|Network: Net HUD|Advanced Settings > Debug > Report
 |2|Debug - Reports|Network: Server Browser|Advanced Settings > Debug > Reports > Network: Server Browser
 |2|Debug - Reports|Network: Edicts in Use|Advanced Settings > Debug > Reports > Network: Edicts in Use
 vr_mp_download|2|Debug - Reports|Network: Install the Server's Map|Advanced Settings > Debug > Reports > Network: Install the Server's Map
-vr_mp_rejoin_keep|2|Debug - Reports|Network: Keep a Leaver's Things|Advanced Settings > Debug > Reports > Network: Keep a Leaver's Things
 vr_mp_guest_admin|2|Debug - Reports|Network: Guests May Kick and Pause|Advanced Settings > Debug > Reports > Network: Guests May Kick and Pause
 vr_mp_client_timeout|2|Debug - Reports|Network: Server Timeout|Advanced Settings > Debug > Reports > Network: Server Timeout
 vr_mp_avatar_draw|2|Debug - Reports|Network: Draw Player Hands|Advanced Settings > Debug > Reports > Network: Draw Player Hands
@@ -8332,7 +8288,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Grunts Wearing Packs There|Advanced Settings > Debug > Tests > Grunts Wearing Packs There
 |2|Debug - Tests|Knights Wearing Packs There|Advanced Settings > Debug > Tests > Knights Wearing Packs There
 |2|Debug - Tests|Death Knights Wearing Packs There|Advanced Settings > Debug > Tests > Death Knights Wearing Packs There
-|2|Debug - Tests|Worn Backpacks: Pulling Lifts|Advanced Settings > Debug > Tests > Worn Backpacks: Pulling Lifts
+|2|Debug - Tests|Worn Backpacks: Grip and Throw|Advanced Settings > Debug > Tests > Worn Backpacks: Grip and Throw
 |2|Debug - Tests|Enforcer's Lift Zone|Advanced Settings > Debug > Tests > Enforcer's Lift Zone
 |2|Debug - Tests|Removed With Its Pack and Tank|Advanced Settings > Debug > Tests > Removed With Its Pack and Tank
 |2|Debug - Tests|Back Tanks Beside the Packs|Advanced Settings > Debug > Tests > Back Tanks Beside the Packs
@@ -8515,7 +8471,6 @@ vr_enemy_aim_show|2|Debug - Tests|Show Aim Cones|Advanced Settings > Debug > Tes
 |2|Debug - Tests|Aim Cone: You 60 Deg Off|Advanced Settings > Debug > Tests > Aim Cone: You 60 Deg Off
 |2|Debug - Tests|Who Is Held?|Advanced Settings > Debug > Tests > Who Is Held?
 |2|Debug - Tests|A Grunt Within Reach|Advanced Settings > Debug > Tests > A Grunt Within Reach
-|2|Debug - Tests|Walk the Nearest Away|Advanced Settings > Debug > Tests > Walk the Nearest Away
 vr_legsweep_debug|2|Debug - Tests|Log Leg Sweeps|Advanced Settings > Debug > Tests > Log Leg Sweeps
 |2|Debug - Tests|Leg Sweep Table|Advanced Settings > Debug > Tests > Leg Sweep Table
 vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > Log Holds
@@ -8525,15 +8480,9 @@ vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > L
 |2|Debug - Tests|Tear Limbs Off: A Zombie Ahead|Advanced Settings > Debug > Tests > Tear Limbs Off: A Zombie Ahead
 |2|Debug - Tests|Berserk for 30 Seconds|Advanced Settings > Debug > Tests > Berserk for 30 Seconds
 vr_foegrab_necksnap_debug|2|Debug - Tests|Neck Snap Diagnostic|Advanced Settings > Debug > Tests > Neck Snap Diagnostic
-vr_foegrab_lift_debug|2|Debug - Tests|Lift Diagnostic|Advanced Settings > Debug > Tests > Lift Diagnostic
-vr_foegrab_leggrab_debug|2|Debug - Tests|Leg Grab Diagnostic|Advanced Settings > Debug > Tests > Leg Grab Diagnostic
-vr_foegrab_throw_debug|2|Debug - Tests|Judo Throw Diagnostic|Advanced Settings > Debug > Tests > Judo Throw Diagnostic
 |2|Debug - Tests|Hurt the Held to 30%|Advanced Settings > Debug > Tests > Hurt the Held to 30%
 |2|Debug - Tests|Heal the Held|Advanced Settings > Debug > Tests > Heal the Held
 |2|Debug - Tests|Snap the Nearest Neck|Advanced Settings > Debug > Tests > Snap the Nearest Neck
-|2|Debug - Tests|Throw the Nearest Left|Advanced Settings > Debug > Tests > Throw the Nearest Left
-|2|Debug - Tests|Throw the Nearest Right|Advanced Settings > Debug > Tests > Throw the Nearest Right
-|2|Debug - Tests|Throw the Nearest at You|Advanced Settings > Debug > Tests > Throw the Nearest at You
 |2|Debug - Tests|Smash a Corpse into a Wall|Advanced Settings > Debug > Tests > Smash a Corpse into a Wall
 |2|Debug - Tests|Shoved into a Wall: Glue A/B|Advanced Settings > Debug > Tests > Shoved into a Wall: Glue A/B
 |2|Debug - Tests|Shove the Nearest Monster|Advanced Settings > Debug > Tests > Shove the Nearest Monster
@@ -8554,7 +8503,6 @@ vr_foegrab_throw_debug|2|Debug - Tests|Judo Throw Diagnostic|Advanced Settings >
 |2|Debug - Tests|Impacts: Jump onto the Nearest Ragdoll's Head|Advanced Settings > Debug > Tests > Impacts: Jump onto the Nearest Ragdoll's Head
 |2|Debug - Tests|Impacts: Drop onto the Nearest Ragdoll's Head|Advanced Settings > Debug > Tests > Impacts: Drop onto the Nearest Ragdoll's Head
 |2|Debug - Tests|Impacts: Drop You onto the Nearest Standing One|Advanced Settings > Debug > Tests > Impacts: Drop You onto the Nearest Standing One
-|2|Debug - Tests|Manhandle: the Nearest Staggered Now|Advanced Settings > Debug > Tests > Manhandle: the Nearest Staggered Now
 |2|Debug - Tests|Why Can't I Knock It Down?|Advanced Settings > Debug > Tests > Why Can't I Knock It Down?
 |2|Debug - Tests|List Monster Groups|Advanced Settings > Debug > Tests > List Monster Groups
 |2|Debug - Tests|Get Them Up Now|Advanced Settings > Debug > Tests > Get Them Up Now
@@ -9787,33 +9735,6 @@ vr_mgrp_machine_stagger|1|Monster Groups - Hits Unbalance|Machines|Advanced Sett
 vr_mgrp_boss_stagger|1|Monster Groups - Hits Unbalance|Bosses|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Bosses
 vr_mgrp_other_stagger|1|Monster Groups - Hits Unbalance|Others|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Others
 |1|Monster Groups - Hits Unbalance|Reset This Page|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Reset This Page
-@page|1|Monster Groups - Two-Hand Throw||Advanced Settings > Combat > Holding Enemies > Each Monster Group
-vr_mgrp_army_throw|1|Monster Groups - Two-Hand Throw|Grunts|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Grunts
-vr_mgrp_enforcer_throw|1|Monster Groups - Two-Hand Throw|Enforcers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Enforcers
-vr_mgrp_knight_throw|1|Monster Groups - Two-Hand Throw|Knights|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Knights
-vr_mgrp_hknight_throw|1|Monster Groups - Two-Hand Throw|Death Knights|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Death Knights
-vr_mgrp_miniboss_throw|1|Monster Groups - Two-Hand Throw|Mini Bosses|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mini Bosses
-vr_mgrp_eliteknight_throw|1|Monster Groups - Two-Hand Throw|Elite Knights|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Elite Knights
-vr_mgrp_ogre_throw|1|Monster Groups - Two-Hand Throw|Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Ogres
-vr_mgrp_armedogre_throw|1|Monster Groups - Two-Hand Throw|Armed Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Armed Ogres
-vr_mgrp_zombie_throw|1|Monster Groups - Two-Hand Throw|Zombies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Zombies
-vr_mgrp_mummy_throw|1|Monster Groups - Two-Hand Throw|Mummies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mummies
-vr_mgrp_dog_throw|1|Monster Groups - Two-Hand Throw|Rottweilers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Rottweilers
-vr_mgrp_demon_throw|1|Monster Groups - Two-Hand Throw|Fiends|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Fiends
-vr_mgrp_shambler_throw|1|Monster Groups - Two-Hand Throw|Shamblers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Shamblers
-vr_mgrp_gremlin_throw|1|Monster Groups - Two-Hand Throw|Gremlins|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Gremlins
-vr_mgrp_skullwiz_throw|1|Monster Groups - Two-Hand Throw|Skull Wizards|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Skull Wizards
-vr_mgrp_crawler_throw|1|Monster Groups - Two-Hand Throw|Spiders and Crawlers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Spiders and Crawlers
-vr_mgrp_giant_throw|1|Monster Groups - Two-Hand Throw|Giants|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Giants
-vr_mgrp_wizard_throw|1|Monster Groups - Two-Hand Throw|Scrags and Gargoyles|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Scrags and Gargoyles
-vr_mgrp_shalrath_throw|1|Monster Groups - Two-Hand Throw|Vores|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Vores
-vr_mgrp_tarbaby_throw|1|Monster Groups - Two-Hand Throw|Spawns|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Spawns
-vr_mgrp_fish_throw|1|Monster Groups - Two-Hand Throw|Fish and Eels|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Fish and Eels
-vr_mgrp_floater_throw|1|Monster Groups - Two-Hand Throw|Wraiths and Floaters|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Wraiths and Floaters
-vr_mgrp_machine_throw|1|Monster Groups - Two-Hand Throw|Machines|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Machines
-vr_mgrp_boss_throw|1|Monster Groups - Two-Hand Throw|Bosses|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Bosses
-vr_mgrp_other_throw|1|Monster Groups - Two-Hand Throw|Others|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Others
-|1|Monster Groups - Two-Hand Throw|Reset This Page|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Reset This Page
 @page|1|Holding Enemies - Struggle||Advanced Settings > Combat > Holding Enemies > Struggle
 vr_struggle_strength|1|Holding Enemies - Struggle|Strength|Advanced Settings > Combat > Holding Enemies > Struggle > Strength
 vr_struggle_speed|1|Holding Enemies - Struggle|Speed|Advanced Settings > Combat > Holding Enemies > Struggle > Speed
@@ -9876,12 +9797,7 @@ vr_knockdown_chance_army|1|Monster Groups - Grunts|Shove Knockdown|Advanced Sett
 vr_mgrp_army_push|1|Monster Groups - Grunts|Shove Push|Advanced Settings > Combat > Monster Groups > Grunts > Shove Push
 vr_mgrp_army_stagger|1|Monster Groups - Grunts|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Grunts > Hits Unbalance
 vr_mgrp_army_sweep|1|Monster Groups - Grunts|Leg Sweep|Advanced Settings > Combat > Monster Groups > Grunts > Leg Sweep
-vr_mgrp_army_leggrab|1|Monster Groups - Grunts|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Grunts > Leg Pull and Lift
-vr_mgrp_army_lift|1|Monster Groups - Grunts|Lift|Advanced Settings > Combat > Monster Groups > Grunts > Lift
 vr_mgrp_army_necksnap|1|Monster Groups - Grunts|Neck Snap|Advanced Settings > Combat > Monster Groups > Grunts > Neck Snap
-vr_mgrp_army_manhandle|1|Monster Groups - Grunts|Manhandle|Advanced Settings > Combat > Monster Groups > Grunts > Manhandle
-vr_mgrp_army_throw|1|Monster Groups - Grunts|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Grunts > Two-Hand Throw
-vr_mgrp_army_hold|1|Monster Groups - Grunts|Hold Strength|Advanced Settings > Combat > Monster Groups > Grunts > Hold Strength
 vr_mgrp_army_poise|1|Monster Groups - Grunts|Parry Poise|Advanced Settings > Combat > Monster Groups > Grunts > Parry Poise
 vr_mgrp_army_health|1|Monster Groups - Grunts|Health|Advanced Settings > Combat > Monster Groups > Grunts > Health
 vr_mgrp_army_kdscale|1|Monster Groups - Grunts|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Grunts > Knockdown Chance
@@ -9922,12 +9838,7 @@ vr_knockdown_chance_enforcer|1|Monster Groups - Enforcers|Shove Knockdown|Advanc
 vr_mgrp_enforcer_push|1|Monster Groups - Enforcers|Shove Push|Advanced Settings > Combat > Monster Groups > Enforcers > Shove Push
 vr_mgrp_enforcer_stagger|1|Monster Groups - Enforcers|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Enforcers > Hits Unbalance
 vr_mgrp_enforcer_sweep|1|Monster Groups - Enforcers|Leg Sweep|Advanced Settings > Combat > Monster Groups > Enforcers > Leg Sweep
-vr_mgrp_enforcer_leggrab|1|Monster Groups - Enforcers|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Enforcers > Leg Pull and Lift
-vr_mgrp_enforcer_lift|1|Monster Groups - Enforcers|Lift|Advanced Settings > Combat > Monster Groups > Enforcers > Lift
 vr_mgrp_enforcer_necksnap|1|Monster Groups - Enforcers|Neck Snap|Advanced Settings > Combat > Monster Groups > Enforcers > Neck Snap
-vr_mgrp_enforcer_manhandle|1|Monster Groups - Enforcers|Manhandle|Advanced Settings > Combat > Monster Groups > Enforcers > Manhandle
-vr_mgrp_enforcer_throw|1|Monster Groups - Enforcers|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Enforcers > Two-Hand Throw
-vr_mgrp_enforcer_hold|1|Monster Groups - Enforcers|Hold Strength|Advanced Settings > Combat > Monster Groups > Enforcers > Hold Strength
 vr_mgrp_enforcer_poise|1|Monster Groups - Enforcers|Parry Poise|Advanced Settings > Combat > Monster Groups > Enforcers > Parry Poise
 vr_mgrp_enforcer_health|1|Monster Groups - Enforcers|Health|Advanced Settings > Combat > Monster Groups > Enforcers > Health
 vr_mgrp_enforcer_kdscale|1|Monster Groups - Enforcers|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Enforcers > Knockdown Chance
@@ -9968,12 +9879,7 @@ vr_knockdown_chance_knight|1|Monster Groups - Knights|Shove Knockdown|Advanced S
 vr_mgrp_knight_push|1|Monster Groups - Knights|Shove Push|Advanced Settings > Combat > Monster Groups > Knights > Shove Push
 vr_mgrp_knight_stagger|1|Monster Groups - Knights|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Knights > Hits Unbalance
 vr_mgrp_knight_sweep|1|Monster Groups - Knights|Leg Sweep|Advanced Settings > Combat > Monster Groups > Knights > Leg Sweep
-vr_mgrp_knight_leggrab|1|Monster Groups - Knights|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Knights > Leg Pull and Lift
-vr_mgrp_knight_lift|1|Monster Groups - Knights|Lift|Advanced Settings > Combat > Monster Groups > Knights > Lift
 vr_mgrp_knight_necksnap|1|Monster Groups - Knights|Neck Snap|Advanced Settings > Combat > Monster Groups > Knights > Neck Snap
-vr_mgrp_knight_manhandle|1|Monster Groups - Knights|Manhandle|Advanced Settings > Combat > Monster Groups > Knights > Manhandle
-vr_mgrp_knight_throw|1|Monster Groups - Knights|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Knights > Two-Hand Throw
-vr_mgrp_knight_hold|1|Monster Groups - Knights|Hold Strength|Advanced Settings > Combat > Monster Groups > Knights > Hold Strength
 vr_mgrp_knight_poise|1|Monster Groups - Knights|Parry Poise|Advanced Settings > Combat > Monster Groups > Knights > Parry Poise
 vr_mgrp_knight_health|1|Monster Groups - Knights|Health|Advanced Settings > Combat > Monster Groups > Knights > Health
 vr_mgrp_knight_kdscale|1|Monster Groups - Knights|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Knights > Knockdown Chance
@@ -10014,12 +9920,7 @@ vr_knockdown_chance_hknight|1|Monster Groups - Death Knights|Shove Knockdown|Adv
 vr_mgrp_hknight_push|1|Monster Groups - Death Knights|Shove Push|Advanced Settings > Combat > Monster Groups > Death Knights > Shove Push
 vr_mgrp_hknight_stagger|1|Monster Groups - Death Knights|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Death Knights > Hits Unbalance
 vr_mgrp_hknight_sweep|1|Monster Groups - Death Knights|Leg Sweep|Advanced Settings > Combat > Monster Groups > Death Knights > Leg Sweep
-vr_mgrp_hknight_leggrab|1|Monster Groups - Death Knights|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Death Knights > Leg Pull and Lift
-vr_mgrp_hknight_lift|1|Monster Groups - Death Knights|Lift|Advanced Settings > Combat > Monster Groups > Death Knights > Lift
 vr_mgrp_hknight_necksnap|1|Monster Groups - Death Knights|Neck Snap|Advanced Settings > Combat > Monster Groups > Death Knights > Neck Snap
-vr_mgrp_hknight_manhandle|1|Monster Groups - Death Knights|Manhandle|Advanced Settings > Combat > Monster Groups > Death Knights > Manhandle
-vr_mgrp_hknight_throw|1|Monster Groups - Death Knights|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Death Knights > Two-Hand Throw
-vr_mgrp_hknight_hold|1|Monster Groups - Death Knights|Hold Strength|Advanced Settings > Combat > Monster Groups > Death Knights > Hold Strength
 vr_mgrp_hknight_poise|1|Monster Groups - Death Knights|Parry Poise|Advanced Settings > Combat > Monster Groups > Death Knights > Parry Poise
 vr_mgrp_hknight_health|1|Monster Groups - Death Knights|Health|Advanced Settings > Combat > Monster Groups > Death Knights > Health
 vr_mgrp_hknight_kdscale|1|Monster Groups - Death Knights|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Death Knights > Knockdown Chance
@@ -10060,12 +9961,7 @@ vr_knockdown_chance_miniboss|1|Monster Groups - Mini Bosses|Shove Knockdown|Adva
 vr_mgrp_miniboss_push|1|Monster Groups - Mini Bosses|Shove Push|Advanced Settings > Combat > Monster Groups > Mini Bosses > Shove Push
 vr_mgrp_miniboss_stagger|1|Monster Groups - Mini Bosses|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Mini Bosses > Hits Unbalance
 vr_mgrp_miniboss_sweep|1|Monster Groups - Mini Bosses|Leg Sweep|Advanced Settings > Combat > Monster Groups > Mini Bosses > Leg Sweep
-vr_mgrp_miniboss_leggrab|1|Monster Groups - Mini Bosses|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Mini Bosses > Leg Pull and Lift
-vr_mgrp_miniboss_lift|1|Monster Groups - Mini Bosses|Lift|Advanced Settings > Combat > Monster Groups > Mini Bosses > Lift
 vr_mgrp_miniboss_necksnap|1|Monster Groups - Mini Bosses|Neck Snap|Advanced Settings > Combat > Monster Groups > Mini Bosses > Neck Snap
-vr_mgrp_miniboss_manhandle|1|Monster Groups - Mini Bosses|Manhandle|Advanced Settings > Combat > Monster Groups > Mini Bosses > Manhandle
-vr_mgrp_miniboss_throw|1|Monster Groups - Mini Bosses|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Mini Bosses > Two-Hand Throw
-vr_mgrp_miniboss_hold|1|Monster Groups - Mini Bosses|Hold Strength|Advanced Settings > Combat > Monster Groups > Mini Bosses > Hold Strength
 vr_mgrp_miniboss_poise|1|Monster Groups - Mini Bosses|Parry Poise|Advanced Settings > Combat > Monster Groups > Mini Bosses > Parry Poise
 vr_mgrp_miniboss_health|1|Monster Groups - Mini Bosses|Health|Advanced Settings > Combat > Monster Groups > Mini Bosses > Health
 vr_mgrp_miniboss_kdscale|1|Monster Groups - Mini Bosses|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Mini Bosses > Knockdown Chance
@@ -10106,12 +10002,7 @@ vr_knockdown_chance_eliteknight|1|Monster Groups - Elite Knights|Shove Knockdown
 vr_mgrp_eliteknight_push|1|Monster Groups - Elite Knights|Shove Push|Advanced Settings > Combat > Monster Groups > Elite Knights > Shove Push
 vr_mgrp_eliteknight_stagger|1|Monster Groups - Elite Knights|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Elite Knights > Hits Unbalance
 vr_mgrp_eliteknight_sweep|1|Monster Groups - Elite Knights|Leg Sweep|Advanced Settings > Combat > Monster Groups > Elite Knights > Leg Sweep
-vr_mgrp_eliteknight_leggrab|1|Monster Groups - Elite Knights|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Elite Knights > Leg Pull and Lift
-vr_mgrp_eliteknight_lift|1|Monster Groups - Elite Knights|Lift|Advanced Settings > Combat > Monster Groups > Elite Knights > Lift
 vr_mgrp_eliteknight_necksnap|1|Monster Groups - Elite Knights|Neck Snap|Advanced Settings > Combat > Monster Groups > Elite Knights > Neck Snap
-vr_mgrp_eliteknight_manhandle|1|Monster Groups - Elite Knights|Manhandle|Advanced Settings > Combat > Monster Groups > Elite Knights > Manhandle
-vr_mgrp_eliteknight_throw|1|Monster Groups - Elite Knights|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Elite Knights > Two-Hand Throw
-vr_mgrp_eliteknight_hold|1|Monster Groups - Elite Knights|Hold Strength|Advanced Settings > Combat > Monster Groups > Elite Knights > Hold Strength
 vr_mgrp_eliteknight_poise|1|Monster Groups - Elite Knights|Parry Poise|Advanced Settings > Combat > Monster Groups > Elite Knights > Parry Poise
 vr_mgrp_eliteknight_health|1|Monster Groups - Elite Knights|Health|Advanced Settings > Combat > Monster Groups > Elite Knights > Health
 vr_mgrp_eliteknight_kdscale|1|Monster Groups - Elite Knights|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Elite Knights > Knockdown Chance
@@ -10152,12 +10043,7 @@ vr_knockdown_chance_ogre|1|Monster Groups - Ogres|Shove Knockdown|Advanced Setti
 vr_mgrp_ogre_push|1|Monster Groups - Ogres|Shove Push|Advanced Settings > Combat > Monster Groups > Ogres > Shove Push
 vr_mgrp_ogre_stagger|1|Monster Groups - Ogres|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Ogres > Hits Unbalance
 vr_mgrp_ogre_sweep|1|Monster Groups - Ogres|Leg Sweep|Advanced Settings > Combat > Monster Groups > Ogres > Leg Sweep
-vr_mgrp_ogre_leggrab|1|Monster Groups - Ogres|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Ogres > Leg Pull and Lift
-vr_mgrp_ogre_lift|1|Monster Groups - Ogres|Lift|Advanced Settings > Combat > Monster Groups > Ogres > Lift
 vr_mgrp_ogre_necksnap|1|Monster Groups - Ogres|Neck Snap|Advanced Settings > Combat > Monster Groups > Ogres > Neck Snap
-vr_mgrp_ogre_manhandle|1|Monster Groups - Ogres|Manhandle|Advanced Settings > Combat > Monster Groups > Ogres > Manhandle
-vr_mgrp_ogre_throw|1|Monster Groups - Ogres|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Ogres > Two-Hand Throw
-vr_mgrp_ogre_hold|1|Monster Groups - Ogres|Hold Strength|Advanced Settings > Combat > Monster Groups > Ogres > Hold Strength
 vr_mgrp_ogre_poise|1|Monster Groups - Ogres|Parry Poise|Advanced Settings > Combat > Monster Groups > Ogres > Parry Poise
 vr_mgrp_ogre_health|1|Monster Groups - Ogres|Health|Advanced Settings > Combat > Monster Groups > Ogres > Health
 vr_mgrp_ogre_kdscale|1|Monster Groups - Ogres|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Ogres > Knockdown Chance
@@ -10179,6 +10065,7 @@ vr_mgrp_ogre_limbrip|1|Monster Groups - Ogres|Tear Limbs Off|Advanced Settings >
 vr_mgrp_ogre_disarm|1|Monster Groups - Ogres|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Ogres > Disarm Resistance
 vr_mgrp_ogre_surprise|1|Monster Groups - Ogres|Surprise Shove|Advanced Settings > Combat > Monster Groups > Ogres > Surprise Shove
 vr_mgrp_ogre_shovestagger|1|Monster Groups - Ogres|Shove Stagger|Advanced Settings > Combat > Monster Groups > Ogres > Shove Stagger
+|1|Monster Groups - Ogres|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Ogres > Struggle Profiles
 |1|Monster Groups - Ogres|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Ogres > List Every Monster's Group
 |1|Monster Groups - Ogres|Reset This Page|Advanced Settings > Combat > Monster Groups > Ogres > Reset This Page
 @page|1|Monster Groups - Armed Ogres||Advanced Settings > Combat > Monster Groups > Armed Ogres
@@ -10197,12 +10084,7 @@ vr_knockdown_chance_armedogre|1|Monster Groups - Armed Ogres|Shove Knockdown|Adv
 vr_mgrp_armedogre_push|1|Monster Groups - Armed Ogres|Shove Push|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shove Push
 vr_mgrp_armedogre_stagger|1|Monster Groups - Armed Ogres|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Hits Unbalance
 vr_mgrp_armedogre_sweep|1|Monster Groups - Armed Ogres|Leg Sweep|Advanced Settings > Combat > Monster Groups > Armed Ogres > Leg Sweep
-vr_mgrp_armedogre_leggrab|1|Monster Groups - Armed Ogres|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Armed Ogres > Leg Pull and Lift
-vr_mgrp_armedogre_lift|1|Monster Groups - Armed Ogres|Lift|Advanced Settings > Combat > Monster Groups > Armed Ogres > Lift
 vr_mgrp_armedogre_necksnap|1|Monster Groups - Armed Ogres|Neck Snap|Advanced Settings > Combat > Monster Groups > Armed Ogres > Neck Snap
-vr_mgrp_armedogre_manhandle|1|Monster Groups - Armed Ogres|Manhandle|Advanced Settings > Combat > Monster Groups > Armed Ogres > Manhandle
-vr_mgrp_armedogre_throw|1|Monster Groups - Armed Ogres|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Armed Ogres > Two-Hand Throw
-vr_mgrp_armedogre_hold|1|Monster Groups - Armed Ogres|Hold Strength|Advanced Settings > Combat > Monster Groups > Armed Ogres > Hold Strength
 vr_mgrp_armedogre_poise|1|Monster Groups - Armed Ogres|Parry Poise|Advanced Settings > Combat > Monster Groups > Armed Ogres > Parry Poise
 vr_mgrp_armedogre_health|1|Monster Groups - Armed Ogres|Health|Advanced Settings > Combat > Monster Groups > Armed Ogres > Health
 vr_mgrp_armedogre_kdscale|1|Monster Groups - Armed Ogres|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Knockdown Chance
@@ -10224,6 +10106,7 @@ vr_mgrp_armedogre_limbrip|1|Monster Groups - Armed Ogres|Tear Limbs Off|Advanced
 vr_mgrp_armedogre_disarm|1|Monster Groups - Armed Ogres|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Disarm Resistance
 vr_mgrp_armedogre_surprise|1|Monster Groups - Armed Ogres|Surprise Shove|Advanced Settings > Combat > Monster Groups > Armed Ogres > Surprise Shove
 vr_mgrp_armedogre_shovestagger|1|Monster Groups - Armed Ogres|Shove Stagger|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shove Stagger
+|1|Monster Groups - Armed Ogres|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle Profiles
 |1|Monster Groups - Armed Ogres|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Armed Ogres > List Every Monster's Group
 |1|Monster Groups - Armed Ogres|Reset This Page|Advanced Settings > Combat > Monster Groups > Armed Ogres > Reset This Page
 @page|1|Monster Groups - Zombies||Advanced Settings > Combat > Monster Groups > Zombies
@@ -10242,12 +10125,7 @@ vr_knockdown_chance_zombie|1|Monster Groups - Zombies|Shove Knockdown|Advanced S
 vr_mgrp_zombie_push|1|Monster Groups - Zombies|Shove Push|Advanced Settings > Combat > Monster Groups > Zombies > Shove Push
 vr_mgrp_zombie_stagger|1|Monster Groups - Zombies|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Zombies > Hits Unbalance
 vr_mgrp_zombie_sweep|1|Monster Groups - Zombies|Leg Sweep|Advanced Settings > Combat > Monster Groups > Zombies > Leg Sweep
-vr_mgrp_zombie_leggrab|1|Monster Groups - Zombies|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Zombies > Leg Pull and Lift
-vr_mgrp_zombie_lift|1|Monster Groups - Zombies|Lift|Advanced Settings > Combat > Monster Groups > Zombies > Lift
 vr_mgrp_zombie_necksnap|1|Monster Groups - Zombies|Neck Snap|Advanced Settings > Combat > Monster Groups > Zombies > Neck Snap
-vr_mgrp_zombie_manhandle|1|Monster Groups - Zombies|Manhandle|Advanced Settings > Combat > Monster Groups > Zombies > Manhandle
-vr_mgrp_zombie_throw|1|Monster Groups - Zombies|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Zombies > Two-Hand Throw
-vr_mgrp_zombie_hold|1|Monster Groups - Zombies|Hold Strength|Advanced Settings > Combat > Monster Groups > Zombies > Hold Strength
 vr_mgrp_zombie_poise|1|Monster Groups - Zombies|Parry Poise|Advanced Settings > Combat > Monster Groups > Zombies > Parry Poise
 vr_mgrp_zombie_health|1|Monster Groups - Zombies|Health|Advanced Settings > Combat > Monster Groups > Zombies > Health
 vr_mgrp_zombie_kdscale|1|Monster Groups - Zombies|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Zombies > Knockdown Chance
@@ -10288,12 +10166,7 @@ vr_knockdown_chance_mummy|1|Monster Groups - Mummies|Shove Knockdown|Advanced Se
 vr_mgrp_mummy_push|1|Monster Groups - Mummies|Shove Push|Advanced Settings > Combat > Monster Groups > Mummies > Shove Push
 vr_mgrp_mummy_stagger|1|Monster Groups - Mummies|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Mummies > Hits Unbalance
 vr_mgrp_mummy_sweep|1|Monster Groups - Mummies|Leg Sweep|Advanced Settings > Combat > Monster Groups > Mummies > Leg Sweep
-vr_mgrp_mummy_leggrab|1|Monster Groups - Mummies|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Mummies > Leg Pull and Lift
-vr_mgrp_mummy_lift|1|Monster Groups - Mummies|Lift|Advanced Settings > Combat > Monster Groups > Mummies > Lift
 vr_mgrp_mummy_necksnap|1|Monster Groups - Mummies|Neck Snap|Advanced Settings > Combat > Monster Groups > Mummies > Neck Snap
-vr_mgrp_mummy_manhandle|1|Monster Groups - Mummies|Manhandle|Advanced Settings > Combat > Monster Groups > Mummies > Manhandle
-vr_mgrp_mummy_throw|1|Monster Groups - Mummies|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Mummies > Two-Hand Throw
-vr_mgrp_mummy_hold|1|Monster Groups - Mummies|Hold Strength|Advanced Settings > Combat > Monster Groups > Mummies > Hold Strength
 vr_mgrp_mummy_poise|1|Monster Groups - Mummies|Parry Poise|Advanced Settings > Combat > Monster Groups > Mummies > Parry Poise
 vr_mgrp_mummy_health|1|Monster Groups - Mummies|Health|Advanced Settings > Combat > Monster Groups > Mummies > Health
 vr_mgrp_mummy_kdscale|1|Monster Groups - Mummies|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Mummies > Knockdown Chance
@@ -10334,12 +10207,7 @@ vr_knockdown_chance_dog|1|Monster Groups - Rottweilers|Shove Knockdown|Advanced 
 vr_mgrp_dog_push|1|Monster Groups - Rottweilers|Shove Push|Advanced Settings > Combat > Monster Groups > Rottweilers > Shove Push
 vr_mgrp_dog_stagger|1|Monster Groups - Rottweilers|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Rottweilers > Hits Unbalance
 vr_mgrp_dog_sweep|1|Monster Groups - Rottweilers|Leg Sweep|Advanced Settings > Combat > Monster Groups > Rottweilers > Leg Sweep
-vr_mgrp_dog_leggrab|1|Monster Groups - Rottweilers|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Rottweilers > Leg Pull and Lift
-vr_mgrp_dog_lift|1|Monster Groups - Rottweilers|Lift|Advanced Settings > Combat > Monster Groups > Rottweilers > Lift
 vr_mgrp_dog_necksnap|1|Monster Groups - Rottweilers|Neck Snap|Advanced Settings > Combat > Monster Groups > Rottweilers > Neck Snap
-vr_mgrp_dog_manhandle|1|Monster Groups - Rottweilers|Manhandle|Advanced Settings > Combat > Monster Groups > Rottweilers > Manhandle
-vr_mgrp_dog_throw|1|Monster Groups - Rottweilers|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Rottweilers > Two-Hand Throw
-vr_mgrp_dog_hold|1|Monster Groups - Rottweilers|Hold Strength|Advanced Settings > Combat > Monster Groups > Rottweilers > Hold Strength
 vr_mgrp_dog_poise|1|Monster Groups - Rottweilers|Parry Poise|Advanced Settings > Combat > Monster Groups > Rottweilers > Parry Poise
 vr_mgrp_dog_health|1|Monster Groups - Rottweilers|Health|Advanced Settings > Combat > Monster Groups > Rottweilers > Health
 vr_mgrp_dog_kdscale|1|Monster Groups - Rottweilers|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Rottweilers > Knockdown Chance
@@ -10379,12 +10247,7 @@ vr_knockdown_chance_demon|1|Monster Groups - Fiends|Shove Knockdown|Advanced Set
 vr_mgrp_demon_push|1|Monster Groups - Fiends|Shove Push|Advanced Settings > Combat > Monster Groups > Fiends > Shove Push
 vr_mgrp_demon_stagger|1|Monster Groups - Fiends|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Fiends > Hits Unbalance
 vr_mgrp_demon_sweep|1|Monster Groups - Fiends|Leg Sweep|Advanced Settings > Combat > Monster Groups > Fiends > Leg Sweep
-vr_mgrp_demon_leggrab|1|Monster Groups - Fiends|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Fiends > Leg Pull and Lift
-vr_mgrp_demon_lift|1|Monster Groups - Fiends|Lift|Advanced Settings > Combat > Monster Groups > Fiends > Lift
 vr_mgrp_demon_necksnap|1|Monster Groups - Fiends|Neck Snap|Advanced Settings > Combat > Monster Groups > Fiends > Neck Snap
-vr_mgrp_demon_manhandle|1|Monster Groups - Fiends|Manhandle|Advanced Settings > Combat > Monster Groups > Fiends > Manhandle
-vr_mgrp_demon_throw|1|Monster Groups - Fiends|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Fiends > Two-Hand Throw
-vr_mgrp_demon_hold|1|Monster Groups - Fiends|Hold Strength|Advanced Settings > Combat > Monster Groups > Fiends > Hold Strength
 vr_mgrp_demon_poise|1|Monster Groups - Fiends|Parry Poise|Advanced Settings > Combat > Monster Groups > Fiends > Parry Poise
 vr_mgrp_demon_health|1|Monster Groups - Fiends|Health|Advanced Settings > Combat > Monster Groups > Fiends > Health
 vr_mgrp_demon_kdscale|1|Monster Groups - Fiends|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Fiends > Knockdown Chance
@@ -10424,12 +10287,7 @@ vr_knockdown_chance_shambler|1|Monster Groups - Shamblers|Shove Knockdown|Advanc
 vr_mgrp_shambler_push|1|Monster Groups - Shamblers|Shove Push|Advanced Settings > Combat > Monster Groups > Shamblers > Shove Push
 vr_mgrp_shambler_stagger|1|Monster Groups - Shamblers|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Shamblers > Hits Unbalance
 vr_mgrp_shambler_sweep|1|Monster Groups - Shamblers|Leg Sweep|Advanced Settings > Combat > Monster Groups > Shamblers > Leg Sweep
-vr_mgrp_shambler_leggrab|1|Monster Groups - Shamblers|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Shamblers > Leg Pull and Lift
-vr_mgrp_shambler_lift|1|Monster Groups - Shamblers|Lift|Advanced Settings > Combat > Monster Groups > Shamblers > Lift
 vr_mgrp_shambler_necksnap|1|Monster Groups - Shamblers|Neck Snap|Advanced Settings > Combat > Monster Groups > Shamblers > Neck Snap
-vr_mgrp_shambler_manhandle|1|Monster Groups - Shamblers|Manhandle|Advanced Settings > Combat > Monster Groups > Shamblers > Manhandle
-vr_mgrp_shambler_throw|1|Monster Groups - Shamblers|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Shamblers > Two-Hand Throw
-vr_mgrp_shambler_hold|1|Monster Groups - Shamblers|Hold Strength|Advanced Settings > Combat > Monster Groups > Shamblers > Hold Strength
 vr_mgrp_shambler_poise|1|Monster Groups - Shamblers|Parry Poise|Advanced Settings > Combat > Monster Groups > Shamblers > Parry Poise
 vr_mgrp_shambler_health|1|Monster Groups - Shamblers|Health|Advanced Settings > Combat > Monster Groups > Shamblers > Health
 vr_mgrp_shambler_kdscale|1|Monster Groups - Shamblers|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Shamblers > Knockdown Chance
@@ -10469,12 +10327,7 @@ vr_knockdown_chance_gremlin|1|Monster Groups - Gremlins|Shove Knockdown|Advanced
 vr_mgrp_gremlin_push|1|Monster Groups - Gremlins|Shove Push|Advanced Settings > Combat > Monster Groups > Gremlins > Shove Push
 vr_mgrp_gremlin_stagger|1|Monster Groups - Gremlins|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Gremlins > Hits Unbalance
 vr_mgrp_gremlin_sweep|1|Monster Groups - Gremlins|Leg Sweep|Advanced Settings > Combat > Monster Groups > Gremlins > Leg Sweep
-vr_mgrp_gremlin_leggrab|1|Monster Groups - Gremlins|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Gremlins > Leg Pull and Lift
-vr_mgrp_gremlin_lift|1|Monster Groups - Gremlins|Lift|Advanced Settings > Combat > Monster Groups > Gremlins > Lift
 vr_mgrp_gremlin_necksnap|1|Monster Groups - Gremlins|Neck Snap|Advanced Settings > Combat > Monster Groups > Gremlins > Neck Snap
-vr_mgrp_gremlin_manhandle|1|Monster Groups - Gremlins|Manhandle|Advanced Settings > Combat > Monster Groups > Gremlins > Manhandle
-vr_mgrp_gremlin_throw|1|Monster Groups - Gremlins|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Gremlins > Two-Hand Throw
-vr_mgrp_gremlin_hold|1|Monster Groups - Gremlins|Hold Strength|Advanced Settings > Combat > Monster Groups > Gremlins > Hold Strength
 vr_mgrp_gremlin_poise|1|Monster Groups - Gremlins|Parry Poise|Advanced Settings > Combat > Monster Groups > Gremlins > Parry Poise
 vr_mgrp_gremlin_health|1|Monster Groups - Gremlins|Health|Advanced Settings > Combat > Monster Groups > Gremlins > Health
 vr_mgrp_gremlin_kdscale|1|Monster Groups - Gremlins|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Gremlins > Knockdown Chance
@@ -10514,12 +10367,7 @@ vr_knockdown_chance_skullwiz|1|Monster Groups - Skull Wizards|Shove Knockdown|Ad
 vr_mgrp_skullwiz_push|1|Monster Groups - Skull Wizards|Shove Push|Advanced Settings > Combat > Monster Groups > Skull Wizards > Shove Push
 vr_mgrp_skullwiz_stagger|1|Monster Groups - Skull Wizards|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Skull Wizards > Hits Unbalance
 vr_mgrp_skullwiz_sweep|1|Monster Groups - Skull Wizards|Leg Sweep|Advanced Settings > Combat > Monster Groups > Skull Wizards > Leg Sweep
-vr_mgrp_skullwiz_leggrab|1|Monster Groups - Skull Wizards|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Skull Wizards > Leg Pull and Lift
-vr_mgrp_skullwiz_lift|1|Monster Groups - Skull Wizards|Lift|Advanced Settings > Combat > Monster Groups > Skull Wizards > Lift
 vr_mgrp_skullwiz_necksnap|1|Monster Groups - Skull Wizards|Neck Snap|Advanced Settings > Combat > Monster Groups > Skull Wizards > Neck Snap
-vr_mgrp_skullwiz_manhandle|1|Monster Groups - Skull Wizards|Manhandle|Advanced Settings > Combat > Monster Groups > Skull Wizards > Manhandle
-vr_mgrp_skullwiz_throw|1|Monster Groups - Skull Wizards|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Skull Wizards > Two-Hand Throw
-vr_mgrp_skullwiz_hold|1|Monster Groups - Skull Wizards|Hold Strength|Advanced Settings > Combat > Monster Groups > Skull Wizards > Hold Strength
 vr_mgrp_skullwiz_poise|1|Monster Groups - Skull Wizards|Parry Poise|Advanced Settings > Combat > Monster Groups > Skull Wizards > Parry Poise
 vr_mgrp_skullwiz_health|1|Monster Groups - Skull Wizards|Health|Advanced Settings > Combat > Monster Groups > Skull Wizards > Health
 vr_mgrp_skullwiz_kdscale|1|Monster Groups - Skull Wizards|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Skull Wizards > Knockdown Chance
@@ -10559,12 +10407,7 @@ vr_knockdown_chance_crawler|1|Monster Groups - Spiders and Crawlers|Shove Knockd
 vr_mgrp_crawler_push|1|Monster Groups - Spiders and Crawlers|Shove Push|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Shove Push
 vr_mgrp_crawler_stagger|1|Monster Groups - Spiders and Crawlers|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Hits Unbalance
 vr_mgrp_crawler_sweep|1|Monster Groups - Spiders and Crawlers|Leg Sweep|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Leg Sweep
-vr_mgrp_crawler_leggrab|1|Monster Groups - Spiders and Crawlers|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Leg Pull and Lift
-vr_mgrp_crawler_lift|1|Monster Groups - Spiders and Crawlers|Lift|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Lift
 vr_mgrp_crawler_necksnap|1|Monster Groups - Spiders and Crawlers|Neck Snap|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Neck Snap
-vr_mgrp_crawler_manhandle|1|Monster Groups - Spiders and Crawlers|Manhandle|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Manhandle
-vr_mgrp_crawler_throw|1|Monster Groups - Spiders and Crawlers|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Two-Hand Throw
-vr_mgrp_crawler_hold|1|Monster Groups - Spiders and Crawlers|Hold Strength|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Hold Strength
 vr_mgrp_crawler_poise|1|Monster Groups - Spiders and Crawlers|Parry Poise|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Parry Poise
 vr_mgrp_crawler_health|1|Monster Groups - Spiders and Crawlers|Health|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Health
 vr_mgrp_crawler_kdscale|1|Monster Groups - Spiders and Crawlers|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Knockdown Chance
@@ -10604,12 +10447,7 @@ vr_knockdown_chance_giant|1|Monster Groups - Giants|Shove Knockdown|Advanced Set
 vr_mgrp_giant_push|1|Monster Groups - Giants|Shove Push|Advanced Settings > Combat > Monster Groups > Giants > Shove Push
 vr_mgrp_giant_stagger|1|Monster Groups - Giants|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Giants > Hits Unbalance
 vr_mgrp_giant_sweep|1|Monster Groups - Giants|Leg Sweep|Advanced Settings > Combat > Monster Groups > Giants > Leg Sweep
-vr_mgrp_giant_leggrab|1|Monster Groups - Giants|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Giants > Leg Pull and Lift
-vr_mgrp_giant_lift|1|Monster Groups - Giants|Lift|Advanced Settings > Combat > Monster Groups > Giants > Lift
 vr_mgrp_giant_necksnap|1|Monster Groups - Giants|Neck Snap|Advanced Settings > Combat > Monster Groups > Giants > Neck Snap
-vr_mgrp_giant_manhandle|1|Monster Groups - Giants|Manhandle|Advanced Settings > Combat > Monster Groups > Giants > Manhandle
-vr_mgrp_giant_throw|1|Monster Groups - Giants|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Giants > Two-Hand Throw
-vr_mgrp_giant_hold|1|Monster Groups - Giants|Hold Strength|Advanced Settings > Combat > Monster Groups > Giants > Hold Strength
 vr_mgrp_giant_poise|1|Monster Groups - Giants|Parry Poise|Advanced Settings > Combat > Monster Groups > Giants > Parry Poise
 vr_mgrp_giant_health|1|Monster Groups - Giants|Health|Advanced Settings > Combat > Monster Groups > Giants > Health
 vr_mgrp_giant_kdscale|1|Monster Groups - Giants|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Giants > Knockdown Chance
@@ -10649,12 +10487,7 @@ vr_knockdown_chance_wizard|1|Monster Groups - Scrags and Gargoyles|Shove Knockdo
 vr_mgrp_wizard_push|1|Monster Groups - Scrags and Gargoyles|Shove Push|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Shove Push
 vr_mgrp_wizard_stagger|1|Monster Groups - Scrags and Gargoyles|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Hits Unbalance
 vr_mgrp_wizard_sweep|1|Monster Groups - Scrags and Gargoyles|Leg Sweep|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Leg Sweep
-vr_mgrp_wizard_leggrab|1|Monster Groups - Scrags and Gargoyles|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Leg Pull and Lift
-vr_mgrp_wizard_lift|1|Monster Groups - Scrags and Gargoyles|Lift|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Lift
 vr_mgrp_wizard_necksnap|1|Monster Groups - Scrags and Gargoyles|Neck Snap|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Neck Snap
-vr_mgrp_wizard_manhandle|1|Monster Groups - Scrags and Gargoyles|Manhandle|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Manhandle
-vr_mgrp_wizard_throw|1|Monster Groups - Scrags and Gargoyles|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Two-Hand Throw
-vr_mgrp_wizard_hold|1|Monster Groups - Scrags and Gargoyles|Hold Strength|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Hold Strength
 vr_mgrp_wizard_poise|1|Monster Groups - Scrags and Gargoyles|Parry Poise|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Parry Poise
 vr_mgrp_wizard_health|1|Monster Groups - Scrags and Gargoyles|Health|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Health
 vr_mgrp_wizard_kdscale|1|Monster Groups - Scrags and Gargoyles|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Knockdown Chance
@@ -10694,12 +10527,7 @@ vr_knockdown_chance_shalrath|1|Monster Groups - Vores|Shove Knockdown|Advanced S
 vr_mgrp_shalrath_push|1|Monster Groups - Vores|Shove Push|Advanced Settings > Combat > Monster Groups > Vores > Shove Push
 vr_mgrp_shalrath_stagger|1|Monster Groups - Vores|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Vores > Hits Unbalance
 vr_mgrp_shalrath_sweep|1|Monster Groups - Vores|Leg Sweep|Advanced Settings > Combat > Monster Groups > Vores > Leg Sweep
-vr_mgrp_shalrath_leggrab|1|Monster Groups - Vores|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Vores > Leg Pull and Lift
-vr_mgrp_shalrath_lift|1|Monster Groups - Vores|Lift|Advanced Settings > Combat > Monster Groups > Vores > Lift
 vr_mgrp_shalrath_necksnap|1|Monster Groups - Vores|Neck Snap|Advanced Settings > Combat > Monster Groups > Vores > Neck Snap
-vr_mgrp_shalrath_manhandle|1|Monster Groups - Vores|Manhandle|Advanced Settings > Combat > Monster Groups > Vores > Manhandle
-vr_mgrp_shalrath_throw|1|Monster Groups - Vores|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Vores > Two-Hand Throw
-vr_mgrp_shalrath_hold|1|Monster Groups - Vores|Hold Strength|Advanced Settings > Combat > Monster Groups > Vores > Hold Strength
 vr_mgrp_shalrath_poise|1|Monster Groups - Vores|Parry Poise|Advanced Settings > Combat > Monster Groups > Vores > Parry Poise
 vr_mgrp_shalrath_health|1|Monster Groups - Vores|Health|Advanced Settings > Combat > Monster Groups > Vores > Health
 vr_mgrp_shalrath_kdscale|1|Monster Groups - Vores|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Vores > Knockdown Chance
@@ -10739,12 +10567,7 @@ vr_knockdown_chance_tarbaby|1|Monster Groups - Spawns|Shove Knockdown|Advanced S
 vr_mgrp_tarbaby_push|1|Monster Groups - Spawns|Shove Push|Advanced Settings > Combat > Monster Groups > Spawns > Shove Push
 vr_mgrp_tarbaby_stagger|1|Monster Groups - Spawns|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Spawns > Hits Unbalance
 vr_mgrp_tarbaby_sweep|1|Monster Groups - Spawns|Leg Sweep|Advanced Settings > Combat > Monster Groups > Spawns > Leg Sweep
-vr_mgrp_tarbaby_leggrab|1|Monster Groups - Spawns|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Spawns > Leg Pull and Lift
-vr_mgrp_tarbaby_lift|1|Monster Groups - Spawns|Lift|Advanced Settings > Combat > Monster Groups > Spawns > Lift
 vr_mgrp_tarbaby_necksnap|1|Monster Groups - Spawns|Neck Snap|Advanced Settings > Combat > Monster Groups > Spawns > Neck Snap
-vr_mgrp_tarbaby_manhandle|1|Monster Groups - Spawns|Manhandle|Advanced Settings > Combat > Monster Groups > Spawns > Manhandle
-vr_mgrp_tarbaby_throw|1|Monster Groups - Spawns|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Spawns > Two-Hand Throw
-vr_mgrp_tarbaby_hold|1|Monster Groups - Spawns|Hold Strength|Advanced Settings > Combat > Monster Groups > Spawns > Hold Strength
 vr_mgrp_tarbaby_poise|1|Monster Groups - Spawns|Parry Poise|Advanced Settings > Combat > Monster Groups > Spawns > Parry Poise
 vr_mgrp_tarbaby_health|1|Monster Groups - Spawns|Health|Advanced Settings > Combat > Monster Groups > Spawns > Health
 vr_mgrp_tarbaby_kdscale|1|Monster Groups - Spawns|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Spawns > Knockdown Chance
@@ -10784,12 +10607,7 @@ vr_knockdown_chance_fish|1|Monster Groups - Fish and Eels|Shove Knockdown|Advanc
 vr_mgrp_fish_push|1|Monster Groups - Fish and Eels|Shove Push|Advanced Settings > Combat > Monster Groups > Fish and Eels > Shove Push
 vr_mgrp_fish_stagger|1|Monster Groups - Fish and Eels|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Fish and Eels > Hits Unbalance
 vr_mgrp_fish_sweep|1|Monster Groups - Fish and Eels|Leg Sweep|Advanced Settings > Combat > Monster Groups > Fish and Eels > Leg Sweep
-vr_mgrp_fish_leggrab|1|Monster Groups - Fish and Eels|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Fish and Eels > Leg Pull and Lift
-vr_mgrp_fish_lift|1|Monster Groups - Fish and Eels|Lift|Advanced Settings > Combat > Monster Groups > Fish and Eels > Lift
 vr_mgrp_fish_necksnap|1|Monster Groups - Fish and Eels|Neck Snap|Advanced Settings > Combat > Monster Groups > Fish and Eels > Neck Snap
-vr_mgrp_fish_manhandle|1|Monster Groups - Fish and Eels|Manhandle|Advanced Settings > Combat > Monster Groups > Fish and Eels > Manhandle
-vr_mgrp_fish_throw|1|Monster Groups - Fish and Eels|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Fish and Eels > Two-Hand Throw
-vr_mgrp_fish_hold|1|Monster Groups - Fish and Eels|Hold Strength|Advanced Settings > Combat > Monster Groups > Fish and Eels > Hold Strength
 vr_mgrp_fish_poise|1|Monster Groups - Fish and Eels|Parry Poise|Advanced Settings > Combat > Monster Groups > Fish and Eels > Parry Poise
 vr_mgrp_fish_health|1|Monster Groups - Fish and Eels|Health|Advanced Settings > Combat > Monster Groups > Fish and Eels > Health
 vr_mgrp_fish_kdscale|1|Monster Groups - Fish and Eels|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Fish and Eels > Knockdown Chance
@@ -10829,12 +10647,7 @@ vr_knockdown_chance_floater|1|Monster Groups - Wraiths and Floaters|Shove Knockd
 vr_mgrp_floater_push|1|Monster Groups - Wraiths and Floaters|Shove Push|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Shove Push
 vr_mgrp_floater_stagger|1|Monster Groups - Wraiths and Floaters|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Hits Unbalance
 vr_mgrp_floater_sweep|1|Monster Groups - Wraiths and Floaters|Leg Sweep|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Leg Sweep
-vr_mgrp_floater_leggrab|1|Monster Groups - Wraiths and Floaters|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Leg Pull and Lift
-vr_mgrp_floater_lift|1|Monster Groups - Wraiths and Floaters|Lift|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Lift
 vr_mgrp_floater_necksnap|1|Monster Groups - Wraiths and Floaters|Neck Snap|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Neck Snap
-vr_mgrp_floater_manhandle|1|Monster Groups - Wraiths and Floaters|Manhandle|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Manhandle
-vr_mgrp_floater_throw|1|Monster Groups - Wraiths and Floaters|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Two-Hand Throw
-vr_mgrp_floater_hold|1|Monster Groups - Wraiths and Floaters|Hold Strength|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Hold Strength
 vr_mgrp_floater_poise|1|Monster Groups - Wraiths and Floaters|Parry Poise|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Parry Poise
 vr_mgrp_floater_health|1|Monster Groups - Wraiths and Floaters|Health|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Health
 vr_mgrp_floater_kdscale|1|Monster Groups - Wraiths and Floaters|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Knockdown Chance
@@ -10874,12 +10687,7 @@ vr_knockdown_chance_machine|1|Monster Groups - Machines|Shove Knockdown|Advanced
 vr_mgrp_machine_push|1|Monster Groups - Machines|Shove Push|Advanced Settings > Combat > Monster Groups > Machines > Shove Push
 vr_mgrp_machine_stagger|1|Monster Groups - Machines|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Machines > Hits Unbalance
 vr_mgrp_machine_sweep|1|Monster Groups - Machines|Leg Sweep|Advanced Settings > Combat > Monster Groups > Machines > Leg Sweep
-vr_mgrp_machine_leggrab|1|Monster Groups - Machines|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Machines > Leg Pull and Lift
-vr_mgrp_machine_lift|1|Monster Groups - Machines|Lift|Advanced Settings > Combat > Monster Groups > Machines > Lift
 vr_mgrp_machine_necksnap|1|Monster Groups - Machines|Neck Snap|Advanced Settings > Combat > Monster Groups > Machines > Neck Snap
-vr_mgrp_machine_manhandle|1|Monster Groups - Machines|Manhandle|Advanced Settings > Combat > Monster Groups > Machines > Manhandle
-vr_mgrp_machine_throw|1|Monster Groups - Machines|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Machines > Two-Hand Throw
-vr_mgrp_machine_hold|1|Monster Groups - Machines|Hold Strength|Advanced Settings > Combat > Monster Groups > Machines > Hold Strength
 vr_mgrp_machine_poise|1|Monster Groups - Machines|Parry Poise|Advanced Settings > Combat > Monster Groups > Machines > Parry Poise
 vr_mgrp_machine_health|1|Monster Groups - Machines|Health|Advanced Settings > Combat > Monster Groups > Machines > Health
 vr_mgrp_machine_kdscale|1|Monster Groups - Machines|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Machines > Knockdown Chance
@@ -10919,12 +10727,7 @@ vr_knockdown_chance_boss|1|Monster Groups - Bosses|Shove Knockdown|Advanced Sett
 vr_mgrp_boss_push|1|Monster Groups - Bosses|Shove Push|Advanced Settings > Combat > Monster Groups > Bosses > Shove Push
 vr_mgrp_boss_stagger|1|Monster Groups - Bosses|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Bosses > Hits Unbalance
 vr_mgrp_boss_sweep|1|Monster Groups - Bosses|Leg Sweep|Advanced Settings > Combat > Monster Groups > Bosses > Leg Sweep
-vr_mgrp_boss_leggrab|1|Monster Groups - Bosses|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Bosses > Leg Pull and Lift
-vr_mgrp_boss_lift|1|Monster Groups - Bosses|Lift|Advanced Settings > Combat > Monster Groups > Bosses > Lift
 vr_mgrp_boss_necksnap|1|Monster Groups - Bosses|Neck Snap|Advanced Settings > Combat > Monster Groups > Bosses > Neck Snap
-vr_mgrp_boss_manhandle|1|Monster Groups - Bosses|Manhandle|Advanced Settings > Combat > Monster Groups > Bosses > Manhandle
-vr_mgrp_boss_throw|1|Monster Groups - Bosses|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Bosses > Two-Hand Throw
-vr_mgrp_boss_hold|1|Monster Groups - Bosses|Hold Strength|Advanced Settings > Combat > Monster Groups > Bosses > Hold Strength
 vr_mgrp_boss_poise|1|Monster Groups - Bosses|Parry Poise|Advanced Settings > Combat > Monster Groups > Bosses > Parry Poise
 vr_mgrp_boss_health|1|Monster Groups - Bosses|Health|Advanced Settings > Combat > Monster Groups > Bosses > Health
 vr_mgrp_boss_kdscale|1|Monster Groups - Bosses|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Bosses > Knockdown Chance
@@ -10964,12 +10767,7 @@ vr_knockdown_chance_other|1|Monster Groups - Others|Shove Knockdown|Advanced Set
 vr_mgrp_other_push|1|Monster Groups - Others|Shove Push|Advanced Settings > Combat > Monster Groups > Others > Shove Push
 vr_mgrp_other_stagger|1|Monster Groups - Others|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Others > Hits Unbalance
 vr_mgrp_other_sweep|1|Monster Groups - Others|Leg Sweep|Advanced Settings > Combat > Monster Groups > Others > Leg Sweep
-vr_mgrp_other_leggrab|1|Monster Groups - Others|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Others > Leg Pull and Lift
-vr_mgrp_other_lift|1|Monster Groups - Others|Lift|Advanced Settings > Combat > Monster Groups > Others > Lift
 vr_mgrp_other_necksnap|1|Monster Groups - Others|Neck Snap|Advanced Settings > Combat > Monster Groups > Others > Neck Snap
-vr_mgrp_other_manhandle|1|Monster Groups - Others|Manhandle|Advanced Settings > Combat > Monster Groups > Others > Manhandle
-vr_mgrp_other_throw|1|Monster Groups - Others|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Others > Two-Hand Throw
-vr_mgrp_other_hold|1|Monster Groups - Others|Hold Strength|Advanced Settings > Combat > Monster Groups > Others > Hold Strength
 vr_mgrp_other_poise|1|Monster Groups - Others|Parry Poise|Advanced Settings > Combat > Monster Groups > Others > Parry Poise
 vr_mgrp_other_health|1|Monster Groups - Others|Health|Advanced Settings > Combat > Monster Groups > Others > Health
 vr_mgrp_other_kdscale|1|Monster Groups - Others|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Others > Knockdown Chance
@@ -11290,60 +11088,6 @@ vr_mgrp_machine_sweep|1|Monster Groups - Leg Sweep|Machines|Advanced Settings > 
 vr_mgrp_boss_sweep|1|Monster Groups - Leg Sweep|Bosses|Advanced Settings > Combat > Monster Groups > Leg Sweep > Bosses
 vr_mgrp_other_sweep|1|Monster Groups - Leg Sweep|Others|Advanced Settings > Combat > Monster Groups > Leg Sweep > Others
 |1|Monster Groups - Leg Sweep|Reset This Page|Advanced Settings > Combat > Monster Groups > Leg Sweep > Reset This Page
-@page|1|Monster Groups - Leg Pull and Lift||Advanced Settings > Combat > Monster Groups > Leg Pull and Lift
-vr_mgrp_army_leggrab|1|Monster Groups - Leg Pull and Lift|Grunts|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Grunts
-vr_mgrp_enforcer_leggrab|1|Monster Groups - Leg Pull and Lift|Enforcers|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Enforcers
-vr_mgrp_knight_leggrab|1|Monster Groups - Leg Pull and Lift|Knights|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Knights
-vr_mgrp_hknight_leggrab|1|Monster Groups - Leg Pull and Lift|Death Knights|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Death Knights
-vr_mgrp_miniboss_leggrab|1|Monster Groups - Leg Pull and Lift|Mini Bosses|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Mini Bosses
-vr_mgrp_eliteknight_leggrab|1|Monster Groups - Leg Pull and Lift|Elite Knights|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Elite Knights
-vr_mgrp_ogre_leggrab|1|Monster Groups - Leg Pull and Lift|Ogres|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Ogres
-vr_mgrp_armedogre_leggrab|1|Monster Groups - Leg Pull and Lift|Armed Ogres|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Armed Ogres
-vr_mgrp_zombie_leggrab|1|Monster Groups - Leg Pull and Lift|Zombies|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Zombies
-vr_mgrp_mummy_leggrab|1|Monster Groups - Leg Pull and Lift|Mummies|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Mummies
-vr_mgrp_dog_leggrab|1|Monster Groups - Leg Pull and Lift|Rottweilers|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Rottweilers
-vr_mgrp_demon_leggrab|1|Monster Groups - Leg Pull and Lift|Fiends|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Fiends
-vr_mgrp_shambler_leggrab|1|Monster Groups - Leg Pull and Lift|Shamblers|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Shamblers
-vr_mgrp_gremlin_leggrab|1|Monster Groups - Leg Pull and Lift|Gremlins|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Gremlins
-vr_mgrp_skullwiz_leggrab|1|Monster Groups - Leg Pull and Lift|Skull Wizards|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Skull Wizards
-vr_mgrp_crawler_leggrab|1|Monster Groups - Leg Pull and Lift|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Spiders and Crawlers
-vr_mgrp_giant_leggrab|1|Monster Groups - Leg Pull and Lift|Giants|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Giants
-vr_mgrp_wizard_leggrab|1|Monster Groups - Leg Pull and Lift|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Scrags and Gargoyles
-vr_mgrp_shalrath_leggrab|1|Monster Groups - Leg Pull and Lift|Vores|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Vores
-vr_mgrp_tarbaby_leggrab|1|Monster Groups - Leg Pull and Lift|Spawns|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Spawns
-vr_mgrp_fish_leggrab|1|Monster Groups - Leg Pull and Lift|Fish and Eels|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Fish and Eels
-vr_mgrp_floater_leggrab|1|Monster Groups - Leg Pull and Lift|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Wraiths and Floaters
-vr_mgrp_machine_leggrab|1|Monster Groups - Leg Pull and Lift|Machines|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Machines
-vr_mgrp_boss_leggrab|1|Monster Groups - Leg Pull and Lift|Bosses|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Bosses
-vr_mgrp_other_leggrab|1|Monster Groups - Leg Pull and Lift|Others|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Others
-|1|Monster Groups - Leg Pull and Lift|Reset This Page|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Reset This Page
-@page|1|Monster Groups - Lift||Advanced Settings > Combat > Monster Groups > Lift
-vr_mgrp_army_lift|1|Monster Groups - Lift|Grunts|Advanced Settings > Combat > Monster Groups > Lift > Grunts
-vr_mgrp_enforcer_lift|1|Monster Groups - Lift|Enforcers|Advanced Settings > Combat > Monster Groups > Lift > Enforcers
-vr_mgrp_knight_lift|1|Monster Groups - Lift|Knights|Advanced Settings > Combat > Monster Groups > Lift > Knights
-vr_mgrp_hknight_lift|1|Monster Groups - Lift|Death Knights|Advanced Settings > Combat > Monster Groups > Lift > Death Knights
-vr_mgrp_miniboss_lift|1|Monster Groups - Lift|Mini Bosses|Advanced Settings > Combat > Monster Groups > Lift > Mini Bosses
-vr_mgrp_eliteknight_lift|1|Monster Groups - Lift|Elite Knights|Advanced Settings > Combat > Monster Groups > Lift > Elite Knights
-vr_mgrp_ogre_lift|1|Monster Groups - Lift|Ogres|Advanced Settings > Combat > Monster Groups > Lift > Ogres
-vr_mgrp_armedogre_lift|1|Monster Groups - Lift|Armed Ogres|Advanced Settings > Combat > Monster Groups > Lift > Armed Ogres
-vr_mgrp_zombie_lift|1|Monster Groups - Lift|Zombies|Advanced Settings > Combat > Monster Groups > Lift > Zombies
-vr_mgrp_mummy_lift|1|Monster Groups - Lift|Mummies|Advanced Settings > Combat > Monster Groups > Lift > Mummies
-vr_mgrp_dog_lift|1|Monster Groups - Lift|Rottweilers|Advanced Settings > Combat > Monster Groups > Lift > Rottweilers
-vr_mgrp_demon_lift|1|Monster Groups - Lift|Fiends|Advanced Settings > Combat > Monster Groups > Lift > Fiends
-vr_mgrp_shambler_lift|1|Monster Groups - Lift|Shamblers|Advanced Settings > Combat > Monster Groups > Lift > Shamblers
-vr_mgrp_gremlin_lift|1|Monster Groups - Lift|Gremlins|Advanced Settings > Combat > Monster Groups > Lift > Gremlins
-vr_mgrp_skullwiz_lift|1|Monster Groups - Lift|Skull Wizards|Advanced Settings > Combat > Monster Groups > Lift > Skull Wizards
-vr_mgrp_crawler_lift|1|Monster Groups - Lift|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Lift > Spiders and Crawlers
-vr_mgrp_giant_lift|1|Monster Groups - Lift|Giants|Advanced Settings > Combat > Monster Groups > Lift > Giants
-vr_mgrp_wizard_lift|1|Monster Groups - Lift|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Lift > Scrags and Gargoyles
-vr_mgrp_shalrath_lift|1|Monster Groups - Lift|Vores|Advanced Settings > Combat > Monster Groups > Lift > Vores
-vr_mgrp_tarbaby_lift|1|Monster Groups - Lift|Spawns|Advanced Settings > Combat > Monster Groups > Lift > Spawns
-vr_mgrp_fish_lift|1|Monster Groups - Lift|Fish and Eels|Advanced Settings > Combat > Monster Groups > Lift > Fish and Eels
-vr_mgrp_floater_lift|1|Monster Groups - Lift|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Lift > Wraiths and Floaters
-vr_mgrp_machine_lift|1|Monster Groups - Lift|Machines|Advanced Settings > Combat > Monster Groups > Lift > Machines
-vr_mgrp_boss_lift|1|Monster Groups - Lift|Bosses|Advanced Settings > Combat > Monster Groups > Lift > Bosses
-vr_mgrp_other_lift|1|Monster Groups - Lift|Others|Advanced Settings > Combat > Monster Groups > Lift > Others
-|1|Monster Groups - Lift|Reset This Page|Advanced Settings > Combat > Monster Groups > Lift > Reset This Page
 @page|1|Monster Groups - Neck Snap||Advanced Settings > Combat > Monster Groups > Neck Snap
 vr_mgrp_army_necksnap|1|Monster Groups - Neck Snap|Grunts|Advanced Settings > Combat > Monster Groups > Neck Snap > Grunts
 vr_mgrp_enforcer_necksnap|1|Monster Groups - Neck Snap|Enforcers|Advanced Settings > Combat > Monster Groups > Neck Snap > Enforcers
@@ -11371,60 +11115,6 @@ vr_mgrp_machine_necksnap|1|Monster Groups - Neck Snap|Machines|Advanced Settings
 vr_mgrp_boss_necksnap|1|Monster Groups - Neck Snap|Bosses|Advanced Settings > Combat > Monster Groups > Neck Snap > Bosses
 vr_mgrp_other_necksnap|1|Monster Groups - Neck Snap|Others|Advanced Settings > Combat > Monster Groups > Neck Snap > Others
 |1|Monster Groups - Neck Snap|Reset This Page|Advanced Settings > Combat > Monster Groups > Neck Snap > Reset This Page
-@page|1|Monster Groups - Manhandle||Advanced Settings > Combat > Monster Groups > Manhandle
-vr_mgrp_army_manhandle|1|Monster Groups - Manhandle|Grunts|Advanced Settings > Combat > Monster Groups > Manhandle > Grunts
-vr_mgrp_enforcer_manhandle|1|Monster Groups - Manhandle|Enforcers|Advanced Settings > Combat > Monster Groups > Manhandle > Enforcers
-vr_mgrp_knight_manhandle|1|Monster Groups - Manhandle|Knights|Advanced Settings > Combat > Monster Groups > Manhandle > Knights
-vr_mgrp_hknight_manhandle|1|Monster Groups - Manhandle|Death Knights|Advanced Settings > Combat > Monster Groups > Manhandle > Death Knights
-vr_mgrp_miniboss_manhandle|1|Monster Groups - Manhandle|Mini Bosses|Advanced Settings > Combat > Monster Groups > Manhandle > Mini Bosses
-vr_mgrp_eliteknight_manhandle|1|Monster Groups - Manhandle|Elite Knights|Advanced Settings > Combat > Monster Groups > Manhandle > Elite Knights
-vr_mgrp_ogre_manhandle|1|Monster Groups - Manhandle|Ogres|Advanced Settings > Combat > Monster Groups > Manhandle > Ogres
-vr_mgrp_armedogre_manhandle|1|Monster Groups - Manhandle|Armed Ogres|Advanced Settings > Combat > Monster Groups > Manhandle > Armed Ogres
-vr_mgrp_zombie_manhandle|1|Monster Groups - Manhandle|Zombies|Advanced Settings > Combat > Monster Groups > Manhandle > Zombies
-vr_mgrp_mummy_manhandle|1|Monster Groups - Manhandle|Mummies|Advanced Settings > Combat > Monster Groups > Manhandle > Mummies
-vr_mgrp_dog_manhandle|1|Monster Groups - Manhandle|Rottweilers|Advanced Settings > Combat > Monster Groups > Manhandle > Rottweilers
-vr_mgrp_demon_manhandle|1|Monster Groups - Manhandle|Fiends|Advanced Settings > Combat > Monster Groups > Manhandle > Fiends
-vr_mgrp_shambler_manhandle|1|Monster Groups - Manhandle|Shamblers|Advanced Settings > Combat > Monster Groups > Manhandle > Shamblers
-vr_mgrp_gremlin_manhandle|1|Monster Groups - Manhandle|Gremlins|Advanced Settings > Combat > Monster Groups > Manhandle > Gremlins
-vr_mgrp_skullwiz_manhandle|1|Monster Groups - Manhandle|Skull Wizards|Advanced Settings > Combat > Monster Groups > Manhandle > Skull Wizards
-vr_mgrp_crawler_manhandle|1|Monster Groups - Manhandle|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Manhandle > Spiders and Crawlers
-vr_mgrp_giant_manhandle|1|Monster Groups - Manhandle|Giants|Advanced Settings > Combat > Monster Groups > Manhandle > Giants
-vr_mgrp_wizard_manhandle|1|Monster Groups - Manhandle|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Manhandle > Scrags and Gargoyles
-vr_mgrp_shalrath_manhandle|1|Monster Groups - Manhandle|Vores|Advanced Settings > Combat > Monster Groups > Manhandle > Vores
-vr_mgrp_tarbaby_manhandle|1|Monster Groups - Manhandle|Spawns|Advanced Settings > Combat > Monster Groups > Manhandle > Spawns
-vr_mgrp_fish_manhandle|1|Monster Groups - Manhandle|Fish and Eels|Advanced Settings > Combat > Monster Groups > Manhandle > Fish and Eels
-vr_mgrp_floater_manhandle|1|Monster Groups - Manhandle|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Manhandle > Wraiths and Floaters
-vr_mgrp_machine_manhandle|1|Monster Groups - Manhandle|Machines|Advanced Settings > Combat > Monster Groups > Manhandle > Machines
-vr_mgrp_boss_manhandle|1|Monster Groups - Manhandle|Bosses|Advanced Settings > Combat > Monster Groups > Manhandle > Bosses
-vr_mgrp_other_manhandle|1|Monster Groups - Manhandle|Others|Advanced Settings > Combat > Monster Groups > Manhandle > Others
-|1|Monster Groups - Manhandle|Reset This Page|Advanced Settings > Combat > Monster Groups > Manhandle > Reset This Page
-@page|1|Monster Groups - Hold Strength||Advanced Settings > Combat > Monster Groups > Hold Strength
-vr_mgrp_army_hold|1|Monster Groups - Hold Strength|Grunts|Advanced Settings > Combat > Monster Groups > Hold Strength > Grunts
-vr_mgrp_enforcer_hold|1|Monster Groups - Hold Strength|Enforcers|Advanced Settings > Combat > Monster Groups > Hold Strength > Enforcers
-vr_mgrp_knight_hold|1|Monster Groups - Hold Strength|Knights|Advanced Settings > Combat > Monster Groups > Hold Strength > Knights
-vr_mgrp_hknight_hold|1|Monster Groups - Hold Strength|Death Knights|Advanced Settings > Combat > Monster Groups > Hold Strength > Death Knights
-vr_mgrp_miniboss_hold|1|Monster Groups - Hold Strength|Mini Bosses|Advanced Settings > Combat > Monster Groups > Hold Strength > Mini Bosses
-vr_mgrp_eliteknight_hold|1|Monster Groups - Hold Strength|Elite Knights|Advanced Settings > Combat > Monster Groups > Hold Strength > Elite Knights
-vr_mgrp_ogre_hold|1|Monster Groups - Hold Strength|Ogres|Advanced Settings > Combat > Monster Groups > Hold Strength > Ogres
-vr_mgrp_armedogre_hold|1|Monster Groups - Hold Strength|Armed Ogres|Advanced Settings > Combat > Monster Groups > Hold Strength > Armed Ogres
-vr_mgrp_zombie_hold|1|Monster Groups - Hold Strength|Zombies|Advanced Settings > Combat > Monster Groups > Hold Strength > Zombies
-vr_mgrp_mummy_hold|1|Monster Groups - Hold Strength|Mummies|Advanced Settings > Combat > Monster Groups > Hold Strength > Mummies
-vr_mgrp_dog_hold|1|Monster Groups - Hold Strength|Rottweilers|Advanced Settings > Combat > Monster Groups > Hold Strength > Rottweilers
-vr_mgrp_demon_hold|1|Monster Groups - Hold Strength|Fiends|Advanced Settings > Combat > Monster Groups > Hold Strength > Fiends
-vr_mgrp_shambler_hold|1|Monster Groups - Hold Strength|Shamblers|Advanced Settings > Combat > Monster Groups > Hold Strength > Shamblers
-vr_mgrp_gremlin_hold|1|Monster Groups - Hold Strength|Gremlins|Advanced Settings > Combat > Monster Groups > Hold Strength > Gremlins
-vr_mgrp_skullwiz_hold|1|Monster Groups - Hold Strength|Skull Wizards|Advanced Settings > Combat > Monster Groups > Hold Strength > Skull Wizards
-vr_mgrp_crawler_hold|1|Monster Groups - Hold Strength|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Hold Strength > Spiders and Crawlers
-vr_mgrp_giant_hold|1|Monster Groups - Hold Strength|Giants|Advanced Settings > Combat > Monster Groups > Hold Strength > Giants
-vr_mgrp_wizard_hold|1|Monster Groups - Hold Strength|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Hold Strength > Scrags and Gargoyles
-vr_mgrp_shalrath_hold|1|Monster Groups - Hold Strength|Vores|Advanced Settings > Combat > Monster Groups > Hold Strength > Vores
-vr_mgrp_tarbaby_hold|1|Monster Groups - Hold Strength|Spawns|Advanced Settings > Combat > Monster Groups > Hold Strength > Spawns
-vr_mgrp_fish_hold|1|Monster Groups - Hold Strength|Fish and Eels|Advanced Settings > Combat > Monster Groups > Hold Strength > Fish and Eels
-vr_mgrp_floater_hold|1|Monster Groups - Hold Strength|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Hold Strength > Wraiths and Floaters
-vr_mgrp_machine_hold|1|Monster Groups - Hold Strength|Machines|Advanced Settings > Combat > Monster Groups > Hold Strength > Machines
-vr_mgrp_boss_hold|1|Monster Groups - Hold Strength|Bosses|Advanced Settings > Combat > Monster Groups > Hold Strength > Bosses
-vr_mgrp_other_hold|1|Monster Groups - Hold Strength|Others|Advanced Settings > Combat > Monster Groups > Hold Strength > Others
-|1|Monster Groups - Hold Strength|Reset This Page|Advanced Settings > Combat > Monster Groups > Hold Strength > Reset This Page
 @page|1|Monster Groups - Parry Poise||Advanced Settings > Combat > Monster Groups > Parry Poise
 vr_mgrp_army_poise|1|Monster Groups - Parry Poise|Grunts|Advanced Settings > Combat > Monster Groups > Parry Poise > Grunts
 vr_mgrp_enforcer_poise|1|Monster Groups - Parry Poise|Enforcers|Advanced Settings > Combat > Monster Groups > Parry Poise > Enforcers
@@ -13010,7 +12700,6 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Knee Buckle and Limp|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Knee Buckle and Limp
 |2|Ragdoll Behaviour Tests|Stagger and Recover|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Stagger and Recover
 |2|Ragdoll Behaviour Tests|Stagger and Fall|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Stagger and Fall
-|2|Ragdoll Behaviour Tests|Two-Hand Throw (Judo)|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Two-Hand Throw (Judo)
 |2|Ragdoll Behaviour Tests|Knocked Down, Then Get Up|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Knocked Down, Then Get Up
 |2|Ragdoll Behaviour Tests|Drowning Struggle|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Drowning Struggle
 |2|Ragdoll Behaviour Tests|Fall Off a Ledge, Pull Up|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Fall Off a Ledge, Pull Up
