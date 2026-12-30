@@ -925,6 +925,15 @@ void agruntWeaponProbe_f()
     }
 }
 
+static const grasp::Shape* drawnGraspShape(const RigHand& rh)
+{
+    if (!rh.drawn || !rh.held.ent || !rh.held.ent->model)
+    {
+        return nullptr;
+    }
+    return heldShape(rh.held, rh.held.frame >= 0 ? rh.held.frame : rh.held.ent->frame);
+}
+
 // vr_grasp_dump <main|off> <file>: the hand as drawn (its triangles, in its model space: hand_base.mdl's) and what it
 // holds, in the same space, as an .obj ("o hand", "o held") in the game folder, to look at from any side
 // (Misc/quakevr tools, round 21's composites).
@@ -933,13 +942,8 @@ void graspBench_f()
     const int runs = Cmd_Argc() > 1 ? CLAMP(1, Q_atoi(Cmd_Argv(1)), 100000) : 1000;
     for (int hand = 0; hand < 2; hand++)
     {
-        const RigHand& rh = rigHands()[hand];
-        if (!rh.drawn || !rh.held.ent || !rh.held.ent->model)
-        {
-            continue;
-        }
-        const int           frame = rh.held.frame >= 0 ? rh.held.frame : rh.held.ent->frame;
-        const grasp::Shape* shape = heldShape(rh.held, frame);
+        const RigHand&      rh    = rigHands()[hand];
+        const grasp::Shape* shape = drawnGraspShape(rh);
         if (!shape)
         {
             continue;
@@ -1049,13 +1053,8 @@ void graspSweep_f()
     };
     for (int hand = 0; hand < 2; hand++)
     {
-        const RigHand& rh = rigHands()[hand];
-        if (!rh.drawn || !rh.held.ent || !rh.held.ent->model)
-        {
-            continue;
-        }
-        const int           frame = rh.held.frame >= 0 ? rh.held.frame : rh.held.ent->frame;
-        const grasp::Shape* shape = heldShape(rh.held, frame);
+        const RigHand&      rh    = rigHands()[hand];
+        const grasp::Shape* shape = drawnGraspShape(rh);
         if (!shape)
         {
             continue;

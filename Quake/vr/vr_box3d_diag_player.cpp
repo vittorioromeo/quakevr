@@ -57,7 +57,8 @@ void player_f()
     edict_t*              p = progs::placementPlayer(Cmd_LocalSeat());
     if (!p)
         return;
-    if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "onto"))
+    const bool onto = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(1), "onto");
+    if (onto || (Cmd_Argc() > 4 && !ZA_STRCMP(Cmd_Argv(1), "near")))
     {
         const za::Vector<edict_t*> list = entitiesNamed(Cmd_Argv(2));
         if (list.empty())
@@ -66,35 +67,26 @@ void player_f()
             return;
         }
         const edict_t* e = list.front();
-        p->v.origin[0]   = (e->v.absmin[0] + e->v.absmax[0]) * 0.5f;
-        p->v.origin[1]   = (e->v.absmin[1] + e->v.absmax[1]) * 0.5f;
-        // (onto <entity> <height>: his feet that far over its box's top, 1 by default; under 0, into it: his feet in a
-        // lying box's top, as it rocks up into them.)
-        p->v.origin[2] = e->v.absmax[2] - p->v.mins[2] + (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 1.f);
-        VectorCopy(vec3_origin, p->v.velocity);
-        VectorCopy(p->v.origin, p->v.oldorigin); // (SV_CheckStuck's last free spot: here, not where he was before)
-        p->v.movetype = MOVETYPE_WALK;
-        setFlag(p, FL_ONGROUND, false);
-        SV_LinkEdict(p, false);
-    }
-    else if (Cmd_Argc() > 4 && !ZA_STRCMP(Cmd_Argv(1), "near"))
-    {
-        // near <number | classname> <direction> <distance>: on the floor the entity's box stands on, <distance> units
-        // from its middle towards <direction> (degrees of yaw), facing it (a run-up at a prop from a side).
-        const za::Vector<edict_t*> list = entitiesNamed(Cmd_Argv(2));
-        if (list.empty())
+        if (onto)
         {
-            Con_Printf("vr_physics_player: no %s\n", Cmd_Argv(2));
-            return;
+            p->v.origin[0] = (e->v.absmin[0] + e->v.absmax[0]) * 0.5f;
+            p->v.origin[1] = (e->v.absmin[1] + e->v.absmax[1]) * 0.5f;
+            // (onto <entity> <height>: his feet that far over its box's top, 1 by default; under 0, into it: his feet
+            // in a lying box's top, as it rocks up into them.)
+            p->v.origin[2] = e->v.absmax[2] - p->v.mins[2] + (Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 1.f);
         }
-        const edict_t* e = list.front();
-        const float    a = glm::radians(Q_atof(Cmd_Argv(3))), d = Q_atof(Cmd_Argv(4));
-        p->v.origin[0] = (e->v.absmin[0] + e->v.absmax[0]) * 0.5f + d * za::cos(a);
-        p->v.origin[1] = (e->v.absmin[1] + e->v.absmax[1]) * 0.5f + d * za::sin(a);
-        p->v.origin[2] = e->v.absmin[2] - p->v.mins[2] + 1.f;
-        p->v.angles[0] = p->v.angles[2] = 0.f;
-        p->v.angles[1]                  = anglemod(Q_atof(Cmd_Argv(3)) + 180.f);
-        p->v.fixangle                   = 1;
+        else
+        {
+            // near <number | classname> <direction> <distance>: on the floor the entity's box stands on, <distance>
+            // units from its middle towards <direction> (degrees of yaw), facing it (a run-up at a prop from a side).
+            const float a = glm::radians(Q_atof(Cmd_Argv(3))), d = Q_atof(Cmd_Argv(4));
+            p->v.origin[0] = (e->v.absmin[0] + e->v.absmax[0]) * 0.5f + d * za::cos(a);
+            p->v.origin[1] = (e->v.absmin[1] + e->v.absmax[1]) * 0.5f + d * za::sin(a);
+            p->v.origin[2] = e->v.absmin[2] - p->v.mins[2] + 1.f;
+            p->v.angles[0] = p->v.angles[2] = 0.f;
+            p->v.angles[1]                  = anglemod(Q_atof(Cmd_Argv(3)) + 180.f);
+            p->v.fixangle                   = 1;
+        }
         VectorCopy(vec3_origin, p->v.velocity);
         VectorCopy(p->v.origin, p->v.oldorigin); // (SV_CheckStuck's last free spot: here, not where he was before)
         p->v.movetype = MOVETYPE_WALK;
