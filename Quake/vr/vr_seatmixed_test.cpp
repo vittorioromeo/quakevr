@@ -265,11 +265,7 @@ struct MixedTest
 
 bool check(const bool ok, const char* what)
 {
-    if (mixedTest.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-    return ok;
+    return mixedTest.tally.report(ok, testName, what);
 }
 
 void go(const Step s)

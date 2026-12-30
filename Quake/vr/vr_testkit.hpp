@@ -39,6 +39,21 @@ struct Tally
         }
         return ok;
     }
+    // Some tests log each success as well as failures. Count both through check().
+    bool report(bool ok, const char* name, const char* what)
+    {
+        if (check(ok, name, what))
+        {
+            Con_Printf("%s: PASS %s\n", name, what);
+        }
+        return ok;
+    }
+
+    [[nodiscard]] auto reporter(const char* name) &
+    {
+        return [this, name](bool ok, const char* what) { report(ok, name, what); };
+    }
+
     void reset()
     {
         *this = Tally{};

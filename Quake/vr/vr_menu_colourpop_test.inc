@@ -37,10 +37,7 @@ constexpr const char* colourPopTestName = "menu_colourpop";
 
 void popCheck(bool ok, const char* what)
 {
-    if (colourPopTest.tally.check(ok, colourPopTestName, what))
-    {
-        Con_Printf("%s: PASS %s\n", colourPopTestName, what);
-    }
+    colourPopTest.tally.report(ok, colourPopTestName, what);
 }
 
 // The pop-up inside the menu canvas's sides, whatever canvas the last frame ended on (gemrev2 2.3).

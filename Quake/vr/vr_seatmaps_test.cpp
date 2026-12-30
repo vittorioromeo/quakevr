@@ -127,11 +127,7 @@ struct MapsTest
 
 bool check(const bool ok, const char* what)
 {
-    if (mapsTest.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-    return ok;
+    return mapsTest.tally.report(ok, testName, what);
 }
 
 void finish()

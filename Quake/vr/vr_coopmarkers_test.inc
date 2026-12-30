@@ -63,11 +63,7 @@ constexpr int         testGiveUp = 240; // frames a state may take to show (a FA
 
 bool tcheck(const bool ok, const char* what)
 {
-    if (coopTest.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-    return ok;
+    return coopTest.tally.report(ok, testName, what);
 }
 
 void tnext(const int wait = 0)

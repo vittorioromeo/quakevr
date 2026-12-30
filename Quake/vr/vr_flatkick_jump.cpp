@@ -231,10 +231,7 @@ constexpr int firstShot = 3;
 
 void check(bool ok, const char* what)
 {
-    if (jt.tally.check(ok, "flat_kick_jump_test", what))
-    {
-        Con_Printf("flat_kick_jump_test: PASS %s\n", what);
-    }
+    jt.tally.report(ok, "flat_kick_jump_test", what);
 }
 
 [[nodiscard]] float ratio(float a, float b)

@@ -116,11 +116,7 @@ GestureTest test; // seat-shared: vr_seat_gesture_test's own state machine
 
 bool check(const bool ok, const char* what)
 {
-    if (test.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-    return ok;
+    return test.tally.report(ok, testName, what);
 }
 
 void go(const Step s)

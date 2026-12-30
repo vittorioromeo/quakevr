@@ -135,10 +135,7 @@ void waits(const int n)
 
 void check(const bool ok, const char* what)
 {
-    if (t.tally.check(ok, TEST, what))
-    {
-        Con_Printf("%s: PASS %s\n", TEST, what);
-    }
+    t.tally.report(ok, TEST, what);
 }
 
 void go(const Step s)
@@ -709,10 +706,7 @@ SeatsTest seats; // seat-shared: the test's own state (it watches both seats)
 
 void seatsCheck(const bool ok, const char* what)
 {
-    if (seats.tally.check(ok, SEATS_TEST, what))
-    {
-        Con_Printf("%s: PASS %s\n", SEATS_TEST, what);
-    }
+    seats.tally.report(ok, SEATS_TEST, what);
 }
 
 void seatsGo(const SeatStep s)

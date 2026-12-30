@@ -108,10 +108,7 @@ RestaggerTest rt; // seat-shared: a test's own (one at a time)
 
 void check(bool ok, const char* what)
 {
-    if (rt.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
+    rt.tally.report(ok, testName, what);
 }
 
 [[nodiscard]] float fieldOf(const edict_t* e, const char* name)

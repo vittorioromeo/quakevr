@@ -107,20 +107,14 @@ struct Kept
 void test_f()
 {
     testkit::Tally t;
-    const auto     check = [&t](const bool ok, const char* what)
-    {
-        if (t.check(ok, testName, what))
-        {
-            Con_Printf("%s: PASS %s\n", testName, what);
-        }
-    };
-    Kept kept[] = {{&vr_player_hue, {}},
-                   {&vr_player_saturation, {}},
-                   {&vr_player_lightness, {}},
-                   {&vr_crosshair_hue, {}},
-                   {&vr_gadget_screen_hue, {}},
-                   {&vr_forcegrab_hue, {}},
-                   {&vr_forcegrab_saturation, {}}};
+    const auto     check  = t.reporter(testName);
+    Kept           kept[] = {{&vr_player_hue, {}},
+                             {&vr_player_saturation, {}},
+                             {&vr_player_lightness, {}},
+                             {&vr_crosshair_hue, {}},
+                             {&vr_gadget_screen_hue, {}},
+                             {&vr_forcegrab_hue, {}},
+                             {&vr_forcegrab_saturation, {}}};
     for (Kept& k : kept)
     {
         q_strlcpy(k.was, k.cvar->string, sizeof(k.was));
@@ -227,14 +221,8 @@ constexpr const char* maskTestName = "clothhue_mask_test";
 
 void maskTest_f()
 {
-    testkit::Tally t;
-    const auto     check = [&t](const bool ok, const char* what)
-    {
-        if (t.check(ok, maskTestName, what))
-        {
-            Con_Printf("%s: PASS %s\n", maskTestName, what);
-        }
-    };
+    testkit::Tally        t;
+    const auto            check                                 = t.reporter(maskTestName);
     constexpr const char* blockNames[humlook::playerMaskBlocks] = {"arms", "head", "torso", "legs", "boots", "bracers"};
     int                   bareTorso                             = 0;
     // gemrev2_colour2: two masks a skin. As made (make_vrbody.py's palette rows, the studio's paint left out): the

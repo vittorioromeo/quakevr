@@ -65,11 +65,7 @@ struct ShadowTest
 
 bool check(const bool ok, const char* what)
 {
-    if (test.tally.check(ok, "split_shadow_test", what))
-    {
-        Con_Printf("split_shadow_test: PASS %s\n", what);
-    }
-    return ok;
+    return test.tally.report(ok, "split_shadow_test", what);
 }
 
 void go(const Step s)

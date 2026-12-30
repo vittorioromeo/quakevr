@@ -5628,13 +5628,7 @@ void printModes(const int only)
 void wheelTest()
 {
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_wheel_test", what))
-        {
-            Con_Printf("menu_wheel_test: PASS %s\n", what);
-        }
-    };
+    const auto     check = tally.reporter("menu_wheel_test");
     if (m_state != m_vr)
     {
         check(false, "on a VR page");
@@ -7476,15 +7470,9 @@ void anchorTest()
 {
     testkit::Tally tally;
     char           line[256];
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_anchor_test", what))
-        {
-            Con_Printf("menu_anchor_test: PASS %s\n", what);
-        }
-    };
-    const float levelWas = vr_menu_level.value;
-    const auto  at       = [](int level, int page) -> const za::Vector<Item>&
+    const auto     check    = tally.reporter("menu_anchor_test");
+    const float    levelWas = vr_menu_level.value;
+    const auto     at       = [](int level, int page) -> const za::Vector<Item>&
     {
         Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(level));
         return items(page);
@@ -7650,15 +7638,9 @@ void doomTest()
 {
     testkit::Tally tally;
     char           line[256];
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_doom_test", what))
-        {
-            Con_Printf("menu_doom_test: PASS %s\n", what);
-        }
-    };
-    const int  page    = pageIndex(pageDoom);
-    const auto wadRows = [&]
+    const auto     check   = tally.reporter("menu_doom_test");
+    const int      page    = pageIndex(pageDoom);
+    const auto     wadRows = [&]
     {
         const auto& list = items(page);
         return static_cast<int>(
@@ -7704,13 +7686,7 @@ void pouchTest()
     }
     testkit::Tally tally;
     char           line[256];
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_pouch_test", what))
-        {
-            Con_Printf("menu_pouch_test: PASS %s\n", what);
-        }
-    };
+    const auto     check = tally.reporter("menu_pouch_test");
     q_snprintf(line, sizeof(line), "the game on and the hands tracked (after %d frames)", pouchTestFrames);
     pouchTestFrames = 0;
     check(s.valid && cls.signon == SIGNONS, line);
@@ -7788,13 +7764,7 @@ extern "C" void M_Menu_Calibration_f(void);
 void backLoopTest()
 {
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_backloop_test", what))
-        {
-            Con_Printf("menu_backloop_test: PASS %s\n", what);
-        }
-    };
+    const auto     check = tally.reporter("menu_backloop_test");
     // A place: closed (-1), a VR page (1000 + its number), another menu (its m_state).
     const auto place = []()
     {
@@ -7929,14 +7899,8 @@ void changedTest()
 {
     testkit::Tally tally;
     char           line[256];
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_changed_test", what))
-        {
-            Con_Printf("menu_changed_test: PASS %s\n", what);
-        }
-    };
-    cvar_t* vars[2] = {};
+    const auto     check   = tally.reporter("menu_changed_test");
+    cvar_t*        vars[2] = {};
     for (int p = 0; p < pageCount && !vars[1]; p++)
     {
         if (!vrSettingsPage(p))
@@ -8012,14 +7976,8 @@ void pageResetTest()
 {
     using weapons::Key;
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "pagereset_test", what))
-        {
-            Con_Printf("pagereset_test: PASS %s\n", what);
-        }
-    };
-    const int shot = weapons::slotForName("progs/v_shot.mdl"), nail = weapons::slotForName("progs/v_nail.mdl");
+    const auto     check = tally.reporter("pagereset_test");
+    const int      shot = weapons::slotForName("progs/v_shot.mdl"), nail = weapons::slotForName("progs/v_nail.mdl");
     check(shot >= 0 && nail >= 0 && shot != nail, "the shotgun's and the nailgun's slots");
     if (shot < 0 || nail < 0 || shot == nail)
     {
@@ -8176,17 +8134,11 @@ void graphicsRowsTest()
 {
     constexpr const char* name = "graphicsrows_test";
     testkit::Tally        tally;
-    const auto            check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, name, what))
-        {
-            Con_Printf("%s: PASS %s\n", name, what);
-        }
-    };
-    cvar_t* const upscale = Cvar_FindVar("vr_flat_upscale");
-    cvar_t* const fg      = Cvar_FindVar("vr_flat_dlss_fg");
-    cvar_t* const vsync   = Cvar_FindVar("vid_vsync");
-    cvar_t* const maxfps  = Cvar_FindVar("host_maxfps");
+    const auto            check   = tally.reporter(name);
+    cvar_t* const         upscale = Cvar_FindVar("vr_flat_upscale");
+    cvar_t* const         fg      = Cvar_FindVar("vr_flat_dlss_fg");
+    cvar_t* const         vsync   = Cvar_FindVar("vid_vsync");
+    cvar_t* const         maxfps  = Cvar_FindVar("host_maxfps");
     if (vrActive())
     {
         VR_Menu_Open();
@@ -8348,15 +8300,9 @@ void grassMenuTest(bool readOnly)
         return;
     }
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, name, what))
-        {
-            Con_Printf("%s: PASS %s\n", name, what);
-        }
-    };
-    const float wasOn      = vr_grass.value;
-    const float wasQuality = vr_grass_quality.value;
+    const auto     check      = tally.reporter(name);
+    const float    wasOn      = vr_grass.value;
+    const float    wasQuality = vr_grass_quality.value;
 
     const Item* grass = rowOf(dg, "Grass");
     check(grass && grass->kind == Item::Cycle && grass->choices.size() == 4 &&
@@ -8732,16 +8678,10 @@ void attachMenuTest()
 {
     using weapons::Key;
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "attachmenu_test", what))
-        {
-            Con_Printf("attachmenu_test: PASS %s\n", what);
-        }
-    };
-    const int shot = weapons::slotForName("progs/v_shot.mdl"), ssg = weapons::slotForName("progs/v_shot2.mdl"),
-              nail = weapons::slotForName(
-                  "progs/v_nail2.mdl"); // (bayomounts: the nailgun takes one now; the super nailgun not)
+    const auto     check = tally.reporter("attachmenu_test");
+    const int      shot = weapons::slotForName("progs/v_shot.mdl"), ssg = weapons::slotForName("progs/v_shot2.mdl"),
+                   nail = weapons::slotForName(
+                       "progs/v_nail2.mdl"); // (bayomounts: the nailgun takes one now; the super nailgun not)
     check(shot >= 0 && ssg >= 0 && nail >= 0, "the shotgun's, the super shotgun's and the super nailgun's slots");
     // (bayomounts) the guns his 2026-11-28 list added, each with its bayonet's mount drawn (attach::railMount)
     bool more = true;

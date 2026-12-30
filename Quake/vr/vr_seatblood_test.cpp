@@ -96,11 +96,7 @@ struct BloodTest
 
 bool check(const bool ok, const char* what)
 {
-    if (test.tally.check(ok, "seat_blood_test", what))
-    {
-        Con_Printf("seat_blood_test: PASS %s\n", what);
-    }
-    return ok;
+    return test.tally.report(ok, "seat_blood_test", what);
 }
 
 void go(const Step s)

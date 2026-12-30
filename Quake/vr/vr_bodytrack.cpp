@@ -1593,10 +1593,7 @@ constexpr int TEST_STEP_FRAMES = 72 * 30;
 
 void testCheck(bool ok, const char* what)
 {
-    if (restartTest.tally.check(ok, "bodytrack_restart_test", what))
-    {
-        Con_Printf("bodytrack_restart_test: PASS %s\n", what);
-    }
+    restartTest.tally.report(ok, "bodytrack_restart_test", what);
 }
 
 // A game start as the watch sees it: the watch from the beginning, no automatic restart yet.

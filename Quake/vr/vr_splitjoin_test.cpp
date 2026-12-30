@@ -80,11 +80,7 @@ constexpr int stageFrames = 1440; // a stage's give-up (20 s of game time): a FA
 
 bool jcheck(const bool ok, const char* what)
 {
-    if (joinTest.tally.check(ok, "split_join_test", what))
-    {
-        Con_Printf("split_join_test: PASS %s\n", what);
-    }
-    return ok;
+    return joinTest.tally.report(ok, "split_join_test", what);
 }
 
 void jpress(const int pad, const int button)

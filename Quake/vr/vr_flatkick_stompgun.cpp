@@ -186,10 +186,7 @@ void restoreRows()
 
 void gunCheck(GunTest& t, bool ok, const char* what)
 {
-    if (t.tally.check(ok, "flat_kick_stomp_gun_test", what))
-    {
-        Con_Printf("flat_kick_stomp_gun_test: PASS %s\n", what);
-    }
+    t.tally.report(ok, "flat_kick_stomp_gun_test", what);
 }
 
 [[nodiscard]] bool gunHandsReady(const GunCase& c)

@@ -90,11 +90,7 @@ struct SpreadTest
 
 bool check(const bool ok, const char* what)
 {
-    if (spreadTest.tally.check(ok, testName, what))
-    {
-        Con_Printf("%s: PASS %s\n", testName, what);
-    }
-    return ok;
+    return spreadTest.tally.report(ok, testName, what);
 }
 
 void finish()

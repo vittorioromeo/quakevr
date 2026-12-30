@@ -70,11 +70,7 @@ struct OptsTest
 
 bool ocheck(const bool ok, const char* what)
 {
-    if (optsTest.tally.check(ok, "seat_opts_test", what))
-    {
-        Con_Printf("seat_opts_test: PASS %s\n", what);
-    }
-    return ok;
+    return optsTest.tally.report(ok, "seat_opts_test", what);
 }
 
 void onext(const int wait = 0)

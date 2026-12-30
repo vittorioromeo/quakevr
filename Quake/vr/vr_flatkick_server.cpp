@@ -296,10 +296,7 @@ constexpr int   beastCount = static_cast<int>(sizeof(beasts) / sizeof(beasts[0])
 
 void testCheck(bool ok, const char* what)
 {
-    if (kt.tally.check(ok, "flat_kick_test", what))
-    {
-        Con_Printf("flat_kick_test: PASS %s\n", what);
-    }
+    kt.tally.report(ok, "flat_kick_test", what);
 }
 
 void testEnd()

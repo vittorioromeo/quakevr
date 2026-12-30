@@ -114,10 +114,7 @@ void rbStage(RbStage s)
 
 void rbCheck(bool ok, const char* what)
 {
-    if (rb.tally.check(ok, rbName, what))
-    {
-        Con_Printf("%s: PASS %s\n", rbName, what);
-    }
+    rb.tally.report(ok, rbName, what);
 }
 
 // `text` run by the player's own client; a remote one's keys are its scenario's to hold (mp_test.py ragbody: a client

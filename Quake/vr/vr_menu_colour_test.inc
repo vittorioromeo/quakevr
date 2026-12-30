@@ -37,10 +37,7 @@ constexpr const char* colourTestName = "menu_colour";
 
 void colourCheck(bool ok, const char* what)
 {
-    if (colourTest.tally.check(ok, colourTestName, what))
-    {
-        Con_Printf("%s: PASS %s\n", colourTestName, what);
-    }
+    colourTest.tally.report(ok, colourTestName, what);
 }
 
 [[nodiscard]] bool colourNear(const glm::vec3& a, const glm::vec3& b)

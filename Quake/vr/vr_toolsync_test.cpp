@@ -86,11 +86,7 @@ struct ToolsyncTest
 
 bool check(const bool ok, const char* what)
 {
-    if (toolsyncTest.tally.check(ok, "toolsync_split_test", what))
-    {
-        Con_Printf("toolsync_split_test: PASS %s\n", what);
-    }
-    return ok;
+    return toolsyncTest.tally.report(ok, "toolsync_split_test", what);
 }
 
 [[nodiscard]] bool signedOn(const int s)

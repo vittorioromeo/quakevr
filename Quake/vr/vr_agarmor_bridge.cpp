@@ -1099,14 +1099,8 @@ QVR_DEBUG_CMD void bridgeCheck_f()
     const char*           only     = Cmd_Argc() > 1 ? Cmd_Argv(1) : nullptr;
     constexpr const char* testName = "agarmor bridge check";
     testkit::Tally        tally;
-    const auto            check = [&](bool ok, const char* what)
-    {
-        if (tally.check(ok, testName, what))
-        {
-            Con_Printf("%s: PASS %s\n", testName, what);
-        }
-    };
-    char what[320];
+    const auto            check = tally.reporter(testName);
+    char                  what[320];
     for (const char* model : bridgeCheckModels)
     {
         if (only && ZA_STRCMP(only, model) != 0)

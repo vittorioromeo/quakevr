@@ -109,11 +109,7 @@ struct AoSeatTest
 
 bool check(const bool ok, const char* what)
 {
-    if (test.tally.check(ok, "ao_seat_test", what))
-    {
-        Con_Printf("ao_seat_test: PASS %s\n", what);
-    }
-    return ok;
+    return test.tally.report(ok, "ao_seat_test", what);
 }
 
 void go(const Step s)

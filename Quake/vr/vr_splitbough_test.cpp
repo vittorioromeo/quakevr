@@ -92,11 +92,7 @@ mem::Device<BoughTest>   theTest; // one test at a time
 
 bool check(const bool ok, const char* what)
 {
-    if (test().tally.check(ok, TEST, what))
-    {
-        Con_Printf("%s: PASS %s\n", TEST, what);
-    }
-    return ok;
+    return test().tally.report(ok, TEST, what);
 }
 
 void go(const Step s)

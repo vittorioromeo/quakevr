@@ -66,10 +66,7 @@ constexpr const char* hitNames[] = {"w", "k", "mouse1", "p1", "y", "-y", "p2", "
 
 void check(const bool ok, const char* what)
 {
-    if (test().tally.check(ok, TEST, what))
-    {
-        Con_Printf("%s: PASS %s\n", TEST, what);
-    }
+    test().tally.report(ok, TEST, what);
 }
 
 void go(const Step s)

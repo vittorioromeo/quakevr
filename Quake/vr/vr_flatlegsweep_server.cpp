@@ -398,10 +398,7 @@ SweepTest test; // seat-shared: a test's own (one at a time)
 
 void testCheck(bool ok, const char* what)
 {
-    if (test.tally.check(ok, "flat_legsweep_test", what))
-    {
-        Con_Printf("flat_legsweep_test: PASS %s\n", what);
-    }
+    test.tally.report(ok, "flat_legsweep_test", what);
 }
 
 [[nodiscard]] edict_t* liveMonster(int n)

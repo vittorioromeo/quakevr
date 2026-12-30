@@ -220,14 +220,8 @@ void feetFloor_f()
 void eyeTest_f()
 {
     testkit::Tally tally;
-    const auto     check = [&](const bool ok, const char* what)
-    {
-        if (tally.check(ok, "flat_eye_test", what))
-        {
-            Con_Printf("flat_eye_test: PASS %s\n", what);
-        }
-    };
-    float view = 0.f, head = 0.f, body = 0.f;
+    const auto     check = tally.reporter("flat_eye_test");
+    float          view = 0.f, head = 0.f, body = 0.f;
     if (!eyeHeights(view, head, body))
     {
         check(false, "in a local flat-screen game");

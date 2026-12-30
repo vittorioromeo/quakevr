@@ -124,11 +124,7 @@ struct SyncTest
 
 bool check(const bool ok, const char* what)
 {
-    if (syncTest.tally.check(ok, "seat_sync_test", what))
-    {
-        Con_Printf("seat_sync_test: PASS %s\n", what);
-    }
-    return ok;
+    return syncTest.tally.report(ok, "seat_sync_test", what);
 }
 
 void next()

@@ -83,10 +83,7 @@ struct HotplugTest
 
 void check(const bool ok, const char* what)
 {
-    if (hotplug.tally.check(ok, "split_hotplug_test", what))
-    {
-        Con_Printf("split_hotplug_test: PASS %s\n", what);
-    }
+    hotplug.tally.report(ok, "split_hotplug_test", what);
 }
 
 void go(const Step s)

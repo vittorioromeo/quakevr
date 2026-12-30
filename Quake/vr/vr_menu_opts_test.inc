@@ -26,19 +26,13 @@
 void optsTest()
 {
     testkit::Tally tally;
-    const auto     check = [&tally](bool ok, const char* what)
-    {
-        if (tally.check(ok, "menu_opts_test", what))
-        {
-            Con_Printf("menu_opts_test: PASS %s\n", what);
-        }
-    };
-    const int   hud      = pageIndex(pageVrsHudHapticsSound);
-    const int   visor    = pageIndex(pageVisorSettings);
-    const int   menuPage = pageIndex(pageMenuSettings);
-    const int   display  = pageIndex(pageVrsDisplayGraphics);
-    const float visorWas = vr_flat_visor.value;
-    const float markWas = vr_coop_markers.value, hiddenWas = vr_coop_markers_hidden.value;
+    const auto     check    = tally.reporter("menu_opts_test");
+    const int      hud      = pageIndex(pageVrsHudHapticsSound);
+    const int      visor    = pageIndex(pageVisorSettings);
+    const int      menuPage = pageIndex(pageMenuSettings);
+    const int      display  = pageIndex(pageVrsDisplayGraphics);
+    const float    visorWas = vr_flat_visor.value;
+    const float    markWas = vr_coop_markers.value, hiddenWas = vr_coop_markers_hidden.value;
 
     // 1. Visor Panel Size
     const auto scaleDimmed = [](int page)

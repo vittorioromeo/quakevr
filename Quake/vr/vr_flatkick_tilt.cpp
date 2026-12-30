@@ -144,10 +144,7 @@ constexpr FlatkickTiltKind kinds[] = {FlatkickTiltKind::Before,
 
 void check(bool ok, const char* what)
 {
-    if (tt.tally.check(ok, "flat_kick_tilt_test", what))
-    {
-        Con_Printf("flat_kick_tilt_test: PASS %s\n", what);
-    }
+    tt.tally.report(ok, "flat_kick_tilt_test", what);
 }
 
 [[nodiscard]] edict_t* liveMonsterAt(int n)

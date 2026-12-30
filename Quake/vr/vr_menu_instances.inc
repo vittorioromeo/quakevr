@@ -3503,13 +3503,7 @@ void qvr::menu::ironwailTest_f()
         return;
     }
     testkit::Tally tally;
-    const auto     check = [&](bool ok, const char* what)
-    {
-        if (tally.check(ok, name, what))
-        {
-            Con_Printf("%s: PASS %s\n", name, what);
-        }
-    };
+    const auto     check = tally.reporter(name);
     // (OPT_WATERWARP since menurows: Animations' row is gone, Graphics - Models and Effects' Model Animation is r_lerpmodels)
     const char* const ids[] = {"OPT_MOUSESPEED", "OPT_FOV", "OPT_UIMOUSE", "OPT_VIEWBOB", "OPT_WATERWARP"};
     for (const char* idName : ids)
