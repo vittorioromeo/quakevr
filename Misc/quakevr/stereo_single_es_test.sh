@@ -73,7 +73,7 @@ expect_verdict "$(cat "$S/run.log")" "vr_multiview_check" "the device draws both
 # the same with it off) as a bound (<= 10,000 of 1,048,576), not 0.
 P=$S/pc; mkdir -p "$P"
 SCRIPT_PC="${SCRIPT/vr_standalone_preset 0; /vr_alias_prepass_world 1; }"
-SCRIPT_PC="${SCRIPT_PC/vr_multiview_check;/vr_alias_prepass_world 0; wait5; $SHOT; vr_multiview_check;}"
+SCRIPT_PC="${SCRIPT_PC/vr_multiview_check;/vr_alias_prepass_world 0; wait5; $SHOT; vr_gl_alias_opaque 0; wait5; $SHOT; vr_multiview_check;}"
 touch "$P/started"
 bash $KIT/run.sh $AGENT -Timeout 600 -Filter "vr_stereo_single [01]|PIPELINE MISSED|vr_multiview_check|rror" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Script "$SCRIPT_PC" > "$P/run.log" 2>&1
@@ -88,6 +88,12 @@ for eye in L R; do
         e=$(pcdiff "$P/shot2.$eye.png" "$P/shot3.$eye.png")
     fi
     check $([ "$n" -ge 3 ] && [ "$e" = "0" ] && echo 1 || echo 0) "PC: eye $eye single-pass the same with the models' depth pre-pass as without (${e:-no shots}: pixels differing)"
+    # The general shader keeps the discard paths for gates and morphs.
+    opaque=""
+    if [ "$n" -ge 4 ]; then
+        opaque=$(pcdiff "$P/shot3.$eye.png" "$P/shot4.$eye.png")
+    fi
+    check $([ "$opaque" = "0" ] && echo 1 || echo 0) "PC eye $eye matches with both opaque and general model shaders (${opaque:-no shots} pixels differ)"
     if [ $eye = L ]; then
         check $([ "$n" -ge 3 ] && [ "$d" = "0" ] && echo 1 || echo 0) "PC: eye L single-pass identical to two-pass (${d:-no shots}: pixels differing)"
     else

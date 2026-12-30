@@ -436,14 +436,12 @@ extern "C" int VR_AliasDebugHidden(const entity_t* e)
     return 0;
 }
 
-// C4i: the models' program without discard (glprogs.alias_opaque, made under the ES profile only): every discard of
-// the models' fragment shader is a morph's (a view entity's: VR_AliasMorph) or a see-through model's behind a gate, so
-// an opaque draw of anything not morphing never needs one. r_alias.c keeps a morphing entity out of others' batches.
+// Solid models can use early depth rejection on desktop and mobile. The only discards
+// are for translucent models behind a gate and a view entity's morph. r_alias.c
+// excludes translucent draws and keeps morphs in separate batches.
 extern "C" int VR_AliasOpaqueForm(const entity_t* e)
 {
-    // (no opaque form outside the ES profile: 0 there, so the batches don't split on a morph for no program's sake,
-    // R_Alias_CanAddToBatch, and Auto means what its text says)
-    if (vr_gl_alias_opaque.value == 0.f || !e || !VR_LiteForms(VR_SHADER_PCFORM_MODELS))
+    if (vr_gl_alias_opaque.value == 0.f || !e)
     {
         return 0;
     }
@@ -614,7 +612,10 @@ extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)
 
 extern "C" int VR_AliasBodyFlat(const entity_t* e)
 {
-    return dlightmap::aliasBodyMode() >= 2.f && (bodyFlat(e) || goreFlat(e) || leanFlat(e)) && VR_AliasOpaqueForm(e) ? 1 : 0;
+    return dlightmap::aliasBodyMode() >= 2.f && VR_LiteForms(VR_SHADER_PCFORM_MODELS) &&
+                   (bodyFlat(e) || goreFlat(e) || leanFlat(e)) && VR_AliasOpaqueForm(e)
+               ? 1
+               : 0;
 }
 
 // Your own rig's models: your hands, body, held, holstered and worn things (not the mirror's image, gear lying about).

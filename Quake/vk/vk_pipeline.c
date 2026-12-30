@@ -1126,6 +1126,18 @@ static bool ReadState (const char *p, const char *planes, qvk_state *s)
 	return true;
 }
 
+// Both versions can occur in a desktop pass, e.g. when switching weapons.
+// The opaque shader uses the same vertex layout, pass and specialization bits.
+static uint16_t OpaqueAlias (uint16_t program)
+{
+	if (program >= QVK_ALIAS && program < QVK_ALIAS_AT (1, 0, 0, 0))
+		for (int mode = 0; mode < 3; mode++)
+			for (int pose = 0; pose < 3; pose++)
+				if (program == QVK_ALIAS_AT (0, mode, 0, pose))
+					return QVK_ALIAS_OPAQUE_AT (mode, pose);
+	return 0;
+}
+
 static void Warm (const char *list, const char *group, int samples, bool halfMotion)
 {
 	warm_list_t active = {0}, pending = {0};
@@ -1236,11 +1248,15 @@ static void Warm (const char *list, const char *group, int samples, bool halfMot
 				had++;
 			else
 				AppendWarm (batch, e);
-			// A world program's twin for a map with a hole in it: else a blast's first crater would wait for it.
-			if (vk_more (program)->settings & ~k.settings & QVK_SET_WORLD_CARVED)
+			// Opaque models and the carved world use the same states as their regular shaders.
+			const uint16_t opaque = !vk_caps.tiler && k.blend == QVK_BLEND_NONE ? OpaqueAlias (program) : 0;
+			if (opaque || (vk_more (program)->settings & ~k.settings & QVK_SET_WORLD_CARVED))
 			{
 				before = numentries;
-				k.settings |= QVK_SET_WORLD_CARVED;
+				if (opaque)
+					k.program = opaque;
+				else
+					k.settings |= QVK_SET_WORLD_CARVED;
 				e = Enter (&k);
 				if (numentries != before)
 					AppendWarm (batch, e);
