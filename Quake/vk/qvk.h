@@ -21,7 +21,7 @@ typedef enum { QVK_FMT_NONE, QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, 
     QVK_R32F, QVK_RG16F, QVK_RG32UI, QVK_RGBA16I, QVK_RGBA32UI, QVK_D16, QVK_D32F, QVK_D32F_S8, QVK_D24_S8, QVK_FMT_COUNT } qvk_format;
 typedef enum { QVK_2D, QVK_2D_ARRAY, QVK_CUBE, QVK_3D } qvk_kind;
 enum { QVK_DRAWN = 1, QVK_STORED = 2 /* imageStore */, QVK_TILE = 4 /* lives in the tile only, no memory on a tiler */, QVK_COPIED = 8 /* source or target of copies */,
-    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI on the PC, RG8 on the Quest */,
+    QVK_IN_VERTEX = 16 /* vertex shaders sample it too: only then do its barriers hold them back */, QVK_TILE_READ = 32 /* a later step reads it in the tile (tile_reads) */, QVK_RATE = 64 /* a pass's `rate`: R8UI shading rate or RG8 density */,
     QVK_IN_TURNS = 128 /* its owner has three, a frame each in turns: a dispatch that writes it waits for no pixels of the frames before (a tiler would stand still) */ };
 typedef uint16_t qvk_sampler;                                  // a sum of these; clamped to the edge without REPEAT or BORDER0. One sampler of each sum in use (64 places)
 enum { QVK_NEAREST = 0, QVK_LINEAR = 1, QVK_MIP_NEAREST = 2, QVK_MIP_LINEAR = 4 /* neither: level 0 alone */, QVK_REPEAT = 8, QVK_BORDER0 = 16, QVK_SHADOW = 32 /* compares, GREATER_OR_EQUAL */,
@@ -77,7 +77,7 @@ typedef struct {
     uint8_t     views;                                         // 0 or 1: one; 2: both eyes at once, layers 0 and 1 of every target
     bool        flipped;                                       // drawn into an image whose first row is the top: a runtime's or the window's
     qvk_rect    area;                                          // all 0: the whole target. The first viewport and scissor
-    qvk_image   rate;                                          // foveation: density map on the Quest, shading rate on the PC
+    qvk_image   rate;                                          // foveation: density map or shading rate image (rate_image)
                                                                // (made with QVK_RATE). The CPU reads a density map as the pass begins: what was written to it must
                                                                // have been done by the GPU then, so it is filled some frames before
     float       sample_shading;                                // vid_fsaamode: 0 one shading a pixel, else the least share of the samples (0.25, 0.5, 1)

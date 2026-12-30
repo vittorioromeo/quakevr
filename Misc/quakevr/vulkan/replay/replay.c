@@ -19,7 +19,6 @@
 #define SeekTo(f, at) fseeko (f, (off_t) (at), SEEK_SET)
 #endif
 #define PLACE_MASK 0xFFFFFu
-#define USE_RATE   64u // QVK_RATE
 #define EYES_BYTES 176 // QvrEyes, prelude.glsl: two matrices, two positions, the target's size
 
 typedef struct {
@@ -347,9 +346,13 @@ static qvk_range Range (qvk_range r)
 static qvk_image RateMap (int width, int height, int views)
 {
 	const float		 inner = 1.1f - 0.2f * (float) opt.foveation, outer = inner + 0.3f;
-	const int		 texel = vk_on11 ? 32 : 16, w = (width + texel - 1) / texel, h = (height + texel - 1) / texel, bytes = vk_on11 ? 2 : 1;
-	const qvk_image_desc d = {.name = "replay: foveation", .format = vk_on11 ? QVK_RG8 : QVK_R8UI, .kind = views == 2 ? QVK_2D_ARRAY : QVK_2D, .width = w, .height = h, .layers = views,
-							  .use = QVK_DRAWN | USE_RATE};
+	// Quest 3 uses a shading rate image like the PC. Only a density map needs two channels.
+	const bool density = !vk_caps.rate_image;
+	const int tw = density ? 32 : vk_caps.rate_width, th = density ? 32 : vk_caps.rate_height;
+	const int w = (width + tw - 1) / tw, h = (height + th - 1) / th, bytes = density ? 2 : 1;
+	const qvk_image_desc d = {.name = "replay: foveation", .format = density ? QVK_RG8 : QVK_R8UI,
+							  .kind = views == 2 ? QVK_2D_ARRAY : QVK_2D, .width = w, .height = h, .layers = views,
+							  .use = QVK_RATE};
 	byte *rows, texel0[4];
 	int	  i, x, y;
 	for (i = 0; i < numratemaps; i++)
@@ -363,7 +366,7 @@ static qvk_image RateMap (int width, int height, int views)
 		{
 			const float fx = ((float) x + 0.5f) / (float) w * 2.f - 1.f, fy = ((float) y + 0.5f) / (float) h * 2.f - 1.f, r = sqrtf (fx * fx + fy * fy);
 			const int	ring = r < inner ? 0 : r < outer ? 1 : 2;
-			if (vk_on11)
+			if (density)
 				rows[(y * w + x) * 2] = rows[(y * w + x) * 2 + 1] = (byte) (255 >> ring);
 			else
 				rows[y * w + x] = (byte) (ring << 2 | ring);
@@ -372,7 +375,7 @@ static qvk_image RateMap (int width, int height, int views)
 	for (y = 0; y < views; y++)
 		qvk_image_write (ratemaps[i].image, 0, y, (qvk_rect) {0, 0, w, h}, rows, 0);
 	free (rows);
-	if (vk_on11) // the CPU reads a density map as the pass begins: the GPU must have filled it by then
+	if (density) // the CPU reads a density map as the pass begins: the GPU must have filled it by then
 		qvk_read (ratemaps[i].image, 0, 0, (qvk_rect) {0, 0, 1, 1}, QVK_FMT_NONE, texel0);
 	numratemaps++;
 	return ratemaps[i].image;
@@ -414,7 +417,7 @@ static void Pass (stream_t *s, const vkr_call *e, int eye)
 	{
 		const qvk_target	 *t = chain[0].color[0].image.id ? &chain[0].color[0] : &chain[0].depth;
 		const qvk_image_desc *d = qvk_image_info (t->image);
-		chain[0].rate = opt.foveation ? RateMap (d->width, d->height, q_max (chain[0].views, 1)) : (qvk_image) {0};
+		chain[0].rate = opt.foveation && vk_caps.foveation ? RateMap (d->width, d->height, q_max (chain[0].views, 1)) : (qvk_image) {0};
 	}
 	s->pass = e;
 	s->step = 0;
