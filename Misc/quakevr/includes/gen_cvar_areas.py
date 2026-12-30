@@ -1,4 +1,4 @@
-"""gen_cvar_areas.py [--check] [--list]: writes Quake/vr/cvars/vr_cvars_<area>.hpp from Quake/vr/vr_cvars.inc (includes-8):
+"""gen_cvar_areas.py [--out DIR] [--check] [--list]: writes build-local vr_cvars_<area>.hpp from Quake/vr/vr_cvars.inc (includes-8):
 the Quake VR cvars by area, so a file declares only the cvars it reads instead of all ~3900 (vr_cvars.hpp: ~30 ms a
 parse in ~435 files) and an edit of the list recompiles only the users of the areas it touched.
   - A cvar's area is the word after `vr_` (vr_flat_turn -> flat). An area with fewer than MIN_AREA cvars goes to the
@@ -7,17 +7,17 @@ parse in ~435 files) and an edit of the list recompiles only the users of the ar
   - vr_cvars.hpp still declares every cvar (and the kinds, recordingClean, reloadModeBest...): it is the header for a file
     that wants them all, and for the PCH.
   - A header is written only when its text changes (so a new cvar recompiles one area's users).
---check: exit 1 when a header is missing, differs or is no longer generated (qvr_checks cvar_areas: run this script).
+--check: validate source inputs. With --out DIR also verify all files in DIR.
 --list: print `name header` for every cvar (replace_vr_cvars.py reads the same mapping through areas())."""
 import os
 import re
 import sys
+import generated_files
 from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 VR = os.path.join(TREE, "Quake", "vr")
-OUT = os.path.join(VR, "cvars")
 MIN_AREA = 20
 
 
@@ -127,7 +127,6 @@ def main():
             for n in ns:
                 print(n, h)
         return 0
-    bad = []
     prefs = pref_names()
     if check:
         issues = check_ownership(prefs)
@@ -135,33 +134,8 @@ def main():
             for issue in issues:
                 print("cvar_ownership: " + issue)
             return 1
-    os.makedirs(OUT, exist_ok=True)
-    for h, ns in sorted(table.items()):
-        p = os.path.join(OUT, h)
-        want = text_of(h, ns, prefs)
-        have = None
-        if os.path.exists(p):
-            with open(p, encoding="utf-8", newline="") as fh:
-                have = fh.read()
-        if have != want:
-            if check:
-                bad.append("%s is %s" % (h, "missing" if have is None else "out of date"))
-            else:
-                with open(p, "w", encoding="utf-8", newline="\n") as fh:
-                    fh.write(want)
-                print("wrote cvars/%s (%d cvars)" % (h, len(ns)))
-    stale = [f for f in os.listdir(OUT) if f.startswith("vr_cvars_") and f.endswith(".hpp") and f not in table]
-    for f in stale:
-        bad.append("%s is no longer generated (move it out of Quake/vr/cvars, and fix its includers)" % f)
-    if bad:
-        for b in bad:
-            print("cvar_areas: " + b)
-        if check:
-            print("cvar_areas: Quake/vr/cvars/ does not match vr_cvars.inc: run python Misc/quakevr/includes/gen_cvar_areas.py")
-        return 1
-    if check:
-        print("cvar_areas: %d headers match vr_cvars.inc" % len(table))
-    return 0
+    products = {h: text_of(h, ns, prefs) for h, ns in table.items()}
+    return generated_files.emit(products, "cvars/vr_cvars_*.hpp")
 
 
 if __name__ == "__main__":

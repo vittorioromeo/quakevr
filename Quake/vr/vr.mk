@@ -9,6 +9,16 @@ OBJS += $(VROBJS)
 OBJDEPS += $(VROBJS:%.o=%.d)
 # No exceptions (docs/vr-port/CODE_STYLE.md): the module and Zancle are built without them.
 VR_CXXFLAGS = $(filter-out -std=%,$(CFLAGS)) -std=c++23 -fno-exceptions -DZA_STATIC -I. -Ivr -Ivr/external -Ivr/external/zancle/include
+QVR_DERIVED := ../build/make/gameviews/vr
+VR_CXXFLAGS += -I$(QVR_DERIVED) -I$(QVR_DERIVED)/..
+QVR_TOOLS := ../Misc/quakevr
+PYTHON ?= python3
+$(VROBJS): | qvr-generated
+.PHONY: qvr-generated
+qvr-generated:
+	$(PYTHON) $(QVR_TOOLS)/includes/gen_cvar_areas.py --out $(QVR_DERIVED)/cvars
+	$(PYTHON) $(QVR_TOOLS)/includes/gen_tunable_areas.py --out $(QVR_DERIVED)/tunables
+	$(PYTHON) $(QVR_TOOLS)/game_frames.py --out $(QVR_DERIVED)
 # The version (vr_crash.cpp, VR_Version): the repository's VERSION file; a dev build (docs/vr-port/RELEASING.md).
 QVR_VERSION := $(strip $(shell cat ../VERSION 2>/dev/null))
 ifneq ($(QVR_VERSION),)

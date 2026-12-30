@@ -162,8 +162,40 @@ target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
 # rebuilds its file in that build, one whose text stays rebuilds nothing.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(QVR_GAME_VIEWS "${CMAKE_BINARY_DIR}/gameviews")
+set(QVR_DERIVED "${QVR_GAME_VIEWS}/vr")
+set(QVR_TOOLS "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr")
+# Name every header for Ninja. A default edit only rewrites its own area's
+# header. Crossing an area threshold can change the set of outputs.
+set(QVR_SETTING_INPUTS "${CMAKE_CURRENT_LIST_DIR}/vr_cvars.inc"
+    "${CMAKE_CURRENT_LIST_DIR}/vr_tunables.inc" "${CMAKE_CURRENT_LIST_DIR}/vr_agholds.inc"
+    "${QVR_TOOLS}/includes/generated_files.py")
+foreach(kind cvar tunable)
+    set(generator "${QVR_TOOLS}/includes/gen_${kind}_areas.py")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${QVR_SETTING_INPUTS} "${generator}")
+    execute_process(COMMAND "${Python3_EXECUTABLE}" "${generator}" --outputs
+        RESULT_VARIABLE status OUTPUT_VARIABLE names OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT status EQUAL 0 OR NOT names)
+        message(FATAL_ERROR "Cannot enumerate ${kind} area headers")
+    endif()
+    set(outputs "")
+    foreach(name IN LISTS names)
+        list(APPEND outputs "${QVR_DERIVED}/${kind}s/${name}")
+    endforeach()
+    add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/${kind}.stamp"
+        COMMAND "${Python3_EXECUTABLE}" "${generator}" --out "${QVR_DERIVED}/${kind}s"
+        COMMAND "${CMAKE_COMMAND}" -E touch "${QVR_GAME_VIEWS}/${kind}.stamp"
+        DEPENDS "${generator}" ${QVR_SETTING_INPUTS}
+        BYPRODUCTS ${outputs} VERBATIM)
+endforeach()
 file(GLOB QVR_GAME_DECLS CONFIGURE_DEPENDS "${QVR_GAME_DIR}/decls/*.h")
 set(QVR_GV_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/game_gview.py")
+add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/frames.stamp"
+    COMMAND "${Python3_EXECUTABLE}" "${QVR_TOOLS}/game_frames.py" --out "${QVR_DERIVED}"
+    COMMAND "${CMAKE_COMMAND}" -E touch "${QVR_GAME_VIEWS}/frames.stamp"
+    DEPENDS ${QVR_GAME_SRC} ${QVR_GAME_DECLS} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GAME_DIR}/game_fields.h"
+        "${QVR_GAME_DIR}/game_texts.h" "${QVR_GV_SCRIPT}" "${QVR_TOOLS}/game_src.py"
+        "${QVR_TOOLS}/game_frames.py" "${QVR_TOOLS}/includes/generated_files.py"
+    BYPRODUCTS "${QVR_DERIVED}/vr_mdl_frames.inc" VERBATIM)
 set(QVR_GV_OUT "${QVR_GAME_VIEWS}/game_globaldefs.inc" "${QVR_GAME_VIEWS}/game_fielddefs.inc" "${QVR_GAME_VIEWS}/game_fieldofs.inc"
 	"${QVR_GAME_VIEWS}/game_framerows.inc")
 foreach(f ${QVR_GAME_SRC})
@@ -182,9 +214,10 @@ add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/views.stamp"
 	BYPRODUCTS ${QVR_GV_OUT}
 	COMMENT "Quake VR game views of the globals"
 	VERBATIM)
-add_custom_target(qvr_game_views DEPENDS "${QVR_GAME_VIEWS}/views.stamp")
+add_custom_target(qvr_game_views DEPENDS "${QVR_GAME_VIEWS}/views.stamp" "${QVR_GAME_VIEWS}/cvar.stamp"
+    "${QVR_GAME_VIEWS}/tunable.stamp" "${QVR_GAME_VIEWS}/frames.stamp")
 add_dependencies(ironwail qvr_game_views)
-target_include_directories(ironwail PRIVATE "${QVR_GAME_VIEWS}")
+target_include_directories(ironwail PRIVATE "${QVR_GAME_VIEWS}" "${QVR_DERIVED}")
 # Unity groups (Windows: on, 8 files a group; QVR_GAME_UNITY=0: one file a compile, the
 # default elsewhere; docs/vr-port/BUILD_SPEED.md, "Unity groups for the game code"): Misc/quakevr/game_unity.py joins the
 # game files into ${CMAKE_BINARY_DIR}/gameunity/gu_<a member>.cpp (it is given the files relative to the

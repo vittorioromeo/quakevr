@@ -44,8 +44,7 @@ int fgdgen(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/trenchbroom/fgdgen.py", args, out);
 }
 
-// game_frames: Quake/vr/vr_mdl_frames.inc (the dequant's frame table) is what Misc/quakevr/game_frames.py writes from
-// the game code now (vmimage: a frame function added without rerunning it). Skipped without Python.
+// Validate the dequant frame table inputs and reject source copies that shadow build products. Skipped without Python.
 int checkGameFrames(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
@@ -131,18 +130,14 @@ int checkEngineUnity(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/engine_unity.py", Args{"--check"}, out);
 }
 
-// cvar_areas: Quake/vr/cvars/vr_cvars_<area>.hpp (the cvars by area, includes-8) are what
-// Misc/quakevr/includes/gen_cvar_areas.py writes from vr_cvars.inc now (a cvar added without rerunning it). Skipped
-// without Python.
+// Validate cvar ownership and reject source copies of generated headers. Skipped without Python.
 int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;
     return runPython(ctx, "Misc/quakevr/includes/gen_cvar_areas.py", Args{"--check"}, out);
 }
 
-// tunable_areas: Quake/vr/tunables/vr_tunables_<area>.hpp (the tuning constants by area, includes-9) are what
-// Misc/quakevr/includes/gen_tunable_areas.py writes from vr_tunables.inc now (a constant added or a default promoted
-// without rerunning it; vr_tunables.cpp's static_asserts catch the same at compile time). Skipped without Python.
+// Validate tuning inputs and reject source copies. vr_tunables.cpp also checks defaults at compile time.
 int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out)
 {
     (void)args;

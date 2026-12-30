@@ -393,8 +393,8 @@ the switch's commits). Rules while the code still has the converted shape:
     (a longer action: `static void army_run2_act (Ent self)` above the table, named in the row). Its number comes from a
     line of game_table.cpp that covers consecutive rows of the table: `QCPP_FRAMES (<file>, army_run1, 8),` (new ones: a
     line at the end; the build stops at a row no line covers). A table's rows are in the order of their numbers.
-    Called at once: `game::playFrame (G->army_run2)`. Then run `python Misc/quakevr/game_frames.py` (it regenerates
-    vr_mdl_frames.inc, the models' animation loops; `--check` says whether it is current and the rows agree).
+    Called at once with `game::playFrame (G->army_run2)`. The build regenerates vr_mdl_frames.inc from the game code.
+    Run `python Misc/quakevr/game_frames.py --check --out <build>/gameviews/vr` to verify the generated table.
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
   in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: the preset
@@ -441,10 +441,9 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   have (none today) counts as the stand-in, as the map kept it.
 - **Three tiers** (archive/ROUND23.md, "Settings tiers"). A **player option** (comfort, look, audio, controls, a feature
   switch, anything a test or cfg sets) is a `QVR_CVAR` in `vr_cvars.inc` with a menu row. A **tuning constant** (a
-  number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` plus its row in
-  `vr_tunables_rows.inc` (label, range, step, format, help: the build checks one a constant, in order), with no menu
-  row of its own; then run `python Misc/quakevr/includes/gen_tunable_areas.py` (the area headers carry each name
-  and default: the build's tunable_areas check fails until you do; tune_promote.py runs it itself). Read as `name.value` / `name.string` in every build (what names one by text, `cvar()` or
+  number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` with its control
+  in `vr_tunables_rows.inc`. The build generates the area headers under `<build>/gameviews/vr/tunables`.
+  Read as `name.value` / `name.string` in every build (what names one by text, `cvar()` or
   `bi::setting`, finds its stand-in). A **development build** (every build but a release) tunes it live: `tune
   <name> [value]`, `tune_reset [name]`, Debug > Tunables (Search finds the rows), kept in `tunables.cfg` (only changed
   values, written at quit, read after the config; git-ignored); `Misc/quakevr/tune_promote.py <tunables.cfg>` writes

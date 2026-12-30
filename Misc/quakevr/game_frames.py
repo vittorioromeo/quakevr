@@ -1,16 +1,14 @@
 #!/usr/bin/env python3
-"""game_frames.py -- writes Quake/vr/vr_mdl_frames.inc, the models' animation loops, from the game code itself.
+"""game_frames.py -- generates vr_mdl_frames.inc, the models' animation loops, from the game code itself.
 
 vr_mdldequant.cpp's progs loops need the runs of frames the game plays round on a model. A frame function (QuakeC's
 `void() knight_stand1 = [$stand1, knight_stand2] {...}`) is a row of its file's table (game_ent.h's Frame):
 `{fnum::knight_stand1, 0, fnum::knight_stand2, <action>},`; a loop is what the rows' next functions lead round, and it is
 the model's that the functions naming the loop's functions name too (string immediates of a ".mdl").
 
-Run it after adding or changing frame functions or the models a function names (the build's source checks run
-`--check`, which fails when vr_mdl_frames.inc is out of date, or when the tables' rows and game_table.cpp's
-QCPP_FRAMES lines are not the same functions):
-    python Misc/quakevr/game_frames.py          (rewrites Quake/vr/vr_mdl_frames.inc)
-    python Misc/quakevr/game_frames.py --check  (exit 1 if it would change)
+The build generates it with --out DIR. --check validates the frame tables
+against game_table.cpp and rejects stale source copies. With --out it also
+verifies the build's output.
 """
 import glob
 import os
@@ -23,7 +21,6 @@ import game_src  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 GAME = os.path.join(ROOT, 'Quake', 'game')
-OUT = os.path.join(ROOT, 'Quake', 'vr', 'vr_mdl_frames.inc')
 SKIP = {'game_table.cpp', 'game_defs.cpp'}
 
 
@@ -204,16 +201,8 @@ def render(states, uses):
 
 def main():
     text = render(*derive())
-    old = open(OUT, encoding='latin1').read() if os.path.exists(OUT) else ''
-    if '--check' in sys.argv:
-        if old != text:
-            print('vr_mdl_frames.inc is out of date: run python Misc/quakevr/game_frames.py')
-            return 1
-        return 0
-    if old != text:
-        open(OUT, 'w', encoding='latin1', newline='\n').write(text)
-        print('wrote', OUT)
-    return 0
+    from includes.generated_files import emit
+    return emit({"vr_mdl_frames.inc": text}, "vr_mdl_frames.inc", "latin1")
 
 
 if __name__ == '__main__':
