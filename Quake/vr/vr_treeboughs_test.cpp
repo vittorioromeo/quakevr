@@ -436,11 +436,6 @@ void do_f()
     }
 }
 
-void fresh_f()
-{
-    fresh();
-}
-
 } // namespace
 
 void init()
@@ -448,7 +443,7 @@ void init()
     Cmd_AddCommand(TEST, test_f);
     Cmd_AddCommand("vr_tree_info", info_f);
     Cmd_AddCommand("vr_tree_do", do_f);
-    Cmd_AddCommand("vr_tree_fresh", fresh_f);
+    Cmd_AddCommand("vr_tree_fresh", fresh);
 }
 
 void testFrame()

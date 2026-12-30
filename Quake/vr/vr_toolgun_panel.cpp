@@ -2095,11 +2095,6 @@ void flatMouseMove_f()
                ps().flatCursor.y);
 }
 
-void icons_f()
-{
-    toolgun::icons::print();
-}
-
 } // namespace
 
 namespace qvr::toolgun::panel
@@ -2315,7 +2310,7 @@ void registerCommands()
     Cmd_AddCommand("vr_toolgun_mock_laser", mockLaser_f);
     Cmd_AddCommand("vr_toolgun_panel_dump", dump_f);
     Cmd_AddCommand("vr_flat_mouse_move", flatMouseMove_f);
-    Cmd_AddCommand("vr_toolgun_icons", icons_f);
+    Cmd_AddCommand("vr_toolgun_icons", toolgun::icons::print);
 }
 
 } // namespace qvr::toolgun::panel

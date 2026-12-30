@@ -170,11 +170,6 @@ void keyHookStatus()
                gap * 1000.0);
 }
 
-void hookStatus_f()
-{
-    keyHookStatus();
-}
-
 void inputlagStart()
 {
     const auto p = seatobs::fixture().player(CL_SeatIndex());
@@ -389,7 +384,7 @@ void inputlagTest_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_inputlag_test", inputlagTest_f);
-    Cmd_AddCommand("vr_keyhook_status", hookStatus_f);
+    Cmd_AddCommand("vr_keyhook_status", keyHookStatus);
 }
 
 void frameEnd()

@@ -295,11 +295,6 @@ void armedIconsTest_f()
     qvr::testkit::verdict("toolgun armed icons test", passed, failed);
 }
 
-void menu_f()
-{
-    toolgun::panel::toggle();
-}
-
 // vr_toolgun_next [-1]: the next tool (as the gun's stick press), or the one before.
 void next_f()
 {
@@ -543,7 +538,7 @@ void registerViewCommands()
     Cmd_AddCommand("vr_toolgun_test_aim", testAim_f);
     Cmd_AddCommand("vr_toolgun_test_trigger", testTrigger_f);
     Cmd_AddCommand("vr_toolgun_seen", seen_f);
-    Cmd_AddCommand("vr_toolgun_menu", menu_f);
+    Cmd_AddCommand("vr_toolgun_menu", toolgun::panel::toggle);
     Cmd_AddCommand("vr_toolgun_next", next_f);
     Cmd_AddCommand("vr_toolgun_unfreeze_all", unfreezeAll_f);
     Cmd_AddCommand("vr_toolgun_unjoin_all", unjoinAll_f);
