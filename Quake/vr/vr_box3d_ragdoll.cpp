@@ -3140,6 +3140,26 @@ void driveActive(Slot& s, float dt)
     {
         r.limbAlive     = true;
         const bool held = qvr::box3d::ragdollHolder(r.num) != nullptr;
+        // A live grab leaves the flyer supporting its own weight. Restore each
+        // part towards its upright height, leaving lateral motion to the hands.
+        // The airborne flail also uses the swim drive.
+        if (r.hovering && ragactive::swimming(r.active) && !ragactive::flailing(r.active))
+            r.hovering = false;
+        if (r.hovering)
+        {
+            const float gravity = za::max(-b3World_GetGravity(world->id).z, 0.f);
+            for (int b = 0; b < r.count; ++b)
+            {
+                if (partCut(r, b))
+                    continue;
+                const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+                const b3Vec3 centre = b3Body_GetWorldCenter(body);
+                const float target = r.hoverZ + b3Body_GetLocalCenter(body).z;
+                const float lift = 64.f * (target - centre.z) - 12.f * b3Body_GetLinearVelocity(body).z;
+                const float accel = gravity + za::clamp(lift, -gravity, gravity);
+                b3Body_ApplyLinearImpulseToCenter(body, {0.f, 0.f, b3Body_GetMass(body) * accel * dt}, true);
+            }
+        }
         if (held != ragactive::flailing(r.active) && (!held || !ragactive::swimming(r.active)))
             qvr::box3d::ragdollFlail(actor, held);
     }

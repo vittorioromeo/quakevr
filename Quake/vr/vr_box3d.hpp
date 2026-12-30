@@ -548,6 +548,7 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
 // VR_FoeGrab_RagGrab, standing) is a hand's hold's: its hands hold it with `force` N at `hertz` (a second hand's
 // too); held, it goes over at `lean` of its lean limit. False: not staggering.
 bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
+[[nodiscard]] bool ragdollHovering(edict_t* ent);
 // Each frame a hand holds it: its stance follows the hold (`give`: Stagger::ledGive's, a body's mass over it N for each
 // m/s), its pin's force `pin` of its own (back as it is let go of), and it never recovers while held. False: not a limb
 // grab's stagger now (fallen, recovered).

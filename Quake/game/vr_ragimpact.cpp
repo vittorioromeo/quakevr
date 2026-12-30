@@ -31,7 +31,7 @@ float VR_FoeGrab_RagGrab (Ent m, float xHand, float xBalance)
 {
 	QCPP_VM ();
 	// The engine admits only flyers with a live grip rig. They have no walking
-	// get-up animation (vr_kd_can) and go directly into a free fall.
+	// get-up animation (vr_kd_can). Their live grip provides lift until pulled down.
 	const int flags = static_cast<int> (m->flags);
 	const bool flying = (flags & static_cast<int> (qk::FL_FLY)) != 0;
 	if (m->health <= 0.0f || m->vr_knockdown != 0.0f || (!flying && !m->vr_kd_can) ||

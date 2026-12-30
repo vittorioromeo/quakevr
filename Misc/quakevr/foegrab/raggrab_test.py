@@ -24,7 +24,7 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
   free     taken by the arm and held still: it breaks free (vr_foegrab_raggrab_free 1.5: "breaks free after 1.5 s held by
            a limb") and recovers.
   off      limb grabs disabled: no live grip or stagger.
-  scrag    jump for a scrag's tail, pull it down, hold past recovery and check takeoff with and without headroom.
+  scrag    gentle hold, grounded yank, jumping grab, and takeoff with and without headroom.
   split    pull two grunts off their feet at once, then release them independently.
   water    grip a submerged grunt in vrtesthall and verify it paddles while held.
   neck     a fast twist of a fallen grunt's head snaps its neck. A small turn does not.
@@ -521,21 +521,44 @@ def case_split():
 
 
 def case_scrag():
+    ground = ("sv_random_seed 7;map vrtesthall;wait60;god;notarget;developer 1;vr_foegrab_debug 1;"
+              "vr_knockdown_debug 2;vr_test_spawn_facing 2;setpos -300 0 75 0 0 0;wait5;"
+              "vr_physics_spawn monster_wizard 56;wait24;setpos -300 0 24 0 0 0;wait5;noclip 0;wait13;"
+              "vr_mock_hand_to_absolute 1;vr_mock_hand_to main -271 0 54;wait3;+grabmain;wait10;"
+              "vr_foegrab_status;vr_ragdoll_list;wait90;vr_foegrab_status;vr_ragdoll_list;echo MARKHELD;")
+    for mode, move in (("gentle", "-grabmain;wait35;"),
+                       ("yank", "vr_mock_hand_glide 0.16;vr_mock_hand_to main -271 0 31;wait55;")):
+        flat = run("scrag_" + mode, ground + move + "vr_ragdoll_list;wait5;quit")
+        before, _, after = flat.partition("MARKHELD")
+        cls, num = taken(before)
+        p = pelvis_moves(before)
+        verdict(cls == "monster_wizard" and before.count(f"main hand holds {num} part") == 2 and
+                len(p) == 2 and p[0][2] > 65 and abs(p[0][2] - p[1][2]) < 6 and
+                "pulled out of flight" not in before and not bad(flat), f"scrag {mode}: holds altitude {p}")
+        if mode == "gentle":
+            verdict("monster_wizard returns to flight" in after and "vr_ragdoll_list: 0 ragdolls" in after,
+                    "scrag released gently resumes flight immediately")
+        else:
+            p = pelvis_moves(after)
+            verdict("pulled out of flight (yank)" in after and p and p[0][2] < 30, "grounded yank brings the scrag down")
+
     # The tracking-space hand follows the player back down after the jump.
     # No extra grip leniency. Take the tip of the animated tail behind it.
     start = ("sv_random_seed 7;map vrtesthall;wait60;god;notarget;developer 1;vr_foegrab_debug 1;"
              "vr_knockdown_debug 2;vr_debug_ragdoll 1;vr_test_spawn_facing 2;setpos -300 0 103 0 0 0;wait5;"
              "vr_physics_spawn monster_wizard 64;wait24;setpos -300 0 24 0 0 0;wait5;noclip 0;wait1;"
              "vr_mock_hand_to_absolute 1;+jump;wait12;vr_mock_hand_to main -271 0 82;wait3;+grabmain;wait5;"
-             "-jump;vr_foegrab_status;vr_ragdoll_list;vr_mock_hand main 0 1.30 -0.95;wait8;"
-             "vr_mock_hand main 0 1.02 -0.95;wait8;vr_mock_hand main 0 0.79 -0.95;wait8;"
-             "vr_mock_hand main 0 0.65 -0.95;wait14;vr_foegrab_status;vr_ragdoll_list;")
+             "-jump;vr_foegrab_status;vr_ragdoll_list;")
+    # Allow for the descent from the apex before checking the landing.
+    pull = ("vr_mock_hand main 0 1.30 -0.95;wait8;vr_mock_hand main 0 1.02 -0.95;wait8;"
+            "vr_mock_hand main 0 0.79 -0.95;wait8;vr_mock_hand main 0 0.65 -0.95;wait36;")
+    landed = "vr_foegrab_status;vr_ragdoll_list;"
     # Keep the player directly overhead to block the return to flight.
     blocked = ("-grabmain;wait80;setpos -231 4 84 0 0 0;wait150;vr_ragdoll_list;"
                "echo MARKCLEAR;setpos -300 0 24 0 0 0;wait5;noclip 0;")
-    for mode, script in (("blocked", start + blocked),
+    for mode, script in (("blocked", start + pull + landed + blocked),
                          ("held", "vr_knockdown_keep_max 0;vr_knockdown_time_min 0.4;vr_knockdown_time_max 0.4;"
-                          + start + "wait70;vr_foegrab_status;echo MARKCLEAR;-grabmain;")):
+                          + start + "wait60;" + landed + "wait70;vr_foegrab_status;echo MARKCLEAR;-grabmain;")):
         flat = run("scrag_" + mode, script + "wait150;vr_ragdoll_list;wait5;quit")
         before, _, after = flat.partition("MARKCLEAR")
         cls, num = taken(before)
@@ -545,6 +568,7 @@ def case_scrag():
         grips = before.count(f"main hand holds {num} part")
         waited = f"{num} no room to resume flight" in before if mode == "blocked" else grips == 3
         verdict(cls == "monster_wizard" and "(tail4) held on by hand" in before and grips >= 2 and pulled
+                and (mode == "blocked" or "pulled out of flight (fall)" in before)
                 and f"{num} down alive in the air" in before and waited and flight not in before
                 and flight in after and "vr_ragdoll_list: 0 ragdolls" in after and not bad(flat),
                 f"scrag {mode}: tail pull {pulled}, waited {waited}, resumed flight {flight in after}")

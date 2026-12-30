@@ -1,12 +1,13 @@
 """handgrab_test.py -- H (flat screen's Grab) takes things by hand (ROUND "handgrab").
 
-    python handgrab_test.py <agent> [hand|cross|live|still|gun ...] [--logs folder]
+    python handgrab_test.py <agent> [hand|cross|live|still|gun|fly ...] [--logs folder]
 
 hand   a rock, a brick, a gib, a limb and a torch at the feet: the hand reaches out and takes each; nothing of the force
        grab in the log (its launch, catch, buzz); a rock too far for an arm stays where it lies.
 cross  a grid of things (a rock, a crate, a dead grunt), places and view angles: how often the left hand is drawn right of
        the right one, in the hold and on the way to it. Prints the shares; fails above CROSS_MOST.
 live   H takes a grunt with both free hands or just the empty hand when armed. H again releases both.
+fly    A held scrag hovers until a downward flick or a fast retreat.
 still  a grunt held by the chest, the view still: nothing counts as a pull, and it breaks free when it does of a VR hand (4 s).
 gun    H on the gun in its hands: VR's tug; let go of with H, or torn loose by stepping back; aimed just past the gun: the body.
 Verdict: `handgrab: N passed, M failed`.
@@ -34,7 +35,7 @@ THINGS = {
     "crate": "vr_crate",
 }
 FILTER = "|".join((r"^HANDGRAB", r"^flat grab:", r"^force grab", r"^hold place", r"across the view", r"foegrab:", r"tug", r"its weapon", r"yanked", r"winds up", r"limb grab", r"Unknown command",
-                   r"gripscan: ", r"ERROR", r"exit="))
+                   r"gripscan: ", r"^ragdoll \d+ monster_wizard", r"^knockdown:", r"ERROR", r"exit="))
 START = ["god", "notarget", "impulse 150", "impulse 170", "noclip 0"]
 PRESS = ["vr_mock_key h down", "wait4", "vr_mock_key h up"]
 AT = "setpos -280 -200 25 0 90 0"
@@ -89,6 +90,33 @@ def live(agent, tally, logs):
         tally.check(t and "force grab" not in t, "%s: nothing of the force grab" % name)
         t = got.get(name + " let go", "")
         tally.check("no enemy held" in t, "%s: H again releases every grip" % name)
+
+
+def fly(agent, tally, logs):
+    s = []
+    moves = {"yank": ["cl_pitchspeed 480", "+lookdown", "wait12", "-lookdown"],
+             "speed": ["cl_backspeed 320", "+back", "wait22", "-back"], "fall": ["-jump", "wait35"]}
+    for mode, move in moves.items():
+        height = 104 if mode == "fall" else 64
+        jump = ["+jump", "wait10"] if mode == "fall" else []
+        s += ["sv_random_seed 7", "map vrtesthall", "wait60", *START, "vr_foegrab_debug 1", "vr_knockdown_debug 2",
+              "vr_test_spawn_facing 2", f"setpos -300 0 {height} 0 0 0", "wait5", "vr_physics_spawn monster_wizard 38",
+              "wait24", "setpos -300 0 24 -27 0 0", "wait5", "noclip 0", "wait11", *jump, "echo HANDGRAB CASE hover " + mode,
+              *PRESS, "wait16" if jump else "wait75", "vr_foegrab_status", "vr_ragdoll_list", "echo HANDGRAB CASE " + mode,
+              *move, "wait40", "vr_ragdoll_list", *PRESS, "wait35", "vr_ragdoll_list"]
+    logs["fly"] = play(agent, 1, s)
+    got = cases(logs["fly"])
+    for mode in moves:
+        t = got.get("hover " + mode, "")
+        held = dict(re.findall(r"(off|main) hand holds (\d+) part", t))
+        z = re.search(r"pelvis [-\d.]+ [-\d.]+ ([-\d.]+),", t)
+        tally.check(len(held) == 2 and held["off"] == held["main"] and z and float(z[1]) > (95 if mode == "fall" else 58)
+                    and "pulled out of flight" not in t,
+                    mode + ": a two-handed hold stays airborne")
+        t = got.get(mode, "")
+        heights = re.findall(r"pelvis [-\d.]+ [-\d.]+ ([-\d.]+),", t)
+        tally.check("pulled out of flight (%s)" % mode in t and heights and float(heights[-1 if mode == "speed" else 0]) < 30,
+                    mode + ": loses lift and ends up on the floor")
 
 
 def still(agent, tally, logs):
@@ -170,8 +198,8 @@ def main():
     ap.add_argument("--logs")
     a = ap.parse_args()
     tally, logs = Tally("handgrab"), {}
-    for what in a.what or ("hand", "cross", "live", "still", "gun"):
-        {"hand": hand, "cross": cross, "live": live, "still": still, "gun": gun}[what](a.agent, tally, logs)
+    for what in a.what or ("hand", "cross", "live", "still", "gun", "fly"):
+        {"hand": hand, "cross": cross, "live": live, "still": still, "gun": gun, "fly": fly}[what](a.agent, tally, logs)
     if a.logs:
         Path(a.logs).mkdir(parents=True, exist_ok=True)
         for k, v in logs.items():

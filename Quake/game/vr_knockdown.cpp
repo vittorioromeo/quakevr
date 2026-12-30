@@ -591,20 +591,23 @@ void VR_Knockdown_Think ()
 		}
 		return;
 	}
-	if (!E (G->self)->vr_kd_rise && qc::VR_Knockdown_Held (G->self))
+	const bool flying = (static_cast<int> (G->self->flags) & static_cast<int> (qk::FL_FLY)) != 0;
+	const bool held = (!E (G->self)->vr_kd_rise || flying) && qc::VR_Knockdown_Held (G->self);
+	if (!E (G->self)->vr_kd_rise && held)
 	{
 		qc::VR_Knockdown_Keep (G->self, qvr::vr_knockdown_keep_time.value, QS ("held"));
 	}
-	if (G->time < E (G->self)->vr_kd_until)
+	// A gentle release can return to flight as soon as the hull fits.
+	if (G->time < E (G->self)->vr_kd_until && (!flying || held || !qvr::box3d::ragdollHovering (G->self.ed ())))
 	{
 		return;
 	}
 	// Flight has no walking get-up or forced stand. Stay down while held
 	// or obstructed, including after the ordinary knockdown timeout.
-	if (static_cast<int> (G->self->flags) & static_cast<int> (qk::FL_FLY))
+	if (flying)
 	{
 		const Ent flyer = G->self;
-		if (!qc::VR_Knockdown_Held (flyer) &&
+		if (!held &&
 		    bi::ragdollgetup (flyer, 0.f, 0.f, flyer->vr_kd_mins, flyer->vr_kd_maxs, 0.f) >= 3.f)
 		{
 			flyer.set (&qfields::attack_state, qk::AS_STRAIGHT);

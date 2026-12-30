@@ -524,6 +524,8 @@ struct RagdollBodies
     float                                   jointFriction{0.f}, jointStiffness{0.f};
     double staggerStuck{-1.0}; // a recovered stagger with no room to stand since (it falls after a while)
     bool   limbAlive{false};   // a grab-only kind's (ActiveClass::grabOnly), its limb grab's stagger begun on it
+    bool   hovering{false};    // a live flyer taken in flight, until pulled down
+    float  hoverZ{};           // model origin at the grab, metres
     float  staggerPace{1.f};   // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
     float  risePace{1.f};      // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).

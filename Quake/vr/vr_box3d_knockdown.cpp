@@ -1674,12 +1674,26 @@ namespace
 }
 } // namespace
 
+bool ragdollHovering(edict_t* ent)
+{
+    const RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    return rp && rp->hovering;
+}
+
 bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
-    // Floating bodies skip the foot-pinned stagger and go straight to a free grip.
+    // Only the transition from flying AI to a live grip gives lift. Joining
+    // or re-grabbing a downed flyer must never restart it.
     if (rp)
+    {
         rp->limbAlive = true;
+        if (hasFlag(ent, FL_FLY))
+        {
+            rp->hovering = true;
+            rp->hoverZ = ent->v.origin[2] / world->m2u;
+        }
+    }
     if (!rp || !rp->active.on || !rp->active.stagger.on || rp->active.stagger.outcome != ragactive::Outcome::Going)
     {
         return false;
@@ -1712,8 +1726,81 @@ constexpr float limbPinHertzMost = 30.f;
 // s: the holding hand's speed is evened over this (a tremble's spikes and a to-and-fro are no yank)
 constexpr float limbHandEven = 0.1f;
 
+// Measure the arm relative to the player. Walking or being knocked back
+// moves the hand in world space without the player pulling on the grip.
+static void updateGripMotion(World::RagdollGrab::Motion& motion, const glm::vec3& at, const edict_t* holder)
+{
+    const glm::vec3 arm = holder ? at - vec(holder->v.origin) / world->m2u : at;
+    const float dt = static_cast<float>(qcvm->time - motion.holdSeen);
+    if (motion.holdSeen >= 0.0 && dt > 1e-4f && dt < 0.2f)
+    {
+        const float blend = 1.f - za::exp(-dt / limbHandEven);
+        motion.holdVel += ((at - motion.holdAt) / dt - motion.holdVel) * blend;
+        motion.armVel += ((arm - motion.armAt) / dt - motion.armVel) * blend;
+    }
+    else
+    {
+        motion.holdVel = glm::vec3{0.f};
+        motion.armVel  = glm::vec3{0.f};
+    }
+    motion.armAt    = arm;
+    motion.holdAt   = at;
+    motion.holdSeen = qcvm->time;
+}
+
+// Level or downward travel in one sustained pull. Lifting and short
+// reversals do not accumulate towards a yank.
+static float pullDistance(World::RagdollGrab::Motion& motion, const LimbHold& hold, float& speed)
+{
+    speed = glm::length(glm::vec3{motion.armVel.x, motion.armVel.y, za::min(motion.armVel.z, 0.f)});
+    if (hold.pull <= 0.f || speed < za::max(hold.pullSpeed, 0.1f))
+    {
+        motion.pulling = false;
+        return 0.f;
+    }
+    if (!motion.pulling)
+    {
+        motion.pulling  = true;
+        motion.pullFrom = motion.armAt;
+    }
+    glm::vec3 way = motion.armAt - motion.pullFrom;
+    way.z         = za::min(way.z, 0.f);
+    const float distance = glm::length(way);
+    return distance >= hold.pull ? distance : 0.f;
+}
+
+static void holdFlyer(RagdollBodies& r, const LimbHold& hold)
+{
+    for (auto& h : world->ragdollGrabs)
+    {
+        if (h.num != r.num || h.player <= 0 || h.player >= qcvm->num_edicts || !b3Body_IsValid(h.anchor))
+            continue;
+        edict_t* player = EDICT_NUM(h.player);
+        const glm::vec3 v = vec(player->v.velocity) / world->m2u;
+        updateGripMotion(h.motion, glmv(b3Body_GetPosition(h.anchor)), player);
+        // A running grab or the downward part of a jump also loads the
+        // grip, even if the arm stays still relative to the player.
+        const bool running = glm::length(glm::vec2{v}) > 4.f;
+        const bool falling = !hasFlag(player, FL_ONGROUND) && v.z < -2.5f;
+        float speed;
+        if (running || falling || pullDistance(h.motion, hold, speed) > 0.f)
+        {
+            r.hovering = false;
+            if (vr_knockdown_debug.value)
+                Con_Printf("knockdown: %d pulled out of flight (%s)\n", r.num, running ? "speed" : falling ? "fall" : "yank");
+            break;
+        }
+    }
+}
+
 bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
 {
+    if (ent && world && hasFlag(ent, FL_FLY))
+    {
+        if (RagdollBodies* r = ragdollOf(NUM_FOR_EDICT(ent)); r && r->hovering)
+            holdFlyer(*r, hold);
+        return false;
+    }
     const float    give = hold.give, pin = hold.pin, yank = hold.yank, firm = hold.firm, reach = hold.reach;
     const float    pulled = hold.pulled;
     RagdollBodies* rp     = limbGrabbed(ent);
@@ -1765,12 +1852,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         }
         auto&           motion = h.motion;
         const glm::vec3 at     = glmv(b3Body_GetPosition(h.anchor));
-        // (The hand against its player's own place: the arm's motion, for a pull. Walking off with it is no pull:
-        // the hold stretches and slips, as before.)
         const edict_t*  holder = h.player > 0 && h.player < qcvm->num_edicts ? EDICT_NUM(h.player) : nullptr;
-        const glm::vec3 arm = holder ? at - glm::vec3{holder->v.origin[0], holder->v.origin[1], holder->v.origin[2]} /
-                                                world->m2u
-                                     : at;
         if (motion.holdPart != h.part || motion.holdOn < 0) // (or just loaded: holdOn is not saved)
         {
             motion.holdOn = rp->rig->bones[h.part].joint == ragdoll::Joint::Loose ? looseHolder(*rp->rig, h.part) : h.part;
@@ -1790,25 +1872,10 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
                 g.armHeldAt[side] = qcvm->time;
             }
         }
-        const float since = static_cast<float>(qcvm->time - motion.holdSeen);
-        if (motion.holdSeen >= 0.0 && since > 1e-4f && since < 0.2f)
-        {
-            motion.holdVel += ((at - motion.holdAt) / since - motion.holdVel) * (1.f - za::exp(-since / limbHandEven));
-            motion.armVel += ((arm - motion.armAt) / since - motion.armVel) * (1.f - za::exp(-since / limbHandEven));
-            // (stillhand2: the arm's motion, as the pull's below. A held grunt's own shotgun blast knocks you, your
-            // hand with you, at 1.8 m/s: that read as your yank, and its shove's time started again: 14 takes of 52.)
-            g.handSpeed = za::max(g.handSpeed, glm::length(motion.armVel));
-        }
-        else
-        {
-            motion.holdVel = glm::vec3{0.f};
-            motion.armVel  = glm::vec3{0.f};
-        }
-        motion.armAt = arm;
+        updateGripMotion(motion, at, holder);
+        g.handSpeed = za::max(g.handSpeed, glm::length(motion.armVel));
         g.handVel += motion.holdVel;
         hands++;
-        motion.holdAt         = at;
-        motion.holdSeen       = qcvm->time;
         const glm::vec3 moved = at - motion.holdFrom;
         // (foeshove5: the hand on a leg gone up from where it took it, a sixth of its pelvis's height or more: it
         // lifts that leg (ragactive staggerOutcome's "a held foot off the floor"). A still hand on a thigh does not:
@@ -1825,26 +1892,13 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         // (measured on origin/next: 2.05 s pulled, 2.16 s still). The arm's way in one go (the hand against its
         // player's place), level or down (a lift is none), counted from where its evened speed passed the pull's
         // and only while it stays past it: a tremble, a to-and-fro and a slow lead never add up.)
-        const glm::vec3 vel{motion.armVel.x, motion.armVel.y, za::min(motion.armVel.z, 0.f)};
-        if (hold.pull > 0.f && glm::length(vel) >= za::max(hold.pullSpeed, 0.1f))
+        float speed;
+        const float way = pullDistance(motion, hold, speed);
+        if (way > 0.f && pullHand < 0)
         {
-            if (!motion.pulling)
-            {
-                motion.pulling  = true;
-                motion.pullFrom = arm;
-            }
-            glm::vec3 way = arm - motion.pullFrom;
-            way.z         = za::min(way.z, 0.f);
-            if (glm::length(way) >= hold.pull && pullHand < 0)
-            {
-                pullHand = h.hand;
-                pullWay  = glm::length(way);
-                pullAt   = glm::length(vel);
-            }
-        }
-        else
-        {
-            motion.pulling = false;
+            pullHand = h.hand;
+            pullWay  = way;
+            pullAt   = speed;
         }
     }
     // (Held up by both hands at its torso it hangs from them: carried about, not pulled over.)
@@ -2422,12 +2476,16 @@ namespace
 // nearby floor or jump to the other side of a low ceiling.
 int resumeFlight(edict_t* ent, RagdollBodies* body, const glm::vec3& mins, const glm::vec3& maxs)
 {
-    const glm::vec3 pelvis = body ? world->toU(b3Body_GetWorldCenter(body->body[0])) : vec(ent->v.origin);
+    glm::vec3 pelvis = body ? world->toU(b3Body_GetWorldCenter(body->body[0])) : vec(ent->v.origin);
+    // A hovering grip already supports the pelvis above the model origin.
+    // Using that height as the origin would raise it with every release.
+    if (body && body->hovering)
+        pelvis.z -= b3Body_GetLocalCenter(body->body[0]).z * world->m2u;
     vec3_t          lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z};
     // The scrag is taller than Quake's 56-unit BSP hull 1. Check the
     // additional height against brushes and leave the tail clear of the
     // floor when possible. A low opening can still fit a lower hover.
-    constexpr float hover = 16.f;
+    const float     hover = body && body->hovering ? 0.f : 16.f;
     const float     extra = za::max(0.f, maxs.z - mins.z - 56.f);
     for (float lift = 0.f; lift <= -mins.z + 12.f; lift += 4.f)
     {
