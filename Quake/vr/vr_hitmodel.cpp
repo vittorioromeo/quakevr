@@ -1595,6 +1595,14 @@ bool segment(edict_t* ent, const glm::vec3& a, const glm::vec3& b, float radius,
         // crosshair's line read as starting inside him, its point at its own start), and it meets the model there, from
         // behind.
         in = crossed ? !f.front && withinBounds(d, a, radius) : inside(d, a, dir, radius);
+        // Growing along vertex normals can open seams (the soldier's face). A gun's
+        // tolerance must not turn a direct hit on the drawn mesh into a miss.
+        if (!crossed && !in && !skip && c == Class::Guns && radius > 0.f && firstCrossing(d, a, dir, 0.f, reach, f))
+        {
+            radius  = 0.f;
+            crossed = true;
+            in      = !f.front && withinBounds(d, a, radius);
+        }
         if (sureSkip)
         {
             crossed = in = false; // (the skip's answer: checked above)

@@ -29,7 +29,7 @@ def said(row):
 
 def right(want, row):
     if want == POP:
-        return row[8] == "1"
+        return row[8] == "1" and row[5] == "1"
     if want == "gibbed":  # (a headless corpse gibbed throws no second head)
         return row[6] == row[7]
     return row[3] == want and row[8] == "0"
@@ -52,6 +52,14 @@ for case, part in re.findall(r"^== (\w+)\s*\n(.*?)(?=^== |\Z)", text, re.S | re.
             row = rows[k] if k < len(rows) else None
             TALLY.check(row is not None and int(row[0]) == num and right(want, row),
                         "%s: %d %s: %s (%s)" % (case, num, row[1] if row else "no line", want, said(row) if row else "-"))
+            if case in ("pop", "popoff") and want == NO and row:
+                # A miss used to pass for a body shot or for a head shot with pops disabled.
+                health = int(row[4])
+                if num == 17:
+                    start = re.search(r"decaptest: 17 at health (\d+)", flat)
+                    TALLY.check(start is not None and 0 < health < int(start[1]), f"{case}: {num} wounded but alive ({health})")
+                else:
+                    TALLY.check(health <= 0, f"{case}: {num} killed the target ({health})")
         if case == "save":
             TALLY.check("cut off" in flat[flat.find(" loaded"):], "save: headless again once loaded")
 sys.exit(TALLY.verdict())

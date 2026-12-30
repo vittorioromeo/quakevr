@@ -26,17 +26,29 @@ for c in $CASES; do
     live) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait90;vr_ragdoll_list 1" ;;
     axe) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 9" ;;
     refuse) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 2;wait5;$(SPAWN);vr_decap_test 3;wait5;$(SPAWN);vr_decap_test 4" ;;
-    corpse) run "map e1m1;$PRE;$(SPAWN);vr_test_spawn_dead 1;impulse 241;wait3;vr_test_spawn_dead 0;wait200;vr_decap_test 5;wait30;vr_ragdoll_list 1" ;;
+    corpse) # The corpse test checks what the player is holding. Grip the sword for the slash.
+        run "map e1m1;$PRE;vr_test_spawn $MON;vr_test_spawn_dead 1;impulse 241;wait3;vr_test_spawn_dead 0;wait200;+grabmain;vr_mock_button main grip 1;wait3;impulse 163;wait5;vr_decap_test 5;wait30;-grabmain;vr_mock_button main grip 0;vr_ragdoll_list 1" ;;
     saw) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 6;wait5;$(SPAWN);vr_test_spawn_dead 1;impulse 241;wait3;vr_test_spawn_dead 0;wait200;vr_decap_test 10" ;;
     zombie) run "map vrfiringrange;$PRE;$(SPAWN 2);vr_decap_test 7;wait120;vr_ragdoll_list 1;wait200;vr_decap_test 8" ;;
     mummy) run "map vrfiringrange;$PRE;$(SPAWN 14);vr_decap_test 7;wait120;vr_decap_zombies 0;$(SPAWN 14);vr_decap_test 1;wait20;vr_decap_zombies 1" ;;
     thrown) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 11;wait2;vr_debug_axestick 1;vr_test_axe_up 15;vr_test_axe_at 1;vr_test_axe_dist 70;vr_test_axe_speed 9;vr_test_axe 0;impulse 209;wait120;vr_ragdoll_list 1" ;;
     gib) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;vr_decap_test 8;wait5;vr_ragdoll_list" ;;
     save) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;save decaptest;wait5;load decaptest;wait60;echo loaded;vr_ragdoll_list 1;vr_decap_test 8" ;;
-    pop) # (near always pops: at the default ranges a pop is a chance)
-        run "map e1m1;$PRE;vr_decap_pop_always_range 4;$(SPAWN);vr_decap_test 12;wait5;$(SPAWN);vr_decap_test 13;wait5;$(SPAWN);vr_decap_test 14;wait5;$(SPAWN);vr_decap_test 15;wait5;$(SPAWN);vr_decap_test 16;wait5;$(SPAWN);vr_decap_test 17;wait5;$(SPAWN);vr_decap_test 18;wait60;vr_ragdoll_list 1" ;;
-    popoff) run "map e1m1;$PRE;vr_decap_shotgun 0;vr_decap_super_shotgun 0;vr_decap_lightning 0;$(SPAWN);vr_decap_test 12;wait5;$(SPAWN);vr_decap_test 13;wait5;$(SPAWN);vr_decap_test 14;wait5;$(SPAWN);vr_decap_test 15;wait5;vr_decap_shotgun 1;vr_decap_super_shotgun 1;vr_decap_lightning 1" ;;
-    popzombie) run "map vrfiringrange;$PRE;$(SPAWN 2);vr_decap_test 17;wait5;$(SPAWN 2);vr_decap_test 15;wait5;vr_decap_zombies 0;$(SPAWN 2);vr_decap_test 17;wait5;vr_decap_zombies 1" ;;
+    pop|popoff) # A single target per shot, clear of earlier bodies, dropped guns and flying heads.
+        # The shot at the centre of the grunt's face hits its original mesh through a seam in the grown one.
+        tests="12 13 14 15"
+        if [ "$c" = pop ]; then
+            tests="$tests 16 17 18"
+            settings="vr_decap_pop_always_range 4"
+        else
+            settings="vr_decap_shotgun 0;vr_decap_super_shotgun 0;vr_decap_lightning 0"
+        fi
+        for n in $tests; do
+            run "map vrfiringrange;$PRE;$settings;$(SPAWN);vr_decap_test $n;wait5;vr_decap_shotgun 1;vr_decap_super_shotgun 1;vr_decap_lightning 1"
+        done ;;
+    popzombie)
+        for n in 17 15; do run "map vrfiringrange;$PRE;$(SPAWN 2);vr_decap_test $n;wait5"; done
+        run "map vrfiringrange;$PRE;vr_decap_zombies 0;$(SPAWN 2);vr_decap_test 17;wait5;vr_decap_zombies 1" ;;
     chest) # his note 2026-11-10: an axe's chop into the upper chest kills without beheading (29), its slash through the
         # neck beheads (61); on a grunt, then on the motion recorder's dummy (judged as a grunt: its "would (not) behead")
         # (The zone's settings given: the kit's baseline config may still hold the old 1.15 and 3. ZONE_OLD=1: the old zone.)
