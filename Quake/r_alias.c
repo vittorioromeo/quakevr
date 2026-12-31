@@ -386,9 +386,21 @@ void R_SetupEntityTransform (entity_t *e, lerpdata_t *lerpdata)
 R_SetupAliasLighting -- johnfitz -- broken out from R_DrawAliasModel and rewritten
 =================
 */
+// QVR BEGIN: a flame, a bolt ... under fullbrights without overbrights: lit fully, whatever light reaches it
+static qboolean R_AliasLightReplaced (const entity_t *e, qboolean parity)
+{
+	return !(gl_overbright_models.value && !parity) && (e->model->flags & MOD_FBRIGHTHACK) && gl_fullbrights.value;
+}
+
 // QVR: R_SetupAliasLighting in two: the light at its origin (the same for both eyes: R_AliasEyeSlot), then the rest
 static void R_AliasLightPoint (entity_t *e)
 {
+	if (R_AliasLightReplaced (e, VR_ModelLightParity ())) // QVR: R_AliasLightFinish puts its own there
+	{
+		lightcolor[0] = lightcolor[1] = lightcolor[2] = 256.0f;
+		return;
+	}
+	// QVR END
 	// QVR: was dist, add, i: R_AliasLightFinish's now (R_SetupAliasLighting in two)
 	// if the initial trace is completely black, try again from above
 	// this helps with models whose origin is slightly below ground level
@@ -468,7 +480,7 @@ static void R_AliasLightFinish (entity_t *e)
 			VectorScale(lightcolor, 288.0f / add, lightcolor);
 	}
 	//hack up the brightness when fullbrights but no overbrights (256)
-	else if (e->model->flags & MOD_FBRIGHTHACK && gl_fullbrights.value)
+	else if (R_AliasLightReplaced (e, parity)) // QVR: (R_AliasLightPoint's test too)
 	{
 		lightcolor[0] = 256.0f;
 		lightcolor[1] = 256.0f;
