@@ -279,11 +279,6 @@ void VR_DMT_Run (float ask)
 		}
 		qc::VR_Test_Check (float (t0 && t1), QS ("dm 1: the pickup is gone (no model, not solid)"));
 		t0 = E (it)->think2 == game::Fn (fnum::SUB_regen);
-		if (!QI (t0))
-		{
-			t1 = E (it)->think2 == game::Fn (fnum::VR_PickupObj_Regen);
-		}
-		t0 = t0 || t1;
 		if (QI (t0))
 		{
 			t2 = G->time + E (it)->wait;

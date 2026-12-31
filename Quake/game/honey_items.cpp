@@ -71,16 +71,13 @@ void itemTouch ()
 			}
 		}
 	}
-	// Respect authored wait times and megahealth behavior. Repeated pickups never fire map targets twice.
+	// Respect authored wait times. Repeated pickups never fire map targets twice.
 	const Ent item = game::self ();
 	if (item->vr_coop_pickup && !item->wait && item->solid == qk::SOLID_NOT && cooprules::active ())
 	{
-		const bool health = item->th_die == game::Fn (fnum::health_touch) && item->healtype != 2.0f;
-		const bool ammo = item->th_die == game::Fn (fnum::ammo_touch);
-		if ((health && qvr::vr_mp_respawn_health.value) || (ammo && qvr::vr_mp_respawn_ammo.value))
+		if (const float delay = cooprules::respawnDelay (item); delay > 0.0f)
 		{
-			const float delay = health ? qvr::vr_mp_health_delay.value : qvr::vr_mp_ammo_delay.value;
-			item.set (&qfields::nextthink2, G->time + qbi::max_ (1.0f, delay));
+			item.set (&qfields::nextthink2, G->time + delay);
 			item.set (&qfields::think2, game::Fn (fnum::SUB_regen));
 		}
 		if (item->vr_coop_pickup < 0.0f)
