@@ -140,7 +140,9 @@ static int Host_FixedTicks (double *accum, double *len, double frametime)
 	}
 	if (host_fixedtick_spread.value)
 	{
-		const int most = (int)floor (host_tickpace * 1.5) + 1;
+		// Frames clearly faster than the ticks (a headset at 90 Hz or more): one each. A frame in five or more has none due
+		// and takes the late one; two in one frame made that one late as well (AD on a Quest 3).
+		const int most = host_tickpace * 1.1 < 1.0 ? 1 : (int)floor (host_tickpace * 1.5) + 1;
 		if (n > most) // behind: this frame's share, the rest carried (whole ticks: the time each is given unchanged)
 		{
 			n = most;

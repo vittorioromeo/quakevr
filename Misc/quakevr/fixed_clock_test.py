@@ -18,9 +18,9 @@ def main(agent):
     tally = qvrtest.Tally("fixed_clock_test")
     totals = re.findall(r"ticks: (\d+) frames in ([\d.]+) s .*?, (\d+) ticks:", output)
     distribution = re.findall(r"ticks: frames with .*? ticks: ([\d ]+);", output)
-    tally.check(totals == [("144", "2.000", "144"), ("240", "2.000", "144"), ("232", "2.063", "148")],
+    tally.check(totals == [("144", "2.000", "144"), ("240", "2.000", "144"), ("225", "2.001", "144")],
                 f"frames, elapsed time and ticks at 72 Hz, 120 Hz and 120 Hz with stutter {totals}")
-    tally.check(distribution == ["0 144 0 0 0", "96 144 0 0 0", "88 140 4 0 0"],
+    tally.check(distribution == ["0 144 0 0 0", "96 144 0 0 0", "81 144 0 0 0"],
                 f"ticks per frame including catch-up {distribution}")
     return tally.verdict()
 

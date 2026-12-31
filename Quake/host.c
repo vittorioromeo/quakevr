@@ -120,7 +120,7 @@ cvar_t	host_fixedtick_max = {"host_fixedtick_max", "3", CVAR_NONE};
 cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE};
 #endif
 // QVR: a frame behind runs no more ticks than its recent frames' length holds (floor(1.5 x their mean length in ticks) +
-// 1: 1 a frame at 125 fps, 2 at 90 or 72 Hz), the rest carried to the frames after (none dropped short of
+// 1; 1 a frame at 80 fps or more, 2 at 72 Hz), the rest carried to the frames after (none dropped short of
 // host_fixedtick_max): a slow frame's catch-up spread over the next frames rather than three ticks in one (perf
 // 2026-11-09: 20-45 ms frames in fights). 0: all of it at once, as before.
 cvar_t	host_fixedtick_spread = {"host_fixedtick_spread", "1", CVAR_NONE};
