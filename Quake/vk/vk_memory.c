@@ -1,13 +1,13 @@
-// Quake/vk/vk_memory.c -- device memory: blocks of 64 MB cut up by best fit, dedicated blocks when required or over 16 MB, none over
-// 1 GB. Images and linear things (buffers) never share a block. Whatever is mapped is mapped once and is coherent.
+// Quake/vk/vk_memory.c -- device memory: blocks of 64 MB (a tiler's: 16) cut up by best fit, dedicated blocks when required or over 16 MB,
+// none over 1 GB. Images and linear things (buffers) never share a block. Whatever is mapped is mapped once and is coherent.
 #include "../q_stdinc.h"
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
 
-#define BLOCK_BYTES (64ull << 20)
-#define OWN_BYTES	(16ull << 20)
+#define BLOCK_BYTES (vk_caps.tiler ? 16ull << 20 : 64ull << 20) // a headset's memory is the system's too: what lies free in the blocks is lost to it
+#define OWN_BYTES	(16ull << 20)								// no more than a block
 #define MOST_BYTES	(1ull << 30)
 
 typedef struct {
@@ -183,7 +183,7 @@ static bool FromType (const VkMemoryRequirements *need, uint32_t type, vk_memkin
 		}
 	if (bestblock < 0 && shared)
 		bestblock = NewBlock (type, BLOCK_BYTES, linear, false, NULL, name);
-	if (bestblock < 0) // required, large or no 64 MB left: bind just this resource at offset zero
+	if (bestblock < 0) // required, large or no whole block left: bind just this resource at offset zero
 		bestblock = NewBlock (type, need->size, linear, true, dedicated, name);
 	if (bestblock < 0)
 		return false;

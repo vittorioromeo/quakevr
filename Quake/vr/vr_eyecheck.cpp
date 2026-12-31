@@ -3,8 +3,9 @@
 // A Quest 2 played on, sound and input, with a black view. Its GPU is not one we have, so the game looks for itself, on
 // the Quest only:
 //
-// - The look (lookAt): from two seconds after a map is up, once a second, some rows of each eye's finished image are read
-//   back until the answer is known; then nothing more until the next map. Rays from the eye into the level say whether it
+// - The look (lookAt): from two seconds after a map is up, once a second, strips of each eye's finished image are copied
+//   with the frame and judged when they are there (frame), without a wait for the GPU, until the answer is known; then
+//   nothing more until the next map. Rays from the eye into the level say whether it
 //   should be black: only where most of them end at lit walls does a black image count (a dark corner, a head in a wall,
 //   a fade, water or an intermission never do; the sky says nothing: a map's own may be black).
 // - The ladder (feed): black three looks in a row, and the eyes are drawn the next simpler way (Way), looked at again.
@@ -207,40 +208,120 @@ void keepWay()
     return lit >= 8 ? static_cast<float>(lit) / static_cast<float>(walls) : 0.f;
 }
 
+[[nodiscard]] const qmodel_t* currentWorld()
+{
+    const qmodel_t* world = nullptr;
+    seat::withLocalSeat(0, [&](const SeatCtx& ctx) { world = ctx.client().worldmodel; });
+    return world;
+}
+
 [[nodiscard]] bool uncovered(const SeatCtx& ctx)
 {
     return ctx.signedOn() && !ctx.client().intermission && gatetransition::hudShare() >= 1.f &&
            V_SeatView()->blend[3] < 0.25f;
 }
 
-// The share of the pixels not black in 24 rows of the image (read as stored: no sRGB conversion); below 0: it could not
-// be read, which says nothing about the picture. Read in one piece: each read waits for the GPU.
-[[nodiscard]] float sharePicture(qvk_image image, int layer, int x, int y, int width, int height)
+[[nodiscard]] qvk_format formatOf(qvk_image image)
 {
-    constexpr int    rows   = 24;
-    const qvk_format format = image.id ? qvk_image_info(image)->format : QVK_FMT_NONE;
-    const bool       bytes  = format == QVK_RGBA8 || format == QVK_RGBA8_SRGB || format == QVK_BGRA8;
-    za::Vector<byte> picture(bytes ? static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height) * 4 : 0);
-    if (!bytes || !qvk_read(image, 0, layer, qvk_rect{x, y, width, height}, format, picture.data()))
-    {
-        Con_Printf("VR: eyes check: the finished image can't be read (format %d): no word on it\n",
-                   static_cast<int>(format));
-        return -1.f;
-    }
-    int lit = 0;
-    for (int r = 0; r < rows; r++)
-    {
-        const byte* row = &picture[static_cast<za::SizeT>((2 * r + 1) * height / (2 * rows)) * static_cast<za::SizeT>(width) * 4];
-        for (int i = 0; i < width; i++)
-        {
-            const byte* p = row + static_cast<za::SizeT>(i) * 4;
-            lit += p[0] >= blackBelow || p[1] >= blackBelow || p[2] >= blackBelow ? 1 : 0;
-        }
-    }
-    return static_cast<float>(lit) / static_cast<float>(rows * width);
+    return image.id ? qvk_image_info(image)->format : QVK_FMT_NONE;
 }
 
-// Match qvk_read's rectangle. It flips the runtime's images and reads the mock's own images as they lie.
+[[nodiscard]] bool readable(qvk_format format) // (read as stored: no sRGB conversion)
+{
+    return format == QVK_RGBA8 || format == QVK_RGBA8_SRGB || format == QVK_BGRA8;
+}
+
+[[nodiscard]] int countLit(const byte* p, int pixels)
+{
+    int lit = 0;
+    for (int i = 0; i < pixels; i++, p += 4)
+    {
+        lit += p[0] >= blackBelow || p[1] >= blackBelow || p[2] >= blackBelow ? 1 : 0;
+    }
+    return lit;
+}
+
+void drop(Strips& s)
+{
+    for (uint32_t& ticket : s.tickets)
+    {
+        if (ticket)
+        {
+            qvk_read_free(ticket);
+        }
+        ticket = 0;
+    }
+}
+
+[[nodiscard]] bool underWay()
+{
+    return state().strips[0].tickets[0] != 0;
+}
+
+void dropLook()
+{
+    drop(state().strips[0]);
+    drop(state().strips[1]);
+}
+
+// Copies of the image's strips recorded into the eyes' stream; false (and none kept): it can't be read, which says
+// nothing about the picture. The rectangle's rows are GL's, as paintBlack's: a runtime's image is turned by the core.
+[[nodiscard]] bool copyStrips(Strips& s, qvk_image image, int layer, int x, int y, int width, int height)
+{
+    const qvk_format format = formatOf(image);
+    const int        rows   = za::min(Strips::rows, height);
+    s.pixels                = width * rows;
+    for (int i = 0; i < Strips::count; i++)
+    {
+        const int at = za::max(0, za::min((2 * i + 1) * height / (2 * Strips::count) - rows / 2, height - rows));
+        s.tickets[i] = readable(format)
+                           ? qvk_read_later(qvk_stream_cmd(QVK_EYES), image, 0, layer, qvk_rect{x, y + at, width, rows}, format)
+                           : 0;
+        if (!s.tickets[i])
+        {
+            drop(s);
+            return false;
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] bool arrived(const Strips& s)
+{
+    for (const uint32_t ticket : s.tickets)
+    {
+        if (!ticket || !qvk_read_map(ticket))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The share of the pixels not black in strips that have arrived.
+[[nodiscard]] float sharePicture(const Strips& s)
+{
+    int lit = 0;
+    for (const uint32_t ticket : s.tickets)
+    {
+        lit += countLit(static_cast<const byte*>(qvk_read_map(ticket)), s.pixels);
+    }
+    return static_cast<float>(lit) / static_cast<float>(Strips::count * s.pixels);
+}
+
+// The tests': the share in the whole rectangle, at once (it waits for the GPU); below 0: it can't be read.
+[[nodiscard]] float readShare(qvk_image image, int layer, int x, int y, int width, int height)
+{
+    const qvk_format format = formatOf(image);
+    za::Vector<byte> picture(static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height) * 4);
+    if (!readable(format) || !qvk_read(image, 0, layer, qvk_rect{x, y, width, height}, format, picture.data()))
+    {
+        return -1.f;
+    }
+    return static_cast<float>(countLit(picture.data(), width * height)) / static_cast<float>(width * height);
+}
+
+// Match the reads' rectangle. They flip the runtime's images and take the mock's own images as they lie.
 // At reduced render scales the unused part of the image must stay outside the painted rectangle.
 void paintBlack(qvk_image image, int layer, int x, int y, int width, int height, bool runtime)
 {
@@ -396,7 +477,10 @@ void ladderTest(testkit::Tally& t)
         check(remember(r, memoryText(none, "a", "b").cStr(), "a", "b") && r.triedAll && r.way == Way::Usual,
               "\"none\" remembered");
     }
-    check(sharePicture(qvk_image{}, 0, 0, 0, 16, 16) < 0.f, "an image that can't be read is no black one");
+    Strips strips;
+    check(readShare(qvk_image{}, 0, 0, 0, 16, 16) < 0.f && !copyStrips(strips, qvk_image{}, 0, 0, 0, 16, 16) &&
+              !strips.tickets[0],
+          "an image that can't be read is no black one");
     {
         const qvk_image_desc desc{.name   = "eyes check: a test",
                                   .format = QVK_RGBA8,
@@ -406,13 +490,25 @@ void ladderTest(testkit::Tally& t)
         constexpr float      grey[4] = {0.5f, 0.5f, 0.5f, 1.f};
         qvk_image            image   = qvk_image_create(&desc);
         qvk_image_clear(image, grey);
-        check(sharePicture(image, 0, 0, 0, 64, 48) == 1.f, "a grey image is a picture");
+        check(readShare(image, 0, 0, 0, 64, 48) == 1.f, "a grey image is a picture");
         paintBlack(image, 0, 0, 0, 32, 48, false);
-        check(sharePicture(image, 0, 0, 0, 64, 48) == 0.5f, "painted black on its left half: half of one");
-        check(sharePicture(image, 0, 0, 0, 32, 48) == 0.f, "... and that half alone is black");
+        check(readShare(image, 0, 0, 0, 64, 48) == 0.5f, "painted black on its left half: half of one");
+        check(readShare(image, 0, 0, 0, 32, 48) == 0.f, "... and that half alone is black");
         paintBlack(image, 0, 0, 0, 64, 24, false);
-        check(sharePicture(image, 0, 0, 0, 64, 24) == 0.f && sharePicture(image, 0, 0, 24, 64, 24) == 0.5f,
+        // The strips are copied with what is recorded, before the read that submits it.
+        Strips     first;
+        Strips     tiny;
+        const bool copied = copyStrips(first, image, 0, 0, 0, 64, 24) && copyStrips(strips, image, 0, 0, 24, 64, 24) &&
+                            copyStrips(tiny, image, 0, 32, 40, 32, 3);
+        check(copied && !arrived(first) && !arrived(strips), "strips copied with the frame are not there at once");
+        check(readShare(image, 0, 0, 0, 64, 24) == 0.f && readShare(image, 0, 0, 24, 64, 24) == 0.5f,
               "a partial-height mock eye uses its first rows");
+        check(arrived(first) && arrived(strips) && arrived(tiny) && sharePicture(first) == 0.f &&
+                  sharePicture(strips) == 0.5f && sharePicture(tiny) == 1.f,
+              "... and so do its strips, once the GPU is done");
+        drop(first);
+        drop(strips);
+        drop(tiny);
         qvk_image_destroy(&image);
     }
     {
@@ -426,9 +522,24 @@ void ladderTest(testkit::Tally& t)
             p[0] = p[1] = p[2] = black ? 0 : 51;
             p[3]               = 255;
         }
-        vk_window_runtimes([](qvk_image image) { paintBlack(image, 0, 0, 0, w / 2, h / 2, true); }, rows.data(), w, h, wrong);
+        dropLook(); // (the callback has no other place for its strips)
+        vk_window_runtimes(
+            [](qvk_image image)
+        {
+            paintBlack(image, 0, 0, 0, w / 2, h / 2, true);
+            (void)(copyStrips(state().strips[0], image, 0, 0, 0, w / 2, h / 2) &&
+                   copyStrips(state().strips[1], image, 0, 0, h / 2, w / 2, h / 2));
+        },
+            rows.data(),
+            w,
+            h,
+            wrong);
         check(!wrong[2] || (!wrong[0] && !wrong[1]), // (without the core's tests there is nothing to compare)
               va("a runtime's image painted black at its lower left: %d and %d pixels wrong", wrong[0], wrong[1]));
+        check(!wrong[2] || (arrived(state().strips[0]) && arrived(state().strips[1]) &&
+                            sharePicture(state().strips[0]) == 0.f && sharePicture(state().strips[1]) == 1.f),
+              "... its strips there are black, those above them are not");
+        dropLook();
     }
 }
 
@@ -459,6 +570,29 @@ float foveation()
     return state().ladder.way == Way::Usual ? vr_xr_foveation.value : 0.f;
 }
 
+void frame()
+{
+    if (!underWay())
+    {
+        return;
+    }
+    if (currentWorld() != state().world) // (another map: this look says nothing about it)
+    {
+        dropLook();
+        return;
+    }
+    if (!arrived(state().strips[0]) || !arrived(state().strips[1]))
+    {
+        return;
+    }
+    for (int eye = 0; eye < 2; eye++)
+    {
+        state().eyes[eye] = sharePicture(state().strips[eye]);
+    }
+    dropLook();
+    takeAnswer(feed(state().ladder, Look{state().usable, za::max(state().eyes[0], state().eyes[1]), state().expected}));
+}
+
 void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height, bool runtime)
 {
     if (!VR_Android() && !state().test)
@@ -467,8 +601,12 @@ void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int he
     }
     if (eye == 0)
     {
-        const qmodel_t* world = nullptr;
-        seat::withLocalSeat(0, [&](const SeatCtx& ctx) { world = ctx.client().worldmodel; });
+        if (underWay()) // (usable and expected are that look's until it is judged)
+        {
+            state().looking = false;
+            return;
+        }
+        const qmodel_t* const world = currentWorld();
         if (world != state().world) // (a map just up)
         {
             state().world        = world;
@@ -501,16 +639,13 @@ void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int he
     {
         paintBlack(image, layer, x, y, width, height, runtime);
     }
-    state().eyes[eye & 1] = sharePicture(image, layer, x, y, width, height);
-    if (eye == 1)
+    if (!copyStrips(state().strips[eye & 1], image, layer, x, y, width, height))
     {
-        state().looking = false;
-        if (state().eyes[0] < 0.f || state().eyes[1] < 0.f)
-        {
-            state().ladder.known = true; // (not asked again on this map)
-            return;
-        }
-        takeAnswer(feed(state().ladder, Look{state().usable, za::max(state().eyes[0], state().eyes[1]), state().expected}));
+        Con_Printf("VR: eyes check: the finished image can't be read (format %d): no word on it\n",
+                   static_cast<int>(formatOf(image)));
+        dropLook();
+        state().looking      = false;
+        state().ladder.known = true; // (not asked again on this map)
     }
 }
 
