@@ -611,6 +611,10 @@ quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/map/flipped
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]  -  -  ALPHA_ADD|RGBA|-|GFX|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped  # a tour of the presets
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]  -  -  ALPHA_ADD|RGBA|-|GFX|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped  # a tour of the presets
+quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]  -  -  ALPHA|RGBA|-|GFX|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/map/flipped  # a tour of the presets
+quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]  -  -  ALPHA|RGBA|-|GFX|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/step1/rate/flipped  # a tour of the presets
 quest  alias_gore[MODE=0,POSEVERTTYPE=1]  0xa403e661  1  NONE|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
 quest  alias_gore[MODE=0,POSEVERTTYPE=1]  0xa402e661  1  NONE|RGBA|-|IQM|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped # reflective and elite monsters
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=0]  0x840000ff  1  ALPHA|RGBA|-|WORLD_DECALS|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/rate/flipped
