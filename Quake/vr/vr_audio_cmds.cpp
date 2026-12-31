@@ -1009,7 +1009,7 @@ void mixCheckTest_f()
     MixCheckCount& c = mixCheckCount;
     c                = MixCheckCount{};
     c.counting       = true;
-    S_MixKick(false);
+    S_MixKick();
     const bool posted = mixOnPool();
     check(posted, "a mix posted to the pool (S_MixKick; snd_mixasync 1, a worker)");
     Sys_Sleep(20); // (the mix runs on a worker meanwhile: its own reads go through the same checks)
@@ -1030,7 +1030,7 @@ void mixCheckTest_f()
     tally.verdict(N);
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "fatal") && posted)
     {
-        S_MixKick(false);
+        S_MixKick();
         Con_Printf("%s: the same read uncounted: the game ends with the crash report naming %s:%d\n",
                    N,
                    COM_SkipPath(__FILE__),

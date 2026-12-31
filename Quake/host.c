@@ -1360,8 +1360,8 @@ void _Host_Frame (double time)
 			time2 = Sys_DoubleTime ();
 
 		// QVR BEGIN: the frame's sounds started: their mix on the thread pool while the screen updates...
-		S_MixKick (false); // QVR: the frame's sounds started: their mix on the thread pool while the screen updates (R_RenderScene's
-		              // S_ExtraUpdate was it); S_Update joins it, as does any sound call before (snd_mixstats lists them)
+		S_MixKick (); // QVR: the frame's sounds started: their mix, the frame's only one, on the thread pool while the screen
+		              // updates; S_Update joins it, as does any sound call before (snd_mixstats lists them)
 		VR_ProfileBegin ("screen"); // QVR: profile
 		VR_ReflexMark (1); // QVR: Reflex: the simulation's end
 		VR_ReflexMark (2); // QVR: ... the render submission's start (its end and the present's markers live in vk_window.c)

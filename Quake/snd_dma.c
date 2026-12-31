@@ -1310,15 +1310,7 @@ static void GetSoundtime (void)
 	soundtime = snd_buffers*fullsamples + samplepos/shm->channels; // QVR: file scope (was a static)
 }
 
-void S_ExtraUpdate (void)
-{
-	S_MixJoin (); // QVR
-	if (snd_noextraupdate.value)
-		return;		// don't pollute timings
-	S_Update_();
-}
-
-#include "vr/iw/snd_dma_mixjob.c" // QVR: the mix-ahead painted on the thread pool (moved out as it was)
+#include "vr/iw/snd_dma_mixjob.c" // QVR: the mix-ahead painted on the thread pool (S_MixKick: S_ExtraUpdate's place, removed)
 
 static void S_Update_ (void)
 {

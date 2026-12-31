@@ -51,7 +51,7 @@ static void S_MixTraceFlush (void)
 }
 
 // QVR: the mix-ahead painted on the thread pool while the screen updates (snd_mixasync; vr/vr_audio.cpp VR_SndJobPost;
-// docs/vr-port/archive/ROUND22.md, "Sound mix off the render path"), where R_RenderScene's S_ExtraUpdate painted it
+// docs/vr-port/archive/ROUND22.md, "Sound mix off the render path")
 static void S_MixJob (void *unused)
 {
 	const double t0 = Sys_DoubleTime ();
@@ -68,21 +68,17 @@ static void S_MixJob (void *unused)
 	snd_mixstats.queuemax = q_max (snd_mixstats.queuemax, queued);
 }
 
-void S_MixKick (qboolean extra)
+// The frame's one mix, posted before the screen update (host.c). Nothing posted (the pool's mix off, no thread pool):
+// S_Update paints on the main thread (S_MixLeftToPool).
+void S_MixKick (void)
 {
 	int		i, playing = 0;
 	channel_t	*ch;
 
-	if (snd_mixstats.posted || snd_noextraupdate.value)
-		return; // (one on the pool at a time: the render's call finds the screen update's posted)
+	if (snd_mixstats.posted || snd_noextraupdate.value || !snd_mixasync.value || !sound_started || snd_blocked > 0)
+		return;
 	if (CL_SeatDesk () > 0 && CL_SeatIndex () != 0)
 		return; // (mixedseats: the desk seat's view being drawn: the mix is the headset player's, S_Update's)
-	if (!snd_mixasync.value || !sound_started || snd_blocked > 0)
-	{
-		if (extra)
-			S_ExtraUpdate ();
-		return;
-	}
 	// The playing sounds' samples in memory, at the head of the cache's LRU: a load is the main thread's (S_LoadSound
 	// off it only looks), and every channel playing has its sound loaded already (S_StartSound), so this finds them.
 	for (i = 0, ch = snd_channels; i < total_channels; i++, ch++)
@@ -96,11 +92,7 @@ void S_MixKick (qboolean extra)
 	snd_mixstats.posttime = Sys_DoubleTime (); // (deepquest4: its time in the pool's queue)
 	snd_mixstats.posted = VR_SndJobPost (S_MixJob) != 0;
 	if (!snd_mixstats.posted)
-	{
-		if (extra)
-			S_ExtraUpdate (); // (no thread pool)
-		return;
-	}
+		return; // (no thread pool)
 	snd_mixstats.kicks++;
 	VR_SndPrecacheStress (playing); // QVR: (vr_snd_precache_test's frame, while the mix paints; else nothing)
 }
