@@ -76,9 +76,10 @@ bool VR_CU_ItemFloats (Ent self)
 	return qc::CU_Rules () != 0.0f && copperFloats (self);
 }
 
-// Dropped to the floor (PlaceItem) it found none. Copper's boxes are wider than ours and its biosuit's reaches less far
-// down, so a map may have put it on a ledge ours slips off, or with ours in the floor: with Copper's. A key or a rune stays
-// in the level whatever comes. False: it goes.
+// Dropped to the floor (PlaceItem) it found none. Copper's boxes are wider than ours, a weapon's and its biosuit's reach
+// less far down, and it drops the whole box where ours (VR_DropToFloor) looks along five lines, so a map may have put it on
+// a ledge ours slips off, on a clip brush the lines go through, or with ours in the floor: with Copper's box, swept as a
+// solid's. A key or a rune stays in the level whatever comes. False: it goes (Copper's would, too).
 bool VR_CU_ItemDrops (Ent self, float wasZ)
 {
 	QCPP_VM ();
@@ -89,12 +90,15 @@ bool VR_CU_ItemDrops (Ent self, float wasZ)
 	const glm::vec3 lo = self->mins;
 	const glm::vec3 hi = self->maxs;
 	const bool corner = lo.x == 0.0f;
-	const float down = corner ? lo.z : qbi::max_ (lo.z, -8.0f);
+	const float down = self->classname == QS ("item_artifact_envirosuit") ? -8.0f : lo.z > -8.0f ? 0.0f : lo.z;
+	const float solid = self->solid;
 	bi::setsize (self,
 	             corner ? glm::vec3 (0.0f, 0.0f, down) : glm::vec3 (-16.0f, -16.0f, down),
 	             corner ? glm::vec3 (32.0f, 32.0f, 56.0f) : glm::vec3 (16.0f, 16.0f, down + 56.0f));
 	const game::SelfScope scope (self);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	const bool found = bi::droptofloor () != 0.0f;
+	self.set (&qfields::solid, solid);
 	bi::setsize (self, lo, hi);
 	glm::vec3 place = self->origin;
 	if (found)

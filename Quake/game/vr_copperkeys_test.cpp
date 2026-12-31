@@ -974,6 +974,15 @@ Ent itemNamed (const char* name)
 	return e;
 }
 
+// an item that only Copper's box finds a floor for, still where the map put it (our boxes stand centred: 16 units off)
+void checkPlaced (const char* cls, float x, float y)
+{
+	Ent e = ofClass (cls);
+	while (e != globals ().world && (qbi::fabs (e->origin.x - x) > 20.0f || qbi::fabs (e->origin.y - y) > 20.0f))
+		e = bi::find (e, fld::classname, Str::engine (cls));
+	checkText (e != globals ().world, "%s at %g %g is there", cls, x, y);
+}
+
 // each item of this name: how many there are, how many of them can be seen
 struct Seen
 {
@@ -1004,6 +1013,7 @@ void hiddenKeysStep (Ent p)
 	{
 		case 1:
 			check (silver && gold && !there (silver) && !there (gold), "d1m9: its silver key and its gold key are hidden");
+			checkPlaced ("item_rockets", 1980.0f, -976.0f);
 			bi::localcmd (Str::engine ("save copperkeys_items\nload copperkeys_items\n"));
 			next (1.5f);
 			return;
@@ -1033,6 +1043,7 @@ void droppedKeyStep (Ent p)
 	if (ck.step == 1)
 	{
 		checkText (there (key) && key->origin.z == -1964.0f, "d2m6's gold key hangs (%g, -1964)", key->origin.z);
+		checkPlaced ("weapon_supernailgun", 200.0f, -2760.0f);
 		fire (p, "droopkey");
 		next (3.0f);
 		return;
