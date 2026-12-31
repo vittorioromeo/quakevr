@@ -2913,23 +2913,36 @@ struct FrameChoice
 {
     bool on{false};
     int  frame{-1};
-};
-FrameChoice halfRes[MAX_SPLITSEATS]; // seat-shared: one a seat, by the view's
 
-// Whether this frame's particles are drawn at half size (vr_particle_halfres): for every view (the eyes alike), when
-// they would cover enough of the first one to pay for blending them in (and clearing their target): from a view and a
-// half of them, until under one.
-[[nodiscard]] bool halfResThisFrame(const gfx::ParticleSplit& split, const FirstEye& eye)
-{
-    FrameChoice& c = halfRes[eye.seat];
-    if (c.frame != host_framecount)
+    [[nodiscard]] constexpr bool choose(int now, auto covers)
     {
-        c.frame               = host_framecount;
-        const float threshold = c.on ? 1.f : 1.5f;
-        c.on = vr_particle_halfres_force.value != 0.f || largeCover(split, eye, threshold) >= threshold;
+        if (frame != now)
+        {
+            frame = now;
+            on    = covers(on ? 1.f : 1.5f);
+        }
+        return on;
     }
-    return c.on;
-}
+};
+FrameChoice halfRes[MAX_SPLITSEATS]; // seat-shared: one per seat, selected by its view
+
+static_assert([]
+{
+    FrameChoice seats[2];
+    int         samples = 0;
+    auto        view    = [&](int seat, int frame, r_viewkind_t kind, float area)
+    {
+        const auto covers = [&](float threshold)
+        {
+            ++samples;
+            return area >= threshold;
+        };
+        return R_IsRootView(kind) && seats[seat].choose(frame, covers);
+    };
+    return !view(0, 1, R_VIEW_PORTAL, 4.f) && view(0, 1, R_VIEW_EYE, 1.5f) && !view(1, 1, R_VIEW_FLAT, 1.2f) &&
+           view(0, 1, R_VIEW_EYE, 0.f) && !view(0, 2, R_VIEW_STILL, 0.f) && view(0, 3, R_VIEW_SPECTATOR, 1.f) &&
+           samples == 3;
+}());
 
 // How many times over this frame's particles cover the view: each one's square (its middle's, not its streak) where
 // it is on the screen, in views (not what the scene hides of them).
@@ -3082,12 +3095,14 @@ void gather(r_view_t& v)
     const bool allowHalf = d.retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
     // A view through a gate and a still have a camera and a size of their own, not the eyes': they neither make nor
     // take the frame's choices, and draw their particles at full size, each blended in turn.
-    if (d.inView && v.kind != R_VIEW_PORTAL && v.kind != R_VIEW_STILL)
+    if (d.inView && R_IsRootView(v.kind))
     {
         const FirstEye eye = firstEye(v);
         // (Also in the densest frames: at 2784 an eye 1.4 against 5.0 ms at full size, archive/ROUND22.md "Half
         // resolution in the densest frames".)
-        d.half = distances && allowHalf && halfResThisFrame(d.split, eye);
+        d.half = distances && allowHalf && halfRes[eye.seat].choose(host_framecount, [&](float threshold) {
+            return vr_particle_halfres_force.value != 0.f || largeCover(d.split, eye, threshold) >= threshold;
+        });
         if (loggedFrame != host_framecount && profile::systems::frameLogOn())
         {
             loggedFrame = host_framecount;
