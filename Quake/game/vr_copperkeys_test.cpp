@@ -19,6 +19,7 @@
 //      hanging until a target_drop (d2m6), back after `wait` as often as `count` says (d1m5, d1m4), brought back by a
 //      trigger (d1m2), or kept away by one (udob6); (e1m1) none of it in another map.
 //   42 Dwell's keys (worldspawn `worldtype` 3 to 5: d1m4, d2m4, d2m6): each in its model, and no locked door silent.
+//   43 (d1m5, loaded again with Enemy Count) the copies of its monsters fire no target.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -1341,6 +1342,38 @@ void dwellKeysStep (Ent)
 	finish ();
 }
 
+// ---- 43: with Enemy Count, its copies fire nothing: what counts a fight's dead would end it early
+
+void copiesStep (Ent)
+{
+	QG_VIEW& g = globals ();
+	if (ck.step == 1)
+	{
+		// (copied as the map loads)
+		bi::localcmd (Str::engine ("vr_run_enemycount 2\nmap d1m5\n"));
+		ck.left = 1;
+		next (10.0f);
+		return;
+	}
+	int copies = 0;
+	int firing = 0;
+	int originals = 0;
+	for (Ent e = bi::nextent (g.world); e != g.world; e = bi::nextent (e))
+	{
+		if (e->vr_run_kind.empty ())
+			continue;
+		const bool more = !e->cu_target2.empty () || !e->cu_target3.empty () || !e->cu_target4.empty ();
+		const bool copy = e->vr_run_copy != 0.0f;
+		copies += copy;
+		firing += copy && (more || !e->target.empty () || !e->killtarget.empty ());
+		originals += more && !copy;
+	}
+	checkText (originals == 2, "d1m5 with Enemy Count: %d monsters with more than one target (2)", originals);
+	checkText (copies > 20 && firing == 0, "... %d copies (over 20), %d of them with a target (0)", copies, firing);
+	bi::localcmd (Str::engine ("vr_run_enemycount 0\n"));
+	finish ();
+}
+
 struct Scene
 {
 	const char* map;
@@ -1395,6 +1428,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	}
 	if (ck.scene == 42)
 		ck.map = dwellKeysStep;
+	if (ck.scene == 43)
+		ck.map = copiesStep;
 	next (0.0f);
 }
 

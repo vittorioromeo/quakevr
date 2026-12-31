@@ -206,6 +206,9 @@ float VR_RunEnemyCount_Place (Ent self, float k, Ent orig)
 				self.set (&qfields::vr_run_copy, k);
 				self.set (&qfields::target, QS (""));
 				self.set (&qfields::killtarget, QS (""));
+				self.set (&qfields::cu_target2, QS (""));
+				self.set (&qfields::cu_target3, QS (""));
+				self.set (&qfields::cu_target4, QS (""));
 				qc::AD_ForgetDeathTarget (self);
 				return 1.0f;
 			}
@@ -261,6 +264,13 @@ float VR_RunEnemyCount_Check (float xCount)
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
+		if (QCPP_SEQ (E (e)->classname, QS ("vr_spawner")))
+		{
+			// (a Copper map's, with its monster's keys: the one it holds is there itself, the rest as they are counted)
+			alive = alive + (E (e)->count > 1.0f ? E (e)->count - 1.0f : -1.0f);
+			e = bi::nextent (Ent (e)).ofs ();
+			continue;
+		}
 		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		float t1 = E (e)->MG_deferred;
 		if (t0 || t1 ||
@@ -340,9 +350,11 @@ float VR_RunEnemyCount_Check (float xCount)
 				        (qbi::vlen (E (o)->origin - E (e)->origin) < 400.0f);
 				o = bi::nextent (Ent (o)).ofs ();
 			}
-			if ((!near_) || stuck || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
+			const bool fires = QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")) ||
+			                   qc::VR_CU_MoreTargets (Ent (e));
+			if (!near_ || stuck || fires)
 			{
-				if (!near_ || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
+				if (!near_ || fires)
 				{
 					ok = 0.0f;
 				}
