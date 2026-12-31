@@ -483,7 +483,55 @@ seat::SharedWorld<za::Vector<int>, seat::Replication::Authoritative> referrers{"
     return true;
 }
 
-void sweepWeaponInsts()
+// Weapon UIDs survive delays. Never use this for recycling edict numbers: a late
+// clear could wipe out the next occupant. The world reset drops outstanding UIDs.
+class WeaponRemovals
+{
+    za::InPlaceVector<int, 256> pending;
+
+    static bool write(sizebuf_t& msg, int uid)
+    {
+        if (msg.maxsize - msg.cursize < 6)
+        {
+            return false;
+        }
+        MSG_WriteByte(&msg, svc_quakevr);
+        MSG_WriteByte(&msg, QVR_SVC_WEAPONGONE);
+        MSG_WriteLong(&msg, uid);
+        return true;
+    }
+
+public:
+    [[nodiscard]] bool submit(sizebuf_t& msg, int uid)
+    {
+        if (pending.empty() && write(msg, uid))
+        {
+            return true;
+        }
+        // Even a full retry costs at most 1.5 KiB of the next frame's broadcast.
+        if (pending.size() == pending.capacity())
+        {
+            return false; // leave the record for the next sweep
+        }
+        pending.pushBack(uid);
+        return true;
+    }
+
+    void retry(sizebuf_t& msg)
+    {
+        za::SizeT sent = 0;
+        while (sent < pending.size() && write(msg, pending[sent]))
+        {
+            ++sent;
+        }
+        if (sent)
+        {
+            pending.erase(pending.begin(), pending.begin() + static_cast<za::PtrDiffT>(sent));
+        }
+    }
+};
+
+void sweepWeaponInsts(WeaponRemovals& removals)
 {
     const FieldOffsets& f = fields();
     if (!bindings().isVrProgs || f.wi_uid < 0 || f.weaponinst < 0 || !sv.active)
@@ -541,14 +589,14 @@ void sweepWeaponInsts()
         {
             continue;
         }
+        if (vrProtocol() && !removals.submit(sv.reliable_datagram, static_cast<int>(uid)))
+        {
+            // No referrer: weaponInstsKept will force a retry even if nothing else changes.
+            Con_DPrintf("weapon removal backlog full, retrying next frame\n");
+            return;
+        }
         Con_DPrintf("weapon #%d gone (its record %d freed: nothing has it)\n", static_cast<int>(uid), i);
         ED_Free(e);
-        if (vrProtocol() && sv.reliable_datagram.cursize + 6 <= sv.reliable_datagram.maxsize)
-        {
-            MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
-            MSG_WriteByte(&sv.reliable_datagram, QVR_SVC_WEAPONGONE);
-            MSG_WriteLong(&sv.reliable_datagram, static_cast<int>(uid));
-        }
     }
 }
 
@@ -679,9 +727,10 @@ struct ScopedRoom
 // Framing, per-entity messages and tracers are assembled once for the world before recipient filtering.
 struct DatagramBuffers
 {
-    BroadcastRoom broadcastRoom;
-    ScopedRoom    scopedRoom;
-    TracerBatch   tracerBatch;
+    BroadcastRoom  broadcastRoom;
+    ScopedRoom     scopedRoom;
+    TracerBatch    tracerBatch;
+    WeaponRemovals weaponRemovals;
 };
 seat::SharedWorld<DatagramBuffers, seat::Replication::Authoritative> datagrams{"broadcast buffers"};
 
@@ -2198,6 +2247,46 @@ void reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the ba
 // retransmit, B12b).
 void netReliableTest_f()
 {
+    if (Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "cleanup"))
+    {
+        WeaponRemovals removals;
+        testkit::Tally tally;
+        const auto     check = tally.named("weapon_cleanup");
+        byte           data[6]{};
+        sizebuf_t      msg{};
+        msg.data    = data;
+        msg.maxsize = 6;
+        msg.cursize = 6;
+        check(removals.submit(msg, 1) && msg.cursize == 6, "full buffer");
+        removals.retry(msg);
+        msg.cursize = 1;
+        removals.retry(msg);
+        check(removals.submit(msg, 2) && msg.cursize == 1, "five bytes cannot split a removal");
+        for (int id = 1; id <= 2; ++id)
+        {
+            msg.cursize = 0;
+            removals.retry(msg);
+            check(msg.cursize == 6 && data[0] == svc_quakevr && data[1] == QVR_SVC_WEAPONGONE && data[2] == id &&
+                      !data[3] && !data[4] && !data[5],
+                  "ordered retry");
+        }
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(!msg.cursize && removals.submit(msg, 3) && msg.cursize == 6 && data[2] == 3, "exact fit once");
+        bool queued = true;
+        for (int id = 4; id < 260; ++id)
+            queued &= removals.submit(msg, id);
+        check(queued && !removals.submit(msg, 260), "backpressure leaves the next record for another sweep");
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(msg.cursize == 6 && data[2] == 4 && removals.submit(msg, 260), "sweep resumes after a retry");
+        removals    = {};
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(!msg.cursize, "no cross-world removal");
+        tally.verdict("weapon_cleanup");
+        return;
+    }
     if (!sv.active || Cmd_Argc() < 3)
     {
         Con_Printf("vr_net_reliable_test <player entity> <bytes>: a reliable message of that size to his client\n");
@@ -3948,6 +4037,7 @@ extern "C" void VR_UpdatePlacedEntities()
 
 extern "C" void VR_ServerFrameBegin()
 {
+    datagrams.get().weaponRemovals.retry(sv.reliable_datagram);
     qvr::heldpose::placeBots();         // (bots3: each bot's weapons as every client draws them)
     qvr::meleeshow::serverFrameBegin(); // (Show Melee Arcs: the last frame's swings for remote clients forgotten)
 }
@@ -3956,7 +4046,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
 {
     QVR_TRACY_SCOPE(zoneFrameEnd, "VR server frame end"); // (profiling builds only, as the steps' zones)
     QVR_TRACY_CALL("sv end: weapon insts",
-                   sweepWeaponInsts()); // the weapons' records nothing has any more: freed, their ids gone
+                   sweepWeaponInsts(
+                       datagrams.get().weaponRemovals)); // the weapons' records nothing has any more: freed, their ids gone
     QVR_TRACY_CALL("sv end: tips", tips::serverFrame()); // the map tips whose entity is gone (before its slot is reused)
 
     // Paused (!worldRan: single player's menu or console, `pause`, the ragdoll tool's or Rig Studio's hold) the world

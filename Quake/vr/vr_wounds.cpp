@@ -271,8 +271,8 @@ struct Surface
 struct WoundScratch
 {
     Surface    surface; // wound() consumes one target at a time, alongside its splats
-    SplatList  splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
-    SplatList  blown;  // a blow's spatter put on the side of what struck (facingBlow)
+    SplatList  splats;  // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
+    SplatList  blown;   // a blow's spatter put on the side of what struck (facingBlow)
     PaintQueue pending, drawing;
     za::Vector<LaterPaint> later;
     int                    nextOwn{0};
@@ -4253,7 +4253,7 @@ void parseWeaponGone()
     {
         Con_Printf("wounds: received weapon #%d gone\n", ev.num);
     }
-    if (enabled() && events.size() < 1024) // (past a full frame's wounds: never lost to them)
+    if (enabled()) // Like parseClear, cleanup must survive a full frame of cosmetic wounds.
     {
         events.pushBack(ev);
     }
