@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
+#include "decls/base.h"
 #include "decls/copper_cu_t.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -282,29 +283,26 @@ float cu_changelevel_check_coop ()
 }
 
 // copper/cu_t_level.qc:393
+// QVR: our player's level change (client.cpp), as our trigger_changelevel's: Copper's own left our player, who knows
+// nothing of its intermission, in it for good.
 void cu_changelevel_do (Ent self)
 {
 	QCPP_FN (cu_changelevel_do);
 	if (G->coop || G->deathmatch)
 	{
-		game::bprint (E (G->other)->netname, QS (" exited the level\n"));
+		game::bprint (E (G->cu_activator)->netname, QS (" exited the level\n"));
 	}
-	G->cu_nextmap = self->map;
-	if (QI (QCPP_SNE (self->message, game::Str {})))
-	{
-		G->cu_inter_text = self->message;
-	}
+	G->nextmap = self->map;
+	G->MG_intermissiontext = self->message;
 	if ((float)((int)self->spawnflags & (int)1.0f) && (G->deathmatch == 0.0f))
 	{
-		qc::cu_GotoNextMap ();
+		qc::GotoNextMap ();
 		return;
 	}
-	if (qc::cu_changelevel_check_coop () != 0.0f)
-	{
-		self.set (&qfields::think, game::Fn (fnum::cu_execute_changelevel));
-		self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
-		self.set (&qfields::nextthink, G->time + VR_LevelExitFade ()); // (the view covered first)
-	}
+	self.set (&qfields::think, game::Fn (fnum::execute_changelevel));
+	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
+	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
+	self.set (&qfields::nextthink, G->time + VR_LevelExitFade ()); // (the view covered first)
 }
 
 // copper/cu_t_level.qc:424

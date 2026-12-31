@@ -811,7 +811,8 @@ void ExitIntermission ()
 	G->intermission_running = G->intermission_running + 1.0f;
 	if (G->intermission_running == 2.0f)
 	{
-		if (qc::MG_WorldCampaign () &&
+		// (MG_intermissiontext: also the `message` of an exit in a Copper map)
+		if ((qc::MG_WorldCampaign () || qc::CU_Rules ()) &&
 		    ((bi::strlen (G->MG_intermissiontext) > 0.0f) || (bi::strlen (E (G->world)->endtext) > 0.0f)))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
@@ -1114,6 +1115,12 @@ void changelevel_touch ()
 	{
 		G->MG_intermissiontext = E (G->self)->endtext;
 	}
+	if (qc::CU_Rules () != 0.0f)
+	{
+		// (a page after the level's statistics, not a line on the screen as it is touched)
+		G->MG_intermissiontext = E (G->self)->message;
+		game::self ().set (&qfields::message, game::Str {});
+	}
 	if (qc::MG1_Campaign () && QCPP_SEQ (E (G->world)->model, QS ("maps/mgend.bsp")))
 	{
 		G->serverflags = 0.0f;
@@ -1146,6 +1153,13 @@ void trigger_changelevel (Ent self)
 	}
 	qc::InitTrigger (self);
 	self.set (&qfields::touch, game::Fn (fnum::changelevel_touch));
+	// Copper's TRIGGER_FIRST: closed until something triggers it (Underdark Overbright's udob2 and udob6)
+	if (qc::CU_Rules () && ((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_TRIGGER_FIRST))
+	{
+		self.set (&qfields::solid, qk::SOLID_NOT);
+		self.set (&qfields::cu_think1, game::Fn (fnum::SUB_Null));
+		self.set (&qfields::use, game::Fn (fnum::cu_trigger_reactivate));
+	}
 }
 
 // client.qc:891
