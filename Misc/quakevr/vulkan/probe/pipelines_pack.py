@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""pipelines_pack.py -- a set of the game's converted shader programs as two files for probe_pipelines.
+"""pipelines_pack.py -- the game's shader programs as sets of two files for probe_pipelines.
 
-  python pipelines_pack.py                       the Quest 3's set and the PC's, each as glslang left it and after spirv-opt -O
-  python pipelines_pack.py --sets quest3 --converted DIR --corpus FILE
-  python pipelines_pack.py --packs quest=DIR,pc=DIR    the game's own shaders.qvkpack in these folders (pack.py), as sets quest_pack and pc_pack: a
-                                                       program that reads which eye it draws is there twice, for one view and for both
+  python pipelines_pack.py                             quest_pack and pc_pack: the packs that pack.py makes of this tree's shaders
+  python pipelines_pack.py --packs quest=DIR,pc=DIR    the shaders.qvkpack in these folders instead, as <name>_pack
 
-Input: a dump of the game's programs (docs/vr-port/vulkan/MAP_SHADERS.md section 2: corpus.json) turned into SPIR-V by
-glsl_to_vk.py (its --out folder: report.json, <key>.<stage>.spv and, with --opt, <key>.<stage>.opt.spv), for Vulkan 1.1 and
-with at most 128 bytes of push constants, so that a Quest Pro takes them too:
-
-  python ../glsl_to_vk.py --sdk F:/QVR-Work/gpulight/VulkanSDK --programs DUMP/corpus.json --stages DUMP/corpus --out DIR --spirv-val --opt
+A program that reads which eye it draws is there twice, for one view and for both.
 
 Output, in scratch/probe/build/<platform>/pipelines/shaders/: <set>.bin, all modules one after the other, and <set>.txt:
 
@@ -21,22 +15,18 @@ Output, in scratch/probe/build/<platform>/pipelines/shaders/: <set>.bin, all mod
   input <location> <scalar><components>                    vertex attributes
   output <location> <scalar><components>
 
-The state is a plausible one, by the program's name: the game's own states aren't in the dump. The class says which pass
+The state is a plausible one, by the program's name: the game's own states aren't in the pack. The class says which pass
 it draws in (docs/vr-port/vulkan/MAP_FRAME.md section 2); probe_pipelines knows the formats and samples of each.
 """
 import argparse
-import json
-import os
 import re
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
 import spirv_reflect
 from build_probe import OUT, PLATFORMS, TREE
-
-DUMP = Path(os.environ.get("QVR_SHADER_DUMP", TREE / "scratch" / "shaderdump"))
-SETS = {"quest3": "es_quest3", "pc": "pc_vr"}
 
 # (name, class, blend, depth): the first pattern that is found in "family|defines" wins. Depth: rw, r (tested only), - (none).
 STATES = [
@@ -62,18 +52,6 @@ def state_of(name, outputs, views):
     if [o[1:3] for o in outputs] == [("float", 4), ("float", 1)]:
         group, blend, depth = "oit", "oit", "r"
     return group, blend, depth
-
-
-def programs_of(corpus, report, wanted):
-    """The set's distinct programs in the order in which the game linked them."""
-    converted = {tuple(sorted(p["source"].items())): p for p in report["programs"]}
-    found = {}
-    for p in corpus["programs"]:
-        if p["set"] == wanted:
-            key = tuple(sorted((e, f"{h}.{e}") for e, h in p["stages"].items()))
-            one = found.setdefault(key, {"name": p["name"], "views": 2 if p["mv"] else 1, "drawn": False, "stages": converted[key]["stages"]})
-            one["drawn"] = one["drawn"] or p["used"] is not None
-    return list(found.values())
 
 
 def pack(programs, code):
@@ -153,24 +131,18 @@ def programs_of_pack(path, names):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--sets", default="quest3,pc")
-    parser.add_argument("--corpus", type=Path, default=DUMP / "corpus.json")
-    parser.add_argument("--converted", type=Path, default=TREE / "scratch" / "shaderdump" / "vk11", help="glsl_to_vk.py's output")
-    parser.add_argument("--packs", default="", help="<name>=<folder with a shaders.qvkpack>, comma separated, instead of the converted sets")
+    parser.add_argument("--packs", default="", help="<name>=<folder with a shaders.qvkpack>, comma separated (default: packs made here)")
     arguments = parser.parse_args()
-    if arguments.packs:
-        text = (TREE / "Quake" / "shaders" / "programs.txt").read_text(encoding="utf-8")
-        names = {m[1]: m[2].split(",")[0].strip() for m in re.finditer(r"^program (\w+)[^#\n]*#\s*([^\n]+)", text, re.M)}
-        for name, _, folder in (one.partition("=") for one in arguments.packs.split(",")):
-            programs, codes = programs_of_pack(Path(folder) / "shaders.qvkpack", names)
-            write(f"{name}_pack", *pack(programs, codes.__getitem__))
-        return 0
-    corpus = json.loads(arguments.corpus.read_text(encoding="utf-8"))
-    report = json.loads((arguments.converted / "report.json").read_text(encoding="utf-8"))
-    for name in arguments.sets.split(","):
-        programs = programs_of(corpus, report, SETS[name])
-        for label, suffix in ((name, ""), (f"{name}_opt", ".opt")):
-            write(label, *pack(programs, lambda name, suffix=suffix: (arguments.converted / f"{name}{suffix}.spv").read_bytes()))
+    packs = dict(one.split("=", 1) for one in arguments.packs.split(",") if one)
+    if not packs:
+        packs = {platform: OUT / "build" / "packs" / platform for platform in ("quest", "pc")}
+        for platform, folder in packs.items():
+            subprocess.run([sys.executable, str(TREE / "Misc" / "quakevr" / "vulkan" / "pack.py"), "--platform", platform, "--out", str(folder)], check=True)
+    text = (TREE / "Quake" / "shaders" / "programs.txt").read_text(encoding="utf-8")
+    names = {m[1]: m[2].split(",")[0].strip() for m in re.finditer(r"^program (\w+)[^#\n]*#\s*([^\n]+)", text, re.M)}
+    for name, folder in packs.items():
+        programs, codes = programs_of_pack(Path(folder) / "shaders.qvkpack", names)
+        write(f"{name}_pack", *pack(programs, codes.__getitem__))
     return 0
 
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """run_pipelines.py -- a whole set of the game's shader programs through probe_pipelines, in runs of under a minute.
 
-  python run_pipelines.py --on windows,quest,linux --set quest3               every program once, nothing cached
-  python run_pipelines.py --on quest --set quest3 --cache cold,warm           into a cache file, then again from that file
-  python run_pipelines.py --on windows --set pc --threads 1,4,8 --validation  other thread counts; under the layer (no times)
-  python run_pipelines.py --on windows --set pc --salt 7,7                    twice the same bytes: the driver's own cache
-  python run_pipelines.py --on quest --serial 2G0Y... --set quest3 --device11 which headset; as a Vulkan 1.1 device
+  python run_pipelines.py --on windows,quest,linux --set quest_pack               every program once, nothing cached
+  python run_pipelines.py --on quest --set quest_pack --cache cold,warm           into a cache file, then again from that file
+  python run_pipelines.py --on windows --set pc_pack --threads 1,4,8 --validation  other thread counts; under the layer (no times)
+  python run_pipelines.py --on windows --set pc_pack --salt 7,7                    twice the same bytes: the driver's own cache
+  python run_pipelines.py --on quest --serial 2G0Y... --set quest_pack --device11 which headset; as a Vulkan 1.1 device
 
 A run that doesn't come to the set's end is followed by another from the program where it stopped; after a crash or a
 hang from the program behind the one that was being made, which is listed as crashed. Several threads: whichever of
@@ -154,7 +154,7 @@ def show(result, times):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--on", default="windows")
-    parser.add_argument("--set", default="quest3", help="quest3, pc, quest3_opt, pc_opt; pipelines_pack.py --packs: quest_pack, pc_pack: comma separated")
+    parser.add_argument("--set", default="quest_pack", help="pipelines_pack.py's sets, quest_pack, pc_pack: comma separated")
     parser.add_argument("--threads", default="1")
     parser.add_argument("--cache", default="none", help="none, cold (writes a cache file), warm (reads what cold wrote): comma separated, in this order")
     parser.add_argument("--salt", default="", help="comma separated: a pass each (default: one, with bytes that no driver has seen)")

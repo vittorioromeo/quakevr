@@ -19,7 +19,6 @@ Options: --shaders <folder>       other texts (default Quake/shaders)
          --textures table|own     a block's textures from the table (default), or as samplers in a set of the draw's own, 3
          --settings constant|baked  the settings as a specialisation constant (default), or also a copy of the code for each `bake` word
          --report <json>          everything known of each program
-         --converted              test the historical GL corpus, with its old view layouts and per-eye fields
          --jobs N, --force (compile all again)
 
 programs.txt (# starts a comment):
@@ -498,7 +497,7 @@ def members_of(t):
     return [n for m in t[2] for n in (m[0], *members_of(m[2]))] if t[0] == "s" else []
 
 
-def check_stage(s, bad, settings, converted=False):
+def check_stage(s, bad, settings):
     """The bindings against the prelude's, the textures against their fields. Errors go to bad(place, what). settings: programs.txt's."""
     info, place = s.info, s.text.place
     slots = {}
@@ -536,12 +535,10 @@ def check_stage(s, bad, settings, converted=False):
         other = slots.setdefault((where, n), name)
         if other != name:
             bad(place(name), f"{shown}: {other} has that one")
-    # The converted GL dump tests compilation only. It still carries the original per-eye
-    # copies, including those in draw blocks. Every live Vulkan variant must use QvrEyes.
-    if not converted:
-        for t in [b["type"] for b in info["bindings"] if b["what"] in ("uniform", "buffer") and not is_prelude(b["name"], b["set"], b["binding"])] + ([info["block"]["type"]] if info["block"] else []):
-            for name in sorted({*members_of(t)} & {*EACH_EYES}):
-                bad(place(name), f"{name}: each eye has its own, in the prelude's QvrEyes: use common/stereo_views.glsl's {name.removeprefix('Frame')}, or name another view's otherwise")
+    # No per-eye copies, not in draw blocks either: every variant uses QvrEyes.
+    for t in [b["type"] for b in info["bindings"] if b["what"] in ("uniform", "buffer") and not is_prelude(b["name"], b["set"], b["binding"])] + ([info["block"]["type"]] if info["block"] else []):
+        for name in sorted({*members_of(t)} & {*EACH_EYES}):
+            bad(place(name), f"{name}: each eye has its own, in the prelude's QvrEyes: use common/stereo_views.glsl's {name.removeprefix('Frame')}, or name another view's otherwise")
     fields = {f[0]: f for f in info["block"]["type"][2]} if info["block"] else {}
     for name, kinds in info["textures"]:
         if name not in s.text.textures:
@@ -864,7 +861,6 @@ def main(argv=None):
     ap.add_argument("--textures", choices=("table", "own"), default="table")
     ap.add_argument("--settings", choices=("constant", "baked"), default="constant")
     ap.add_argument("--report")
-    ap.add_argument("--converted", action="store_true")
     ap.add_argument("--jobs", type=int, default=min(12, os.cpu_count() or 4))
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args(argv)
@@ -883,7 +879,7 @@ def main(argv=None):
     tool = [os.path.join(HERE, "pack.py"), os.path.join(HERE, "pack_spirv.py")]
     made = [os.path.join(out, n) for n in ("qvk_programs.h", "qvk_pack_data.h", "shaders.qvkpack")]
     cache_path = os.path.join(out, "cache.bin")
-    options = [platform, args.ship, args.no_tests, args.textures, args.settings, args.converted, root, os.environ.get("VULKAN_SDK"), os.environ.get("QVR_VULKAN_SDK")]
+    options = [platform, args.ship, args.no_tests, args.textures, args.settings, root, os.environ.get("VULKAN_SDK"), os.environ.get("QVR_VULKAN_SDK")]
     cache = {}
     if not args.force:
         try:
@@ -982,9 +978,9 @@ def main(argv=None):
         if picked and not picked.search(p.name):
             continue
         for number, chosen, only in lst.variants(p):
-            # Keep the depth readback ID reserved and the same generated headers in both builds.
-            unused = p.name == "depth_bits" or (args.no_tests and p.name.startswith(("forms_", "test_")))
-            if (unused and not args.converted) or (only and only != platform and (platform == "quest" or args.ship)):
+            # The self-tests keep their numbers: the generated headers are the same in both builds.
+            unused = args.no_tests and p.name.startswith(("forms_", "test_"))
+            if unused or (only and only != platform and (platform == "quest" or args.ship)):
                 elsewhere.add(number)
             defines = defines_of(p, chosen)
             for a in p.axes:
@@ -1030,7 +1026,7 @@ def main(argv=None):
 
     done = [s for s in stages.values() if s.info]
     for s in done:
-        check_stage(s, bad, lst.settings, args.converted)
+        check_stage(s, bad, lst.settings)
     relaxed = [s for s in done if "QVR_MP" in s.text.words]
     if platform == "quest" and relaxed and not any(s.info["relaxed"] for s in relaxed):
         bad(shown(relaxed[0].text.name) + ":1", "QVR_MP is in the texts and no value is RelaxedPrecision")
@@ -1089,7 +1085,7 @@ def main(argv=None):
                 elif first["binding"] != b["binding"]:
                     bad(s.text.place(name), f"{name}: the view's number {first['binding']} in {first['stage'].text.name}, {b['binding']} here")
                 # One number is one block for the whole game. Block 2 is each effect's own (DESIGN.md, 4); the core's self-test has made-up ones.
-                if b["binding"] != VIEW_BLOCKS.index("OWN") and not p.name.startswith("test_") and not (args.converted and b["binding"] < 2):
+                if b["binding"] != VIEW_BLOCKS.index("OWN") and not p.name.startswith("test_"):
                     there = parts.setdefault(b["binding"], (name, s))
                     if there[0] != name:
                         bad(s.text.place(name), f"{name}: set 0, binding {b['binding']}: {there[0]} has that one, in {there[1].text.place(there[0])}")

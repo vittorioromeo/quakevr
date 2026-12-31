@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Read back live and baked decals, including a growing array, and exercise moving, cut brushes.
-Run after building the port and vkref. One game at a time, with validation and the core's checker.
+The Quest's path is held to the PC's. One game at a time, with validation and the core's checker.
 
 SLOTS=6 python Misc/quakevr/vulkan/decals_check.py --tree vkf3 --lane 5
 """
 import argparse
-import os
 from pathlib import Path
 import re
 
@@ -24,14 +23,13 @@ ARENA = "map vrarena;wait30;god;vr_arena_test 16;wait600;vr_arena_xray_shown"
 
 def run(side, name, script):
     log = side.run(name, PRE + script, draw=True)
-    if not side.ref:
-        buffers.check("PIPELINE MISSED" not in log and "write after" not in log.lower(), f"{name}, {side.form}: pipelines and upload order")
+    buffers.check("PIPELINE MISSED" not in log and "write after" not in log.lower(), f"{name}, {side.form}: pipelines and upload order")
     return log
 
 
 def marks(side, dense):
     name = "grown" if dense else "marks"
-    who = f"{name}, {'reference' if side.ref else side.form}"
+    who = f"{name}, {side.form}"
     out = Path(side.out)
     files = [out / f"{name}{i}.bin" for i in range(4)]
     live = out / f"{name}_live.bin"
@@ -93,7 +91,6 @@ def compare(ref, images, who, exact):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", default=Path(__file__).resolve().parents[3].name)
-    parser.add_argument("--ref", default="vkref")
     parser.add_argument("--exact", action="store_true", help="require bitwise equality of the filtered bakes too")
     parser.add_argument("--lane", type=int, default=5)
     parser.add_argument("--only", default="", help="regex of marks, grown, motion or arena")
@@ -105,10 +102,7 @@ def main():
     if not cases:
         parser.error("no matching cases")
     for name in cases:
-        if name in ("marks", "grown"):
-            os.environ["QVR_REF_FILES"] = "@" + (tree / "Quake/ported.txt").as_posix()
-            ref = marks(buffers.Side(args, "pc", True, args.lane), name == "grown")
-            os.environ.pop("QVR_REF_FILES")
+        pc = None
         for form in ("pc", "quest"):
             side = buffers.Side(args, form, False, args.lane)
             if name == "arena":
@@ -118,7 +112,10 @@ def main():
                 motion(side)
             else:
                 images = marks(side, name == "grown")
-                compare(ref, images, f"{form} {name}", args.exact)
+                if pc is None:
+                    pc = images
+                else:
+                    compare(pc, images, f"{form} {name}", args.exact)
     print(f"decals: {buffers.passed} passed, {buffers.failed} failed")
     return int(buffers.failed != 0)
 

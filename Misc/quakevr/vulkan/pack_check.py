@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 """pack_check.py -- the shader pack tool's own check.
 
-    python Misc/quakevr/vulkan/pack_check.py [forms] [faults] [c] [again] [list] [all] [--out <folder>] [--jobs N]
+    python Misc/quakevr/vulkan/pack_check.py [forms] [faults] [c] [again] [--out <folder>] [--jobs N]
 
 forms   the texts in Quake/shaders for PC and Quest, textures from the table and in their own set, settings as a constant and baked: they compile,
         pass spirv-val; each texture field's kind and number type is in the pack; the Quest's is medium precision and the PC's isn't
 faults  planted faults, one at a time: each is refused, with the file and the line
 c       qvk_programs.h as C11 and C++20, a struct that disagrees is refused by its assert; vk/vk_pack.c reads what pack.py wrote
 again   nothing changed: nothing done; one text changed: only its stages are compiled; what a second pack changed is found
-list    the live Vulkan list against the historical OpenGL dump, by name and defines
-all     the historical OpenGL dump and extra source-derived programs through glsl_to_vk.py --prelude and pack.py for both platforms
-        (use forms for the current Vulkan shaders)
-list and all need --dump <the folder with corpus.json and corpus/>. Without a word: the first four, about 25 seconds.
+Without a word: all four, about 25 seconds.
 """
 import argparse
 import concurrent.futures
@@ -402,7 +399,7 @@ def read_back(name, out):
 
 def test_omissions(out):
     # The release and development executables share the ID space. Only the code may disappear.
-    names = ("forms_fixture", "scene", "test_fixture", "depth_bits", "finish")
+    names = ("forms_fixture", "scene", "test_fixture", "finish")
     programs = "".join(f"program {n} vs=full.vert fs={n}.frag\n" for n in names)
     texts = {n + ".frag": FRAG + f"void main() {{ o = vec4(in_uv, {i}.0, 1.0); }}\n" for i, n in enumerate(names)}
     for platform in ("pc", "quest"):
@@ -418,7 +415,7 @@ def test_omissions(out):
             code = modules(folder, data)
             packs.append({p["name"]: (i, code[p["code"][1]]) for i, p in data["programs"].items()})
         dev, release = packs
-        say(headers[0] == headers[1] and dev.keys() == set(names) - {"depth_bits"} and
+        say(headers[0] == headers[1] and dev.keys() == set(names) and
             release == {n: dev.get(n) for n in ("scene", "finish")},
             f"{platform}: excluding self-tests preserves the header, program numbers and game modules")
 
@@ -544,9 +541,8 @@ def again(out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", nargs="*", choices=["forms", "faults", "c", "again", "list", "all", []])
+    ap.add_argument("what", nargs="*", choices=["forms", "faults", "c", "again", []])
     ap.add_argument("--out", default=os.path.join(REPO, "build", "pack_check"))
-    ap.add_argument("--dump")
     ap.add_argument("--jobs", type=int, default=6)
     args = ap.parse_args()
     what = args.what or ["forms", "faults", "c", "again"]
@@ -561,11 +557,6 @@ def main():
         in_c(out)
     if "again" in what:
         again(out)
-    import pack_check_all
-    if "list" in what:
-        pack_check_all.check_list(args.dump, say)
-    if "all" in what:
-        pack_check_all.check(out, args.dump, args.jobs, say, build, report, read_back)
     print(f"pack_check: {'PASSED' if not failed else f'FAILED, {len(failed)} wrong'} ({time.perf_counter() - start:.0f} s)")
     return 1 if failed else 0
 

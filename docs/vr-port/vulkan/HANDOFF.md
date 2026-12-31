@@ -111,7 +111,7 @@ unmeasured: turned brush props add their indices again for each light (466-554, 
 10. H1's rest: `temporal_check.py`, `eyes.py`, `portal_check.py`, desktop gate pictures, `decals_check.py`, HDR and Reflex, the Linux window check (it misses a `vr_triangles` pipeline), 28 warm-list
     lines that name no program on the Quest.
 11. On a real headset: hand clock, `vr_eyecheck`, high-memory maps, loading panel, suspend and resume, the sign of SpaceWarp's motion, a faint dotted 1-pixel line at ad_magna's edge.
-12. Merge `next` with `Misc/quakevr/vulkan/merge_next.py`, then tidy (comments naming old shader files, file renames in a commit of their own, the migration's tools last).
+12. Merge `next`, then tidy (comments naming old shader files, file renames in a commit of their own). The migration's tools left the tree on 2026-12-31.
     The user plays an evening flat and in VR before it lands on `next`.
 
 Tried and dropped, don't repeat without a new reason: levels of detail for models; a position-only vertex stream for the world (`scratch/posstream_dropped.patch`); marks and

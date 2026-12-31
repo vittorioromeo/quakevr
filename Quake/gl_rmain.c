@@ -1148,6 +1148,12 @@ void R_ViewUploads (r_view_t *v, bool gathered)
 	VR_WindFrame (r_framedata.wind); // QVR: the map's gusts of wind (vr/vr_wind.cpp)
 	COMPILE_TIME_ASSERT (bolt_rows, Q_COUNTOF (r_framedata.bolt) == QVR_BOLT_SEGMENTS);
 	VR_LightningFrame (r_framedata.flash, r_framedata.bolt); // QVR: lightning (vr/vr_lightning.cpp)
+	// QVR: shaders/common/constants.glsl has these numbers of C's written out: change both
+	COMPILE_TIME_ASSERT (glsl_lights, MAX_DLIGHTS == 64 && MAX_LIGHTSTYLES == 64 && QVR_WORLD_LIT_SPHERES == 16);
+	COMPILE_TIME_ASSERT (glsl_tiles, LIGHT_TILES_X == 32 && LIGHT_TILES_Y == 16 && LIGHT_TILES_Z == 32);
+	COMPILE_TIME_ASSERT (glsl_brushes, MAX_BMODEL_INSTANCES == 1024 && QVR_MARK_STILL == 0x7fffffffu);
+	COMPILE_TIME_ASSERT (glsl_world, WORLDSHADER_SOLID == 0 && WORLDSHADER_ALPHATEST == 1 && WORLDSHADER_WATER == 2);
+	COMPILE_TIME_ASSERT (glsl_alias, ALIASSHADER_DITHER == 1 && ALIASSHADER_NOPERSP == 2);
 	R_FrameBlock ((byte *) qvk_ptr (v->set.block[QVK_VB_FRAME]));
 	if (lightbytes > v->set.storage[QVK_VS_LIGHTS].size)
 		Sys_Error ("A gather added lights after R_PushDlights");

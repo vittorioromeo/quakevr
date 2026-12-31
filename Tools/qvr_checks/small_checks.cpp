@@ -152,14 +152,6 @@ int checkTuneSet(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/tune_set_check.py", Args{}, out);
 }
 
-// no_opengl: a file of Quake/ that names a gl* function, a GL_* constant or type of OpenGL's: the renderer is Vulkan's
-// on every platform (Quake/vk). Misc/quakevr/vulkan/ledger.py --check has the names. Skipped without Python.
-int checkNoOpenGl(const Ctx& ctx, const Args& args, Out& out)
-{
-    (void)args;
-    return runPython(ctx, "Misc/quakevr/vulkan/ledger.py", Args{"--check"}, out);
-}
-
 // iw_markers: every hunk of our changes to the original Ironwail files carries a QVR marker (IRONWAIL_ISOLATION.md;
 // B1-B9 are 100% marked). Misc/quakevr/iw_diff.py --check --strict lists the unmarked ones. Skipped without Python.
 int checkIwMarkers(const Ctx& ctx, const Args& args, Out& out)

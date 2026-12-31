@@ -1,6 +1,6 @@
-"""The headset's 2D canvas (menus and console, drawn into an image of their own, their alpha read by the panel's draw) compared
-between a tree and the OpenGL reference: colours and alpha. No flat scene shows it, nor QVK_BLEND_CANVAS, its blend.
-  python canvas_check.py <tree> [--ref vkref] [--jobs 1] [--lane 4] [--pre "commands"] [--out <folder for the raw images>] [--keep-ref]
+"""The headset's 2D canvas (menus and console, drawn into an image of their own, their alpha read by the panel's draw): it is drawn
+and, with --ref, colours and alpha are another checkout's (an earlier build). No flat scene shows it, nor QVK_BLEND_CANVAS, its blend.
+  python canvas_check.py <tree> [--ref <tree>] [--jobs 1] [--lane 4] [--pre "commands"] [--out <folder for the raw images>] [--keep-ref]
 Ends with "canvas_check: N passed, M failed" and exit code 1 if one failed. --keep-ref: the last run's reference again."""
 import argparse
 import os
@@ -34,26 +34,26 @@ def run(tree, lane, out, pre):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("tree")
-    p.add_argument("--ref", default="vkref")
-    p.add_argument("--jobs", type=int, choices=(1, 2), default=2, help="run the port and reference sequentially with 1")
-    p.add_argument("--lane", type=int, help="port lane (reference uses the next one)")
+    p.add_argument("--ref", default="", help="another tree, built: its canvas is compared with")
+    p.add_argument("--jobs", type=int, choices=(1, 2), default=2, help="run the tree and the reference sequentially with 1")
+    p.add_argument("--lane", type=int, help="the tree's lane (the reference uses the next one)")
     p.add_argument("--pre", default="")
     p.add_argument("--out", default="F:/QVR-Work/vktrees/canvas_check")
     p.add_argument("--keep-ref", action="store_true")
     a = p.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    mine, ref = "%s/%s" % (a.out, a.tree), "%s/%s" % (a.out, a.ref)
-    fresh = [mine] if a.keep_ref else [mine, ref]
+    mine, ref = "%s/%s" % (a.out, a.tree), "%s/ref_%s" % (a.out, a.ref)
+    fresh = [mine] if a.keep_ref or not a.ref else [mine, ref]
     for path in (f"{o}_{name}.bin" for o in fresh for name, _ in SHOTS):
         open(path, "wb").close()  # (an old run's picture must not stand in for one that this run didn't write)
     lane, reflane = (45, 89) if a.lane is None else (a.lane, a.lane + 1)
     with ThreadPoolExecutor(a.jobs) as pool:
-        jobs = [pool.submit(run, a.tree, lane, mine, a.pre)] + ([] if a.keep_ref else [pool.submit(run, a.ref, reflane, ref, a.pre)])
+        jobs = [pool.submit(run, a.tree, lane, mine, a.pre)] + ([] if a.keep_ref or not a.ref else [pool.submit(run, a.ref, reflane, ref, a.pre)])
         for line in (line for j in jobs for line in j.result()):
             print("   ", line[:200])
     failed = 0
     for name, _ in SHOTS:
-        x, y = (np.fromfile("%s_%s.bin" % (o, name), np.uint8) if os.path.isfile("%s_%s.bin" % (o, name)) else np.empty(0, np.uint8) for o in (ref, mine))
+        x, y = (np.fromfile("%s_%s.bin" % (o, name), np.uint8) if os.path.isfile("%s_%s.bin" % (o, name)) else np.empty(0, np.uint8) for o in (ref if a.ref else mine, mine))
         ok, said = False, "%d bytes in the reference, %d here" % (x.size, y.size)
         if x.size and x.size == y.size:
             x, y = x.reshape(-1, 4), y.reshape(-1, 4)

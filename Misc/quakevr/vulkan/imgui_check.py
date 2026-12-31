@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""imgui_check.py <tree> [draw] [pictures] [resize] [edit] [hdr] [--hdr-screen] [--ref vkref] [--forms plain,mobile] [--out folder] [--keep-ref]: Dear ImGui's
-windows, drawn over qvk (piece F7's check), under the validation layer.
+"""imgui_check.py <tree> [draw] [pictures] [resize] [edit] [hdr] [--hdr-screen] [--forms plain,mobile] [--out folder]: Dear ImGui's
+windows, drawn over qvk, under the validation layer.
 
   draw      the game's own `vr_imgui_draw_test`: lists drawn into pictures of its own and read back
-  pictures  the tools' windows on the flat screen compared with the reference's: the Texture Studio's list, its large picture, its paint
+  pictures  the tools' windows on the flat screen, the same in both forms: the Texture Studio's list, its large picture, its paint
             view and screens, the Weather Studio's map, the Loadout Studio
   resize    a window open while the game's window changes its size, is minimised and brought back, on a desktop of its own
             (own_desktop.py): never on the author's
@@ -11,14 +11,13 @@ windows, drawn over qvk (piece F7's check), under the validation layer.
   hdr       PC: the Texture Studio in the real RGBA16F window target, resolved to SDR even without an HDR screen
             (--hdr-screen: also require an HDR swapchain and a switch back to SDR)
 
-Only the windows' own files draw in the reference beside those of the tree's Quake/ported.txt. Every part also fails if a pipeline of ImGui's
+Every part also fails if a pipeline of ImGui's
 isn't in pipelines.txt. Ends with "imgui_check: PASS" or what failed."""
 import argparse
 import os
 import re
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -47,7 +46,7 @@ SHOTS = (("weather", "vr_weatherstudio;wait30"),
          ("screens", "vr_texstudio screens slipbotsd;wait30"),
          ("paint", "vr_texstudio paint slipside;wait30"),
          ("texels", "vr_texstudio over 8 8 40;wait30"))  # (sharp, zoomed in: its texels far larger than the screen's. It leaves ImGui's mouse there: last, or tips come up)
-# The weather's map lies below its window's lower edge; the reference's has no command that scrolls there: its colours alone are checked.
+# The weather's map lies below its window's lower edge: its colours alone are checked.
 MAP = "vr_texstudio close;setpos 0 900 100 0 90 0;wait2;vr_weatherstudio map;wait30;screenshot;wait2"
 
 
@@ -115,22 +114,11 @@ def pictures(a, form):
     env, words = layer(form, a.lane)
     out = "%s/%s" % (a.out, form)
     os.makedirs(out, exist_ok=True)
-    refs = ["%s/ref_%s.png" % (a.out, name) for name, _ in SHOTS]
     waits, lacking = patient(a, "pictures", form)
-    with ThreadPoolExecutor(a.jobs) as pool:
-        mine = pool.submit(shoot, a.tree, a.lane, words + " " + FLAT + waits, env)
-        ref = None
-        if not (a.keep_ref or form != a.forms.split(",")[0]) or not all(map(os.path.isfile, refs)):
-            mask = "@%s/%s/Quake/ported.txt" % (golden.AGENTS, a.tree)
-            ref = pool.submit(shoot, a.ref, a.lane + 1, FLAT, dict(os.environ, SLOTS="6", QVR_LANE=str(a.lane + 1), QVR_REF_FILES=mask))
-        log, ended, got = mine.result()
-        if ref:
-            reflog, refended, want = ref.result()
-            check(refended and len(want) >= len(SHOTS), "the reference's pictures")
-            for path, p in zip(refs, want):
-                Image.fromarray(p.astype(np.uint8)).save(path)
-        else:
-            want = [np.asarray(Image.open(p).convert("RGB")).astype(np.int16) for p in refs]
+    log, ended, got = shoot(a.tree, a.lane, words + " " + FLAT + waits, env)
+    first = a.forms.split(",")[0]
+    a.shown = got if form == first else a.shown
+    want = a.shown
     check(ended, "the game ended by itself")
     if check(len(got) == len(SHOTS) + 1, "%d pictures of %d" % (len(got), len(SHOTS) + 1)):
         Image.fromarray(got[-1].astype(np.uint8)).save("%s/weathermap.png" % out)
@@ -141,14 +129,14 @@ def pictures(a, form):
               "the weather's map: %d pixels of the open ground, %d of water, north of you, %d without a sky" % (ground.sum(), water.sum(), none.sum()))
     for (name, _), x, y in zip(SHOTS, want, got):
         Image.fromarray(y.astype(np.uint8)).save("%s/%s.png" % (out, name))
-        if not check(x.shape == y.shape, "%s: %s in the reference, %s here" % (name, x.shape, y.shape)):
+        if not check(x.shape == y.shape, "%s: %s in %s, %s here" % (name, x.shape, first, y.shape)):
             continue
         m = golden.measure(x, y, 8)
         Image.fromarray(np.concatenate([x, y, np.clip(np.abs(x - y) * 8, 0, 255)], axis=1).astype(np.uint8)).save("%s/%s_diff.png" % (out, name))
         check(m["over"] <= LIMIT and m["luma_b"] > 1, "%-8s max %d, over 8: %.3f%%, mean %.4f, brightness %.1f and %.1f" % (
             name, m["max"], m["over"] * 100, m["mean"], m["luma_a"], m["luma_b"]))
-    same = ["%s = %s" % (SHOTS[i][0], SHOTS[k][0]) for k in range(len(SHOTS)) for i in range(k) if k < min(len(got), len(want)) and
-            (np.array_equal(got[i], got[k]) or np.array_equal(want[i], want[k]))]
+    same = ["%s = %s" % (SHOTS[i][0], SHOTS[k][0]) for k in range(len(SHOTS)) for i in range(k) if k < len(got) and
+            np.array_equal(got[i], got[k])]
     check(not same, "no two of the pictures are the same: %s" % same)
     listed(text_of(lacking), "pictures", form)
     validated(log, "pictures " + form)
@@ -230,13 +218,10 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tree")
     p.add_argument("parts", nargs="*", default=[])
-    p.add_argument("--ref", default="vkref")
     p.add_argument("--lane", type=int, default=63)
-    p.add_argument("--jobs", type=int, choices=(1, 2), default=2, help="run the port and reference sequentially with 1")
     p.add_argument("--hdr-screen", action="store_true", help="also test switching the hidden window to HDR on capable displays")
     p.add_argument("--forms", default="plain,mobile")
     p.add_argument("--out", default="F:/QVR-Work/vktrees/imgui_check")
-    p.add_argument("--keep-ref", action="store_true")
     a = p.parse_args()
     for part in a.parts or ["draw", "pictures", "resize", "edit", "hdr"]:
         for form in a.forms.split(","):

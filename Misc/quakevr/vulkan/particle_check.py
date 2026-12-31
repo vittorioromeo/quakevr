@@ -1,7 +1,7 @@
-"""Compare particle raster counts to GL and check the soft sprite, sun and direct passes.
+"""Compare particle raster counts between the PC's, multiview and mobile paths and check the soft sprite, sun and direct passes.
 
 Run with python Misc/quakevr/vulkan/particle_check.py TREE [--validate] [--lane N].
-All four runs are serial. The mock uses a fixed eye size, no foveation and no dynamic scaling.
+All three runs are serial. The mock uses a fixed eye size, no foveation and no dynamic scaling.
 """
 import argparse
 import os
@@ -38,37 +38,29 @@ def require(ok, message):
 
 
 def run(args, profile):
-    tree = args.ref if profile == "reference" else args.tree
-    golden.prepare_lane(tree, "qbase", args.lane)
+    golden.prepare_lane(args.tree, "qbase", args.lane)
     root = Path(golden.AGENTS) / args.tree
     out = root / "scratch/particle_check"
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, QVR_LANE=str(args.lane))
     env.setdefault("SLOTS", "6")
-    extra = []
-    script = COMMON
-    if profile == "reference":
-        env["QVR_REF_FILES"] = f"@{root.as_posix()}/Quake/ported.txt"
-    else:
-        script += "vr_multiview %d;" % int(profile == "multiview")
-        extra = ["-vkrecordpipelines", (out / (profile + ".txt")).as_posix()]
-        if profile == "mobile":
-            extra.append("-vkmobile")
-        if args.validate:
-            from probe.build_probe import SDK
-            env.update(VK_LOADER_LAYERS_DISABLE="~implicit~", VK_INSTANCE_LAYERS="VK_LAYER_KHRONOS_validation",
-                       VK_LAYER_VALIDATE_SYNC="1", VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC="1", VK_ADD_LAYER_PATH=str(SDK / "Bin"))
-            extra.append("-vkdebug")
+    script = COMMON + "vr_multiview %d;" % int(profile == "multiview")
+    extra = ["-vkrecordpipelines", (out / (profile + ".txt")).as_posix()]
+    if profile == "mobile":
+        extra.append("-vkmobile")
+    if args.validate:
+        from probe.build_probe import SDK
+        env.update(VK_LOADER_LAYERS_DISABLE="~implicit~", VK_INSTANCE_LAYERS="VK_LAYER_KHRONOS_validation",
+                   VK_LAYER_VALIDATE_SYNC="1", VK_LAYER_SYNCVAL_SHADER_ACCESSES_HEURISTIC="1", VK_ADD_LAYER_PATH=str(SDK / "Bin"))
+        extra.append("-vkdebug")
     script += COUNTS
     if profile in ("pc", "mobile"):
         script += PASSES
     if profile == "mobile":
         script += DIRECT
     script += "echo PARTICLES_DONE;toggleconsole;quit"
-    cmd = [golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Full", "-Script", script, "-Timeout", "180",
-           "-Filter", "COUNT_|total .*shaded|CHECK_|END_|PASS |PARTICLES_DONE|validation|Unknown command|VUID-|Host_Error"]
-    if extra:
-        cmd += ["-ExtraArgs", " ".join(extra)]
+    cmd = [golden.BASH, golden.KIT + "/run.sh", args.tree, "-Draw", "-Full", "-Script", script, "-Timeout", "180",
+           "-Filter", "COUNT_|total .*shaded|CHECK_|END_|PASS |PARTICLES_DONE|validation|Unknown command|VUID-|Host_Error", "-ExtraArgs", " ".join(extra)]
     result = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     log = result.stdout + result.stderr
     path = out / (profile + ".log")
@@ -96,13 +88,12 @@ def run(args, profile):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("tree")
-    parser.add_argument("--ref", default="vkref")
     parser.add_argument("--lane", type=int, default=golden.FIRST_LANE)
     parser.add_argument("--validate", action="store_true")
     args = parser.parse_args()
-    ref = run(args, "reference")
-    for profile in ("pc", "multiview", "mobile"):
-        require(run(args, profile) == ref, profile + " particle raster counts")
+    pc = run(args, "pc")
+    for profile in ("multiview", "mobile"):
+        require(run(args, profile) == pc, profile + " particle raster counts")
     print("particle_check PASS")
 
 

@@ -93,6 +93,7 @@ seat::PerSeat<burnfx::SeatDraw, seat::Lifetime::Client, seat::Replication::Local
     "vr_amb_moss draws"}; // seat-shared: an entry a seat (burncost: its view's last draw, vr_burnfx_seats_test)
 constexpr float STRAND_FIRE = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE   = 5.f;  // seconds a fallen piece lies before it shrinks away
+static_assert(MOSS_PUSHERS == 24 && MOSS_DLIGHTS == 8, "constants.glsl has these numbers written out: change both");
 
 // The levels (vr_moss 1..3): density, length, draw distance, ribbon segments.
 constexpr float LEVEL_DISTANCE[3] = {500.f, 800.f, 1200.f};

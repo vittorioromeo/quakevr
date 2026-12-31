@@ -352,8 +352,6 @@ program envmap vs=lighting/envmap.vert fs=lighting/envmap.frag   # vr envmap
 program scene_distances vs=common/fullscreen.vert fs=scene/distances.frag   # vr scene distances
     axis SAMPLES one many
     define MULTISAMPLED 1 if SAMPLES=many
-# Reserved for numbering and conversion tests. Frame readback now copies from the depth image.
-program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readback depth bits
 
 # ---- the whole picture
 

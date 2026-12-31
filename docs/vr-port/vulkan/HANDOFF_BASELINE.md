@@ -44,7 +44,7 @@ mock headset. A real headset can't be used yet (G1), nor does the Quest's app dr
 
 | Check | Result |
 |---|---|
-| Windows build with all source checks (`build.sh`), `pipelines.py`, `shader_move.py`, `ledger.py`, each `--check`, `clang_checks.py format` | pass; 151 files ported, no GL name in them |
+| Windows build with all source checks (`build.sh`), `pipelines.py --check` (and two tools of the migration), `clang_checks.py format` | pass; 151 files ported, no GL name in them |
 | A short game in e1m1 (`check.py <tree> --no-build --only "^$"`) | OK |
 | `selftest.py` objects, draws, copies, queries, checker, record, on windows and mobile | PASS, 0 validation errors |
 | `allpasses.py --on plain` | OK: 84 views, 0 wrong, 0 validation errors |
@@ -90,8 +90,8 @@ The whole of it: [DESIGN.md](DESIGN.md), the contract that every piece is writte
 - **GL's rows everywhere** (row 0 is the bottom); only a pass into an image that the runtime or the window shows is flipped, by the core. Depth stays reversed.
 - **Three frames in flight**, own allocator, deletion always deferred, the main thread records everything.
 - **Devices:** PC and Linux Vulkan 1.3; every Quest, and `-vkmobile` on a PC, a 1.1 device with 13 extensions asked for by name. `-vkmobile` lets a PC draw as the weakest Quest does.
-- **While the port runs**, GL calls of unported files go to a null GL (`gl_null.c`) that draws nothing. `Quake/ported.txt` names the finished files: a GL name in one of them fails the build.
-- **Parity is proven by pictures:** `golden.py` draws a scene with the port and with the reference, which is masked to the files in `ported.txt`. At most 0.2 % of the pixels may be off by over 8 of 255, PSNR at least 38.
+- **While the port runs**, GL calls of unported files go to a null GL (`gl_null.c`) that draws nothing. (Both are gone: the port is done.)
+- **Parity is proven by pictures:** `golden.py` draws a scene with two builds (while the port ran, the port and the OpenGL reference) and compares them. At most 0.2 % of the pixels may be off by over 8 of 255, PSNR at least 38.
 
 ## The plan
 
@@ -114,7 +114,7 @@ others: `mail/<ID>.md`. What each landing brought: [PROGRESS.md](PROGRESS.md).
 ## The twelve joined pieces: what each still needs
 
 All twelve are on `agent/vulkan`, build together and draw. **None has been through its whole path** (built, reviewed by someone who didn't write it, mended, checked once more, landed). To finish one:
-`git merge agent/vulkan` in its tree (a fast-forward), do what stands below, let a second agent review it, then `vk_land.sh`, which writes its line in PROGRESS.md. "By reading" means nobody has run it.
+`git merge agent/vulkan` in its tree (a fast-forward), do what stands below, let a second agent review it, then land it with a line in PROGRESS.md. "By reading" means nobody has run it.
 
 ### D1, the world and brush models (tree vkd1): built, review cut off half way
 
@@ -209,20 +209,21 @@ All twelve are on `agent/vulkan`, build together and draw. **None has been throu
    repeated, a minute a run) and the intermittent one ("Known and open", first line): everything else is compared by pictures.
 3. Finish the twelve, two to four at a time, **D1, E2, D3, D2 first**: nearly all others stand on them. Then E5, E10, E1, E4, C6, F7, G5, B6.
 4. Then wave 6, the chains first: **G1** (OpenXR), **E6** (shadows) and **F2**, then D4, E8, E7 (these three make the largest part of the picture that is missing), G0, E3, and the rest.
-5. Once `next` has moved: `python Misc/quakevr/vulkan/merge_next.py` on a piece's branch; settle what it lists as FIRST, `--continue`, then `--reference`. It stood at `next` 7de6d55636; `next` had three commits more on 2026-12-26.
-6. At a quiet hour: OpenGL's speed on the PC, which nothing has measured yet. `bash C:/OHWorkspace/qvr-kit/build.sh vkref --lto`, then `python Misc/quakevr/vulkan/pc_ab.py run --label vk_pc_gl --tree gl=vkref --tree twin=vkref` and
-   `... report --label vk_pc_gl`. It claims the whole PC.
+5. Once `next` has moved: merge it on a piece's branch. It stood at `next` 7de6d55636; `next` had three commits more on 2026-12-26.
+6. At a quiet hour: OpenGL's speed on the PC, which nothing had measured then (since done: [GL_NUMBERS.md](GL_NUMBERS.md)).
 
-## How a piece goes
+## How a piece went
 
-1. Tree: `bash Misc/quakevr/vulkan/vk_agent.sh vk<id>` (about 3 minutes). It branches `agent/vk<id>` from `agent/vulkan`; the trees are junctions to `F:/QVR-Work/vktrees/`.
-2. Read `mail/<ID>.md` and the piece's row. Port its files whole, take their lines out of `r_hooks_stub.c`, add them to `ported.txt`, new pipelines to `pipelines.txt`.
+The scripts of this section left the tree on 2026-12-31, with the lists `ported.txt` and `not_drawn.txt`.
+
+1. Tree: it branches `agent/vk<id>` from `agent/vulkan`; the trees are junctions to `F:/QVR-Work/vktrees/`.
+2. Read `mail/<ID>.md` and the piece's row. Port its files whole, take their lines out of `r_hooks_stub.c`, new pipelines to `pipelines.txt`.
 3. Run the row's check against the masked reference, and validation on the PC and with `-vkmobile`.
 4. **Let someone who did not write it review it and plant faults.** It is worth its price: it found real faults in every piece, among them checks that could not fail.
 5. Mend, answer every point of the mail (the last line starts with `DONE`), correct DESIGN.md where the piece showed it wrong, write what later pieces must know at the end of their mail.
-6. Land: `SLOTS=6 bash Misc/quakevr/vulkan/vk_land.sh <tree> <ID> "<one line>"`. It merges, builds, plays a short game and takes the merge back if one of them fails.
+6. Land: merge, build, play a short game, and take the merge back if one of them fails.
 
-The three prompts that did this are in `Misc/quakevr/vulkan/piece_workflow.js`: a script for Claude Code's workflows; for any other agent take its texts by hand. Times measured: building a piece 1 to 4.5 hours, the
+Times measured: building a piece 1 to 4.5 hours, the
 review about 25 minutes, mending and landing about an hour; no landed piece needed a second review. Every landing makes the others merge and check again, so twelve at once cost much more than four.
 
 ## What we learnt
@@ -265,17 +266,14 @@ In `Misc/quakevr/vulkan/`; each says at its top what it does and how to call it.
 
 | Tool | For |
 |---|---|
-| `golden.py` (scenes: `golden_scenes.py`) | pictures against the reference: `record --tree vke5 --label a`, `record --tree vkref --label ref_a --files <tree>/Quake/ported.txt`, `compare ref_a a` |
+| `golden.py` (scenes: `golden_scenes.py`) | pictures of one build against another's: `record --tree vulkan --label ref_a`, `record --tree vke5 --label a`, `compare ref_a a` |
 | `selftest.py <objects, draws, copies, queries, checker, record, window>` | the core by itself, on windows, mobile, linux, quest |
 | `allpasses.py`, `eyes.py` | the list of passes, one eye and two, the mock headset |
 | `world_buffers.py`, `textures_check.py`, `temporal_check.py`, `profile_check.py`, `imgui_check.py`, `canvas_check.py`, `window_check.py` | one piece's subject each |
-| `ledger.py` | which file still speaks GL and whose it is; `--check` for `ported.txt` |
-| `pipelines.py`, `pack.py`, `pack_check.py`, `shader_move.py` (never without an option) | pipelines and shaders |
+| `pipelines.py`, `pack.py`, `pack_check.py` | pipelines and shaders |
 | `lavapipe.py`, `quest_ab.py`, `pc_ab.py`, `core_speed.py`, `replay/replay.py` | Linux, speed on Quest and PC, a recorded frame |
-| `merge_next.py`, `vk_agent.sh`, `vk_land.sh`, `piece_workflow.js` | the work itself |
 
 - Reference pictures: `C:/OHWorkspace/qvr-kit/bases/vulkan_golden/`. Validation layer in a game: `C:/OHWorkspace/qvr-agents/vkw4/scratch/game_val.py`. The Vulkan SDK: `F:/QVR-Work/gpulight/VulkanSDK`.
-- `F:/QVR-Work/vktrees/vkb4_out/dump3` and `vkb5_out/same` are needed by `shader_same.py`: never delete them.
 - On this PC only, not in git: `C:/OHWorkspace/qvr-agents/vulkan/scratch/design/` (the joining's scripts `join_auto.py`, `both.py`, `take.py`; `push_check.py`: what a push would show to the world), and the trial branches `agent/vke1_try`, `agent/vke4_try`, `agent/vke2_look`; and in each tree's `scratch/` its
   worker's own test scripts and, as `rev_*`, its reviewer's.
 
@@ -325,7 +323,7 @@ it again;** no piece needs it to land. What is known: [PROBES_QUESTPRO.md](PROBE
 ## Done means
 
 - [ ] All 50 pieces in `PROGRESS.md`, each with its check passed.
-- [ ] No GL left: `ledger.py --check`, and the game builds and runs on Windows, Linux and Quest without it.
+- [ ] No GL left, and the game builds and runs on Windows, Linux and Quest without it.
 - [ ] Section 10's table filled in: no scenario slower by over 5 % and 0.05 ms, at p50 or p99.
 - [ ] No validation errors on the PC and with `-vkmobile`; the suites show no new failure against `next`.
 - [ ] The author has played an evening in the headset and one on the flat screen.

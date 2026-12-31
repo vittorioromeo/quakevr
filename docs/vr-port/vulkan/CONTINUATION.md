@@ -1,7 +1,7 @@
 # Vulkan verification after the handoff
 
 The development branch is `agent/vulkan`. The reference for the comparisons below is
-`agent/vkref` with its file mask selected from `Quake/ported.txt`. A controlled comparison
+`agent/vkref` with its file mask (the mask, its lists and the tools that used it left the tree on 2026-12-31). A controlled comparison
 excludes named effects that are still missing. A pass there covers the tested subset only.
 Use the current [handoff](HANDOFF.md) for outstanding work and [the earlier handoff](HANDOFF_BASELINE.md) for the baseline.
 
@@ -141,9 +141,9 @@ Both renderers found 407 marker pixels on the right with the fixed seeds.
 
 ## Models, timing, and dynamic resolution
 
-- Validate the models with `python Misc/quakevr/vulkan/models_check.py --lane 41 --pool`.
-  The joined build passed all 32 checks. Its 1,216 mesh parts (15,551,710 bytes) match
-  the reference. The 3D preparation test compares the worker output with the main thread.
+- Validate the models with `python Misc/quakevr/vulkan/models_check.py --lane 41`.
+  The joined build passed all 32 checks. Its 1,216 mesh parts (15,551,710 bytes) matched
+  the OpenGL reference (`--pool`, gone with it). The 3D preparation test compares the worker output with the main thread.
   The alias scope no longer charges nested timers or counts each draw twice.
 - Build both local Android benchmarks with game tests. The ordinary distribution build
   omits the commands that populate the two combat scenes. Apply the same isolated
