@@ -65,7 +65,7 @@ constexpr za::I32 quantMost    = 1 << 30;
 // A box's axes before its centre. Derive presence from the same quantized axis at
 // both ends, including an axis so small that it rounds to zero. No extra flag.
 template <class V>
-constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
+constexpr void visitBox(VrMove::Box& box, const glm::vec3& origin, V& v)
 {
     for (int i = 1; i < 4; ++i)
     {
@@ -326,8 +326,7 @@ struct Counter : movefields::Coverage
         c.touch(m.vr.holsters.angles[i]);
     }
     c.touch(m.impulse); // (a Press: writePress)
-    const auto& [time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr] = m;
-    return c.all(time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr) ? c.n : -1;
+    return c.complete(m) ? c.n : -1;
 }
 
 // The move's values, counted at compile time: a move grown past maxValues would overflow Quant::v (quantize).
