@@ -323,6 +323,8 @@ void list_f()
     }
 }
 
+} // namespace
+
 // The extents of `body`'s hull shapes in its own frame (units; false: none), and the depth of `point` (world units)
 // inside them (the most negative plane distance: > 0 inside; < 0 outside, roughly how far).
 bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth)
@@ -367,6 +369,9 @@ bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* p
     }
     return any;
 }
+
+namespace
+{
 
 // vr_physics_shapes [classname...]: for tests (the reload by contact's collision, archive/ROUND21.md): each such prop's
 // body (its hull's extents in its own frame) against its drawn model's (the server's drawn vertices, as the client
@@ -450,10 +455,7 @@ void shapes_f()
             if (model && isGun(e))
             {
                 const Slot& slot = world->slots[num];
-                pieces(PropHullKey{model,
-                                   static_cast<int>(e->v.frame),
-                                   {slot.mins.x, slot.mins.y, slot.mins.z, slot.maxs.x, slot.maxs.y, slot.maxs.z}},
-                       slot.body);
+                pieces(lyingGunKey(e, modelOf(e), slot.open, slot.mins, slot.maxs), slot.body);
             }
         }
     }
@@ -505,7 +507,9 @@ void shapes_f()
                    depth > 0.f ? "inside" : "outside",
                    za::fabs(depth),
                    za::fabs(depth) * cm);
-        pieces(PropHullKey{hb.key.model, hb.key.mirrored ? -3 : -2, {}}, hb.reach);
+        PropHullKey key = gunKey(hb.key.model);
+        key.frame       = hb.key.mirrored ? mirroredFrame : inHandFrame;
+        pieces(key, hb.reach);
     }
 }
 
@@ -939,6 +943,7 @@ void startup()
     Cmd_AddCommand("vr_physics_mtbench", mtbench_f);
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_ragdrive_test", driveCheck_f);
+    Cmd_AddCommand("vr_box3d_door_test", doorTest_f);
 #endif
     Cmd_AddCommand("vr_physics_blast", blast_f);
     Cmd_AddCommand("vr_physics_sink", sink_f);
@@ -961,6 +966,7 @@ void startup()
     Cmd_AddCommand("vr_physics_portals", portalInfo_f);
     Cmd_AddCommand("vr_physics_portal_sleep_test", portalSleepTest_f);
     Cmd_AddCommand("vr_physics_gun_shapes_test", gunShapesTest_f);
+    Cmd_AddCommand("vr_gun_drops_test", gunDropsTest_f);
     Cmd_AddCommand("vr_box3d_water_test", waterTest_f);
     Cmd_AddCommand("vr_box3d_float_test", floatTest_f);
     Cmd_AddCommand("vr_physics_unsupported", unsupported_f);

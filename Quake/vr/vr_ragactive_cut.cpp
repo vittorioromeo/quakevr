@@ -140,6 +140,7 @@ void startBalance(State& s, const Parts& p, const Context& c, float t, int lostL
     s.pin.fade       = Fade{1.f, 0.f, m.balanceUntil, m.balanceUntil + 0.12f};
     s.death.stepLeg  = -1;
     s.death.woundArm = -1;
+    d.giveSupport    = 0.f; // (the pin alone holds him up: a dying stagger's support on top lifted him off his foot)
 }
 
 // The beat over: the pin lets go, his death animation plays from now (its strengths too); then the hold, the writhe.
@@ -564,6 +565,19 @@ void dismemberFrame(State& s, const Parts& p, const Context& c, float t)
     }
     dismemberPitch(wk, p);
     dismemberBalance(wk, s, p, c, t);
+    if (d.limp && d.airFrom >= 0.0)
+    {
+        // (Blown away: he flails (airFrame), and minds his stump and writhes once he is down. The strengths a writhe or
+        // a curl set are his death's again: off a ledge after them, he was held in their pose as he fell.)
+        m.holdFrom   = t + 0.05f;
+        m.writheFrom = m.writheFrom >= 0.f ? za::max(m.writheFrom, t + 0.05f) : m.writheFrom;
+        m.curling    = false;
+        for (const Channel ch : {Channel::Torso, Channel::Legs})
+        {
+            s.fade[static_cast<za::SizeT>(ch)] = m.deathFade[static_cast<za::SizeT>(ch)];
+        }
+        return;
+    }
     dismemberHand(wk, s, p, c, t);
     dismemberWrithe(wk, s, p, t);
     dismemberCurl(wk, s, p, c, t);
@@ -595,7 +609,24 @@ void cutReaction(State& s, const Parts& p, int joint, bool crawler, const Contex
             Con_Printf("ragdoll: %d beheaded %.2f s into his death: a collapse\n", c.num, t);
         }
         s.base = za::min(s.base, za::clamp(vr_ragdoll_active_headshot.value, 0.f, 1.f));
-        dyingStaggerEnds(s); // (staggering as he died (deaths2): no stagger's pin or support left holding him up)
+        // Staggering as he died: he gives way now, his strengths fading as for any other, with nothing holding him up.
+        if (staggeringToDeath(s))
+        {
+            staggerDies(s, p, c, t, "beheaded");
+        }
+        else if (m.on)
+        {
+            // A limb lost before: his death's strengths again, which fade (the balance's and the writhe's are set anew
+            // each frame, and dismemberFrame stops here).
+            if (m.balanceUntil >= 0.f && m.brokeAt < 0.f)
+            {
+                breakBalance(s, c, t);
+            }
+            s.fade = m.deathFade;
+        }
+        dyingStaggerEnds(s);
+        d.giveSupport = 0.f;
+        s.support     = Fade{0.f, 0.f, 0.f, 0.f};
         if (joint == rig.head)
         {
             headLost(s); // (deaths2: once down, a few weakening spasms)
@@ -623,6 +654,12 @@ void cutReaction(State& s, const Parts& p, int joint, bool crawler, const Contex
     if (!lost)
     {
         return;
+    }
+    // Staggering as he died: he gives way first, so that the strengths and the pose kept below are those of his
+    // collapse (the stagger's own don't fade).
+    if (staggeringToDeath(s))
+    {
+        staggerDies(s, p, c, t, "a limb cut off");
     }
     const bool first = !m.on;
     if (first)

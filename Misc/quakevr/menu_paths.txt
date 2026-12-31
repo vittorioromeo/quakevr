@@ -8232,6 +8232,8 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Water: Floaters and Thrown Hits Test|Advanced Settings > Debug > Tests > Water: Floaters and Thrown Hits Test
 |2|Debug - Tests|Props Asleep in the Air|Advanced Settings > Debug > Tests > Props Asleep in the Air
 |2|Debug - Tests|Props Asleep in the Air Test|Advanced Settings > Debug > Tests > Props Asleep in the Air Test
+|2|Debug - Tests|Dropped Guns' Shapes Test|Advanced Settings > Debug > Tests > Dropped Guns' Shapes Test
+|2|Debug - Tests|Bodies Thrown at Thin Doors Test|Advanced Settings > Debug > Tests > Bodies Thrown at Thin Doors Test
 |2|Debug - Tests|Clear the Piles|Advanced Settings > Debug > Tests > Clear the Piles
 |2|Debug - Tests|Physics Step Time|Advanced Settings > Debug > Tests > Physics Step Time
 |2|Debug - Tests|Explosion Debris Ahead|Advanced Settings > Debug > Tests > Explosion Debris Ahead
@@ -12674,6 +12676,8 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Point-Blank Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Shotgun
 |2|Ragdoll Behaviour Tests|Point-Blank Super Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Super Shotgun
 |2|Ragdoll Behaviour Tests|Rocket|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket
+|2|Ragdoll Behaviour Tests|Super Shotgun on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Super Shotgun on the Run
+|2|Ragdoll Behaviour Tests|Rocket on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket on the Run
 |2|Ragdoll Behaviour Tests|Grenade|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grenade
 |2|Ragdoll Behaviour Tests|Melee Blow|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Melee Blow
 |2|Ragdoll Behaviour Tests|Falling from a Height|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Falling from a Height

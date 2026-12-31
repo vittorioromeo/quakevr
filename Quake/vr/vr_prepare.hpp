@@ -21,8 +21,8 @@
 //   step maps <i> <n> <map>        a map loading (i from 1)
 //   map <map> ok <seconds>         loaded (or "map <map> failed <seconds>": not loaded in time)
 //   result maps ok=<n> failed=<n>
-//   step guns                      on the hub: every weapon a monster can drop, dropped (their convex pieces cut)
-//   result guns read=<n> cut=<n> written=<n> <seconds>
+//   step guns                      on the hub: every weapon's convex pieces cut and written
+//   result guns read=<n> cut=<n> written=<n> <seconds>   (the counts: the maps' own before it too)
 //   step models                    on the hub: every model and monster limb precached (their skins' normal maps)
 //   result models <models> <limbs> <seconds>
 //   step campaigns <i> <n> <folder>  an installed campaign with a game folder of its own (dopa, mg1, mg3) made active

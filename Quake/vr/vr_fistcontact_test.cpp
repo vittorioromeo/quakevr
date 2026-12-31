@@ -1,7 +1,8 @@
 // vr_fistcontact_test: held::fistContact's gap and inside test against a brute-force reference, on every gun model
 // the server has loaded (fistcontact, ROUND26). The reference: each point's distance to every triangle of the drawn
 // mesh (drawnVertices, as fistContact measures it) and inside by the mesh's winding number (double precision: a whole
-// number on a closed mesh, a part on an open one, inside from one half).
+// number on a closed mesh, a part on an open one, inside from one half). And held::fistTouches, the grab's yes or no by
+// the box tree, against fistContact's gap, on the loaded brush boxes too: the main fist by them, on them and sunk in.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -112,6 +113,69 @@ struct ModelTally
     int   fists{0}, fistFar{0}, fistWrong{0};
     float worst{0.f};
 };
+
+struct TouchTally
+{
+    int    asked{0}, yes{0}, sunk{0}, wrong{0}; // sunk: the yes of a fist farther in than its spheres reach
+    double measured{0.0}, asking{0.0};          // seconds in fistContact, in fistTouches
+};
+
+// Whether the fist fct.fist touches `ent` within `allowed`: fistTouches' answer against fistContact's gap (returned).
+float compareTouch(edict_t* ent, float allowed, TouchTally& t)
+{
+    held::FistContact c;
+    const double      t0     = Sys_DoubleTime();
+    const bool        want   = held::fistContact(ent, fct.fist, held::touchReach(allowed), c) && c.gap <= allowed;
+    const double      t1     = Sys_DoubleTime();
+    const bool        got    = held::fistTouches(ent, fct.fist, allowed);
+    const double      t2     = Sys_DoubleTime();
+    float             radius = 0.f;
+    for (const glm::vec4& sp : fct.fist)
+    {
+        radius = za::max(radius, sp.w);
+    }
+    t.asked++;
+    t.yes += want ? 1 : 0;
+    t.sunk += want && c.gap < -radius ? 1 : 0;
+    t.measured += t1 - t0;
+    t.asking += t2 - t1;
+    if (got != want && t.wrong++ < 4)
+    {
+        Con_Printf("  the fist %.6f units off, allowed %.6f: the grab says it %s\n",
+                   c.gap,
+                   allowed,
+                   got ? "touches" : "doesn't touch");
+    }
+    return c.gap;
+}
+
+// The grab's yes or no for the main fist by `ent`, on it and in it (its corners are in fct.tris).
+TouchTally testTouches(edict_t* ent, float m2u)
+{
+    TouchTally t;
+    if (held::fist(1).empty() || fct.tris.size() < 12)
+    {
+        return t;
+    }
+    const float allowances[] = {-0.03f, -0.01f, 0.f, 0.01f, 0.05f}; // metres (vr_carry_grab_bias may be negative)
+    const int   triCount     = static_cast<int>(fct.tris.size() / 3);
+    for (int s = 0; s < 60; s++)
+    {
+        const int        tri     = static_cast<int>(nextUnit() * static_cast<float>(triCount)) % triCount;
+        const glm::vec3* p       = &fct.tris[static_cast<za::SizeT>(tri) * 3];
+        const glm::vec3  feature = s % 2 ? p[0] : (p[0] + p[1] + p[2]) / 3.f;
+        const glm::vec3  pos     = feature + randomDirection() * (0.25f * nextUnit() * m2u);
+        const glm::vec3  angles{nextUnit() * 360.f - 180.f, nextUnit() * 360.f - 180.f, nextUnit() * 360.f - 180.f};
+        held::fistInWorld(1, pos, angles, fct.fist);
+        const float gap = compareTouch(ent, allowances[s % 5] * m2u, t);
+        if (s % 4 == 0 && gap < 64.f)
+        {
+            compareTouch(ent, gap, t); // (exactly as far as allowed: it touches; a hair farther: not)
+            compareTouch(ent, gap - 1e-4f, t);
+        }
+    }
+    return t;
+}
 
 // One model's checks on the edict `ent` (at the origin, unturned: its space the world's).
 ModelTally testModel(edict_t* ent, float m2u, bool verbose)
@@ -227,6 +291,12 @@ ModelTally testModel(edict_t* ent, float m2u, bool verbose)
     return ZA_STRSTR(name, "progs/v_") || ZA_STRSTR(name, "progs/w_") || ZA_STRSTR(name, "progs/g_");
 }
 
+// An ammo or health box, a crate (their faces are wound the other way round than a gun's triangles).
+[[nodiscard]] bool boxModel(const char* name)
+{
+    return ZA_STRSTR(name, "maps/b_");
+}
+
 } // namespace
 
 namespace qvr::held
@@ -254,12 +324,14 @@ void fistContactTest_f()
     }
     edict_t*       ent = ED_Alloc();
     testkit::Tally tally;
+    TouchTally     touches;
     int            all = 0, allFar = 0, allWrong = 0, allFists = 0, allFistFar = 0, allFistWrong = 0;
     const double   t0 = Sys_DoubleTime();
     for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
     {
         const qmodel_t* model = sv.models[i];
-        if (!model || model->type != mod_alias || !gunModel(model->name))
+        const bool      gun   = model && model->type == mod_alias && gunModel(model->name);
+        if (!gun && !(model && model->type == mod_brush && boxModel(model->name)))
         {
             continue;
         }
@@ -268,8 +340,37 @@ void fistContactTest_f()
         ent->v.frame      = 0.f;
         ent->v.origin[0] = ent->v.origin[1] = ent->v.origin[2] = 0.f;
         ent->v.angles[0] = ent->v.angles[1] = ent->v.angles[2] = 0.f;
-        const ModelTally t                                     = testModel(ent, m2u, verbose);
+        ModelTally t;
+        if (gun)
+        {
+            t = testModel(ent, m2u, verbose);
+        }
+        else if (!held::drawnVertices(ent, fct.tris))
+        {
+            continue;
+        }
         if (t.points < 0)
+        {
+            continue;
+        }
+        const TouchTally touch = testTouches(ent, m2u);
+        // (some must be sunk in, or the thing's inside is taken for its outside, by both alike)
+        const bool touchOk = touch.wrong == 0 && (touch.sunk > 0 || touch.asked == 0);
+        Con_Printf("fistcontact: %s: the grab's yes or no: %d asked, %d touching (%d sunk in), %d wrong: %s\n",
+                   model->name,
+                   touch.asked,
+                   touch.yes,
+                   touch.sunk,
+                   touch.wrong,
+                   touchOk ? "PASS" : "FAIL");
+        tally.check(touchOk);
+        touches.asked += touch.asked;
+        touches.yes += touch.yes;
+        touches.sunk += touch.sunk;
+        touches.wrong += touch.wrong;
+        touches.measured += touch.measured;
+        touches.asking += touch.asking;
+        if (!gun)
         {
             continue;
         }
@@ -310,6 +411,20 @@ void fistContactTest_f()
         Con_Printf("fistcontact: no gun model loaded\n");
         tally.check(false);
     }
+    if (touches.yes == 0 || touches.yes == touches.asked)
+    {
+        Con_Printf("fistcontact: the grab's yes or no wasn't tried both ways (no jointed hand model?)\n");
+        tally.check(false);
+    }
+    Con_Printf(
+        "fistcontact: the grab's yes or no: %d asked, %d touching (%d sunk in), %d wrong; %.2f us each, the gap measured "
+        "%.0f us\n",
+        touches.asked,
+        touches.yes,
+        touches.sunk,
+        touches.wrong,
+        touches.asking * 1e6 / za::max(touches.asked, 1),
+        touches.measured * 1e6 / za::max(touches.asked, 1));
     Con_Printf(
         "fistcontact: totals: %d points, %d signs wrong, %d far read inside; %d fists, %d off, %d far read touching "
         "(%.1f s)\n",

@@ -8,9 +8,11 @@
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
+#include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_smallgibs.h"
 #include "gview/ad/ad_ai_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -341,6 +343,19 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	}
 	qc::VR_AD_KdSave (ad_targ, ad_inflictor);
 	ad_targ.set (&qfields::health, E (ad_targ)->health - ad_take);
+	// VR: killed by an explosion: limp at once, as id's (vr_box3d_corpses.cpp blastLimp). AD's own (an explosive box, a
+	// monster's rocket or grenade) are no kind VR_Corpse_DamageKind knows. (A player's own splash: lightning in water.)
+	if (E (ad_targ)->health <= 0.0f)
+	{
+		const bool own = ad_inflictor == ad_attacker && ((int)E (ad_attacker)->flags & (int)qk::FL_CLIENT) != 0;
+		const float group = E (ad_inflictor)->ad_classgroup;
+		if ((ad_checkarmor == qk::ad_DAMSPLASH && !own) || group == qk::ad_CG_PROJROCKETS ||
+		    group == qk::ad_CG_PROJGRENADES || qc::VR_Corpse_DamageKind (ad_inflictor, ad_attacker) == 3.0f)
+		{
+			qc::VR_Ragdoll_NoteDeathBlow (ad_targ, ad_inflictor, ad_attacker, ad_take);
+			ad_targ.set (&qfields::vr_death_kind, 3.0f);
+		}
+	}
 	qc::VR_AD_Splash (float (ad_checkarmor == qk::ad_DAMSPLASH));
 	qc::VR_AD_Hit (ad_targ, ad_inflictor, ad_attacker, ad_take);
 	qc::VR_AD_Splash (0.0f);

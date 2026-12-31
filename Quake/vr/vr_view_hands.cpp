@@ -3250,13 +3250,13 @@ namespace
     {
         return reach;
     }
-    const glm::mat4 toWorld = grasp::shapeToWorld(e, mirrored);
-    float           gap     = reach;
+    const grasp::DistanceQuery query{*shape, grasp::shapeToWorld(e, mirrored)};
+    float                      gap = reach;
     for (const glm::vec4& sp : spheres)
     {
         float     d = 0.f;
         glm::vec3 on, normal;
-        if (grasp::signedDistance(*shape, toWorld, glm::vec3{sp}, reach + sp.w, d, on, normal))
+        if (query.sample(glm::vec3{sp}, reach + sp.w, d, on, normal))
         {
             gap = za::fmin(gap, d - sp.w);
         }

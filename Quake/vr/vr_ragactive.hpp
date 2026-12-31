@@ -376,6 +376,7 @@ struct Death
     bool      proc{false};
     za::U8    blow{0}; // DeathBlow
     float     force{0.f};
+    bool      limp{false}; // blown away by a blast: his arms and legs flail, nothing else (no reaching, no wound held)
     glm::vec3 blowDir{1.f, 0.f, 0.f};
     int       stepsLeft{0};
     float     stepAt{0.f}, stepDur{0.32f}, carryTau{0.4f};
@@ -1132,6 +1133,7 @@ struct DeathInfo
     float     blowDmg{0.f};
     glm::vec3 blowFrom{0.f};
     float     blowDist{0.f};
+    bool      torn{false}; // a blast tore a limb off him: his ragdoll made before its push reached him
     int       baked{-1};
     bool      sureTwitch{false};
     // Beheaded or his head popped as he died (a collapse that twitches once down: deaths2); where his box stood and the
