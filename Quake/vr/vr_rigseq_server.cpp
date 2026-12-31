@@ -22,6 +22,7 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order_server.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_rigdata.hpp"
@@ -32,6 +33,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -139,29 +141,33 @@ void sendStart(const ServerPlay& p)
 {
     // Service and type, entity, start tag, name terminator and start time.
     constexpr za::SizeT header = 2 + 2 + 1 + 1 + 4;
-    if (header + p.name.size() > static_cast<za::SizeT>(sv.reliable_datagram.maxsize - sv.reliable_datagram.cursize))
-    {
+    const auto          bytes  = header + p.name.size();
+    if (bytes > MAX_MSGLEN / 2)
         return;
-    }
-    MSG_WriteByte(&sv.reliable_datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.reliable_datagram, protocol::QVR_SVC_RIGSEQ);
-    MSG_WriteShort(&sv.reliable_datagram, p.owner.number());
-    MSG_WriteByte(&sv.reliable_datagram, 1);
-    MSG_WriteString(&sv.reliable_datagram, p.name.cStr());
-    MSG_WriteFloat(&sv.reliable_datagram, static_cast<float>(p.start));
+    za::SmallVector<byte, 128> data;
+    data.resize(bytes);
+    sizebuf_t msg{};
+    msg.data    = data.data();
+    msg.maxsize = static_cast<int>(bytes);
+    MSG_WriteByte(&msg, protocol::svc_quakevr);
+    MSG_WriteByte(&msg, protocol::QVR_SVC_RIGSEQ);
+    MSG_WriteShort(&msg, p.owner.number());
+    MSG_WriteByte(&msg, 1);
+    MSG_WriteString(&msg, p.name.cStr());
+    MSG_WriteFloat(&msg, static_cast<float>(p.start));
+    server::publishOrdered(msg);
 }
 
 void sendStop(int ent)
 {
-    if (sv.reliable_datagram.cursize + 16 > sv.reliable_datagram.maxsize)
+    server::ordered<9>([&](sizebuf_t& msg)
     {
-        return;
-    }
-    MSG_WriteByte(&sv.reliable_datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.reliable_datagram, protocol::QVR_SVC_RIGSEQ);
-    MSG_WriteShort(&sv.reliable_datagram, ent);
-    MSG_WriteByte(&sv.reliable_datagram, 0);
-    MSG_WriteFloat(&sv.reliable_datagram, static_cast<float>(sv.qcvm.time));
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_RIGSEQ);
+        MSG_WriteShort(&msg, ent);
+        MSG_WriteByte(&msg, 0);
+        MSG_WriteFloat(&msg, static_cast<float>(sv.qcvm.time));
+    });
 }
 
 // QC's VR_RigSeq_Event(seq, ev, frame), self the monster.

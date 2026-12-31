@@ -181,7 +181,7 @@ bool readSequence(const char* text, const ragdoll::Rig& rig, Sequence& s, za::St
 // The studio's working copy made the model's (live: the game draws it at once).
 void publish(const qmodel_t* model, const ModelData& m);
 // Read again from the files (a map load; the studio's Revert).
-void reload(const qmodel_t* model);
+[[nodiscard]] bool reload(const qmodel_t* model);
 // Whether any model has tracks or sequences loaded (the game's layer looks at nothing otherwise).
 [[nodiscard]] bool anyAnimation();
 // A map's load (VR_NewMap): the registry emptied; each model read again when next asked for.

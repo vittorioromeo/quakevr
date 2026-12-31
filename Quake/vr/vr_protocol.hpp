@@ -255,6 +255,9 @@ enum SvcQuakeVr : int
                          // that asked ("vr_geomod_replica"), or their pieces as they are (vr_geomod_net.cpp: 1 an edit,
                          // its ids and checksum; 2 begin, 3 pieces, 4 end; 5 the history all
                          // sent), each in order, reliable
+    // Inline before a slot effect, a negative first offset gives the byte length following the header.
+    // The second short is the slot generation. Further -1 headers carry the rope/blade update number
+    // and, for blades, the body's generation. Older clients already consume each header as two shorts.
     QVR_SVC_EVENTS = 70, // [short first byte][short end]: where this datagram's one-shot events (the server's broadcast:
                          // sounds, temporary entities, particles) are; first in a remote client's datagram that has any,
                          // before its svc_time. A datagram overtaken on the way is read for that span alone (its state is

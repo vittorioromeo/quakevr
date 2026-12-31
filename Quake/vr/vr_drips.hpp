@@ -63,6 +63,8 @@ float wetOf(const entity_s* e);
 
 // `e` removed on the server (wounds' KindClear): its wetness forgotten (a new thing in the slot starts dry).
 void forget(const entity_s* e);
+// Bleeding starts at parse time. Retire it in that same order, independent of the paint budget.
+void forgetBleeder(int num);
 
 // A water or slime drop from `dropFrom` landing at `where` (normal `normal`), `color` its: specks (vr_drips_splash) and
 // a soft drip heard (vr_drips_volume).

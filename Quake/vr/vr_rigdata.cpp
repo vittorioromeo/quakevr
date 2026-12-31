@@ -20,6 +20,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
+#include "vr_testkit.hpp"
 #include "vr_asset_cache.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
@@ -59,11 +60,10 @@ namespace
 using geom::deg;
 using geom::pi;
 
-// One model's entry (read when first asked for; `none`: it has no files).
+// One model's entry, loaded on first use. No files is a valid, empty result.
 struct Entry
 {
     const qmodel_t*                   model{nullptr};
-    bool                              none{false};
     za::UniquePtr<rigdata::ModelData> data;
 };
 struct Registry
@@ -435,19 +435,24 @@ void refit(ragdoll::Rig& rig, const aliashdr_t* hdr, za::U32 changed)
     }
 }
 
-void loadEntry(Entry& e)
+// Build off to the side. A failed reload never replaces a running model
+// with half its tracks, nor discards the editor's last published version.
+bool commitEntry(Entry& e, za::UniquePtr<rigdata::ModelData> candidate, bool valid)
 {
-    e.none = true;
-    e.data.reset();
+    if (!valid)
+        return false;
+    e.data = ZA_MOVE(candidate);
+    return true;
+}
+
+bool loadEntry(Entry& e, bool initial = false)
+{
     if (!e.model)
-    {
-        return;
-    }
+        return false;
     ragdoll::Rig* rig = const_cast<ragdoll::Rig*>(ragdoll::rigFor(const_cast<qmodel_t*>(e.model)));
     if (!rig)
-    {
-        return;
-    }
+        return false;
+    bool                              valid = true;
     char                              base[64], path[MAX_OSPATH], dir[MAX_OSPATH];
     za::UniquePtr<rigdata::ModelData> m = za::makeUnique<rigdata::ModelData>();
     rigdata::baseName(e.model->name, base, sizeof(base));
@@ -461,9 +466,9 @@ void loadEntry(Entry& e)
     m->authored = rig->authored; // (the authored rig's own files)
     rigdata::rigPath(base, path, sizeof(path), rig->authored);
     za::String text, err;
-    if (files::readText(path, text))
+    if (files::exists(path))
     {
-        if (rigdata::readRig(text.cStr(), *rig, *m, err))
+        if (files::readText(path, text) && rigdata::readRig(text.cStr(), *rig, *m, err))
         {
             m->model       = e.model->name; // (whatever model the file names)
             m->haveRigFile = true;
@@ -471,7 +476,8 @@ void loadEntry(Entry& e)
         }
         else
         {
-            Con_Printf("rigdata: %s: %s\n", path, err.cStr());
+            valid = false;
+            Con_Printf("rigdata: %s: %s\n", path, err.empty() ? "could not be read" : err.cStr());
         }
     }
     rigdata::animDir(base, dir, sizeof(dir));
@@ -511,22 +517,23 @@ void loadEntry(Entry& e)
             }
             else
             {
+                valid = false;
                 Con_Printf("rigdata: %s: %s\n", path, e2.empty() ? "could not be read" : e2.cStr());
             }
         }
     }
-    if (any)
-    {
-        e.none = false;
-        e.data = ZA_MOVE(m);
-        if (developer.value)
-        {
-            Con_Printf("rigdata: %s: rig file %s, %d sequences\n",
-                       e.model->name,
-                       e.data->haveRigFile ? "read" : "none",
-                       static_cast<int>(e.data->seqs.size()));
-        }
-    }
+    if (!any)
+        m.reset();
+    // At first load there is no previous version. Retain the original
+    // best-effort loading of other, independently readable animations.
+    if (!commitEntry(e, ZA_MOVE(m), valid || initial))
+        return false;
+    if (e.data && developer.value)
+        Con_Printf("rigdata: %s: rig file %s, %d sequences\n",
+                   e.model->name,
+                   e.data->haveRigFile ? "read" : "none",
+                   static_cast<int>(e.data->seqs.size()));
+    return true;
 }
 
 [[nodiscard]] Entry* entryOf(const qmodel_t* model, bool load)
@@ -545,7 +552,7 @@ void loadEntry(Entry& e)
     registry.entries.pushBack(Entry{});
     Entry& e = registry.entries.back();
     e.model  = model;
-    loadEntry(e);
+    loadEntry(e, true);
     recount();
     return &e;
 }
@@ -1185,7 +1192,7 @@ const ModelData* of(const qmodel_t* model)
         return nullptr;
     }
     Entry* e = entryOf(model, true);
-    return e && !e->none ? e->data.get() : nullptr;
+    return e ? e->data.get() : nullptr;
 }
 
 void publish(const qmodel_t* model, const ModelData& m)
@@ -1200,18 +1207,16 @@ void publish(const qmodel_t* model, const ModelData& m)
         e->data = za::makeUnique<ModelData>();
     }
     *e->data = m;
-    e->none  = false;
     recount();
 }
 
-void reload(const qmodel_t* model)
+bool reload(const qmodel_t* model)
 {
     Entry* e = entryOf(model, false);
-    if (e)
-    {
-        loadEntry(*e);
-        recount();
-    }
+    if (!e || !loadEntry(*e))
+        return false;
+    recount();
+    return true;
 }
 
 bool anyAnimation()
@@ -1717,8 +1722,31 @@ void info_f()
 
 void reload_f()
 {
-    newMap();
-    Con_Printf("rigdata: the files are read again as each model is next drawn\n");
+    int failed = 0;
+    for (Entry& e : registry.entries)
+        if (!loadEntry(e))
+            ++failed;
+    recount();
+    Con_Printf("rigdata: reloaded %d models, kept %d previous versions\n",
+               static_cast<int>(registry.entries.size()) - failed,
+               failed);
+}
+
+void reloadTest_f()
+{
+    testkit::Tally tally;
+    const auto     check = tally.named("vr_rigdata_reload_test");
+    Entry          e;
+    auto           first = za::makeUnique<ModelData>();
+    first->seqs.resize(2);
+    check(commitEntry(e, ZA_MOVE(first), true) && e.data && e.data->seqs.size() == 2, "initial load");
+    const auto* old = e.data.get();
+    check(!commitEntry(e, za::makeUnique<ModelData>(), false) && e.data.get() == old && e.data->seqs.size() == 2,
+          "partial tracks rejected");
+    check(!commitEntry(e, {}, false) && e.data.get() == old, "failed read keeps model");
+    check(commitEntry(e, za::makeUnique<ModelData>(), true) && e.data && e.data->seqs.empty(), "replace after repair");
+    check(commitEntry(e, {}, true) && !e.data, "intentional file removal");
+    tally.verdict("vr_rigdata_reload_test");
 }
 
 } // namespace
@@ -1727,6 +1755,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_rigdata_info", info_f);
     Cmd_AddCommand("vr_rigdata_reload", reload_f);
+    Cmd_AddCommand("vr_rigdata_reload_test", reloadTest_f);
 }
 
 } // namespace qvr::rigdata

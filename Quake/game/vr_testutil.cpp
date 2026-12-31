@@ -26,6 +26,7 @@
 #include "host.h"
 
 #ifdef QVR_TESTS
+	#include "vr_test_result.h"
 
 namespace
 {
@@ -169,6 +170,14 @@ void VR_Test_VerdictPart (Str part)
 void VR_Test_Nest (Str tag, float flags)
 {
 	QCPP_FN (VR_Test_Nest);
+	if (G->vr_test_nested)
+	{
+		// Only one persistent section fits in this VM. Keep reporting into
+		// the current one and balance the extra Unnest without losing it.
+		G->vr_test_nested += 1.f;
+		qc::VR_Test_Check (0.f, QS ("overlapping multi-frame test sections"));
+		return;
+	}
 	G->vr_test_outer_tag = G->vr_test_tag;
 	G->vr_test_outer_pass = G->vr_test_pass;
 	G->vr_test_outer_fail = G->vr_test_fail;
@@ -185,11 +194,16 @@ void VR_Test_Unnest ()
 	{
 		return;
 	}
-	G->vr_test_nested = 0.0f;
+	G->vr_test_nested -= 1.f;
+	if (G->vr_test_nested)
+		return;
 	G->vr_test_tag = G->vr_test_outer_tag;
 	// Restore the parent report without losing a nested suite's assertions.
-	G->vr_test_pass += G->vr_test_outer_pass;
-	G->vr_test_fail += G->vr_test_outer_fail;
+	const auto result = game::mergeResults ({static_cast<int> (G->vr_test_outer_pass),
+	                                         static_cast<int> (G->vr_test_outer_fail)},
+	                                        {static_cast<int> (G->vr_test_pass), static_cast<int> (G->vr_test_fail)});
+	G->vr_test_pass = result.passed;
+	G->vr_test_fail = result.failed;
 	G->vr_test_flags = G->vr_test_outer_flags;
 }
 
