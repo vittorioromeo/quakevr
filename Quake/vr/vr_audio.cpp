@@ -3011,6 +3011,11 @@ extern "C" int VR_SndJobPost(void (*fn)(void*))
     return 1;
 }
 
+extern "C" int VR_SndJobReady(void)
+{
+    return !mixPosted || mixTask.ready();
+}
+
 extern "C" void VR_SndJobWait(void)
 {
     if (mixPosted)

@@ -33,7 +33,7 @@ static void S_MixStats_f (void)
 	if (Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "reset"))
 	{
 		memset (&snd_mixrecworst, 0, sizeof (snd_mixrecworst));
-		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
+		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, false};
 		snd_mixstats = fresh;
 		memset (snd_joinsites, 0, sizeof (snd_joinsites));
 		snd_deferredtotal = snd_deferredmax = 0;

@@ -67,8 +67,9 @@ typedef struct
 	double		queuems;
 	double		queuemax;
 	double		posttime;
+	qboolean	late;		// the last frame's S_Update was left for this one's start: its mix still painted (S_UpdateLater)
 } sndmixstats_t;
-static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
+static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, false};
 // QVR: snd_mixstats: the joins that found a mix posted, by where (S_MixJoin's __FILE__ and __LINE__)
 typedef struct
 {
