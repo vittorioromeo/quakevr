@@ -1772,11 +1772,23 @@ void VR_Grapple_MoveMonster (Ent h, Ent m, glm::vec3 xDir, float xSpeed)
 	}
 }
 
+// A monster that is down (its ragdoll) comes by the part of it nearest the hook, at xVel; none while it gets up, nor on
+// the tick it went down (no body yet). Its entity's velocity is a knock to every part: never written here.
+static void pullDowned (Ent m, glm::vec3 xAt, glm::vec3 xVel)
+{
+	const float bone = m->vr_knockdown == 1.0f ? bi::ragdollbone (m, xAt) : -1.0f;
+	if (bone >= 0.0f)
+	{
+		bi::physicspush (m, bi::ragdollpoint (m, bone, glm::vec3 (0.0f), 2.0f), xVel);
+	}
+}
+
 // vr_grapple.qc:1570
 void VR_Grapple_Stagger (Ent m)
 {
 	QCPP_FN (VR_Grapple_Stagger);
-	if ((E (m)->health <= 0.0f) || !(E (m)->th_pain))
+	// (down or getting up: a pain's frames would replace the think that gets it up)
+	if ((E (m)->health <= 0.0f) || !(E (m)->th_pain) || (E (m)->vr_knockdown != 0.0f))
 	{
 		return;
 	}
@@ -2508,7 +2520,15 @@ void VR_Grapple_ServiceMonster (Ent h, float xHand, float xReeling)
 	{
 		return;
 	}
-	if (want > 1.0f)
+	if (E (m)->vr_knockdown != 0.0f)
+	{
+		const float absWant = want + qdot (self->velocity, n);
+		if (want > 1.0f && absWant > 0.0f)
+		{
+			pullDowned (Ent (m), qc::VR_Grapple_HookPoint (h), n * absWant);
+		}
+	}
+	else if (want > 1.0f)
 	{
 		qc::VR_Grapple_MoveMonster (h, Ent (m), n, want);
 		// else if(xReeling && d <= shortest + 4 && !(m.flags & (FL_FLY | FL_SWIM)))
