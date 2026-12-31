@@ -16,5 +16,6 @@ Android build's Ogg decoder (`Quake/snd_vorbis.c`, `VORBIS_USE_STB`), the same c
 use it only in the fake-Android mode (`-fakeandroid`), so the Quest's decoder is tested on the PC (`vr_music_decode`,
 `Misc/quakevr/questogg_test.sh`).
 
-Built as its own unit, warnings off: `Quake/vr/vr.cmake` (`qvr_stb_vorbis`, every CMake build, the Quest's too),
-`Quake/vr/vr.cmake`. `snd_vorbis.c` includes it with `STB_VORBIS_HEADER_ONLY` for the declarations.
+Built as its own unit, warnings off: `Quake/vr/vr_stb_vorbis.c` includes it with its file calls mapped to the engine's
+`FS_*`, which stop at a track's end inside a PAK (`Quake/vr/vr.cmake`: `qvr_stb_vorbis`, every CMake build, the Quest's
+too). `snd_vorbis.c` includes it with `STB_VORBIS_HEADER_ONLY` for the declarations.
