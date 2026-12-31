@@ -495,7 +495,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **A headset's start** makes the pipelines that a Standalone preset draws, 675 on a Quest 3 (1,290 before) and 589 on a Quest 2 or Pro (1,217).
   The others (retro look, sun volume, eyes without foveation) are the group `mobile` of `pipelines.txt`, made once a frame needs them.
 - **Memory on a tiler**: blocks of 16 MB (64), the frame's own in chunks of 2 (8). The hub under `-vkmobile`: 1,181-1,198 MB of blocks,
-  1,349-1,416 before. `vr_vk_memory` also prints the memory in play. **Neither is measured on a headset yet.**
+  1,349-1,416 before. `vr_vk_memory` also prints the memory in play.
 - **No pipeline made in play** for boughs, the grapple's rope, skies whose faces differ in size, glowing skins, menus and the view under water.
   Still made in play: SpaceWarp on a headset, the eyes in different liquids, the retro look without its light.
 - **Black-eyes check**: strips copied with the frame, judged a few frames later; it no longer waits for the GPU.
@@ -505,3 +505,10 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Beside a see-through teleporter** dense particles choose half size and order by the player's view, not the gate's; shore foam and drops too.
 - **The flat visor's letters** change at once with the gadget's font style.
 - **`quest_ab.py`**: a file of finished pipelines for each APK; a launch that compiled is made again, not counted. SPEED.md names old figures it changes.
+- **Measured on a Quest 3** (`quest_ab.py`, old and new in turns; hub, fight and ad_magna frozen, 3 launches each; a flight through ad_tears, 2 each):
+  - The app's whole memory (PSS): 297 to 357 MB less in the frozen scenes, 296 less in ad_tears. The graphics blocks alone (`vr_vk_memory`, one run each):
+    hub 887 to 854 MB, e1m1 903 to 802, ad_tears 1,528 to 1,444. Most of the gain is therefore not the blocks'.
+  - Frame times: no difference beyond the launches' own spread.
+  - The black-eyes check's frame in the hub: 26 to 31 ms of CPU before, 10 to 11 now.
+  - ad_tears' longest frame: 61 and 70 ms before (death guard's and knight's armour), 31 and 33 now, with no armour made in play.
+  - The hub's armour shells cost its load 50 ms. What ad_tears' own load pays was not logged on the headset.
