@@ -3003,3 +3003,10 @@ mobile  dust_motes  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGB
 mobile  sky_stencil  -  -  NONE|NO_COLOR|-|WORLD|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2  # foveation off
 mobile  sky_boxside[DITHER=0]  -  -  NONE|RGBA|-|POS_UV|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped  # foveation off
 mobile  world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped  # foveation off
+quest  carved_text  -  -  MOD|RGBA|-|CARVED|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # the hub, e1m1 and the firing range behind the menu
+quest  world[OIT=0,DITHER=0,MODE=2,WORLD_ARRAYS=0]  0x84000060  -  ALPHA|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # the hub, e1m1 and the firing range behind the menu
+quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]  0x840000ff  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # the hub, e1m1 and the firing range behind the menu
+quest  world_unlit[DITHER=0,MODE=1,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # the hub, e1m1 and the firing range behind the menu
+quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=0]  0x840000fd  1  NONE|RGBA|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # the hub, e1m1 and the firing range behind the menu
+quest  alias_plain[MODE=0,POSEVERTTYPE=1]  0xa403fe61  1  NONE|RGBA|-|IQM|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # the hub, e1m1 and the firing range behind the menu
+quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # the hub, e1m1 and the firing range behind the menu
