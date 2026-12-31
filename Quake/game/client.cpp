@@ -1920,7 +1920,8 @@ void SpawnAllAmmoBoxWeapons (Ent p)
 	while (frame.turn () && (e != G->world.ofs ()))
 	{
 		float t0 = qc::IsAmmoBox (Ent (e));
-		if (t0 && (t0 != 0.0f) && !E (e)->vr_ammobox_rolls && (E (e)->think != game::Fn (fnum::PlaceItem)))
+		if (t0 && (t0 != 0.0f) && !E (e)->vr_ammobox_rolls && (E (e)->think != game::Fn (fnum::PlaceItem)) &&
+		    E (e)->use != game::Fn (fnum::VR_CU_ItemAppear)) // (hidden until triggered: as it comes)
 		{
 			qc::VR_AmmoBox_Roll (Ent (e), p);
 		}

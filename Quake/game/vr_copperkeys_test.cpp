@@ -1116,21 +1116,57 @@ void hiddenKeysStep (Ent p)
 	}
 }
 
-// d1m3's: the gold key by a button, the silver one 20 seconds after its Quad Damage is taken
+// boxes of ammo hidden until triggered: how many, and how many of those (or of the ones there) have had their throw of the
+// dice for a gun beside them
+struct Rolled
+{
+	int hidden = 0;
+	int rolled = 0;
+	int thereUnrolled = 0;
+};
+
+Rolled rolledBoxes ()
+{
+	Rolled r;
+	const Ent world = globals ().world;
+	for (Ent e = bi::nextent (world); e != world; e = bi::nextent (e))
+	{
+		if (!qc::IsAmmoBox (e))
+			continue;
+		r.hidden += !there (e);
+		r.rolled += !there (e) && e->vr_ammobox_rolls != 0.0f;
+		r.thereUnrolled += there (e) && e->vr_ammobox_rolls != 1.0f;
+	}
+	return r;
+}
+
+// d1m3's: the gold key by a button, the silver one 20 seconds after its Quad Damage is taken. Its hidden boxes of ammo: no
+// gun beside one before it comes.
 void quadKeysStep (Ent p)
 {
+	const Rolled boxes = rolledBoxes ();
 	const Ent silver = itemNamed ("silverkey");
 	const Ent gold = itemNamed ("goldkey");
 	switch (ck.step)
 	{
 		case 1:
 			check (silver && gold && !there (silver) && !there (gold), "d1m3: its silver key and its gold key are hidden");
+			ck.waiting = boxes.hidden;
+			checkText (boxes.hidden > 20 && boxes.rolled == 0 && boxes.thereUnrolled == 0,
+			           "... %d boxes of ammo too (over 20), %d with a gun thrown for (0); of those there %d without (0)",
+			           boxes.hidden,
+			           boxes.rolled,
+			           boxes.thereUnrolled);
 			use (bi::find (globals ().world, fld::target, Str::engine ("fbsilverbutton")), p);
 			take (p, bi::find (globals ().world, fld::target, Str::engine ("fbquadstart")));
 			next (2.0f);
 			return;
 		case 2:
 			check (there (gold) && !there (silver), "... its button brings the gold one");
+			checkText (boxes.hidden == ck.waiting - 2 && boxes.rolled == 0 && boxes.thereUnrolled == 0,
+			           "... and two of the boxes (%d), which may bring a gun as any (%d without)",
+			           ck.waiting - boxes.hidden,
+			           boxes.thereUnrolled);
 			next (19.5f);
 			return;
 		case 3:

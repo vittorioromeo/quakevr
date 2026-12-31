@@ -137,6 +137,7 @@ void VR_CU_ItemAppear (Ent self)
 	qc::item_spawn (self);
 	self.set (&qfields::use, game::Fn (self->wait != 0.0f ? fnum::VR_CU_ItemUse : fnum::VR_CU_ItemAppear));
 	qc::cu_ItemPiff (self);
+	qc::SpawnAmmoBoxWeapons (self);
 }
 
 // the trigger of one that has been there: it no longer comes back by itself, or it is back at once
