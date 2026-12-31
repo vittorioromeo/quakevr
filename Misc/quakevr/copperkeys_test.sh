@@ -1,7 +1,7 @@
 #!/bin/bash
 # copperkeys_test.sh <agent> [game...] -- what maps built for Copper ask of our monsters, items, keys and weapons, and of
 # Copper's Shub-Niggurath and exits (vr_pickup_test 33 and up, vr_copperkeys_test.cpp), each in a map that needs it:
-# Dwell's, Underdark Overbright's, Ancient, and e1m1 (not a Copper map: nothing changed there). Five games side by side.
+# Dwell's, Underdark Overbright's, Ancient, and e1m1 (not a Copper map: nothing changed there). Six games side by side.
 # Needs Dwell v2.2 in the test base and the two packages copper_custom_setup.py installs. Ends "copperkeys: N passed, M failed".
 AGENT=${1:?agent}
 shift
@@ -41,6 +41,7 @@ one stock 2 - e1m1:33
 one shub 3 dwell d1m9:34 d2m6:34
 one exits 4 dwell d2m8:36 d1end:36
 one ending 5 - end:35
+one keys 6 dwell d1m1:38 d2m4:38 d2m8:38
 wait
 for g in "${games[@]}"; do
     log=$OUT/${g%:*}.log

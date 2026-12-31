@@ -9,6 +9,8 @@
 //   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob6) an exit
 //      closed until triggered; (d1end) an exit's message, a page after the statistics.
 //   37 (Underdark Overbright's udob3) its grenade launcher taken: the ambush its target2 names comes.
+//   38 keys that are a field's second name in Copper's code: (d1m1) a monster jump's `include` and `exclude`, and its
+//      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -86,7 +88,7 @@ void finish ()
 {
 	ck.step = 0;
 	qc::VR_Test_Verdict ();
-	Con_Printf ("copperkeys: scene over\n");
+	Con_Printf ("\ncopperkeys: scene over\n");
 	// (copperkeys_test.sh's next scene, its alias; elsewhere an unknown command)
 	bi::localcmd (Str::engine ("ck_next\n"));
 }
@@ -627,6 +629,65 @@ void ambushStep (Ent p)
 			return;
 	}
 }
+
+// a monster of this kind steps on the jump: thrown?
+bool jumps (Ent trigger, const char* kind, float halfWidth)
+{
+	QCPP_VM ();
+	QG_VIEW& g = globals ();
+	const Ent monster = bi::spawn ();
+	monster.set (&qfields::classname, Str::engine (kind));
+	monster.set (&qfields::flags, (float)((int)qk::FL_MONSTER | (int)qk::FL_ONGROUND));
+	monster.set (&qfields::health, 10.0f);
+	bi::setsize (monster, glm::vec3 (-halfWidth, -halfWidth, -24.0f), glm::vec3 (halfWidth, halfWidth, 40.0f));
+	trigger.set (&qfields::cu_attack_finished, 0.0f);
+	const game::SelfScope scope (trigger);
+	g.other = monster;
+	QCALLD (trigger->touch);
+	const bool thrown = monster->velocity.z > 0.0f;
+	bi::remove (monster);
+	return thrown;
+}
+
+void jumpsStep (Ent)
+{
+	const Ent world = globals ().world;
+	const Ent army = bi::find (world, fld::wad, Str::engine ("monster_army"));
+	check (army != world && jumps (army, "monster_army", 16.0f) && !jumps (army, "monster_dog", 32.0f) &&
+	           !jumps (army, "monster_enforcer", 16.0f),
+	       "d1m1's jump for grunts throws a grunt, no dog and no enforcer");
+	const Ent rest = bi::find (world, fld::map, Str::engine ("monster_enforcer"));
+	check (rest != world && !jumps (rest, "monster_enforcer", 16.0f) && jumps (rest, "monster_army", 16.0f),
+	       "d1m1's jump for all but enforcers throws a grunt, no enforcer");
+	rest.set (&qfields::spawnflags, qk::cu_SPAWN_MJUMP_MELEES);
+	check (jumps (rest, "monster_knight", 16.0f) && !jumps (rest, "monster_army", 16.0f),
+	       "a jump for melee monsters throws a knight, no grunt");
+	finish ();
+}
+
+void pillarStep (Ent p)
+{
+	const Ent pillar = named ("centralpillar");
+	check (named ("centralpillar_raise")->use && pillar->state == 1.0f, "d2m4's pillar is down, its switches there");
+	if (named ("centralpillar_raise")->use)
+	{
+		use (named ("centralpillar_lower"), p);
+		check (pillar->state == 1.0f, "told to go down: nothing");
+		use (named ("centralpillar_raise"), p);
+		check (pillar->state == 2.0f, "told to go up: it does");
+	}
+	finish ();
+}
+
+void secretDoorStep (Ent)
+{
+	const Ent door = bi::find (globals ().world, fld::model, Str::engine ("*58"));
+	checkText (door->cu_width == 16.0f && door->cu_length == 62.0f,
+	           "d2m8's secret door goes 16 and 62 units (%g, %g)",
+	           door->cu_width,
+	           door->cu_length);
+	finish ();
+}
 } // namespace
 
 namespace qc
@@ -645,14 +706,17 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	begin ();
 	ck = {};
 	ck.scene = (int)ask;
-	ck.map = globals ().mapname == Str::engine ("d2m6")    ? d2m6Step
-	         : globals ().mapname == Str::engine ("d2m8")  ? changelevelStep
-	         : globals ().mapname == Str::engine ("udob6") ? closedExitStep
-	         : globals ().mapname == Str::engine ("d1end") ? messageStep
-	         : ck.scene == 33                              ? targetsStep
-	         : ck.scene == 34                              ? d1m9Step
-	         : ck.scene == 37                              ? ambushStep
-	                                                       : endStep;
+	ck.map = ck.scene == 38 && globals ().mapname == Str::engine ("d1m1")   ? jumpsStep
+	         : ck.scene == 38 && globals ().mapname == Str::engine ("d2m4") ? pillarStep
+	         : ck.scene == 38                                               ? secretDoorStep
+	         : globals ().mapname == Str::engine ("d2m6")                   ? d2m6Step
+	         : globals ().mapname == Str::engine ("d2m8")                   ? changelevelStep
+	         : globals ().mapname == Str::engine ("udob6")                  ? closedExitStep
+	         : globals ().mapname == Str::engine ("d1end")                  ? messageStep
+	         : ck.scene == 33                                               ? targetsStep
+	         : ck.scene == 34                                               ? d1m9Step
+	         : ck.scene == 37                                               ? ambushStep
+	                                                                        : endStep;
 	next (0.0f);
 }
 

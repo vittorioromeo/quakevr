@@ -384,6 +384,9 @@ static ddef_t *ED_FindField (const char *name)
 static ddef_t *ED_FindRulesetKeyField (const char *keyname, ddef_t *ours)
 {
 	const char *prefix = VR_Rules_KeyPrefix ();
+	const char *second = VR_Rules_KeyField (keyname); // (Copper's `rand` is its `healamount`)
+	if (second)
+		return ED_FindField (second);
 	ddef_t *own = prefix ? ED_FindField (va ("%s%s", prefix, keyname)) : NULL;
 	if (own && !(ours && (ours->type & ~DEF_SAVEGLOBAL) == (own->type & ~DEF_SAVEGLOBAL)))
 		return own; // (the same key both ways: Quake VR's field is the key's)

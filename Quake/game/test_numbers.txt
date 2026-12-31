@@ -369,6 +369,7 @@ vr_pickup_test   34       vr_copperkeys_test.cpp            Copper's Shub-Niggur
 vr_pickup_test   35       vr_copperkeys_test.cpp            Copper's Shub-Niggurath in Underdark Overbright's end: her death shows the ending, a press leads to the start map (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
 vr_pickup_test   36       vr_copperkeys_test.cpp            Copper's exits: d2m8's target_changelevel, udob6's exit closed until triggered, d1end's message after the statistics (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
 vr_pickup_test   37       vr_copperkeys_test.cpp            target2 of an item in a real map: udob3's grenade launcher wakes the monsters it names (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
+vr_pickup_test   38       vr_copperkeys_test.cpp            map keys that are a second name in Copper's code: d1m1's monster jumps, d2m4's target_state, d2m8's secret door (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

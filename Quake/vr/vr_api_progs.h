@@ -58,6 +58,7 @@ extern "C"
                                               // VR's, an imported ruleset's (ad_<classname>) or NULL
     const char* VR_Rules_KeyPrefix(
         void); // the map's ruleset's imported prefix ("ad_", "cu_") for its own map keys' fields, or NULL (vr_rules.cpp)
+    const char* VR_Rules_KeyField(const char* key); // the field of a map key that is a second name in its code, or NULL
     int VR_Rules_ToolgunPrefixed(const char* classname,
                                  const char** plain); // the toolgun's ad_/cu_ variants: 0 none, 1 spawns, -1 refused (vr_rules.cpp)
     int VR_AD_SpawnsOutside(
