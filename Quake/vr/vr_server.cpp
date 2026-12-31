@@ -2561,7 +2561,7 @@ namespace
 
 // The magazine box of hand `h`'s gun (VrMove::magBox) into its fields (.magbox*, .offmagbox*), carried through a portal
 // along the hand as its loading port is (all zero: none).
-void setMagBox(edict_t* ent, int h, const glm::vec3& origin, const glm::vec3& handPos, const glm::vec3 (&box)[4])
+void setMagBox(edict_t* ent, int h, const glm::vec3& origin, const glm::vec3& handPos, const VrMove::Box& box)
 {
     const FieldOffsets&  f    = fields();
     const bool           none = box[1] == glm::vec3{0.f};
@@ -2591,7 +2591,7 @@ void writeHandFields(edict_t* ent, const glm::vec3& origin, const VrHandMove& ha
     setFieldVec(ent, h ? f.handthrowflick : f.offhandthrowflick, gate.turn * hand.throwFlick);
 }
 
-void setAmmoPouch(edict_t* ent, const glm::vec3 (&box)[4])
+void setAmmoPouch(edict_t* ent, const VrMove::Box& box)
 {
     const FieldOffsets& f = fields();
     setFieldVec(ent, f.ammopouchpos, box[0]);
@@ -3852,7 +3852,7 @@ void writeAvatars()
         writeEighths(&tmp, m ? m->move.headPos - m->base : botHead(ent));
         writeAngles16(&tmp, m ? m->move.headAngles : v3(ent->v.v_angle));
         writeBodyPose(&tmp, m ? m->move.body : body); // (his body's yaw, crouch and lean, as his client poses it: B2d)
-        const VrDrawnHand* const hands = m ? m->move.drawn : drawn;
+        const VrDrawnHand* const hands = m ? m->move.drawn.data() : drawn;
         for (int h = 0; h < 2; h++)
         {
             writeDrawnHand(&tmp, hands[h], origin);

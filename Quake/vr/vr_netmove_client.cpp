@@ -467,12 +467,12 @@ void selftest_f()
     const glm::vec3 offset{2.f, 1.f, -3.f};
     move.drawn[0].handAngles         = glm::vec3{52.f, 28.f, -42.f};
     gear.origin[VrDrawnGear::gadget] = move.drawn[0].handOrigin + offset;
-    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn);
+    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn.data());
     net_message = avatar;
     MSG_BeginReading();
     const auto h1       = readDrawnHolsters(move.origin, false, 90.f);
     const auto h2       = readDrawnHolsters(move.origin, false, -180.f);
-    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn);
+    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn.data());
     check(!msg_badread && msg_readcount == avatar.cursize && glm::distance(h1.origin[0], h.at[0]) < 0.01f &&
               glm::distance(h2.origin[0], h.origin[0]) < 0.01f && za::fabs(h2.angles[0].y + 174.f) < 0.01f &&
               glm::distance(gearBack.origin[VrDrawnGear::gadget], gear.origin[VrDrawnGear::gadget]) < 0.11f,
