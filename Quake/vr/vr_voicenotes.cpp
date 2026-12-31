@@ -84,8 +84,18 @@ struct Capture
 mem::Device<Capture> capture;
 } // namespace
 
+bool refused()
+{
+    return COM_CheckParm("-nomic") != 0;
+}
+
 SDL_AudioDeviceID openCapture(const char* device, const SDL_AudioSpec* want, SDL_AudioSpec* have, int allowedChanges)
 {
+    if (refused())
+    {
+        SDL_SetError("-nomic");
+        return 0;
+    }
     qvr::plat::comInitThread();
     const za::LockGuard lock{capture.mutex};
     return SDL_OpenAudioDevice(device, 1, want, have, allowedChanges);
@@ -1377,7 +1387,7 @@ float micLevel()
 bool mouth(glm::vec3& at, glm::vec3& facing)
 {
     const hands::State& s = hands::current();
-    if (!s.valid)
+    if (!s.valid || !vrActive()) // (flat play poses hands too: no head, and no reason to open a microphone)
     {
         return false;
     }

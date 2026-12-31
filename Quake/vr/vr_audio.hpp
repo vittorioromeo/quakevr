@@ -203,8 +203,7 @@ private:
         float             lateral{0.f};   // right +1, left -1
         float             closeness{0.f}; // the near field's amount (0 far)
         float             lp[2]{0.f, 0.f};
-        float             nearGi{1.f};
-        float             nearGc{1.f};
+        float             nearGain[2]{1.f, 1.f}; // the near field's gain of the left and the right ear, the last call's
         bool              directWasOn{false};
         float             lastOutL{0.f};
         float             lastOutR{0.f};

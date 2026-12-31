@@ -727,13 +727,15 @@ void checkSounds()
     vec3_t           d;
     VectorSubtract(eye, V_SeatViewOf(0)->drawnorg, d);
     const float seat1 = 2.f * 255.f * (1.f - VectorLength(d) / 1000.f); // (seat 1's alone: SND_Spatialize's at most)
-    check(ch && ch->leftvol + ch->rightvol == 2 * ch->master_vol,
+    // (times its category's gain, the Sound Mixer's: an interface sound)
+    const int full = ch ? 2 * static_cast<int>(static_cast<float>(ch->master_vol) * ch->mixgain) : -1;
+    check(ch && ch->leftvol + ch->rightvol == full,
           va("a sound only seat %d reads, at its eye: started, full volume from its listener (%d+%d of %d; seat 1's alone "
              "at most %.0f, %.0f units off)",
              n,
              ch ? ch->leftvol : -1,
              ch ? ch->rightvol : -1,
-             ch ? 2 * ch->master_vol : -1,
+             full,
              static_cast<double>(seat1 > 0.f ? seat1 : 0.f),
              static_cast<double>(VectorLength(d))));
 }

@@ -68,6 +68,7 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 {
 	int	pos, tobufend;
 	int	len1, len2;
+	int	silence; // QVR
 
 	if (!shm)
 	{	/* shouldn't happen, but just in case */
@@ -75,6 +76,7 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 		return;
 	}
 
+	silence = shm->samplebits == 8 && !shm->signed8 ? 0x80 : 0; // QVR (as S_ClearBuffer's)
 	pos = (shm->samplepos * (shm->samplebits / 8));
 	if (pos >= buffersize)
 		shm->samplepos = pos = 0;
@@ -90,6 +92,8 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 	}
 
 	memcpy(stream, shm->buffer + pos, len1);
+	// QVR: played once: past the end of what is mixed (a frame longer than _snd_mixahead) silence, not the ring again
+	memset(shm->buffer + pos, silence, len1);
 
 	if (len2 <= 0)
 	{
@@ -98,6 +102,7 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 	else
 	{	/* wraparound? */
 		memcpy(stream + len1, shm->buffer, len2);
+		memset(shm->buffer, silence, len2); // QVR
 		shm->samplepos = (len2 / (shm->samplebits / 8));
 	}
 

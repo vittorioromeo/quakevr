@@ -1924,9 +1924,7 @@ void R_RenderRound (r_view_t *views, int count)
 	r_view_visedicts.kept = true;
 	hides = R_HideBegin (views, count, false); // QVR: worked out beside the round
 
-	VR_ProfileBegin ("sound mix"); // QVR: profile
-	S_MixKick (true); // don't let sound get messed up if going slow -- QVR: on the thread pool, joined by S_Update (snd_mixasync)
-	VR_ProfileEnd (); // QVR
+	// QVR: no S_ExtraUpdate here: a frame has one mix, posted before the screen update (host.c S_MixKick)
 
 	VR_ProfileBeginGPU ("scene"); // QVR: profile
 	R_DrawRound (views, count);

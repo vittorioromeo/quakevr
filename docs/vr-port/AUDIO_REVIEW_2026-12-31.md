@@ -4,6 +4,8 @@
 
 [Fix first](#what-i-would-fix-first) · [Bugs and regressions](#p1--bugs-and-regressions) · [Performance](#performance) · [For your ear](#for-your-ear) · [Smaller defects](#smaller-defects) · [Simplification](#simplification) · [Questions for you](#questions-for-you) · [Turned down](#looked-at-and-turned-down) · [Measurements](#measurements) · [Not covered](#not-covered) · [Order](#suggested-order)
 
+**Fixed since, the same day:** the first step of the [suggested order](#suggested-order), ten fixes with a commit each. `Misc/quakevr/sound_defects_test.sh` checks them. The text below is the review as it was written.
+
 ## What I would fix first
 
 1. **The drill makes every frame wait for the mixer, even with no drill in hand.** The main thread waited in 337 of 750 frames on the PC, where it waited in none before 30 December. The same kind of wait once cost 2.2 ms a frame on a Quest 3. The fix is one deleted line.
@@ -501,7 +503,7 @@ My estimate for findings 10, 11, 14 and 17 together adds separately measured par
 
 ## Suggested order
 
-1. **About ten small fixes, each on its own:** findings 1 (with the renderer's and the menu's mix), 3, 4, 5, 6, 7 and 8, the near-ear start, the repeated ring and the scrape that outlives its prop.
+1. **Done: about ten small fixes, each on its own:** findings 1 (with the renderer's and the menu's mix), 3, 4, 5, 6, 7 and 8, the near-ear start, the repeated ring and the scrape that outlives its prop.
 2. **The crater rebuild**, finding 2 with its three companions.
 3. **Resting doors as meshes**, findings 9 and 18 together.
 4. **One change to the voices' processing:** 512-sample blocks, steady equaliser gains, reverb in one task, half-rate filter, four HRTF copies (findings 11, 12, 14, 15 and 17). The golden references change once.

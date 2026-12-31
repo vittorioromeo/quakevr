@@ -541,6 +541,54 @@ void testNearField(Result& res)
     Con_Printf("snd_test nearfield: ILD at 0.2 m %+.1f dB (near field off: %+.1f), at 2 m %+.1f dB\n", nearOn, nearOff, farOn);
     res.check("nearfield: a sound at the ear has a larger ILD than at 2 m (> 4 dB more)", nearOn - farOn > 4.f);
     res.check("nearfield: off, the same ILD near and far (within 1.5 dB)", za::abs(nearOff - farOn) < 1.5f);
+
+    // A noise one block long, looped, 0.2 m off with Quake's panning: its blocks differ by the near field's gains
+    // alone. Four blocks half to the right, then four half to the left.
+    const int   n     = m.frameSize();
+    const Sound block = makeSound(n, true, noise);
+    Features    f     = baseFeatures();
+    f.hrtf            = false;
+    f.nearfield       = 2.f;
+    const Sound hush  = makeSound(n, true, [](int, unsigned&) { return 0.f; });
+    (void)renderVoice(m, hush.cache(), lis, f, nullptr, 0.05f, [](double, VoiceInput&) {}); // (the last voice's fade out)
+    const Render out = renderVoice(m,
+                                   block.cache(),
+                                   lis,
+                                   f,
+                                   nullptr,
+                                   (8.f * n - 1.f) / testRate,
+                                   [&](double t, VoiceInput& in)
+    {
+        const float side = t < 3.5 * n / testRate ? 0.5f : -0.5f;
+        in.pos           = (lis.fwd * 0.866f + lis.right * side) * (0.2f * upm);
+    });
+    // (samples of block `b` from its start against the same of block `settled`, dB)
+    const auto against = [&](const za::Vector<float>& ear, int b, int settled, int samples)
+    {
+        double x = 0.0;
+        double y = 0.0;
+        for (int i = 0; i < samples; i++)
+        {
+            x += static_cast<double>(ear[b * n + i]) * ear[b * n + i];
+            y += static_cast<double>(ear[settled * n + i]) * ear[settled * n + i];
+        }
+        return static_cast<float>(10.0 * za::log10(za::max(x, 1e-9) / za::max(y, 1e-9)));
+    };
+    const float firstL = against(out.l, 0, 2, n);
+    const float firstR = against(out.r, 0, 2, n);
+    const float turnL  = against(out.l, 4, 6, n / 8);
+    const float turnR  = against(out.r, 4, 6, n / 8);
+    Con_Printf(
+        "snd_test nearfield: the first block against a settled one: left %+.1f, right %+.1f dB; changing sides, the "
+        "start of the block: the ear it comes to %+.1f, the one it leaves %+.1f dB\n",
+        firstL,
+        firstR,
+        turnL,
+        turnR);
+    res.check("nearfield: a new sound's first block at its ears' levels (within 0.5 dB)",
+              za::abs(firstL) < 0.5f && za::abs(firstR) < 0.5f);
+    res.check("nearfield: changing sides, each ear goes on from its own level (6 dB or more to go)",
+              turnL < -6.f && turnR > 6.f);
 }
 
 // The map the tests in one use (nullptr: no map, or no sound).

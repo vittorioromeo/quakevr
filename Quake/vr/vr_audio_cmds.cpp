@@ -96,8 +96,20 @@ int clientLoops(za::String& list, bool heard, const char* named, bool placed)
 void reportLoops(testkit::Tally& tally)
 {
     const char* what = Cmd_Argv(1);
-    za::String  heard;
-    const bool  placed = !ZA_STRCMP(what, "placecheck");
+    if (!ZA_STRCMP(what, "playing"))
+    {
+        const char* const named = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        int               n     = 0;
+        S_MixJoin();
+        for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+        {
+            n += snd_channels[i].sfx && strstr(snd_channels[i].sfx->name, named);
+        }
+        Con_Printf("vr_snd_loops: this client plays %d sounds named %s\n", n, named);
+        return;
+    }
+    za::String heard;
+    const bool placed = !ZA_STRCMP(what, "placecheck");
     const int playing = clientLoops(heard, placed || !ZA_STRCMP(what, "heardcheck"), Cmd_Argc() > 5 ? Cmd_Argv(5) : "", placed);
     if (!ZA_STRCMP(what, "client"))
     {
@@ -906,6 +918,44 @@ void wavCheck_f()
     tally.verdict("vr_snd_wav_check");
 }
 
+// vr_snd_stall_test: a frame longer than the sound mixed ahead (half a second asleep here, with sounds playing): nothing is
+// left in the ring to be played again (snd_sdl.c paint_audio). Ends on "vr_snd_stall_test: N passed, M failed".
+void stallTest_f()
+{
+    constexpr const char* N = "vr_snd_stall_test";
+    testkit::Tally        tally;
+    if (!shm || !shm->buffer || shm->samplebits != 16)
+    {
+        tally.check(false, N, "sound on, a 16-bit device");
+        tally.verdict(N);
+        return;
+    }
+    const auto left = []()
+    {
+        int count = 0;
+        SNDDMA_LockBuffer();
+        const short* ring = reinterpret_cast<const short*>(shm->buffer);
+        for (int i = 0; i < shm->samples; i++)
+        {
+            count += ring[i] != 0;
+        }
+        SNDDMA_Submit();
+        return count;
+    };
+    S_MixJoin();
+    const int before = left();
+    Sys_Sleep(500);
+    const int after = left();
+    Con_Printf("%s: %d samples of %d in the ring that are not silent, %d after half a second with no mix\n",
+               N,
+               before,
+               shm->samples,
+               after);
+    tally.check(before > 0, N, "the sound mixed ahead is in the ring");
+    tally.check(after == 0, N, "none of it is left once it is played");
+    tally.verdict(N);
+}
+
 // vr_snd_wrap_test [1|2]: the sample counter's wrap (snd_dma.c GetSoundtime, after ~6h45m: every sound was stopped, the
 // static ones for good; vkQuake 03fa1ce8). 1 (on a map with static sounds): the counter jumped a buffer short of the
 // wrap, the statics noted; the script waits for "sample counter wrapped" (vr_waitprint); 2: the same statics still
@@ -1009,7 +1059,7 @@ void mixCheckTest_f()
     MixCheckCount& c = mixCheckCount;
     c                = MixCheckCount{};
     c.counting       = true;
-    S_MixKick(false);
+    S_MixKick();
     const bool posted = mixOnPool();
     check(posted, "a mix posted to the pool (S_MixKick; snd_mixasync 1, a worker)");
     Sys_Sleep(20); // (the mix runs on a worker meanwhile: its own reads go through the same checks)
@@ -1030,7 +1080,7 @@ void mixCheckTest_f()
     tally.verdict(N);
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "fatal") && posted)
     {
-        S_MixKick(false);
+        S_MixKick();
         Con_Printf("%s: the same read uncounted: the game ends with the crash report naming %s:%d\n",
                    N,
                    COM_SkipPath(__FILE__),
