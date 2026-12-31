@@ -43,6 +43,10 @@ between visits; a visit puts back the APK that it found (kept in the label's fol
 where there was none, ours stays. At a visit's end: Home in front, asleep. Below 30 % or above 42 C nothing is started. The log
 is read for our app's own user id only, never cleared; a picture is taken only while our app is in front. Another headset than
 the usual one wants a lock of its own: QUEST_LOCK_FILE in the environment.
+Each APK keeps its finished pipelines in a file of its own on the headset (-vkcache, named after the APK and the scenes): with one
+file for both, two APKs with different shader packs would each start cold after the other, and the compiling would run on into the
+first scenes. A launch that starts cold plays its scenes to fill the file and is then made again. It is never counted. The files of
+other APKs and scenes are deleted at the start of a visit.
 A run that stopped goes on where it was: the launches already there are not made again. Each launch keeps the md5 of its APK,
 its scenes and its preset (build.json): a label whose launches had others is refused, another build wants a label of its own. Nothing is saved in the player's config (-noconfigwrite)."""
 import argparse
@@ -266,7 +270,30 @@ def clocks(pin):
         yield
 
 
-def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False, **mode):
+def pipelines_file(apk, scenes):
+    """The headset's file with the finished pipelines of this APK (its md5) in these scenes: another scene can ask for more."""
+    return f"{q.DEV}/qab_{apk}_{hashlib.md5(','.join(scenes).encode()).hexdigest()[:8]}.bin"
+
+
+def forget_pipelines(keep):
+    """Deletes the pipelines' files that this script left there, but for those in `keep`."""
+    for path in re.findall(r"\S+/qab_[0-9a-f]{32}_[0-9a-f]{8}\.bin", q.sh(f"ls {q.DEV}/qab_*.bin")):
+        if path not in keep:
+            q.sh("rm -f " + path)
+
+
+def started_cold(out):
+    """Whether the launch had to compile its pipelines. False too when its log says nothing of pipelines (OpenGL)."""
+    made = False
+    with open(out + "/qab.log", encoding="utf-8", errors="replace") as f:
+        for l in f:
+            if "vk: the pipelines' file" in l:
+                return "is taken" not in l
+            made = made or bool(re.search(r"vk: \d+ pipelines are being made", l))
+    return made  # (no file yet: the game says nothing of it)
+
+
+def play(out, scenes, preset, pipelines, limit=LAUNCH_LIMIT, pin=False, **mode):
     """One launch with the scenes, of at most `limit` seconds: the log and pictures in `out`. True: ran to its end."""
     with open(out + "/qab.cfg", "w", newline="\n") as f:
         f.write(script(scenes, preset, **mode))
@@ -279,7 +306,7 @@ def play(out, scenes, preset, limit=LAUNCH_LIMIT, pin=False, **mode):
     now = q.sh("date '+%m-%d %H:%M:%S.000'")
     if not uid or not re.fullmatch(r"[\d: .-]+", now):
         raise RuntimeError(f"no user id of the app ({uid}), or no time ({now!r})")
-    q.sh(f"am start -n {q.P}/.QuakeVRActivity --es args '-noconfigwrite -unattended +exec qab.cfg'")
+    q.sh(f"am start -n {q.P}/.QuakeVRActivity --es args '-noconfigwrite -unattended -vkcache {pipelines} +exec qab.cfg'")
     p = subprocess.Popen([q.ADB, "-s", q.SERIAL, "logcat", "-v", "time", "--uid=" + uid[1], "-T", now, "-s", "QuakeVR:*", "DEBUG:*", "libc:*", "VrApi:I"],
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=q.ENV, text=True, errors="replace")
     lines = queue.Queue()
@@ -587,6 +614,8 @@ def run(a):
         sys.exit(f"quest_ab.py: label {a.label}: {why}. Take a new label")
     with open(root + "/apks.json", "w") as f:
         json.dump({n: {"path": p, "md5": md5(p)} for n, p in apks.items()} | {"_order": names, "_launches": a.launches, "_scenes": scenes}, f, indent=1)
+    files = {n: pipelines_file(b["md5"], scenes) for n, b in builds.items()}
+    colds = set()  # the files that a cold launch has filled
     todo = [(k, n) for k, n in ab_numbers.turns(names, a.launches) if not os.path.exists(f"{root}/{k}_{n}/numbers.json")]
     longest, waited, failed = 240.0, time.time(), 0
     while todo and failed < 2:
@@ -614,6 +643,7 @@ def run(a):
                 return 4
             found = "no Quake VR" if was is None else was + ("" if os.path.exists(f"{root}/found_{was}.apk") else " (one of ours)")
             print(f"visit: {battery()}; found on it: {found}", flush=True)
+            forget_pipelines(files.values())
             while todo and not spent() and time.time() - visit + longest + 40 < a.minutes * 60:
                 k, n = todo[0]
                 t0, out = time.time(), f"{root}/{k}_{n}"
@@ -622,7 +652,16 @@ def run(a):
                 state = battery()
                 # (the lock runs out after --minutes: a launch that hangs ends before that)
                 with clocks(a.pin):
-                    ok = play(out, scenes, a.preset, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin, **mode)
+                    ok = play(out, scenes, a.preset, files[n], min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin, **mode)
+                if ok and started_cold(out) and files[n] not in colds:
+                    colds.add(files[n])
+                    os.replace(out + "/qab.log", out + "/cold.log")
+                    longest = max(120.0 if longest == 240.0 else longest, time.time() - t0)
+                    print("  it started cold: made again, not counted", flush=True)
+                    continue
+                if ok and started_cold(out):
+                    print(f"  it started cold again: {files[n]} isn't kept", flush=True)
+                    ok = False
                 ok = ok and fetch(out)
                 try:
                     res = measure(out, scenes, **mode) if ok else {}
@@ -662,7 +701,7 @@ def run(a):
 def load(label):
     root = f"{KIT}/benchresults/{label}"
     about = json.load(open(root + "/apks.json"))
-    names, numbers, notes, runs, strange = about["_order"], {}, [], 0, []
+    names, numbers, notes, runs, strange, cold = about["_order"], {}, [], 0, [], []
     for k in range(1, about["_launches"] + 1):
         if not all(os.path.exists(f"{root}/{k}_{n}/numbers.json") for n in names):
             continue
@@ -674,6 +713,8 @@ def load(label):
                 strange.append(f"launch {k}_{n} is of another APK ({made})")
             out = f"{root}/{k}_{n}"
             got = json.load(open(f"{out}/numbers.json"))
+            if os.path.isfile(out + "/qab.log") and started_cold(out):  # (a label from before each APK had its file)
+                cold.append(f"{k}_{n}")
             if not any("app fps" in v for v in got.values()) and os.path.isfile(out + "/perf.csv"):
                 cols, blocks, _ = perf_blocks(out, about["_scenes"])
                 for s in got:
@@ -702,14 +743,14 @@ def load(label):
                 for m in metrics:
                     numbers.setdefault(s, {}).setdefault(m, {}).setdefault(n, []).append(v.get(m))
             notes.append(f"{k}_{n}: " + open(f"{root}/{k}_{n}/state.txt").read().strip())
-    return about, names, numbers, notes, runs, strange
+    return about, names, numbers, notes, runs, strange, cold
 
 
 def report(a):
-    about, names, numbers, notes, runs, strange = load(a.label)
+    about, names, numbers, notes, runs, strange, cold = load(a.label)
     noise = None
     if a.noise:
-        _, tn, twins, _, _, _ = load(a.noise)
+        _, tn, twins, *_ = load(a.noise)
         noise = ab_numbers.noise_of(twins, tn[0], tn[1])
     lines, over = ab_numbers.table(numbers, names, noise)
     print("\n".join(lines))
@@ -722,6 +763,8 @@ def report(a):
                 values = [ab_numbers.there(data.get(metric, {}).get(n, [])) for n in names]
                 if all(values) and statistics.median(values[0]) != statistics.median(values[1]):
                     print(f"CAUTION {scene} differs in {metric} between builds.")
+    if cold:
+        print(f"CAUTION these launches started cold and compiled during their first scenes: {', '.join(cold)}.")
     print("XR skips count skipped predicted display intervals. They do not measure compositor repeats.")
     if a.notes:
         print("\n".join("- " + n for n in notes))

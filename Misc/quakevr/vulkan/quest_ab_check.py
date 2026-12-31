@@ -169,6 +169,29 @@ I/VrApi ( 17): FPS=72/72,CPU4/GPU=4/3,2361/545MHz,App=6.0ms
                 self.fail("continued after GPU setting failed")
             self.assertEqual(props, saved)
 
+    def test_cold_launches(self):
+        taken = "I/QuakeVR ( 17): vk: the pipelines' file /sdcard/a.bin (900 KB) is taken\n"
+        other = "I/QuakeVR ( 17): vk: the pipelines' file /sdcard/a.bin is another driver's, other shaders' or broken\n"
+        made = "I/QuakeVR ( 17): vk: 15 pipelines are being made (start; 0 are there already)\n"
+        for log, cold in ((taken + made, False), (other + made, True), (made, True), ("I/QuakeVR ( 17): OpenGL ES 3.2\n", False)):
+            with patch("builtins.open", mock_open(read_data=log)):
+                self.assertEqual(ab.started_cold("run"), cold)
+
+    def test_pipelines_files(self):
+        ours, build = "0" * 32, "1" * 32
+        mine = ab.pipelines_file(ours, ["hub"])
+        old = [ab.pipelines_file(ours, ["hub", "fight"]), ab.pipelines_file(build, ["hub"])]
+        self.assertEqual(len({mine, *old}), 3)
+        gone = []
+
+        def shell(cmd):
+            if cmd.startswith("ls "):
+                return "\n".join([mine, *old, f"{ab.q.DEV}/qab_notes.bin"])
+            gone.append(cmd)
+        with patch.object(ab.q, "sh", shell):
+            ab.forget_pipelines([mine])
+        self.assertEqual(gone, ["rm -f " + path for path in old])
+
 
 if __name__ == "__main__":
     unittest.main()
