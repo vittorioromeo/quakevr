@@ -1178,7 +1178,7 @@ int main(int argc, char** argv)
 {
     Base base{argc, argv, {.name = "pipelines", .require = {"multiview"}, .with = {"pipelineCreationCacheControl"}}};
 
-    const std::string set   = base.textOption("set", "quest3");
+    const std::string set   = base.textOption("set", "quest_pack");
     const auto        first = static_cast<uint32_t>(base.option("first", 0));
     const auto        count = static_cast<uint32_t>(base.option("count", 0));
     const long        given = base.option("salt", -1);

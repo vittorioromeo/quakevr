@@ -87,7 +87,7 @@ engine. In Debug the switch **`QVR_ZANCLE_DEBUG`** chooses:
 | `QVR_ZANCLE_DEBUG` on (the default while the migration to Zancle settles) | Built as the engine's Debug: unoptimised, `_DEBUG`, Zancle's asserts on. A failed `ZA_ASSERT`, in Zancle's sources or the VR code, calls `vr_zancle.cpp`'s handler: a Quake error (a test run's crash report) |
 | `QVR_ZANCLE_DEBUG` off | Optimised, its asserts off (`NDEBUG`), as in Release: a faster Debug build; the asserts still run in the VR code's own files (the headers follow the engine's settings) |
 
-Set it with `cmake -DQVR_ZANCLE_DEBUG=OFF` (default ON), or `make DEBUG=1 QVR_ZANCLE_DEBUG=0`.
+Set it with `cmake -DQVR_ZANCLE_DEBUG=OFF` (default ON).
 
 **CMake** is the only build on Windows and Linux: the top-level `CMakeLists.txt` includes `Quake/vr/vr.cmake`, which adds
 the VR module, the game code and OpenXR (on Windows x64 the vendored loader; on Linux the system's, through pkg-config).

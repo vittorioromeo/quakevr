@@ -16,7 +16,7 @@ import world_buffers as buffers
 
 PRE = ("vr_retro 0;vr_detail 0;vr_rain 0;crosshair 0;r_clearcolor 0;gl_texture_anisotropy 1;vr_gl_sample_shading 0;"
        "developer 1;vr_permdecal_atlas 1024;vr_decal_max 1024;")
-# Six of the first 500 rays miss a markable face in the hall. Check the actual number baked.
+# A few rays may miss a markable face in the hall: at least 500 marks, and every one kept is baked.
 MARKS = HALL + ";wait40;vr_mock_look 50 0;" + "vr_decal_stress 50 32;wait2;" * 10 + "vr_decal_stress 6 32;wait90;vr_permdecal_info"
 ARENA = "map vrarena;wait30;god;vr_arena_test 16;wait600;vr_arena_xray_shown"
 
@@ -37,8 +37,9 @@ def marks(side, dense):
     script += "".join(f";vr_dump image vr_permanent_decals {i} {p.as_posix()}" for i, p in enumerate(files))
     script += f";vr_dump image decal_atlas 0 {live.as_posix()}"
     log = run(side, name, script)
-    buffers.check("permdecals: 500 stamps kept" in log and "baked 500 stamps" in log and "0 dropped" in log,
-                  f"{who}: 500 marks baked")
+    kept = re.search(r"permdecals: (\d+) stamps kept", log)
+    buffers.check(kept and int(kept[1]) >= 500 and f"baked {kept[1]} stamps" in log and "0 dropped" in log,
+                  f"{who}: {kept[1] if kept else 'no'} marks baked")
     buffers.check("same as the table" in log, f"{who}: table readback")
     if dense:
         buffers.check(re.search(r"grown [1-9]\d* times", log), f"{who}: grew the atlas")

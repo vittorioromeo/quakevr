@@ -127,7 +127,7 @@ clusters' dispatch with 0 lights; a cheaper colour finish.
 | `F:/QVR-Work/vktrees/base_b5d4.apk` | The code of `b5d4ea6049`, built the same way: the baseline for 3.1 |
 | `scratch/apk_fast.sh` | Builds a trial app of the working tree in about 80 s into `F:/QVR-Work/vktrees/apkfast/apk/` |
 | `F:/QVR-Work/vktrees/vkapk`, `vkglapk` | Packaging trees: Vulkan (`62e233bf5d`, old) and the OpenGL benchmark app |
-| `C:/OHWorkspace/qvr-agents/vkref` | The OpenGL reference (`47708e5f27`) for pictures and timing |
+| `C:/OHWorkspace/qvr-agents/vkref` | The last OpenGL game (`47708e5f27`), for a look by hand: no script uses it any more |
 | `C:/OHWorkspace/qvr-agents/vkh3` | Serves the user's PC test copy (lane 90) |
 
 `scratch/` is untracked and local. It holds the tools named here, all logs and `scratch/onquest/` (every headset run). Disk at the pause: C 58 GiB free, F 53 GiB. The kit wants 60 GB free

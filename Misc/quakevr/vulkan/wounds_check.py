@@ -62,7 +62,7 @@ def sample(side):
              ";wait30;vr_wounds_test all 1 30;wait8;vr_wounds_test all 3 35 4 2;wait10;vr_wounds_info" +
              dump("hurt", ("slots",)) + ";vr_burn_test 1;wait40;vr_wounds_info" + dump("burn", ("slots",)))
     log = side.run("fight", PRE + fight, draw=True)
-    buffers.check(log.count("vr_wounds_test: 11 models") == 2 and "monster_ogre lit" in log and "PIPELINE MISSED" not in log,
+    buffers.check(log.count("vr_wounds_test: 13 models") == 2 and "monster_ogre lit" in log and "PIPELINE MISSED" not in log,
                   f"{who}: both hits and fire on the ogre, no missing pipeline")
 
     images = {}

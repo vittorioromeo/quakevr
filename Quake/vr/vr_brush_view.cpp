@@ -124,3 +124,8 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
 }
 
 } // namespace qvr::brushes
+
+extern "C" qboolean VR_IsBrushGroup(const entity_t* e)
+{
+    return e && e->model && qvr::brushes::isGroup(e->model);
+}

@@ -160,15 +160,6 @@ if (UNIX)
 	set(ENABLE_USERDIRS TRUE CACHE STRING "Enable user directories")
 elseif (WIN32)
 	target_link_libraries(ironwail PRIVATE ws2_32 Winmm)
-	if (MINGW)
-		#When the GNU linker is used together with SDL2_Main,
-		#it is very particular about the library ordering
-		#on the link command line
-		target_link_libraries(ironwail PRIVATE mingw32)
-		if (SDL2_MAIN_LIBRARY)
-			target_link_libraries(ironwail PRIVATE SDL2::main)
-		endif()
-	endif()
 endif()
 target_link_libraries(ironwail PRIVATE SDL2::SDL2)
 

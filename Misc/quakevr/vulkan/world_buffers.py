@@ -5,7 +5,7 @@ The brush models' buffers and the lightmap pages (r_brush.c, vr/iw/r_brush_runti
 dynamic lightmap (vr/vr_dlightmap.cpp): what they hold is right by itself, and with --ref (another tree, built: the reference) the same as
 that one makes, byte for byte (vr_dump on both sides). "The port" is --tree. All but cpu and lightcost without a name. Prints PASS and FAIL lines, the last one the numbers of both.
 
-  maps     five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
+  maps     (their contents only with --ref) five maps at their load: e1m1, e4m7 (id's biggest), vrstart (BSP2), ad_sepulcher (the most commands of any map
            installed) and qvr_many, made here from vrtesthall: its world's faces as brush models over and over, more than 4096
            commands of the map's own
   grow     e1m1 with room for 16 brushes, a crater in its wall and two more: the room grows in place, twice, and the pieces fill
@@ -276,6 +276,8 @@ def maps(args, form, lane):
         return lambda s: ";".join("map %s;wait30;%s" % (m, s.dump(m, names)) for m in own)
     for group, games in ((("e1m1", "e4m7", "vrstart", MANY), "-game hipnotic -game rogue -game quakevr"), (("ad_sepulcher",), "-game ad -game quakevr")):
         sides, _ = both(args, form, lane, "maps_" + group[0], script(group), games=games, timeout=400)
+        if len(sides) < 2:
+            print("%s %s: contents not compared, no --ref" % (form, ", ".join(group)))
         for m in group:
             compare(sides, m, names)
         if MANY in group:

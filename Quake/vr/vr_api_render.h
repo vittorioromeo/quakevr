@@ -70,7 +70,8 @@ extern "C"
     qvk_image VR_PostProcessTarget(void); // R_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
     void VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
     int  VR_DebugAliasLrz(void);                  // R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
-    int  VR_SampleShading(void);                  // allow per-sample shading with MSAA (vr_gl_sample_shading)
+    qboolean VR_IsBrushGroup(const struct entity_s* e); // R_PlanOpaque: the carved world's pieces, drawn as one (vr_brush_view.cpp)
+    int VR_SampleShading(void);                         // allow per-sample shading with MSAA (vr_gl_sample_shading)
     // shootlights2: the brush models drawn this frame (their entities): where each is, for the broken lamps on a door,
     // a lift or a rising pillar to move with it (vr_shootlights_client.cpp).
     void VR_ShootlightsBrushEntities(struct entity_s** ents, int count);

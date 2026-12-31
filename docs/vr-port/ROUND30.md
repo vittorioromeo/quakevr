@@ -532,3 +532,17 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
   tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
   each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.
+
+## vkclean: what the move to Vulkan left behind (agent/vkclean, 2026-12-31)
+
+- **The player**: nothing changes at the shipped settings. Ultra with retro textures off draws dense particles at half size, as High does. The author's
+  decisions (questions page: `vulkan-old-tools`, `vulkan-makefiles`, `vulkan-ultra-particles`), the review's 7.1 to 7.4, 7.6 and 7.9.
+- **Tools gone**: everything that compared shaders and pictures with the OpenGL game, with its lists and patches, and `qvr_checks`' `no_opengl`. The checks
+  that needed that game hold `-vkmobile` against the PC's path now, or another built tree (`--ref`). constants.glsl's numbers are static asserts in C.
+- **Builds gone**: `Makefile`, `Makefile.w64`, `vr.mk`, `build_cross_*.sh`, CMake's MinGW block, the promise of macOS and MinGW. CMake with clang is the build.
+- **Switches gone**: `vr_alias_jobs`; 18 bits of `r_perf_off` (the seven that tests set stay, one a line in gl_rmain.c); `vr_debug_lrz_probe`,
+  `vr_debug_armour`, `vr_debug_group_draw`, the alias batch bisect. `vr_debug_alias_lrz` stays for a measurement. A headset still keeps the carved
+  world's groups out of its depth pre-pass (`R_PlanOpaque`), now without a switch.
+- **Baked marks**: one page table of its exact size, freed with the map, instead of a ring of three: 103.7 MB to 23.0 in ad_tears.
+- **Particles**: the full-size reverse order and its five `vr_particle_saturate` settings are gone; Ultra's row too. Config version 236 puts a stored
+  `vr_particle_halfres 0` back to 1 once, as Ultra's can't be told from one set by hand.
