@@ -2321,8 +2321,6 @@ void Con_DrawNotify (void)
 		if (!(text = Con_NotifyViewLine (i, &alpha))) // QVR: (the hologram's or the console's alone)
 			continue;
 
-		clearnotify = 0;
-
 		Draw_SetCanvasColor (1.f, 1.f, 1.f, alpha); // QVR: Vulkan canvas state
 		if (con_notifycenter.value)
 		{
@@ -2342,10 +2340,8 @@ void Con_DrawNotify (void)
 		scr_tileclear_updates = 0; //johnfitz
 	}
 
-	if (key_dest == key_message)
+	if (key_dest == key_message) // QVR: removed clearnotify
 	{
-		clearnotify = 0;
-
 		if (chat_team)
 		{
 			Draw_String (8, v, "say_team:");

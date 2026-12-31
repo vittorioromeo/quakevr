@@ -92,7 +92,8 @@ whoever prefers the frames.
 
 **Revisited 2026-10-17** (approved; archive/ROUND22.md "Half resolution in the densest frames"): half resolution is now
 on for retro particles and also takes the reverse-order frames (always): with today's code a near
-burst at 2784 an eye costs 1.4 against 5.0 ms, five bursts 2.2 against 8.2, `particles_dense` 3.9 against 5.4.
+burst at 2784 an eye costs 1.4 against 5.0 ms, five bursts 2.2 against 8.2, `particles_dense` 3.9 against 5.4. The
+reverse order (`vr_particle_saturate`) was removed on 2026-12-31: no shipped setting reached it any more.
 
 Before:
 
@@ -251,6 +252,8 @@ chainsaw 84.
   eleven) dropped once with `CreateThrownWeapon`, as a death drops them; a held gun's triangles are the dropped one's,
   so holding one reads the same file. 13 cut in 1.0 s on the hub (`result guns read=0 cut=13 written=13`); a later
   session's grunt death reads its gun (0.2 ms), and the 16 dropped again read all, 0 cut.
+- **Since 2026-12-31** the step has the game's weapon models cut without dropping any (a release has no
+  `vr_pickup_test`), and a lying gun takes the held one's pieces (CACHES.md).
 
 ### 14. Ironwail's per-frame upload buffer starts at 1 MB (decided and done 2026-10-10: starts at 8 MB)
 

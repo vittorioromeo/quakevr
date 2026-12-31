@@ -84,7 +84,6 @@ constexpr presetcore::Row presetRows[] = {
     {&vr_water_splash,                {"0",     D,       D,       D,    D}},
     {&vr_particle_light,              {"0",     D,       D,       D,    D}},
     {&vr_soft_particles,              {"0",     "0",     D,       D,    D}},
-    {&vr_particle_halfres,            {D,       D,       D,       D,    "0"}}, // Ultra: all at full resolution
     {&vr_particle_max_screen,         {"0.1",   "0.1",   "0.12",  D,    D}},
     // Quake VR's own smoke and debris (release 1.1 audit): none in Quake's look; fewer glowing chunks' lights on Low,
     // as its torch and lava nail lights

@@ -556,6 +556,14 @@ za::Vector<Item> pageDebugTests()
             .help("vr_box3d_float_test (map vrteleporters): a crate made asleep in the air falls; a stack's upper crate "
                   "falls when the lower one goes or is moved; a stack left alone stays asleep. On any other map: no prop "
                   "is asleep with nothing under it. Console verdict."),
+        command("Dropped Guns' Shapes Test", "vr_gun_drops_test")
+            .help("vr_gun_drops_test (a shotgun in a hand): every weapon the map can give dropped ahead of you, then the "
+                  "shotgun's size changed: no gun's shape is cut or read in play. Console verdict."),
+        command("Bodies Thrown at Thin Doors Test", "vr_box3d_door_test")
+            .help("vr_box3d_door_test (map vrfiringrange): two crates ride a platform that starts, stops and jumps from under "
+                  "them; then a dead grunt is thrown at slabs 4, 8 and 16 units thick, at up to 1200 units a second: no "
+                  "part of it gets beyond them. On any other map: at its closed doors without openings. Console "
+                  "verdict."),
         command("Clear the Piles", "vr_physics_clearpiles")
             .help("vr_physics_clearpiles: every prop these put there taken away, and every broken crate's pieces."),
         command("Physics Step Time", "vr_physics_steptime")
@@ -580,10 +588,6 @@ za::Vector<Item> pageDebugTests()
             .help("vr_voice_test: the feminine voice's transform (Player Appearance > Voice) on a synthetic vowel (its "
                   "pitch moved by Voice Pitch within 2%, its length kept, no clipping, its formants raised) and on each "
                   "of the player's voice sounds, with the time each took."),
-        command("Export Voice Samples", "vr_voice_export voice_samples")
-            .help("vr_voice_export <dir>: five of the player's voice sounds before and after as WAV files, and two "
-                  "spectrograms (before above, after below), into voice_samples in the game folder. vr_voice_info: the "
-                  "sounds transformed as they loaded and the time it took."),
         command("Five Explosions at Once", "vr_snd_burst weapons/r_exp3.wav 5")
             .help("vr_snd_burst: five rocket explosions at once 2.5 m ahead of you (as explosive boxes blowing up together): "
                   "with the limiter on (Sound, Advanced: Mix Limiter) a loud bang, off a crackle; Record the Mix and "
@@ -600,9 +604,8 @@ za::Vector<Item> pageDebugTests()
             .help("vr_snd_play_dir: the same sound 45 degrees left: it should sound as far to the left as the other did to "
                   "the right."),
         command("A 22 kHz Sound Behind You", "vr_snd_play_dir vr/torch_out.wav 180")
-            .help("vr_snd_play_dir: the torch going out (a 22 kHz sound, with highs) behind your head. With Sound > "
-                  "Full-Band Sound on it should sound behind, and duller than ahead; off (Quake's 11 kHz low-pass) it "
-                  "loses the highs that tell (archive/ROUND21.md, \"Full-band sound\")."),
+            .help("vr_snd_play_dir: the torch going out (a 22 kHz sound, with highs) behind your head: it "
+                  "should sound behind, and duller than ahead (archive/ROUND21.md, \"Full-band sound\")."),
         command("A 22 kHz Sound Ahead", "vr_snd_play_dir vr/torch_out.wav 0")
             .help("vr_snd_play_dir: the same sound straight ahead, to compare."),
         header("Ahead of You"),
@@ -1623,8 +1626,7 @@ za::Vector<Item> pageDebugTests()
         command("Every Enemy Weapon Dropped Ahead", "vr_debug_box3d 1; vr_pickup_test 4")
             .help("vr_pickup_test 4: every weapon a monster can drop (the grunt's and enforcer's guns, the knights' "
                   "swords, the ogre's chainsaw, the random drops') dropped in rows ahead of you as a death drops it; "
-                  "their convex pieces' cut times printed (box3d: ..., read from the disk or cut). Setup's preparation "
-                  "run does this on the hub."),
+                  "the cut times of those not prepared yet are printed (box3d: ..., read from the disk or cut)."),
         command("Weapons Lying Near", "vr_pickup_test 5")
             .help("vr_pickup_test 5: each weapon lying within 400 units (a map's, a drop): where it is, how fast it moves, "
                   "the lowest point of its turned drawn box and the floor under it: one sunk into or thrown off what it "

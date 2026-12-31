@@ -367,7 +367,7 @@ typedef struct r_view_s {
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit /* V4: something translucent is in sight and R_GetEffectiveAlphaMode says OIT; else R_HOOKS_OIT draws blended, in V5 */, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's stay false
-    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_under /* V5u */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
+    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
     bool         finish;                                       // direct alone, by whoever sets the view up: the chain ends in step 3 (VR_Finish_Draw)
     float        viewproj[2][16], origin[2][3];                // one or two eyes, as QVK_VB_EYES has them
     float        frustum[4][4];                                // normal (inwards), distance: all culling, CPU and GPU; it holds both eyes. The PVS is both eyes', a back-face test asks both origins
@@ -378,7 +378,7 @@ typedef struct r_view_s {
 // wants (wants_*), its images and buffers into v->set; true: call the others. NAME_Between: copies and passes of its own, no scene pass open.
 // NAME_Draw: draws into the open pass c. An effect never opens the scene's pass and leaves nothing behind but its own images.
 // NAME_Between splits the pass right before NAME_Draw; when it reads only the distances it runs before V4 instead.
-#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(R_Uploads) H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes) H(VR_RuntimeBrushes)
+#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes)
 #define R_HOOKS_GATHER(H)  /* in this order */ H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(R_Sky) H(VR_Portals) H(VR_Water) H(VR_Decals) H(VR_SceneText) H(VR_Grass) \
     H(VR_Moss) H(VR_Webs) H(VR_Particles) H(VR_Shafts) H(VR_SunVolume) H(VR_Haze) H(VR_Weather) H(VR_BulletTrails) H(VR_Wash) H(R_Clusters)
 #define R_HOOKS_OPAQUE(H)  /* V1 */ H(VR_HiddenArea) H(VR_PortalMask) H(R_WorldPrepass) H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(VR_SceneOpaque)
@@ -402,7 +402,7 @@ R_HOOKS_GATHER (H)
 R_HOOKS_OPAQUE (H) R_HOOKS_SKY (H) R_HOOKS_LIQUID (H) R_HOOKS_OIT (H) R_HOOKS_EFFECTS (H) R_HOOKS_FINISH (H)
 #undef H
 #define H(name) void name##_Between (r_view_t *v);
-R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_ParticlesUnder) H (VR_Haze) H (VR_BulletTrails)
+R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_Haze) H (VR_BulletTrails)
 #undef H
 int  VR_PortalViews (const r_view_t *of, r_view_t *out, int max); // the views through the gates that `of` sees (of two eyes: for each eye one, of eyes 1): r_passes.c sets up a round's views, deepest first, before any hook
 bool R_ViewFrustum (r_view_t *v);                              // fills frustum, middle, axes from its eyes. false: no frustum holds both, draw an eye a pass
@@ -464,8 +464,7 @@ template <typename Block> void fullscreen(qvk_cmd* c, const qvk_state& state, co
 struct StorageBuffer { qvk_buffer buffer{}; ... };                 // upload as before; update takes the whole contents and which part changed; bindStorage goes:
 [[nodiscard]] qvk_range range(const StorageBuffer& buffer);        // into qvk_view.storage or a qvk_bind, asked for in each frame that reads it
 // begin2D and beginCanvas take a stream: QVK_WINDOW, for the next frame's eyes; QVK_BEFORE where this frame shows it. Inside an open pass always BEFORE
-// Particles at half size and in reverse order: prepareParticlesHalf, prepareParticlesUnder in passes of their own before the scene's (VR_ParticlesHalf_Between);
-// drawParticlesHalf, drawParticles(reverse) show them in it
+// Particles at half size: prepareParticlesHalf in a pass of its own before the scene's (VR_ParticlesHalf_Between); drawParticlesHalf shows them in it
 struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; unsigned serial{0}; }; // TubeBatch, BentBatch the same
 // struct State gains  uint16_t mask{0};                           // QVK_ONLY_*, QVK_NO_COLOR: the visor's masks. Stencil: `once`, `under` as now, else the pass's default
 //              and    bool clipSpace{false};                      // `mvp` isn't the view's (it ends in clip space): the same in both eyes
@@ -478,7 +477,7 @@ struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; 
 //   vr_stereo.hpp       void eyeSceneFormats(qvk_format& color, qvk_format& depth); eyeFramebufs() goes: r_view_t
 //   vr_temporal.hpp     void beginFrame(const stereo::ViewSize& size, int samples);      vr_upscale.hpp   void resample(r_view_t& v);
 //   vr_haze.hpp         qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2]); vr_portals.hpp   void takeShot(const r_view_t& v);
-//   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawForPresent(qvk_cmd* c, int w, int h), drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
+//   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
 //   vr_dlss.hpp         Inputs { r_view_t* target; ... } for its six names;              vr_gatetransition.hpp   drawEye is VR_Wash_Draw
 //   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels); // width 0: the window
 //   vr_stereo.hpp       eyeshot (vr_eyeshot) is vr_stereo.cpp's own, nextEyeshot() is here: they were vr_tonemap.hpp's
@@ -554,7 +553,7 @@ layout(input_attachment_index = 1, set = 2, binding = 25) uniform subpassInput Q
 ```
 
 **Hooks and their owners** (section 11). A hook's body is today's function cut in up to three: `VR_DrawHeatHaze` becomes `VR_Haze_Gather`, `_Between`, `_Draw`. Until it is written, `r_hooks_stub.c` has an empty one.
-C1 `R_Uploads` `R_DebugLines` `VR_PostDraw`; D1 `R_World` `R_WorldPrepass` `R_Water*`; D2 `R_Clusters` `VR_RuntimeBrushes`; D3 `R_Alias*` `R_ViewModel`; D4 `R_Sprites` `R_Particles*` `R_Sky`; E1 `VR_SceneText` `VR_SceneOpaque` `VR_SceneEffects` `VR_SceneTranslucent` `VR_Particles*`;
+C1 `R_DebugLines` `VR_PostDraw`; D1 `R_World` `R_WorldPrepass` `R_Water*`; D2 `R_Clusters`; D3 `R_Alias*` `R_ViewModel`; D4 `R_Sprites` `R_Particles*` `R_Sky`; E1 `VR_SceneText` `VR_SceneOpaque` `VR_SceneEffects` `VR_SceneTranslucent` `VR_Particles*`;
 E2 `VR_HiddenArea` `VR_UiDraw`; E4 `VR_Temporal*` `VR_Upscale`; E5 `VR_Haze` `VR_BulletTrails` `VR_Bloom`, and the grade's and bloom's fields of `VR_PostDraw`; E6 `VR_ShadowMaps`; E7 `VR_EnvCubes`; E8 `VR_Water*`; E9 `VR_Weather`; E10 `VR_Portal*` `VR_Wash`; F1 `VR_Grass`;
 F2 `VR_Moss` `VR_Webs` `VR_Shafts` `VR_SunVolume`; F3 `VR_Decal*` `VR_ArenaXray`; F4 `VR_WoundBakes`; G4 `VR_Dlss`.
 
@@ -599,14 +598,13 @@ BEFORE, VIEWS: spectator camera when due; WINDOW: mirror, next frame's 2D canvas
 | V4 OIT | accum RGBA16F clear 0, reveal R8 clear 1, z load, depth read only, stencil written (bit 2) | distances, opaque copy | translucent liquids, models, particles | `r_oit` and something translucent was gathered |
 | V5 effects | scene load, z load/store | accum and reveal (per sample), distances | OIT's resolve where the stencil says 2; without OIT the same draws blended; then `R_HOOKS_EFFECTS` in order. From the haze to the x-ray `qvk_stencil_default` is the reactive mark (TAA, DLSS) | any of them; its end resolves scene to composite when multisampled |
 | V5h scene copy | 1:1 or half-size copy of a box | scene (resolved part) | | haze in view; bullet time's trails, which bend the haze too and take a copy after it: each splits V5 before its draws |
-| V5u under | reverse-order particles' own colour, z's stencil bits 0x7c | | `under` blend, a value a draw | `vr_particle_saturate` and enough cover |
 | V6 temporal | dispatches: mask, resolve; DLSS; upscaling passes | composite, z, stencil aspect, motion, histories | | their cvars |
 | V6w wash | composite load/store | the gate's picture | `R_HOOKS_FINISH`: the cover over a level's change, under bloom and tone curve | while one runs |
 | V7 bloom | 6 passes, R11F | composite | 1 each | `vr_bloom` |
 | V8 post and UI | output, all written: flipped into a runtime's image, unflipped into our window image | composite, bloom, grade, palette, canvases | tone curve and grade 1, UI 1-2 | not on the direct path |
 
 Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it (`wants_solid_ghost`, by `R_Alias_Gather`) V4's depth is writable. No copy is needed: what V4 draws reads V2's distances and the opaque copy, never the depth itself.
-`sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, the reverse-order ones' and their marks have `QVK_FULL_RATE`, as today [r].
+`sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, as today [r].
 More than 4096 draws or 1024 instances of brush models make further dispatches in BEFORE, planned from the gathered list, never in the pass. `r_showtris` and its kin are drawn at V5's end.
 Split screen: each seat is one round (its shadow atlas, cubes, views, post) into its tile, then `qvk_submit(QVK_WINDOW)`: nothing of a seat may stay behind in a later stream; the shared targets are reused by the next seat.
 Flat play: V1 to V7 with the window's targets, then flat look, crosshair, visor (its half-size blurs), 2D, window post, ImGui.
@@ -811,7 +809,7 @@ or without a view; a block of the wrong size; a storage buffer missing; an image
 | `GLS_BLEND_MULTIPLY`; `GLS_CULL_*`, `glCullFace`, `glFrontFace`; `GL_ResetState` | `QVK_BLEND_MUL`; `.cull`, the front face is the core's; nothing |
 | `GLS_NO_ZTEST` without `GLS_NO_ZWRITE` | `QVK_Z_OFF`: GL writes no depth without the test either |
 | `glDepthFunc(LESS)`, `GREATER`, `ALWAYS`; `glDepthMask` | `QVK_Z_BEHIND`, `QVK_Z_NEARER`, `QVK_Z_ALWAYS_WRITE`; TEST or WRITE |
-| `glStencilFunc/Op/Mask`: five users of one stencil | a preset `QVK_ST_*`; the bits are the core's. Bit 4 is shared by the reactive mark and the reverse-order particles: same order as today. What `VR_TemporalReactive` sets round whole effects, `gfx::` draws included, is `qvk_stencil_default` of the pass |
+| `glStencilFunc/Op/Mask`: five users of one stencil | a preset `QVK_ST_*`; the bits are the core's. Bit 4 is shared by the reactive mark and the `UNDER` presets (of the core's own test alone since the reverse-order particles went on 2026-12-31). What `VR_TemporalReactive` sets round whole effects, `gfx::` draws included, is `qvk_stencil_default` of the pass |
 | `glColorMask`: none, RGB, one channel, alpha | `QVK_NO_COLOR`, `QVK_ONLY_*`; round `gfx::` draws (the visor's masks, vr_visor.cpp:1105) `gfx::State::mask` |
 | `glDrawBuffers` lists (motion target on, off, alone) | `QVK_MOTION`; alone: the same, by a shader that writes no colour 0 (`QVK_NO_COLOR` would stop both). The target itself is part of the pass whenever TAA or SpaceWarp is on |
 | `glPolygonOffset`, `GL_PolygonOffset(OFFSET_*)` | `.offset` in the engine's own sign; one computed per draw in `qvk_draw_desc.offset, slope`. The core turns it for reversed depth |
@@ -979,7 +977,7 @@ else is asked of their agents.
 **How a piece goes.** Own worktree and branch from `agent/vulkan`. A run on the headset takes `quest_lock.sh` of the kit first. Port the owned files whole; delete the hooks' lines from `r_hooks_stub.c`; add the files to `ported.txt` (from then on a GL name in them fails `qvr_checks`); run the golden groups named in the check against the masked reference; until E2 has landed the headset's scenes (53 of 64 [r]) run flat on both sides (`golden.py --flat`), after it with both eyes, an eye a pass and (`--single`) both in one, each against the same reference; three platforms
 build; validation 0 (`golden.py record --to-end --extra-args=-vkdebug --expect "vk validation: 0 errors"`: the layer's count comes in the game's shutdown, which a run stopped at its last picture never reaches); land. A piece is done when its check has run, not when it compiles.
 
-**The reference.** A second worktree, `vkref`, holds `next` at the commit last merged; `merge_next.py --reference` moves it by a merge, so what is ours there is its difference from `next`. There `glquake.h`'s draw and dispatch macros know their file: `vr_ref_files` names the files that may draw, and `golden.py` passes `ported.txt` plus the piece's own (`--files Quake/ported.txt r_part.c`). It says which of the piece's own drew nothing, and fails if none did: that set proves nothing. `golden.py sources ref_a` lists the files that draw in each scene: a scene shows a piece only if its files are among them and what lies between them and the window is in the mask: `gl_rmain.c` (GL_PostProcess) and `gl_texmgr.c` (the palette's table) always, else the picture is black or the loading screen's. `vr_flatlook.cpp` (E5) lies there on the flat screen: until it may draw, golden.py switches the flat look off on both sides. Where no view covers the window it clears black (`r_clearcolor 0`): behind the mask nobody asks OpenGL for the colour. Clears and framebuffers work as always, so an unported shadow atlas is
+**The reference** (while the port ran; it, its file mask, the merge and move scripts and `ledger.py` of these two paragraphs left the tree on 2026-12-31). A second worktree, `vkref`, holds `next` at the commit last merged; `merge_next.py --reference` moves it by a merge, so what is ours there is its difference from `next`. There `glquake.h`'s draw and dispatch macros know their file: `vr_ref_files` names the files that may draw, and `golden.py` passes `ported.txt` plus the piece's own (`--files Quake/ported.txt r_part.c`). It says which of the piece's own drew nothing, and fails if none did: that set proves nothing. `golden.py sources ref_a` lists the files that draw in each scene: a scene shows a piece only if its files are among them and what lies between them and the window is in the mask: `gl_rmain.c` (GL_PostProcess) and `gl_texmgr.c` (the palette's table) always, else the picture is black or the loading screen's. `vr_flatlook.cpp` (E5) lies there on the flat screen: until it may draw, golden.py switches the flat look off on both sides. Where no view covers the window it clears black (`r_clearcolor 0`): behind the mask nobody asks OpenGL for the colour. Clears and framebuffers work as always, so an unported shadow atlas is
 as empty there as a black image is here. The mask also finds which file makes a picture differ: halve the list. The same exe gives the GL numbers.
 `vr_dump image|buffer <name> <level> <file>` writes raw bytes on both sides, for checks that name a buffer, a mask or an atlas: an image or buffer keeps the name that its GL label has. What an atomic counter orders (the world's cull) is compared as counts, not bytes.
 
@@ -990,7 +988,7 @@ the hunk goes to its owner or M1 ports it the same day; shader texts by `shader_
 a Hipnotic and a Rogue map (D1), over 4096 draws (D1), video capture (C2). Buffers and masks where the check says so. The Quest: eyeshots at fixed scale against GL's on the device; `-vkmobile` alone proves nothing about the Adreno. Behaviour: the suite, run with the same scripts. Last: the author plays an evening in the headset and one on the flat screen.
 
 **GL leaves** (H3) when nothing is masked, H1 and H2 are green and the author has played: null GL, stub, q_glapi, `vr_glsafe.cpp`'s GL half (the safe mode's judge, crumbs and flags stay, with a list of Vulkan features), program cache, ES forms, multiview twins, the converter and move scripts, the reference worktree, GL names in files (`gl_rmain.c`
--> `r_main.c` and so on, one commit without any other change), documents, manifests. `gl_inventory.py --summary` says 0 and no binary imports a GL library.
+-> `r_main.c` and so on, one commit without any other change), documents, manifests. No binary imports a GL library.
 
 ## 12. Risks and open questions
 

@@ -47,7 +47,4 @@ void setTheme(int theme);
 // VR_ClientShutdown: the backend, the renderer and the context let go, while qvk still runs.
 void shutdown();
 
-// d3dfail: the desktop window replaced (VID_ReplaceWindow): the SDL backend follows the new one.
-void windowReplaced();
-
 } // namespace qvr::imgui

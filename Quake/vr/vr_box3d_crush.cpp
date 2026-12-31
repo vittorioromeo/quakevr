@@ -14,10 +14,10 @@
 // gibbed if they're completely crushed").
 //
 // Ragdolls are no solid to Quake's movement (a corpse is SOLID_NOT): a closing door never stops on one, its brush (a
-// kinematic body, Kind::Mover) goes on into the parts in its way and Box3D's contacts push them out of it. A part with
-// somewhere to go (the open floor ahead of the door) is pushed along; a part caught between the door and the wall, the
-// floor or another door has none: both contacts sink into it as the gap closes. That is the rule, per part, after each
-// frame's step:
+// kinematic body while it moves, Kind::Mover) goes on into the parts in its way and Box3D's contacts push them out of
+// it. A part with somewhere to go (the open floor ahead of the door) is pushed along; a part caught between the door
+// and the wall, the floor or another door has none: both contacts sink into it as the gap closes. That is the rule, per
+// part, after each frame's step:
 //   - two contacts on the part from the level (the world, a door, a lift: catWorld | catMover), their faces pointing
 //     into it from opposite sides (normals within crushOppose of head on), at least one a brush entity;
 //   - the two closing on it as the squeeze begins: the brush's speed into the part (its contact point's: a rotating

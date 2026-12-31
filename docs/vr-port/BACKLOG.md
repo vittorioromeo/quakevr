@@ -64,8 +64,8 @@ change a test's limits before the cause is known.
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
   - Hulls kept of the map just left, 187 MB: `vr_hull_keep 0` frees them; going back costs 1 s on the PC (Quest: not timed).
   - World textures held twice, 91 MB: each a view of its array's layer (`glTextureView`, unproven there). Medium.
-  - The marks' page table, up to 88 MB: page runs made at a face's first mark would take under 1 MB. A shader and baking
-    change. Their atlas: 85 MB, 21 of 16,384 slots used.
+  - The marks' page table, 23 MB on the CPU and 23 on the GPU: page runs made at a face's first mark would
+    take under 1 MB. A shader and baking change. Their atlas: 85 MB, 21 of 16,384 slots used.
   - The edicts, 79 MB calm and 138 with all awake: 18 KB each, free slots too.
 - **The sounds' mix** is untimed on the Quest since the samples are filtered as they are mixed: `vr_snd_bench`.
 - **A save's snapshot on the thread pool**: later saves in ad_tears 9 -> 4 ms on the PC. The patch is in the kit

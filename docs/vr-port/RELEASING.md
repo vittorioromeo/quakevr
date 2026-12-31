@@ -355,7 +355,7 @@ and `checks\` (the self-tests' scratch, the harness's install and pages, the smo
 One source of truth: the `VERSION` file at the repository's root, one line, `MAJOR.MINOR.PATCH` (semantic versioning),
 a prerelease as `MAJOR.MINOR.PATCH-beta.N` (or `-rc.N`). Every build reads it:
 
-- the engine (`Quake\vr\qvr_buildinfo.cmake`, into `qvr_buildver.h`; `vr.mk` for the Makefile build): `VR_Version`
+- the engine (`Quake\vr\qvr_buildinfo.cmake`, into `qvr_buildver.h`): `VR_Version`
   ("1.0.0", the menus' corner label) and `VR_BuildVersion` (the console's "Quake VR" line, the Advanced Settings page's
   last line, crash reports, saves);
 - the installer (`Installer\Directory.Build.props`): `QuakeVR-Setup.exe`'s file and assembly version (its window's

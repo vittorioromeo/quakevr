@@ -64,7 +64,6 @@ constexpr Check checks[] = {
     {"cvar_areas", checkCvarAreas, "Cvar ownership and generated area inputs (Python)"},
     {"tune_set", checkTuneSet, "no cvar_set of a tuning constant (it never applies: bi::tune_set / tunableSet; Misc/quakevr/tune_set_check.py; Python)"},
     {"tunable_areas", checkTunableAreas, "Tunable area inputs and source overrides (Python)"},
-    {"no_opengl", checkNoOpenGl, "no file of Quake/ names anything of OpenGL's (Misc/quakevr/vulkan/ledger.py --check; Python)"},
     {"iw_markers", checkIwMarkers, "every change to an original Ironwail file carries a QVR marker (Misc/quakevr/iw_diff.py --check --strict; Python; docs/vr-port/IRONWAIL_ISOLATION.md)"},
     {"format", checkFormat, "the first-party files in scope are clang-formatted [--all | --fix | --base REF | files...] (Misc/quakevr/clang_checks.py; Python)"},
     {"tidy", checkTidy, "clang-tidy over the first-party files in scope, no finding past the baseline [--all | --fix | files...] (Misc/quakevr/clang_checks.py; Python; not in all)"},
@@ -108,7 +107,6 @@ constexpr AllEntry allEntries[] = {
     {"cvar_areas", 12, "CVAR AREAS CHECK FAILED (see gen_cvar_areas.py --check)", true},
     {"tune_set", 12, "TUNE SET CHECK FAILED (a tuning constant is no cvar: use bi::tune_set, not cvar_set)", true},
     {"tunable_areas", 12, "TUNABLE AREAS CHECK FAILED (see gen_tunable_areas.py --check)", true},
-    {"no_opengl", 12, "OPENGL CHECK FAILED (a name of OpenGL's: the renderer is Vulkan's, Quake/vk/qvk.h)", true},
     {"iw_markers", 12, "IW MARKERS CHECK FAILED (mark the change `// QVR: why`: docs/vr-port/IRONWAIL_ISOLATION.md; Misc/quakevr/iw_diff.py --check --strict lists them)", true},
     // The changed files only (since the merge base with origin/next). tidy is not here (minutes): qvr tidy, qvr_checks tidy.
     {"format", 12, "FORMAT CHECK FAILED (python Misc/quakevr/clang_checks.py format --fix, or qvr format -Fix: docs/vr-port/CODE_STYLE.md, 'Formatting and clang-tidy')", true},

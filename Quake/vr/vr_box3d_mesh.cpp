@@ -1002,8 +1002,8 @@ constexpr float hullTolerance = 0.2f;
 namespace
 {
 // The guns' pieces kept on disk (vr_gun_pieces_cache; vr_diskcache.hpp, cache/gunpieces): a gun's first cut in a
-// session (10-85 ms on the main thread, as the first grunt's gun drops) read back instead from a session before. The
-// key: a hash of all that decompose reads (the triangles, the settings); the folder: decompose's build (convex::build).
+// session (10-85 ms) read back instead from a session before. The key: a hash of all that decompose reads (the triangles
+// in their order, the settings); the folder: decompose's build (convex::build).
 // The file: the report, each piece's end in points, the points (model units), exactly as cut.
 constexpr char     gunPiecesMagic[5] = "QVRG";
 constexpr unsigned gunPiecesMostFile = 64; // (a file claiming more pieces is not ours)
@@ -1178,10 +1178,58 @@ void writeGunPieces(unsigned long long key, const za::Vector<convex::Piece>& pie
     return false;
 }
 
+[[nodiscard]] PropHullKey gunKey(const qmodel_t* model, const glm::vec3& scale, const glm::vec3& scaleOrigin, const glm::vec3& offset)
+{
+    glm::vec3 lo, hi;
+    held::modelBox(model, scale, scaleOrigin, offset, lo, hi);
+    return PropHullKey{model, inHandFrame, {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
+}
+
+[[nodiscard]] PropHullKey lyingGunKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (open > 0.f)
+    {
+        return posedKey(ent, model, open, lo, hi);
+    }
+    if (const int frame = static_cast<int>(ent->v.frame); frame != 0)
+    {
+        return PropHullKey{model, frame, {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
+    }
+    const FieldOffsets& f = fields();
+    return gunKey(model, fieldVec(ent, f.model_scale), fieldVec(ent, f.model_scale_origin), fieldVec(ent, f.model_offset));
+}
+
+[[nodiscard]] const GunShapeCache::Entry* findGunShape(const PropHullKey& key, int most)
+{
+    const auto it = za::findIf(gunShapes.entries.begin(),
+                               gunShapes.entries.end(),
+                               [&](const GunShapeCache::Entry& e)
+    {
+        return e.most == most &&
+               (e.key == key || (key.frame == inHandFrame && e.key.frame == inHandFrame && e.key.model == key.model));
+    });
+    return it != gunShapes.entries.end() ? &*it : nullptr;
+}
+
+const GunShapeCache::Entry& addGunShape(const PropHullKey&               key,
+                                        int                              most,
+                                        const za::Vector<convex::Piece>& pieces,
+                                        const convex::Report&            report)
+{
+    const int first = static_cast<int>(gunShapes.pieceEnds.size());
+    for (const convex::Piece& piece : pieces)
+    {
+        gunShapes.points.emplaceBackRange(piece.points.data(), piece.points.size());
+        gunShapes.pieceEnds.pushBack(static_cast<int>(gunShapes.points.size()));
+    }
+    gunShapes.entries.pushBack(GunShapeCache::Entry{key, most, first, static_cast<int>(pieces.size()), report});
+    return gunShapes.entries.back();
+}
+
 // A held gun's pieces mirrored (the off hand's: y negated), from the main hand's (`base`, `baseKey`).
 [[nodiscard]] const za::Vector<b3HullData*>& mirroredPieces(const PropHullKey& baseKey, const za::Vector<b3HullData*>& base)
 {
-    const PropHullKey key{baseKey.model, -3, {}};
+    const PropHullKey key{baseKey.model, mirroredFrame, baseKey.box};
     auto              it = world->gunPieces.find(key);
     if (it != world->gunPieces.end())
     {
@@ -1375,7 +1423,7 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
 }
 
 // propguns: the key of gun `ent`'s shape with its parts posed `open` degrees (view::gunParts): its frame's place in the
-// key a code of its own (below -1000: not a frame, nor actorHull's -1 or the reach body's -2).
+// key a code of its own (below -1000: not a frame, nor actorHull's -1, inHandFrame or mirroredFrame).
 [[nodiscard]] PropHullKey posedKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi)
 {
     return PropHullKey{model,

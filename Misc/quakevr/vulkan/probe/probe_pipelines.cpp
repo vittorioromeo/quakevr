@@ -1,9 +1,9 @@
 // probe_pipelines.cpp -- does each driver take every shader program of the game, and what does a pipeline cost?
 //
-// Its input is a pack of the game's converted shaders (pipelines_pack.py: run it after build_probe.py's first build, then
+// Its input is a pack of the game's shaders (pipelines_pack.py: run it after build_probe.py's first build, then
 // once more only when the shaders change). It draws nothing. run_pipelines.py starts it as often as a whole set takes.
 //
-//     --set=quest3|pc|quest3_opt|pc_opt   which pack
+//     --set=quest_pack|pc_pack            which pack
 //     --first=0 --count=0                 from this program on, so many (0: all)
 //     --salt=N                            a number written into each module's header where it means nothing: a driver that
 //                                         keeps a cache of its own (NVIDIA's is on the disk) hasn't seen these yet. Default:
@@ -1178,7 +1178,7 @@ int main(int argc, char** argv)
 {
     Base base{argc, argv, {.name = "pipelines", .require = {"multiview"}, .with = {"pipelineCreationCacheControl"}}};
 
-    const std::string set   = base.textOption("set", "quest3");
+    const std::string set   = base.textOption("set", "quest_pack");
     const auto        first = static_cast<uint32_t>(base.option("first", 0));
     const auto        count = static_cast<uint32_t>(base.option("count", 0));
     const long        given = base.option("salt", -1);

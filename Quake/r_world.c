@@ -411,7 +411,7 @@ typedef struct bmodel_batch_s {
 	uint8_t		list;
 	bool		uncarved;		// this batch cannot reach any carved box
 	bool		solid;			// BL_OPAQUE: not a fence (vr_world_fragments counts these)
-	bool		noshade;		// only in the pre-pass (vr_debug_group_draw)
+	bool		noshade;		// only in the pre-pass (R_PlanOpaque)
 	int			meshcmds;		// indirect commands sharing one wave mesh material, or 0 for ordinary draws
 	int			first, count;	// its calls
 	int			firstcmd;		// mesh: the first of meshcmds
@@ -445,7 +445,7 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	// what R_AddBModelPassCalls leaves out:
 	int						relief;		// 0 nothing, 1 what has no parallax relief, 2 what has it (R_PlanSolid)
 	int						part;		// 0 all, 1 unlit or unmarked, 2 lit or marked, 3 marked with hole tests
-	int						stage;		// VR_GroupDrawSkip's: 1 the depth pre-pass, 2 the shading
+	bool					nogroups;	// the carved world's groups (R_PlanOpaque)
 	bool					prepass;	// the opaque solids' depth first
 	bool					split;		// drawn split by the relief
 	// on the GPU:
@@ -870,8 +870,7 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 		for (; i < to && ents[i]->model == model && !ents[i]->frame == !frame && bmodel_portal_counts[i] && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)
 			numinst += bmodel_portal_counts[i];
 
-		// QVR: vr_debug_group_draw
-		if (!isworld && VR_GroupDrawSkip (e, bplan.stage))
+		if (bplan.nogroups && VR_IsBrushGroup (e)) // QVR
 			continue;
 		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
 		// its part of a split (bplan.part): by a mark on it, else by the lights
@@ -1098,33 +1097,29 @@ static void R_PlanTranslucent (int from, int to, bool sorted)
 
 /*
 =============
-R_PlanGroupsPrepass -- QVR
+R_PlanOpaque -- QVR
 
-vr_debug_group_draw, and always on Android: the carved world's groups are left out of the depth pre-pass and not of the
-shading (or the other way round). The two then have different calls: a pre-pass of its own.
+A headset's depth pre-pass (only the parallax's own depths ask for one there) leaves the carved world's groups out: their
+shading writes the same depth, and in a destroyed map the pre-pass of all their pieces cost a Quest 3 most of its frame.
+The two then have different calls: a plan of its own for the pre-pass.
 =============
 */
-static bool R_GroupsDiffer (int count)
-{
-	int i;
-	for (i = 0; i < count; i++)
-		if (bplan.ents[i] != &cl_entities[0] && !VR_GroupDrawSkip (bplan.ents[i], 1) != !VR_GroupDrawSkip (bplan.ents[i], 2))
-			return true;
-	return false;
-}
-
 static void R_PlanOpaque (int count)
 {
-	bplan.stage = 2;
-	bplan.prepass = !qvk_device ()->tiler || r_framedata.parallax2[3] > 0.f;
-	if (bplan.prepass && R_GroupsDiffer (count))
+	const bool tiler = qvk_device ()->tiler;
+	bool groups = false;
+	int i;
+
+	bplan.prepass = !tiler || r_framedata.parallax2[3] > 0.f;
+	for (i = 0; tiler && bplan.prepass && !groups && i < count; i++)
+		groups = VR_IsBrushGroup (bplan.ents[i]);
+	if (groups)
 	{
-		int i;
-		bplan.stage = 1;
+		bplan.nogroups = true;
 		R_PlanSolid (count);
+		bplan.nogroups = false;
 		for (i = 0; i < bplan.numbatches; i++)
 			bplan.batches[i].noshade = true;
-		bplan.stage = 2;
 		bplan.prepass = false;
 		R_PlanSolid (count);
 		bplan.prepass = true;

@@ -74,6 +74,9 @@ SUITE = [
     ("mapgun_pickup", "loadedmapguns/pickup_test.ps1", [], 1800, False),
     ("mapgun_transfer", "loadedmapguns/transfer_test.ps1", [], 1200, False),
     ("xr_runtime", "xr_runtime_test.sh", [], 1800, False),
+    ("gun_drops", "gun_drops_test.sh", [], 600, False),
+    ("box3d_door", "box3d_door_test.sh", [], 600, False),
+    ("fistcontact", "fistcontact_test.sh", [], 600, False),
     ("grip_gap", "carry/grip_gap_test.py", [], 1800, False),
     ("flash_grab", "flashgrab/flash_grab_test.py", [], 3600, False),
     ("parryinterrupt", "parryinterrupt/test.py", [], 1800, False),
@@ -89,6 +92,11 @@ SUITE = [
     ("settings_page", "settings_page_test.py", [], 1200, False),  # Setup's settings page: the manifest not stale, the cfg run once
     ("animsmooth", "animsmooth_test.sh", [], 1200, False),
     ("active_ragdoll", "ragdoll/active_regression.py", [], 1200, False),
+    ("ragdoll_rest_grunt", "ragdoll/rest_test.sh", ["0"], 900, False),  # (a monster each: about two minutes)
+    ("ragdoll_rest_enforcer", "ragdoll/rest_test.sh", ["8"], 900, False),
+    ("ragdoll_rest_knight", "ragdoll/rest_test.sh", ["5"], 900, False),
+    ("ragdoll_rest_ogre", "ragdoll/rest_test.sh", ["1"], 900, False),
+    ("ragdoll_blastdeath", "ragdoll/blastdeath_test.sh", [], 600, False),
     ("ragdoll_grip", "foegrab/raggrab_test.py", ["lift", "kindlook", "kindsave", "kindkill"], 1200, False),
     ("footstrike", "footstrike_test.py", [], 1200, False),
     ("expansion_weapons", "expansion_weapons_test.py", [], 900, False),
@@ -251,9 +259,7 @@ def main():
             elif fails:
                 verdict, why = "FAIL", f"{len(fails)} FAIL line(s)"
             else:
-                # (the port to Vulkan: Misc/quakevr/vulkan/not_drawn.txt)
-                skips = len(re.findall(r"skipped: not drawn until the port", text))
-                verdict, why = "PASS", f"{skips} skipped: not drawn until the port" if skips else ""
+                verdict, why = "PASS", ""
         if verdict == "FAIL" and a.allow_flaky and name in flaky:
             verdict = "FLAKY"
         with lock:

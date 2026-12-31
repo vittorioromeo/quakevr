@@ -2,8 +2,8 @@
 """lane_links.py <tree> [lanes, e.g. 11-18,51]: the game folders of a tree's lanes, their data linked.
 
 A lane's folder (qvr-kit/bases/<tree>/<base>.lane<k>/quakevr) has a junction to each data folder of the tree. The kit's
-run.ps1 makes them, but Windows PowerShell gives a folder below a junction to another drive (vk_agent.sh: the port's trees
-lie on F:) a target on the wrong drive, and New-Item fails: the lane has no models ("progs/v_ksword.mdl not found").
+run.ps1 makes them, but Windows PowerShell gives a folder below a junction to another drive (a tree
+that lies on F:) a target on the wrong drive, and New-Item fails: the lane has no models ("progs/v_ksword.mdl not found").
 What is made here first, run.ps1 leaves alone. Nothing that exists is changed.
 """
 import _winapi

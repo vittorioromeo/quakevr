@@ -18,7 +18,7 @@
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
-#include "cvars/vr_cvars_particle.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "qvk_programs.h"
 #include "vr_alloccount.h"
 #include "vr_api_client.h"
@@ -595,6 +595,26 @@ void upload(StorageBuffer& b, const void* data, za::SizeT bytes)
     }
 }
 
+void uploadExact(StorageBuffer& b, const void* data, za::SizeT bytes)
+{
+    if (b.capacity != bytes)
+    {
+        destroy(b);
+        if (bytes > 0)
+        {
+            b.buffer   = qvk_buffer_create("vr storage", static_cast<uint32_t>(bytes), nullptr);
+            b.capacity = bytes;
+        }
+    }
+    upload(b, data, bytes);
+}
+
+void destroy(StorageBuffer& b)
+{
+    qvk_buffer_destroy(&b.buffer);
+    b = {};
+}
+
 void update(StorageBuffer& b, const void* contents, za::SizeT offset, za::SizeT bytes)
 {
     if (!b.buffer.id || bytes == 0 || offset + bytes > b.size)
@@ -644,16 +664,11 @@ struct ParticleState
     glm::vec2       atlasSize{1.f};
     qvk_buffer      waste{};             // vr_debug_particle_waste's counts, made on its first draw
     bool            wasteCounted{false}; // drawn into since the last readParticleWaste
-    ParticleTargets half, under;
-    // What prepareParticlesUnder drew last: for this view, in this frame.
-    const r_view_t* underView{nullptr};
-    za::U64         underFrame{0};
-    qvk_image       underImage{};
+    ParticleTargets half;
 };
 mem::Device<ParticleState> particle;
 
 constexpr float halfDepthTolerance = 0.1f; // a texel is at a pixel's distance within this much of it (and 8 units) of the nearest
-constexpr za::U8 underMark = 0x7c; // the reverse-order marks: these bits of the stencil, clear before and after
 
 [[nodiscard]] qvk_image targetFor(ParticleTargets& t, const char* name, int width, int height, int layers)
 {
@@ -800,10 +815,9 @@ struct ParticleSetup
     return out;
 }
 
-[[nodiscard]] qvk_draw_desc drawOf(const ParticleSetup& p, za::SizeT particles, za::SizeT first = 0)
+[[nodiscard]] qvk_draw_desc drawOf(const ParticleSetup& p, za::SizeT particles)
 {
     qvk_draw_desc d = drawOf(p.state, p.block, particles * 6);
-    d.first         = static_cast<uint32_t>(first * 6);
     d.storage       = p.storage;
     d.numstorage    = p.storages;
     return d;
@@ -813,47 +827,6 @@ struct ParticleSetup
 {
     const qvk_view_of all{.aspect = aspect};
     return qvk_sample_part(image, sampler, &all);
-}
-
-// The reverse-order particles' colour and the view's depth, tested alone: the batches' pass. Without colour: the marks'.
-[[nodiscard]] Open beginUnder(const r_view_t& v, qvk_image colour, qvk_load load)
-{
-    qvk_pass pass{};
-    pass.name           = colour.id ? "particles (reverse order)" : "particles (reverse order, marks)";
-    pass.color[0].image = colour;
-    pass.color[0].load  = load;
-    pass.depth.image    = v.zbuffer;
-    pass.depth_readonly = true;
-    pass.views          = static_cast<uint8_t>(v.eyes);
-    pass.area           = v.area;
-    if (colour.id)
-    {
-        pass.rate = v.rate; // (its pixels are the scene's: shaded as the scene would shade them. The marks: a mark a pixel)
-    }
-    const Open open{R_BeginPass(v.stream, &pass, 1, &v), &v};
-    if (open.c)
-    {
-        qvk_set_view(open.c, &v.set);
-    }
-    return open;
-}
-
-// The pixels at least as opaque as `opaque` marked, or every pixel's marks cleared.
-bool markOpaque(const r_view_t& v, qvk_image colour, float opaque, qvk_stencil how)
-{
-    const Open open = beginUnder(v, {}, QVK_LOAD);
-    if (!open.c)
-    {
-        return false;
-    }
-    const qvk_block_vr_particles_under_mark b{opaque, arrayOf(colour, QVK_NEAREST)};
-    qvk_state s = stateOf(QVK_VR_PARTICLES_UNDER_MARK, QVK_V_NONE, QVK_BLEND_NONE, QVK_CULL_NONE, QVK_Z_OFF, QVK_NO_COLOR);
-    s.stencil       = static_cast<uint8_t>(how);
-    qvk_draw_desc d = drawOf(s, b, 3);
-    d.stencilref    = underMark;
-    qvk_draw(open.c, &d);
-    R_EndPass(open.c);
-    return true;
 }
 
 } // namespace
@@ -903,8 +876,7 @@ void drawParticles(const ParticleBatch& batch,
                    const State&         state,
                    Texture              texture,
                    ParticlePass         pass,
-                   const ParticleSplit& split,
-                   bool                 reverse)
+                   const ParticleSplit& split)
 {
     if (batch.count == 0 || staleUpload("particles", batch.serial))
     {
@@ -913,20 +885,6 @@ void drawParticles(const ParticleBatch& batch,
     const Open open = openPass("particles");
     if (!open.c)
     {
-        return;
-    }
-    if (reverse && open.view && particle.underView == open.view && particle.underFrame == qvk_frame_number())
-    {
-        const qvk_block_vr_particles_under b{arrayOf(particle.underImage, QVK_NEAREST)};
-        fullscreen(open.c,
-                   stateOf(QVK_VR_PARTICLES_UNDER,
-                           QVK_V_NONE,
-                           QVK_BLEND_PREMUL,
-                           QVK_CULL_NONE,
-                           QVK_Z_OFF,
-                           QVK_FULL_RATE), // (a copy of its pixels)
-                   b);
-        particle.underView = nullptr;
         return;
     }
     const ParticleDraw p{.pull      = pull,
@@ -942,79 +900,6 @@ void drawParticles(const ParticleBatch& batch,
     const OwnDistances  own{open, state.sceneDistances};
     const qvk_draw_desc d = drawOf(setup, batch.count);
     qvk_draw(open.c, &d);
-}
-
-bool prepareParticlesUnder(const r_view_t&      view,
-                           const ParticleBatch& batch,
-                           bool                 pull,
-                           const State&         state,
-                           Texture              texture,
-                           ParticlePass         pass,
-                           const ParticleSplit& split)
-{
-    particle.underView = nullptr;
-    if (batch.count == 0 || view.direct || view.samples > 1 || !view.zbuffer.id || staleUpload("particles", batch.serial))
-    {
-        return false;
-    }
-    const qvk_image_desc depth = *qvk_image_info(view.zbuffer);
-    const qvk_image colour = targetFor(particle.under, "vr particles (reverse order)", depth.width, depth.height, view.eyes);
-
-    Open open = beginUnder(view, colour, QVK_CLEAR); // nothing over them yet
-    if (!open.c)
-    {
-        return false;
-    }
-
-    // Batches in reverse order, each blended under what is over it, each skipping the pixels that the ones before made
-    // opaque. The first batches are the ones drawn last (on top).
-    const ParticleDraw p{.pull      = pull,
-                         .depthTest = state.depthTest,
-                         .soft      = state.sceneDistances != 0,
-                         .half      = false,
-                         .retro     = state.retro,
-                         .texture   = texture,
-                         .pass      = pass,
-                         .split     = split};
-    ParticleSetup      setup = setUpParticles(&view, batch, p, view.area.w, view.area.h);
-    const int          count = static_cast<int>(batch.count);
-    setup.state.blend        = QVK_BLEND_UNDER;
-    setup.state.stencil      = QVK_ST_UNDER_SKIP;
-    setup.block.Reverse      = count;
-    const float opaque       = za::clamp(vr_particle_saturate_opacity.value, 0.5f, 1.f);
-    // Each batch `growth` times the one before (1: all the same size).
-    const float growth = za::clamp(vr_particle_saturate_growth.value, 1.f, 4.f);
-    int         left   = za::clamp(static_cast<int>(vr_particle_saturate_batches.value), 1, 64);
-    bool        marked = false;
-    for (int first = 0, n = 0; first < count && open.c; first += n, --left)
-    {
-        const float share = left <= 1       ? 1.f
-                            : growth <= 1.f ? 1.f / static_cast<float>(left)
-                                            : (growth - 1.f) / (za::pow(growth, static_cast<float>(left)) - 1.f);
-        n = za::clamp(static_cast<int>(static_cast<float>(count - first) * share + 0.5f), 1, count - first);
-        qvk_draw_desc d = drawOf(setup, static_cast<za::SizeT>(n), static_cast<za::SizeT>(first));
-        d.stencilref    = underMark;
-        qvk_draw(open.c, &d);
-        if (first + n < count && opaque < 1.f)
-        {
-            R_EndPass(open.c);
-            marked = markOpaque(view, colour, opaque, QVK_ST_UNDER_MARK);
-            open   = marked ? beginUnder(view, colour, QVK_LOAD) : Open{};
-        }
-    }
-    if (!open.c)
-    {
-        return false;
-    }
-    R_EndPass(open.c);
-    if (marked && view.motion.id) // (the reactive marks are one of these bits; else the view's next clear takes them)
-    {
-        markOpaque(view, colour, 0.f, QVK_ST_UNDER_CLEAR);
-    }
-    particle.underView  = &view;
-    particle.underFrame = qvk_frame_number();
-    particle.underImage = colour;
-    return true;
 }
 
 bool prepareParticlesHalf(r_view_t&            view,
@@ -1102,31 +987,22 @@ int halfTargetsMade()
     return particle.half.made;
 }
 
-int underTargetsMade()
-{
-    return particle.under.made;
-}
-
 void releaseSceneTargets()
 {
     for (int i = 0; i < particleTargetCount; i++)
     {
         qvk_image_destroy(&particle.half.image[i]);
-        qvk_image_destroy(&particle.under.image[i]);
     }
-    particle.underView = nullptr;
 }
 
 void trimSceneTargets(unsigned idle)
 {
-    for (ParticleTargets* const t : {&particle.half, &particle.under})
+    ParticleTargets& t = particle.half;
+    for (int i = 0; i < particleTargetCount; i++)
     {
-        for (int i = 0; i < particleTargetCount; i++)
+        if (t.image[i].id && t.used[i] + idle < qvk_frame_number())
         {
-            if (t->image[i].id && t->used[i] + idle < qvk_frame_number())
-            {
-                qvk_image_destroy(&t->image[i]);
-            }
+            qvk_image_destroy(&t.image[i]);
         }
     }
 }

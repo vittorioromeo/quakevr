@@ -552,7 +552,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // off. 234: the previous one-pass renderer was opt-in. Prefer Vulkan multiview on standalone headsets.
 // 235 (onereload): the flat screen's own Reloading (vr_flat_reload) is gone: vr_reload_mode is the one setting. A
 // config with it off and the headset's still at its default takes Off for both; a headset mode the player chose stays.
-constexpr int configVersion = 235;
+// 236: the Ultra preset no longer turns Half-Res Heavy Particles off, and no other PC preset sets it: a 0 that Ultra
+// left in a config would stay under every preset.
+constexpr int configVersion = 236;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1219,6 +1221,11 @@ void migrateConfig()
         Cvar_SetQuick(&vr_reload_mode, "0");
         Con_DPrintf("VR: vr_flat_reload 0: now vr_reload_mode 0, the one reloading setting\n");
     }
+    if (from < 236 && vr_particle_halfres.value == 0.f)
+    {
+        Cvar_SetQuick(&vr_particle_halfres, vr_particle_halfres.default_string);
+        Con_DPrintf("VR: vr_particle_halfres: %s again (the Ultra preset had set 0)\n", vr_particle_halfres.string);
+    }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -1512,6 +1519,16 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
 // gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-31 (the Vulkan review): the models' set-up on the job threads, measured slower on the Quest and no faster on
+    // the PC
+    "vr_alias_jobs",
+    // ... and the draw probes of finished rounds
+    "vr_debug_lrz_probe",
+    "vr_debug_alias_first",
+    "vr_debug_alias_count",
+    "vr_debug_alias_probe_at",
+    "vr_debug_armour",
+    "vr_debug_group_draw",
     // 2026-12-27 (onereload): vr_reload_mode is the flat screen's setting too (VR_RetiredCvar keeps an Off for version 235)
     "vr_flat_reload",
     // Removed with the old renderer. These lines can still occur in a saved config.
@@ -1906,6 +1923,7 @@ constexpr const char* retiredCvars[] = {
     "vr_runsetup_groups",
     "vr_menu_main_mods", // optfix (f2f3140e7): the Mods screen and its main menu row
     "vr_qcexec",         // qcprofile (3269ce885): QuakeC statement counts
+    "vr_particle_saturate", // the particles' full-size reverse order: half size has taken every dense frame since 2026-10-17
     "vr_menu_flat_vr_style", // flatclassic: the VR menu layout always on a flat screen ("VR Menu Layout should always be on")
 };
 

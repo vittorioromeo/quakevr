@@ -445,6 +445,7 @@ void MG3_Infected_Turn (Ent attacker)
 	game::self ().set (&qfields::vr_limbcut, 0.0f);
 	game::self ().set (&qfields::vr_corpse, 0.0f);
 	game::self ().set (&qfields::vr_corpse_dying, 0.0f);
+	game::self ().set (&qfields::vr_death_kind, -1.0f); // (what killed him the first time)
 	game::self ().set (&qfields::vr_knockdown, 0.0f);
 	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

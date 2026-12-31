@@ -135,7 +135,6 @@ Loaded only on a map whose weather has rain.
 | `vr/squish1.wav` ... `vr/squish_s4.wav` (8) | body | 0.26-0.42 s | synthesised: `Misc/quakevr/make_sounds.py` | gib landing / sticking (squish_s = small gibs, 3 semitones down, 2026-12-06 to -18) | vr_smallgibs.qc:VR_SmallGib_Precache; vr_smallgibs.qc:VR_Gib_SquishSound; vr_physsound.cpp:file scope |  |
 | `vr/gore/spurt1..3.wav` | impacts | 0.36 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 654101 FlaxGod, 563315 magnuswaker, 800865 TyrantTim | a stump's spurt, one per pulse of its fountain | vr_goresound.cpp:kinds; vr_decap.qc:VR_Decap_FountainThink | `vr_gore_sound` |
 | `vr/gore/pour1..2.wav` | impacts | 0.60 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 518474 phonoflora (faded in and out 80 ms: grains played back to back) | a blood stream splattering on the floor | vr_goresound.cpp:pourFrame; vr_bloodstream.cpp:frame | `vr_gore_sound` |
-| `vr/gore/choke1..2.wav` | impacts | 1.01-1.08 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 482836 craigsmith; 545723 Bronxio with 826999 JadeW40 (a gargle and a weak cough, pitched down) | a beheaded or face-smashed monster's choke (instead of its cry) | vr_goresound.cpp:playNow; vr_decap.qc:VR_GoreSnd_Choke | `vr_gore_sound` |
 | `vr/gore/tear1..2.wav` | impacts | 0.41-0.45 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 411683 neilsher, 814734 MalikArsYasakani, 574752 ericnorcross81; 697398 CJspellsfish, 762893 FelixL-H (a rip layered with a crack) | a limb or head cut off: wet rip, then a bone crack | vr_decap.qc:VR_GoreSnd_Tear; vr_limbs.qc:VR_Limb_Cut | `vr_gore_sound` |
 | `vr/gore/squelch1..3.wav` | impacts | 0.21-0.28 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 684877 ominouswhoosh, 840618 MrGungus; OpenGameArt, CC0: Independent.nu *8 wet squish, slurp impacts* | a hand taking a gib or a dead body | vr_goresound.cpp:handFrame; vr_box3d_ragparts.cpp:ragdollGrab | `vr_gore_sound` |
 | `vr/gore/step1..3.wav` | body | 0.23-0.24 s | downloaded: Freesound, CC0, cut by `make_gore_sounds.py` (times in CREDITS.md): 531571 patchytherat | your wet steps after a pool of blood | vr_goresound.cpp:stepFrame | `vr_gore_sound` |
@@ -154,8 +153,6 @@ replaced are still made by `make_gore_placeholders.py` (`ph_*.wav`, not shipped:
 
 - `spurt`: one pulse of blood forced out of a wound: a short low gush with a bubbly tail, 0.2-0.4 s.
 - `pour`: a thin stream splattering on stone: a dense patter of drops, no clear start or end.
-- `choke`: a wet choke or gargle, throat full of blood, 0.8-1.2 s, ending in a weak cough; a monster's throat, not a
-  man's (pitched down).
 - `tear`: a wet rip then a sharp bone crack, 0.4-0.6 s (the crack 0.15-0.25 s in).
 - `squelch`: a hand closing on something soft and wet, 0.2-0.3 s.
 - `step`: a footstep in a shallow puddle of something thick, 0.2-0.3 s, quieter than a normal step.

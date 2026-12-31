@@ -111,7 +111,7 @@ unmeasured: turned brush props add their indices again for each light (466-554, 
 10. H1's rest: `temporal_check.py`, `eyes.py`, `portal_check.py`, desktop gate pictures, `decals_check.py`, HDR and Reflex, the Linux window check (it misses a `vr_triangles` pipeline), 28 warm-list
     lines that name no program on the Quest.
 11. On a real headset: hand clock, `vr_eyecheck`, high-memory maps, loading panel, suspend and resume, the sign of SpaceWarp's motion, a faint dotted 1-pixel line at ad_magna's edge.
-12. Merge `next` with `Misc/quakevr/vulkan/merge_next.py`, then tidy (comments naming old shader files, file renames in a commit of their own, the migration's tools last).
+12. Merge `next`, then tidy (comments naming old shader files, file renames in a commit of their own). The migration's tools left the tree on 2026-12-31.
     The user plays an evening flat and in VR before it lands on `next`.
 
 Tried and dropped, don't repeat without a new reason: levels of detail for models; a position-only vertex stream for the world (`scratch/posstream_dropped.patch`); marks and
@@ -127,7 +127,7 @@ clusters' dispatch with 0 lights; a cheaper colour finish.
 | `F:/QVR-Work/vktrees/base_b5d4.apk` | The code of `b5d4ea6049`, built the same way: the baseline for 3.1 |
 | `scratch/apk_fast.sh` | Builds a trial app of the working tree in about 80 s into `F:/QVR-Work/vktrees/apkfast/apk/` |
 | `F:/QVR-Work/vktrees/vkapk`, `vkglapk` | Packaging trees: Vulkan (`62e233bf5d`, old) and the OpenGL benchmark app |
-| `C:/OHWorkspace/qvr-agents/vkref` | The OpenGL reference (`47708e5f27`) for pictures and timing |
+| `C:/OHWorkspace/qvr-agents/vkref` | The last OpenGL game (`47708e5f27`), for a look by hand: no script uses it any more |
 | `C:/OHWorkspace/qvr-agents/vkh3` | Serves the user's PC test copy (lane 90) |
 
 `scratch/` is untracked and local. It holds the tools named here, all logs and `scratch/onquest/` (every headset run). Disk at the pause: C 58 GiB free, F 53 GiB. The kit wants 60 GB free

@@ -135,7 +135,7 @@ static const char *FormatName (int f)
 	return "-";
 }
 
-// The line of pipelines.txt that makes this one. What the pass has beside GL's words: Misc/quakevr/vulkan/pipelines.py.
+// The line of pipelines.txt that makes this one. Its head says what the words are.
 static void Line (const entry_t *e, const qvk_state *s, bool persample, char *out, size_t size)
 {
 	const pkey_t *k = &e->key;

@@ -114,8 +114,7 @@ def chosen(only):
 
 def scene(a, s, lane):
     out = "%s/%s" % (ROOT, a.label)
-    look = golden.may_draw(argparse.Namespace(files=[], without=[], tree=a.tree), golden.LOOK)
-    script = s.commands("", look)
+    script = s.commands("")
     if s.until:
         script = s.ending(script, "echo GOLDEN_DONE;toggleconsole;quit")
     code, log, seconds = play(a, s.name, script, lane, 900, a.extra_args)

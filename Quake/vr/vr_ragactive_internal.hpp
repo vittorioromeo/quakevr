@@ -122,9 +122,14 @@ void dismemberFrame(State& s, const Parts& p, const Context& c, float t);
 void               procBegin(State& s, const Parts& p, const DeathInfo& di, double now);
 void               procFrame(State& s, const Parts& p, const Context& c, float t);
 [[nodiscard]] bool deathPending(const State& s, double now);
-// A dying stagger (deaths2) gives way (staggerOutcome: its steps taken, sagging, tipped, off a ledge; a limb cut off):
-// his death's collapse from here (`why` for vr_debug_ragdoll). Left any other way (beheaded, a swim): ended, no pin and
-// no support (dyingStaggerEnds). His head lost (beheaded, popped): a collapse that twitches once down (headLost).
+// Still staggering as he dies (a dying stagger not given way yet).
+[[nodiscard]] inline bool staggeringToDeath(const State& s)
+{
+    return s.mode == Mode::Stagger && s.stagger.dying && s.death.gaveAt < 0.0;
+}
+// A dying stagger (deaths2) gives way (staggerOutcome: its steps taken, sagging, tipped, off a ledge; cutReaction: a limb
+// or his head cut off): his death's collapse from here (`why` for vr_debug_ragdoll). Left any other way (a swim): ended,
+// no pin and no support (dyingStaggerEnds). His head lost (beheaded, popped): a collapse that twitches once down (headLost).
 void staggerDies(State& s, const Parts& p, const Context& c, float t, const char* why);
 void dyingStaggerEnds(State& s);
 void headLost(State& s);

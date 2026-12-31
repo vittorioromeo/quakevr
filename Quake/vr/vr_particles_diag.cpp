@@ -21,7 +21,7 @@
 #include "vr_ambient.hpp"
 #include "vr_particles_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "cvars/vr_cvars_particle.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::particles

@@ -18,5 +18,5 @@ Used by `Quake/vr/vr_voicechat.cpp` (voice chat, docs/vr-port/MP_PLAN.md, B10v):
 Opus encoder. Its function names are its own (`rnn_*`, `rnnoise_*`; its FFT and LPC are prefixed copies of Opus's), so
 it links beside Opus. Built as its own static library, always optimised (NDEBUG), Debug builds too, warnings off:
 `Quake/vr/vr.cmake`
-(`qvr_rnnoise`, the Quest's Android build too), `Quake/vr/vr.mk` (the Makefiles). The release package ships `COPYING`
+(`qvr_rnnoise`, the Quest's Android build too). The release package ships `COPYING`
 as `licenses/rnnoise.txt` (`Windows/package-quakevr.ps1`).

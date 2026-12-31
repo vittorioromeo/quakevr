@@ -613,7 +613,9 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_TestImpulse", game::entry<qc::VR_TestImpulse>),
 	QCPP_TESTS (weapons, VR_Test_HitRay, VR_Throw_TestUp),
 	QCPP_FUNCTIONS (vr, VR_Chainsaw_Precache, VR_Chainsaw_Cut),
-	QCPP_FUNCTIONS (vr, VR_Saw_ForcedFail, VR_Decap_DebugFrame),
+	QCPP_FUNCTIONS (vr, VR_Saw_ForcedFail, VR_Decap_ThrowHead),
+	QCPP_UNUSED (2),
+	QCPP_FUNCTIONS (vr, VR_GoreSnd_Tear, VR_Decap_DebugFrame),
 	QCPP_TESTS (vr, VR_Decap_TestTarget, VR_Decap_TestHeads),
 	QVR_TEST_FN("VR_Decap_PopTest", game::entry<qc::VR_Decap_PopTest>, 1, 77499, 98, 1, {1}),
 	QCPP_TESTS (vr, VR_Decap_TestBluntBlow, VR_Decap_TestFrame),
@@ -624,7 +626,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AgArmor_CutDone", &game::entry<qc::VR_AgArmor_CutDone>, 1, 77499, 15, 3, {1, 1, 3}},
 	QCPP_FUNCTIONS (vr_agarmor, VR_AgArmor_Holds, VR_AgArmor_Damage),
 	{"VR_RunAllElites_Forces", &game::entry<qc::VR_RunAllElites_Forces>},
-	QCPP_FUNCTIONS (vr, VR_PP_Tier, VR_Tooth_Touch),
+	QCPP_FUNCTIONS (vr, VR_PP_Tier, VR_Teeth_Blow),
+	QCPP_UNUSED (1),
+	QCPP_FUNCTIONS (vr, VR_Teeth_CorpseBlow, VR_Tooth_Touch),
 	QCPP_TESTS (vr, VR_Limb_TestCount, VR_Gore_TestCrowd),
 	QCPP_FUNCTIONS (vr, VR_EnemyGuns_Precache, VR_EnemyGun_Spent),
 	QCPP_FUNCTIONS (vr, VR_BurstRound, weapon_revolver),
@@ -1888,7 +1892,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("AD_GunTest", game::entry<qc::AD_GunTest>, 1, 77499, 125, 2, {1, 1}),
 	QCPP_FUNCTIONS (vr_ad, VR_ADMelee_ForClass, AD_MeleeTest),
 	QCPP_TESTS (vr, VR_LMTest_Installed, VR_LMTest_Frame),
-	QCPP_FUNCTIONS (vr, VR_GunPrep_Wid, VR_GunPrep_Model),
+	QCPP_UNUSED (5),
 	QCPP_TESTS (vr_ad, AD_MT_Report, AD_MonstersTestFrame),
 	QCPP_FUNCTIONS (vr, VR_DeadAnim_IsDead, VR_DeadAnim_TestFrame),
 	QCPP_TESTS (vr, VR_DL_Name, VR_DL_Poke),
@@ -2227,6 +2231,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
 	{"monster_vr_ogre", &game::entry<qc::monster_vr_ogre>},
 	{"VR_FoeGrab_LimbRip", &game::entry<qc::VR_FoeGrab_LimbRip>}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
+	QVR_TEST_FN("VR_PickupTest_Drop", game::entry<qc::VR_PickupTest_Drop>), // (vr_gun_drops_test)
+	{"VR_GunPrep_Count", &game::entry<qc::VR_GunPrep_Count>}, // (Setup's preparation: vr_prepare_server.cpp prepareGuns)
+	{"VR_GunPrep_Model", &game::entry<qc::VR_GunPrep_Model>},
 	QVR_TEST_FN("VR_CK_Count", game::entrySelf<qc::VR_CK_Count>), // (copperkeys: a test counter's use)
 	{"VR_SF_MonsterAppear", &game::entrySelf<qc::VR_SF_MonsterAppear>},
 	{"VR_SF_SpawnerKeys", &game::entrySelf<qc::VR_SF_SpawnerKeys>}, // (copperkeys: the engine's VR_Rules_SpawnerKeys calls it)

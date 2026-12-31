@@ -23,7 +23,7 @@ build/
 /Android/app/.cxx/
 /Android/local.properties
 
-# QVR: Quake VR's build and packaging output (quakevr/ and Quake/vr/ have their own .gitignore: the game folder's
+# QVR: Quake VR's build and packaging output (quakevr/ has its own .gitignore: the game folder's
 # files go there)
 /build-cmake/
 /dist/

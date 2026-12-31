@@ -393,22 +393,18 @@ vr_depth_float|1|Headset|Float Depth|Advanced Settings > Headset > Float Depth
 @page|1|Sound||Advanced Settings > Sound
 vr_snd_spatial|1|Sound|Spatial Audio|Advanced Settings > Sound > Spatial Audio
 vr_snd_hrtf|1|Sound|Sounds Around Your Head (HRTF)|Advanced Settings > Sound > Sounds Around Your Head (HRTF)
-vr_snd_hrtf_interp|1|Sound|HRTF Smoothing|Advanced Settings > Sound > HRTF Smoothing
 vr_snd_fullband|1|Sound|Full-Band Sound|Advanced Settings > Sound > Full-Band Sound
 vr_snd_hrtf_gain|1|Sound|HRTF Volume|Advanced Settings > Sound > HRTF Volume
 vr_snd_voices|1|Sound|Spatial Voices|Advanced Settings > Sound > Spatial Voices
 vr_snd_occlusion|1|Sound|Occlusion|Advanced Settings > Sound > Occlusion
 vr_snd_occlusion_samples|1|Sound|Occlusion Rays|Advanced Settings > Sound > Occlusion Rays
 vr_snd_occlusion_radius|1|Sound|Sound Source Size|Advanced Settings > Sound > Sound Source Size
-vr_snd_air|1|Sound|Air Absorption|Advanced Settings > Sound > Air Absorption
 vr_snd_falloff|1|Sound|Distance Falloff|Advanced Settings > Sound > Distance Falloff
 vr_snd_reverb|1|Sound|Room Reverb|Advanced Settings > Sound > Room Reverb
 vr_snd_reverb_own|1|Sound|Your Sounds' Reverb|Advanced Settings > Sound > Your Sounds' Reverb
 vr_snd_reverb_quality|1|Sound|Reverb Quality|Advanced Settings > Sound > Reverb Quality
 vr_snd_reverb_interval|1|Sound|Reverb Update|Advanced Settings > Sound > Reverb Update
 snd_waterfx|1|Sound|Underwater Muffle|Advanced Settings > Sound > Underwater Muffle
-vr_snd_hands|1|Sound|Weapons From Your Hands|Advanced Settings > Sound > Weapons From Your Hands
-vr_snd_follow|1|Sound|Sounds Follow Things|Advanced Settings > Sound > Sounds Follow Things
 vr_snd_doppler|1|Sound|Doppler|Advanced Settings > Sound > Doppler
 vr_snd_pitch_jitter|1|Sound|Pitch Variation|Advanced Settings > Sound > Pitch Variation
 vr_snd_hit_layer|1|Sound|Blow Material Layer|Advanced Settings > Sound > Blow Material Layer
@@ -502,7 +498,6 @@ vr_blood_amount|1|Gore|Blood Amount|Advanced Settings > Gore > Blood Amount
 vr_blood_speed|1|Gore|Blood Speed|Advanced Settings > Gore > Blood Speed
 vr_blood_size|1|Gore|Blood Size|Advanced Settings > Gore > Blood Size
 vr_gore_sound|1|Gore|Gore Volume|Advanced Settings > Gore > Gore Volume
-vr_gore_sound_choke|1|Gore|Gore Sounds: Chokes|Advanced Settings > Gore > Gore Sounds: Chokes
 vr_gore_sound_drips|2|Gore|Gore Sounds: Drips Heard|Advanced Settings > Gore > Gore Sounds: Drips Heard
 vr_footprints|1|Gore|Bloody Footprints|Advanced Settings > Gore > Bloody Footprints
 vr_footprint_fade|1|Gore|Footprint Fade|Advanced Settings > Gore > Footprint Fade
@@ -2967,7 +2962,6 @@ vr_blood_near_mult|1|Graphics - Models and Effects|Blood at the Eyes|Advanced Se
 vr_particle_retro_min_blocks|1|Graphics - Models and Effects|Retro Particle Detail|Advanced Settings > Graphics > Models and Effects > Retro Particle Detail
 vr_particle_halfres|1|Graphics - Models and Effects|Half-Res Heavy Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Heavy Particles
 vr_particle_trim|1|Graphics - Models and Effects|Trim Particle Margins|Advanced Settings > Graphics > Models and Effects > Trim Particle Margins
-vr_particle_saturate|1|Graphics - Models and Effects|Skip Hidden Particles|Advanced Settings > Graphics > Models and Effects > Skip Hidden Particles
 vr_particle_retro_halfres|1|Graphics - Models and Effects|Half-Res Retro Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Retro Particles
 vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res Size|Advanced Settings > Graphics > Models and Effects > Retro Half-Res Size
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Settings > Graphics > Models and Effects > Ammo Switch Morph
@@ -4973,7 +4967,6 @@ vr_gore_sound_vol_squelch|2|Tunables|Gore Sounds: Squelches|Advanced Settings > 
 vr_gore_sound_vol_splash|2|Tunables|Gore Sounds: Pool Splash|Advanced Settings > Debug > Tunables > Gore Sounds: Pool Splash
 vr_gore_sound_vol_step|2|Tunables|Gore Sounds: Wet Steps|Advanced Settings > Debug > Tunables > Gore Sounds: Wet Steps
 vr_gore_sound_vol_slap|2|Tunables|Gore Sounds: Slaps|Advanced Settings > Debug > Tunables > Gore Sounds: Slaps
-vr_gore_sound_vol_choke|2|Tunables|Gore Sounds: Chokes Volume|Advanced Settings > Debug > Tunables > Gore Sounds: Chokes Volume
 vr_gore_sound_vol_drip|2|Tunables|Gore Sounds: Drips|Advanced Settings > Debug > Tunables > Gore Sounds: Drips
 vr_model_light_grid_intensity|2|Tunables|Probe Intensity|Advanced Settings > Debug > Tunables > Probe Intensity
 vr_model_light_grid_cell|2|Tunables|Probe Spacing|Advanced Settings > Debug > Tunables > Probe Spacing
@@ -7146,7 +7139,6 @@ vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
 |2|Debug - Views|Check the Elbow and Knee Leather|Advanced Settings > Debug > Views > Check the Elbow and Knee Leather
-|2|Debug - Views|Time the Elbow and Knee Leather|Advanced Settings > Debug > Views > Time the Elbow and Knee Leather
 |2|Debug - Views|Check the Armour's Fit|Advanced Settings > Debug > Views > Check the Armour's Fit
 |2|Debug - Views|Print the Authored Rig's Drawing|Advanced Settings > Debug > Views > Print the Authored Rig's Drawing
 |2|Debug - Views|Print Blade Shape|Advanced Settings > Debug > Views > Print Blade Shape
@@ -7351,10 +7343,6 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
 |2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
-|2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
-|2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
-|2|Debug - Profiling and Memory|LRZ Probe: After the World|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the World
-|2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
 vr_profile_overlay|2|Debug - Profiling and Memory|Profiler Panel|Advanced Settings > Debug > Profiling and Memory > Profiler Panel
@@ -7372,7 +7360,6 @@ vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Qu
 vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Quest)|Advanced Settings > Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest)
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Settings > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
 vr_gl_world_dlmap_coalesce|2|Debug - Profiling and Memory|Coalesce Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest)
-vr_permdecal_table_ring|2|Debug - Profiling and Memory|Decal Table Buffer Ring (Quest)|Advanced Settings > Debug > Profiling and Memory > Decal Table Buffer Ring (Quest)
 |2|Debug - Profiling and Memory|Verify Dynamic Lightmap Uploads|Advanced Settings > Debug > Profiling and Memory > Verify Dynamic Lightmap Uploads
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
 vr_gl_world_dlmap_rate|2|Debug - Profiling and Memory|Lightmap Lights Rate (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Rate (Quest)
@@ -7445,7 +7432,6 @@ vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Sett
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced Settings > Debug > Profiling and Memory > Head Pitch
 vr_debug_head_height|2|Debug - Profiling and Memory|Head Height|Advanced Settings > Debug > Profiling and Memory > Head Height
-vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced Settings > Debug > Profiling and Memory > Armour's Cost (Mask)
 |2|Debug - Profiling and Memory|Monsters Up Close|Advanced Settings > Debug > Profiling and Memory > Monsters Up Close
 |2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced Settings > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
@@ -7480,10 +7466,6 @@ vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advance
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
 |2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
-vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
-vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
-vr_particle_saturate_batches|2|Debug - Profiling and Memory|Skip Batches|Advanced Settings > Debug > Profiling and Memory > Skip Batches
-vr_particle_saturate_opacity|2|Debug - Profiling and Memory|Opaque At|Advanced Settings > Debug > Profiling and Memory > Opaque At
 vr_debug_particle_waste|2|Debug - Profiling and Memory|Count Wasted Particle Fill|Advanced Settings > Debug > Profiling and Memory > Count Wasted Particle Fill
 |2|Debug - Profiling and Memory|Blood by Emitter|Advanced Settings > Debug > Profiling and Memory > Blood by Emitter
 |2|Debug - Profiling and Memory|Particle Fill Waste Report|Advanced Settings > Debug > Profiling and Memory > Particle Fill Waste Report
@@ -7531,7 +7513,6 @@ vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Fram
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
-vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
 |2|Debug - Profiling and Memory|Models' Rows Hash|Advanced Settings > Debug > Profiling and Memory > Models' Rows Hash
 |2|Debug - Profiling and Memory|Armed Humanoids: Poses Made Again|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Poses Made Again
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time
@@ -8238,6 +8219,8 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Water: Floaters and Thrown Hits Test|Advanced Settings > Debug > Tests > Water: Floaters and Thrown Hits Test
 |2|Debug - Tests|Props Asleep in the Air|Advanced Settings > Debug > Tests > Props Asleep in the Air
 |2|Debug - Tests|Props Asleep in the Air Test|Advanced Settings > Debug > Tests > Props Asleep in the Air Test
+|2|Debug - Tests|Dropped Guns' Shapes Test|Advanced Settings > Debug > Tests > Dropped Guns' Shapes Test
+|2|Debug - Tests|Bodies Thrown at Thin Doors Test|Advanced Settings > Debug > Tests > Bodies Thrown at Thin Doors Test
 |2|Debug - Tests|Clear the Piles|Advanced Settings > Debug > Tests > Clear the Piles
 |2|Debug - Tests|Physics Step Time|Advanced Settings > Debug > Tests > Physics Step Time
 |2|Debug - Tests|Explosion Debris Ahead|Advanced Settings > Debug > Tests > Explosion Debris Ahead
@@ -8245,7 +8228,6 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Spatial Audio Info|Advanced Settings > Debug > Tests > Spatial Audio Info
 |2|Debug - Tests|32 Sounds Around You|Advanced Settings > Debug > Tests > 32 Sounds Around You
 |2|Debug - Tests|Voice Transform Test|Advanced Settings > Debug > Tests > Voice Transform Test
-|2|Debug - Tests|Export Voice Samples|Advanced Settings > Debug > Tests > Export Voice Samples
 |2|Debug - Tests|Five Explosions at Once|Advanced Settings > Debug > Tests > Five Explosions at Once
 |2|Debug - Tests|Your Shotgun's Report|Advanced Settings > Debug > Tests > Your Shotgun's Report
 |2|Debug - Tests|A Sound 45 Degrees Right|Advanced Settings > Debug > Tests > A Sound 45 Degrees Right
@@ -12681,6 +12663,8 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Point-Blank Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Shotgun
 |2|Ragdoll Behaviour Tests|Point-Blank Super Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Super Shotgun
 |2|Ragdoll Behaviour Tests|Rocket|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket
+|2|Ragdoll Behaviour Tests|Super Shotgun on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Super Shotgun on the Run
+|2|Ragdoll Behaviour Tests|Rocket on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket on the Run
 |2|Ragdoll Behaviour Tests|Grenade|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grenade
 |2|Ragdoll Behaviour Tests|Melee Blow|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Melee Blow
 |2|Ragdoll Behaviour Tests|Falling from a Height|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Falling from a Height

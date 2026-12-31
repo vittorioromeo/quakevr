@@ -29,7 +29,6 @@ struct RenderTarget
     int       width{0};
     int       height{0};
     int       levels{1}; // its mipmap levels (RenderTargetFormat::mipmaps: more than 1)
-    unsigned  fbo{0};    // (always 0: what the files not yet ported bind)
 
     // Made for width x height (kept when it already is as `format` says, its sampler aside), black and transparent at
     // first, `name` (a literal) the image's label and what it counts as (targetsMadeByName). False, and left as it was,

@@ -39,10 +39,10 @@ Build (every build file compiles the same set):
 
 - Zancle's own sources: a static library, C++23, `ZA_STATIC`: CMake's `qvr_zancle` (clang-cl,
   as the engine; the same runtime library as ironwail per preset; ThinLTO with QVR_LTO, as the engine),
-  linked into the engine; the Makefiles' `ZANCLE_CXXFLAGS`. Links `synchronization.lib`
+  linked into the engine. Links `synchronization.lib`
   (WaitOnAddress).
   - Release: optimised, `NDEBUG` (Zancle's asserts off).
-  - Debug, by the switch `QVR_ZANCLE_DEBUG` (CMake option, Makefile variable; `docs/BUILDING.md`):
+  - Debug, by the switch `QVR_ZANCLE_DEBUG` (CMake option; `docs/BUILDING.md`):
     on (the default while the migration settles), built as the engine's Debug (unoptimised, Zancle's asserts on; the
     engine gets the define `QVR_ZANCLE_DEBUG`); off, optimised with its asserts off, as in Release.
 - In the engine's own files Zancle's headers follow the engine's settings: its asserts follow the engine's `NDEBUG`
@@ -51,8 +51,7 @@ Build (every build file compiles the same set):
   `za::setAssertHandler` (`VR_InstallCrashHandler`). Without `QVR_ZANCLE_DEBUG` the library has no assert function
   (`Assert.cpp` defines it with `ZA_DEBUG` only) and `vr_zancle.cpp` defines it for the engine's Debug files.
   `vr_crash_test assert` / `zassert` (Debug > Crashes) fail one, in the engine's code or the library's.
-- CMake (`Quake/vr/vr.cmake`): on Windows configure with `-T ClangCL` (plain MSVC stops with a message). The Makefiles:
-  `-pthread` or `-lsynchronization`; the engine's C++ files are `-std=c++23 -DZA_STATIC` with Zancle's `include`.
+- CMake (`Quake/vr/vr.cmake`): on Windows configure with `-T ClangCL` (plain MSVC stops with a message).
 
 Local changes: none. The last ones went upstream with vittorioromeo/zancle#28 (merged at `826841b2`; `MakeUnsigned` followed with #29 at `d9b7b073`):
 `ThreadPool::setIdleHook` (idle job workers give back their heap pages: `vr_jobs.cpp`), `ParallelFor`'s retry when

@@ -24,17 +24,15 @@ void init(); // its commands (vr_stereo_targets_test)
 // the scene distances', the upscaler's), made again when the eyes are next drawn.
 void releaseTargets();
 
-// The view being drawn (an eye, the spectator camera, a view through a gate; outside them, the window's): the size its
-// targets are allocated at, and the bottom left part of them this frame draws. They differ under dynamic resolution
-// (vr_dynres.hpp: the eyes' targets allocated once at its ceiling, a smaller part drawn below it). While the view is
-// drawn the engine holds them in vid.width/vid.height (allocated: the size its framebuffers are made and read at) and
-// glwidth/glheight, r_refdef.vrect (drawn: the viewports); a pass reads the one it means here.
+// A view's two sizes (an eye's, the spectator camera's, a view's through a gate): the size its targets are allocated
+// at, and the bottom left part of them this frame draws. They differ under dynamic resolution (vr_dynres.hpp: the eyes'
+// targets allocated once at its ceiling, a smaller part drawn below it). While the view is drawn the engine holds them
+// in vid.width/vid.height (allocated) and glwidth/glheight, r_refdef.vrect (drawn: the viewports).
 struct ViewSize
 {
     int allocatedWidth = 0, allocatedHeight = 0;
     int drawnWidth = 0, drawnHeight = 0;
 };
-[[nodiscard]] ViewSize viewSize();
 
 // QvrViewUV's map (shaders/common/view_uv.glsl) of a texture allocatedWidth x allocatedHeight of which the bottom left
 // drawnWidth x drawnHeight is read: drawn / allocated (exactly 1 when whole), half a texel, in its uv.
@@ -56,10 +54,6 @@ struct ViewSize
 // vr_water).
 [[nodiscard]] bool isSpectator();
 [[nodiscard]] bool spectatorScheduled();
-// A view at the window's size, not an eye's: the spectator camera, or a view drawn while no eye is (flatscreen play's, mixedseats'
-// desk seat's after the eyes). Caches sized to the view keep the window's apart from the eyes' by it (vr_bloom,
-// vr_haze, vr_water, the portals' targets): sharing the eyes' slot, the desk seat's view remade them every view.
-[[nodiscard]] bool isWindowView();
 // Stills (vr_gatepicture.cpp): square views 90 degrees wide of the world and cl_visedicts as they are, after the
 // frame's views, into targets of their own (made by beginStills, freed by endStills): no HUD, hands, weapon, player or
 // view through a teleporter. Each one's textures last until the next.
@@ -79,11 +73,6 @@ bool fillEyes(Backend& be, const glm::vec3& colour);
 // The menus' small copy of the spectator camera's image as the window shows it (vr_spectator_preview: made while
 // menuui::spectatorPreviewWanted), 0 when there is none current; `aspect` its height over its width.
 [[nodiscard]] qvk_tex spectatorPreview(float& aspect);
-
-// A count bumped each time the eyes' targets are made again.
-[[nodiscard]] unsigned eyeTargetsGeneration();
-// An eye's projection and view matrices, as this frame set it up.
-void eyeMatrices(int eye, float proj[16], float view[16]);
 
 // The number the next vr_eyeshot's files take (eyeshots/<map>_<number>_L.png).
 [[nodiscard]] int nextEyeshot();

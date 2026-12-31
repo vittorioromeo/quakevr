@@ -42,7 +42,7 @@ static void GatherBlended (r_view_t *v, entity_t **ents, int count, bool cull, b
 bool R_Alias_Gather (r_view_t *v)
 {
 	// A gate can split a model. Pose diagnostics need hidden models too.
-	const bool cull = !VR_PortalAliasMay () && R_AliasTransformAheadOn () && !VR_DrawnLerpWatching ();
+	const bool cull = !VR_PortalAliasMay () && R_AliasTransformsUnlogged () && !VR_DrawnLerpWatching ();
 	int count, covers = 0;
 	entity_t **ents = R_GetVisEntities (mod_alias, true, &count);
 	GatherBlended (v, ents, count, cull, R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
@@ -141,7 +141,6 @@ then the rest, by program (R_AliasSortByProgram)
 void R_AliasNear_Draw (qvk_cmd *c, const r_view_t *v)
 {
 	(void) v;
-	VR_DebugAliasBatchesBegin ();
 	if (!aliasrest.numfirst)
 		return;
 	r_alias_opaque_pass = true;

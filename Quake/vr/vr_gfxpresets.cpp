@@ -19,7 +19,6 @@
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
-#include "cvars/vr_cvars_particle.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "cvars/vr_cvars_retrolight.hpp"
 #include "cvars/vr_cvars_smallgibs.hpp"

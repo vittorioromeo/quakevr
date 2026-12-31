@@ -97,6 +97,31 @@ constexpr float corpsePiece  = 24.f; // units: the pieces of a fitted shape abou
     return (solid == SOLID_NOT || solid == SOLID_NOT_BUT_TOUCHABLE) && model && model->type == mod_alias;
 }
 
+// The blow that killed it was an explosion's (.vr_death_kind: combat.cpp VR_Ragdoll_NoteDeathBlow; a test's own blow).
+[[nodiscard]] bool killedByBlast(edict_t* ent)
+{
+    constexpr int explosion = 3;
+    if (ent->v.health > 0.f)
+    {
+        return false;
+    }
+    const ragtest::Force* test = ragtest::forced(NUM_FOR_EDICT(ent));
+    return (test && test->blowKind >= -1 ? test->blowKind
+                                         : static_cast<int>(fieldFloatOr(ent, fields().vr_death_kind, -1.f))) == explosion;
+}
+
+// A monster a blast has just killed, still in its first death frame and solid: its ragdoll now, from the pose it was
+// hit in (wantsRagdoll's blastKilled, CorpseWatch::hitIn). It stays solid for some death frames (two of a knight's,
+// five of a fiend's), and flew that long as an animated model, standing in the air as its ragdoll began. Not a gibbed
+// one, nor one with no rig.
+[[nodiscard]] bool blastLimp(edict_t* ent, const World::MonsterMotion& m)
+{
+    return vr_ragdoll.value >= 1.f && vr_ragdoll_max.value >= 1.f && m.frame >= 0.f && killedByBlast(ent) &&
+           static_cast<int>(ent->v.solid) == SOLID_SLIDEBOX && !hasFlag(ent, FL_SWIM) &&
+           fieldFloatOr(ent, fields().vr_gib, 0.f) == 0.f && ragdoll::eligible(modelOf(ent)) &&
+           ragdoll::rigFor(modelOf(ent));
+}
+
 // Once a frame, before the bodies: each dead monster's frame and model, and since when it has had them.
 void watchCorpses()
 {
@@ -135,7 +160,8 @@ void watchCorpses()
                 m.when[0] = qcvm->time;
                 m.n       = za::min(m.n + 1, 3);
             }
-            m.vel = vec(me->v.velocity);
+            m.vel   = vec(me->v.velocity);
+            m.frame = me->v.health > 0.f ? me->v.frame : m.frame;
         }
     }
     if (vr_ragdoll_active.value != 0.f)
@@ -159,7 +185,18 @@ void watchCorpses()
         {
             world->corpseNums.pushBack(num); // (a watch or a motion left on it, maybe)
         }
-        edict_t* ent = EDICT_NUM(num);
+        edict_t*                    ent = EDICT_NUM(num);
+        const World::MonsterMotion& m   = world->motion[static_cast<za::SizeT>(num)];
+        if (on && !ent->free && hasFlag(ent, FL_MONSTER) && w.since < 0.0 && !w.dying && blastLimp(ent, m))
+        {
+            ent->v.solid = SOLID_NOT;
+            edictindex::fieldStored(ent, offsetof(entvars_t, solid) / 4);
+            w.dying  = true; // (seen in the frame before: this one is new)
+            w.frame  = m.frame;
+            w.hitIn  = m.frame;
+            w.model  = ent->v.modelindex;
+            w.origin = vec(ent->v.origin);
+        }
         if (!on || ent->free || !deadMonster(ent))
         {
             w = World::CorpseWatch{};
@@ -178,10 +215,11 @@ void watchCorpses()
         {
             const bool seen = w.since >= 0.0 || (w.dying && w.frame != ent->v.frame);
             w.changed       = seen && w.model == ent->v.modelindex ? qcvm->time : -1.0;
-            w.dying         = false;
-            w.frame         = ent->v.frame;
-            w.model         = ent->v.modelindex;
-            w.since         = qcvm->time;
+            w.hitIn = w.since < 0.0 ? w.hitIn : -1.f; // (its next death frame: no longer the pose it is drawn in)
+            w.dying = false;
+            w.frame = ent->v.frame;
+            w.model = ent->v.modelindex;
+            w.since = qcvm->time;
         }
     }
 }

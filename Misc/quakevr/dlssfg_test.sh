@@ -21,7 +21,6 @@
 # 10. the same HDR turn with and without a crosshair. Check for the reticle outside the real HUD as well.
 # 3-10 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
-source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0

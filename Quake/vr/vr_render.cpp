@@ -287,8 +287,7 @@ extern "C" int VR_AliasMirrored(const entity_t* e)
 
 extern "C" int VR_AliasTwoSided(const entity_t* e)
 {
-    // (vr_debug_armour 32, questspikes5: culled as the plates are, to measure what its back faces cost)
-    return isLeather(e) && (static_cast<int>(vr_debug_armour.value) & 32) == 0 ? 1 : 0;
+    return isLeather(e) ? 1 : 0;
 }
 
 extern "C" int VR_AliasCullPosedOn(const entity_t* e, int depth)
@@ -339,26 +338,6 @@ extern "C" int VR_AliasDepthPrepass(const entity_t* e)
     return ve && ve->morph == 0.f;
 }
 
-
-// questperf2: the opaque pass's alias batches numbered in each eye's scene (vr_debug_alias_first/_count/_probe_at).
-int debugAliasBatch = 0; // seat-shared: a debug probe's count
-
-extern "C" void VR_DebugAliasBatchesBegin(void)
-{
-    debugAliasBatch = 0;
-}
-
-// The opaque batch about to be drawn is drawn (vr_debug_alias_first, vr_debug_alias_count); *probe: the LRZ probe's
-// pair goes after it (vr_debug_lrz_probe 8 at vr_debug_alias_probe_at). Numbers the batches.
-extern "C" int VR_DebugAliasBatchDrawn(int* probe)
-{
-    const int n     = debugAliasBatch++;
-    const int first = static_cast<int>(vr_debug_alias_first.value);
-    const int count = static_cast<int>(vr_debug_alias_count.value);
-    *probe = static_cast<int>(vr_debug_lrz_probe.value) == 8 && n == static_cast<int>(vr_debug_alias_probe_at.value);
-    return n >= first && (count < 0 || n < first + count) ? 1 : 0;
-}
-
 extern "C" int VR_DebugAliasLrz(void)
 {
     return static_cast<int>(vr_debug_alias_lrz.value);
@@ -382,21 +361,6 @@ extern "C" int VR_DebugAliasLrz(void)
         return 1;
     }
     return q_strncasecmp(COM_SkipPath(name), "vrbarmor_", 9) == 0 ? 4 : 0;
-}
-
-extern "C" int VR_DebugArmourBatch(const entity_t* e)
-{
-    const int mask = static_cast<int>(vr_debug_armour.value);
-    if (mask == 0)
-    {
-        return 0;
-    }
-    const int kind = armourKind(e);
-    if (kind & mask & 7)
-    {
-        return -1;
-    }
-    return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
 // qlrz: allow the MSAA shading fraction set in vid_fsaamode unless vr_gl_sample_shading is 0.
@@ -710,10 +674,10 @@ extern "C" int VR_IsViewEntity(const entity_t* e)
 
 // eyerepeat: whether the second eye may take e's instance data from the first (vr_alias_eye_cache): every model but
 // your jointed hands, whose light with bare forearms is your body's as last drawn (the first eye draws them before the
-// body, the second after: view::bareShade). r_perf_off 134217728: no view entity's, as before.
+// body, the second after: view::bareShade).
 extern "C" int VR_AliasEyeShareable(const entity_t* e)
 {
-    return !view::find(e) || (!view::isJointedHand(e) && !(r_perf_mask & 134217728));
+    return !view::find(e) || !view::isJointedHand(e);
 }
 
 extern "C" int VR_ViewEntityGroup(const entity_t* e)

@@ -330,8 +330,8 @@ void testReverbSide(Result& res)
 }
 
 // The reverb at half the mix's rate (vr_snd_reverb_half: Mixer::setReverb's div 2, its simulation at 22 kHz) against
-// the full rate's, as the game hears it (low-passed to 5.5 kHz: renderVoices' AntiAlias), a click in the small room
-// and the hall: its energy in three windows and its decay alike (the response is the simulation's noise either way:
+// the full rate's, both through the half rate's own filter (HalfBand: what both have), a click in the small room and
+// the hall: its energy in three windows and its decay alike (the response is the simulation's noise either way:
 // alike, not equal), and its cost.
 void testReverbHalf(Result& res)
 {
@@ -394,8 +394,14 @@ void testReverbHalf(Result& res)
             const double    t0 = Sys_DoubleTime();
             Render out = renderVoice(m, snd.cache(), lis, f, &p, 3.f, [&](double, VoiceInput& in) { in.pos = at; });
             ms[d] += (Sys_DoubleTime() - t0) * 1000.0;
-            AntiAlias aa;
-            aa.apply(out.l.data(), out.r.data(), static_cast<int>(out.l.size()));
+            for (za::Vector<float>* ear : {&out.l, &out.r})
+            {
+                HalfBand          down, up;
+                za::Vector<float> low(ear->size() / 2, 0.f);
+                const int         n = static_cast<int>(low.size());
+                down.decimate(ear->data(), low.data(), 2 * n);
+                up.interpolate(low.data(), ear->data(), n);
+            }
             writeWav((za::String{"reverb_half"} + (div == 2 ? "_on_" : "_off_") + names[k]).cStr(), out);
             decay[d] = rt60(out, testRate / 50);
             double e[3]{};

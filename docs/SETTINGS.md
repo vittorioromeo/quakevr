@@ -222,7 +222,7 @@ row reads **Custom**.
 | Your own gore, your wounds | `vr_player_gore` * (1), `vr_body_blood` * (1.25), `vr_body_blood_marks` *, `vr_body_blood_floor` * |
 | Blood in water | `vr_water_blood` * (1) |
 | Corpses | `vr_corpse_dying` (1), the pools under corpses are `vr_gore_pools` |
-| Sound | `vr_gore_sound` (1), `_choke`, `_drips` |
+| Sound | `vr_gore_sound` (1), `_drips` |
 
 **Body and Flashlight**
 
@@ -259,8 +259,8 @@ row reads **Custom**.
 | **Crosshair** | Crosshair type, depth, size, alpha, hue, height offset |
 | **Menu** | Menu scale and distance, VR menu style, laser hue, row spacing, menu height, live preview, reopen where left |
 
-**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio: Options > HUD, Haptics and Sound): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
-reverb, sounds from your hands, Doppler, near field), the underwater muffle and the mix limiter.
+**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio: Options > HUD, Haptics and Sound): Steam Audio's spatial sound (HRTF, occlusion, room
+reverb, Doppler, near field), the underwater muffle and the mix limiter.
 
 **Tips** (Advanced Settings > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
 Again*.
@@ -302,7 +302,7 @@ settings afterwards to taste. Its first line says what the settings match now: a
 | Low | 2 | none | 256, 1024 | no bumps, parallax, AO, carved holes, refraction, teleporter views, heat haze; fewer lights from things | 1.4 ms |
 | Medium | 4 | 2 | 512, 1536 | everything (parallax without its depth, as in High: things meet the surface, not its relief) | 2.0 ms |
 | High (as shipped) | 8 | 4 | 1024, 3072 | the shipped defaults (the parallax depth write off since config 192) | 2.0 ms |
-| Ultra | 12 | 6 | 1024, 4096 | the parallax depth write (things meet the relief), more torch lights, particles at full resolution, the finer bloom, more parallax steps | 3.6 ms |
+| Ultra | 12 | 6 | 1024, 4096 | the parallax depth write (things meet the relief), more torch lights, the finer bloom, more parallax steps | 3.6 ms |
 | Standalone | none | none | 256, 768 | for a standalone headset (picked on the Quest's first start): Low, then a steady 72 fps first: 0.9 of the eye size with dynamic resolution (floor 0.65), no MSAA, TAA, bloom, order-independent transparency, heat haze, reflections or rim light, dynamic lights Quake's way, 24-bit depth, and fewer particles, marks, small gibs, limbs and ragdolls | – |
 
 GPU: the eyes' GPU time a frame in a 90 Hz benchmark of an Arcane Dimensions fight (`play_ad_tfuma_fight`,
@@ -393,8 +393,8 @@ Handed* on, nothing needs rebinding.
   default): click both sticks together, within a third of a second. *Hold Y* / *Hold B*: hold it for a moment in
   the game (its own action happens first). *Y*: Y is the menu button (no previous weapon, voice notes or reel on
   it). Each opens the menu, and closes it from any page; *Menu Button Only* turns them off.
-- **Useful extra commands to bind:** `+teleport` (with *Teleport* on), `vr_flashlight_toggle`, `+vr_note` (record a
-  voice note from any key).
+- **Useful extra commands to bind:** `+teleport` (with *Teleport* on), `vr_flashlight_toggle`, `+voicenote` (hold to
+  record a voice note, with *Voice Notes* on).
 - **Desktop keys** (flat-screen play and testing): `k`/`l` grab with the left/right hand, `o`/`i` flick-reload, `m`
   records a voice note (flat-screen play: `r` reloads, `n` changes ammo), and the mouse buttons fire the two hands.
 - The default bindings are in `quakevr\vr_bindings.cfg`. They are applied once, on top of any config you had

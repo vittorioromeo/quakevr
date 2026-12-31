@@ -1,17 +1,15 @@
 // vr_goresound.hpp -- the gore's sounds (vr_gore_sound; docs/vr-port/archive/ROUND22.md, "Gore sounds"): a stump's
-// spurt with each pulse of its fountain, a blood stream's splatter where it lands, a beheaded or face-smashed monster's
-// wet choke (instead of its cry), the wet rip and bone crack of a limb or a head torn off, a hand's squelch taking a
-// gib or a dead body, wet steps after a pool of blood, a gib slapping into a wall. Cut from CC0 recordings
+// spurt with each pulse of its fountain, a blood stream's splatter where it lands, the wet rip and bone crack of a limb
+// or a head torn off, a hand's squelch taking a gib or a dead body, wet steps after a pool of blood, a gib slapping into
+// a wall. Cut from CC0 recordings
 // (quakevr/sound/vr/gore/, make_gore_sounds.py; docs/vr-port/SOUNDS_OURS.md, "Gore").
 //
 // The client plays them (S_StartSoundPitch): each kind at most so many at once (the nearest kept: a nearer one takes
 // the farthest's place, a farther one is dropped) and at most one every so often (a much nearer one still plays), lower
-// in bullet time, vr_gore_sound loud. The QC's events (spurts, chokes, tears) and a ragdoll grabbed reach every client
+// in bullet time, vr_gore_sound loud. The QC's events (spurts, tears) and a ragdoll grabbed reach every client
 // as QVR_SVC_GORESOUND (QC goresound); the streams, the pools, the steps, the held gibs and the gibs' wall hits are the
 // client's own. Nothing with vr_gore 0 or vr_gore_sound 0; each kind times its own volume (vr_gore_sound_vol_<kind>).
-// With vr_gore_sound_choke 1 (0 shipped: never, the cries never muted) a choke mutes its monster's voice channel on the
-// server for a moment (its pain or death cry dropped: SV_StartSoundPitch asks voiceMuted), and plays on that channel (a
-// cry already playing cut). Stepping into a pool of blood splashes (Splash), the steps after it wet.
+// Stepping into a pool of blood splashes (Splash), the steps after it wet.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -31,7 +29,6 @@ enum class Kind : int
 {
     Spurt,   // a stump's fountain's pulse (QC vr_decap.qc)
     Pour,    // a blood stream landing on the floor (vr_bloodstream.cpp): grains back to back while it lands
-    Choke,   // a beheaded or face-smashed monster (QC: on its voice channel)
     Tear,    // a limb or a head cut off (QC)
     Squelch, // a hand taking a gib or a dead body
     Step,    // your wet steps
@@ -42,18 +39,14 @@ enum class Kind : int
     Count
 };
 
-constexpr int chanVoice = 2; // QC CHAN_VOICE: the cries
 constexpr int kindCount = static_cast<int>(Kind::Count);
 
 // --- Server side ---
 
-// QC goresound(kind, e, at, strength): sent to every client (false: not sent: off, or a choke too soon after the last).
-// A choke mutes `ent`'s voice channel for a moment (voiceMuted).
+// QC goresound(kind, e, at, strength): sent to every client (false: not sent: off, or a squelch too soon after the body's last).
 bool send(Kind kind, int ent, const float* at, float strength);
 
-// SV_StartSoundPitch: whether `ent`'s sound on `channel` is dropped (its cry while it chokes).
-[[nodiscard]] bool voiceMuted(int ent, int channel);
-void               onEdictFreed(int num); // ED_Free: clear per-edict choke/squelch cooldowns before slot reuse
+void onEdictFreed(int num); // ED_Free: clear the body's squelch cooldown before its slot is used again
 
 // --- Client side ---
 

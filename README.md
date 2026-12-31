@@ -330,7 +330,6 @@ engine is built by clang-cl). The game code is C++ (`Quake/game/`), built with t
   clang). Ready-made: the Flatpak, or the plain tarball
   `QuakeVR-linux-x86_64.tar.gz` (unpack, `./quakevr.sh`; glibc 2.38 or newer, the system's OpenXR runtime), both from
   the Flatpak CI job ([LINUX.md](docs/vr-port/LINUX.md#linux-tarball-2026-11-27)).
-- **macOS and MinGW** (the Makefiles) build with a mock headset only.
 
 [docs/BUILDING.md](docs/BUILDING.md) has the details.
 

@@ -734,6 +734,18 @@ int reachTouchCount()
     return nullptr;
 }
 
+int precachedModel(const char* name)
+{
+    for (int m = 1; m < MAX_MODELS && sv.model_precache[m]; m++)
+    {
+        if (!ZA_STRCMP(sv.model_precache[m], name))
+        {
+            return m;
+        }
+    }
+    return 0;
+}
+
 namespace
 {
 // (review C7) A player hand's weapon model: its model's precache index and its weapon slot, looked up when its name
@@ -758,14 +770,10 @@ HandModel handModels[MAX_SCOREBOARD + 1][2]; // by edict number (1..maxclients) 
     }
     c      = HandModel{};
     c.slot = weapons::slotForName(name);
-    for (int m = 1; m < MAX_MODELS && sv.model_precache[m]; m++)
+    if (const int m = precachedModel(name); m)
     {
-        if (!ZA_STRCMP(sv.model_precache[m], name))
-        {
-            c.model    = m;
-            c.precache = sv.model_precache[m];
-            break;
-        }
+        c.model    = m;
+        c.precache = sv.model_precache[m];
     }
     return c;
 }
@@ -981,8 +989,8 @@ void makeReach(World::HandBody& hb, int i, int h, const World::ReachKey& key, co
             za::Vector<glm::vec3>& vertices = scratch.propVerts;
             // Its convex pieces (gunPieces), else its one hull.
             // (The off hand's mirrored from the main hand's.)
-            const PropHullKey              pieceKey{key.model, -2, {}};
-            const za::Vector<b3HullData*>* pieces = &gunPieces(pieceKey, [&](za::Vector<glm::vec3>& out) {
+            const PropHullKey              pieceKey = gunKey(key.model);
+            const za::Vector<b3HullData*>* pieces   = &gunPieces(pieceKey, [&](za::Vector<glm::vec3>& out) {
                 return held::modelTriangles(key.model, false, out);
             });
             if (key.mirrored && !pieces->empty())

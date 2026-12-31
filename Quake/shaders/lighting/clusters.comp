@@ -74,12 +74,7 @@ bool LightTouchesCluster(vec4 l)
 void main()
 {
 	uvec3 gid = gl_GlobalInvocationID;
-	uint numlights = NumLights;
-	if (numlights == 0u)
-	{
-		imageStore(LightClusters, ivec3(gid), uvec4(0u));
-		return;
-	}
+	uint numlights = NumLights; // (0 only under vr_clusters_both: the loops write zeros then)
 	uint index = gl_LocalInvocationIndex;
 	if (index < numlights)
 	{

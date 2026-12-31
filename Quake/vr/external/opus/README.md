@@ -15,5 +15,5 @@ Used by `Quake/vr/vr_voicechat.cpp` (voice chat, docs/vr-port/MP_PLAN.md, B10v):
 Built as its own static library, always optimised (NDEBUG), Debug builds too, warnings off, with `OPUS_BUILD`,
 `USE_ALLOCA`, `HAVE_LRINT`, `HAVE_LRINTF` (and `HAVE_ALLOCA_H` off Windows; no `config.h`):
 `Quake/vr/vr.cmake` (`qvr_opus`,
-the Quest's Android build too), `Quake/vr/vr.mk` (the Makefiles). The release package ships `COPYING` as
+the Quest's Android build too). The release package ships `COPYING` as
 `licenses/opus.txt` (`Windows/package-quakevr.ps1`).

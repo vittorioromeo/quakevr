@@ -234,23 +234,7 @@ struct Atlas
     za::U32             serial = 1; // flushes so far: a slot baked since the last is not given up (its bake is pending)
 };
 Atlas              atlas;
-gfx::StorageBuffer tableBuffer; // the page table, vr_permdecal_table_ring 0: changed in place (runs of entries)
-
-// decalring (vr_permdecal_table_ring 1, qeyeprof E1): the page table in a ring of buffers. A frame that changes it
-// writes the next one, which the GPU finished reading frames ago (glBufferSubData into the buffer the frames in flight
-// still read made the Quest's driver wait or copy: 3.6 ms a frame, 19 ms spikes, in fight48): each buffer keeps the
-// entries changed since it was last written ([lo, hi), or `all`), sent as one range when its turn comes (all of it,
-// orphaned, when that range is large). `drawn`: the mode the last upload was in, the buffers gather() supplies.
-constexpr int tableRingSize = 3;
-struct TableRing
-{
-    gfx::StorageBuffer buffers[tableRingSize];
-    za::U32            lo[tableRingSize] = {}, hi[tableRingSize] = {};
-    bool               all[tableRingSize] = {true, true, true};
-    int                current            = 0;
-    int                drawn              = -1; // 0 tableBuffer, 1 the ring, -1 none yet
-};
-TableRing tableRing; // seat-shared: the world's baked layer's buffers (every view's), as tableBuffer
+gfx::StorageBuffer tableBuffer; // the page table, changed in place (runs of entries); freed with its map
 
 // What the next flush draws (the main thread's): by layer, the bakes' quads (6 vertices each, in every level), the
 // slots emptied first (drawn as quads too, without blending: one draw a layer and level); the page table's entries
@@ -1128,92 +1112,14 @@ void syncTexture(bool newMap = false)
     atlas.textureLayers = atlas.layers;
 }
 
-// decalring: the frame's changes (one range: its lowest to its highest entry) added to every ring buffer's, the next
-// buffer brought up to date and made the one bound.
-void uploadTableRing()
-{
-    TableRing&      r     = tableRing;
-    const za::U32   count = static_cast<za::U32>(map.table.size());
-    const za::SizeT bytes = map.table.size() * sizeof(za::U32);
-    if (r.drawn != 1)
-    {
-        for (bool& a : r.all)
-        {
-            a = true; // (the ring not written while vr_permdecal_table_ring was 0)
-        }
-    }
-    bool changed = pending.tableAll || r.drawn != 1 || r.buffers[r.current].size != bytes;
-    if (pending.tableAll)
-    {
-        for (bool& a : r.all)
-        {
-            a = true;
-        }
-    }
-    else if (!pending.table.empty())
-    {
-        za::U32 lo = pending.table[0], hi = pending.table[0];
-        for (const za::U32 e : pending.table)
-        {
-            lo = za::min(lo, e);
-            hi = za::max(hi, e);
-        }
-        hi++;
-        for (int k = 0; k < tableRingSize; k++)
-        {
-            const bool had = r.hi[k] > r.lo[k];
-            r.lo[k]        = had ? za::min(r.lo[k], lo) : lo;
-            r.hi[k]        = had ? za::max(r.hi[k], hi) : hi;
-        }
-        changed = true;
-    }
-    if (!changed)
-    {
-        return;
-    }
-    QVR_GPU_PROFILE("permdecal table");
-    r.current                  = (r.current + 1) % tableRingSize;
-    const int           k      = r.current;
-    gfx::StorageBuffer& b      = r.buffers[k];
-    const za::U32       hi     = za::min(r.hi[k], count);
-    const za::U32       lo     = za::min(r.lo[k], hi);
-    const bool          wholly = r.all[k] || b.size != bytes || (hi - lo) * 2 > count;
-    if (wholly)
-    {
-        gfx::upload(b, map.table.data(), bytes); // (orphaned: nothing waits)
-        counts.tableBytes += static_cast<long long>(bytes);
-    }
-    else if (hi > lo)
-    {
-        const za::SizeT n = hi - lo;
-        gfx::update(b, map.table.data(), lo * sizeof(za::U32), n * sizeof(za::U32));
-        counts.tableBytes += static_cast<long long>(n * sizeof(za::U32));
-    }
-    r.all[k] = false;
-    r.lo[k] = r.hi[k] = 0;
-    r.drawn           = 1;
-}
-
 // The page table's changed entries uploaded (runs of them; all of it if most changed or it was made again).
 void uploadTable()
 {
-    if (vr_permdecal_table_ring.value != 0.f)
-    {
-        uploadTableRing();
-        pending.table.clear();
-        pending.tableAll = false;
-        return;
-    }
     const za::SizeT bytes = map.table.size() * sizeof(za::U32);
-    if (tableRing.drawn != 0)
-    {
-        pending.tableAll = true; // (tableBuffer not written while the ring was on)
-    }
-    tableRing.drawn = 0;
     if (pending.tableAll || tableBuffer.size != bytes || pending.table.size() * 8 > map.table.size())
     {
         QVR_GPU_PROFILE("permdecal table");
-        gfx::upload(tableBuffer, map.table.data(), bytes);
+        gfx::uploadExact(tableBuffer, map.table.data(), bytes);
         counts.tableBytes += static_cast<long long>(bytes);
     }
     else if (!pending.table.empty())
@@ -1415,7 +1321,7 @@ void gather(qvk_view& set)
         return;
     }
     set.image[QVK_VI_PERMDECAL_ATLAS] = qvk_sample(atlas.texture, QVK_LINEAR | QVK_MIP_LINEAR);
-    set.storage[QVK_VS_PERMDECALS] = gfx::range(tableRing.drawn == 1 ? tableRing.buffers[tableRing.current] : tableBuffer);
+    set.storage[QVK_VS_PERMDECALS]    = gfx::range(tableBuffer);
 }
 
 void clear()
@@ -1800,24 +1706,22 @@ void vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4
     vertexOn(l, worldPos, out);
 }
 
-// decalring: the page table buffer bind() binds read back (waiting for the GPU) and compared with the CPU's table, as
-// of the last flush: "same" or how many entries differ (an upload left out or misplaced). Nothing before the first one.
+// The page table's buffer read back (waiting for the GPU) and compared with the CPU's table, as of the last flush:
+// "same" or how many entries differ (an upload left out or misplaced). Nothing before the first one.
 namespace
 {
 void verifyTable()
 {
-    const bool                ring  = tableRing.drawn == 1;
-    const gfx::StorageBuffer& b     = ring ? tableRing.buffers[tableRing.current] : tableBuffer;
+    const gfx::StorageBuffer& b     = tableBuffer;
     const za::SizeT           count = map.table.size();
-    if (tableRing.drawn < 0 || !b.buffer.id || count == 0 || !pending.table.empty() || pending.tableAll)
+    if (!b.buffer.id || count == 0 || !pending.table.empty() || pending.tableAll)
     {
         Con_Printf("permdecals: table buffer not checked (none uploaded, or changes waiting for the next flush)\n");
         return;
     }
     if (b.size != count * sizeof(za::U32))
     {
-        Con_Printf("permdecals: table buffer (%s) differs: %d bytes, the table %d\n",
-                   ring ? "ring" : "in place",
+        Con_Printf("permdecals: table buffer differs: %d bytes, the table %d\n",
                    static_cast<int>(b.size),
                    static_cast<int>(count * sizeof(za::U32)));
         return;
@@ -1835,16 +1739,11 @@ void verifyTable()
     }
     if (differ == 0)
     {
-        Con_Printf("permdecals: table buffer (%s %d) same as the table\n",
-                   ring ? "ring" : "in place",
-                   ring ? tableRing.current : 0);
+        Con_Printf("permdecals: table buffer same as the table\n");
     }
     else
     {
-        Con_Printf("permdecals: table buffer (%s) differs: %d of %d entries\n",
-                   ring ? "ring" : "in place",
-                   differ,
-                   static_cast<int>(count));
+        Con_Printf("permdecals: table buffer differs: %d of %d entries\n", differ, static_cast<int>(count));
     }
 }
 } // namespace
@@ -2058,6 +1957,7 @@ extern "C" void VR_PermDecalsLayout(void)
     map.faces.assign(static_cast<za::SizeT>(m->numsurfaces), Layout{});
     map.laid.clear();
     map.table.clear();
+    gfx::destroy(tableBuffer); // (the new map's is made by the first flush: no view reads the layer before it)
     map.submodels.assign(MAX_MODELS, nullptr);
     for (int j = 1; j < MAX_MODELS; j++)
     {

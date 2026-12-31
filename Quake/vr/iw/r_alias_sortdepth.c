@@ -10,7 +10,7 @@ The opaque pass's world models (gl_rmain.c, after the world) put in order of the
 (model->vrdrawprog: the model's own; a model's entities stay together, in their order): each batch's switch of program
 was most of its cost on the Quest (its driver checks the changed state at the draw: ~15 us a batch, ~2 us without the
 switches). Any order of opaque, depth-tested draws gives the same picture (R_AliasDrawsFirst); the list was in the order
-of the models' names' hashes. Returns ents itself when off (r_perf_off 256) or in use (R_AliasSortDone after the draw).
+of the models' names' hashes. Returns ents itself when in use (R_AliasSortDone after the draw).
 =================
 */
 static entity_t	*aliassorted[MAX_VISEDICTS]; // seat-shared: one pass at a time
@@ -19,7 +19,7 @@ static qboolean	aliassortbusy; // seat-shared
 entity_t **R_AliasSortByProgram (entity_t **ents, int count)
 {
 	int i, sum;
-	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy || (r_perf_mask & 256))
+	if (count < 3 || count > MAX_VISEDICTS || aliassortbusy)
 		return ents;
 	memset (aliassortbins, 0, sizeof (aliassortbins));
 	for (i = 0; i < count; i++)

@@ -2,10 +2,10 @@
 """pc_ab.py -- the PC's half of the port's speed bar (DESIGN.md section 10): one or two trees' games in turns, on bench's
 scenarios, by Misc/quakevr/bench/ab_trees.py (one game at a time, paced, after waiting for an idle machine).
 
-  python pc_ab.py run --label vk_gl --tree gl=vkref --tree twin=vkref            the GL numbers and their noise
-  python pc_ab.py run --label vk_1 --tree gl=vkref --tree vk=vulkan              the port against them
+  python pc_ab.py run --label noise --tree a=vulkan --tree twin=vulkan          a build's numbers and their noise
+  python pc_ab.py run --label vk_1 --tree old=base --tree new=vulkan            another build against them
   python pc_ab.py run --label t --tree off=vulkan --tree on=vulkan --args-of off=-vknothread     one exe, two command lines
-  python pc_ab.py report --label vk_1 [--noise vk_gl]                            the table and the verdict (ab_numbers.py)
+  python pc_ab.py report --label vk_1 [--noise noise]                            the table and the verdict (ab_numbers.py)
 
 At night, with nothing else running: a number taken beside other work is worth nothing (--quiet is the CPU load in % that
 ab_trees.py waits for, up to 15 minutes a run). Never by day: each run claims the whole PC (run.sh --exclusive), and every

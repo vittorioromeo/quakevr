@@ -257,12 +257,6 @@ bool beginDyingStagger(
     return true;
 }
 
-// Still staggering as he dies (a dying stagger not given way yet).
-[[nodiscard]] bool staggeringToDeath(const State& s)
-{
-    return s.mode == Mode::Stagger && s.stagger.dying && s.death.gaveAt < 0.0;
-}
-
 // A dying stagger's arms (deaths2; vr_ragdoll_active_death_flail): flung up and out, wheeling wildly about his shoulders,
 // each at its own pace, jerked aside now and then; on a little as he goes down (flailArmsUntil), then let go.
 void staggerFlail(State& s, const Parts& p, const Context& c, float t)
@@ -526,6 +520,11 @@ void poisonFrame(State& s, const Parts& p, const Context& c)
     const float span = static_cast<float>(d.sufferUntil - d.sufferFrom);
     if (age > span + 1.f)
     {
+        if (d.sufferK > 0.f)
+        {
+            d.sufferK         = 0.f; // (done: his hands let go, once)
+            s.reach[0].weight = s.reach[1].weight = 0.f;
+        }
         return;
     }
     const float     ease  = smooth01(age / 0.5f) * (1.f - smooth01((age - span) / 1.f));
@@ -616,6 +615,14 @@ void airFrame(State& s, const Parts& p, const Context& c, float t)
         const float since = static_cast<float>(c.now - d.airFrom);
         const float k     = za::min(1.5f, on * (0.5f + 0.5f * smooth01(since / 0.4f)));
         deathFlailLimbs(s, p, k, since);
+        for (Reach& r : s.reach)
+        {
+            if (d.limp && r.weight > 0.f)
+            {
+                r.strength *= r.weight; // (eased in by strength: by weight, half of it was his standing pose)
+                r.weight = 1.f;
+            }
+        }
         d.airMost = za::max(d.airMost, k);
     }
     else if (d.airFrom >= 0.0)
@@ -845,10 +852,11 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
         const float collapse = (0.3f + 0.9f * (1.f - h)) * za::clamp(vr_ragdoll_active_proc_collapse.value, 0.2f, 3.f) *
                                g.duration;
         const float D        = stepsTime + collapse;
-        // (Dying on the move (beginDeath's stumble): his own motion carried on with the blow's.)
+        // (Dying on the move (beginDeath's stumble): his own motion carried on with the blow's in the steps he takes. A
+        // blow that leaves him none (a blast's, a heavy one's, the world's) stops him: he goes its way, as if he had
+        // stood.)
         const glm::vec3 walked = d.stumble ? level(d.walk) : glm::vec3{0.f};
         const glm::vec3 carry  = walked + d.blowDir * (0.6f + 0.8f * za::min(k, 1.5f));
-        steps                  = glm::length(walked) > 1e-3f ? za::max(steps, 1) : steps;
         const glm::vec3 way    = glm::length(carry) > 1e-4f ? glm::normalize(carry) : d.blowDir;
         // (deaths2, his words 2026-12-04: "a few steps taken in the direction opposite to the hit ... trying basically
         // to keep balance": a stagger's balance steps (the shove's), his arms flailing, then his legs give. Farther and
@@ -878,11 +886,24 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
             return;
         }
         startSteps(s, p, way, steps, dur, glm::length(carry));
-        const float pin = za::max(vr_ragdoll_active_pin.value, 0.f);
+        // (Blown up, the harder the blast or its throw, the limper: nothing of a pose left to hold and nothing to stand
+        // on, or he stood up in the air (the author, 2026-12-31: "ragdolling without any baked death animation is
+        // fine"); only his arms and legs flail: airFrame.)
+        float held = 1.f;
+        if (di.blow == DeathBlow::Blast)
+        {
+            glm::vec3 vel{0.f};
+            (void)massCentre(p, &vel);
+            // (Thrown at 4 m/s, or about to be: limp.)
+            held       = di.torn ? 0.f : (1.f - h) * (1.f - smooth01((glm::length(vel - di.walk) - 1.f) / 3.f));
+            d.limp     = held < 0.5f;
+            d.woundArm = d.limp ? -1 : d.woundArm;
+        }
+        const float pin = za::max(vr_ragdoll_active_pin.value, 0.f) * held;
         if (d.stumble)
         {
             // (His weight held up by his muscles while he steps (a stagger's support), giving with his knees.)
-            s.pin.force = za::max(pin, 1.f) * (1.f - 0.5f * h);
+            s.pin.force = za::max(pin, held) * (1.f - 0.5f * h);
             s.pin.fade  = Fade{1.f, 0.f, 0.6f * stepsTime, stepsTime + 0.2f};
             s.support   = Fade{0.85f * (1.f - h), 0.f, 0.7f * stepsTime, stepsTime + 0.6f * collapse};
         }
@@ -892,10 +913,10 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
             s.pin.fade  = Fade{1.f, 0.f, 0.f, 0.15f + 0.25f * (1.f - h)};
         }
         setFades(s,
-                 Fade{1.f, 0.f, stepsTime, D},
-                 Fade{1.f, 0.f, 0.1f + 0.6f * stepsTime * (1.f - h), D + 0.5f},
-                 Fade{1.f, 0.f, stepsTime + 0.2f, D + 1.f},
-                 Fade{1.f, 0.f, 0.1f + 0.6f * stepsTime, D + 0.6f});
+                 Fade{held, 0.f, stepsTime, D},
+                 Fade{held, 0.f, 0.1f + 0.6f * stepsTime * (1.f - h), D + 0.5f},
+                 Fade{held, 0.f, stepsTime + 0.2f, D + 1.f},
+                 Fade{held, 0.f, 0.1f + 0.6f * stepsTime, D + 0.6f});
         d.length = za::max(D + 0.6f, 0.8f);
         // A light blow: his other hand to the wound in his body too.
         if (d.woundArm >= 0 && d.woundPart >= 0 && h < 0.5f && channelOf(p.rig->bones[d.woundPart]) == Channel::Torso)
@@ -969,8 +990,10 @@ void procFrame(State& s, const Parts& p, const Context& c, float t)
     {
         staggerFlail(s, p, c, t); // (deaths2: his arms flailing as he staggers to his death, then going down)
     }
-    // The leg that stepped last stays planted a moment, then lets go (the stumble moves on to the other).
-    if (d.proc && d.stumble)
+    // The leg that stepped last stays planted a moment, then lets go (the stumble moves on to the other). After a dying
+    // stagger both feet stay planted while he goes down, and let go once his fall is over (d.length): nothing drives him.
+    const bool fallen = d.staggered && d.gaveAt >= 0.0 && s.mode == Mode::Dying && !d.crawl && t > d.length;
+    if (d.proc && (d.stumble || fallen))
     {
         for (int leg = 2; leg < 4; leg++)
         {

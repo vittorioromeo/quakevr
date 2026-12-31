@@ -15,6 +15,6 @@ Mikko Mononen's navigation-mesh toolset, zlib licence (`License.txt`).
   (`DetourNavMeshQuery`, `DetourNode`; `vr_nav_pathbench` compares the two searches).
 
 Used by `Quake/vr/vr_nav.cpp` (docs/vr-port/NAVMESH.md). Built as its own static library, always optimised without its
-asserts (NDEBUG), Debug builds too, warnings off: `Quake/vr/vr.cmake` (`qvr_recast`), `Quake/vr/vr.mk` (the Makefiles). Its allocations go through
+asserts (NDEBUG), Debug builds too, warnings off: `Quake/vr/vr.cmake` (`qvr_recast`). Its allocations go through
 `rcAlloc` / `dtAlloc`, whose default is malloc: the process's C heap, which is mimalloc (`vr_crtheap.c`), so no custom
 allocator is installed.

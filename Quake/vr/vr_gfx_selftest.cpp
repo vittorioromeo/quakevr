@@ -16,7 +16,7 @@
 //   54-59  particles: upright, streaked, flat on the ground, pulled and soft, the small ones, the large ones
 //   60     the 2D canvas itself     61  the font, cut out     62  a texture with its levels, small     63  the ground alone
 // Not here: retro textures and flatscreen play's model FOV (both take the engine's settings: the golden scenes show
-// them), the particles drawn at half size or in reverse (they need the scene's own targets).
+// them), the particles drawn at half size (they need the scene's own targets).
 
 #include "vr_gfx_selftest.hpp"
 

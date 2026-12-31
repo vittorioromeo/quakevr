@@ -141,7 +141,7 @@ constexpr Rule rules[] = {
     {"eye scene targets (colour, depth, msaa, oit)", {"scene", "oit ", "composite", "resolve", "stereo", nullptr}},
     {"shadow atlases", {"shadow", nullptr}},
     {"post targets: bloom, tonemap, upscale, foveation", {"bloom", "tonemap", "upscale", "fovea", "sharpen", "resample", nullptr}},
-    {"effect targets: haze, water, particles, trails", {"haze", "water", "particle under", "half-res", "trail", "liquid", nullptr}},
+    {"effect targets: haze, water, particles, trails", {"haze", "water", "half-res", "trail", "liquid", nullptr}},
     {"envmaps, light clusters", {"envmap", "cube", "light cluster", "lighting", nullptr}},
     {"gates/portals", {"portal", "gate", nullptr}},
     {"text3d screens, panels, menu, gadgets", {"text", "screen", "canvas", "menu", "hud", "board", "gadget", "spectator", nullptr}},

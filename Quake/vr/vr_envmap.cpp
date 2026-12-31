@@ -145,8 +145,8 @@ struct SeatCubes
     bool       turn      = false;
     bool       scheduled = false;
 };
-// Each seat's own (its hands and the water near it are not the others'), made as it first needs them; freed by
-// shutdown(), their contents forgotten with the map's buffers (destroyWorld).
+// Each seat's own (its hands and the water near it are not the others'), made as it first needs them and kept; their
+// contents forgotten with the map's buffers (destroyWorld).
 SeatCubes cubes[seat::maxSeats];
 // The cubes the shaders read: the seat's last given to update(), as each view is drawn right after its own.
 SeatCubes* active = nullptr;
@@ -412,13 +412,6 @@ void buildWorld()
     return w.cube.id && w.depth.id;
 }
 
-void destroy(WeaponCube& w)
-{
-    qvk_image_destroy(&w.cube);
-    qvk_image_destroy(&w.depth);
-    w = {};
-}
-
 // Where the weapons' cube is seen from: between the hands, or the eye if that is in a wall.
 [[nodiscard]] glm::vec3 weaponPlace(const SeatCtx& ctx, const Place& at)
 {
@@ -543,16 +536,6 @@ using Cube = WaterCubes::Cube;
         w.depth = makeDepth(size);
     }
     return w.depth.id && w.cubes[0].tex.id && w.cubes[1].tex.id;
-}
-
-void destroy(WaterCubes& w)
-{
-    for (Cube& c : w.cubes)
-    {
-        qvk_image_destroy(&c.tex);
-    }
-    qvk_image_destroy(&w.depth);
-    w = {};
 }
 
 // Where the cube is wanted: over the level water or slime nearest the head (within `range`) that is below it and in
@@ -846,17 +829,6 @@ void readbackTest(int& passed, int& failed)
             (ok ? passed : failed)++;
         }
     }
-}
-
-void shutdown()
-{
-    destroyWorld();
-    for (SeatCubes& c : cubes)
-    {
-        destroy(c.weapon);
-        wet::destroy(c.water);
-    }
-    active = nullptr;
 }
 
 void wanted()

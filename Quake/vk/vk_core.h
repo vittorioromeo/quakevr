@@ -229,7 +229,7 @@ typedef struct {
 	uint32_t ofs, size; // an image's layout and 0
 } vk_given;
 typedef struct { // what a stream's command buffer has bound. Worthless while qvk_cmd.sent.pipeline is 0
-	VkDescriptorSet viewset, ownset, drawset;
+	VkDescriptorSet viewset, ownset;
 	uint32_t		offsets[QVK_VIEW_BLOCKS];
 	bool			table;
 	uint32_t		pushed; // valid bytes of qvk_cmd.sent.push
