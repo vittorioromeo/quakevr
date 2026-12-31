@@ -190,7 +190,7 @@ qpic_t		*scr_net;
 qpic_t		*scr_turtle;
 
 int			clearconsole;
-int			clearnotify;
+// QVR: removed clearnotify, which nothing read.
 
 // QVR: was vrect_t scr_vrect; (splitscreen: each seat's view rect, V_SeatView)
 

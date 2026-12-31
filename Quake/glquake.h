@@ -132,7 +132,6 @@ extern	cvar_t	gl_nocolors;
 // QVR: removed the unused synchronization and player mip switches.
 
 // QVR: OpenGL's state, functions, programs and buffers were here: the renderer is Vulkan's (vk/qvk.h, r_passes.h)
-extern	const char	*gl_vendor;
 extern	const char	*gl_renderer;
 extern	const char	*gl_version;
 
@@ -184,8 +183,7 @@ extern float	map_fallbackalpha; //spike -- because we might want r_wateralpha to
 //johnfitz -- fog functions called from outside gl_fog.c
 void Fog_ParseServerMessage (void);
 float *Fog_GetColor (void);
-float Fog_GetDensity (void);
-void Fog_EnableGFog (void);
+float Fog_GetDensity (void); // QVR: removed the unused Fog_EnableGFog
 void Fog_DisableGFog (void);
 void Fog_SetupFrame (void);
 void Fog_NewMap (void);
@@ -401,7 +399,6 @@ void R_BuildBModelVertexBuffer (void);
 void R_BuildBModelMarkBuffers (void);
 int R_CulledCommands (void); // QVR: the commands the world's GPU cull fills: the world's and the still brush models' (quest90)
 void RMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *hdr);
-void RMesh_LoadVertexBuffers (void);
 void RMesh_DeleteVertexBuffers (void);
 void RMesh_DeleteVertexBuffer (qmodel_t *m); // QVR: one model's (Mod_ReloadAliasModel)
 void RMesh_PoolInit (void); // QVR (questopt5-12): the alias mesh pools' cvar and command (r_alias_pool, r_alias_pool_info)
@@ -411,8 +408,7 @@ int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
 // QVR BEGIN
 int R_LightPointColor (vec3_t p, float ofs, lightcache_t *cache, vec3_t color); // QVR (jobpool): into `color`, thread-safe
 int R_LightPointStyles (const qmodel_t *world, vec3_t p, float ofs, lightcache_t *cache, vec3_t color, const int *stylevalues); // QVR (geomodperf2): ... the styles' levels given, of `world`
-qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p); // QVR: light sampled only on a face that holds the point (gl_rlight.c)
-qboolean R_SurfaceHoldsPointOf (const qmodel_t *world, const msurface_t *surf, const float *p); // QVR: the same of a given world model
+qboolean R_SurfaceHoldsPointOf (const qmodel_t *world, const msurface_t *surf, const float *p); // QVR: light sampled only on a face that holds the point (gl_rlight.c)
 // QVR END
 
 #define WORLDSHADER_SOLID		0
@@ -474,7 +470,6 @@ void R_EyeMatrices (const struct r_view_s *v, int eye, float proj[16], float vie
 void R_ClustersBoth_f (void); // QVR: gl_rlight.c: vr_clusters_both (developer builds)
 
 // QVR BEGIN: Vulkan palette buffers
-void RPalette_DeleteResources (void);
 void RPalette_UpdateLookupTable (void);
 // QVR END
 

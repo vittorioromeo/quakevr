@@ -65,8 +65,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "qvk_programs.h"
 // QVR END
 
-qboolean	r_cache_thrash;		// compatability
-
 gpuframedata_t r_framedata;
 
 vec3_t		*r_pointfile;
@@ -1170,19 +1168,6 @@ void R_ViewUploads (r_view_t *v, bool gathered)
 
 	v->set.image[QVK_VI_ENV_CUBE] = VR_EnvCubeTexture ();
 	VR_RetroUpload (v); // QVR: retro textures' settings and palette (vr/vr_retro.cpp)
-}
-
-/*
-===============
-R_Uploads_Frame -- QVR
-
-The round's first hook. What this file uploads is each view's own (R_ViewUploads); what all of them share goes here.
-===============
-*/
-void R_Uploads_Frame (const r_view_t *views, int count)
-{
-	(void) views;
-	(void) count;
 }
 
 //==============================================================================

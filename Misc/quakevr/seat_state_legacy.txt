@@ -7,7 +7,6 @@ Quake/bgmusic.c|no_extmusic 1
 Quake/bgmusic.c|old_volume 1
 Quake/bgmusic.c|wanted_handlers 1
 Quake/cfgfile.c|cfg_file 1
-Quake/cmd.c|cbuf_executing 1
 Quake/cmd.c|cbuf_start 1
 Quake/cmd.c|cmd_alias 1
 Quake/cmd.c|cmd_argc 1
@@ -164,7 +163,6 @@ Quake/gl_rmain.c|map_slimealpha 1
 Quake/gl_rmain.c|numdebugidx 1
 Quake/gl_rmain.c|numdebugverts 1
 Quake/gl_rmain.c|oit_viewsdrawn 1
-Quake/gl_rmain.c|r_cache_thrash 1
 Quake/gl_rmain.c|r_drawworld_cheatsafe 1
 Quake/gl_rmain.c|r_fovy 1
 Quake/gl_rmain.c|r_framecount 1
@@ -194,7 +192,6 @@ Quake/gl_rmisc.c|worldspawn_slimealpha 1
 Quake/gl_rmisc.c|worldspawn_telealpha 1
 Quake/gl_rmisc.c|worldspawn_wateralpha 1
 Quake/gl_screen.c|clearconsole 1
-Quake/gl_screen.c|clearnotify 1
 Quake/gl_screen.c|scr_con_current 1
 Quake/gl_screen.c|scr_conlines 1
 Quake/gl_screen.c|scr_edictoverlaystrings 1
@@ -232,7 +229,6 @@ Quake/gl_texmgr.c|normalmap_puddles 1
 Quake/gl_texmgr.c|normalmap_worldwidth 1
 Quake/gl_texmgr.c|numgltextures 1
 Quake/gl_texmgr.c|softemu 1
-Quake/gl_texmgr.c|texmgr_filter_serial 1
 Quake/gl_texmgr.c|texmgr_frees 1
 Quake/gl_texmgr.c|texmgr_normalposted 1
 Quake/gl_vidsdl.c|cursor_arrow 1
@@ -242,7 +238,6 @@ Quake/gl_vidsdl.c|cursor_move 1
 Quake/gl_vidsdl.c|draw_context 1
 Quake/gl_vidsdl.c|gl_max_anisotropy 1
 Quake/gl_vidsdl.c|gl_renderer 1
-Quake/gl_vidsdl.c|gl_vendor 1
 Quake/gl_vidsdl.c|gl_version 1
 Quake/gl_vidsdl.c|modelist 1
 Quake/gl_vidsdl.c|modestate 1
@@ -425,7 +420,6 @@ Quake/r_alias.c|playertextures 1
 Quake/r_brush.c|brush_reserve 1
 Quake/r_brush.c|brush_reserve_lmblock 1
 Quake/r_brush.c|brush_reserve_lmxy 1
-Quake/r_brush.c|gl_bmodel_buildserial 1
 Quake/r_brush.c|gl_bmodel_cmdcap 1
 Quake/r_brush.c|gl_bmodel_cmds 1
 Quake/r_brush.c|gl_bmodel_cmds_count 1
@@ -4960,7 +4954,6 @@ reviewed:Quake/vr/vr_permanent.cpp|permanentState 1
 reviewed:Quake/vr/vr_permanent.cpp|savedLines 1
 reviewed:Quake/vr/vr_permanent.cpp|staged 1
 reviewed:Quake/vr/vr_permanent.cpp|test 1
-reviewed:Quake/vr/vr_permdecals.cpp|tableRing 1
 reviewed:Quake/vr/vr_physics.cpp|corpseYieldCount 1
 reviewed:Quake/vr/vr_physics.cpp|physicsState 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1

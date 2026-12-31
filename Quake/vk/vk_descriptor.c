@@ -401,7 +401,6 @@ void vk_bind_given (qvk_cmd *c, VkPipelineBindPoint point)
 	if (vk_on11)
 	{
 		vkCmdBindDescriptorSets (c->cb, point, layout, 2, 1, &set, blockmoves, &blockofs);
-		b->drawset = set;
 		b->has = given; // nothing else is in it
 	}
 	else

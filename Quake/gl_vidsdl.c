@@ -73,8 +73,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #define DEFAULT_REFRESHRATE	60
 
-// (their names are older than Vulkan) QVR: the device's API, its name and its driver
-const char *gl_vendor;
+// (their names are older than Vulkan) QVR: the device's name and its driver
 const char *gl_renderer;
 const char *gl_version; // QVR: (one text; no list of extensions)
 
@@ -872,7 +871,6 @@ static void VID_StartRenderer (void)
 	const qvk_caps *caps = qvk_device ();
 	const char *gpu;
 
-	gl_vendor = "Vulkan";
 	gl_renderer = caps->name;
 	gl_version = caps->driver;
 	VR_EyeCheckStart (gl_renderer, gl_version); // the way of drawing that gave this chip a picture (vr/vr_eyecheck.cpp)

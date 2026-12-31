@@ -1047,8 +1047,8 @@ full menu, the other seats their own small menu.
   (debris, fire, blood streams, wounds, drips, shells) stay once a frame. `view::ownEntitiesAdded` for the test.
 - **The flash bug** (gl_rmain.c `R_WarpScaleView`): its texture scale was the view's size over `vid`'s, which a seat's
   pass shrinks to its tile, while the scene targets keep the window's size: the whole target was drawn into the tile.
-  Any warp did it: a damage or bonus flash, water, the pain's blood (`needwarpscale`). `SCR_SceneTargetSize` gives the
-  targets' size (the window's vid size, also in a pass).
+  Any warp did it: a damage or bonus flash, water, the pain's blood (`needwarpscale`). The targets' size
+  is the window's vid size, also in a pass.
 - **Controller layout** (vr_seat.cpp `seat::padLayout`, applied when a pad's seat copies seat 1's bindings): a button
   takes the flat command where seat 1's copy leaves it unbound or as the VR controllers' binding (vr_bindings.cfg: the
   grips on the shoulders, the stick's swim up/down, the off hand's reload) or default.cfg's (LT +jump). Flat play's keys
@@ -1785,7 +1785,7 @@ rendered". "12. A visor-styled line separating the various sub-screens in the la
   tile's place in the window, into targets made at the tile's size: seat 2's view landed off its target (its right or
   lower part), and the gate's pixels (`PortalUV`, vr_water.cpp) read the clamped edge: stripes. **Fix**: the view is
   drawn at its targets' origin (`glx = gly = 0` around its `R_RenderView`), `PortalUV` no longer adds `glx`/`gly`, and
-  the targets are made at the scene targets' size (`SCR_SceneTargetSize`: the window's during a seat's pass, as
+  the targets are made at the scene targets' size (the window's during a seat's pass, as
   `R_WarpScaleView` reads them; tiles of other sizes share them). In a headset nothing changes (glx is 0) except
   `vr_eye_rect_place`'s direct form, which had the same mismatch.
 - **Item 5, cause**: the calibration's "last sent" state (vr_mpavatar.cpp `CalState`) was seat-shared: seat 1's send
@@ -2338,7 +2338,7 @@ Render Scale (`vr_flat_render_scale`): the knob if the second view costs the hea
   for both views. `cl_main.c`'s relink takes the seat's drawn eye with two views. `CL_SeatListeners` (sound) is phase 4.
 - `vr_panel.cpp`: over the desk view, neither the headset player's window HUD nor the headset's canvas (its menus and
   head-locked texts); the console still.
-- **Per-view caches** (`stereo::isWindowView()`: the spectator camera, or any view drawn while no eye is): the liquids'
+- **Per-view caches** (a window view: the spectator camera, or any view drawn while no eye is): the liquids'
   scene distances (vr_water.cpp), the haze's copies (vr_haze.cpp), the bloom chains (vr_bloom.cpp) and the portals'
   targets (vr_stereo.cpp) keep the window's view apart from the eyes'. Sharing the eyes' slot, the desk view's other
   size made the distances texture again and asked GL its source's size every view: a glGet stall of 4-5 ms of CPU in the

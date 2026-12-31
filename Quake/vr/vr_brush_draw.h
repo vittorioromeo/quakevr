@@ -33,7 +33,6 @@ extern "C"
     extern size_t gl_bmodel_vbo_size, gl_bmodel_ibo_size /* without the views' regions */,
         gl_bmodel_indirect_buffer_size; // bytes
     extern uint32_t gl_bmodel_marksurf_buffer_size;
-    extern int      gl_bmodel_buildserial; // counts what moves the commands: a load, a growth
 
     // The world's lit commands (C4v: a second one for each of its solid and fence textures); first -1: none (R_WorldSplitForms).
     extern int gl_bmodel_litcmd_first, gl_bmodel_litcmd_count;

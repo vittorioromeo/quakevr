@@ -29,7 +29,7 @@ typedef struct r_view_s {
 // wants (wants_*), its images and buffers into v->set; true: call the others. NAME_Between: copies and passes of its own, no scene pass open.
 // NAME_Draw: draws into the open pass c. An effect never opens the scene's pass and leaves nothing behind but its own images.
 // NAME_Between splits the pass right before NAME_Draw; when it reads only the distances it runs before V4 instead.
-#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(R_Uploads) H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes) H(VR_RuntimeBrushes)
+#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes)
 #define R_HOOKS_GATHER(H)  /* in this order */ H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(R_Sky) H(VR_Portals) H(VR_Water) H(VR_Decals) H(VR_SceneText) H(VR_Grass) \
     H(VR_Moss) H(VR_Webs) H(VR_Particles) H(VR_Shafts) H(VR_SunVolume) H(VR_Haze) H(VR_Weather) H(VR_BulletTrails) H(VR_Wash) H(R_Clusters)
 #define R_HOOKS_OPAQUE(H)  /* V1 */ H(VR_HiddenArea) H(VR_PortalMask) H(R_AliasNear) H(R_WorldPrepass) H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(VR_SceneOpaque)

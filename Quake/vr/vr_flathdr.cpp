@@ -899,10 +899,6 @@ void drawSdr(qvk_cmd* c)
     gfx::fullscreen(c, state, b);
 }
 
-void drawForPresent(qvk_cmd* c, int w, int h)
-{
-    drawTarget(c, w, h, 1.f);
-}
 void init()
 {
     Cmd_AddCommand("vr_flathdr_info", info_f);

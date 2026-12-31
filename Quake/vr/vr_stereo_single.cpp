@@ -5,7 +5,6 @@
 // Not this frame: an eye a pass, for the reason that vr_stereo_single_info gives. A tiler gains most by it.
 
 #include "vr_stereo_single.hpp"
-#include "vr_stereo.hpp"
 #include "q_types.h"
 
 #include "cvars/vr_cvars_misc_m.hpp"
@@ -17,8 +16,6 @@
 #include "mathlib.h"
 #include "vr_testkit.hpp"
 #include "vr_api_render.h"
-
-#include "Zancle/Base/Memcpy.hpp"
 
 namespace qvr::stereosingle
 {
@@ -117,24 +114,4 @@ using namespace qvr;
 extern "C" int VR_StereoSinglePhase()
 {
     return stereosingle::stereoSingleState.view ? 1 : 0;
-}
-
-extern "C" void VR_StereoSingleEyeOrigin(int eye, float out[3])
-{
-    if (!out)
-    {
-        return;
-    }
-    const auto* view = stereosingle::stereoSingleState.view;
-    if (!view)
-    {
-        out[0] = out[1] = out[2] = 0.f;
-        return;
-    }
-    ZA_MEMCPY(out, view->origin[eye & 1], 3 * sizeof(float));
-}
-
-extern "C" void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16])
-{
-    stereo::eyeMatrices(eye & 1, proj, view);
 }

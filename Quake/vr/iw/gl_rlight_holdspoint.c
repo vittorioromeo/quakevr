@@ -1,22 +1,18 @@
-// QVR: R_SurfaceHoldsPoint: a light point on the surface itself, not only in its extents' box.
+// QVR: R_SurfaceHoldsPointOf: a light point on the surface itself, not only in its extents' box.
 // Moved as it was out of gl_rlight.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 /*
 =============
-R_SurfaceHoldsPoint
+R_SurfaceHoldsPointOf
 
 Whether a point on a surface's plane is on the surface. A surface's texture extents are only the box round it in its
 texture's axes: a thin diagonal band's box is half a room, of luxels outside it that are dark. A surface is convex, so the
 point is on the one side of all its edges (or within half a unit of them: the gaps at T-junctions are no way through).
+
+The world model is given (modellight2: the light grid's probes on the pool read no cl.worldmodel).
 =============
 */
-qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p)
-{
-	return R_SurfaceHoldsPointOf (cl.worldmodel, surf, p);
-}
-
-// QVR: the same of a given world model (modellight2: the light grid's probes on the pool read no cl.worldmodel)
 qboolean R_SurfaceHoldsPointOf (const qmodel_t *world, const msurface_t *surf, const float *p)
 {
 	const float		*n = surf->plane->normal;

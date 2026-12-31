@@ -28,12 +28,6 @@ float R_LightmapVScale (void)
 	return lightmap_vheight > 0 && lightmap_height > 0 ? (float) lightmap_vheight / (float) lightmap_height : 1.f;
 }
 
-// Nothing is left for the frame: a piece is written where it is made or changed (R_RuntimeBrushUpload, R_LightPart), before any view.
-void VR_RuntimeBrushes_Frame (const r_view_t *views, int count)
-{
-	(void) views, (void) count;
-}
-
 // A page's part from its copy, before this frame's passes; the frames in flight have read the old texels by then. In a frame that
 // made the page taller its old rows arrive by a copy of their own, behind the frame's uploads (TexMgr_GrowLightmap), and would cover
 // what an upload wrote there: such a part goes in behind that copy.
@@ -301,7 +295,6 @@ static qboolean R_RuntimeBrushGrow (void)
 	brush_reserve.firstgroupcmd = firstcmd + want * QVR_BRUSH_SLOT_CMDS;
 	if (gl_bmodel_litcmd_count > 0)
 		gl_bmodel_litcmd_first = slotsend;
-	gl_bmodel_buildserial++; // (r_world.c's kept merge plans: the commands moved)
 	Con_DPrintf ("brushes: in place: rectangles %.1f ms, texels %.1f, texture %.1f, buffers %.1f\n", (t1 - t0) * 1000.0,
 		(t2 - t1) * 1000.0, (t3 - t2) * 1000.0, (Sys_DoubleTime () - t3) * 1000.0);
 	return true;

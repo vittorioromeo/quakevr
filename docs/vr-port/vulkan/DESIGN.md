@@ -378,7 +378,7 @@ typedef struct r_view_s {
 // wants (wants_*), its images and buffers into v->set; true: call the others. NAME_Between: copies and passes of its own, no scene pass open.
 // NAME_Draw: draws into the open pass c. An effect never opens the scene's pass and leaves nothing behind but its own images.
 // NAME_Between splits the pass right before NAME_Draw; when it reads only the distances it runs before V4 instead.
-#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(R_Uploads) H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes) H(VR_RuntimeBrushes)
+#define R_HOOKS_FRAME(H)   /* once a round, into BEFORE, all its views set up */ H(VR_DecalBakes) H(VR_WoundBakes) H(VR_ShadowMaps) H(VR_EnvCubes)
 #define R_HOOKS_GATHER(H)  /* in this order */ H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(R_Sky) H(VR_Portals) H(VR_Water) H(VR_Decals) H(VR_SceneText) H(VR_Grass) \
     H(VR_Moss) H(VR_Webs) H(VR_Particles) H(VR_Shafts) H(VR_SunVolume) H(VR_Haze) H(VR_Weather) H(VR_BulletTrails) H(VR_Wash) H(R_Clusters)
 #define R_HOOKS_OPAQUE(H)  /* V1 */ H(VR_HiddenArea) H(VR_PortalMask) H(R_WorldPrepass) H(R_World) H(R_Alias) H(R_Sprites) H(R_Particles) H(VR_SceneOpaque)
@@ -478,7 +478,7 @@ struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; 
 //   vr_stereo.hpp       void eyeSceneFormats(qvk_format& color, qvk_format& depth); eyeFramebufs() goes: r_view_t
 //   vr_temporal.hpp     void beginFrame(const stereo::ViewSize& size, int samples);      vr_upscale.hpp   void resample(r_view_t& v);
 //   vr_haze.hpp         qvk_tex copyScene(r_view_t& v, qvk_rect box, float copySize[2]); vr_portals.hpp   void takeShot(const r_view_t& v);
-//   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawForPresent(qvk_cmd* c, int w, int h), drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
+//   vr_flathdr.hpp      qvk_image windowTarget(), postTarget(), source(); void drawTarget(qvk_cmd* c, int w, int h, float gain = 1.f), drawSdr(qvk_cmd* c);
 //   vr_dlss.hpp         Inputs { r_view_t* target; ... } for its six names;              vr_gatetransition.hpp   drawEye is VR_Wash_Draw
 //   vr_dynres.hpp       void testLoad(qvk_cmd* c, const r_view_t& v);                    vr_imgui.hpp     void setPanel(qvk_image target, int width, int height, float texels); // width 0: the window
 //   vr_stereo.hpp       eyeshot (vr_eyeshot) is vr_stereo.cpp's own, nextEyeshot() is here: they were vr_tonemap.hpp's
@@ -554,7 +554,7 @@ layout(input_attachment_index = 1, set = 2, binding = 25) uniform subpassInput Q
 ```
 
 **Hooks and their owners** (section 11). A hook's body is today's function cut in up to three: `VR_DrawHeatHaze` becomes `VR_Haze_Gather`, `_Between`, `_Draw`. Until it is written, `r_hooks_stub.c` has an empty one.
-C1 `R_Uploads` `R_DebugLines` `VR_PostDraw`; D1 `R_World` `R_WorldPrepass` `R_Water*`; D2 `R_Clusters` `VR_RuntimeBrushes`; D3 `R_Alias*` `R_ViewModel`; D4 `R_Sprites` `R_Particles*` `R_Sky`; E1 `VR_SceneText` `VR_SceneOpaque` `VR_SceneEffects` `VR_SceneTranslucent` `VR_Particles*`;
+C1 `R_DebugLines` `VR_PostDraw`; D1 `R_World` `R_WorldPrepass` `R_Water*`; D2 `R_Clusters`; D3 `R_Alias*` `R_ViewModel`; D4 `R_Sprites` `R_Particles*` `R_Sky`; E1 `VR_SceneText` `VR_SceneOpaque` `VR_SceneEffects` `VR_SceneTranslucent` `VR_Particles*`;
 E2 `VR_HiddenArea` `VR_UiDraw`; E4 `VR_Temporal*` `VR_Upscale`; E5 `VR_Haze` `VR_BulletTrails` `VR_Bloom`, and the grade's and bloom's fields of `VR_PostDraw`; E6 `VR_ShadowMaps`; E7 `VR_EnvCubes`; E8 `VR_Water*`; E9 `VR_Weather`; E10 `VR_Portal*` `VR_Wash`; F1 `VR_Grass`;
 F2 `VR_Moss` `VR_Webs` `VR_Shafts` `VR_SunVolume`; F3 `VR_Decal*` `VR_ArenaXray`; F4 `VR_WoundBakes`; G4 `VR_Dlss`.
 

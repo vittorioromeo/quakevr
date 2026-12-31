@@ -2399,11 +2399,6 @@ public:
         return true;
     }
 
-    [[nodiscard]] unsigned eyeImagesSerial() const override
-    {
-        return serial_;
-    }
-
     [[nodiscard]] int eyeImageLayers() const override
     {
         return layers_;
@@ -2491,7 +2486,6 @@ private:
     int                width_{0};
     int                height_{0};
     int                layers_{1};
-    unsigned           serial_{0};
     mutable HiddenArea hidden_;
 
     // The eye images, at the recommended size like a runtime's (vr_render_scale does not change them: the eyes are
@@ -2534,7 +2528,6 @@ private:
         height_  = height;
         layers_  = layers;
         haveEyes = false; // (nothing to show again)
-        serial_++;
     }
 
     // Between a circle of radius 1.04 (the image's half-width 1) and the image's edge, in quads

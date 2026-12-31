@@ -170,6 +170,10 @@ struct StorageBuffer
     mutable za::U64 readIn{0};   // the frame it was last given out in (range)
 };
 void upload(StorageBuffer& buffer, const void* data, za::SizeT bytes);
+// The same for contents whose size stays: a buffer of exactly that size, without room to grow.
+void uploadExact(StorageBuffer& buffer, const void* data, za::SizeT bytes);
+// Empty again, its memory given back once no frame reads it.
+void destroy(StorageBuffer& buffer);
 // `bytes` of it from `offset` changed, the rest kept; within what was uploaded, else nothing. `contents`: all of it, as
 // it is now (from its start, not from `offset`): sent whole where this frame's draws still read the old contents.
 void update(StorageBuffer& buffer, const void* contents, za::SizeT offset, za::SizeT bytes);

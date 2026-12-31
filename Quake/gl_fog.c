@@ -357,18 +357,6 @@ void Fog_SetupFrame (void)
 
 /*
 =============
-Fog_EnableGFog
-
-called before drawing stuff that should be fogged
-=============
-*/
-void Fog_EnableGFog (void)
-{
-	Fog_SetupFrame();
-}
-
-/*
-=============
 Fog_DisableGFog
 
 called after drawing stuff that should be fogged

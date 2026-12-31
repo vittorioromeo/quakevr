@@ -281,23 +281,6 @@ void shutdown()
     im.ready = false;
 }
 
-void windowReplaced()
-{
-    if (!im.ready)
-    {
-        return; // (ensure binds the window there is when it starts)
-    }
-    endOpenFrame();
-    ImGui_ImplSDL2_Shutdown();
-    if (!ImGui_ImplSDL2_InitForVulkan(static_cast<SDL_Window*>(VID_GetWindow())))
-    {
-        Con_Printf("imgui: the SDL2 backend could not follow the new window\n");
-        renderer::stop();
-        ImGui::DestroyContext();
-        im.ready = false;
-    }
-}
-
 } // namespace qvr::imgui
 
 namespace
