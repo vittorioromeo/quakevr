@@ -1280,7 +1280,8 @@ transformed:
 cull:
 	if (vr_profile_render) // QVR: (vr_profile_detail 3: the cull; ends at the lighting below)
 		VR_ProfileBegin ("alias cull");
-	R_ALIAS_SUB ("cull poses", posed = aliasfaces ? aliasfaces->posed : VR_AliasBonePoses (e, NULL) != 0); // QVR
+	// QVR: only a mesh with bones can be posed: the others' makers aren't asked
+	R_ALIAS_SUB ("cull poses", posed = aliasfaces ? aliasfaces->posed : paliashdr->poseverttype == PV_IQM && VR_AliasBonePoses (e, NULL) != 0);
 	facemask = aliasfaces ? aliasfaces->bits : 0;
 	if (cached && !cachehit)
 		cached->boxbones = NULL; // (a new entry: no box yet)
