@@ -1683,7 +1683,7 @@ static qsocket_t *_Datagram_Connect (const char *host, int port, net_connect_t *
 	Con_Printf("trying...\n");
 	ConnectProgress (request);
 	start_time = net_time;
-	ClientKeyMade ();
+	NET_PlayerKey (); // QVR: shared with loopback profiles
 
 	for (reps = 0; reps < tries; reps++)
 	{

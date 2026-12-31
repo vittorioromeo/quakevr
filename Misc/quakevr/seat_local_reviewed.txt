@@ -34,7 +34,6 @@ Quake/vr/vr_menu_body.inc|flashlightPageManual  the VR menu's (seat 1's)
 Quake/vr/vr_menu_instances.inc|flashTest  the VR menu's (seat 1's)
 Quake/vr/vr_mgroups.cpp|healthExampleText  the VR menu's text
 Quake/vr/vr_obs.cpp|kick  the OBS link's worker (one app)
-Quake/vr/vr_rig2_game.cpp|liveBlended  a debug tally
 Quake/vr/vr_server.cpp|talkGuards  the server's
 Quake/vr/vr_stereo.cpp|creatingFoveated  the headset's render (VR plays one seat)
 Quake/vr/vr_stereo.cpp|creatingFoveatedParts  the headset's render (VR plays one seat)

@@ -2,6 +2,7 @@
 
 #include "vr_framestep.hpp"
 #include "vr_solo.hpp"
+#include "vr_player_controls.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "q_types.h"
@@ -514,7 +515,7 @@ void debugLog(const char* what, int hand, float ext, float speed)
     }
 }
 
-// Single-player games keep this hint in parm50. Other games keep it on this seat for the session.
+// The player snapshot includes the hint in every mode. Solo also carries it across levels in parm50.
 bool pulledOnce()
 {
     const auto ctx = seat::currentCtx({});
@@ -847,6 +848,18 @@ void fit_f()
 }
 
 } // namespace
+
+void saveControls(savefx::Writer& w)
+{
+    w.u8(pulledOnce());
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto pulled = r.u8();
+    if (r.ok && pulled <= 1)
+        setPulled(pulled != 0);
+}
 
 void init()
 {

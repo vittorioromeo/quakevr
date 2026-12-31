@@ -952,7 +952,7 @@ bool Flight::restore(savefx::Reader& r)
             return false;
     }
     const float age = r.f32(), rest = r.f32(), returning = r.f32();
-    if (!r.ok || !(age >= 0 && rest >= -1 && rest <= age && returning >= -1 && returning <= age))
+    if (!r.ok || !(age >= 0 && age < 1e9f && rest >= -1 && rest <= age && returning >= -1 && returning <= age))
         return false;
     last     = vr_gametime;
     called   = input().recallSerial;

@@ -213,7 +213,6 @@ struct Hooks
         nullptr;
     bool (*agarmsReachErr)(int tag, float& missR, float& missL, float& second, glm::vec3* by)            = nullptr;
     bool (*agarmsDrawnHandFromHead)(int num, int side, glm::vec3& out, int& frame)                       = nullptr;
-    void (*strikeHand)(physicsview::StrikeHand&)                                                         = nullptr;
     float (*physicsviewScale)(int num)                                                                   = nullptr;
     bool (*physicsviewHeldVertices)(int h, const qmodel_s* model, za::FunctionRef<void(glm::vec3)> emit) = nullptr;
     physicsview::Head (*physicsviewHead)()                                                               = nullptr;

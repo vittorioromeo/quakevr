@@ -6,19 +6,20 @@
 // address on another port is that player back from a crash (his game sends moves every frame while it runs)
 #define QVR_GHOST_SILENCE 3.0
 
-// QVR: (B25) vr_mp_clientkey made up when empty (16 hex digits from the clock and this process; kept in the config, so
+// QVR: (B25) vr_mp_clientkey made up when empty (16 random hex digits; kept in the config, so
 // the same game after a crash and a restart sends the same)
-static void ClientKeyMade (void)
+const char *NET_PlayerKey (void)
 {
 	char		key[24];
 	unsigned	a, b;
 
 	if (Cvar_VariableString ("vr_mp_clientkey")[0])
-		return;
+		return Cvar_VariableString ("vr_mp_clientkey");
 	a = DgrmRandom (); // (mpfix A12: the system's random source; the clock, rand() and stack addresses before)
 	b = DgrmRandom ();
 	q_snprintf (key, sizeof (key), "%08x%08x", a, b);
 	Cvar_Set ("vr_mp_clientkey", key);
+	return Cvar_VariableString ("vr_mp_clientkey");
 }
 
 // QVR: a connection's CCREP_ACCEPT (its first, and again for a duplicate request): the listening socket's port (a

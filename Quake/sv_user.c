@@ -43,6 +43,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // QVR: local input policy lives in host.c
 #include "host.h"
 #include "vr/vr_api_core.h"
+#include "vr/vr_api_coopsave.h" // QVR
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
@@ -784,7 +785,12 @@ nextmsg:
 				SV_ReadClientMove (&host_client->cmd);
 				break;
 
-			// QVR BEGIN: a client's voice frames (vr/vr_voicerelay.cpp, B10v)
+			// QVR BEGIN: private player snapshots and voice frames
+			case QVR_CLC_PLAYER_SAVE:
+				if (!VR_ReadPlayerSave ((int)(host_client - svs.clients), host_client->spawned))
+					return false;
+				break;
+
 			case QVR_CLC_VOICE: // QVR: a client's voice frames (vr/vr_voicerelay.cpp, B10v)
 				if (!VR_ReadVoice (host_client))
 				{

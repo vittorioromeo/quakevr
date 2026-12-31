@@ -129,8 +129,8 @@ void reset();
 // save keeps its own.
 void saveState(bool levelChange = false);
 void restoreState();
-void saveFlight(savefx::Writer&);
-void restoreFlight(savefx::Reader&);
+void savePlayer(savefx::Writer&);
+void restorePlayer(savefx::Reader&);
 
 // Whether `hand` holds the flashlight: that hand does not force grab (its move tells the server,
 // QVR_BUTTON_*HANDBUSY, and its aim beam is not drawn).

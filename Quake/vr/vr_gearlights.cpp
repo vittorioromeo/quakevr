@@ -61,17 +61,15 @@ constexpr glm::vec3 buttonLocal{0.25f, -1.38f, -0.05f};
 constexpr float cutBehind = 0.5f;
 constexpr float fadeTime  = 0.15f; // real seconds the lights take to dim or come back
 
-struct State
+// Only the primary profile mirrors the archived setting. Other local
+// players own independent switches and fade clocks.
+void setLights(float value)
 {
-    bool   pressing    = false; // the fingertip in the hit volume (a press is its arrival; it re-arms well out of it)
-    double pressedAt   = -1.0;  // realtime of the last press that counted (vr_gadget_button_cooldown)
-    float  level       = -1.f;  // the lights' eased level, 0 (dimmed) .. 1 (on); -1: not yet (starts where the cvar is)
-    double easedAt     = -1.0;  // realtime it was eased last
-    int    quick       = 0;     // presses in a row, each within vr_doom_light_gap of the last (opening Doom)
-    double quickAt     = -1.0;  // realtime of the last of them
-    float  lightBefore = 1.f;   // vr_gear_lights before the first of them
-};
-State state;
+    if (usesArchivedSwitch())
+        Cvar_SetValueQuick(&vr_gear_lights, value);
+    else
+        lights().on = value;
+}
 
 // Its hit volume, as button()'s (the same tuning: vr_gadget_button_x/y/z, _pitch, _yaw, _size).
 [[nodiscard]] bool buttonAt(const glm::vec3& local, glm::vec3& at, glm::vec3& out, float& radius);
@@ -90,12 +88,12 @@ mem::Scratch<DrawScratch> gearlightsScratch{"gear lights"};
 
 [[nodiscard]] float target()
 {
-    return vr_gear_lights.value != 0.f ? 1.f : 0.f;
+    return (usesArchivedSwitch() ? vr_gear_lights.value : lights().on) != 0.f ? 1.f : 0.f;
 }
 
 [[nodiscard]] float eased()
 {
-    return state.level < 0.f ? target() : state.level;
+    return lights().level < 0.f ? target() : lights().level;
 }
 
 // `v` (forward, outward, up) turned by vr_gadget_fingertip_pitch, _yaw and _roll: rolled (its top outward), pitched
@@ -155,8 +153,8 @@ void press(int hand)
     }
     if (doom::onGadget())
     {
-        state.pressedAt = realtime;
-        state.quick     = 0;
+        lights().pressedAt = realtime;
+        lights().quick     = 0;
         doom::closeFromButton();
         buzz(hand, 0.5f);
         buzz(hands::gadgetHand(), 0.3f);
@@ -169,21 +167,21 @@ void press(int hand)
     const int need = static_cast<int>(vr_doom_light_presses.value);
     if (need > 0)
     {
-        if (state.quick > 0 && realtime - state.quickAt > za::max(0.f, vr_doom_light_gap.value))
+        if (lights().quick > 0 && realtime - lights().quickAt > za::max(0.f, vr_doom_light_gap.value))
         {
-            state.quick = 0;
+            lights().quick = 0;
         }
-        if (state.quick == 0)
+        if (lights().quick == 0)
         {
-            state.lightBefore = vr_gear_lights.value;
+            lights().lightBefore = target();
         }
-        state.quick++;
-        state.quickAt = realtime;
-        if (state.quick >= need)
+        lights().quick++;
+        lights().quickAt = realtime;
+        if (lights().quick >= need)
         {
-            state.quick     = 0;
-            state.pressedAt = realtime;
-            Cvar_SetValueQuick(&vr_gear_lights, state.lightBefore);
+            lights().quick     = 0;
+            lights().pressedAt = realtime;
+            setLights(lights().lightBefore);
             doom::openFromButton();
             buzz(hand, 1.f);
             buzz(hands::gadgetHand(), 0.7f);
@@ -196,10 +194,10 @@ void press(int hand)
     }
     else
     {
-        state.quick = 0;
+        lights().quick = 0;
     }
-    const double since = realtime - state.pressedAt;
-    if (state.pressedAt >= 0.0 && since < za::max(0.f, vr_gadget_button_cooldown.value))
+    const double since = realtime - lights().pressedAt;
+    if (lights().pressedAt >= 0.0 && since < za::max(0.f, vr_gadget_button_cooldown.value))
     {
         if (vr_debug_gadget_button.value)
         {
@@ -207,7 +205,7 @@ void press(int hand)
         }
         return;
     }
-    state.pressedAt = realtime;
+    lights().pressedAt = realtime;
     if (vr_debug_gadget_button.value)
     {
         Con_Printf("gadget button: pressed\n");
@@ -225,22 +223,22 @@ void pressButton(const hands::State& s, int hand)
     float     radius = 0.f;
     if (!button(at, out, radius))
     {
-        state.pressing = false;
+        lights().pressing = false;
         return;
     }
     const glm::vec3 tip  = fingertip(s, hand);
     const float     d    = glm::length(tip - at);
     const float     side = glm::dot(tip - at, out);
     const bool      in   = d <= radius && side >= -cutBehind * radius;
-    if (state.pressing && (d > radius * 1.5f || side < -cutBehind * radius * 2.f))
+    if (lights().pressing && (d > radius * 1.5f || side < -cutBehind * radius * 2.f))
     {
-        state.pressing = false;
+        lights().pressing = false;
     }
-    if (state.pressing || !in)
+    if (lights().pressing || !in)
     {
         return;
     }
-    state.pressing = true;
+    lights().pressing = true;
     press(hand);
 }
 
@@ -263,7 +261,7 @@ void info_f()
     float               radius = 0.f;
     const hands::State& s      = hands::current();
     const float         m2u    = units::metresToUnits();
-    Con_Printf("gear lights: %s (light %.3f, screens %.3f)\n", vr_gear_lights.value != 0.f ? "on" : "off", light(), screen());
+    Con_Printf("gear lights: %s (light %.3f, screens %.3f)\n", target() != 0.f ? "on" : "off", light(), screen());
     if (button(at, out, radius))
     {
         Con_Printf("gadget button: at %.2f %.2f %.2f, radius %.2f units (%.1f cm), %s\n",
@@ -272,7 +270,7 @@ void info_f()
                    at.z,
                    radius,
                    radius / m2u * 100.f,
-                   state.pressing ? "pressed" : "up");
+                   lights().pressing ? "pressed" : "up");
         if (s.valid)
         {
             const int       presser = 1 - hands::gadgetHand();
@@ -358,16 +356,16 @@ void frame()
 {
     // The level eased towards the cvar's (in real time: menus, bullet time and the recording's slow motion alike).
     const float goal = target();
-    if (state.level < 0.f || state.easedAt < 0.0 || realtime < state.easedAt)
+    if (lights().level < 0.f || lights().easedAt < 0.0 || realtime < lights().easedAt)
     {
-        state.level = goal;
+        lights().level = goal;
     }
     else
     {
-        const float most = static_cast<float>(realtime - state.easedAt) / fadeTime;
-        state.level      = state.level < goal ? za::min(goal, state.level + most) : za::max(goal, state.level - most);
+        const float most = static_cast<float>(realtime - lights().easedAt) / fadeTime;
+        lights().level = lights().level < goal ? za::min(goal, lights().level + most) : za::max(goal, lights().level - most);
     }
-    state.easedAt = realtime;
+    lights().easedAt = realtime;
 }
 
 void viewFrame(const hands::State& s)
@@ -375,14 +373,14 @@ void viewFrame(const hands::State& s)
     if (vr_gadget_button.value == 0.f || key_dest != key_game || !s.valid || cls.state != ca_connected ||
         cls.signon != SIGNONS)
     {
-        state.pressing      = false;
+        lights().pressing   = false;
         pageButton.pressing = false; // AD support (vr_ad_gearlights.inc)
         return;
     }
     // Both hands on one thing (vr_gadgetlock.hpp): no press; a fingertip on a button then must leave it first.
     if (gadgetlock::locked())
     {
-        state.pressing      = true;
+        lights().pressing   = true;
         pageButton.pressing = true;
         return;
     }
@@ -402,8 +400,8 @@ float screen()
 
 void toggle(int hand)
 {
-    const bool on = vr_gear_lights.value == 0.f;
-    Cvar_SetValueQuick(&vr_gear_lights, on ? 1.f : 0.f);
+    const bool on = target() == 0.f;
+    setLights(on ? 1.f : 0.f);
     const Tunable& sound = on ? vr_gear_lights_sound_on : vr_gear_lights_sound_off;
     if (sound.string && sound.string[0] && cls.state == ca_connected)
     {
@@ -468,11 +466,11 @@ void debugDraw(const hands::State& s)
         return;
     }
     const gadget::Pose& gp      = gadget::pose();
-    const bool          cooling = state.pressedAt >= 0.0 &&
-                                  realtime - state.pressedAt < za::max(0.f, vr_gadget_button_cooldown.value);
-    const glm::vec4     colour  = cooling          ? glm::vec4{1.f, 0.2f, 0.15f, 0.9f}
-                                  : state.pressing ? glm::vec4{1.f, 0.9f, 0.1f, 0.9f}
-                                                   : glm::vec4{0.2f, 1.f, 0.3f, 0.9f};
+    const bool          cooling = lights().pressedAt >= 0.0 &&
+                                  realtime - lights().pressedAt < za::max(0.f, vr_gadget_button_cooldown.value);
+    const glm::vec4     colour  = cooling             ? glm::vec4{1.f, 0.2f, 0.15f, 0.9f}
+                                  : lights().pressing ? glm::vec4{1.f, 0.9f, 0.1f, 0.9f}
+                                                      : glm::vec4{0.2f, 1.f, 0.3f, 0.9f};
     // The volume's frame: its face's way (out, tilted: vr_gadget_button_pitch, _yaw) and two square to it.
     const glm::vec3 y = -out;
     glm::vec3       x = gp.axes[0] - y * glm::dot(gp.axes[0], y);
@@ -564,8 +562,8 @@ void restoreControls(savefx::Reader& r)
     const auto on = r.u8();
     if (r.ok && on <= 1)
     {
-        state = State{};
-        Cvar_SetValueQuick(&vr_gear_lights, static_cast<float>(on));
+        lights() = State{};
+        setLights(static_cast<float>(on));
     }
 }
 

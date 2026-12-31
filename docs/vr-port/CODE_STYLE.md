@@ -414,7 +414,7 @@ back to its default first, so a config executed again or after a game switch giv
 the config is the player's choice. The weapons', the props', the monsters' per-class and the monster groups' values
 are data, not cvars (`quakevr/data/weapons.txt`, `props.txt`, `monsters.txt`, `groups.txt`, read at start; archive/ROUND23.md,
 "Weapons as data", "Props as data", "Monsters as data", "Monster groups as data"): their `vr_wofs_<key>_NN`,
-`vr_prop_<key>_NN`, old per-monster names (`vr_mhull_<m>`, `vr_smallgibs_mult_<m>`, `vr_ragdoll_<m>_<key>`:
+`vr_prop_<key>_NN`, old per-monster names (`vr_mhull_<m>`, `vr_smallgibs_mult_<m>`, `vr_ragdoll_<m>_mass`:
 vr_monsterdata.inc), old per-group names (`vr_mgrp_<group>_<key>`, `vr_kdtrig_resist_<group>`,
 `vr_knockdown_chance_<group>`) and the guns' reload values' old names (`vr_reload_<port|mag|well|hold>_<gun>_<key>`:
 weapons.txt's `reload_*` keys, vr_weaponvalues.inc; archive/ROUND23.md "Named weapon values as data") are stand-ins (`DataTable`, vr_slottable.hpp; `monsterValues[]`, vr_monsterdata.cpp)

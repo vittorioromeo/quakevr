@@ -4439,19 +4439,13 @@ QVR_CVAR(vr_ragdoll_active_ledge_hit_jerk, "1.5", CVAR_ARCHIVE | QVR_RULE) // m/
 QVR_CVAR(vr_ragdoll_active_grab, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance a falling grunt, enforcer, knight, death knight, ogre or zombie (knocked down or dying) grabs at another monster within reach (standing, or its ragdoll) to catch itself: a hand on it a moment, slowing its fall (a ragdoll held dragged along); 0: never
 QVR_CVAR(vr_ragdoll_active_guard, "0.7", CVAR_ARCHIVE | QVR_RULE) // the chance a living monster with a rig guards its head when a hand of yours swings at it (fast enough to strike: a sword, an axe, a fist, a bash; never a shot): its arms up before its face for 0.6 s (standing: drawn as a hit reaction, Hit Reactions on Limbs; a ragdoll staggering, down or getting up: its body's arms); its looks alone; 0: never
 QVR_CVAR(vr_kdtrig_test, "0", CVAR_NONE)              // a ragdoll trigger test (QC vr_kdtrig.qc: 1 shotgun, 2 super shotgun, 5 blunt blow, 6 blade blow, 7 blast, 8 a two-hand shove, 9 its blow on you (a parry), 10 knocked down at once, 11 its shove on you (a parry) on the live monster nearest you; 12 the ragdoll nearest you flung at the live monster nearest it (vr_kdtrig_test_speed); 13 the live monster nearest you killed (a corpse, 1 more damage than its health); 20 a grunt at vr_kdtrig_test_x _y _z; 21 one 160 units ahead of you; 22 every monster gone; 30 + k: vr_kdtrig_test_n trials of test k on a fresh grunt there; 44: those of a grunt corpse thrown at it at vr_kdtrig_test_speed, its push measured)
-QVR_CVAR(vr_kdtrig_test_damage, "0", CVAR_NONE)      // the test hits' damage instead of their own (0: their own)
 QVR_CVAR(vr_kdtrig_test_class, "0", CVAR_NONE)       // the test monster: 0 a grunt, 3 a death knight, 4 an ogre, 5 a grunt named monster_boglord (a boss), 6 a knight, 7 an enforcer, 8 a shambler
 QVR_CVAR(vr_kdtrig_test_speed, "300", CVAR_NONE)     // units/s: vr_kdtrig_test 12's fling
 QVR_CVAR(vr_kdtrig_test_n, "20", CVAR_NONE)           // the trials of vr_kdtrig_test 30 + k
-QVR_CVAR(vr_kdtrig_test_health, "0", CVAR_NONE)       // the test grunt's health (0: its own; 0..1: that share of its full health)
 QVR_CVAR(vr_kdtrig_test_x, "0", CVAR_NONE)            // where vr_kdtrig_test 20 and the trials put a grunt (units; on the floor under it; all three 0: 64 units ahead of you)
 QVR_CVAR(vr_kdtrig_test_y, "0", CVAR_NONE)
 QVR_CVAR(vr_kdtrig_test_z, "0", CVAR_NONE)
-QVR_CVAR(vr_kdtrig_test_yaw, "0", CVAR_NONE)          // the test hits' way (deg; 0: from the player; 360: yaw 0)
-QVR_CVAR(vr_kdtrig_test_dist, "0", CVAR_NONE)         // units: the test shotgun blasts' distance (0: the player's)
 QVR_CVAR(vr_kdtrig_test_wait, "0", CVAR_NONE)         // the trials (vr_kdtrig_test 30 + k): seconds after the hit before it is judged (0: 0.2)
-QVR_CVAR(vr_kdtrig_test_face, "0", CVAR_NONE)         // the test monster: 0 facing the test hits' source, 1 facing away (hit from behind)
-QVR_CVAR(vr_kdtrig_test_aware, "1", CVAR_NONE)        // the test monster: 1 its enemy the player as it is hit, 0 none (unaware)
 QVR_CVAR(vr_parry_test_guard, "0", CVAR_NONE)         // tests about what a parry does (a stagger, its pose, the parry balance): a monster's own blow read by the guard, not its line
 QVR_CVAR(vr_kdtrig_test_parry, "0", CVAR_NONE)        // tests 9 and 11 (its blow, its shove on you): 0 parried as your pose is; forced (the pose not looked at): 1 bare hands (the arms crossed), 2 the main hand's weapon in one hand, 3 in two hands; + 10 well timed
 QVR_CVAR(vr_test_guard, "0", CVAR_NONE)               // 1: the live monster nearest you guards its head as from a swing of yours (QC vr_hitreact.qc; Debug > Tests)
@@ -4488,7 +4482,7 @@ QVR_CVAR(vr_test_hit_damage, "8", CVAR_NONE)          // ... the shot's damage (
 QVR_CVAR(vr_test_hit_watch, "0", CVAR_NONE)           // ... s: the monster struck watched each server frame that long after (`hitwatch:` lines: frame, place, health, enemy, attack state)
 QVR_CVAR(vr_test_hit_calm, "0", CVAR_NONE)            // ... 1: the flinch alone (no pain frames, nobody's blow: it doesn't turn on you; screenshots)
 QVR_CVAR(vr_test_hit_all, "0", CVAR_NONE)             // ... 1: every live monster struck so at once (the cost tests)
-// Per monster class (vr_ragdoll_<monster>_<key>): quakevr/data/monsters.txt's ragdoll_<key> (vr_monsterdata.inc).
+// Per monster class, the mass alone (vr_ragdoll_<monster>_mass): quakevr/data/monsters.txt's ragdoll_mass (vr_monsterdata.inc).
 QVR_CVAR(vr_parry, "1", CVAR_ARCHIVE | QVR_RULE)                 // parry monsters' melee blows with a weapon held level across in front of you
 QVR_CVAR(vr_parry_stagger, "0.8", CVAR_ARCHIVE | QVR_RULE)      // seconds before a parried monster can recover (clamped to 0.1..3; 0.35 before config 89)
 QVR_CVAR(vr_parry_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE)        // a parried humanoid (its monster group's Ragdoll Triggers on) staggers back as an active ragdoll for Parry Stagger, never down on level ground (stairs, a ledge, a slope: it may go down); 0: its pain pose's stagger (QC vr_kdtrig.qc VR_Parry_Ragdoll)
@@ -4621,11 +4615,9 @@ QVR_CVAR(vr_ladder_spawn_rail, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rail thi
 QVR_CVAR(vr_ladder_spawn_rung, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rung thickness (units across)
 QVR_CVAR(vr_ladder_spawn_metal, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1 metal, 0 wood (its look: the climbing poles')
 QVR_CVAR(vr_rope_monkey_angle, "45", CVAR_ARCHIVE | QVR_RULE)    // (ropes7) degrees from straight up and down past which a rope pinned at both ends (or a pole) is traversed hanging under it, hand over hand along it (a monkey traverse), not climbed
-QVR_CVAR(vr_grapple_rope_sim, "1", CVAR_ARCHIVE | QVR_RULE)         // the rope is a physical thing (vr_ropesim.cpp): it hangs, lies and wraps round the world and the props, never through them, and pulls along where it lies; 0: a straight line (drawn sagging)
 QVR_CVAR(vr_grapple_trigger_release, "0", CVAR_ARCHIVE | QVR_RULE)  // the trigger let go: 0 nothing (the hook stays in: the detach button on the gun takes it off); 1 it comes straight back (as the reel-in button); 2 it comes loose on its rope (reel it in with B/Y)
 QVR_CVAR(vr_grapple_shootable, "1", CVAR_ARCHIVE | QVR_RULE)        // shooting a hook that is in the world or a door (any weapon) takes it off
 QVR_CVAR(vr_grapple_front_button, "1", CVAR_ARCHIVE | QVR_RULE)     // the grappling gun's front button (near the muzzle): the instant reel-in (the back one only detaches)
-QVR_CVAR(vr_grapple_sag, "1", CVAR_ARCHIVE | QVR_RULE)              // a slack rope is drawn hanging (0: always straight)
 QVR_CVAR(vr_grapple_debug, "0", CVAR_NONE)               // with developer 1: what the hook bites and each reel (mass, class, speeds); 2 also the rope four times a second; 3 every frame the rope holds you; 4 also every rope drawn, every frame (the client)
 QVR_CVAR(vr_grapple_quick_time, "0.5", CVAR_ARCHIVE | QVR_RULE)     // seconds the front button's reel-in takes (the hook reeled in, speeding up then slowing down; a short rope quicker); 0: straight back at vr_grapple_quick_speed
 QVR_CVAR(vr_weapondrop_particles, "1", CVAR_ARCHIVE)

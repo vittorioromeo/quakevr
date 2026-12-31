@@ -1121,6 +1121,8 @@ void saveControls(savefx::Writer& w)
 
 void restoreControls(savefx::Reader& r)
 {
+    if (!svstatus::local().singlePlayer())
+        return;
     const auto  active   = r.u8();
     const float cooldown = r.f32();
     if (!r.ok || active > 1 || !(cooldown >= 0.f && cooldown < 1e7f))

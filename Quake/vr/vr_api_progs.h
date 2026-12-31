@@ -137,15 +137,14 @@ extern "C"
     int VR_ReadSaveInfo(
         const char* text,
         const char* relname); // Host_Loadgame_f, before the old game ends: the save's build and models read (0: refused)
-    // Coop saves (vr/vr_coopsave.cpp, MP_PLAN.md B4): per-player blocks in a save of more than one player.
-    const char* VR_SaveCoopLines(
-        void); // SaveData_Fill: the `// qvr_coop` lines ("" for a single player game; valid until the next fill)
-    int  VR_ReadCoopLines(const char* text,
-                          const char* relname); // VR_ReadSaveInfo: the loading save's blocks read (0: refused)
-    int  VR_CoopSaveClients(void); // the loading save's players (its maxclients), 0 for a single player save
-    int  VR_CoopSaveIsCoop(void);  // the loading coop save's `coop`
-    void VR_CoopApplyLoad(void);   // Host_Loadgame_f, the edicts loaded: each slot's saved spawn parms given to it
-    int  VR_CoopSlotLoaded(
+    // Player snapshots in every game, plus co-op spawn parameters and profile IDs (vr_coopsave.cpp).
+    const char* VR_SaveCoopLines(void); // SaveData_Fill: player and slot records, valid until the next fill
+    int         VR_ReadCoopLines(const char* text,
+                                 const char* relname); // VR_ReadSaveInfo: the loading save's blocks read (0: refused)
+    int         VR_CoopSaveClients(void); // the loading save's players (its maxclients), 0 for a single player save
+    int         VR_CoopSaveIsCoop(void);  // the loading coop save's `coop`
+    void        VR_CoopApplyLoad(void); // Host_Loadgame_f, the edicts loaded: each slot's saved spawn parms given to it
+    int         VR_CoopSlotLoaded(
         int slot); // a loaded game: that slot's edict is a loaded player's (1 for every slot of a single player save's)
     int VR_CoopSlotSpawned(
         int slot); // Host_Spawn_f: that slot spawned; 1: the loaded game may run (no saved player still connecting)

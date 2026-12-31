@@ -31,6 +31,7 @@
 #include "vr_climbrope.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_client.hpp"
+#include "vr_savefx.hpp"
 #include "vr_armrun_hosted.hpp"
 #include "vr_handsource.hpp"
 #include "vr_adcrossbow.hpp"
@@ -1485,6 +1486,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         const auto ctx = moveSeat();
         if (netmove::clientUses())
         {
+            savefx::sendPlayer(ctx, seat::netOf(ctx.mutableSeat()).cstatic.message);
             // A remote client: the whole move as QVR_CLC_MOVES
             // instead, with the moves the server has not acknowledged (MP_PLAN.md, B7).
             netmove::WireMove m;
@@ -1658,6 +1660,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
     const int subcmd = MSG_ReadByte();
     switch (subcmd)
     {
+        case QVR_SVC_PLAYER_SAVE:
+            savefx::readPlayer(moveSeat());
+            break;
         case QVR_SVC_PARTICLE2:
             parseParticle2(moveSeat());
             break;

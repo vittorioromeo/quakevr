@@ -94,9 +94,8 @@ struct Drawn
     {
         return sw[0].swapped || sw[1].swapped || sw[2].swapped || sw[3].swapped;
     }
-    int     drawsFrame{-1}, draws{0}, lastDraws{0}; // its bone matrices handed to the renderer (vr_rig2_draw_info)
-    int     studioFrame{-1};    // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
-    za::U32 serial{0};          // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
+    int            studioFrame{-1}; // the Rig Studio's pose published at (drawPosed: the game's drawLive yields to it)
+    za::U32        serial{0};   // its publish (drawnSerial's at it): liveKey, what liveVertices makes of it the same
     rigpose::Rigid F[maxBones]; // the bones as published (drawnBone: a ragdoll made of it starts there)
     PosedLegs      legs;        // ... its legs before its feet were planted (keepLegs),
     za::U32        legsOf{0};   // the publish they belong to
@@ -215,25 +214,6 @@ void catchUpAO(qmodel_t* sk, qmodel_t* src)
 }
 
 } // namespace
-
-bool unswapped(int num, entity_t& out)
-{
-    if (num <= 0 || num >= cl_max_edicts || !cl_entities)
-    {
-        return false;
-    }
-    out = cl_entities[num];
-    if (const Drawn* d = drawnOf(num); d && d->here().swapped && out.model == d->skinned)
-    {
-        out.model        = d->here().original;
-        out.previouspose = d->here().previousPose;
-        out.currentpose  = d->here().currentPose;
-        out.lerpstart    = d->here().lerpStart;
-        out.lerptime     = d->here().lerpTime;
-        out.lerpflags    = d->here().lerpFlags;
-    }
-    return true;
-}
 
 bool drawnNow(int num)
 {
@@ -534,13 +514,6 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         return d->bones;
     }
     *matrices = d->skin;
-    if (d->drawsFrame != host_framecount)
-    {
-        d->lastDraws  = d->drawsFrame == host_framecount - 1 ? d->draws : 0;
-        d->drawsFrame = host_framecount;
-        d->draws      = 0;
-    }
-    d->draws++;
     return d->bones;
 }
 
@@ -833,89 +806,6 @@ const qmodel_t* studioPosedModel(const entity_t* e)
                    (e->model == d->model || (d->here().swapped && e->model == d->skinned))
                ? d->model
                : nullptr;
-}
-
-void drawInfo()
-{
-    const auto model = [](const char* what, const qmodel_t* m)
-    {
-        const auto* h = m && m->type == mod_alias
-                            ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(m)))
-                            : nullptr;
-        if (!h)
-        {
-            Con_Printf("  %s: none\n", what);
-            return;
-        }
-        int surfaces = 0;
-        for (const aliashdr_t* s = h; s; s = Mod_NextSurface(const_cast<aliashdr_t*>(s)))
-        {
-            surfaces++;
-        }
-        const gltexture_t* t = h->gltextures[0][0];
-        const gltexture_t* n = t ? TexMgr_NormalMap(const_cast<gltexture_t*>(t)) : nullptr;
-        Con_Printf("  %s: %s pv %d surfaces %d verts %d tris %d poses %d bones %d dequant %d flags %d\n",
-                   what,
-                   m->name,
-                   static_cast<int>(h->poseverttype),
-                   surfaces,
-                   h->numverts_vbo,
-                   h->numtris,
-                   h->numposes,
-                   h->numbones,
-                   h->dequant ? 1 : 0,
-                   m->flags);
-        Con_Printf("  %s skin: %s %dx%d (source %ux%u) flags 0x%x; fullbright %s; normal map %s %dx%d\n",
-                   what,
-                   t ? t->name : "-",
-                   t ? t->width : 0,
-                   t ? t->height : 0,
-                   t ? t->source_width : 0u,
-                   t ? t->source_height : 0u,
-                   t ? static_cast<unsigned>(t->flags) : 0u,
-                   h->fbtextures[0][0] ? h->fbtextures[0][0]->name : "-",
-                   n ? n->name : "-",
-                   n ? n->width : 0,
-                   n ? n->height : 0);
-    };
-    if (drawn.slots.empty())
-    {
-        Con_Printf("rig2 draw: nothing drawn on the authored rig\n");
-    }
-    for (const Drawn& d : drawn.slots)
-    {
-        Con_Printf("rig2 draw: entity %d, published frame %d (now %d), swapped %d, drawn %d times last frame\n",
-                   d.num,
-                   d.frame,
-                   host_framecount,
-                   d.skinned ? 1 : 0,
-                   d.drawsFrame >= host_framecount - 1 ? (d.drawsFrame == host_framecount ? d.draws : d.lastDraws) : 0);
-        model("mdl", d.model);
-        model("authored", d.skinned);
-        if (d.num > 0 && d.num < cl_max_edicts && cl_entities)
-        {
-            // the per-model shading the renderer looks up (retro textures and lighting: by the model, its name and skin)
-            entity_t e = cl_entities[d.num];
-            for (int k = 0; k < 2; k++)
-            {
-                qmodel_t*   m = const_cast<qmodel_t*>(k == 0 ? d.model : d.skinned);
-                const auto* h = m && m->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(m)) : nullptr;
-                if (!h)
-                {
-                    continue;
-                }
-                e.model = m;
-                float retro[4], part[4];
-                VR_RetroAlias(&e, h, 1, retro, part);
-                Con_Printf("  %s retro: set %g, Quake skin %gx%g, light texel share %g\n",
-                           k == 0 ? "mdl" : "authored",
-                           retro[0],
-                           retro[1],
-                           retro[2],
-                           VR_RetroLightSkinScale(m, h, e.skinnum));
-            }
-        }
-    }
 }
 
 bool makeSkinnedModel(qmodel_t* mod)

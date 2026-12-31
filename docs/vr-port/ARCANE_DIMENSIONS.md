@@ -1246,8 +1246,8 @@ declarations are early (`Quake/game/vr_ad_mondefs.cpp`).
 
 **Engine**: `Quake/vr/vr_ad_rigs.inc` (each model's seed table and row, included twice by `vr_ragdoll.cpp`'s seed
 tables), `vr_ad_modelids.inc` (their model ids, included by `vr_modelmetadata.inc`; `nameSlots` 512), and
-`vr_ad_monsters.cpp` (`ad::vrClass`: an AD class's Ragdoll Settings and armour's sinking are its nearest Quake VR
-class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for the retro textures
+`vr_ad_monsters.cpp` (`ad::vrClass`: an AD class's ragdoll mass and armour's sinking are its nearest Quake VR
+class's: `classMass` in `vr_ragdoll_settings.cpp`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for the retro textures
 (`vr_modelmetadata.cpp`).
 
 **AD's damage path and Quake VR's hooks** (decision 14), as built and checked:

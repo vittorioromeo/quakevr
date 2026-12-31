@@ -27,6 +27,7 @@
 #include "vr_amb_webs.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_gear_net.hpp"
+#include "vr_api_core.h"
 #include "vr_flatplay.hpp"
 #include "vr_player_controls.hpp"
 #include "vr_mem.hpp"
@@ -292,29 +293,6 @@ void buildLines()
         Writer w{bytes};
         treeboughs::saveFx(w);
         section(fx.blob, Section::Boughs, bytes);
-    }
-    // A cooperative checkpoint is shared and has no single local gear owner.
-    if (svstatus::local().singlePlayer())
-    {
-        for (const auto& control : controls)
-        {
-            if (!control.applies(flatplay::active()))
-                continue;
-            bytes.clear();
-            Writer w{bytes};
-            w.u8(1); // schema version, also keeps explicit off/zero values
-            control.save(w);
-            section(fx.blob, control.tag, bytes);
-        }
-        for (const auto& gear : gearNet::table)
-        {
-            if (!gear.state.save)
-                continue;
-            bytes.clear();
-            Writer w{bytes};
-            gear.state.save(w);
-            section(fx.blob, gear.state.section, bytes);
-        }
     }
     if (fx.blob.empty())
     {
@@ -681,37 +659,186 @@ Reader take(const Section s, const char* map, float& shift)
     return r;
 }
 
+namespace
+{
+// Keep stable numeric IDs independent of table order. Both registration types
+// require codec references, so declaring a tag without its owner or either
+// direction of the codec fails the build.
+static_assert(
+    []
+{
+    int owners[SECTIONS]{};
+    for (const auto& c : controls)
+        ++owners[static_cast<int>(c.tag)];
+    for (const auto& g : gearNet::table)
+        ++owners[static_cast<int>(g.state.section)];
+    for (int tag = 0; tag < SECTIONS; ++tag)
+        if (owners[tag] != (tag > static_cast<int>(Section::Boughs) ? 1 : 0))
+            return false;
+    return true;
+}(),
+    "Each player section needs exactly one gear or control codec");
+
+struct PlayerChannel
+{
+    PlayerSnapshot     incoming, last;
+    int                generation{};
+    bool               controlsPending{}, gearPending{};
+    za::Vector<za::U8> scratch;
+};
+seat::PerSeat<PlayerChannel, seat::Lifetime::Client, seat::Replication::Replicated> players{"player save"};
+
+bool encode(PlayerSnapshot& out, PlayerChannel& ch)
+{
+    // A save immediately after signon must not replace a pending restore
+    // with an unposed hand or default controls.
+    if (ch.controlsPending || ch.gearPending)
+    {
+        out = ch.incoming;
+        return true;
+    }
+    out.bytes[0] = PlayerSnapshot::version;
+    out.size     = 1;
+    auto append  = [&](Section tag, auto save, bool versioned)
+    {
+        auto& payload = ch.scratch;
+        payload.clear();
+        Writer w{payload};
+        if (versioned)
+            w.u8(1);
+        save(w);
+        if (payload.empty())
+            return true;
+        if (out.size + 3 + payload.size() > PlayerSnapshot::capacity)
+            return false;
+        out.bytes[out.size++] = static_cast<za::U8>(tag);
+        out.bytes[out.size++] = static_cast<za::U8>(payload.size());
+        out.bytes[out.size++] = static_cast<za::U8>(payload.size() >> 8);
+        for (auto v : payload)
+            out.bytes[out.size++] = v;
+        return true;
+    };
+    for (const auto& c : controls)
+        if (c.applies(flatplay::active()) && !append(c.tag, c.save, true))
+            return false;
+    for (const auto& g : gearNet::table)
+        if (!append(g.state.section, g.state.save, false))
+            return false;
+    return true;
+}
+
+Reader playerSection(const PlayerChannel& ch, const SeatCtx& ctx, Section tag)
+{
+    if (!ch.incoming.size)
+    {
+        // Pre-player snapshots kept the host's sections with its world marks.
+        float shift{};
+        return take(tag, ctx.client().mapname, shift);
+    }
+    const auto& s = ch.incoming;
+    for (int p = 1; p < s.size;)
+    {
+        const auto id = s.bytes[p++];
+        const int  n  = s.bytes[p] | (s.bytes[p + 1] << 8);
+        p += 2;
+        if (id == static_cast<za::U8>(tag))
+            return {s.bytes + p, s.bytes + p + n, true};
+        p += n;
+    }
+    return {};
+}
+} // namespace
+
+bool capturePlayer(int seatIndex, PlayerSnapshot& out)
+{
+    bool captured = false;
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
+    {
+        const seat::Scope scope(ctx.mutableSeat());
+        if (!encode(out, players.get(ctx)))
+            Host_Error("Player snapshot exceeds its wire budget");
+        captured = true;
+    });
+    return captured;
+}
+
+void sendPlayer(const SeatCtx& ctx, sizebuf_s& reliable)
+{
+    auto& ch = players.get(ctx);
+    if (!ch.generation || ch.controlsPending || ch.gearPending || !ctx.signedOn())
+        return;
+    PlayerSnapshot s;
+    if (!encode(s, ch))
+        Host_Error("Player snapshot exceeds its wire budget");
+    if (ch.last.size == s.size && !memcmp(ch.last.bytes, s.bytes, s.size))
+        return;
+    // Reliable deltas are relative to the last queued snapshot. When full
+    // coalesce changes until the newest complete snapshot fits.
+    if (reliable.cursize + 7 + s.size > reliable.maxsize)
+        return;
+    MSG_WriteByte(&reliable, QVR_CLC_PLAYER_SAVE);
+    MSG_WriteLong(&reliable, ch.generation);
+    MSG_WriteShort(&reliable, s.size);
+    SZ_Write(&reliable, s.bytes, s.size);
+    ch.last = s;
+}
+
+void readPlayer(const SeatCtx& ctx)
+{
+    auto& ch       = players.get(ctx);
+    ch.generation  = MSG_ReadLong();
+    const int size = MSG_ReadShort();
+    if (msg_badread || size < 0 || size > PlayerSnapshot::capacity)
+        Host_Error("Invalid player snapshot size");
+    if (!size)
+        return;
+    auto& s = ch.incoming;
+    s.size  = static_cast<za::U16>(size);
+    for (int i = 0; i < size; ++i)
+        s.bytes[i] = static_cast<za::U8>(MSG_ReadByte());
+    if (msg_badread || !s.valid())
+        Host_Error("Invalid player snapshot");
+    ch.controlsPending = ch.gearPending = true;
+}
+
 void restoreControls()
 {
-    if (!fx.controlsPending)
-        return;
-    seat::withLocalSeat(0,
-                        [](const SeatCtx& ctx)
+    seat::forEachLocalSeat([](const SeatCtx& ctx)
     {
-        fx.controlsPending = false;
-        float shift{};
-        for (const auto& control : controls)
+        auto&      ch     = players.get(ctx);
+        const bool legacy = ctx.index() == 0 && fx.controlsPending;
+        if (!ch.controlsPending && !legacy)
+            return;
+        const seat::Scope scope(ctx.mutableSeat());
+        ch.controlsPending = false;
+        if (legacy)
+            fx.controlsPending = false;
+        for (const auto& c : controls)
         {
-            if (!control.applies(flatplay::active()))
+            if (!c.applies(flatplay::active()))
                 continue;
-            if (Reader r = take(control.tag, ctx.client().mapname, shift); r.ok && r.u8() == 1)
-                control.restore(r);
+            if (Reader r = playerSection(ch, ctx, c.tag); r.ok && r.u8() == 1)
+                c.restore(r);
         }
     });
 }
 
 void restoreGear(const SeatCtx& ctx)
 {
-    if (!fx.gearPending || !ctx.signedOn())
+    auto&      ch     = players.get(ctx);
+    const bool legacy = ctx.index() == 0 && fx.gearPending;
+    if ((!ch.gearPending && !legacy) || !ctx.signedOn())
         return;
-    fx.gearPending = false;
-    float shift{};
-    for (const auto& gear : gearNet::table)
+    ch.gearPending = false;
+    if (legacy)
+        fx.gearPending = false;
+    for (const auto& g : gearNet::table)
     {
-        if (!gear.state.restore)
-            continue;
-        if (Reader r = take(gear.state.section, ctx.client().mapname, shift); r.ok)
-            gear.state.restore(r);
+        if (Reader r = playerSection(ch, ctx, g.state.section); r.ok)
+            g.state.restore(r);
+        else if (ch.incoming.size)
+            g.state.reset();
     }
 }
 

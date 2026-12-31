@@ -88,8 +88,7 @@ and regex counts of uses:
 ## 3. Options
 
 All options: up to 4 seats; a listen server with `maxplayers` = seats (+ network guests); coop or deathmatch under the
-multiplayer rules (MULTIPLAYER.md "Single player only": no bullet time, no save at will, the host's level-start coop
-autosave). VR untouched: offered only in flat mode (`-flatscreenmode`).
+multiplayer rules (see MULTIPLAYER.md). The host can save co-op games manually or use level-start autosaves. VR untouched: offered only in flat mode (`-flatscreenmode`).
 
 ### (a1) In-process seats, each a full client (the "proper" one, the cheaper variant of it)
 
@@ -311,9 +310,9 @@ count and the compiler checks visited addresses, including nested arrays. Field 
 meaning still require round trips and a compatibility decision. Run `move_fields_test.py` after generating
 the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
 VR and flat capture, hand occupancy, interpolation fields, a remote draw callback and a persistence route.
-Each entry must supply a reset and one save/restore pair. Use the player field callbacks for gear already
-stored on the player edict, such as the flashlight. For local gear, assign a stable `savefx::Section` tag
-and serialize its durable state there. The single-player snapshot visits these entries automatically.
+Each entry must supply a reset and a pair of codecs for a stable `savefx::Section` tag.
+Add paired player field callbacks when a level transition also needs them. Each local seat
+and remote player uses the same registration in manual saves and autosaves.
 Restore runs once the loaded player's hands are valid. Rebuild transient poses and input edges locally.
 Entity-backed props already have their own network identity and save fields. Keep them on that path.
 
@@ -399,7 +398,7 @@ ends with the effort left re-estimated (below).
 | 4a | Flat play's state (`FlatState`, holsters, sights, third person, toolgun keys; the visor and the lean went in phase 3) | done (1) | - |
 | 4b | Hands, held, two-hand, grips, throw, the toolgun; the motion recorder marked the headset's (the drawn body and climbing's pins: phase 7) | done (1) | - |
 | 5 | `cl`, `cls`, the entity tables, prediction, snapshots, the move, the client's VR net state | done (1) | - |
-| 6 | The loopback grown to 4, the seat loop (each seat's client frame in its `Scope`), own slots: two seats join a listen server and play (headless test: two seats move apart) | done (1) | ~~5, 6~~ answered: autosave only; drop-in/out (a seat joins or leaves a running game) |
+| 6 | The loopback grown to 4, the seat loop (each seat's client frame in its `Scope`), own slots: two seats join a listen server and play (headless test: two seats move apart) | done (1) | ~~5, 6~~ answered: manual and automatic co-op saves, drop-in/out (a seat joins or leaves a running game) |
 | 7 | Per-seat render: rectangles, per-view caches; the effects (each seat's client world); the drawn body (`vr_avatar*`) and climbing's client pins (4b's leftovers); sounds per seat listener (phase 8's, brought in) | done (3: tiles and layouts; bodies, pins, effects; sounds, the effects' spawners, the visor) | ~~2~~ answered: the tiles follow the chosen layout (phase 11) |
 | 8 | The shared effects' other memories fed once (decals and shells from Quake VR's messages, gore's state), the static sounds and underwater muffling per seat, the shadow and portal caches checked with several views (flat TAA per tile moved to phase 11) | done (1; section 18) | - |
 | 9 | Menus and console per seat (`key_dest` as each seat sees it, `Key_SeatDest`): seat 1 the full menu and the console, seats 2-4 their seat menu in their tile, each pad its own seat's; the menu pauses coop (`scr_splitmenu`, `scr_splitpause`) | done (1; section 19) | ~~4~~ answered: options; coop's default: the menu pauses, only seat 1's is the full menu |
@@ -446,7 +445,7 @@ on his word, phase 11 after).
 3. ~~**Who is seat 1** (phases 2, 10)~~: the keyboard and mouse, always; controllers join as seats 2-4 (2026-11-21).
 4. ~~**Menu and pause** (phases 9, 10, 13)~~: **customizable, each an option**; by default in coop opening the menu
    pauses the game, and only seat 1 opens the full menu (the other seats their seat menu) (2026-11-21).
-5. ~~**Saving** (phase 6)~~: multiplayer's rules, the level-start **autosave only** (2026-11-21).
+5. ~~**Saving** (phase 6)~~: manual saves and level-start autosaves in co-op.
 6. ~~**Drop-in/out** (phases 6, 10)~~: **yes**, a controller may join a running game and a seat may leave (2026-11-21).
 7. ~~**The flat controller layout** (phase 12)~~: **a default flat-play controller layout: yes; aim assist: yes, off
    by default** (2026-11-21). The mapping itself is the phase's to propose.
@@ -730,11 +729,11 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   A seat joining runs the `ClientState` resets for that seat alone (`mem::resetSeat(ctx)`); what all share is forgotten
   with `ClientWorld`, seat 0's. (Two caches of shapes, `vr_modelcollide.cpp`'s and `vr_selfcollide.cpp`'s, are still
   emptied then and made again as needed.) Its entity table is a hunk allocation per join until the next map (as a network client's).
-- **Saving**: while more than one seat plays, only the level-start coop autosave (`autosave/coop~...`) saves
-  (`Host_SeatsMaySave`); other saves are refused with a line.
+- **Saving** supports manual and level-start co-op saves. See [the save audit](SAVE_STATE_AUDIT.md)
+  for profile matching, private player state and the multiplayer tests.
 - **`vr_seat_play_test`** (`Misc/quakevr/seat_play_test.sh`: coop and deathmatch on e1m1, maxplayers 4, flatscreen; verdict
   `seat_play_test: N passed, M failed`): seat 2 joins the running game by a mock pad (its own slot, name, client
-  player, `hostSlot`; seat 1 still slot 0; a save refused, the coop autosave allowed), walks by the pad's stick (seat 1
+  player, `hostSlot`; seat 1 still slot 0), walks by the pad's stick (seat 1
   stays), is seen by seat 1 where the server has him and sees seat 1 (deathmatch: put beside seat 1 first, the server
   sending only what a player may see), leaves (its slot freed, the pad back to seat 1), joins again: coop, his old slot
   with health 70 and 50 nails as he left; deathmatch, spawned again. Coop 28 of 28, deathmatch 27 of 27.

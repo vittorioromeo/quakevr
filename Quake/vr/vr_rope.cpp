@@ -44,7 +44,6 @@
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
 #include "vr_entlists.hpp"
@@ -61,17 +60,6 @@ using namespace qvr;
 
 namespace
 {
-
-// How finely a hanging rope's curve is sampled: the chord between two samples no farther than sagittaTolerance from
-// the curve, and the rope turning by maxBend at most from one to the next (a short rope hanging deep bends sharply at
-// the bottom: many samples there), no closer than minStep (the links' own rings are about a unit apart), and from
-// minSamples to maxSamples pieces in all.
-constexpr float sagittaTolerance = 0.05f;  // units
-constexpr float maxBend          = 0.052f; // radians (3 degrees)
-constexpr float minStep          = 0.5f;   // units
-constexpr int   minPieces        = 8;
-constexpr int   maxPieces        = 160;
-constexpr int   maxTraces        = 40; // floor traces a rope at most, but where it leaves the floor (ropePoints)
 
 // Rogue's links: one every 30 model units (times the beam's scale), as the engine lays a beam's.
 constexpr float linkPeriod = 30.f;
@@ -98,7 +86,7 @@ struct RopeCorners
 ankerl::unordered_dense::map<int, RopeCorners> cornerSets;
 constexpr double                               cornersFresh = 1.0; // seconds
 
-// A rope's slack as drawn (vr_grapple_rope_sim): a chain of points, Rope Point Spacing apart, pinned at the gun, the
+// A rope's slack as drawn: a chain of points, Rope Point Spacing apart, pinned at the gun, the
 // corners and the hook, hanging between them (gravity, a little drag) and lying on the world: each point is traced
 // from where it was to where it goes (stopped on what it meets, sliding along it), and each piece is traced too (one
 // that goes through the world is pushed out of it). Beam key -> chain.
@@ -166,12 +154,11 @@ mem::Cache<RopeMeshes> cache{"rope meshes", mem::GameDirChange | mem::ModelSlots
 // The rope's curve worked out, and the frame's upload (the main thread).
 struct RopeScratch
 {
-    za::Vector<glm::vec3>   onLine;      // the points on the line (ropePoints)
-    za::Vector<char>        lies;        // whether each lies on the floor (traced points)
-    za::Vector<glm::vec3>   samples;     // the points kept as the curve's samples (addSamples)
-    za::Vector<glm::vec3>   points;      // a rope's points (VR_DrawRope)
-    za::Vector<glm::vec4>   data;        // the frame's upload: each mesh once, then the curves (drawOpaque)
-    za::Vector<const Mesh*> packed;      // each mesh once
+    za::Vector<glm::vec3>   onLine;  // the chain's points, its ends moved to the gun and the hook as drawn (simPoints)
+    za::Vector<glm::vec3>   samples; // the points kept as the curve's samples (addSamples)
+    za::Vector<glm::vec3>   points;  // a rope's points (VR_DrawRope)
+    za::Vector<glm::vec4>   data;    // the frame's upload: each mesh once, then the curves (drawOpaque)
+    za::Vector<const Mesh*> packed;  // each mesh once
     za::Vector<int>         packedFirst; // and its first vec4
     za::Vector<glm::vec3>   path;        // a rope's path: the gun, the corners, the hook (VR_DrawRope)
     za::Vector<glm::vec3>   from;        // the chain's points before this step (stepChain)
@@ -182,7 +169,7 @@ struct RopeScratch
     za::Vector<float>       rests;  // each piece's length (verlet::holdLengths)
     auto                    members()
     {
-        return qvr::mem::list(onLine, lies, samples, points, data, packed, packedFirst, path, from, resampled, lengths, counts, pinned, rests);
+        return qvr::mem::list(onLine, samples, points, data, packed, packedFirst, path, from, resampled, lengths, counts, pinned, rests);
     }
 };
 mem::Scratch<RopeScratch> ropeScratch{"rope"};
@@ -286,108 +273,6 @@ void easeSlack(RopeSlack& r)
     const float dt = static_cast<float>(za::clamp(vr_gametime - r.time, 0.0, 0.1));
     r.time         = vr_gametime;
     r.shown += (r.target - r.shown) * za::min(1.f, 10.f * dt);
-}
-
-// The rope from `a` to `b` as points into `out` (at least 2): straight (2) when taut, hanging when slack: the parabola
-// of its length over the line between its ends, sagging down across the line (a rope hanging straight down stays
-// straight), lying on the floor where it would go through it. `h`: how deep it hangs (0 straight).
-void ropePoints(const RopeSlack& r, const glm::vec3& a, const glm::vec3& b, za::Vector<glm::vec3>& out, float& length, float& h)
-{
-    out.clear();
-    out.pushBack(a);
-    const float chord = glm::distance(a, b);
-    length            = chord;
-    h                 = 0.f;
-    if (!vr_grapple_sag.value || r.shown < 0.002f || chord < 1.f)
-    {
-        out.pushBack(b);
-        return;
-    }
-
-    // A parabola of height h over a chord D is about D + 8 h^2 / (3 D) long; no deeper than half the rope (a V).
-    length                = chord / za::max(0.02f, 1.f - r.shown);
-    h                     = za::min(0.5f * length, za::sqrt(3.f * chord * (length - chord) / 8.f));
-    const glm::vec3 along = (b - a) / chord;
-    const glm::vec3 down  = glm::vec3{0.f, 0.f, -1.f} - along * -along.z; // gravity across the line
-    const float     depth = h * glm::length(down);
-    if (depth < 0.5f)
-    {
-        out.pushBack(b);
-        h = 0.f;
-        return;
-    }
-
-    // As many pieces as its bend needs: its curvature is greatest at the bottom, 8 h / D^2 (the sag across the line),
-    // over the curve's length (summed over 16 chords: the length formula above is only close for a shallow sag).
-    const float kappa = 8.f * depth / (chord * chord);
-    const float step  = za::max(minStep, za::min(za::sqrt(8.f * sagittaTolerance / kappa), maxBend / kappa));
-    float       arc   = 0.f;
-    for (int i = 0; i < 16; i++)
-    {
-        const float t0 = static_cast<float>(i) / 16.f, t1 = static_cast<float>(i + 1) / 16.f;
-        arc += glm::length((b - a) * (t1 - t0) + down * (4.f * h * (t1 * (1.f - t1) - t0 * (1.f - t0))));
-    }
-    const int n = za::clamp(static_cast<int>(za::ceil(arc / step)), minPieces, maxPieces);
-    // The floor: each point traced from the line down to it (the old 17 points' way), lying on what it meets. A long
-    // rope's points are traced maxTraces at most, evenly (every k-th); between two traced ones that both lie on the
-    // floor, the points lie on the line between them (a flat floor: on it); where one lies and the other hangs (where
-    // the rope leaves the floor), every point between is traced.
-    za::Vector<glm::vec3>& onLine = ropeScratch.onLine;
-    za::Vector<char>&      lies   = ropeScratch.lies; // on the floor (traced points)
-    onLine.clear();
-    onLine.resize(n + 1, a);
-    lies.clear();
-    lies.resize(n + 1, 0);
-    for (int i = 1; i < n; i++)
-    {
-        const float t = static_cast<float>(i) / static_cast<float>(n);
-        onLine[i]     = a + (b - a) * t;
-        out.pushBack(onLine[i] + down * (4.f * h * t * (1.f - t)));
-    }
-    out.pushBack(b);
-    const auto trace = [&](int i)
-    {
-        if (glm::distance(onLine[i], out[i]) > 0.25f)
-        {
-            const trace_t tr = worldtrace::world(onLine[i], out[i], false);
-            if (tr.fraction < 1.f && !tr.startsolid)
-            {
-                out[i]  = worldtrace::endPos(tr) + glm::vec3{0.f, 0.f, 1.f};
-                lies[i] = 1;
-            }
-        }
-    };
-    const int k    = (n - 1 + maxTraces - 1) / maxTraces; // (1 up to maxTraces interior points)
-    int       last = 0; // the last traced point (0: the rope's start, not on the floor)
-    for (int i = 1; i <= n; i++)
-    {
-        if (i < n && i % k != 0 && i != n - 1)
-        {
-            continue;
-        }
-        if (i < n)
-        {
-            trace(i);
-        }
-        if (i - last > 1)
-        {
-            if (lies[last] && lies[i])
-            {
-                for (int j = last + 1; j < i; j++)
-                {
-                    out[j] = glm::mix(out[last], out[i], static_cast<float>(j - last) / static_cast<float>(i - last));
-                }
-            }
-            else if (lies[last] || lies[i])
-            {
-                for (int j = last + 1; j < i; j++)
-                {
-                    trace(j);
-                }
-            }
-        }
-        last = i;
-    }
 }
 
 // The simulated rope's points (`sim`) as a smooth curve from `a` to `b` (the beam's ends: the gun as drawn, the hook)
@@ -1016,85 +901,67 @@ extern "C" int VR_DrawRope(int ent, qmodel_t* model, const float* start, const f
     const glm::vec3        a{start[0], start[1], start[2]};
     const glm::vec3        b{end[0], end[1], end[2]};
     za::Vector<glm::vec3>& pts    = ropeScratch.points;
-    float                  length = 0.f, h = 0.f;
+    float                  length = 0.f;
     easeSlack(r);
-    if (vr_grapple_rope_sim.value)
+    // The server's rope (vr_ropesim.cpp): straight between the corners it wraps round; its slack hanging between
+    // them (the chain).
+    za::Vector<glm::vec3>& path = ropeScratch.path;
+    path.clear();
+    path.pushBack(a);
+    const auto c = cornerSets.find(ent);
+    if (c != cornerSets.end() && cl.time - c->second.time <= cornersFresh && c->second.time <= cl.time)
     {
-        // The server's rope (vr_ropesim.cpp): straight between the corners it wraps round; its slack hanging between
-        // them (the chain), or straight (vr_grapple_sag 0).
-        za::Vector<glm::vec3>& path = ropeScratch.path;
-        path.clear();
-        path.pushBack(a);
-        const auto c = cornerSets.find(ent);
-        if (c != cornerSets.end() && cl.time - c->second.time <= cornersFresh && c->second.time <= cl.time)
+        path.emplaceBackRange(c->second.corners.data(), c->second.corners.size());
+    }
+    // Into the hook along it, not across it (the last pieces hung from its tail any way, and the last link stuck
+    // out through its side).
+    glm::vec3  tail, dir{0.f};
+    const bool hasTail = hookTail(b, tail, dir) && glm::distance(path.back(), tail) > 1.f;
+    if (hasTail)
+    {
+        path.pushBack(tail);
+    }
+    path.pushBack(b);
+    if (vr_grapple_debug.value >= 4 && developer.value)
+    {
+        // (Every rope drawn, each frame: which beam, from where to where, round which corners.)
+        const glm::vec3 c0 = path.size() > 2 ? path[1] : b;
+        Con_Printf("grapple: rope beam %d/%d drawn: %.0f %.0f %.0f -> %.0f %.0f %.0f, %d corners (first %.0f %.0f %.0f)\n",
+                   ent & 0xFFFF,
+                   (ent >> 16) - 1,
+                   static_cast<double>(a.x),
+                   static_cast<double>(a.y),
+                   static_cast<double>(a.z),
+                   static_cast<double>(b.x),
+                   static_cast<double>(b.y),
+                   static_cast<double>(b.z),
+                   static_cast<int>(path.size()) - 2 - (hasTail ? 1 : 0),
+                   static_cast<double>(c0.x),
+                   static_cast<double>(c0.y),
+                   static_cast<double>(c0.z));
+    }
+    Chain& ch = chains[ent];
+    ch.tail   = hasTail;
+    stepChain(ch, path, r.shown);
+    simPoints(ch.drawn.data(), ch.drawn.size(), a, b, pts, length);
+    // (vr_grapple_rope_draw_dump: how far the rope's last 3 units turn from the hook's length.)
+    ch.endAngle = -1.f;
+    if (dir != glm::vec3{0.f} && pts.size() >= 2)
+    {
+        za::SizeT k = pts.size() - 2;
+        while (k > 0 && glm::distance(pts[k], pts.back()) < 3.f)
         {
-            path.emplaceBackRange(c->second.corners.data(), c->second.corners.size());
+            k--;
         }
-        // Into the hook along it, not across it (the last pieces hung from its tail any way, and the last link stuck
-        // out through its side).
-        glm::vec3  tail, dir{0.f};
-        const bool hasTail = hookTail(b, tail, dir) && glm::distance(path.back(), tail) > 1.f;
-        if (hasTail)
+        const glm::vec3 d = pts.back() - pts[k];
+        if (glm::length(d) > 0.1f)
         {
-            path.pushBack(tail);
-        }
-        path.pushBack(b);
-        if (vr_grapple_debug.value >= 4 && developer.value)
-        {
-            // (Every rope drawn, each frame: which beam, from where to where, round which corners.)
-            const glm::vec3 c0 = path.size() > 2 ? path[1] : b;
-            Con_Printf("grapple: rope beam %d/%d drawn: %.0f %.0f %.0f -> %.0f %.0f %.0f, %d corners (first %.0f %.0f %.0f)\n",
-                       ent & 0xFFFF,
-                       (ent >> 16) - 1,
-                       static_cast<double>(a.x),
-                       static_cast<double>(a.y),
-                       static_cast<double>(a.z),
-                       static_cast<double>(b.x),
-                       static_cast<double>(b.y),
-                       static_cast<double>(b.z),
-                       static_cast<int>(path.size()) - 2 - (hasTail ? 1 : 0),
-                       static_cast<double>(c0.x),
-                       static_cast<double>(c0.y),
-                       static_cast<double>(c0.z));
-        }
-        if (vr_grapple_sag.value)
-        {
-            Chain& ch = chains[ent];
-            ch.tail   = hasTail;
-            stepChain(ch, path, r.shown);
-            simPoints(ch.drawn.data(), ch.drawn.size(), a, b, pts, length);
-            // (vr_grapple_rope_draw_dump: how far the rope's last 3 units turn from the hook's length.)
-            ch.endAngle = -1.f;
-            if (dir != glm::vec3{0.f} && pts.size() >= 2)
-            {
-                za::SizeT k = pts.size() - 2;
-                while (k > 0 && glm::distance(pts[k], pts.back()) < 3.f)
-                {
-                    k--;
-                }
-                const glm::vec3 d = pts.back() - pts[k];
-                if (glm::length(d) > 0.1f)
-                {
-                    ch.endAngle = glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(d), dir), -1.f, 1.f)));
-                }
-            }
-            if (vr_debug_rope.value)
-            {
-                debugRopes.pushBack({za::Vector<glm::vec3>{ch.drawn.data(), ch.drawn.data() + ch.drawn.size()}, path});
-            }
-        }
-        else
-        {
-            pts = path;
-            if (vr_debug_rope.value)
-            {
-                debugRopes.pushBack({path, path});
-            }
+            ch.endAngle = glm::degrees(za::acos(za::clamp(glm::dot(glm::normalize(d), dir), -1.f, 1.f)));
         }
     }
-    else
+    if (vr_debug_rope.value)
     {
-        ropePoints(r, a, b, pts, length, h);
+        debugRopes.pushBack({za::Vector<glm::vec3>{ch.drawn.data(), ch.drawn.data() + ch.drawn.size()}, path});
     }
     Queued q{};
     q.mesh        = mesh;
@@ -1122,11 +989,10 @@ extern "C" int VR_DrawRope(int ent, qmodel_t* model, const float* start, const f
     if (vr_grapple_debug.value >= 2 && vr_gametime >= r.logAt)
     {
         r.logAt = vr_gametime + 0.5;
-        Con_Printf("grapple: rope %d drawn: chord %.1f, length %.1f, sag %.1f, %d samples, %d links, built in %.1f us\n",
+        Con_Printf("grapple: rope %d drawn: chord %.1f, length %.1f, %d samples, %d links, built in %.1f us\n",
                    ent,
                    static_cast<double>(glm::distance(a, b)),
                    static_cast<double>(total),
-                   static_cast<double>(h),
                    q.samples,
                    q.copies,
                    (Sys_DoubleTime() - t0) * 1e6);

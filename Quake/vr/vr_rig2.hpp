@@ -81,9 +81,6 @@ struct Rig
     Bone                bones[maxBones];
     za::Vector<Weights> weights;       // per .mdl vertex
     int                 generation{0}; // bumped on every edit (the drawn model's weights made again)
-    // `poses_from <model>`: its Rig Studio poses, override tracks and sequences are that model's (rigdata::filesBase;
-    // used only while both rigs have the same bones: names, parents, joints). Empty: its own.
-    za::String posesFrom;
 };
 
 struct Pose
@@ -98,8 +95,6 @@ struct Pose
 // look at another model's bones: reading it through rigFor would count it in latch's generations.)
 [[nodiscard]] bool peek(const char* model, Rig& out);
 void               reload();
-// Whether two rigs have the same bones: count, names, parents and joint types (their places and limits may differ).
-[[nodiscard]] bool sameBones(const Rig& a, const Rig& b);
 
 // A bone by name (-1 none).
 [[nodiscard]] int boneByName(const Rig& rig, const char* name);
@@ -130,12 +125,11 @@ void forward(const Rig& rig, const Pose& pose, rigpose::Rigid* out);
 
 // The IK stretch on the authored rig (agarms::Placed::stretch; agpose::stretch): bone `bone` lengthened by `by` along
 // `axis` (unit, rest model space) about `pivot` (its joint): its motion is that scale, then its Rigid. Its children
-// ride at its stretched end (armsOnRig; stretchChain).
+// ride at its stretched end (armsOnRig).
 struct BoneStretch
 {
     int       bone{-1};
     glm::vec3 pivot{0.f}, axis{0.f};
-    float     length{0.f}; // (pivot to its child's joint along the axis)
     float     by{1.f};
 };
 inline constexpr int maxStretches = 4;
@@ -144,23 +138,9 @@ struct Stretches
     BoneStretch b[maxStretches];
     int         n{0};
 };
-// A rest place as bone `s` stretches it (before its Rigid).
-[[nodiscard]] inline glm::vec3 stretchedPlace(const BoneStretch& s, const glm::vec3& p)
-{
-    return p + ((s.by - 1.f) * glm::dot(p - s.pivot, s.axis)) * s.axis;
-}
-// Bones `F` (forward's, no stretch) with `st` laid on: each stretched bone's descendants moved to its stretched end.
-void stretchChain(const Rig& rig, rigpose::Rigid* F, const Stretches& st);
 
-// Vertices skinned: out[v] = blend of the bones' motions of rest[v] (linear, or dual quaternion with `dq`); `st` the IK
-// stretch's bones (linear only).
-void                skin(const Rig&            rig,
-                         const rigpose::Rigid* F,
-                         const glm::vec3*      rest,
-                         int                   numVerts,
-                         glm::vec3*            out,
-                         bool                  dq,
-                         const Stretches*      st = nullptr);
+// Vertices skinned: out[v] = blend of the bones' motions of rest[v] (linear, or dual quaternion with `dq`).
+void skin(const Rig& rig, const rigpose::Rigid* F, const glm::vec3* rest, int numVerts, glm::vec3* out, bool dq);
 [[nodiscard]] float weightOn(const Rig& rig, int v, int bone);
 
 // The file (text; the format: make_rig2.py's header and the file's own comment lines).
@@ -176,7 +156,6 @@ void swapModels();
 void restoreModels();
 // `serial` (optional): the skin's pose serial (questopt5-10: a new one whenever it changed; VR_AliasBonePosesSerial)
 [[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, za::U32* serial = nullptr);
-void drawInfo(); // vr_rig2_draw_info: the drawn subject's models (its .mdl, the authored skinned copy), their skins and how often drawn
 // The .mdl of an entity drawn now on the authored rig (swapped to "<model>#rig2"), else nullptr: what it is shaded as
 // (its occluder, its occlusion group: vr_ao.cpp), as on the old rig.
 [[nodiscard]] const qmodel_t* sourceModel(const struct entity_s* e);
@@ -270,8 +249,6 @@ struct LegsOff
 };
 [[nodiscard]] bool legsOff(int num, LegsOff& out);
 [[nodiscard]] bool drawnNow(int num); // published for this frame already (drawLive, drawPosed)
-// Entity `num` as it is outside a frame's drawing (its own model and lerp, not its swapped copy's). False: none.
-bool unswapped(int num, entity_t& out);
 
 // vr_rig2_game.cpp: what the game draws on the authored rig.
 void resetGame(); // a rig's file changed: what was made from it made again (ragdoll rigs, arm skins, legs...)
@@ -312,17 +289,9 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
 // Every other live entity on an authored rig drawn so (VR_RagdollSwap, before swapModels): its frames, its kicks.
 void advanceLerps(); // VR_RagdollSwap (before the armed ones' arms): their frame lerps advanced, their .mdl drawn no more
 void liveAll();
-// vr_rig2_record: poses from the game kept (set 0 ragdolls' bodies, 1 the armed ones' drawn bones) for vr_rig2_check recorded.
-void                                  notePublished(int num, const ragdoll::Rig& rig, int bodies, const glm::quat* rot);
-[[nodiscard]] const za::Vector<Pose>& recordedPoses(int set);
-[[nodiscard]] const za::Vector<Stretches>& recordedStretches(int set); // (each recorded pose's IK stretch: set 1's)
-void                                       record_f();
 void armsReport_f();  // vr_rig2_arms: the arms laid on the authored rig since it last printed
-void partsReport_f(); // vr_rig2_parts: each authored ragdoll's parts as drawn, its joints' gaps
-void liveCheck_f();   // vr_rig2_live_check: the live ones drawn on the authored rig against their frames
 void animCheck_f();   // vr_rig2anim_check: the Rig Studio's override keys as drawn on them (vr_agrunt_test 82)
 void animCheckInit(); // ... its totals' cvars (vr_rig2anim_check_passed, _failed)
-void framesCheck_f(); // vr_rig2_frames [model]: its frames against the authored joints as the ragdoll has them
 void motionTest_f();  // vr_rig2_motion_test <frames>: the monsters' meshes as drawn each frame, how evenly they move
 void motionSample();  // VR_Rig2Restore (once drawn): vr_rig2_motion_test's frame
 

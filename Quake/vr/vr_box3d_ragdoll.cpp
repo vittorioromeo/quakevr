@@ -79,7 +79,6 @@
 
 namespace box3d::detail
 {
-using qvr::box3d::detail::Tune;
 
 namespace
 {
@@ -99,12 +98,6 @@ namespace
 
 constexpr double recentBlastTime = 0.6; // s: a blast this recent throws a ragdoll made now (createRagdoll)
 } // namespace
-
-// The setting `t` for `ent`'s ragdoll: its class's own, else the global one.
-[[nodiscard]] float tune(const edict_t* ent, Tune t)
-{
-    return qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname), t);
-}
 
 namespace
 {
@@ -156,8 +149,7 @@ constexpr ActiveClass activeClasses[] =
      {"monster_dog", false, false, true},
      {.classname = "monster_wizard", .crawls = false, .grabOnly = true, .flies = true}};
 
-// A joint's limits' share by its group (vr_ragdoll_limits_legs ...; the ragdoll tool's Joint Groups): times the global
-// one and its class's.
+// A joint's limits' share by its group (vr_ragdoll_limits_legs ...; the ragdoll tool's Joint Groups): times the global one.
 const Tunable* const groupLimitCvars[ragactive::channelCount] =
     {&vr_ragdoll_limits_legs, &vr_ragdoll_limits_torso, &vr_ragdoll_limits_arms, &vr_ragdoll_limits_head};
 
@@ -268,7 +260,7 @@ namespace
     const bool headless = (fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig->head >= 0) ||
                           fieldFloatOr(ent, fields().vr_limbcut, 0.f) != 0.f; // (a limb cut off: Limb gore)
     // (An active death: at once, from his first frame not solid, his death animation played by his body.)
-    const bool limp = progress >= za::clamp(tune(ent, Tune::Start), 0.f, 1.f) ||
+    const bool limp = progress >= za::clamp(vr_ragdoll_start.value, 0.f, 1.f) ||
                       fieldFloatOr(ent, fields().vr_corpse, 0.f) >= 2.f || (progress < 0.f && isCorpse(ent, num)) ||
                       headless || activeDeath(ent, num, progress) || blastKilled(ent);
     return limp && vr_ragdoll_max.value >= 1.f;
@@ -1119,7 +1111,7 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     float& k          = w.k;
     k                 = r.scale / world->m2u; // rest units -> body metres
     float& inherit    = w.inherit;
-    inherit           = za::clamp(tune(ent, Tune::Inherit), 0.f, 2.f) / 0.1f; // (a frame is 0.1 s)
+    inherit           = za::clamp(vr_ragdoll_inherit.value, 0.f, 2.f) / 0.1f; // (a frame is 0.1 s)
     // Beheaded (now: ragdollCutLimb): its own motion (its walk, ownMotion: a stepping monster's
     // velocity is none) kept apart from what this frame added to its velocity (the blow's knock), which a head pop scales.
     bool& own         = w.own;
@@ -1205,7 +1197,7 @@ void createRagdollParts(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
         def.position       = world->toM(drawnOrigin + turn * (dpos * r.scale));
         def.rotation       = toB3(glm::normalize(turn * drot));
         def.linearDamping  = 0.05f;
-        def.angularDamping = za::max(tune(ent, Tune::Damping), 0.f);
+        def.angularDamping = za::max(vr_ragdoll_damping.value, 0.f);
         // Its motion: the middle of its vertices from the previous frame's place to this one's, and its turn.
         glm::vec3 mid{0.f};
         for (const glm::vec3& p : bone.points)
@@ -1260,17 +1252,17 @@ void createRagdollParts(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
 // The joints, at the rig's pivots: where the parent and the child have it in this frame (between them: the
 // animation's limbs stretch a little), in each one's rest space; their frames' z the bone's rest direction (a
 // ball: its cone about it) or the hinge's axis.
-void createRagdollJoints(CreateWork& w, edict_t* ent, int num)
+void createRagdollJoints(CreateWork& w, int num)
 {
     const ragdoll::Rig*& rig                           = w.rig;
     RagdollBodies&       r                             = *w.r;
     float&               k                             = w.k;
     const auto           drawnBone                     = drawnBoneOf(w, num);
     float&               jointFriction                 = w.jointFriction;
-    jointFriction                                      = za::max(tune(ent, Tune::JointFriction), 0.f);
+    jointFriction                                      = za::max(vr_ragdoll_joint_friction.value, 0.f);
     float& stiffness                                   = w.stiffness;
-    stiffness                                          = za::max(tune(ent, Tune::JointStiffness), 0.f);
-    const float                              limitsAll = za::clamp(tune(ent, Tune::Limits), 0.05f, 3.f);
+    stiffness                                          = za::max(vr_ragdoll_joint_stiffness.value, 0.f);
+    const float                              limitsAll = za::clamp(vr_ragdoll_limits.value, 0.05f, 3.f);
     za::Array<b3JointId, ragdoll::maxBones>& joints    = w.joints;
     za::fill(joints, b3_nullJointId);
     for (int b = 0; b < r.count; b++)
@@ -1600,8 +1592,8 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     r.standMax      = vec(ent->v.maxs);
     float& mass     = w.mass;
     float& friction = w.friction;
-    mass            = za::max(tune(ent, Tune::Mass), 1.f);
-    friction        = za::max(tune(ent, Tune::Friction), 0.f);
+    mass            = qvr::box3d::detail::classMass(PR_GetString(ent->v.classname));
+    friction        = za::max(vr_ragdoll_friction.value, 0.f);
 
     s.kind = Kind::Corpse;
     markSlotActive(num);
@@ -1626,7 +1618,7 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     }
     {
         QVR_TRACY_SCOPE(tracyJoints, "ragdoll create: joints, weld");
-        createRagdollJoints(w, ent, num);
+        createRagdollJoints(w, num);
         createRagdollWeld(w, num);
     }
     {
@@ -2492,7 +2484,7 @@ void stirFrame(edict_t* ent, RagdollBodies& r)
         s.lying = now - r.born;
     }
     const float k        = r.scale / world->m2u; // rest units -> metres
-    const float friction = tune(ent, Tune::JointFriction);
+    const float friction = vr_ragdoll_joint_friction.value;
     const float force    = za::clamp(vr_knockdown_stir_force.value, 0.f, 10.f);
     for (int i = 0; i < RagdollBodies::stirMoves; ++i)
     {
@@ -2612,8 +2604,8 @@ void feedRagdoll(edict_t* ent, Slot& s)
         const float strength  = za::clamp(vr_knockdown_wiggle.value, 0.f, 3.f);
         const float pause     = za::clamp(vr_knockdown_wiggle_pause.value, 0.f, 5.f);
         const float burst     = pause == 0.f ? 1.f : za::max(0.f, za::sin(t * 6.2831853f / (pause + 1.f)));
-        const float k         = r.scale / world->m2u;           // rest units -> metres
-        const float friction  = tune(ent, Tune::JointFriction); // (one class lookup, not one per bone)
+        const float k         = r.scale / world->m2u; // rest units -> metres
+        const float friction  = vr_ragdoll_joint_friction.value;
         for (int b = 1; b < r.count; ++b)
         {
             const ragdoll::Bone& bone = r.rig->bones[b];
@@ -3305,7 +3297,7 @@ void shockRagdoll(edict_t* ent, Slot& s, float dt)
     const float   fade        = (0.45f + 0.55f * left) * x * x * (3.f - 2.f * x);
     const float   amp         = shockLimbSpeed * strength * fade;
     const float   release     = za::min(1.f, fade * 4.f); // (letting go as it ends)
-    const float   friction    = za::max(tune(ent, Tune::JointFriction), 0.f);
+    const float   friction    = za::max(vr_ragdoll_joint_friction.value, 0.f);
     float         spun = 0.f, pushed = 0.f;
     int           driven = 0, awakeParts = 0;
     const za::U32 num  = static_cast<za::U32>(r.num);

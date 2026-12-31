@@ -138,12 +138,11 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 	net->loopserver->canSend = true;
 	// Every local seat, including the host, identifies itself at connect time.
 	q_strlcpy (net->loopserver->qvrName, request->name, sizeof (net->loopserver->qvrName));
+	// Each local profile has a stable key even when allocated a different server slot.
 	if (seat > 0)
-	{
-		// split20: and a game key (next's mplows A11: a rejoin record needs one; a loopback seat's cannot be forged from
-		// the network): the seat's, so the same seat coming back gets his things again (vr_coopsave.cpp)
-		q_snprintf (net->loopserver->qvrKey, sizeof (net->loopserver->qvrKey), "local-seat%d", seat + 1);
-	}
+		q_snprintf (net->loopserver->qvrKey, sizeof (net->loopserver->qvrKey), "%.19s/%d", NET_PlayerKey (), seat + 1);
+	else
+		q_strlcpy (net->loopserver->qvrKey, NET_PlayerKey (), sizeof (net->loopserver->qvrKey));
 
 	net->loopclient->driverdata = (void *)net->loopserver;
 	net->loopserver->driverdata = (void *)net->loopclient;

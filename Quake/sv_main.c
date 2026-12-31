@@ -653,7 +653,7 @@ void SV_ConnectClient (int clientnum)
 		PR_ExecuteProgram (pr_global_struct->SetNewParms);
 		for (i=0 ; i<NUM_SPAWN_PARMS ; i++)
 			client->spawn_parms[i] = (&pr_global_struct->parm1)[i];
-		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by his name: his level-start parms
+		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by profile: his level-start parms
 		// (vr/vr_coopsave.cpp)
 		VR_StoreSpawnParms (clientnum);
 		VR_CoopRejoinParms (clientnum, NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection));
@@ -688,8 +688,7 @@ void SV_CheckForNewClients (void)
 	//
 	// init a new client structure
 	//
-		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): the name from
-		// the connect request, with slot zero reserved for the listen host
+		// QVR BEGIN: match the connection's profile to its saved slot (legacy saves used names).
 		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
 		i = VR_CoopPickSlot (NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
 		if (i < 0)

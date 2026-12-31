@@ -1519,6 +1519,16 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
 // gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-31 (physclean): the grappling hook's rope is always the physical one, hanging when slack
+    "vr_grapple_rope_sim",
+    "vr_grapple_sag",
+    // 2026-12-31 (physclean): settings of the ragdoll trigger test (vr_kdtrig_test) that nothing set
+    "vr_kdtrig_test_damage",
+    "vr_kdtrig_test_health",
+    "vr_kdtrig_test_yaw",
+    "vr_kdtrig_test_dist",
+    "vr_kdtrig_test_face",
+    "vr_kdtrig_test_aware",
     // 2026-12-31 (the Vulkan review): the models' set-up on the job threads, measured slower on the Quest and no faster on
     // the PC
     "vr_alias_jobs",
@@ -1968,6 +1978,23 @@ extern "C" int VR_RetiredCvar(const char* name)
     if (!q_strncasecmp(name, "vr_wofs_zb_", 11))
     {
         return 1;
+    }
+    // 2026-12-31 (physclean): each monster's own ragdoll settings but the mass (vr_ragdoll_<class>_<key>, all -1: the
+    // general one's value).
+    if (!q_strncasecmp(name, "vr_ragdoll_", 11))
+    {
+        for (const char* monster :
+             {"army", "knight", "ogre", "enforcer", "hknight", "dog", "wizard", "zombie", "demon", "shambler", "gremlin", "mummy", "vore", "centroid"})
+        {
+            for (const char* key :
+                 {"start", "friction", "joint_friction", "joint_stiffness", "limits", "damping", "blast", "inherit"})
+            {
+                if (!q_strcasecmp(name, va("vr_ragdoll_%s_%s", monster, key)))
+                {
+                    return 1;
+                }
+            }
+        }
     }
     // 2026-11-04 (the migration to 222): the store keys that are gone (their stand-ins with them): a config saved while
     // they were registered still carries their lines; each is dropped whole, its value setting nothing.

@@ -63,7 +63,6 @@ qcvm-push Quake/vr/vr_server.cpp 2  # manual PR_PushQCVM pair (ROUND23 A2: not o
 fixed-player Quake/vr/vr_geomodx_test.cpp 1  # Explicit prejoin loading-notice fixture with one unoccupied server slot.
 fixed-player Quake/vr/vr_levelexit.cpp 1  # The single player alone (svstatus singlePlayer: one slot): his own level change.
 fixed-player Quake/vr/vr_box3d_presstest.cpp 2  # Primary mock headset only.
-fixed-player Quake/vr/vr_box3d_striketest.cpp 2  # Primary mock headset only.
 fixed-player Quake/vr/vr_box3d_struggle.cpp 1  # Forced struggle test subject.
 fixed-player Quake/vr/vr_bullettime_server.cpp 1  # Solo meter guarded by maxclients == 1.
 fixed-player Quake/vr/vr_campaign_server.cpp 1  # Save summary uses the Quake host slot.

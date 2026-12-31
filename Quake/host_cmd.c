@@ -972,14 +972,6 @@ static void Host_SavegameRun (void)
 		return;
 	}
 
-	// QVR BEGIN: splitscreen: the level-start autosave only (as network coop plays)
-	if (!Host_SeatsMaySave (Cmd_Argv (1))) // QVR: splitscreen: the level-start autosave only (as network coop plays)
-	{
-		Con_Printf ("Can't save in splitscreen: the level-start autosave keeps the game.\n");
-		return;
-	}
-	// QVR END
-
 	if (strstr(Cmd_Argv(1), ".."))
 	{
 		Con_Printf ("Relative pathnames are not allowed.\n");
@@ -1245,7 +1237,7 @@ static void Host_Loadgame_f (void)
 		if (local) local->endLoading (); // QVR: local plaque
 		return;
 	}
-	keepclients = coopclients > 1 && sv.active && svs.maxclients == coopclients;
+	keepclients = coopclients > 1 && sv.active && svs.maxclients == coopclients && VR_CoopCanKeepClients (); // QVR
 
 	if (!keepclients)
 	{
@@ -1874,7 +1866,7 @@ static void Host_Spawn_f (void)
 			MSG_WriteAngle (&host_client->message, ent->v.angles[i], sv.protocolflags );
 	MSG_WriteAngle (&host_client->message, 0, sv.protocolflags );
 
-	VR_WriteClientSpawnState (&host_client->message); // QVR
+	VR_WriteClientSpawnState (&host_client->message, loadedslot); // QVR: includes the player's private snapshot
 	SV_WriteClientdataToMessage (sv_player, &host_client->message);
 
 	MSG_WriteByte (&host_client->message, svc_signonnum);

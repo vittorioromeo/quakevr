@@ -62,7 +62,11 @@ USER = {
 # Settings 1.1 had that are gone (vr_cvars.cpp retiredCvars: their lines dropped quietly), nothing to carry over.
 RETIRED = {"vr_particle_saturate", "vr_climb", "vr_menu_big_hl", "vr_menu_big_hl_scale", "vr_menu_flat_shortcuts", "vr_menu_fold",
            "vr_menu_group_tags", "vr_menu_hl_fit", "vr_menu_icons", "vr_menu_recolor", "vr_menu_vr_style",
-           "vr_runsetup_groups", "vr_menu_main_mods", "vr_qcexec", "vr_flat_reload"}
+           "vr_runsetup_groups", "vr_menu_main_mods", "vr_qcexec", "vr_flat_reload",
+           "vr_grapple_rope_sim", "vr_grapple_sag"}
+# (each monster's own ragdoll settings but the mass: VR_RetiredCvar)
+RETIRED_RAGDOLL = re.compile(r"vr_ragdoll_(army|knight|ogre|enforcer|hknight|dog|wizard|zombie|demon|shambler|gremlin|mummy|vore|centroid)_"
+                             r"(start|friction|joint_friction|joint_stiffness|limits|damping|blast|inherit)$")
 
 log = open(logpath, errors="replace").read()
 bad = [l for l in log.splitlines() if re.search(
@@ -76,7 +80,7 @@ for kind in ("user", "scrambled"):
     want = dict(CHANGED, **USER)  # (the scrambled config was written in the user config's session: its cl_ lines too)
     diffs = []
     for name, v in sorted(expect.items()):
-        if name in RETIRED:
+        if name in RETIRED or RETIRED_RAGDOLL.match(name):
             continue
         if name.startswith("vr_flat_key_") and name in got and re.fullmatch(re.escape(v) + r" [A-Z_]+", got[name]):
             continue  # (padflat: a flat-screen gamepad's button added once to a key list without one: fillPadDefaults)

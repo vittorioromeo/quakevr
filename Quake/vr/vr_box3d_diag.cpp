@@ -513,41 +513,6 @@ void shapes_f()
     }
 }
 
-// vr_physics_forcegrab <number | classname | props>: whether the force grab may take each (QC's
-// VR_Forcegrab_IsEligible, as the requesting player's hands search), for tests: an explosive box never.
-void forcegrabCheck_f()
-{
-    if (!sv.active || Cmd_Argc() < 2)
-    {
-        Con_Printf("usage: vr_physics_forcegrab <number | classname | props>\n");
-        return;
-    }
-    const progs::ServerVm vm;
-    const func_t          fn = qvr::progs::findFunction("VR_Forcegrab_IsEligible");
-    if (!fn)
-    {
-        Con_Printf("vr_physics_forcegrab: no VR_Forcegrab_IsEligible in the progs\n");
-        return;
-    }
-    auto* player = progs::placementPlayer(Cmd_LocalSeat());
-    if (!player)
-        return;
-    for (edict_t* e : entitiesNamed(Cmd_Argv(1)))
-    {
-        const int oldSelf      = pr_global_struct->self;
-        pr_global_struct->self = EDICT_TO_PROG(player);
-        pr_global_struct->time = qcvm->time;
-        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-        PR_ExecuteProgram(fn);
-        const bool eligible    = G_FLOAT(OFS_RETURN) != 0.f;
-        pr_global_struct->self = oldSelf;
-        Con_Printf("vr_physics_forcegrab: %d %s: %s\n",
-                   NUM_FOR_EDICT(e),
-                   PR_GetString(e->v.classname),
-                   eligible ? "may be force grabbed" : "never force grabbed");
-    }
-}
-
 // vr_physics_spawn <classname> [<distance> [<left> [<weapon> [<yaw>]]]]: a map entity made by its spawn function (a
 // key, a weapon, the biosuit, a powerup...) on the floor `distance` units (48) ahead of the first player and `left`
 // units to the left, as the map would place it there, turned as vr_test_spawn_facing says. For tests.
@@ -928,7 +893,6 @@ void startup()
     // vr_physics_mem: Box3D's memory, one line (Debug > Profiling and Memory; MP_PLAN B21's soaks).
     Cmd_AddCommand("vr_physics_mem", [] { qvr::box3d::printMemory("vr_physics_mem"); });
     Cmd_AddCommand("vr_physics_stack", stack_f);
-    Cmd_AddCommand("vr_physics_pyramid", pyramid_f);
     Cmd_AddCommand("vr_physics_list", list_f);
     Cmd_AddCommand("vr_physics_shapes", shapes_f);
     Cmd_AddCommand("vr_physics_loose", loose_f);
@@ -948,7 +912,6 @@ void startup()
     Cmd_AddCommand("vr_physics_blast", blast_f);
     Cmd_AddCommand("vr_physics_sink", sink_f);
     Cmd_AddCommand("vr_prop_press_test", pressTest_f);
-    Cmd_AddCommand("vr_prop_strike_test", strikeTest_f);
     Cmd_AddCommand("vr_physics_inlevel", inLevel_f);
     Cmd_AddCommand("vr_physics_approach", approach_f);
     Cmd_AddCommand("vr_physics_shotbench", shotBench_f);
@@ -962,10 +925,7 @@ void startup()
     Cmd_AddCommand("vr_physics_spawn", spawn_f);
     Cmd_AddCommand("vr_button_spawn", buttonSpawn_f);
     Cmd_AddCommand("vr_physics_fling", fling_f);
-    Cmd_AddCommand("vr_physics_forcegrab", forcegrabCheck_f);
     Cmd_AddCommand("vr_physics_portals", portalInfo_f);
-    Cmd_AddCommand("vr_physics_portal_sleep_test", portalSleepTest_f);
-    Cmd_AddCommand("vr_physics_gun_shapes_test", gunShapesTest_f);
     Cmd_AddCommand("vr_gun_drops_test", gunDropsTest_f);
     Cmd_AddCommand("vr_box3d_water_test", waterTest_f);
     Cmd_AddCommand("vr_box3d_float_test", floatTest_f);

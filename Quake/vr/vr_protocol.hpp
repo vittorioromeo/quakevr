@@ -235,8 +235,9 @@ enum SvcQuakeVr : int
                              // (vr_climbrope.cpp, ropephys2), as QVR_SVC_CLIMBROPE's
     QVR_SVC_PLAYERPOS2 = 65, // as QVR_SVC_PLAYERPOS, each record then [byte saturation * 100, 255 none][byte lightness
                              // * 200, 255 none]. This and PLAYERPOS are read from older demos.
-    QVR_SVC_PLAYERPOS3 = 82, // [byte count] x [byte client slot, coord3 origin]. Appearance is in PLAYERCOLOURS.
-    QVR_SVC_ROPEREST   = 66, // [short entity][byte count, 0: every piece the same, one float follows][count floats]: a
+    QVR_SVC_PLAYER_SAVE = 83, // private signon [long generation][short length][player snapshot]
+    QVR_SVC_PLAYERPOS3  = 82, // [byte count] x [byte client slot, coord3 origin]. Appearance is in PLAYERCOLOURS.
+    QVR_SVC_ROPEREST    = 66, // [short entity][byte count, 0: every piece the same, one float follows][count floats]: a
                            // climbing rope's pieces' rest lengths (units), after its QVR_SVC_CLIMBROPE when they changed,
                            // every 0.5 s and in the spawn message; the client lays its drawn links and braid by them
                            // (vr_climbrope.cpp, chainbunch3; a demo without it: each piece's longest seen, as before)

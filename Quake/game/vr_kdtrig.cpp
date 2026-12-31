@@ -252,9 +252,7 @@ float VR_KdTrig_Match (float i, Ent e, Ent inflictor, Ent attacker, float xDamag
 			return 0.0f;
 		}
 		float range = qbi::max_ (1.0f, qvr::vr_kdtrig_shotgun_range.value);
-		float dist = G->vr_kdt_test_dist > 0.0f
-		                 ? G->vr_kdt_test_dist
-		                 : qbi::vlen (G->vr_hr_at - (E (attacker)->origin + E (attacker)->view_ofs));
+		float dist = qbi::vlen (G->vr_hr_at - (E (attacker)->origin + E (attacker)->view_ofs));
 		float ref = qbi::max_ (1.0f, qvr::vr_kdtrig_shotgun_pellets.value);
 		t4 = dist > range;
 		if (!QI (t4))
@@ -594,8 +592,7 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	{
 		qc::VR_KdTrig_Init ();
 	}
-	float dmg = G->vr_kdt_test_strength > 0.0f ? G->vr_kdt_test_strength
-	                                           : (G->vr_kdt_test_damage > 0.0f ? G->vr_kdt_test_damage : take);
+	float dmg = G->vr_kdt_test_damage > 0.0f ? G->vr_kdt_test_damage : take;
 	qc::VR_HitReact_Where (targ, inflictor, attacker);
 	glm::vec3 dir = G->vr_hr_dir;
 	dir.z = 0.0f;
@@ -1633,15 +1630,6 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 	bi::setorigin (Ent (m), at);
 	v0 = glm::vec3 (0.0f, 1.0f, 0.0f) * bi::vectoyaw (E (pl)->origin - at);
 	Ent (m).set (&qfields::angles, v0);
-	if (qvr::vr_kdtrig_test_yaw.value != 0.0f)
-	{
-		Ent (m).set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * (qvr::vr_kdtrig_test_yaw.value + 180.0f));
-	}
-	// (facing away: hit from behind)
-	if (qvr::vr_kdtrig_test_face.value == 1.0f)
-	{
-		QSETF (m, fld::angles_y, 423929, E (m)->angles.y + 180.0f);
-	}
 	float k = G->vr_kdt_spawn_grunt != 0.0f ? 0.0f : qvr::vr_kdtrig_test_class.value;
 	switch (qcpp_case (k))
 	{
@@ -1682,17 +1670,6 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 			qc::monster_army ();
 			break;
 	}
-	float h = qvr::vr_kdtrig_test_health.value;
-	if (h > 1.0f)
-	{
-		Ent (m).set (&qfields::health, h);
-		Ent (m).set (&qfields::max_health, h);
-	}
-	else if (h > 0.0f)
-	{
-		Ent (m).set (&qfields::max_health, E (m)->max_health > 0.0f ? E (m)->max_health : E (m)->health);
-		Ent (m).set (&qfields::health, qbi::max_ (1.0f, qbi::ceil (E (m)->max_health * h)));
-	}
 	G->self = Ent (oldSelf);
 	return Ent (m);
 }
@@ -1707,14 +1684,6 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	glm::vec3 dir = chest - eye;
 	dir.z = 0.0f;
 	dir = qbi::normalize (dir);
-	float yaw = qvr::vr_kdtrig_test_yaw.value;
-	if (yaw != 0.0f)
-	{
-		dir = (glm::vec3 (1.0f, 0.0f, 0.0f) * qbi::cos (yaw * 0.0174532998f)) +
-		      (glm::vec3 (0.0f, 1.0f, 0.0f) * qbi::sin (yaw * 0.0174532998f));
-	}
-	G->vr_kdt_test_dist = qvr::vr_kdtrig_test_dist.value;
-	G->vr_kdt_test_strength = qvr::vr_kdtrig_test_damage.value;
 	int oldSelf = G->self.ofs ();
 	G->self = pl;
 	if ((xMode == 1.0f) || (xMode == 2.0f))
@@ -1751,7 +1720,7 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	}
 	else if (xMode >= 8.0f)
 	{
-		best.set (&qfields::enemy, Ent (qvr::vr_kdtrig_test_aware.value != 0.0f ? pl.ofs () : G->world.ofs ()));
+		best.set (&qfields::enemy, pl);
 		switch (qcpp_case (xMode))
 		{
 			case 8:
@@ -1799,8 +1768,6 @@ void VR_KdTrig_TestHit (Ent pl, Ent best, float xMode)
 	}
 	qc::VR_Hit_End ();
 	G->vr_kdt_test_damage = 0.0f;
-	G->vr_kdt_test_strength = 0.0f;
-	G->vr_kdt_test_dist = 0.0f;
 	G->self = Ent (oldSelf);
 }
 

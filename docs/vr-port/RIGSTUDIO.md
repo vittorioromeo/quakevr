@@ -549,31 +549,9 @@ rigstudio_test`), then `vr_agrunt_test 82` (`vrtesthall`; those keys measured on
 load's frames 3 and 7: each keyed bone drawn against its key, `vr_rig2anim_check`; ends on `rig2anim check: N passed, M
 failed`). `vr_agrunt_test 81` checks the taunt's shout event (0.6 s) and end (1.6 s).
 
-### Shared poses (`poses_from`)
-
-Two authored rigs with the same bones can share one set of the studio's data: named poses, override tracks and
-sequences. A `poses_from <model>` line in a rig's `rig2.txt` (after the header comments; `make_rig2.py`'s config key
-`poses_from` writes it) makes that model's files its own: `rigdata::filesBase` gives the named model's base for every
-read and write (`rigs/<that>.rig2anim.txt`, `anims/<that>/`). It is used only while both rigs have the same bones (count,
-names, parents, joint types: `rig2::sameBones`; their pivots, limits and weights may differ); otherwise the console says
-`poses_from ...: not the same bones ...: its own poses` and the model keeps its own files. One level: the named model's
-own `poses_from` is not followed. The keys are written in each bone's own frame (a ball's Swing X / Swing Y / Twist, a
-hinge's bend), so the same numbers turn the same joints on either rig, each about its own pivots and axes.
-
-- **Today**: no rig uses it. AD's crossbow knight said `poses_from progs/vrdguard.mdl` until 2026-12-03 (the author:
-  "completely make the two humanoid rigs/poses separate"): his files are his own now (`vrdcrossbow.rig2anim.txt`,
-  `anims/vrdcrossbow/`, copied from the death guard's as they were), as are his pose keys, grips and IK stretch (the
-  Pose Studio Data's kinds AD Death Guard and AD Crossbow Knight). `vr_rigdata_share_test` checks the two stay apart.
-- **In the studio** the menu bar says `poses shared with <the others> (files: <base>)` beside the subject. Save on
-  either writes the shared files (their `model` line the master's). An edit is published to the other models on those
-  files at once (`rigdata::publish`: written on the subject's rig, read on theirs), unsaved too; a model first drawn
-  later takes the data a sharer has; Revert reads the files again for all of them.
-- The armed humanoids' pose keys and grips (the Pose Studio Data window) are another matter: they are per kind.
-- Test: `vr_rigdata_share_test [keep]` (needs AD mounted: `vr_campaign_native ad;map e1m1;vr_rigdata_share_test`; ends
-  on `rigdata share: N passed, M failed`; its own folder `rigstudio_test_share`, put back after): AD's death guard and
-  crossbow knight each have their own files, equal at the start; an edit, a save and a read of one leave the other as it
-  is, both ways; the bones' guard (a joint changed: not shared) still holds. `keep` leaves its edits for a look;
-  `vr_rigdata_reload` clears them.
+Every rig has its own files: AD's crossbow knight and death guard too (`vrdcrossbow.rig2anim.txt`, `anims/vrdcrossbow/`),
+as their pose keys, grips and IK stretch are their own (the Pose Studio Data's kinds AD Death Guard and AD Crossbow
+Knight; `vr_adunshare_test` checks those).
 
 ## Limits and rough edges
 

@@ -2901,7 +2901,8 @@ void SaveData_Fill (savedata_t *save)
 	VR_SaveContext (save->vrcontext, sizeof (save->vrcontext), title, save->time); // QVR: the campaign, the map package, the titles
 	VR_SaveVisualLines (&save->vrdecals, &save->vrwet, &save->vrfx); // QVR: null on dedicated hosts
 	save->vrbrushes = VR_SaveBrushLines (); // QVR: the runtime brushes (vr/vr_brushes.cpp)
-	save->vrcoop = VR_SaveCoopLines (); // QVR: a coop game's per-player blocks (vr/vr_coopsave.cpp)
+	save->vrformat = svs.maxclients > 1 ? VR_SAVE_FORMAT : VR_SAVE_FORMAT_SINGLE;
+	save->vrcoop = VR_SaveCoopLines (); // QVR: per-player records in every mode (vr/vr_coopsave.cpp)
 	save->vrpermanent = VR_SavePermanentLines (); // QVR: the map's permanent entities (vr/vr_permanent.cpp)
 	// QVR END
 
@@ -3029,7 +3030,7 @@ void SaveData_WriteHeader (savedata_t *save)
 		fprintf (save->file, "%s\n", save->lightstyles[i]);
 
 	// QVR BEGIN: the build, the format and the model list (comments: COM_Parse skips them; VR_ReadSaveInfo reads them)
-	fprintf (save->file, "// qvr_save %d progs %04x build %s\n", save->vrcoop && *save->vrcoop ? VR_SAVE_FORMAT : VR_SAVE_FORMAT_SINGLE,
+	fprintf (save->file, "// qvr_save %d progs %04x build %s\n", save->vrformat, // QVR
 		save->progscrc, VR_BuildVersion ());
 	for (i = 1; i <= save->nummodels; i++)
 		fprintf (save->file, "// qvr_model %d %s\n", i, save->models[i]);
@@ -3042,7 +3043,7 @@ void SaveData_WriteHeader (savedata_t *save)
 	if (save->vrdecals)
 		fputs (save->vrdecals, save->file); // QVR: // qvrdecals and qvrd lines: the permanent decals
 	if (save->vrcoop)
-		fputs (save->vrcoop, save->file); // QVR: // qvr_coop and qvr_coopslot lines: the players' blocks
+		fputs (save->vrcoop, save->file); // QVR: player snapshots and co-op slots
 	if (save->vrwet)
 		fputs (save->vrwet, save->file); // QVR: // qvrwet lines: what is wet
 	if (save->vrpermanent)

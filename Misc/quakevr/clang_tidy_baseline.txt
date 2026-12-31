@@ -113,7 +113,6 @@ Quake/vr/vr_box3d_ragdoll.cpp misc-unused-parameters 1
 Quake/vr/vr_box3d_ragdoll.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_ragparts.cpp readability-simplify-boolean-expr 2
 Quake/vr/vr_box3d_step.cpp readability-simplify-boolean-expr 2
-Quake/vr/vr_box3d_striketest.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_box3d_struggle.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_brushes.cpp readability-simplify-boolean-expr 1
 Quake/vr/vr_brushes_model.cpp modernize-concat-nested-namespaces 1
