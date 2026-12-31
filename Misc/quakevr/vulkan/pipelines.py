@@ -21,7 +21,7 @@ from qvrtest import KIT  # noqa: E402
 ROOT = KIT + "/bases/vulkan_golden"
 OUT = os.path.normpath(HERE + "/../../../Quake/shaders/pipelines.txt")
 DEBUG_SCENES = {"world_debug"}
-GROUPS = ("start", "play", "quest", "debug")
+GROUPS = ("start", "play", "quest", "mobile", "debug")
 
 ZERO, ONE, SA, ISA, SC, ISC, DC, IDA = "0x0", "0x1", "0x302", "0x303", "0x300", "0x301", "0x306", "0x305"
 ADD, MIN, MAX, REVSUB = "0x8006", "0x8007", "0x8008", "0x800B"
@@ -167,8 +167,9 @@ HEAD = """\
 #
 # group     start: the loading picture and the menu. play: a PC's game. quest: a Quest's (the ES profile and the Standalone
 #           preset's settings, recorded on a PC: there the eyes went through the composite, so the direct path, the
-#           world drawn straight into the eye's picture, is NOT in here: the port records it on the headset). debug: debug views. A Quest makes start and quest, a PC start and play;
-#           what both draw stands in both.
+#           world drawn straight into the eye's picture, is NOT in here: the port records it on the headset). mobile: what
+#           no Standalone preset draws (by_hand in pipelines.py). debug: debug views. A Quest makes start and quest, and
+#           mobile once a frame needs it; a PC start and play, under -vkmobile start, quest and mobile.
 # settings  the settings word (programs.txt's `setting` bits: what the Quest's presets leave out of a shader); "-": none, 0
 # planes    the clip planes that apply: 0 a light's exit, 1 a teleporter's half, 2 the relief's split; "-": none
 # state     blend|colours written|flags|vertex layout|topology's class (qvk.h's names, without QVK_). Cull, front face, depth
@@ -218,7 +219,7 @@ def make(a):
                 continue
             debug = v[1] <= DEBUG_SCENES
             if not (debug and group == "quest"):
-                rows.append(("debug" if debug else group, key, v))
+                rows.append(("debug" if debug else "mobile" if group == "quest" and by_hand(key[0], key[1], key[4]) else group, key, v))
     rows.sort(key=lambda r: (GROUPS.index(r[0]), r[1]))
     width = [min(max(len(r[1][i]) for r in rows), 90) for i in range(5)]  # (a few names are far longer)
     lines = [HEAD.format(date=time.strftime("%Y-%m-%d"))]
@@ -245,6 +246,27 @@ def vertex_names():
     return set(VERTICES.values())
 
 
+RETRO_READERS = re.compile(r"alias(_opaque|_plain|_gore|_skin|_lean|_min)?|world(_(unlit|pdo|decal|boughs)\w*)?")
+VOLUME = re.compile(r"light_shafts|sun_volume\w*")
+
+
+def by_hand(program, settings, target):
+    """A headset's line that none of its Standalone presets draws: the group `mobile`, not `quest`."""
+    name, word = program.partition("[")[0], 0 if settings == "-" else int(settings, 16)
+    if RETRO_READERS.fullmatch(name):
+        off = 1 << 5 if "POSEVERTTYPE=2" in program else 1 << 5 | 1 << 6  # NO_RETROLIGHT; NO_RETRO, which that form doesn't read
+        if word & off != off:
+            return True
+    if VOLUME.fullmatch(name) or "/r80" in target:  # the sun's volume and shafts (ambshafts::allowed)
+        return True
+    # An eye drawn straight into the headset's image without foveation. (A wound's skin has the same shape.)
+    kind, _, shape = target.partition(":")
+    if kind not in ("scene", "eye") or re.search(r"/(map|rate)\b", shape):
+        return False
+    steps = shape.split(">")
+    return steps[0].startswith("RGBA8/D24S8/") or (len(steps) > 1 and re.match(r"RGBA8/-/x\d+/r1?1/", steps[-1]) is not None)
+
+
 def faults(words, vertices):
     """Check the six pipeline fields and the optional warm-up priority."""
     if len(words) == 7 and words[6] != "first":
@@ -257,6 +279,8 @@ def faults(words, vertices):
         out.append("the program's brackets")
     if not re.fullmatch(r"-|0x[0-9a-f]+", settings):
         out.append(f"settings {settings}")
+    elif group in ("quest", "mobile") and (group == "mobile") != by_hand(program, settings, target):
+        out.append("no Standalone preset draws it: group mobile" if group == "quest" else "a Standalone preset draws it: group quest")
     if target == "dispatch":
         return out + ([] if planes == state == "-" else ["a dispatch has no planes and no state"])
     if not re.fullmatch(r"-|[0-7](\+[0-7])*", planes):
