@@ -45,6 +45,14 @@ struct FlightPersistent
     glm::vec3 at{}, vel{}, spin{}, launch{};
     glm::quat rot{1.f, 0.f, 0.f, 0.f}, from{1.f, 0.f, 0.f, 0.f};
 };
+// Only elapsed durations survive a save. Game time and the manual recall
+// counter are local to the running client.
+struct SavedFlight
+{
+    FlightPersistent motion;
+    float            age, rest, returning;
+};
+
 struct FlightTransient
 {
     double   last{}, landed{-1}, recall{-1}, released{};

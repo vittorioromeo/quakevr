@@ -71,8 +71,12 @@ For example, the headset crouch toggle and eased height live together in
 last update time and test counters. Adding a supported value to the
 persistent struct includes it in both directions in all game modes that
 use that section. Zancle's `za::rfl::forEachField` walks the members in
-declaration order. `vr_player_fields.hpp` defines their on-disk encodings
+declaration order. `vr_save_fields.hpp` defines their on-disk encodings
 and rejects unsupported types such as pointers at compile time.
+
+Moss burns, strand cuts and web cuts use the same visitor. Their encoded
+sizes are checked at compile time. The owner still validates counts, shifts
+times and restores damage to the map.
 
 For a new control, declare the persistent struct in `vr_player_controls.hpp`.
 Its `capture()` copies the whole persistent state and normalizes values such
@@ -81,6 +85,12 @@ state and rebuilds any derived values. Register the type, stable section
 tag and input mode once in `vr_savefx.cpp`. Equipment uses the same member
 visitor inside the gear table's versioned sections. Optional trip and
 flight records are present only when the corresponding action is active.
+
+The compiler runs the writer against a byte counter for both input modes.
+Each total includes section headers, versions and optional gear data. A
+conditional field must visit its longest form for `savefx::MaxBytes`, as
+the lighter trip does in `vr_gear_save.hpp`. Both totals must fit
+`PlayerSnapshot::capacity`. The runtime bounds check remains in place.
 
 Every player tag must have exactly one registration. The compiler checks
 coverage across both tables. Choosing which state persists and preserving

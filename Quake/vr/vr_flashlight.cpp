@@ -40,7 +40,7 @@
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 
 #include "vr_flashlight.hpp"
-#include "vr_player_fields.hpp"
+#include "vr_gear_save.hpp"
 #include "vr_player_state.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
 #include "vr_lighter.hpp"
@@ -464,15 +464,6 @@ constexpr int keyLamp     = -0x0F1A53;
 constexpr int soundEntity = -0x0F1A54; // its clicks' (heard from the lamp, not the head)
 constexpr int keyOthers   = -0x0F1B00; // the other players' torches' (drawOther: three a player, down from here)
 
-enum class Mode : za::U8
-{
-    Mounted,
-    Held,
-    Returning,
-    OnGun, // clipped under the barrel of the gun in st().gunHand
-    OnHead // round 21: clipped at a temple (st().headSide), a head torch
-};
-
 struct Pose
 {
     glm::vec3 pos{0.f};
@@ -486,15 +477,6 @@ struct GunSpot
     float out{0.f};
 };
 
-struct LampPersistent
-{
-    bool               on{};
-    Mode               mode{Mode::Mounted};
-    int                holder{-1}, gunHand{-1}, gunSlot{-1};
-    float              headSide{-1.f};
-    za::Array<bool, 2> overhead{};
-    int                releasedBy{-1};
-};
 struct LampTransient
 {
     Pose pose; // as last placed
@@ -3780,7 +3762,7 @@ void savePlayer(savefx::Writer& w)
     const auto& lamp  = st();
     auto        saved = lamp.persistent();
     w.u8(3);
-    player::fields(w, saved);
+    savefx::fields(w, saved);
     if (saved.mode == Mode::Returning)
         lamp.flight.save(w);
 }
@@ -3790,7 +3772,7 @@ void restorePlayer(savefx::Reader& r)
     const auto     version = r.u8();
     LampPersistent saved;
     if (version == 3)
-        player::fields(r, saved);
+        savefx::fields(r, saved);
     else if (version == 1 || version == 2)
     {
         // Version 1 stored only flight. Version 2 used the solo transition bits.

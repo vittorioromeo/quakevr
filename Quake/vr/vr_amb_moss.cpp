@@ -66,7 +66,7 @@
 #include "vr_physsound.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
-#include "vr_savefx.hpp"
+#include "vr_save_fields.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapons.hpp"
 #include "vr_weather.hpp"
@@ -2611,17 +2611,13 @@ float strandBurn(const glm::vec3& root)
 // u32 burns, each: pos (3 f32), radius, time (cl.time); u32 chunks with cuts, each: i32 cx, i32 cy, u64 the strands'
 // hash, u32 cuts, each: u32 the strand's index, f32 the share left.
 
+static_assert(savefx::maxBytes<Burn>() == 20 && savefx::maxBytes<StrandCut>() == 8);
+
 void saveFx(savefx::Writer& w)
 {
     w.u32(static_cast<za::U32>(state.burns.size()));
     for (const Burn& b : state.burns)
-    {
-        w.f32(b.pos.x);
-        w.f32(b.pos.y);
-        w.f32(b.pos.z);
-        w.f32(b.radius);
-        w.f32(b.time);
-    }
+        savefx::fields(w, b);
     za::U32 chunks = 0;
     for (const auto& [key, kept] : state.cutsKept)
     {
@@ -2639,10 +2635,7 @@ void saveFx(savefx::Writer& w)
         w.u64(kept.hash);
         w.u32(static_cast<za::U32>(kept.cuts.size()));
         for (const StrandCut& s : kept.cuts)
-        {
-            w.u32(s.index);
-            w.f32(s.left);
-        }
+            savefx::fields(w, s);
     }
 }
 
@@ -2656,11 +2649,8 @@ bool loadFx(savefx::Reader& r, const float shift)
     for (za::U32 i = 0; i < burns && r.ok; ++i)
     {
         Burn b;
-        b.pos.x  = r.f32();
-        b.pos.y  = r.f32();
-        b.pos.z  = r.f32();
-        b.radius = r.f32();
-        b.time   = r.f32() + shift;
+        savefx::fields(r, b);
+        b.time += shift;
         state.burns.pushBack(b);
     }
     const za::U32 chunks = r.u32();
@@ -2681,9 +2671,10 @@ bool loadFx(savefx::Reader& r, const float shift)
         k.cuts.clear();
         for (za::U32 j = 0; j < n && r.ok; ++j) // (a truncated save: stopped at its end, not n junk cuts)
         {
-            const za::U32 index = r.u32();
-            const float   left  = r.f32();
-            k.cuts.pushBack(StrandCut{index, za::clamp(left, 0.f, 1.f)});
+            StrandCut cut;
+            savefx::fields(r, cut);
+            cut.left = za::clamp(cut.left, 0.f, 1.f);
+            k.cuts.pushBack(cut);
         }
     }
     return r.ok;

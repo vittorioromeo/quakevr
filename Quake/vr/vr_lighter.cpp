@@ -27,7 +27,7 @@
 #include "host.h"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
-#include "vr_player_fields.hpp"
+#include "vr_gear_save.hpp"
 #include "vr_player_state.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
@@ -54,37 +54,6 @@ namespace qvr::lighter
 {
 namespace
 {
-// Both trips use the same reach. At the clip, change ownership once and
-// let the normal hand pose (including a newly selected weapon) take over.
-struct TripPayload
-{
-    bool  stow{}, returning{};
-    float reach{};
-    int   impulse{}, wheelHand{-1}, key{};
-};
-struct Trip final : TripPayload
-{
-    za::I8 hand{-1};
-};
-
-// A stowed lighter has no trip payload on disk. Both directions visit
-// exactly the same fields, including any future members of TripPayload.
-template <class Stream>
-void fields(Stream& io, Trip& trip)
-{
-    player::fields(io, trip.hand);
-    if (trip.hand >= 0)
-        player::fields(io, static_cast<TripPayload&>(trip));
-}
-
-struct LighterPersistent
-{
-    za::I8 hand{-1};
-    bool   open{}, fire{}, strike{};
-    float  lid{}, wait{};
-    Trip   trip;
-    bool   loose{};
-};
 struct LighterTransient
 {
     bool               hover[2]{}, armed{}, consumed[2][2]{};
@@ -233,7 +202,7 @@ void save(savefx::Writer& w)
     w.u8(1);
     auto saved = t.persistent();
     saved.wait = static_cast<float>(za::max(0., t.swapGrace - vr_gametime));
-    player::fields(w, saved);
+    savefx::fields(w, saved);
     if (t.loose)
         t.flight.save(w);
 }
@@ -243,7 +212,7 @@ void restore(savefx::Reader& r)
     if (r.u8() != 1 || !enabled())
         return;
     State t{};
-    player::fields(r, t.persistent());
+    savefx::fields(r, t.persistent());
     if (!r.ok || t.trip.wheelHand < -1 || t.trip.wheelHand > 1 ||
         !(t.lid >= 0 && t.lid <= 1 && t.trip.reach >= 0 && t.trip.reach <= 1 && t.wait >= 0 && t.wait <= 0.35f))
         return;

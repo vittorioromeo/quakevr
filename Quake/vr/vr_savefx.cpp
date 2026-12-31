@@ -30,7 +30,7 @@
 #include "vr_api_core.h"
 #include "vr_flatplay.hpp"
 #include "vr_player_controls.hpp"
-#include "vr_player_fields.hpp"
+#include "vr_save_fields.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 
@@ -622,6 +622,7 @@ void checkPlayerFields()
     {
         const char* label{};
     };
+    static_assert(maxBytes<Persistent>() == 15);
     player::State<Persistent, Transient> from{}, to{};
     from.on              = true;
     from.stance.proneLin = 0.5f;
@@ -629,16 +630,26 @@ void checkPlayerFields()
     to.label             = TEST_NAME;
     za::Vector<za::U8> bytes;
     Writer             w{bytes};
-    player::fields(w, from.persistent());
+    savefx::fields(w, from.persistent());
     Reader r{bytes.data(), bytes.data() + bytes.size(), true};
-    player::fields(r, to.persistent());
+    savefx::fields(r, to.persistent());
     check(r.ok && r.p == r.end && to.on && to.stance.proneLin == 0.5f && to.count == 0x1234 && to.label == TEST_NAME,
           "nested player values restored without touching transient state");
     check(bytes.size() == 15 && bytes[11] == 0x34 && bytes[12] == 0x12, "player fields use the stable unpadded layout");
     bytes[0] = 2;
     r        = {bytes.data(), bytes.data() + bytes.size(), true};
-    player::fields(r, to.persistent());
+    savefx::fields(r, to.persistent());
     check(!r.ok, "invalid player boolean rejected");
+
+    // Exercise both optional payloads even when no gear is equipped.
+    lighter::LighterPersistent lighterRecord{};
+    lighterRecord.trip.hand = 1;
+    magholster::SavedFlight flight{};
+    bytes.clear();
+    w.u8(1);
+    fields(w, lighterRecord);
+    fields(w, flight);
+    check(bytes.size() == gearNet::table[gearNet::Lighter].state.maxBytes, "snapshot budget includes a trip and a flight");
 }
 
 QVR_DEBUG_CMD void test_f()
@@ -706,10 +717,11 @@ struct Control
     };
     Section tag;
     Mode    mode;
+    int     maxBytes;
     void (&save)(Writer&);
     void (&restore)(Reader&);
 
-    bool applies(bool flat) const
+    constexpr bool applies(bool flat) const
     {
         return mode == Both || mode == (flat ? Flat : Headset);
     }
@@ -719,14 +731,14 @@ template <class T>
 void saveControl(Writer& w)
 {
     T saved = T::capture();
-    player::fields(w, saved);
+    savefx::fields(w, saved);
 }
 
 template <class T>
 void restoreControl(Reader& r)
 {
     T saved{};
-    player::fields(r, saved);
+    savefx::fields(r, saved);
     if (r.ok && r.p == r.end)
         saved.apply();
 }
@@ -734,7 +746,7 @@ void restoreControl(Reader& r)
 template <class T>
 constexpr Control control(Section tag, Control::Mode mode)
 {
-    return {tag, mode, saveControl<T>, restoreControl<T>};
+    return {tag, mode, 1 + maxBytes<T>(), saveControl<T>, restoreControl<T>};
 }
 
 constexpr Control controls[]{
@@ -765,6 +777,21 @@ static_assert(
     return true;
 }(),
     "Each player section needs exactly one gear or control codec");
+
+// One version byte and a tag + u16 length per included section. Check
+// each input mode separately, including optional trips and both flights.
+constexpr int snapshotBytes(bool flat)
+{
+    int bytes = 1;
+    for (const auto& c : controls)
+        if (c.applies(flat))
+            bytes += 3 + c.maxBytes;
+    for (const auto& g : gearNet::table)
+        bytes += 3 + g.state.maxBytes;
+    return bytes;
+}
+static_assert(snapshotBytes(true) <= PlayerSnapshot::capacity && snapshotBytes(false) <= PlayerSnapshot::capacity,
+              "Persistent player state exceeds snapshot capacity");
 
 struct PlayerChannel
 {

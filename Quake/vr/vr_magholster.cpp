@@ -2,7 +2,7 @@
 
 #include "vr_framestep.hpp"
 #include "vr_magholster.hpp"
-#include "vr_player_fields.hpp"
+#include "vr_save_fields.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_seat.hpp"
@@ -919,27 +919,19 @@ static void reelSound(const glm::vec3& at)
     }
 }
 
-// Only elapsed durations survive a save. Game time and the manual recall
-// counter are local to the running client.
-struct SavedFlight
-{
-    FlightPersistent motion;
-    float            age, rest, returning;
-};
-
 void Flight::save(savefx::Writer& w) const
 {
     SavedFlight saved{*this,
                       static_cast<float>(vr_gametime - released),
                       landed < 0 ? -1.f : static_cast<float>(vr_gametime - landed),
                       recall < 0 ? -1.f : static_cast<float>(vr_gametime - recall)};
-    player::fields(w, saved);
+    savefx::fields(w, saved);
 }
 
 bool Flight::restore(savefx::Reader& r)
 {
     SavedFlight saved{};
-    player::fields(r, saved);
+    savefx::fields(r, saved);
     const auto& [motion, age, rest, returning] = saved;
     if (!r.ok || !(age >= 0 && age < 1e9f && rest >= -1 && rest <= age && returning >= -1 && returning <= age))
         return false;

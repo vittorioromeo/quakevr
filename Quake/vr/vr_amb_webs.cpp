@@ -55,7 +55,7 @@
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
-#include "vr_savefx.hpp"
+#include "vr_save_fields.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_weapons.hpp"
@@ -3438,20 +3438,7 @@ const char* pageLine(const int line)
 namespace
 {
 
-void putVec(savefx::Writer& w, const glm::vec3& v)
-{
-    w.f32(v.x);
-    w.f32(v.y);
-    w.f32(v.z);
-}
-
-[[nodiscard]] glm::vec3 getVec(savefx::Reader& r)
-{
-    const float x = r.f32();
-    const float y = r.f32();
-    const float z = r.f32();
-    return glm::vec3{x, y, z};
-}
+static_assert(savefx::maxBytes<Cut>() == 73);
 
 void putDamage(savefx::Writer& w, const Web& web)
 {
@@ -3462,32 +3449,19 @@ void putDamage(savefx::Writer& w, const Web& web)
     if (what & 1u)
     {
         w.f32(web.tearT);
-        putVec(w, web.tearAt);
+        savefx::fields(w, web.tearAt);
         w.f32(web.tearR);
-        putVec(w, web.tearDir);
+        savefx::fields(w, web.tearDir);
     }
     if (what & 2u)
     {
         w.f32(web.burnT);
-        putVec(w, web.burnAt);
+        savefx::fields(w, web.burnAt);
     }
     const int n = za::clamp(static_cast<int>(web.cutCount), 0, MAX_CUTS);
     w.u8(static_cast<za::U8>(n));
     for (int i = 0; i < n; ++i)
-    {
-        const Cut& c = web.cuts[i];
-        putVec(w, c.a);
-        putVec(w, c.b);
-        putVec(w, c.dir);
-        putVec(w, c.perp);
-        w.f32(c.t);
-        w.f32(c.lastT);
-        w.f32(c.gap);
-        w.f32(c.reach);
-        w.f32(c.slack);
-        w.f32(c.open);
-        w.u8(c.hole ? 1u : 0u);
-    }
+        savefx::fields(w, web.cuts[i]);
 }
 
 // A saved time on the loaded game's clock (a set time stays set: >= 0).
@@ -3552,15 +3526,15 @@ bool loadFx(savefx::Reader& r, const float shift)
         const za::U8 what = r.u8();
         if (what & 1u)
         {
-            web.tearT   = shifted(r.f32(), shift);
-            web.tearAt  = getVec(r);
-            web.tearR   = r.f32();
-            web.tearDir = getVec(r);
+            web.tearT = shifted(r.f32(), shift);
+            savefx::fields(r, web.tearAt);
+            web.tearR = r.f32();
+            savefx::fields(r, web.tearDir);
         }
         if (what & 2u)
         {
-            web.burnT  = shifted(r.f32(), shift);
-            web.burnAt = getVec(r);
+            web.burnT = shifted(r.f32(), shift);
+            savefx::fields(r, web.burnAt);
         }
         web.gone    = (what & 4u) != 0;
         const int n = r.u8();
@@ -3571,18 +3545,10 @@ bool loadFx(savefx::Reader& r, const float shift)
         web.cutCount = static_cast<za::U8>(n);
         for (int c = 0; c < n; ++c)
         {
-            Cut& cut  = web.cuts[c];
-            cut.a     = getVec(r);
-            cut.b     = getVec(r);
-            cut.dir   = getVec(r);
-            cut.perp  = getVec(r);
-            cut.t     = shifted(r.f32(), shift);
-            cut.lastT = shifted(r.f32(), shift);
-            cut.gap   = r.f32();
-            cut.reach = r.f32();
-            cut.slack = r.f32();
-            cut.open  = r.f32();
-            cut.hole  = r.u8() != 0;
+            Cut& cut = web.cuts[c];
+            savefx::fields(r, cut);
+            cut.t     = shifted(cut.t, shift);
+            cut.lastT = shifted(cut.lastT, shift);
         }
         if (!r.ok)
         {
