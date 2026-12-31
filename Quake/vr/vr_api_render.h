@@ -40,8 +40,7 @@ struct r_view_s;    // (r_passes.h)
 #define QVR_SSBO_BINDING_BARRELMASK 15
 #define QVR_SSBO_BINDING_HUMMASK    4
 
-// johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's; aliaspool2: vr_aliasprep.cpp
-// keeps the ones run ahead)
+// johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's)
 typedef struct
 {
     short  pose1;
@@ -70,17 +69,11 @@ extern "C"
     int  VR_RenderingEye(void);           // forces the post-process path while rendering an eye
     qvk_image VR_PostProcessTarget(void); // R_PostProcess: the image it writes (0: the window's, or the eyes' resample target)
     void VR_OverrideProjection(float matrix[16]); // R_SetFrustum: the eye's asymmetric projection
-    void VR_DebugAliasBatchesBegin(void); // R_DrawEntitiesOnList's opaque pass: its alias batches numbered from 0 (questperf2)
-    int VR_DebugAliasBatchDrawn(int* probe);           // R_FlushAliasInstances: this opaque batch is drawn
-                                                       // (vr_debug_alias_first/_count); *probe: the LRZ probe after it
-    int VR_DebugAliasLrz(void);                        // R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
-    int VR_DebugArmourBatch(const struct entity_s* e); // ... vr_debug_armour on this batch: -1 not drawn, else
-                                                       // vr_debug_alias_lrz bits added (questspikes5)
-    int VR_SampleShading(void);                        // allow per-sample shading with MSAA (vr_gl_sample_shading)
+    int  VR_DebugAliasLrz(void);                  // R_FlushAliasInstances: vr_debug_alias_lrz's bits (questperf2)
+    int  VR_SampleShading(void);                  // allow per-sample shading with MSAA (vr_gl_sample_shading)
     // shootlights2: the brush models drawn this frame (their entities): where each is, for the broken lamps on a door,
     // a lift or a rising pillar to move with it (vr_shootlights_client.cpp).
     void VR_ShootlightsBrushEntities(struct entity_s** ents, int count);
-    void VR_LrzProbe(int point); // R_RenderScene: vr_debug_lrz_probe's quads at this point of an eye's scene (Debug > Profiling)
     struct r_view_s;
     void VR_ViewSetup(const struct r_view_s* v); // R_SetupView: `v` is drawn next: an eye's own r_refdef again (vr_stereo.cpp)
     void VR_DebugViewTrace(int multiview); // R_SetupView: vr_debug_views (vr_viewtrace.cpp)
@@ -401,21 +394,8 @@ extern "C"
     void VR_AnimSmoothKeepClear(void);
     int  VR_AnimSmoothKeep(int channel, int first, int count);
     int  VR_AnimSmoothReplay(int channel, int kept, int count, int newbatch);
-    // aliaspool (vr_aliasprep.cpp, vr_alias_jobs): R_DrawAliasModels' list run ahead on the job pool (Begin), the model
-    // being set up now (Select: its index, -1 none), done (End); a batch's instance rows into vr_alias_rows_hash
-    void VR_AliasPrepBegin(entity_t** ents, int count);
-    void VR_AliasPrepSelect(int index);
-    void VR_AliasPrepEnd(void);
     int  VR_DrawnLerpWatching(void); // vr_drawnlerp_watch needs samples of hidden models too
-    // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
-    // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
-    // VR_AliasTransformChecked) with the one worked out on the main thread
-    int VR_AliasTransformTake(const entity_t* e, const entity_t** after, const lerpdata_t** lerpdata, const float** matrix);
-    void VR_AliasTransformChecked(int same);
-    // (r_alias.c) the run-ahead's transform step, on a job thread (st: a copy of id's state; false: not for this one);
-    // whether it may run this list (main thread)
-    qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
-    qboolean R_AliasTransformAheadOn(void);
+    // A batch's instance rows into vr_alias_rows_hash (vr_aliasprep.cpp).
     // (`posed`: a posed batch's entities, their bones hashed too; the batch's swing rows always)
     void VR_AliasRowsHash(const void*            rows,
                           int                    stride,
@@ -1023,9 +1003,6 @@ extern "C"
     } qvr_brush_reserve_t;
     // geomodcap2: `numcmds` commands written at the groups' command `first` (relative to firstgroupcmd).
     void R_RuntimeGroupCommands(int first, const void* cmds, int numcmds);
-    // questbugs (vr_debug_group_draw): whether a group's entity is left out -- stage 0 the frame's list
-    // (R_SortEntities), 1 the depth pre-pass, 2 the shading.
-    int VR_GroupDrawSkip(const struct entity_s* e, int stage);
     // geomodcap: the reserve starts small at a map's load and grows (doubled) as brushes come, up to the budget's
     // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
     // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as

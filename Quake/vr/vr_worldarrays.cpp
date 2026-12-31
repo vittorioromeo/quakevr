@@ -105,10 +105,6 @@ bool wantedHere()
     {
         return false;
     }
-    if ((static_cast<int>(vr_debug_group_draw.value) & 16) != 0)
-    {
-        return false; // (questbugs: the arrays off on a release build, whose tunables are frozen)
-    }
     return vr_world_texarrays.value > 0.f;
 }
 

@@ -459,9 +459,6 @@ static const char *const hookscopes[HAS_COUNT] = {
 	[HAS_R_World] = "world+brush", [HAS_R_AliasNear] = "near models", [HAS_R_Alias] = "alias", [HAS_R_Sprites] = "sprite models", [HAS_R_Particles] = "particles", [HAS_R_Sky] = "sky",
 	[HAS_R_WaterOpaque] = "water", [HAS_R_WaterTranslucent] = "water", [HAS_R_AliasTranslucent] = "alias", [HAS_R_ParticlesTranslucent] = "particles",
 	[HAS_VR_Haze] = "heat haze", [HAS_R_ViewModel] = "view model"};
-// Where vr_debug_lrz_probe draws: after this hook (6 was between two of what R_Alias draws; 1 is before the first).
-static const uint8_t hookprobes[HAS_COUNT] = {
-	[HAS_VR_HiddenArea] = 2, [HAS_R_World] = 7, [HAS_VR_SceneOpaque] = 3, [HAS_R_Sky] = 4, [HAS_R_DebugLines] = 5};
 
 #include "vr/iw/r_passes_modelcount.c" // vr_model_fragments
 
@@ -481,8 +478,6 @@ static void DrawEnds (qvk_cmd *c, int hook, bool counted)
 		ModelCountEnd (c);
 	if (hookscopes[hook])
 		VR_ProfileEnd ();
-	if (hookprobes[hook])
-		VR_LrzProbe (hookprobes[hook]);
 }
 
 // (Of a made-up view the test only hears whose turn it is.)
@@ -604,8 +599,6 @@ static void Walk (walk_t *w, bool counting)
 	w->c = NULL;
 
 	Scene (w, "opaque");
-	if (w->c && !NOT_IN_PLAY)
-		VR_LrzProbe (1);
 	R_HOOKS_OPAQUE (DRAW)
 	R_HOOKS_SKY (DRAW)
 	if (w->foam) // (V1a: the distances without the liquids, which are about to draw)

@@ -2,8 +2,7 @@
 
 Run from any worktree after a developer build. One game at a time, validation and
 synchronization checks on. The flat test redraws each eye alone and compares the
-pixels to both eyes in one pass. The headset test recomputes worker results
-on the main thread (vr_alias_jobs 2) and compares the transforms and lighting.
+pixels to both eyes in one pass.
 The item test draws with and without joining skins, then reuploads the meshes
 with and without pools.
 """
@@ -28,13 +27,6 @@ def check_form(args, form):
     buf.check(re.search(r"^ALIASEYES near: [1-9]\d* models asked, 0 answers wrong", flat, re.M),
               form + " near-eye culling agrees for both, left, right and neither")
 
-    vr = side.run("jobs", "vr_alias_jobs 2;" + scene + ";vr_alias_rows_hash;wait15;vr_alias_rows_hash", extra=record("jobs"), draw=True)
-    parts = re.findall(r"^vr_alias_rows_hash: (.+?) taken \d+, checked (\d+), differ (\d+)", vr, re.M)
-    buf.check(re.search(r"^vr_alias_rows_hash: [1-9]\d* batches, [1-9]\d* rows, hash \w+; [1-9]\d* of", vr, re.M),
-              form + " worker lists used to prepare models")
-    buf.check(len(parts) == 3 and all(int(n) and not int(bad) for _, n, bad in parts),
-              form + " workers agree with the main thread " + str(parts))
-
     items = next(s["script"].split(";@")[0] for s in golden_scenes.SCENES if s["name"] == "alias_items")
     # Keep one frame between changing r_perf_off (1048576 = one batch per skin)
     # and hashing the draws. Make sure a smaller batch count kept every row.
@@ -51,7 +43,7 @@ def check_form(args, form):
               pools[-1][0] == "1" and int(pools[-1][2]) > 0 and pools[-1][1] == pools[-2][1],
               form + " pools disabled then restored with the same models " + str(pools[-2:]))
     if not args.record:
-        buf.check("PIPELINE MISSED" not in flat + vr + log, form + " all model test pipelines ready")
+        buf.check("PIPELINE MISSED" not in flat + log, form + " all model test pipelines ready")
 
 
 def main():

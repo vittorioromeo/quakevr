@@ -14847,17 +14847,6 @@ QVR_SLIDER(vr_debug_head_height,
            noExt,
            "vr_debug_head_height: the posed head's height over the floor (Pose the Head; 1.65 standing, 1.0 a crouch: the "
            "up-close scene's eyes at a grunt's chest).")
-QVR_SLIDER(vr_debug_armour,
-           "Armour's Cost (Mask)",
-           0.f,
-           255.f,
-           1.f,
-           "%.0f",
-           noExt,
-           "vr_debug_armour: what the armour costs, by kind (add them): 1 the humanoids' plates hidden, 2 the joints' "
-           "leather hidden, 4 the beasts' pieces hidden, 8 armour drawn depth-only, 16 every other model depth-only, 32 "
-           "the leather one-sided, 64 armour's geometry drawn twice (the second time unshaded), 128 armour's pixels only "
-           "its skin times its vertex light (a probe: its full vertex work with the least pixel work; the Quest's forms).")
 QVR_TOGGLE(vr_debug_hands_front,
            "Hands in Front (Unworn Tests)",
            "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "

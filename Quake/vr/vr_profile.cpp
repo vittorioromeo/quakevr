@@ -226,7 +226,7 @@ struct PhaseTag
 static_assert(PhaseCount <= 64, "a bit a phase (PassRec::phases)");
 
 // The phases' scopes inside passes timed in 1 frame in this many; every frame while the perf recorder or vr_bench
-// records, or r_perf_off 268435456. The passes', and so the eyes' (dynamic resolution's input), are there in every one.
+// records. The passes', and so the eyes' (dynamic resolution's input), are there in every one.
 constexpr int phaseGpuEvery = 8;
 
 

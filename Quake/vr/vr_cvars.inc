@@ -896,23 +896,10 @@ QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)
 QVR_CVAR(vr_alias_prepass_world, "1", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 0, kept across starts
 // qlrz, a probe: 0 disables sample shading. With MSAA and 1, vid_fsaamode sets the minimum shading fraction.
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
-// Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
-// eye's scene? n > 0: at point n (1 after the clear, 2 after the lenses' hidden area, 3 after the opaque world and
-// models, 4 after the sky, 5 at the scene's end) two opaque quads over the middle quarter of the eye, a near one
-// (magenta) then one behind it (green): every pixel of the second is one LRZ can kill (ovrgpuprofiler -t, "LRZ Pixels
-// Killed"). n < 0: at point -n one quad far behind the scene (hidden: the picture kept): killed where the scene's own
-// draws wrote LRZ. 0 off.
-QVR_CVAR(vr_debug_lrz_probe, "0", CVAR_NONE)
-// questperf2: bisecting what ends the Quest's LRZ in the opaque entity pass. The opaque pass's alias batches (not the
-// shadow maps', the translucent ones or the outlines) are numbered from 0 in each eye's scene: only those from
-// vr_debug_alias_first, vr_debug_alias_count of them (-1: all) are drawn (their set-up still runs);
-// vr_debug_lrz_probe 8 draws the probe's quad pair right after batch vr_debug_alias_probe_at. 6 and 7 are the points
-// after your own models drawn first and after the world and brush models. vr_debug_alias_lrz (bits) changes the opaque
-// batches' state: 2 no clip distance, 4 shaded by the depth-only program, 8 none of the extra buffers and textures
-// bound, 16 no depth pre-pass, 32 no motion-vector draw buffers.
-QVR_CVAR(vr_debug_alias_first, "0", CVAR_NONE)
-QVR_CVAR(vr_debug_alias_count, "-1", CVAR_NONE)
-QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
+// questperf2, a probe: the state of the opaque entity pass's alias batches changed (bits; not the shadow maps', the
+// translucent ones or the outlines): 2 no clip distance, 4 shaded by the depth-only program, 16 no depth pre-pass, 32 no
+// motion-vector draw buffers, 64 drawn a second time with every pixel failing the depth test (the geometry's cost again,
+// nothing shaded).
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
 QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's render passes and alias batches listed in the console (vr_profile_client.cpp; back to 0 after)
@@ -2559,12 +2546,6 @@ QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
 // per-pixel lights' loop (vr_render.cpp goreFlat). Only with Quake's lights and no dynamic occlusion or shadowed lights.
 // Not in Standalone: -1.2 / -2.5 / -0.8 ms on the Quest 3 up close, the plates flatter and brighter (ROUND26 questspikes6).
 QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
-// questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
-// armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
-// (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,
-// 32 the joints' leather culled as the plates are (one-sided: its laps may show holes), 64 every armour batch drawn a
-// second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
-QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1", CVAR_ARCHIVE)   // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)
@@ -2633,11 +2614,6 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // extreme). A rule: a remote client replays the host's carves with the host's mode (his own value kept and put back
 // as he leaves).
 QVR_CVAR(vr_geomod, "1", CVAR_ARCHIVE | QVR_RULE)
-// questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
-// what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
-// other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES
-// profile) the groups in the depth pre-pass as before questbugs (they are left out of it there)
-QVR_CVAR(vr_debug_group_draw, "0", CVAR_NONE)
 // The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"), under vr_geomod: every
 // T_RadiusDamage blast next to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough
 // crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush
@@ -2777,7 +2753,6 @@ QVR_CVAR(vr_entity_shadows, "1", CVAR_ARCHIVE)        // blob shadows under mons
 // Dynamic ambient occlusion (vr_ao.cpp): what moves darkens the baked light round it.
 QVR_CVAR(vr_ao_dynamic, "1.5", CVAR_ARCHIVE)            // ellipsoids round monsters, items, gibs and your body: strength (0 off .. 2)
 QVR_CVAR(vr_ao_jobs, "1", CVAR_NONE)                    // the frame's occluder candidates gathered on the job threads (each visible model's shape; the hooks that write as they go, your body, armour, reacting, brains, flames, on the main thread after; the same occluders, vr_ao_hash); 0 all on the main thread (before)
-QVR_CVAR(vr_alias_jobs, "0", CVAR_NONE)                 // aliaspool: parts of the alias models' set-up (light direction, light grid reading; aliaspool2: the transform, its frame and move lerps and matrix) run ahead on the job threads, taken where the same (vr_alias_rows_hash equal); 2 also worked out on the main thread and compared; 0 all on the main thread (before)
 QVR_CVAR(vr_ao_dynamic_range, "4", CVAR_ARCHIVE)    // how far their darkening reaches, in their radii (1.25 .. 5)
 QVR_CVAR(vr_ao_brush, "1", CVAR_ARCHIVE)              // boxes round doors, lifts, platforms and the item boxes: strength (0 off .. 2)
 QVR_CVAR(vr_ao_models, "1.5", CVAR_ARCHIVE)             // models' own occlusion, baked per vertex as they load (armpits, under guns): strength (0 off .. 2)

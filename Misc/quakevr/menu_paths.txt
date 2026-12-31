@@ -7139,7 +7139,6 @@ vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
 |2|Debug - Views|Check the Elbow and Knee Leather|Advanced Settings > Debug > Views > Check the Elbow and Knee Leather
-|2|Debug - Views|Time the Elbow and Knee Leather|Advanced Settings > Debug > Views > Time the Elbow and Knee Leather
 |2|Debug - Views|Check the Armour's Fit|Advanced Settings > Debug > Views > Check the Armour's Fit
 |2|Debug - Views|Print the Authored Rig's Drawing|Advanced Settings > Debug > Views > Print the Authored Rig's Drawing
 |2|Debug - Views|Print Blade Shape|Advanced Settings > Debug > Views > Print Blade Shape
@@ -7344,10 +7343,6 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
 |2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
-|2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
-|2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
-|2|Debug - Profiling and Memory|LRZ Probe: After the World|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the World
-|2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
 vr_profile_overlay|2|Debug - Profiling and Memory|Profiler Panel|Advanced Settings > Debug > Profiling and Memory > Profiler Panel
@@ -7438,7 +7433,6 @@ vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Sett
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced Settings > Debug > Profiling and Memory > Head Pitch
 vr_debug_head_height|2|Debug - Profiling and Memory|Head Height|Advanced Settings > Debug > Profiling and Memory > Head Height
-vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced Settings > Debug > Profiling and Memory > Armour's Cost (Mask)
 |2|Debug - Profiling and Memory|Monsters Up Close|Advanced Settings > Debug > Profiling and Memory > Monsters Up Close
 |2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced Settings > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
@@ -7524,7 +7518,6 @@ vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Fram
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
-vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
 |2|Debug - Profiling and Memory|Models' Rows Hash|Advanced Settings > Debug > Profiling and Memory > Models' Rows Hash
 |2|Debug - Profiling and Memory|Armed Humanoids: Poses Made Again|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Poses Made Again
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time

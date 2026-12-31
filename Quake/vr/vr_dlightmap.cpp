@@ -90,8 +90,8 @@ struct Written
     za::Vector<Block> blocks;    // the blocks with light added, as uploaded
     za::Vector<int>   surfStamp; // per surface: the frame it was last lit (index: the surface's)
     // C5c: the texture's texels as the frame leaves them (the map's own and the light added),
-    // the frame's writes gathered here and sent in one upload per band of bandRows rows, not one per surface: a tiler's
-    // driver copies or waits for a texture a frame in flight still reads at every upload.
+    // the frame's writes gathered here and sent merged (uploadMerged), not one upload per surface: a tiler's driver
+    // copies or waits for a texture a frame in flight still reads at every upload.
     za::Vector<unsigned> atlas;
     // questdefaults: what the last build was made from (its lights, the unturned brush entities it lit, the settings):
     // a frame with the same is not built again, the texture already holds its light.
@@ -183,22 +183,15 @@ ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
            lightmap_texture && lightmap_data && !r_fullbright_cheatsafe;
 }
 
-// The batched uploads' bands: each band's dirty rectangle this frame (x1 <= x0: clean).
-constexpr int bandRows = 16;
-constexpr int maxBands = 256; // 4096 rows
-struct Band
-{
-    int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
-};
-Band bands[maxBands];
+// uploadMerged sorts the written blocks by rows of this height, then across.
+constexpr int sortRows = 16;
 bool batching = false; // a build's uploads gathered into Written::atlas (from beginUploads until they are sent: endUploads)
-bool atlasValid  = false; // Written::atlas mirrors the texture (false after an unbatched frame or a new map)
-bool merging     = false; // seat-shared: this frame's batched uploads sent as merged blocks (uploadMerged), not bands
-int  uploadsLast = 0;     // the last frame's qvk_image_write calls (vr_gl_world_dlmap_info)
-int  uploadedTexels = 0;  // ... and their texels
-int  writtenTexels  = 0;  // seat-shared: the renderer's stats; ... of which written this frame (the blocks lit and put
-                          // back; the rest the bands' rectangles round them)
-int unchangedTexels = 0;  // seat-shared: the renderer's stats; ... of which the texture held already (not sent)
+bool atlasValid     = false; // Written::atlas mirrors the texture (false after a new map)
+int  uploadsLast    = 0;     // the last frame's qvk_image_write calls (vr_gl_world_dlmap_info)
+int  uploadedTexels = 0;     // ... and their texels
+int  writtenTexels  = 0; // seat-shared: the renderer's stats; ... of which written this frame (the blocks lit and put
+                         // back; the rest the merged rectangles round them)
+int unchangedTexels = 0; // seat-shared: the renderer's stats; ... of which the texture held already (not sent)
 bool atlasFresh = false; // seat-shared: the atlas made anew this frame (beginUploads): its blocks sent whatever they hold
 
 // dlightprof: the uploads' CPU time (the copies into the frame's staging memory), the last frame's and over the frames
@@ -237,73 +230,47 @@ void makeTexture()
     qvk_image_clear(dlImage, dark);
 }
 
-// w x h texels into the light texture, their rows `rowTexels` apart; timed (vr_gl_world_dlmap_info).
-void sendRect(int x, int y, int w, int h, const unsigned* texels, int rowTexels)
+// A rectangle of the atlas into the light texture; timed (vr_gl_world_dlmap_info).
+void sendAtlasRect(int x, int y, int w, int h)
 {
-    const double t0 = Sys_DoubleTime();
-    qvk_image_write(dlImage, 0, 0, {x, y, w, h}, texels, rowTexels * static_cast<int>(sizeof(unsigned)));
+    const unsigned* texels = written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x;
+    const double    t0     = Sys_DoubleTime();
+    qvk_image_write(dlImage, 0, 0, {x, y, w, h}, texels, lightmap_width * static_cast<int>(sizeof(unsigned)));
     uploadTimes.lastMs += (Sys_DoubleTime() - t0) * 1000.0;
     uploadsLast++;
     uploadedTexels += w * h;
 }
 
-// A rectangle of the atlas sent.
-void sendAtlasRect(int x, int y, int w, int h)
-{
-    sendRect(x, y, w, h, written.atlas.data() + static_cast<za::SizeT>(y) * lightmap_width + x, lightmap_width);
-}
-
+// A block written into the atlas, to be sent by uploadMerged.
 void upload(int x, int y, int w, int h, const unsigned* texels)
 {
-    if (batching)
+    writtenTexels += w * h;
+    unsigned* atlas   = written.atlas.data();
+    bool      changed = atlasFresh;
+    for (int r = 0; r < h; r++)
     {
-        writtenTexels += w * h;
-        unsigned* atlas   = written.atlas.data();
-        bool      changed = atlasFresh;
-        for (int r = 0; r < h; r++)
+        unsigned*       row   = atlas + static_cast<za::SizeT>(y + r) * lightmap_width + x;
+        const unsigned* from  = texels + static_cast<za::SizeT>(r) * w;
+        const za::SizeT bytes = static_cast<za::SizeT>(w) * sizeof(unsigned);
+        if (changed || ZA_MEMCMP(row, from, bytes) != 0)
         {
-            unsigned*       row   = atlas + static_cast<za::SizeT>(y + r) * lightmap_width + x;
-            const unsigned* from  = texels + static_cast<za::SizeT>(r) * w;
-            const za::SizeT bytes = static_cast<za::SizeT>(w) * sizeof(unsigned);
-            if (changed || ZA_MEMCMP(row, from, bytes) != 0)
-            {
-                ZA_MEMCPY(row, from, bytes);
-                changed = true;
-            }
+            ZA_MEMCPY(row, from, bytes);
+            changed = true;
         }
-        if (merging)
-        {
-            // (a block the texture holds as it is already, a surface lit the same as last frame: not sent again)
-            if (changed || (r_perf_mask & 8))
-            {
-                dlightmapScratch.dirty.pushBack({0, x, y, w, h});
-            }
-            else
-            {
-                unchangedTexels += w * h;
-            }
-            return;
-        }
-        for (int b = y / bandRows; b <= (y + h - 1) / bandRows && b < maxBands; b++)
-        {
-            Band&     d   = bands[b];
-            const int top = za::max(y, b * bandRows), bottom = za::min(y + h, (b + 1) * bandRows);
-            if (d.x1 <= d.x0)
-            {
-                d = {x, top, x + w, bottom};
-            }
-            else
-            {
-                d = {za::min(d.x0, x), za::min(d.y0, top), za::max(d.x1, x + w), za::max(d.y1, bottom)};
-            }
-        }
-        return;
     }
-    sendRect(x, y, w, h, texels, w);
+    // (a block the texture holds as it is already, a surface lit the same as last frame: not sent again)
+    if (changed)
+    {
+        dlightmapScratch.dirty.pushBack({0, x, y, w, h});
+    }
+    else
+    {
+        unchangedTexels += w * h;
+    }
 }
 
-// A frame's uploads begin: batched (the atlas fits the bands) into the atlas, its copy of the
-// texture's texels made when it is not the texture's (a new map, or after unbatched frames).
+// A frame's uploads begin: gathered in the atlas, its copy of the texture's texels made when it is not the texture's
+// (a new map).
 void beginUploads()
 {
     uploadsLast = uploadedTexels = writtenTexels = unchangedTexels = 0;
@@ -311,12 +278,7 @@ void beginUploads()
     uploadTimes.lastMs                                             = 0.0;
     uploadTimes.lastFlushMs                                        = 0.0;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
-    batching             = lightmap_height <= bandRows * maxBands;
-    if (!batching)
-    {
-        atlasValid = false;
-        return;
-    }
+    batching             = true;
     if (!atlasValid || written.atlas.size() != size)
     {
         // (the texture is dark but for last frame's blocks; those are made dark or written again this frame)
@@ -324,23 +286,17 @@ void beginUploads()
         atlasFresh = true; // (its zeros not the texture's: every block this frame sent)
         atlasValid = true;
     }
-    merging = !(r_perf_mask & 2);
     dlightmapScratch.dirty.clear();
-    for (Band& b : bands)
-    {
-        b = Band{};
-    }
 }
 
 // questopt5-7: the frame's written blocks (scratch.dirty) uploaded from the atlas as rectangles round neighbours:
-// sorted by band, then across; the next block joins the rectangle while that adds at most mergeTexels texels it did not
-// write (a call's cost, about), else the rectangle is sent. ad_sepulcher: the bands' 58 calls sent 217,410 texels for
-// the 3,117 written (a lit surface's block is a few texels; a band's rectangle spanned its blocks, 16 rows high).
-constexpr int mergeTexels     = 1024;
-constexpr int mergeTexelsWide = 4096; // questopt5-9: r_perf_off 2048 (the A/B)
+// sorted by rows (sortRows), then across; the next block joins the rectangle while that adds at most mergeTexels texels
+// it did not write (a call's cost, about; up to 4096 measured worse), else the rectangle is sent. ad_sepulcher: a
+// rectangle per 16 rows sent 217,410 texels in 58 calls for the 3,117 written (a lit surface's block is a few texels).
+constexpr int mergeTexels = 1024;
 
-// dlcoalesce (2026-12-08): the sorted merge above joins a block only to the rectangle just before it in band order, so
-// rectangles in neighbouring bands, or far apart in one band, stay separate calls (AD: 55-64 a frame). Here (off by
+// dlcoalesce (2026-12-08): the sorted merge above joins a block only to the rectangle just before it in that order, so
+// rectangles in neighbouring rows, or far apart in one, stay separate calls (AD: 55-64 a frame). Here (off by
 // default: on the Quest the time grows with the texels as much as with the calls, ROUND26 "dlcoalesce") any two
 // rectangles join while the joined one sends at most
 // maxExtra texels more than the two did (overlaps count once: a joined pair of overlapping rectangles sends fewer);
@@ -389,7 +345,7 @@ void uploadMerged()
                   dirty.end(),
                   [](const Block& a, const Block& b)
     {
-        const int ba = a.y / bandRows, bb = b.y / bandRows;
+        const int ba = a.y / sortRows, bb = b.y / sortRows;
         return ba != bb ? ba < bb : a.x != b.x ? a.x < b.x : a.y < b.y;
     });
     // dlcoalesce (vr_gl_world_dlmap_coalesce > 0): the rectangles gathered and joined further (coalesce) before sending
@@ -411,7 +367,7 @@ void uploadMerged()
         const Block& b  = dirty[i];
         const int    x0 = za::min(cur.x, b.x), y0 = za::min(cur.y, b.y);
         const int    x1 = za::max(cur.x + cur.w, b.x + b.w), y1 = za::max(cur.y + cur.h, b.y + b.h);
-        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= ((r_perf_mask & 2048) ? mergeTexelsWide : mergeTexels))
+        if ((x1 - x0) * (y1 - y0) - cur.w * cur.h - b.w * b.h <= mergeTexels)
         {
             cur = {0, x0, y0, x1 - x0, y1 - y0};
             continue;
@@ -432,27 +388,11 @@ void uploadMerged()
     uploadTimes.lastFlushMs += ms;
 }
 
-// The frame's bands uploaded, each its dirty rectangle in one call.
+// The frame's blocks uploaded.
 void endUploads()
 {
-    if (!batching)
-    {
-        return;
-    }
     batching = false;
-    if (merging)
-    {
-        uploadMerged();
-        return;
-    }
-    for (const Band& b : bands)
-    {
-        if (b.x1 <= b.x0)
-        {
-            continue;
-        }
-        sendAtlasRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0);
-    }
+    uploadMerged();
 }
 
 // The frame's upload counted (vr_gl_world_dlmap_info).
@@ -1027,11 +967,7 @@ void build(bool late)
         }
     }
     written.blocks.swap(dlightmapScratch.keep);
-    if (!batching)
-    {
-        noteUploads(); // Oversized atlases upload each block directly.
-    }
-    else if (!late)
+    if (!late)
     {
         sendPending();
     }
@@ -1440,7 +1376,7 @@ void probe_f()
 
 // vr_gl_world_dlmap_verify (dlcoalesce, Debug > Profiling and Memory): the light texture read back and compared texel
 // by texel with the atlas copy the uploads send from (the batched uploads). Whatever way the
-// uploads were cut (bands, merged blocks, coalesced), the texture must equal the copy.
+// uploads were cut (merged blocks, coalesced), the texture must equal the copy.
 void verify_f()
 {
     sendPending(); // (the copy is ahead of the texture until then)
