@@ -1,7 +1,92 @@
-# Quake VR: UNLEASHED 1.2.0 beta 15
+# Quake VR: UNLEASHED 1.2.0 beta 18
 
-> This history describes the tagged betas. The [cumulative patch notes](PATCH_NOTES_1.2.md#after-beta-15-unreleased)
-> also cover work after beta 15, including the new PC graphics requirement and multiplayer version.
+**Try The Spillway.** In PCVR, open the console and enter `vr_scenario spillway`. Wall-jump through the pines,
+shoot out the lights, blast open a roof and flood a gap to swim across it. Each of the 32 stops has a checklist.
+Use `vr_spill 21 reset` to jump to the flood lock or `vr_scenario stop` to finish.
+
+**Multiplayer now uses network version 87.** Update the host, dedicated server and all guests together.
+Beta 17 and earlier cannot join beta 18.
+
+## What changed since beta 17
+
+- **Campaign co-op** — Open **Options > Co-op Settings** as host. Enhanced shares keys, restocks ammo and
+  health packs after 30 seconds and lets you keep your gear on death. Pick Classic for the earlier rules,
+  or adjust friendly fire, respawn and rejoin settings individually. These apply online and in splitscreen.
+- **Grabbing enemies** — Catch a scrag by the tail and pull it out of the air. In VR each hand can hold a
+  different enemy, including by a backpack. On a flat screen, press **H** with both hands free to grab one
+  enemy with both hands. Time it right and you can catch a live grenade. Crouch and kick in VR for a leg sweep.
+- **Ogres** — Armed Ogres are now on by default. Steal a launcher and you get two grenades. Adjust the count
+  or switch back to classic ogres under **Advanced Settings > Combat > Armed Humanoid Replacements**.
+  Chainsaws and drills stay quiet until the ogre spots a target.
+- **World and combat** — Shoot through branches and moss, set grass alight with lightning and flood tunnels
+  across map seams. Elites have glowing eyes and embers. Gun smoke follows the muzzle, and fences cast
+  shadows through their cutouts.
+- **Sound and performance** — Switch audio devices in play. Music fades on interruptions and weapon loops
+  stop on map changes. Rocket craters take less work to open. Vulkan skips more hidden effects, and DLSS
+  Frame Generation keeps the crosshair sharp.
+
+[Full 1.2 patch notes](PATCH_NOTES_1.2.md) · [Spillway guide](PCVR_SHOWCASE_1.2.md) · [Multiplayer guide](MULTIPLAYER.md)
+
+## Installation
+
+Back up your saves and settings. You need your own Quake game data. Windows and Linux require Vulkan 1.3.
+
+- **Windows** — Run **QuakeVR-Setup.exe** from this release or use **QuakeVR.zip** for a manual installation.
+- **Standalone Quest** — Choose Meta Quest in Setup or install the matching **QuakeVR.apk** and game files.
+  Beta 3 and later update in place. For beta 1 or 2, [back up your saves before uninstalling](RELEASE_NOTES_1.2.md#beta-3-2026-11-24).
+- **Linux** — [Build from the beta 18 tag](LINUX.md).
+
+To report a problem, use **Advanced Settings > Headset > Create Bug Report**. Attach the ZIP and include the
+map, game mode, GPU or headset and OpenXR runtime.
+
+[Beta 18 downloads](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta18)
+
+---
+
+# Quake VR: UNLEASHED 1.2.0 beta 17
+
+**Virtual Desktop + SteamVR** — Fixed a startup failure that could show “Headset needs another Vulkan device” even when the game and headset used the same GPU. If you switched to VDXR to work around that message, you can try SteamVR again.
+
+**Player ragdolls** — All four player models now have matching physics rigs again. Your body keeps its proportions after death, including in multiplayer.
+
+## Controls and sound
+
+- **Bayonets and daggers** — Put your empty hand on the mount under the muzzle. Press grip and B/Y on that hand in either order. If your controller has no free B/Y, choose **Remove Blade → Grip** under **Bayonet Mount**. That setting applies to all weapons.
+- **Picking up guns** — A hand closing just shy of a map weapon can now take it, even with magnetic pull off.
+- **Storms** — Close thunder is quieter. Rain, wind and other effects keep their previous levels.
+- **Reloading** — A deeper knock follows the final shell click so you can hear when the gun is full. [Issue #92](https://github.com/vittorioromeo/quakevr/issues/92)
+
+## Other changes
+
+- Arms bend more naturally at the elbow, with fewer gaps in the armour.
+- Tracked boots and legs push props where they touch. You can press buttons with a boot, a kick, a sweep or a stomp.
+
+## Before you update
+
+- **Multiplayer uses network version 81.** Everyone in the group needs the update, including the host.
+- Back up your saves and settings. You need your own Quake game data.
+- Windows and Linux require Vulkan 1.3. Use a current graphics driver.
+
+[Beta 17 downloads and installation](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta17)
+
+---
+
+# Quake VR: UNLEASHED 1.2.0 beta 16
+
+**Vulkan replaced OpenGL** on Windows, Linux and standalone Quest. PC players need Vulkan 1.3.
+Multiplayer moved from network version 77 to **80**.
+
+- Quest gained a faster rendering path. Portal depth and lighting are more consistent between eyes.
+- Headset sessions recover more reliably after interruptions. If the runtime asks for a restart,
+  reconnect your headset before launching.
+- DLSS keeps upscaling data separate for each splitscreen player and for Frame Generation.
+- Tracked legs bend at the knee during sweeps and stomps.
+
+[Beta 16 downloads and installation](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta16)
+
+---
+
+# Quake VR: UNLEASHED 1.2.0 beta 15
 
 **Try a chainsaw in one hand and a grenade launcher in the other.** Armed Ogres join the Toolgun roster, fallen teammates can watch the rest of an arena wave, and split-screen scenes now make room for every local player and scripted bot.
 

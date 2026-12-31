@@ -1,13 +1,21 @@
-<!-- DRAFT 1.2.0 | Reviewed through 8406c8dedc, 2026-12-27. Confirm the final protocol and release build before publishing. -->
-
 **Quake VR: UNLEASHED 1.2.0** brings back online co-op and deathmatch, adds local splitscreen for up to four players, and runs standalone on Meta Quest. You can tear open Quake’s levels, drag a struggling enemy off balance, and play Dwell and Quoth alongside Arcane Dimensions. Report bugs through **Advanced Settings > Headset > Create Bug Report** and attach the ZIP.
 
-**Development preview, 27 December 2026.** This draft includes unreleased changes after beta 15, including Vulkan, SlimeVR, Steam achievements and the new ogre loadout rules. See the [full changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) or the [released betas](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
+**Updated for [1.2.0-beta18](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta18), 31 December 2026.**
+Read the [full changes since 1.1.0](docs/vr-port/PATCH_NOTES_1.2.md) or the [beta history](docs/vr-port/RELEASE_NOTES_1.2.md).
+
+## New in beta 18
+
+- **The Spillway** has 32 PCVR practice stops. Enter `vr_scenario spillway` to try the course. [Tour guide](docs/vr-port/PCVR_SHOWCASE_1.2.md).
+- **Options > Co-op Settings** lets hosts share keys, restock supplies and keep gear on death. Enhanced is the default for online and splitscreen campaigns.
+- Grab a hovering scrag by its tail. In VR you can hold a different enemy in each hand. On a flat screen **H** uses both free hands on one enemy or catches an incoming grenade.
+- Armed Ogres now appear by default. Their launchers come with two grenades when taken. Elites have glowing eyes, flames and adjustable embers.
+- Lightning ignites vegetation. Shots cut branches and moss. Water flows across seams in blasted tunnels. Rocket craters take less work to open.
+- Switch audio devices in play. Music fades on interruptions. The visor crosshair stays sharp during Frame Generation.
 
 ## Before you update
 
-- **PC requires Vulkan 1.3** in the development build. Update your graphics driver. VR still uses OpenXR.
-- **Multiplayer requires matching versions.** Update the host and all clients together. The development build uses network version **80**. Betas 13–15 use **77** and cannot join it.
+- **Windows and Linux require Vulkan 1.3.** Update your graphics driver. VR still uses OpenXR.
+- **Multiplayer requires matching versions.** Update the host and all clients together. Beta 18 uses network version **87**. Earlier betas cannot join.
 - **Mods that bring their own progs.dat don't run** (the game code is built into the engine now). Arcane Dimensions, Quoth and Dwell are unaffected.
 - **On the Quest**, players coming from beta 1 or beta 2 must uninstall the old app once, and back up their saves first. Later betas update normally.
 - Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours.
@@ -23,7 +31,7 @@
 
 - **Splitscreen for up to four players on one PC** (flat screen). Open Multiplayer > Splitscreen and press A on each pad. Every player gets a view, hands, weapons, menu, bindings and HUD. **Multiplayer > VR and flatscreen** lets one desk player join one headset player, with a choice of shared or separate audio.
 - **Online co-op and deathmatch** for up to 16 players, six-letter room codes, proximity voice chat, a server browser and bots with hands. Load a friend's shotgun, pass them a torch or follow them through a hole they just blasted in the wall.
-- **Armed Ogres** wield a chainsaw and grenade launcher. Enable them for campaigns in Advanced Settings > Combat > Armed Humanoid Replacements or spawn one with the toolgun. They resist disarms, shoves and sweeps. Survival Arena arms its own ogres. The flat-screen Loadout Rules editor previews weapon odds by skill.
+- **Armed Ogres** wield a chainsaw and grenade launcher. Switch them off in Advanced Settings > Combat > Armed Humanoid Replacements for classic campaign ogres. They resist disarms, shoves and sweeps. Survival Arena arms its own ogres. The flat-screen Loadout Rules editor previews weapon odds by skill.
 - **Quake VR on the Meta Quest itself (standalone)**: install it from Setup on your PC; it starts with a Standalone graphics preset aimed at a steady 72 frames a second, with foveation, music and mods.
 - **Armoured beasts**: rottweilers, ogres, scrags and fiends wear plates (breastplates, helmets, pauldrons, shin plates, a scrag's tail segments) that break piece by piece, in multiplayer too.
 - **Elites**: faster, sharper, tougher, gold-marked enemies, from the toolgun, the Survival Arena, the All Elites mutator, or a rule on Hard and Nightmare.
@@ -40,7 +48,7 @@
 
 ## VR
 
-- **SlimeVR legs** on Windows PCVR (experimental, off by default). Align calf or thigh and calf trackers in Advanced Settings > Body. Nudge props, then enable Physical Kicks for sweeps, kicks and stomps. Continuous leg tracking is local. [Setup guide](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/SLIMEVR.md).
+- **SlimeVR legs** on Windows PCVR (experimental, off by default). Align calf or thigh and calf trackers in Advanced Settings > Body. Nudge props, then enable Physical Kicks for sweeps, kicks and stomps. The server receives the tracked leg shapes for collisions. [Setup guide](docs/vr-port/SLIMEVR.md).
 - Aim through seamless teleporters to preview your landing and facing beyond the exit. Choose Finger or Palm for force grabs and flick up when using Grip.
 - Take the **pocket lighter** off your belt, flick it open and light a fuse. Your breath through the microphone can move or extinguish the flame. Water puts out a fuse and preserves the remaining length.
 
@@ -51,6 +59,8 @@
 - **Revolver spin**: flick your wrist to twirl the revolver (the nail pistol and flare gun too) round your trigger finger.
 - **Arm-swing sprint** with a Sprint Leniency setting; holding a prop or melee weapon no longer pauses it, only real gunfire does (Firing Stops the Sprint, off by default).
 - Lying down: crawling moves your legs as on a flat screen; lying on your back with your head raised stays lying; your hips' gear stays at your hips.
+- To remove a mounted blade, put your empty hand on the mount and press Grip and B/Y in either order. Choose Grip alone under Bayonet Mount > Remove Blade if needed.
+- Tracked boots press buttons and push props. Map weapons allow a fingertip of clearance even with magnetic pull off.
 - A weapon you stab in from a free grip comes out carried exactly as it went in; a force-grab catch takes a handled thing (bayonet, torch) by its handle.
 - A two-handed weapon's helping hand eases off the grip onto a rope or ladder and back (Climbing Needs A Free Hand).
 - Pad rumble in splitscreen and VR now follows each seat's own sounds (the hurt player's pain no longer leaks to the others).
@@ -131,6 +141,7 @@
 
 ## Fixes
 
+- Virtual Desktop with SteamVR can reuse the same Vulkan device at startup. All four player models keep their proportions after death. Close thunder is quieter and a deeper knock signals a full shotgun.
 - Dying, loading and continuing the same run keep your settings, including reload changes made after a save. A save from another run restores its own choices. Fixed a co-op guest crash on returning to the hub.
 
 - Crashes: holding one enemy with both hands, quickload, The Matriarch of Decay and The Sacrifice, Shub-Niggurath's teleporter after a save.
@@ -151,4 +162,4 @@
 
 ## Notes
 
-- [Full patch notes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md)
+- [Full patch notes since 1.1.0](docs/vr-port/PATCH_NOTES_1.2.md)
