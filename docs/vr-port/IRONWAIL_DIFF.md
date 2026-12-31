@@ -37,8 +37,7 @@ The per-file tables of October and November 2026 (what each file's changes were 
 | `Quake/vr/vr_sleep.cpp` | `main_sdl.c` | the frame cap's high-resolution sleep |
 | `Quake/vr/vr_api.h`, `vr_api_render.h` | per-file includes, `glquake.h`, `cmd.h`, `vr_ao.hpp`, `vr_sights.hpp`, `vr_tonemap.h` | each engine file that calls a hook includes them after `quakedef.h` (`#include "vr/vr_api.h"`; no longer in quakedef.h, so an edit recompiles those files alone); `VR_TIMED` (load timing) |
 | `Quake/vr/vr_engine.hpp` | engine headers | declarations of engine functions only the module calls |
-| `Quake/vr/vr.mk` | the Makefiles | the module's objects, flags and rules |
-| `quakevr/.gitignore`, `Quake/vr/.gitignore` | `.gitignore` | the game folder's and the module's ignores |
+| `quakevr/.gitignore` | `.gitignore` | the game folder's ignores |
 | `Quake/vr/iw/*.c` (about 150 files) | most of Ironwail's files | whole blocks of Quake VR functions moved as they were; each file includes its block back at the same place (`#include "vr/iw/<file>_<what>.c" // QVR: ...`), so it stays in that translation unit (its statics, C, the same flags); `Quake/vr/iw/README.md` |
 
 ## What stays inline, and why

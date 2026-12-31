@@ -27,7 +27,7 @@ https://github.com/recastnavigation/recastnavigation:
   only the runtime library follows the configuration (Debug's `/MDd`, as Zancle's project does, so the objects link
   with the engine's); ThinLTO in ReleaseLTO / Release-Tracy / Release-TracyFull like the engine; warnings off for the
   vendored code only; clang-cl.
-  - `Quake/vr/vr.cmake`: `qvr_recast` (CMake, on every platform); `Quake/vr/vr.mk`: the Makefiles.
+  - `Quake/vr/vr.cmake`: `qvr_recast` (CMake, on every platform).
   - Nothing to package (linked into the exe). Credits: `CREDITS.md`.
 - Allocations: Recast's and Detour's default allocator is `malloc`, which in this executable is already mimalloc (the C
   heap override, `vr_crtheap.c`), so `rcAllocSetCustom` / `dtAllocSetCustom` are not used. The build allocates per tile

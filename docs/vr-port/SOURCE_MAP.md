@@ -74,7 +74,7 @@ declared there, defined where they were) and a `registerDiagCommands()` called f
 | vr_mem_diag.cpp | vr_resets (the registered resets: list, trace, record, check, test; not a move: new with them, 2026-11-19; vr_mem.hpp's own functions, no internal header) |
 | vr_ragdoll_diag.cpp | vr_drawn_motion_test (its recorder, recordMotion, and report) and vr_ragdoll_info; still registered in vr_box3d_diag.cpp |
 
-The build systems take the new files by wildcard (vr.cmake and vr.mk glob `vr/*.cpp`), so none lists them. Test and bench registrations still in vr_main.cpp belong to modules not in
+The build takes the new files by wildcard (vr.cmake globs `vr/*.cpp`), so nothing lists them. Test and bench registrations still in vr_main.cpp belong to modules not in
 this pass (modelcollide, selfcollide, modelmetadata, gore, decals, ...).
 
 ## The cvar and tunable headers (what was vr_cvars.hpp; build speed, 2026-11-10)

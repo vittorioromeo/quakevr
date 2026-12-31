@@ -24,7 +24,7 @@ do when something goes wrong. The [README](../README.md#getting-started) has the
 ## Requirements
 
 - **Windows 10 or 11, 64-bit.** VR works in the Windows x64 build and on Linux (the Flatpak, or
-  the plain tarball `QuakeVR-linux-x86_64.tar.gz`: [LINUX.md](vr-port/LINUX.md)). The macOS build has no OpenXR support.
+  the plain tarball `QuakeVR-linux-x86_64.tar.gz`: [LINUX.md](vr-port/LINUX.md)). There is no macOS build.
 - **A graphics card with Vulkan 1.3** and a current driver. For VR, get the fastest card you can. The shipped
   settings are tuned on an RTX 4090. The [graphics presets](#performance) scale down a long way.
 - **A PC VR headset and an OpenXR runtime.** QVR:U is tested mostly on a Meta Quest 3 through Virtual Desktop.

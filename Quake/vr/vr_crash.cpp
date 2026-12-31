@@ -26,8 +26,8 @@ extern "C" void VR_InstallZancleAssertHandler(void);
 // The build's version: qvr_buildver.h, written by every build in its generated files' folder (QVR_GEN_DIR)
 // (Quake/vr/qvr_buildinfo.cmake): QVR_VERSION, the repository's VERSION file ("1.0.0");
 // QVR_VERSION_DEV, 1 unless the release script built it; QVR_BUILD_VERSION, the version ("-dev" on a dev build), the
-// last commit's date and short hash, "-dirty" with uncommitted changes to tracked files. The CMake and Makefile builds
-// pass QVR_VERSION from VERSION (Quake/vr/vr.cmake, vr.mk) and are dev builds.
+// last commit's date and short hash, "-dirty" with uncommitted changes to tracked files. The builds
+// pass QVR_VERSION from VERSION (Quake/vr/vr.cmake) and are dev builds.
 #if defined(__has_include)
     #if __has_include("qvr_buildver.h")
         #include "qvr_buildver.h"
@@ -43,7 +43,7 @@ extern "C" void VR_InstallZancleAssertHandler(void);
     #define QVR_BUILD_VERSION QVR_VERSION "-dev (unknown build)"
 #endif
 
-// The build number and date (qvr_buildver.h; vr.cmake and vr.mk write the same): the commit count, "1.1.0-dev build
+// The build number and date (qvr_buildver.h, by vr.cmake): the commit count, "1.1.0-dev build
 // 4321 (abc1234+dirty) 2026-10-17 14:05". Without git, number 0 and the compiler's date.
 #ifndef QVR_BUILD_NUMBER
     #define QVR_BUILD_NUMBER 0

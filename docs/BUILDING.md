@@ -79,7 +79,7 @@ Debugging in Visual Studio works as with MSVC (breakpoints, stepping, watches, `
 clean build.
 
 **Zancle** (`Quake/vr/external/zancle`, its README) is built as its own static library (CMake's
-`qvr_zancle`, the Makefiles' `ZANCLE_CXXFLAGS`). In Release it is optimised with its asserts off (`NDEBUG`), as the
+`qvr_zancle`). In Release it is optimised with its asserts off (`NDEBUG`), as the
 engine. In Debug the switch **`QVR_ZANCLE_DEBUG`** chooses:
 
 | | Zancle's library in Debug |
@@ -94,8 +94,8 @@ the VR module, the game code and OpenXR (on Windows x64 the vendored loader; on 
 On Windows use the presets (Visual Studio's clang-cl through `Windows/cmake/clangcl-toolchain.cmake`); MSVC's `cl` stops
 with a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debug`); gcc stops with a message too.
 
-**Linux** is the CMake build with OpenXR (GLX or EGL binding): [vr-port/LINUX.md](vr-port/LINUX.md). **Other
-platforms:** the Makefile builds (macOS, MinGW) compile the VR module with the mock backend only.
+**Linux** is the CMake build with OpenXR (GLX or EGL binding): [vr-port/LINUX.md](vr-port/LINUX.md). There is no
+build for macOS, nor with MinGW.
 
 ## The game code
 
