@@ -643,3 +643,12 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Kept**: `vr_rig2_check`, `_info`, `_reload`, `_arms`, `_motion_test`, `_reach`, `vr_rig2anim_check`. The help of Print the Authored Rig's
   Arms named two of the removed commands; it says now what it prints.
 - `vr_rig2_check` on e1m1 (the grunt) says the same before and after, line for line: 22 passed, 13 failed.
+
+## physclean, 4: the grappling hook's rope is always the physical one (agent/physclean, 2026-12-31)
+
+- **The player**: two rows less in Movement > Grappling Hook: Physical Rope and Slack Rope Hangs. Both were on by default, and the rope is
+  always as it was with them on: round corners, never through a wall, hanging when slack. The author's decision (finding C2-04).
+- **Gone**: `vr_grapple_rope_sim`, `vr_grapple_sag` (retired names: an old config's line is ignored) and the code only their 0 reached:
+  the straight rope through walls, its drawn curve (`ropePoints`) with its floor traces and six constants, the slack rope drawn straight.
+- **Kept**: the straight way back of a hook called back in its flight, and the straight line to a hook still flying: both are today's rope.
+- The console's `grapple: rope .. drawn` line (`vr_grapple_debug 2`) has no `sag` any more: only the old curve set it.

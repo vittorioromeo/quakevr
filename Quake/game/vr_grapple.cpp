@@ -443,7 +443,7 @@ void VR_Grapple_RopeShape (Ent h)
 	glm::vec3 game = qc::VR_Grapple_RopeEnd (h);
 	glm::vec3 end = qc::VR_Grapple_HookPoint (h);
 	G->gr_sim = G->world;
-	if (qvr::vr_grapple_rope_sim.value && (E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE))
+	if (E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE)
 	{
 		int skipB = E (h)->enemy.ofs ();
 		if (skipB == G->world.ofs ())
@@ -1129,7 +1129,7 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 		return;
 	}
 	qc::VR_Carry_Forget (h);
-	float t0 = qvr::vr_grapple_rope_sim.value && (E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE);
+	float t0 = E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE;
 	h.set (&qfields::gh_retract_rope, t0);
 	qc::VR_Grapple_SetState (h, qk::GS_RETRACT, xWhy);
 	h.set (&qfields::gh_retract_at, G->time);

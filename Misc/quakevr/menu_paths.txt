@@ -1882,12 +1882,10 @@ vr_wofs_wpnbtn_x_18|1|Grappling Hook|Back Button Along|Advanced Settings > Movem
 vr_wofs_wpnbtn_y_18|1|Grappling Hook|Back Button Side|Advanced Settings > Movement > Grappling Hook > Back Button Side
 vr_wofs_wpnbtn_z_18|1|Grappling Hook|Back Button Up|Advanced Settings > Movement > Grappling Hook > Back Button Up
 vr_grapple_front_button|1|Grappling Hook|Front Button|Advanced Settings > Movement > Grappling Hook > Front Button
-vr_grapple_rope_sim|1|Grappling Hook|Physical Rope|Advanced Settings > Movement > Grappling Hook > Physical Rope
 vr_grapple_unreel_airborne|1|Grappling Hook|Unreel Button Only When Airborne|Advanced Settings > Movement > Grappling Hook > Unreel Button Only When Airborne
 vr_grapple_stagger|1|Grappling Hook|Stagger Small Monsters|Advanced Settings > Movement > Grappling Hook > Stagger Small Monsters
 vr_grapple_stamina|1|Grappling Hook|Stamina a Second|Advanced Settings > Movement > Grappling Hook > Stamina a Second
 vr_grapple_haptics|1|Grappling Hook|Haptics|Advanced Settings > Movement > Grappling Hook > Haptics
-vr_grapple_sag|1|Grappling Hook|Slack Rope Hangs|Advanced Settings > Movement > Grappling Hook > Slack Rope Hangs
 |1|Grappling Hook|Reset This Page|Advanced Settings > Movement > Grappling Hook > Reset This Page
 @page|2|Player Hitbox||Advanced Settings > Movement > Player Hitbox
 vr_hull_width|2|Player Hitbox|Width Against Walls|Advanced Settings > Movement > Player Hitbox > Width Against Walls

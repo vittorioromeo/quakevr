@@ -4644,11 +4644,9 @@ QVR_CVAR(vr_ladder_spawn_rail, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rail thi
 QVR_CVAR(vr_ladder_spawn_rung, "3", CVAR_ARCHIVE | QVR_OWN)      // ... rung thickness (units across)
 QVR_CVAR(vr_ladder_spawn_metal, "0", CVAR_ARCHIVE | QVR_OWN)     // ... 1 metal, 0 wood (its look: the climbing poles')
 QVR_CVAR(vr_rope_monkey_angle, "45", CVAR_ARCHIVE | QVR_RULE)    // (ropes7) degrees from straight up and down past which a rope pinned at both ends (or a pole) is traversed hanging under it, hand over hand along it (a monkey traverse), not climbed
-QVR_CVAR(vr_grapple_rope_sim, "1", CVAR_ARCHIVE | QVR_RULE)         // the rope is a physical thing (vr_ropesim.cpp): it hangs, lies and wraps round the world and the props, never through them, and pulls along where it lies; 0: a straight line (drawn sagging)
 QVR_CVAR(vr_grapple_trigger_release, "0", CVAR_ARCHIVE | QVR_RULE)  // the trigger let go: 0 nothing (the hook stays in: the detach button on the gun takes it off); 1 it comes straight back (as the reel-in button); 2 it comes loose on its rope (reel it in with B/Y)
 QVR_CVAR(vr_grapple_shootable, "1", CVAR_ARCHIVE | QVR_RULE)        // shooting a hook that is in the world or a door (any weapon) takes it off
 QVR_CVAR(vr_grapple_front_button, "1", CVAR_ARCHIVE | QVR_RULE)     // the grappling gun's front button (near the muzzle): the instant reel-in (the back one only detaches)
-QVR_CVAR(vr_grapple_sag, "1", CVAR_ARCHIVE | QVR_RULE)              // a slack rope is drawn hanging (0: always straight)
 QVR_CVAR(vr_grapple_debug, "0", CVAR_NONE)               // with developer 1: what the hook bites and each reel (mass, class, speeds); 2 also the rope four times a second; 3 every frame the rope holds you; 4 also every rope drawn, every frame (the client)
 QVR_CVAR(vr_grapple_quick_time, "0.5", CVAR_ARCHIVE | QVR_RULE)     // seconds the front button's reel-in takes (the hook reeled in, speeding up then slowing down; a short rope quicker); 0: straight back at vr_grapple_quick_speed
 QVR_CVAR(vr_weapondrop_particles, "1", CVAR_ARCHIVE)

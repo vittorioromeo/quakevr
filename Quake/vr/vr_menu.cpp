@@ -1225,9 +1225,6 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
             .help("Up (model units)."),
         row(opt::vr_grapple_front_button),
 
-        header("Rope"),
-        row(opt::vr_grapple_rope_sim),
-
         header("Reel"),
         row(opt::vr_grapple_unreel_airborne),
 
@@ -1237,7 +1234,6 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 
         header("Feel"),
         row(opt::vr_grapple_haptics),
-        row(opt::vr_grapple_sag),
     };
 }
 
