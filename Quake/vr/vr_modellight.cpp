@@ -129,7 +129,9 @@ void loadLights()
         }
         if (isLight && !(startsOff && hasTarget) && value > 0.f)
         {
-            lights.pushBack({origin, value, scale > 0.f ? scale : 1.f});
+            const float fall  = scale > 0.f ? scale : 1.f;
+            const float reach = value / fall * 1.001f + 1.f; // (over by more than the rounding)
+            lights.pushBack({origin, value, fall, reach * reach});
         }
     }
     Con_DPrintf("VR: %d lights for model shading\n", static_cast<int>(lights.size()));
@@ -148,6 +150,11 @@ glm::vec4 compute(const glm::vec3& p)
     int       count = 0;
     for (const Light& l : lights)
     {
+        const glm::vec3 away = l.pos - p;
+        if (glm::dot(away, away) > l.reach2)
+        {
+            continue; // (most of a big map's thousand: no square root)
+        }
         const float w = l.value - glm::distance(l.pos, p) * l.scale;
         if (w <= 0.f)
         {
