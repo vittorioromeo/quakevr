@@ -39,6 +39,9 @@ done
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'
 s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;$key;$key" -ExtraArgs -flatscreenmode)")
 check $([ "$s" = "$lit|$belt" ] && echo 1 || echo 0) "flat key ($s)"
+# Save during the reach, before the lighter enters the hand. Loading resumes the trip.
+s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;vr_mock_key l down;wait2;vr_mock_key l up;wait1;save lighter_reach;wait40;vr_lighter_info;vr_lighter_take;wait20;vr_lighter_info;load lighter_reach;wait50;vr_lighter_info" -ExtraArgs -flatscreenmode)")
+check $([ "$s" = "$lit|$belt|$lit" ] && echo 1 || echo 0) "flat key draw resumes after load ($s)"
 # Change the hand and lid between snapshots. A replay of L would light the closed case.
 swap='vr_mock_key 3 down;wait4;vr_mock_key 3 up;wait55;vr_lighter_info'
 s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;vr_flat_key_swap 3;$key;save lighter_lit;wait8;$key;load lighter_lit;wait70;vr_lighter_info;$swap;vr_lighter_toggle;wait30;vr_lighter_info;save lighter_closed;wait8;$key;load lighter_closed;wait70;vr_lighter_info" -ExtraArgs -flatscreenmode)")

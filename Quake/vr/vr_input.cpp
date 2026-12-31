@@ -692,12 +692,11 @@ float           autorunBlend       = 0.f;
 // game (as the held buttons let go: VR_AdjustMove), or the setting's going off. The main thread's (commands, the move).
 constexpr double sprintToggleIdleSeconds = 0.3;
 
-struct SprintToggle
+struct SprintToggleTransient
 {
-    bool   on{false};        // switched to the other speed
-    bool   moved{false};     // moved across the ground since (only then does stopping end it)
     double stillSince{-1.0}; // realtime the last move ended (-1: moving, or not yet moved)
 };
+using SprintToggle = player::State<input::SprintState, SprintToggleTransient>;
 // (Managed: resetSprintToggle clears the signing-on seat's.)
 seat::PerSeat<SprintToggle, seat::Lifetime::Managed, seat::Replication::Local> sprintToggles;
 [[nodiscard]] SprintToggle&                                                    sprintToggle()
@@ -3225,7 +3224,10 @@ extern "C" void VR_SpeedPressed()
 {
     if (vr_sprint_toggle.value != 0.f)
     {
-        sprintToggle() = {!sprintToggle().on};
+        auto&      t  = sprintToggle();
+        const bool on = !t.on;
+        t             = {};
+        t.on          = on;
     }
 }
 
@@ -3478,23 +3480,23 @@ void roomscaleJump(const hands::State& s)
 
 // A tap while standing arms the next move. Once moving, an idle
 // timeout disarms it. Never replay a speed key or a stick gesture.
-void saveControls(savefx::Writer& w)
+SprintState SprintState::capture()
 {
-    const SprintToggle& t = sprintToggle();
-    w.u8(t.on);
-    w.u8(t.moved);
-    w.f32(t.stillSince < 0 ? -1.f : static_cast<float>(za::clamp(realtime - t.stillSince, 0., sprintToggleIdleSeconds)));
+    const auto& t     = sprintToggle();
+    auto        saved = t.persistent();
+    saved.idle = t.stillSince < 0 ? -1.f
+                                  : static_cast<float>(za::clamp(realtime - t.stillSince, 0., sprintToggleIdleSeconds));
+    return saved;
 }
 
-void restoreControls(savefx::Reader& r)
+void SprintState::apply() const
 {
-    const auto  on = r.u8(), moved = r.u8();
-    const float idle = r.f32();
-    if (!r.ok || on > 1 || moved > on ||
+    if (vr_sprint_toggle.value == 0.f || moved > on ||
         !(idle == -1.f || (moved && idle >= 0 && idle <= static_cast<float>(sprintToggleIdleSeconds))))
         return;
-    if (vr_sprint_toggle.value != 0.f)
-        sprintToggle() = {on != 0, moved != 0, idle < 0 ? -1. : realtime - idle};
+    auto& t        = sprintToggle();
+    t.persistent() = *this;
+    t.stillSince   = idle < 0 ? -1. : realtime - idle;
 }
 
 namespace

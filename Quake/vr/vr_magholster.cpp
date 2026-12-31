@@ -2,7 +2,7 @@
 
 #include "vr_framestep.hpp"
 #include "vr_magholster.hpp"
-#include "vr_savefx.hpp"
+#include "vr_player_fields.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_seat.hpp"
@@ -921,44 +921,43 @@ static void reelSound(const glm::vec3& at)
 
 // Only elapsed durations survive a save. Game time and the manual recall
 // counter are local to the running client.
+struct SavedFlight
+{
+    FlightPersistent motion;
+    float            age, rest, returning;
+};
+
 void Flight::save(savefx::Writer& w) const
 {
-    for (const auto* v : {&at, &vel, &spin, &launch})
-        for (int i = 0; i < 3; ++i)
-            w.f32((*v)[i]);
-    for (const auto* q : {&rot, &from})
-        for (int i = 0; i < 4; ++i)
-            w.f32((*q)[i]);
-    w.f32(static_cast<float>(vr_gametime - released));
-    w.f32(landed < 0 ? -1.f : static_cast<float>(vr_gametime - landed));
-    w.f32(recall < 0 ? -1.f : static_cast<float>(vr_gametime - recall));
+    SavedFlight saved{*this,
+                      static_cast<float>(vr_gametime - released),
+                      landed < 0 ? -1.f : static_cast<float>(vr_gametime - landed),
+                      recall < 0 ? -1.f : static_cast<float>(vr_gametime - recall)};
+    player::fields(w, saved);
 }
 
 bool Flight::restore(savefx::Reader& r)
 {
-    for (auto* v : {&at, &vel, &spin, &launch})
-    {
-        for (int i = 0; i < 3; ++i)
-            (*v)[i] = r.f32();
+    SavedFlight saved{};
+    player::fields(r, saved);
+    const auto& [motion, age, rest, returning] = saved;
+    if (!r.ok || !(age >= 0 && age < 1e9f && rest >= -1 && rest <= age && returning >= -1 && returning <= age))
+        return false;
+    for (const auto* v : {&motion.at, &motion.vel, &motion.spin, &motion.launch})
         if (!(glm::length(*v) < 1e7f))
             return false;
-    }
-    for (auto* q : {&rot, &from})
+    for (const auto* q : {&motion.rot, &motion.from})
     {
-        for (int i = 0; i < 4; ++i)
-            (*q)[i] = r.f32();
         const float n = glm::dot(*q, *q);
         if (!(n > 0.99f && n < 1.01f))
             return false;
     }
-    const float age = r.f32(), rest = r.f32(), returning = r.f32();
-    if (!r.ok || !(age >= 0 && age < 1e9f && rest >= -1 && rest <= age && returning >= -1 && returning <= age))
-        return false;
-    last     = vr_gametime;
-    called   = input().recallSerial;
-    released = last - age;
-    landed   = rest < 0 ? -1 : za::max(0., last - rest);
-    recall   = returning < 0 ? -1 : za::max(0., last - returning);
+    static_cast<FlightPersistent&>(*this) = motion;
+    last                                  = vr_gametime;
+    called                                = input().recallSerial;
+    released                              = last - age;
+    landed                                = rest < 0 ? -1 : za::max(0., last - rest);
+    recall                                = returning < 0 ? -1 : za::max(0., last - returning);
     return true;
 }
 

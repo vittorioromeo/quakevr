@@ -82,10 +82,8 @@ struct CrouchTest
 };
 
 // The crouch toggle (vr_crouch_toggle): on or not, and how far it has eased in (0 .. 1).
-struct Crouch
+struct CrouchTransient
 {
-    bool   on{false};
-    float  eased{0.f};
     double last{-1.0};
     bool   stickTaken[HAND_COUNT] = {}; // the stick press taken at its press (vr_crouch_button): its release is too
     slide::StickGesture down;           // the turning stick pulled down (vr_crouch_button 1)
@@ -96,6 +94,7 @@ struct Crouch
     int                 worlds{0};      // the worlds entered (the test)
     CrouchTest          test;
 };
+using Crouch = player::State<CrouchState, CrouchTransient>;
 Crouch crouch;
 
 // vr_crouch_button's choices.
@@ -1037,22 +1036,18 @@ void registerCommands()
     Cmd_AddCommand("vr_seated_height_now", heightNow_f);
 }
 
-void saveControls(savefx::Writer& w)
+CrouchState CrouchState::capture()
 {
-    w.u8(crouch.on);
-    w.f32(crouch.eased);
+    return crouch.persistent();
 }
 
-void restoreControls(savefx::Reader& r)
+void CrouchState::apply() const
 {
-    const auto  on    = r.u8();
-    const float eased = r.f32();
-    if (!r.ok || on > 1 || !(eased >= 0 && eased <= 1))
+    if (eased < 0 || eased > 1)
         return;
-    crouch.on    = on != 0;
-    crouch.eased = eased;
-    crouch.died  = false;
-    crouch.last  = realtime;
+    crouch.persistent() = *this;
+    crouch.died         = false;
+    crouch.last         = realtime;
 }
 
 } // namespace qvr::seated

@@ -311,6 +311,7 @@ meaning still require round trips and a compatibility decision. Run `move_fields
 the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
 VR and flat capture, hand occupancy, interpolation fields, a remote draw callback and a persistence route.
 Each entry must supply a reset and a pair of codecs for a stable `savefx::Section` tag.
+Use [the reflected player records](SAVE_STATE_AUDIT.md#adding-gameplay-state) for durable fields.
 Add paired player field callbacks when a level transition also needs them. Each local seat
 and remote player uses the same registration in manual saves and autosaves.
 Restore runs once the loaded player's hands are valid. Rebuild transient poses and input edges locally.
