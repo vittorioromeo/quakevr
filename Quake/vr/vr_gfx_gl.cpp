@@ -595,6 +595,26 @@ void upload(StorageBuffer& b, const void* data, za::SizeT bytes)
     }
 }
 
+void uploadExact(StorageBuffer& b, const void* data, za::SizeT bytes)
+{
+    if (b.capacity != bytes)
+    {
+        destroy(b);
+        if (bytes > 0)
+        {
+            b.buffer   = qvk_buffer_create("vr storage", static_cast<uint32_t>(bytes), nullptr);
+            b.capacity = bytes;
+        }
+    }
+    upload(b, data, bytes);
+}
+
+void destroy(StorageBuffer& b)
+{
+    qvk_buffer_destroy(&b.buffer);
+    b = {};
+}
+
 void update(StorageBuffer& b, const void* contents, za::SizeT offset, za::SizeT bytes)
 {
     if (!b.buffer.id || bytes == 0 || offset + bytes > b.size)

@@ -62,14 +62,12 @@ def motion(side):
              "vr_waitprint 900 geomoddoors: pieces' models ready;vr_geomoddoors_test blast;wait500;"
              "vr_geomoddoors_test rest;vr_decal_stress 64 48;impulse 9;wait40;vr_geomodx_test find 12;vr_geomodx_test body on;")
     walls = "".join(f"vr_geomodx_test blastat {i};vr_geomodx_test settle;wait30;vr_decal_stress 48 48;wait100;" for i in range(12))
-    finish = ("vr_geomodx_test body;vr_permdecal_info;vr_permdecal_table_ring 0;"
-              "vr_geomodx_test capfill 30;wait50;vr_permdecal_info")
+    finish = "vr_geomodx_test body;vr_permdecal_info;vr_geomodx_test capfill 30;wait50;vr_permdecal_info"
     log = run(side, "motion", doors + walls + finish)
     for check in ("geomoddoors_before", "geomoddoors_blast", "geomoddoors_rest", "geomodx_body", "geomodx_capfill_30"):
         buffers.check(re.search(rf"^{check}: [1-9]\d* passed, 0 failed", log, re.M), f"{side.form}: {check}")
     buffers.check(log.count("geomodx: settle -- 1 carved, 0 refused") == 12, f"{side.form}: 12 wall cuts")
-    for mode in ("ring", "in place"):
-        buffers.check(re.search(rf"table buffer \({mode} \d+\) same as the table", log), f"{side.form}: {mode} table")
+    buffers.check(log.count("table buffer same as the table") == 2, f"{side.form}: the page table, before and after the last cuts")
 
 
 def compare(ref, images, who, exact):

@@ -33,7 +33,8 @@ Open:
 - Baking: see "When a mark is baked". `flush` (once a frame, from `bakeSettled`) draws, for each mip level and layer
   with work, the emptied slots (one draw, no blending: they were a scissored clear each) then the marks' quads with
   `GL_DST_COLOR, GL_SRC_COLOR` (a texel is half the factor; 512/1023 is 1), and sends the page table's changed entries
-  (runs, gaps under 64 entries sent along; all of it when it was made again). It asks GL nothing (no glGet: see
+  (runs, gaps under 64 entries sent along; all of it when it was made again) into the one buffer of the table's exact
+  size, freed with its map. It asks GL nothing (no glGet: see
   Performance) and leaves framebuffer 0 bound: it runs in `R_SetupView`, before `R_SetupGL` binds the scene's target
   and viewport (as `VR_RenderShadowMaps` after it does).
 - Shader: `QVR_PERMDECAL_FUNCTIONS` / `QVR_WORLD_FS_DECALS` (vr_glsl.h): page lookup (SSBO 10), the slot's layer and

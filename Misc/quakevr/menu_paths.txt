@@ -7365,7 +7365,6 @@ vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Qu
 vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Quest)|Advanced Settings > Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest)
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Settings > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
 vr_gl_world_dlmap_coalesce|2|Debug - Profiling and Memory|Coalesce Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest)
-vr_permdecal_table_ring|2|Debug - Profiling and Memory|Decal Table Buffer Ring (Quest)|Advanced Settings > Debug > Profiling and Memory > Decal Table Buffer Ring (Quest)
 |2|Debug - Profiling and Memory|Verify Dynamic Lightmap Uploads|Advanced Settings > Debug > Profiling and Memory > Verify Dynamic Lightmap Uploads
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
 vr_gl_world_dlmap_rate|2|Debug - Profiling and Memory|Lightmap Lights Rate (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Rate (Quest)

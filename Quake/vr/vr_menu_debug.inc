@@ -1063,7 +1063,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_quake_dlights),
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_coalesce),
-        row(opt::vr_permdecal_table_ring),
         command("Verify Dynamic Lightmap Uploads", "vr_gl_world_dlmap_verify")
             .help("vr_gl_world_dlmap_verify: the dynamic light texture read back and compared with the copy its uploads "
                   "are sent from: 'same', or how many texels differ (an upload left out or misplaced)."),
