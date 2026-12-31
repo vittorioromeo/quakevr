@@ -161,6 +161,11 @@ void cellBounds(const za::U32 cell, glm::vec3& lo, glm::vec3& hi)
 
 // ---- Static indexes ----
 
+za::SizeT heldBytes(const Index& index)
+{
+    return mem::memberBytes(index);
+}
+
 bool Index::valid() const
 {
     return world && world == spatial.grid.world && made == spatial.grid.made &&

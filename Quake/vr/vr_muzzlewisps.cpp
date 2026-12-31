@@ -20,6 +20,7 @@
 #include "client.h"
 #include "host.h"
 #include "vr_gfx.hpp"
+#include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_portals.hpp"
 #include "vr_profile.hpp"
@@ -157,10 +158,6 @@ struct WispScratch
 {
     za::Vector<ribbons::Point> points;
     za::Vector<gfx::Vertex>    triangles;
-    auto                       members()
-    {
-        return qvr::mem::list(points, triangles);
-    }
 };
 mem::Scratch<WispScratch> muzzlewispsScratch{"muzzlewisps"};
 
@@ -444,7 +441,8 @@ int build(HandWisps& h, Strand& s, int barrel, const ribbons::View& view, za::Ve
 }
 
 // vr_smoke_blow_check: the real advance() on a fake trail with a fake level: a point at your mouth and one past the
-// reach, against the same with no breath (exactly the same where nothing should change).
+// reach, against the same with no breath (exactly the same where nothing should change). In flat play: the microphone
+// is not wanted, smoke at the mouth or not.
 struct Probe
 {
     glm::vec3 inReach{0.f}, outReach{0.f};
@@ -487,16 +485,28 @@ struct Probe
 
 void check_f()
 {
-    glm::vec3 mouth, facing;
-    if (!voicenotes::mouth(mouth, facing) || !wanted())
+    constexpr const char* kName = "vr_smoke_blow_check";
+    glm::vec3             mouth, facing;
+    const bool            head      = voicenotes::mouth(mouth, facing);
+    const float           setting   = vr_smoke_blow.value;
+    const float           fake      = vr_test_mic_level.value;
+    const float           threshold = za::max(vr_smoke_blow_threshold.value, 0.001f);
+    if (!vrActive() && wanted())
     {
-        Con_Printf("vr_smoke_blow_check: FAIL no head, or no wisps wanted\n");
-        testkit::verdict("vr_smoke_blow_check", 0, 1);
+        testkit::Tally flat;
+        flat.check(!head, kName, "flat play: no mouth to blow with");
+        flat.check(probe(1.f, 2.f * threshold, 1).listens == 0, kName, "flat play: the microphone is not wanted");
+        Cvar_SetValueQuick(&vr_smoke_blow, setting);
+        Cvar_SetValueQuick(&vr_test_mic_level, fake);
+        flat.verdict(kName);
         return;
     }
-    const float   setting     = vr_smoke_blow.value;
-    const float   fake        = vr_test_mic_level.value;
-    const float   threshold   = za::max(vr_smoke_blow_threshold.value, 0.001f);
+    if (!head || !wanted())
+    {
+        Con_Printf("vr_smoke_blow_check: FAIL no head, or no wisps wanted\n");
+        testkit::verdict(kName, 0, 1);
+        return;
+    }
     constexpr int kFrames     = 72;
     const int     shortFrames = static_cast<int>(vr_smoke_blow_hold.value * 72.f) - 1;
     const Probe   still       = probe(0.f, 2.f * threshold, kFrames);
@@ -512,8 +522,7 @@ void check_f()
     const auto ahead = [&](const Probe& p) { return glm::dot(p.inReach - still.inReach, facing); };
     const auto same  = [](const Probe& a, const Probe& b)
     { return a.inReach == b.inReach && a.outReach == b.outReach && a.inAge == b.inAge && a.outAge == b.outAge; };
-    constexpr const char* kName = "vr_smoke_blow_check";
-    testkit::Tally        tally;
+    testkit::Tally tally;
     Con_Printf("vr_smoke_blow_check: near ahead hard %.2f soft %.2f units, age still %.2f hard %.2f soft %.2f; far moved %.3f\n",
                ahead(hard),
                ahead(soft),

@@ -559,10 +559,6 @@ struct ClimbScratch
     za::Vector<Blocker>          blockers;   // the boxes round one candidate (freePoint)
     ledges::Map                  props;      // the props' ledges round the hand as they lie now (gather),
     za::Vector<int>              propNums;   // and each one's prop
-    auto                         members()
-    {
-        return qvr::mem::list(nearby, areaEdicts, found, movers, order, scored, frameBoxes, blockers, props, propNums);
-    }
 };
 mem::Scratch<ClimbScratch> scratch{"climb"};
 

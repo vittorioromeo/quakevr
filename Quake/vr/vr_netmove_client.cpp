@@ -1,5 +1,6 @@
 // Client send history, acknowledgement and round-trip measurement.
 #include "vr_netmove_client.hpp"
+#include "vr_move_history.hpp"
 #include "vr_move_fields.hpp"
 #include "q_types.h"
 #include "vr_seat_dispatch.hpp"
@@ -53,20 +54,18 @@ const Quant zeroQuant{};
 // The client's moves sent (by sequence number, `ring` back) and the newest the server acknowledged.
 struct ClientState
 {
-    za::U32 nextSeq{1}; // (kept over maps and connections: the server's slot is reset on a new connection)
-    za::U32 acked{0};
-    za::U32 first{0}; // the first move sent since clientClear (0: none yet)
-    za::U32 seqs[ring]{};
-    Quant   moves[ring];
-    double sentAt[ring]{}; // (B13) each move's send (Sys_DoubleTime): its acknowledgement's round trip, the net HUD's ping
-    double rtt{0.0};       // ... smoothed (0: none measured on this connection yet)
-    double rttLast{0.0}; // ... the newest
-    int    peakBytes{0}; // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
+    za::U32             nextSeq{1}; // (kept over maps and connections: the server's slot is reset on a new connection)
+    za::U32             acked{0};
+    za::U32             first{0};     // the first move sent since clientClear (0: none yet)
+    MoveHistory<double> history;      // send times for round-trip measurement
+    double              rtt{0.0};     // ... smoothed (0: none measured on this connection yet)
+    double              rttLast{0.0}; // ... the newest
+    int                 peakBytes{0}; // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
     // The presses the server isn't known to have, the oldest first, kept over a level change (clientConnected forgets
     // them), and the buttons down in the last move.
     Press   presses[pressesMost];
     int     pressCount{0};
-    za::U32 pressLast{0};
+    PressId pressLast{};
     za::U8  buttonsDown{0};
 };
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
@@ -116,7 +115,7 @@ void clientConnected()
 {
     ClientState& c = seatNetMove().clientState;
     c.pressCount   = 0;
-    c.pressLast    = 0;
+    c.pressLast    = {};
     c.buttonsDown  = 0;
 }
 
@@ -138,7 +137,7 @@ void notePresses(ClientState& c, const WireMove& m, za::U32 seq)
     {
         return; // (full: a tap alone, his impulses wait: clientPressRoom)
     }
-    Press p{.id = ++c.pressLast, .seq = seq, .impulse = static_cast<za::U8>(m.impulse), .buttons = went};
+    Press p{.id = {++c.pressLast.value}, .seq = {seq}, .impulse = static_cast<za::U8>(m.impulse), .buttons = went};
     if (m.impulse && m.vr.kick.tracked())
     {
         p.kick = m.vr.kick;
@@ -156,7 +155,7 @@ void writePresses(ClientState& c, sizebuf_t* out, za::U32 seq)
     }
     const int start = out->cursize;
     MSG_WriteByte(out, 0);
-    writeVarint(out, c.presses[0].id);
+    writeVarint(out, c.presses[0].id.value);
     int n = 0;
     while (n < c.pressCount && out->cursize - start < pressBudget - 48) // (48: one at most)
     {
@@ -168,14 +167,14 @@ void writePresses(ClientState& c, sizebuf_t* out, za::U32 seq)
 
 // Reliable presses have their own cumulative ACK. A move can age out of the delta ring
 // before its ACK arrives, or its packet can fit only part of the pending presses.
-void pressesAcked(ClientState& c, za::U32 accepted)
+void pressesAcked(ClientState& c, PressId accepted)
 {
-    if (!c.pressCount || accepted < c.presses[0].id || accepted > c.pressLast)
+    if (!c.pressCount || accepted.value < c.presses[0].id.value || accepted.value > c.pressLast.value)
     {
         return;
     }
     int done = 0;
-    while (done < c.pressCount && c.presses[done].id <= accepted)
+    while (done < c.pressCount && c.presses[done].id.value <= accepted.value)
     {
         done++;
     }
@@ -198,20 +197,16 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     MoveScratch&  moveScratch = owner.scratch;
     const za::U32 seq         = c.nextSeq++;
     c.first                   = c.first != 0 ? c.first : seq;
-    const int    at           = static_cast<int>(seq % ring);
-    const Quant* previous     = seq > 1 && c.seqs[(seq - 1) % ring] == seq - 1 ? &c.moves[(seq - 1) % ring] : nullptr;
-    quantize(m, c.moves[at], previous);
-    c.seqs[at]   = seq;
-    c.sentAt[at] = Sys_DoubleTime();
+    c.history.record({seq}, m, Sys_DoubleTime());
     notePresses(c, m, seq);
-    const za::U32 base = c.acked;
-    const bool haveBase = base > 0 && base < seq && seq - base < static_cast<za::U32>(ring) && c.seqs[base % ring] == base;
-    za::U32 first = seq > static_cast<za::U32>(repeats) ? seq - repeats : 1;
-    if (haveBase && first <= base)
+    const za::U32 base       = c.acked;
+    const auto*   baseSample = base < seq && seq - base < ring ? c.history.find({base}) : nullptr;
+    za::U32       first      = seq > static_cast<za::U32>(repeats) ? seq - repeats : 1;
+    if (baseSample && first <= base)
     {
         first = base + 1;
     }
-    while (first < seq && c.seqs[first % ring] != first)
+    while (first < seq && !c.history.find({first}))
     {
         first++;
     }
@@ -220,7 +215,7 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     // 1024 B: "SZ_GetSpace: overflow", his game gone (a Quest's). Now the oldest repeats go first until it fits
     // moveBudget; the newest is always sent (QVR_MOVE_BUFFER holds a whole one).
     const int          budget    = za::min(buf->maxsize, moveBudget) - buf->cursize;
-    const Quant* const baseQuant = haveBase ? &c.moves[base % ring] : &zeroQuant;
+    const Quant* const baseQuant = baseSample ? &baseSample->move : &zeroQuant;
     sizebuf_t&         out       = moveScratch.buf;
     for (;; first++)
     {
@@ -228,15 +223,15 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
         out.data    = moveScratch.data;
         out.maxsize = sizeof(moveScratch.data);
         MSG_WriteByte(&out, QVR_CLC_MOVES);
-        writeVarint(&out, netsnap::clientAck()); // (the newest snapshot read: the base of the server's next, B7b)
-        writeVarint(&out, haveBase ? base : 0);
+        writeVarint(&out, netsnap::clientAck().value); // (the newest snapshot read: the base of the server's next, B7b)
+        writeVarint(&out, baseSample ? base : 0);
         MSG_WriteByte(&out, static_cast<int>(seq - first + 1) | (c.pressCount ? pressFlag : 0));
         writeVarint(&out, first);
         writePresses(c, &out, seq);
         const Quant* prev = baseQuant;
         for (za::U32 s = first; s <= seq; s++)
         {
-            const Quant& q = c.moves[s % ring];
+            const Quant& q = c.history.find({s})->move;
             writeDelta(&out, *prev, q);
             prev = &q;
         }
@@ -259,23 +254,25 @@ int clientPeakBytes()
 
 void parseAck()
 {
-    za::U32 seq, accepted;
-    if (!readVarint(seq) || !readVarint(accepted))
+    MoveSeq move;
+    PressId accepted;
+    if (!readAck(move, accepted))
     {
         msg_badread = true;
         return;
     }
-    ClientState& c = seatNetMove().clientState;
+    ClientState& c   = seatNetMove().clientState;
+    const auto   seq = move.value;
     if (seq >= c.nextSeq || !seq)
         return;
     pressesAcked(c, accepted);
     if (seq > c.acked)
     {
         c.acked = seq;
-        if (c.seqs[seq % ring] == seq)
+        if (const auto* sample = c.history.find(move))
         {
             // (B13) the move's round trip: the way there, the server's frame that ran it, the datagram back
-            c.rttLast = za::max(0.0, Sys_DoubleTime() - c.sentAt[seq % ring]);
+            c.rttLast = za::max(0.0, Sys_DoubleTime() - sample->time);
             c.rtt     = c.rtt > 0.0 ? 0.875 * c.rtt + 0.125 * c.rttLast : c.rttLast;
         }
     }
@@ -287,7 +284,7 @@ static void clientClear(const SeatCtx& ctx)
     c.acked        = 0;
     c.first        = 0;
     c.rtt = c.rttLast = 0.0;
-    ZA_MEMSET(c.seqs, 0, sizeof(c.seqs));
+    c.history.clear();
 }
 
 namespace
@@ -330,12 +327,13 @@ za::U32 clientPending()
 
 bool clientMoveAt(za::U32 seq, WireMove& m)
 {
-    const ClientState& c = seatNetMove().clientState;
-    if (seq == 0 || seq >= c.nextSeq || c.seqs[seq % ring] != seq)
+    const ClientState& c      = seatNetMove().clientState;
+    const auto*        sample = c.history.find({seq});
+    if (!sample || seq >= c.nextSeq)
     {
         return false;
     }
-    dequantize(c.moves[seq % ring], m); // (the integers sent: the server's values exactly)
+    dequantize(sample->move, m); // (the integers sent: the server's values exactly)
     return true;
 }
 
@@ -390,6 +388,43 @@ void selftest_f()
     };
     check(numValues() > 300 && numValues() <= maxValues, va("%d values a move (at most %d)", numValues(), maxValues));
     // Quantized, read back, quantized again: the same integers (client and server bases agree).
+    // A repeat keeps the first arrival time. A much older repeat cannot evict a newer delta base.
+    {
+        auto& history = t.savedClient.history;
+        using Result  = MoveHistory<double>::Admission;
+        t.q.v[0]      = 17;
+        check(!history.find({0}) && history.receive({1}, {0}, t.q, 1.) == Result::New &&
+                  history.receive({1}, {0}, t.q, 2.) == Result::Repeat && history.find({1}) && history.find({1})->time == 1.,
+              "a repeat keeps the original arrival");
+        t.q.v[0] = 42;
+        check(history.receive({ring + 1}, {ring}, t.q, 3.) == Result::New &&
+                  history.receive({1}, {ring}, t.base, 4.) == Result::Stale && !history.find({1}) &&
+                  history.find({ring + 1}) && history.find({ring + 1})->move.v[0] == 42,
+              "a late alias cannot evict a pending move");
+        history.clear();
+        check(!history.find({ring + 1}) && history.receive({1}, {0}, t.q, 5.) == Result::New,
+              "reset forgets the previous ring");
+        history.clear();
+        // Fill the ring out of order in both directions. Each later alias
+        // arrives before an old repeat, and every delta base must stay exact.
+        bool exact = true;
+        for (za::U32 n = 1; n <= ring; ++n)
+        {
+            const za::U32 seq = n % 2 ? (n + 1) / 2 : ring + 1 - n / 2;
+            exact &= history.receive({seq}, {0}, t.q, seq) == Result::New;
+        }
+        for (za::U32 n = ring; n; --n)
+        {
+            const auto* old = history.find({n});
+            exact &= old && old->time == n;
+            exact &= history.receive({n + ring}, {ring}, t.base, n + ring) == Result::New;
+            exact &= history.receive({n}, {ring}, t.q, 0.) == Result::Stale;
+            const auto* retained = history.find({n + ring});
+            exact &= retained && retained->time == n + ring && !history.find({n});
+        }
+        check(exact, "two generations of interleaved moves and late repeats");
+        history.clear();
+    }
     // ACK a delayed, budget-limited prefix after more moves than the delta history holds.
     {
         ClientState& state = t.savedClient;
@@ -398,9 +433,10 @@ void selftest_f()
         for (int i = 0; i < pressesMost; ++i)
             notePresses(state, tap, ++state.nextSeq);
         state.nextSeq += ring + 1;
-        pressesAcked(state, 7);
-        pressesAcked(state, 6);
-        check(state.pressCount == pressesMost - 7 && state.presses[0].id == 8, "delayed press ACK retires only its prefix");
+        pressesAcked(state, {7});
+        pressesAcked(state, {6});
+        check(state.pressCount == pressesMost - 7 && state.presses[0].id.value == 8,
+              "delayed press ACK retires only its prefix");
         pressesAcked(state, state.pressLast);
         check(!state.pressCount, "press queue drains past the move history");
     }
@@ -467,12 +503,12 @@ void selftest_f()
     const glm::vec3 offset{2.f, 1.f, -3.f};
     move.drawn[0].handAngles         = glm::vec3{52.f, 28.f, -42.f};
     gear.origin[VrDrawnGear::gadget] = move.drawn[0].handOrigin + offset;
-    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn);
+    writeDrawnGear(&avatar, gear, move.origin, 180.f, move.drawn.data());
     net_message = avatar;
     MSG_BeginReading();
     const auto h1       = readDrawnHolsters(move.origin, false, 90.f);
     const auto h2       = readDrawnHolsters(move.origin, false, -180.f);
-    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn);
+    const auto gearBack = readDrawnGear(move.origin, -180.f, move.drawn.data());
     check(!msg_badread && msg_readcount == avatar.cursize && glm::distance(h1.origin[0], h.at[0]) < 0.01f &&
               glm::distance(h2.origin[0], h.origin[0]) < 0.01f && za::fabs(h2.angles[0].y + 174.f) < 0.01f &&
               glm::distance(gearBack.origin[VrDrawnGear::gadget], gear.origin[VrDrawnGear::gadget]) < 0.11f,
@@ -562,11 +598,23 @@ void selftest_f()
         t.base = t.q;
     }
     check(feet, "drawn legs, tracked sweep, then drawn legs round trip through remote deltas");
+    {
+        raw.cursize = 0;
+        writeAck(&raw, {300}, {17});
+        constexpr byte wire[] = {39, 45, 0xac, 2, 17};
+        check(raw.cursize == sizeof(wire) && ZA_MEMCMP(raw.data, wire, sizeof(wire)) == 0, "move and press ACK wire order");
+        net_message = raw;
+        MSG_BeginReading();
+        MoveSeq seq;
+        PressId press;
+        check(MSG_ReadByte() == 39 && MSG_ReadByte() == 45 && readAck(seq, press) && seq.value == 300 && press.value == 17,
+              "independent ACK counters");
+    }
     // A press alone: an impulse, a tap, and a strike with its sweep and heading.
     raw.cursize = 0;
-    Press sent[3]{{.seq = 991, .impulse = 10},
-                  {.seq = 995, .buttons = Press::attack | Press::jump},
-                  {.seq = 1000, .impulse = 113}};
+    Press sent[3]{{.seq = {991}, .impulse = 10},
+                  {.seq = {995}, .buttons = Press::attack | Press::jump},
+                  {.seq = {1000}, .impulse = 113}};
     sent[2].kick.flags = 0x8d;
     sent[2].kick.hip   = {0.f, 4.f, -3.f};
     sent[2].kick.foot  = {18.f, -4.f, 4.f};
@@ -575,6 +623,10 @@ void selftest_f()
     {
         writePress(&raw, p, 1000);
     }
+    // A round trip alone would also pass if the reader and writer both changed.
+    constexpr byte pressWire[] = {1, 9, 10, 2, 5, 3, 5, 0, 113, 0x8d, 0, 64, 47, 0xa0, 2, 63, 64, 0x9b, 30};
+    check(raw.cursize == sizeof(pressWire) && ZA_MEMCMP(raw.data, pressWire, sizeof(pressWire)) == 0,
+          "impulse, tap and tracked strike keep their wire bytes");
     net_message = raw;
     MSG_BeginReading();
     bool pressed = true;

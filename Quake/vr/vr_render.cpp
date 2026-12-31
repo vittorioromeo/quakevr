@@ -1089,11 +1089,6 @@ struct AliasUploadScratch
 {
     za::Vector<unsigned char>  vertices, indices;
     za::Vector<unsigned short> flameRefs;
-
-    auto members()
-    {
-        return qvr::mem::list(vertices, indices, flameRefs);
-    }
 };
 qvr::mem::Scratch<AliasUploadScratch> aliasUpload{"alias mesh upload"};
 } // namespace

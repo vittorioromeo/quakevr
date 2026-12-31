@@ -97,7 +97,7 @@ constexpr Def defs[] = {
     {"cl entities", Client, "relink|temp entities|wall torches|gore|held"},
     {"vr view setup", Client, "view entities|hands"},
     {"particle sim", Client, "run particles|particle sim|particle spawn|particle lying"},
-    {"sound", Client, "sound|sound mix"},
+    {"sound", Client, "sound"},
     {"client other", Client, "client read|client send"},
     {"world", Render, "world+brush|brush|mark surfaces"},
     {"models", Render, "alias|sprite models|view model|shells|blob shadows"},

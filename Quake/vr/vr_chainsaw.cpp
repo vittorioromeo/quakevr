@@ -217,10 +217,6 @@ struct Scratch
 {
     za::Vector<gfx::TubeRing> rings;
     za::Vector<gfx::TubeRing> handleRings;
-    auto                      members()
-    {
-        return qvr::mem::list(rings, handleRings);
-    }
 };
 mem::Scratch<Scratch> chainsawScratch{"chainsaw"};
 

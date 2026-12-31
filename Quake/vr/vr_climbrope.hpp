@@ -49,7 +49,9 @@ struct Fixture
 void serverFrame(bool worldRan);
 
 // Server: a new client's spawn state (VR_WriteClientSpawnState): every rope as it is now.
-void serverWriteAll(sizebuf_t* msg);
+void serverWriteAll(sizebuf_t* msg, za::Vector<int>& missing);
+void retryInitial(sizebuf_t& msg, za::Vector<int>& missing);
+void forgetClient(int num);
 
 // Server: the entity `num` freed (its rope, if it was one, gone: the clients told).
 void forget(int num);

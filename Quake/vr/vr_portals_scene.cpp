@@ -1,5 +1,6 @@
 // Geometry used by both the authoritative crossings and visual replicas.
 #include "vr_portals_scene.hpp"
+#include "vr_mem.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "sys.h"
 #include "cvars/vr_cvars_prop.hpp"
@@ -24,6 +25,11 @@ namespace
 {
 seat::LocalSink<Source> portalSource;
 }
+za::SizeT heldBytes(const GateSet& gates)
+{
+    return mem::memberBytes(gates);
+}
+
 void attachSource(const Source& source)
 {
     portalSource.attach(source);

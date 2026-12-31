@@ -55,13 +55,17 @@ static void boss_death9_act (Ent self)
 }
 
 // orig_mon_boss.qc:186
-static void boss_death10_act (Ent)
+static void boss_death10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_death10 = [$death9, boss_death10]
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// FIXME: reliable broadcast
 	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
+	if (qc::CU_Rules () != 0.0f)
+	{
+		G->activator = qc::VR_CU_PlayerBehind (self);
+	}
 	qc::SUB_UseTargets ();
 	bi::remove (G->self);
 }
@@ -210,6 +214,26 @@ void lightning_fire ()
 	qc::WriteVec3 (to::everyone (), p2);
 }
 
+// The current goes through him (a Copper map's too: cu_lightning_use)
+void boss_shocked (Ent self)
+{
+	QCPP_VM ();
+	qc::sound (self, qk::CHAN_VOICE, QS ("boss1/pain.wav"), 1.0f, qk::ATTN_NORM);
+	self.set (&qfields::health, self->health - 1.0f);
+	if (self->health >= 2.0f)
+	{
+		game::playFrame (game::Fn (fnum::boss_shocka1), self);
+	}
+	else if (self->health == 1.0f)
+	{
+		game::playFrame (game::Fn (fnum::boss_shockb1), self);
+	}
+	else if (self->health == 0.0f)
+	{
+		game::playFrame (game::Fn (fnum::boss_shockc1), self);
+	}
+}
+
 // orig_mon_boss.qc:354
 void lightning_use ()
 {
@@ -244,22 +268,7 @@ void lightning_use ()
 	game::self ().set (&qfields::enemy, G->activator);
 	if (E (G->le1)->state == qk::STATE_TOP && E (G->self)->health > 0.0f)
 	{
-		qc::sound (G->self, qk::CHAN_VOICE, QS ("boss1/pain.wav"), 1.0f, qk::ATTN_NORM);
-		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
-		if (E (G->self)->health >= 2.0f)
-		{
-			game::playFrame (game::Fn (fnum::boss_shocka1));
-			return;
-		}
-		if (E (G->self)->health == 1.0f)
-		{
-			game::playFrame (game::Fn (fnum::boss_shockb1));
-			return;
-		}
-		if (E (G->self)->health == 0.0f)
-		{
-			game::playFrame (game::Fn (fnum::boss_shockc1));
-		}
+		qc::boss_shocked (game::self ());
 	}
 }
 

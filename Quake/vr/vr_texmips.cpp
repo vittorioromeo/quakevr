@@ -33,10 +33,6 @@ struct TexMipsScratch
 {
     za::Vector<za::U8> odd;  // the odd levels (the even ones go back into the texture's own buffer)
     za::Vector<za::U8> rows; // each band's row: its levels' rows halved down first, then across
-    auto               members()
-    {
-        return mem::list(odd, rows);
-    }
 };
 mem::Scratch<TexMipsScratch> texMipsScratch{"texture mips"}; // seat-shared: the texture manager's (one GL context)
 

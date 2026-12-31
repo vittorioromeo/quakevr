@@ -50,10 +50,6 @@ struct InsideRule
 struct Rules
 {
     za::Vector<InsideRule> entries;
-    auto                   members()
-    {
-        return mem::list(entries);
-    }
 };
 mem::AssetCache<Rules> rules{"carved wall materials", mem::MapChange};
 

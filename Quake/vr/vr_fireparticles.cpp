@@ -40,10 +40,6 @@ struct Clock
 struct Emitters
 {
     ankerl::unordered_dense::map<int, Clock> clocks;
-    auto                                     members()
-    {
-        return mem::list(clocks);
-    }
 };
 mem::Cache<Emitters> emitters{"fire emitters", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 int                  particlesMade = 0, staticSources = 0, dynamicSources = 0, torchSources = 0;

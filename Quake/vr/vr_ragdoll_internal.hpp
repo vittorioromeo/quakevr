@@ -165,11 +165,7 @@ struct DrawState
     }
     // this frame's (swapModels .. restoreModels), each seat's (split12: its client world's entities, swapped and put
     // back in its own frame: one list had seat 2's swap or restore act on seat 1's entities, its ragdolls drawn standing)
-    za::Vector<Swapped> swapped[MAX_SPLITSEATS];
-    auto                members()
-    {
-        return mem::list(byNum, poses, swapped[0], swapped[1], swapped[2], swapped[3]);
-    }
+    za::Array<za::Vector<Swapped>, MAX_SPLITSEATS> swapped;
 };
 
 extern mem::Cache<DrawState>              draw;

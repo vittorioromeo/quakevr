@@ -678,3 +678,18 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Tests**: `Misc/quakevr/xr_late_end_test.sh` runs the real backend on the fake runtime, which now checks the calls' order (`bad begin`, `bad end`,
   `bad overlap`), counts the frames that another thread ended and can be slow (`FAKEXR_END_MS`).
 - `pose_to_submit_ms` of the bench ends when the frame is given to the thread: not to be compared with older numbers of a headset.
+## copperkeys: what a Copper map asks of our monsters, items and keys (agent/copperkeys, 2026-12-31)
+
+- **Player**: d1m9's way out opens after its four doors, d1m5's after its last fight, udob6's only once its boss is dead. Dwell's keys can be seen,
+  its zombies lie down, its ambushes come in full. Nothing changes in another map.
+- **Shub-Niggurath** is Copper's own in a Copper map (`copperOwnedClashes`, vr_rules.cpp): ours ended the game at her first blow and fired no target.
+  Chthon stays ours: Copper's `event_lightning` hands him the current (`boss_shocked`), its own pain never killed him (udob6).
+- **`target2`..`target4`** of our monsters, items, keys and weapons fire where Copper's `cu_SUB_UseTargets` would, also after a `delay`.
+- **Second names**: Copper's `defs.qc` gives eight fields two names (`rand` is `healamount`), and maps use both. The entity parser knows them in a
+  Copper map only.
+- **Spawners**: `count`, `wait`, `rand`, `netname`, `movedir`, `rmovedir` (`VR_SF_Spawner*`, vr_rules_monsters.cpp). One of several is an entity of its
+  own, `vr_spawner`; its next monster waits, made. `killtarget` removes a monster without firing its targets.
+- **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
+  dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
+- **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
+- **Tests**: `vr_pickup_test` 33 to 43, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.

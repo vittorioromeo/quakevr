@@ -101,10 +101,6 @@ struct GhostScratch
     za::Vector<glm::vec3>     verts;
     za::Vector<unsigned>      tris;
     za::Vector<unsigned char> parts;
-    auto                      members()
-    {
-        return mem::list(verts, tris, parts);
-    }
 };
 mem::Scratch<GhostScratch> ghostScratch{// seat-shared: rebuilt before each use (VR plays one seat)
                                         "teleport ghost"};
@@ -112,10 +108,6 @@ mem::Scratch<GhostScratch> ghostScratch{// seat-shared: rebuilt before each use 
 struct PlainScratch
 {
     za::Vector<PlainTeleporter> list;
-    auto                        members()
-    {
-        return mem::list(list);
-    }
 };
 mem::Scratch<PlainScratch> plainScratch{// seat-shared: rebuilt before each use
                                         "teleport plain teleporters"};

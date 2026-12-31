@@ -2859,14 +2859,10 @@ void revert_f()
 // The menu's texts, valid until the same function's next call (the menu draws them at once).
 struct BodycalReadouts
 {
-    za::String stepHelp;
-    za::String measured[4]; // measuredLine's
-    za::String historyRows[HISTORY_MAX];
-    za::String historyHelp;
-    auto       members()
-    {
-        return qvr::mem::list(stepHelp, measured, historyRows, historyHelp);
-    }
+    za::String                         stepHelp;
+    za::Array<za::String, 4>           measured; // measuredLine's
+    za::Array<za::String, HISTORY_MAX> historyRows;
+    za::String                         historyHelp;
 };
 mem::Scratch<BodycalReadouts> readouts{"bodycal readouts"};
 
@@ -3474,9 +3470,8 @@ void viewFrame(const hands::State& s)
     {
         ses.recent.erase(ses.recent.begin());
     }
-    za::Vector<glm::vec3> mean;
-    const bool            still = ses.window.still(now, stillSeconds, mean);
-    if (!still)
+    const auto mean = ses.window.still(now, stillSeconds);
+    if (mean.empty())
     {
         if (now - ses.subStart > hintAfter)
         {
@@ -3773,8 +3768,8 @@ void resetTweaks()
 
 const char* measuredLine(int i)
 {
-    za::String(&lines)[4] = readouts.measured;
-    int n                 = 0;
+    auto& lines = readouts.measured;
+    int   n     = 0;
     if (!calibrated())
     {
         lines[n++] = "Not calibrated: the tweaks below";

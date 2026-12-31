@@ -54,7 +54,7 @@ int sampleGates()
     if (!current())
         build();
     auto&     gates = gateWorld;
-    const int count = static_cast<int>(gates.sides.size());
+    const int count = static_cast<int>(gates.geometry.sides.size());
     if (!count || count > maxSides)
         return 0;
     const progs::ServerVm vm;
@@ -62,7 +62,7 @@ int sampleGates()
     bool changed = false;
     for (int i = 0; i < count; ++i)
     {
-        const Side& side    = gates.sides[i];
+        const Side& side    = gates.geometry.sides[i];
         const auto* trigger = progs::edictAt(side.trigger);
         const bool  open    = trigger && triggerActive(trigger);
         const byte  flags   = (open ? activeFlag : 0) |
@@ -78,10 +78,6 @@ int sampleGates()
 struct PlainSample
 {
     za::Vector<teleport::PlainTeleporter> list;
-    auto                                  members()
-    {
-        return mem::list(list);
-    }
 };
 mem::Scratch<PlainSample> sampled{"portal trigger sample"}; // seat-shared: one server sample per tick
 
@@ -170,7 +166,7 @@ void send(Subscription& sub, sizebuf_t& msg, int count)
     for (int i = flagsOnly ? 0 : first; i < end; ++i)
     {
         if (!flagsOnly)
-            writeSide(msg, gateWorld.sides[i]);
+            writeSide(msg, gateWorld.geometry.sides[i]);
         MSG_WriteByte(&msg, gateWorld.flags[i]);
     }
     sub.builds = serial;

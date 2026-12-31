@@ -64,18 +64,10 @@ struct CustomCheck
 {
     za::String stamp; // the original's place, size and write time; the copy's and its .relight's write times
     bool       current{false};
-    auto       members()
-    {
-        return mem::list(stamp);
-    }
 };
 struct Checks
 {
     ankerl::unordered_dense::map<za::String, CustomCheck> byStem;
-    auto                                                  members()
-    {
-        return mem::list(byStem);
-    }
 };
 mem::AssetCache<Checks> customChecks{"relit map source checks"};
 

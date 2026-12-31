@@ -109,6 +109,10 @@
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order.hpp"
+#include "vr_bloodstream.hpp"
+#include "vr_client_scene.hpp"
+#include "vr_testkit.hpp"
 #include "vr_netquat.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_adtank.hpp"
@@ -725,7 +729,7 @@ void poseMove(VrMove& move)
     {
         // The beam and model capture below replace these offsets when present.
         move.lampLens = move.lamp.origin = move.origin;
-        view::netHands(move.drawn);
+        view::netHands(move.drawn.data());
         // (and how his body is posed under them: B2d)
         move.body.valid          = hs.valid;
         move.body.yaw            = hs.bodyYaw;
@@ -760,7 +764,7 @@ void poseMove(VrMove& move)
     move.headVel = hs.headVel;
     // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not
     // the hands: no move since it was placed.
-    if (!view::ammoPouchRounds(move.ammoPouch))
+    if (!view::ammoPouchRounds(move.ammoPouch.elements))
     {
         for (glm::vec3& v : move.ammoPouch)
         {
@@ -789,10 +793,17 @@ void poseMove(VrMove& move)
 // Per-entity VR data
 
 
-// Brush models precached after the map loaded (parsePrecacheModel): not drawn (client::lateBrushModel).
+struct EffectHistory
+{
+    effects::Counter wounds, blade, rope, pose;
+};
+
+mem::ClientScene<za::Vector<EffectHistory>> effectHistory{"effect history"};
+
 struct SeatClientEntities // the seat's (seat::Part::ClientEntities; splitscreen phase 5)
 {
-    za::Vector<client::EntityVr>           entityData;
+    za::Vector<client::EntityVr> entityData;
+    // Brush models precached after the map loaded (parsePrecacheModel): not drawn (client::lateBrushModel).
     za::InPlaceVector<const qmodel_t*, 32> lateBrushModels;
     // The poses' clock's start on this map (poseClockOf): the first move's pose time since the state was cleared.
     double poseEpoch{0.0};
@@ -1116,12 +1127,17 @@ extern "C" void VR_TestEffects(void)
     ent->frame     = static_cast<int>((cl.time - s.start) * 10.0) % za::max(s.model->numframes, 1);
 }
 
+namespace
+{
+void effectOrderTest_f();
+}
 namespace qvr::client
 {
 
 void init()
 {
     teleport::init();
+    Cmd_AddCommand("vr_effect_order_test", effectOrderTest_f);
     Cmd_AddCommand("vr_particle_test", particleTest_f);
     shells::registerCommands();
     gunsfx::registerCommands();
@@ -1611,6 +1627,244 @@ extern "C" int VR_ModelSpins(int num)
 
 namespace
 {
+// A scoped event precedes the unchanged message. The entire rope, including its
+// carry and rest records, must be discarded together when overtaken.
+struct EffectSpan
+{
+    int     end{}, payload{}, kind{}, num{}, body{};
+    za::U16 generation{}, revision{}, bodyGeneration{};
+
+    [[nodiscard]] bool read()
+    {
+        const int length = -MSG_ReadShort();
+        generation       = static_cast<za::U16>(MSG_ReadShort());
+        if (msg_badread || length < 4 || length > net_message.cursize - msg_readcount)
+            return false;
+        end       = msg_readcount + length;
+        auto next = [&]
+        {
+            if (MSG_ReadByte() != svc_quakevr)
+                return false;
+            payload = msg_readcount;
+            kind    = MSG_ReadByte();
+            return !msg_badread;
+        };
+        if (!next())
+            return false;
+        int counters = 0;
+        while (kind == QVR_SVC_EVENTS)
+        {
+            if (++counters > 2 || MSG_ReadShort() != -1)
+                return false;
+            (counters == 1 ? revision : bodyGeneration) = static_cast<za::U16>(MSG_ReadShort());
+            if (!next())
+                return false;
+        }
+        if (!MSG_TryIndex(2, MAX_EDICTS, &num) || (kind == QVR_SVC_BLADEWOUND && !MSG_TryIndex(2, MAX_EDICTS, &body)) ||
+            msg_badread || msg_readcount > end)
+            return false;
+        switch (kind)
+        {
+            case QVR_SVC_WOUNDCLEAR:
+                return counters == 0 && msg_readcount == end;
+            case QVR_SVC_WOUND:
+                return counters == 0 && end - msg_readcount >= 12;
+            case QVR_SVC_CLIMBROPE:
+                return counters == 1 && end - msg_readcount >= 3;
+            case QVR_SVC_BLADEWOUND:
+                return counters == 2 && end - msg_readcount >= 10;
+            default:
+                return false;
+        }
+    }
+
+    [[nodiscard]] bool apply(za::Vector<EffectHistory>& history, auto clearWounds, auto clearRope, auto stopBlade) const
+    {
+        const auto count = static_cast<za::SizeT>(za::max(num, body)) + 1;
+        if (history.size() < count)
+            history.resize(count);
+        auto& slot = history[num];
+        if (kind == QVR_SVC_CLIMBROPE)
+        {
+            if (slot.rope.older(generation))
+                return false;
+            if (slot.rope.advance(generation))
+            {
+                slot.pose = {};
+                clearRope(num);
+            }
+            return slot.pose.advance(revision);
+        }
+
+        const auto acceptOwner = [&](int ent, za::U16 life)
+        {
+            auto& owner = history[ent];
+            if (owner.wounds.older(life))
+                return false;
+            const bool known = owner.wounds.known;
+            if (owner.wounds.advance(life))
+            {
+                owner.blade = {};
+                if (known || kind == QVR_SVC_WOUNDCLEAR)
+                    clearWounds(ent);
+            }
+            return true;
+        };
+        if (!acceptOwner(num, generation) || kind == QVR_SVC_WOUNDCLEAR)
+            return false;
+        if (kind != QVR_SVC_BLADEWOUND)
+            return true;
+        // Even a target already gone supersedes the blade's earlier target.
+        if (!slot.blade.advance(revision))
+            return false;
+        if (acceptOwner(body, bodyGeneration))
+            return true;
+        stopBlade(num);
+        return false;
+    }
+};
+
+QVR_DEBUG_CMD void effectOrderTest_f()
+{
+    testkit::Tally            tally;
+    const auto                check = tally.named("vr_effect_order_test");
+    za::Vector<EffectHistory> history;
+    int                       cleared = 0, removed = 0, stopped = 0;
+    const auto                accept = [&](const EffectSpan& e)
+    { return e.apply(history, [&](int) { ++cleared; }, [&](int) { ++removed; }, [&](int) { ++stopped; }); };
+    EffectSpan hit{};
+    hit.kind = QVR_SVC_WOUND;
+    hit.num  = 42;
+    check(accept(hit) && accept(hit) && !cleared, "two hits in one lifetime both paint");
+    auto clear             = hit;
+    clear.kind             = QVR_SVC_WOUNDCLEAR;
+    clear.generation       = 1;
+    auto replacement       = hit;
+    replacement.generation = 1;
+    check(accept(replacement) && cleared == 1, "same-model reuse before reliable clear");
+    check(!accept(clear) && cleared == 1, "late clear cannot erase the new wound");
+    check(!accept(hit) && accept(replacement), "overtaken old datagram cannot resurrect the last wound");
+    clear.generation = 2;
+    check(!accept(clear) && !accept(clear) && cleared == 2 && !accept(replacement), "clear before update, then duplicate");
+    auto blade     = hit;
+    blade.kind     = QVR_SVC_BLADEWOUND;
+    blade.num      = 9;
+    blade.body     = 42;
+    blade.revision = 8;
+    check(!accept(blade) && stopped == 1, "blade refers to a recycled body");
+    auto previous     = blade;
+    previous.body     = 43;
+    previous.revision = 7;
+    check(!accept(previous) && stopped == 1, "earlier target cannot restart after the newer target was freed");
+    blade.revision       = 9;
+    blade.bodyGeneration = 2;
+    check(accept(blade), "blade starts");
+    blade.revision = 10;
+    check(accept(blade), "blade stops");
+    blade.revision = 9;
+    check(!accept(blade), "late stream cannot reopen the blade");
+    blade.revision = 11;
+    check(accept(blade), "blade resumes immediately");
+    blade.revision = 10;
+    check(!accept(blade), "late stop cannot shut down the resumed stream");
+    auto bladeClear       = clear;
+    bladeClear.num        = blade.num;
+    bladeClear.generation = 1;
+    blade.revision        = 12;
+    check(!accept(bladeClear) && !accept(blade), "blade slot freed while stream in flight");
+    blade.generation = 1;
+    blade.revision   = 0;
+    check(accept(blade), "reused blade starts fresh");
+    auto rope     = hit;
+    rope.kind     = QVR_SVC_CLIMBROPE;
+    rope.revision = 65535;
+    check(accept(rope) && !accept(rope), "rope independent of wound at the same slot");
+    rope.revision = 0;
+    check(accept(rope), "rope serial wraps");
+    auto gone        = rope;
+    gone.generation  = 1;
+    gone.revision    = 1;
+    auto newRope     = gone;
+    newRope.revision = 2;
+    check(accept(newRope) && !accept(gone) && !accept(rope) && removed == 2, "new rope precedes old removal");
+    gone.generation = 2;
+    check(accept(gone) && !accept(gone) && !accept(newRope), "removal first blocks the last pose");
+    newRope.generation = 2;
+    check(accept(newRope), "first replacement pose after removal");
+    history.clear();
+    check(accept(rope) && accept(hit), "map reset accepts the first generation again");
+    history.clear();
+    hit.generation   = 65535;
+    clear.generation = 0;
+    check(accept(hit) && !accept(clear) && !accept(hit) && accept(replacement), "wound lifetime wraps with a late hit");
+    auto high       = rope;
+    high.num        = MAX_EDICTS - 1;
+    high.generation = 65535;
+    check(accept(rope) && accept(high) && !accept(rope), "growing to the last legal slot preserves earlier history");
+    high.generation = 0;
+    high.revision   = 0;
+    check(accept(high), "rope lifetime and pose wrap together");
+    high.revision = 32768;
+    check(!accept(high), "ambiguous half-range update cannot displace the current pose");
+    high.revision = 1;
+    check(accept(high), "next adjacent update still arrives immediately");
+
+    const auto saved = net_message;
+    const int  read  = msg_readcount;
+    const auto bad   = msg_badread;
+    byte       data[64]{};
+    net_message         = {};
+    net_message.data    = data;
+    net_message.maxsize = sizeof(data);
+    effects::Span group{net_message, 65535};
+    group.counter(17);
+    MSG_WriteByte(&net_message, svc_quakevr);
+    MSG_WriteByte(&net_message, QVR_SVC_CLIMBROPE);
+    MSG_WriteShort(&net_message, 42);
+    MSG_WriteByte(&net_message, 2);
+    MSG_WriteByte(&net_message, 0);
+    MSG_WriteByte(&net_message, 0);
+    group.finish();
+    const int end = net_message.cursize;
+    MSG_WriteByte(&net_message, 0x5a);
+    MSG_BeginReading();
+    msg_readcount = 2;
+    EffectSpan parsed{};
+    check(parsed.read() && parsed.num == 42 && parsed.revision == 17 && parsed.generation == 65535 &&
+              parsed.end == end && data[parsed.end] == 0x5a,
+          "inline span ends before following service");
+    bool rejects = true;
+    for (int n = 2; n < end; ++n)
+    {
+        net_message.cursize = n;
+        MSG_BeginReading();
+        msg_readcount = 2;
+        EffectSpan partial{};
+        rejects &= !partial.read();
+    }
+    check(rejects, "every truncated header or grouped removal rejected");
+    net_message.cursize      = end;
+    const auto rejectsHeader = [&](int pos, byte replacementByte)
+    {
+        MSG_BeginReading();
+        msg_readcount       = 2;
+        const byte original = data[pos];
+        data[pos]           = replacementByte;
+        EffectSpan invalid{};
+        const bool rejected = !invalid.read();
+        data[pos]           = original;
+        return rejected;
+    };
+    check(rejectsHeader(8, 0), "unmarked continuation");
+    check(rejectsHeader(13, QVR_SVC_WOUND), "wrong counter count");
+    check(rejectsHeader(15, 255), "negative entity");
+    net_message   = saved;
+    msg_readcount = read;
+    msg_badread   = bad;
+    bloodstream::testBladeTransitions(tally);
+    tally.verdict("vr_effect_order_test");
+}
+
 // The Quake VR messages whose handlers write only shared memories (gore, wounds and their streams and drips, hit
 // reactions, gore sounds, the floating numbers): a repeat (splitscreen: another drawn seat's client read the same event
 // this frame, CL_SeatFxRepeat) is skipped whole. The others parse a repeat, keeping their seat's own part (tracers,
@@ -1649,6 +1903,23 @@ extern "C" int VR_ParseServerMessage(int cmd)
         return 0;
     }
 
+    if (msg_readcount + 3 <= net_message.cursize && net_message.data[msg_readcount] == QVR_SVC_EVENTS &&
+        (net_message.data[msg_readcount + 2] & 128))
+    {
+        ++msg_readcount;
+        EffectSpan span;
+        if (!span.read())
+        {
+            msg_badread = true;
+            return 1;
+        }
+        if (!span.apply(effectHistory.get(), wounds::clearEntity, climbrope::forgetClient, bloodstream::stopBladeWound))
+        {
+            msg_readcount = span.end;
+            return 1;
+        }
+        msg_readcount = span.payload;
+    }
     seatfxmark_t fxmark; // splitscreen: a later seat's same event: its particles taken back (CL_SeatFxEnd)
     CL_SeatFxBegin(&fxmark, msg_readcount);
     if (fxmark.repeat > 0 && repeatSkipped(net_message.data[msg_readcount]))

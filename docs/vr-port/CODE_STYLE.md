@@ -140,7 +140,6 @@ state instead:
    {
        za::Vector<int> nearby;      // the ledges of one model near the hand (gather)
        za::Vector<Candidate> found; // (findHold)
-       auto members() { return mem::list(nearby, found); }
    };
    mem::Scratch<ClimbScratch> scratch{"climb"};
 
@@ -151,9 +150,11 @@ state instead:
    ```
 
    - One member per use: two functions that may be live at once (one calls the other) never share a buffer.
-   - `members()` lists every member (a `static_assert` checks their sizes add up to the struct's). A member of a type of
-     your own that holds heap memory gets a `heldBytes(const T&)` next to it, found by ADL, so that it is counted
-     (`gadget`'s `Lines`, `grasp::Shape`).
+   - Keep the owner an aggregate. Zancle reflection visits each direct member for release and memory reporting.
+     Use `za::Array` for fixed arrays and composition for shared data. If a member is move-only, add
+     `using MoveOnlyBuffers = void;` inside the owner so the fallback compiler can count its fields without copying.
+   - Give nested types that hold heap memory a `heldBytes(const T&)` next to the type, found by ADL.
+     For a nested aggregate of containers, return `mem::memberBytes(value)` (see `cells::Index`).
    - A function that returns text by pointer (`const char* label()`, the menus' info lines) keeps it in a scratch set
      too ("readouts"): valid until the same function's next call, which is how the menu uses it (drawn at once). Text a
      cached structure points into lives as long as that structure, in the same owner (`vr_menu.cpp`'s `PageTexts`).
@@ -585,7 +586,7 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 | per-slot values from a data file (`quakevr/data/<x>.txt`; their `vr_<x>_<key>_NN` stand-ins): storage, names, a value's key | `DataTable<Key, Slots, Keys>` (`load`, `at`, `keyOf`, `find`, `set`, iteration); every table's stand-ins: `standInTables()` (vr_config.hpp) | `vr_slottable.hpp` |
 | QC functions the engine calls every frame | a `progs::Bindings` member resolved once per map (`bindings().arenaCards.CardSerial`), never `findFunction("...")` per frame | `vr_progs.hpp` |
 | work done at each map load, in order | a row of `prewarmSteps` (vr_main.cpp `VR_NewMap`) | `vr_main.cpp` |
-| a new view entity (hands, weapons, body parts) | a member of `Entities` listed in `Entities::members` at its place in the draw order (`zip(a, b)` for arrays visited per index); `forEachEntity` walks the list, a static_assert fails on a member left out | `vr_view_internal.hpp` |
+| a new view entity (hands, weapons, body parts) | Declare the field in `Entities` in draw order and add its `drawGroup` range in the same position. `forEachEntity` reflects each field. Group parallel `za::Array` fields in a struct to visit all parts of one slot together. The compiler checks the ranges and slot counts. | `vr_view_internal.hpp` |
 | client diagnostic totals sampled across maps | `mem::ClientMetrics<T>`, explicitly cleared by the report | `vr_client_metrics.hpp` |
 | one client scene shared by all local views, keyed by entity and cleared on client world reset | `mem::ClientScene<T>` for presentation data such as NPC poses. Use per-seat storage for player input and view state. | `vr_client_scene.hpp` |
 | state forgotten with the server's world or when the client's state is cleared (a map, a loaded game) | a `mem::Reset` next to the state (`ResetEvent::ServerWorld` / `ClientState`, its phase); per-map data rebuilt: compare `worldGeneration()` (with the world pointer) | `vr_mem.hpp`, `vr_main.hpp` |

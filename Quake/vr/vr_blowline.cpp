@@ -110,10 +110,6 @@ struct ChainTable
 {
     const void*     progs{nullptr};
     za::Vector<int> before;
-    auto            members()
-    {
-        return mem::list(progs, before);
-    }
 };
 mem::Cache<ChainTable> chains{"blow lines' frame chains", mem::GameDirChange | mem::ModelSlots};
 
@@ -121,10 +117,6 @@ mem::Cache<ChainTable> chains{"blow lines' frame chains", mem::GameDirChange | m
 struct KnownModels
 {
     za::Vector<ModelBlows> models;
-    auto                   members()
-    {
-        return mem::list(models);
-    }
 };
 mem::Cache<KnownModels> known{"blow lines", mem::GameDirChange | mem::ModelSlots};
 

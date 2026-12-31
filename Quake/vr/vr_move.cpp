@@ -529,7 +529,7 @@ struct Raw
         body(m.body);
         holsters(m.holsters, origin, true, 0.f);
         lamp(m.lamp, origin);
-        gear(m.gear, origin, m.body.valid ? m.body.yaw : 0.f, m.drawn);
+        gear(m.gear, origin, m.body.valid ? m.body.yaw : 0.f, m.drawn.data());
         word(m.pressButton);
         word(m.pressHand);
         byteValue(m.kick.flags);

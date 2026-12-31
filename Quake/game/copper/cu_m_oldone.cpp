@@ -6,6 +6,7 @@
 #include "decls/copper_cu.h"
 #include "decls/copper_cu_t.h"
 #include "decls/frikbot.h"
+#include "decls/vr.h"
 #include "gview/copper/cu_m_oldone.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -61,8 +62,7 @@ void cu_shub_set_viewpoints (Ent self)
 {
 	QCPP_FN (cu_shub_set_viewpoints);
 	// no exit yet
-	G->cu_intermission_exittime = G->time + qk::cu_A_SHITLOAD;
-	G->cu_intermission = 1.0f;
+	qc::VR_CU_Intermission (1.0f, G->time + qk::cu_A_SHITLOAD, self->map);
 	int cu_pos = bi::find (G->world, fld::classname, QS ("info_intermission")).ofs ();
 	if (!cu_pos)
 	{
@@ -211,9 +211,7 @@ void cu_shub_finale_4 ()
 		Ent (cu_n).set (&qfields::nextthink, G->time + 0.100000001f);
 		qc::cu_shub_gibnearby ();
 		qc::cu_Cheat_Genocide ();
-		G->cu_nextmap = E (G->self)->map;
-		G->cu_intermission_exittime = G->time + 3.0f;
-		G->cu_intermission = 2.0f;
+		qc::VR_CU_Intermission (2.0f, G->time + 3.0f, E (G->self)->map);
 		// clear all the runes and stuff
 		G->serverflags = 0.0f;
 		qc::WriteByte (to::everyone (), qk::SVC_FINALE);

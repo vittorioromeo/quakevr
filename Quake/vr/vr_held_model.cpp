@@ -46,10 +46,6 @@ struct ModelBoxMemo
 struct ModelBoxCache
 {
     ankerl::unordered_dense::map<const qmodel_t*, ModelBoxMemo> models;
-    auto                                                        members()
-    {
-        return mem::list(models);
-    }
 };
 // seat-shared: a cache of the shared models
 mem::AssetCache<ModelBoxCache> modelBoxes{"held model boxes", mem::MapChange | mem::ModelReload};
@@ -200,10 +196,6 @@ namespace
 struct Vertices
 {
     za::Vector<glm::vec3> all;
-    auto                  members()
-    {
-        return mem::list(all);
-    }
 };
 mem::Scratch<Vertices> outlineVertices{"held outline"}; // seat-shared: filled anew on a refit
 } // namespace

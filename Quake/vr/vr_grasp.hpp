@@ -114,6 +114,8 @@ struct Solution
 
 struct Settings
 {
+    bool operator==(const Settings&) const = default;
+
     float palmLimit{0.f};     // hand units the palm may move to sit flush (0: not at all)
     float palmTurnLimit{0.f}; // degrees it may turn to face the surface in front of it
     float overlap{0.f};       // hand units the hand may sink into what it holds (snug, no gap)

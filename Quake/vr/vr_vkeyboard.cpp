@@ -46,7 +46,8 @@
 
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -176,6 +177,9 @@ struct Chip
     za::String text;
 };
 
+using History = za::InPlaceVector<za::String, historyMax>;
+using Chips   = za::InPlaceVector<Chip, historyChips>;
+
 struct Keyboard
 {
     Key keys[maxKeys]{};
@@ -225,7 +229,7 @@ struct Keyboard
     gfx::RenderTarget target;
 
     // The history: each kind's inputs, the latest first (search and maps kept in vrkeyboard_history.txt).
-    za::Vector<za::String> history[KindCount];
+    History                history[KindCount];
     bool                   historyLoaded{false};
     int                    lastKind{-1};
     za::String             lastText;
@@ -386,8 +390,8 @@ void noteHistory(int kind, const za::String& text)
         return; // (the console keeps its own: Enter)
     }
     loadHistory();
-    za::Vector<za::String>& h = kb.history[kind];
-    za::Vector<za::String>  kept;
+    History& h = kb.history[kind];
+    History  kept;
     kept.pushBack(text);
     for (const za::String& old : h)
     {
@@ -396,12 +400,12 @@ void noteHistory(int kind, const za::String& text)
             kept.pushBack(old);
         }
     }
-    h = static_cast<za::Vector<za::String>&&>(kept);
+    h = ZA_MOVE(kept);
     saveHistory();
 }
 
 // The console's own history (key_lines before the line typed), the latest first, no repeats.
-void consoleHistory(za::Vector<za::String>& out)
+void consoleHistory(History& out)
 {
     out.clear();
     for (int i = 1; i < CMDLINES && static_cast<int>(out.size()) < historyMax; i++)
@@ -424,13 +428,13 @@ void consoleHistory(za::Vector<za::String>& out)
 }
 
 // The history chips shown for the current kind, laid out along the history row.
-void chips(za::Vector<Chip>& out)
+void chips(Chips& out)
 {
     out.clear();
     if (!consoleDown() && menu::textField() == menu::TextField::MultiplayerName)
         return; // Names do not use Search's history.
-    const int              kind = currentKind();
-    za::Vector<za::String> console;
+    const int kind = currentKind();
+    History   console;
     if (kind == KindConsole)
     {
         consoleHistory(console);
@@ -439,8 +443,8 @@ void chips(za::Vector<Chip>& out)
     {
         loadHistory();
     }
-    const za::Vector<za::String>& h = kind == KindConsole ? console : kb.history[kind];
-    float                         x = margin + 6.f * 8.f + 4.f; // (after "History")
+    const History& h = kind == KindConsole ? console : kb.history[kind];
+    float          x = margin + 6.f * 8.f + 4.f; // (after "History")
     for (int i = 0; i < static_cast<int>(h.size()) && i < historyChips; i++)
     {
         const za::String& t = h[static_cast<za::SizeT>(i)];
@@ -587,7 +591,7 @@ void press(int k)
 // A history chip: its text back in the field (Search opened for it from a page without one).
 void useHistory(int i)
 {
-    za::Vector<Chip> list;
+    Chips list;
     chips(list);
     if (i < 0 || i >= static_cast<int>(list.size()))
     {
@@ -628,7 +632,7 @@ void useHistory(int i)
     }
     if (p.y >= historyTop)
     {
-        za::Vector<Chip> list;
+        Chips list;
         chips(list);
         for (int i = 0; i < static_cast<int>(list.size()); i++)
         {
@@ -1041,7 +1045,7 @@ void drawImage()
 
     // The history row: the field kind's inputs, the latest first.
     toolpanel::text(margin + 2.f, historyTop + 4.f, 6.f, "Recent", true);
-    za::Vector<Chip> list;
+    Chips list;
     chips(list);
     for (int i = 0; i < static_cast<int>(list.size()); i++)
     {
@@ -1586,7 +1590,7 @@ void testFrame()
         case 3:
             tap(Act::Clear);
             expectText("", "Clear again");
-            if (za::Vector<Chip> list; (chips(list), !list.empty()))
+            if (Chips list; (chips(list), !list.empty()))
             {
                 const Chip&     c = list[0];
                 const glm::vec2 mid{(c.x0 + c.x1) * 0.5f, (historyTop + keyH) * 0.5f};

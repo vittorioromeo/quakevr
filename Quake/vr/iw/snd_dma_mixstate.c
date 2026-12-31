@@ -2,8 +2,8 @@
 // Moved as it was out of snd_dma.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-// QVR: the mix-ahead painted on the game's thread pool while the screen updates (S_MixKick: R_RenderScene's S_ExtraUpdate
-// was it), joined before anything else touches the sound (S_MixJoin); 0: in R_RenderScene on the main thread, as it was
+// QVR: the mix-ahead painted on the game's thread pool while the screen updates (S_MixKick), joined before anything else
+// touches the sound (S_MixJoin); 0: in S_Update on the main thread
 cvar_t		snd_mixasync = {"snd_mixasync", "1", CVAR_NONE};
 // QVR: S_Update's own paint left to the pool's mix while what is painted leads the device by at least this share of the
 // mix-ahead (questframe, 2026-11-28): with both painting, whichever paint crossed the spatial audio's next frame took its
@@ -56,7 +56,7 @@ typedef struct
 	double		jobms;		// the posted mixes' time, summed (on whichever thread ran them)
 	double		waitms;		// the joins' time, summed (the main thread's cost besides the kick)
 	int		paints;		// S_Update_ calls that painted
-	int		underruns;	// ... that found the device past what was painted (it played old samples: a glitch)
+	int		underruns;	// ... that found the device past what was painted (it played silence: a gap)
 	int		minlead;	// sample pairs painted ahead of the device at a paint's start, the least (-1: none yet)
 	int		lefttopool;	// S_Update paints left to the pool's mix (snd_mixasync_lead)
 	int		lastkicks;	// kicks at the last S_Update (a mix ran on the pool since: the pool works)

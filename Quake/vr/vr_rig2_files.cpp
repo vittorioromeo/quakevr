@@ -35,10 +35,6 @@ struct Entry
 struct Catalog
 {
     za::Vector<Entry> entries;
-    auto              members()
-    {
-        return mem::list(entries);
-    }
 };
 mem::AssetCache<Catalog> catalog{"authored skeleton files"};
 

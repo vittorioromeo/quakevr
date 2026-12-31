@@ -66,6 +66,7 @@
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order_server.hpp"
 #include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
@@ -352,11 +353,6 @@ struct RopeScratch
     za::Vector<Pusher>   hands;
     bool                 gathered{};
     za::Vector<RopeBody> bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
-
-    auto members()
-    {
-        return mem::list(hands, gathered, bodies);
-    }
 };
 // seat-shared: scratch
 mem::Scratch<RopeScratch> scratch{"climbrope"};
@@ -2288,6 +2284,38 @@ void write(sizebuf_t* msg, int num, const Rope* r, bool withRest)
            (count > 0 ? 5 + 4 * static_cast<int>(count) : 0);
 }
 
+constexpr int ropeHeaders = 2 * effects::header;
+void          publishRope(sizebuf_t& msg, int num, const Rope* r, bool withRest, effects::Slot& owner)
+{
+    if (!r)
+        ++owner.rope;
+    effects::Span span{msg, owner.rope};
+    span.counter(++owner.ropeUpdate);
+    write(&msg, num, r, withRest);
+    span.finish();
+}
+
+// Use the latest live shape for sign-on retries. The request belongs to
+// this recipient, independently of the rope's movement/sleep schedule.
+bool initialShape(sizebuf_t& msg, effects::Slots& slots, int num, const Rope& r, int reserve)
+{
+    if (msg.maxsize - msg.cursize < reserve + ropeHeaders + writeSize(r, true))
+        return false;
+    publishRope(msg, num, &r, true, slots[num]);
+    return true;
+}
+
+void retryShapes(sizebuf_t& msg, za::Vector<int>& missing, const decltype(ropes)& live, effects::Slots& slots)
+{
+    while (!missing.empty())
+    {
+        const int num = missing.back();
+        if (const auto it = live.find(num); it != live.end() && !initialShape(msg, slots, num, it->second, 0))
+            return;
+        missing.popBack();
+    }
+}
+
 // (gemrev2 2.1, perf 4) `vr_rope_wire_test`: ropes' rest lengths written (writeRest) and read back (parseRest) leave
 // the message in step: a byte written after them is the next one read. Empty (none), one shared, each its own, more
 // than 255; then the whole rope (write) within writeSize, a uniform one not over-reserved. Synchronous, no map.
@@ -2385,6 +2413,60 @@ void wireTest_f()
         // (the fixed part's slack: a float coord's first point, both cut faces; not 4 bytes a piece)
         tally.check(reserved - buf.cursize <= 32, name, va("%s: writeSize over-reserves", cases[k].what));
     }
+    effects::Slots  slots;
+    decltype(ropes) live;
+    auto&           sleeping = live[7];
+    sleeping                 = rope(3, true);
+    sleeping.asleep          = true;
+    za::Vector<int> missing;
+    sizebuf_t       msg{};
+    msg.data         = data;
+    msg.maxsize      = 1;
+    const auto check = tally.named(name);
+    check(!initialShape(msg, slots, 7, sleeping, 64) && !msg.cursize, "signon full");
+    missing.pushBack(7);
+    missing.pushBack(9);
+    retryShapes(msg, missing, live, slots);
+    check(!msg.cursize && missing.size() == 1 && missing.back() == 7, "removed while waiting, sleeping one retained");
+    sleeping        = rope(6, false);
+    sleeping.asleep = true;
+    msg.maxsize     = ropeHeaders + writeSize(sleeping, true);
+    retryShapes(msg, missing, live, slots);
+    check(missing.empty() && msg.cursize > ropeHeaders && data[ropeHeaders + 6] == 7,
+          "retry uses replacement points with no wake or movement");
+    const int sent = msg.cursize;
+    retryShapes(msg, missing, live, slots);
+    check(msg.cursize == sent && slots[7].ropeUpdate == 1, "initialization accepted once");
+    msg.cursize = 0;
+    // Two joiners, only one has room. A sign-on never supersedes a
+    // broadcast held for somebody else or wakes a sleeping rope.
+    slots[7].broadcastPose = 1;
+    slots[7].broadcastRest = 1;
+    missing.pushBack(7);
+    auto      second   = missing;
+    const int reserved = msg.maxsize;
+    msg.maxsize        = reserved - 1;
+    retryShapes(msg, missing, live, slots);
+    check(!msg.cursize && missing.size() == 1 && slots[7].ropeUpdate == 1, "one byte short leaves the retry untouched");
+    msg.maxsize = reserved;
+    retryShapes(msg, second, live, slots);
+    check(second.empty() && missing.size() == 1 && slots[7].ropeUpdate == 2 && sleeping.asleep,
+          "second recipient can finish independently");
+    check(slots[7].broadcastPose == 1 && slots[7].broadcastRest == 1, "private shape leaves held broadcasts intact");
+    msg.cursize = 0;
+    live[8]     = rope(6, false);
+    missing.pushBack(8);
+    retryShapes(msg, missing, live, slots);
+    check(msg.cursize == sent && missing.size() == 1 && missing.back() == 7 && slots[8].ropeUpdate == 1,
+          "send a whole shape and defer only the unsent tail");
+    msg.cursize = 0;
+    retryShapes(msg, missing, live, slots);
+    check(missing.empty() && slots[7].ropeUpdate == 3 && slots[8].ropeUpdate == 1, "partial sign-on resumes exactly once");
+    msg.cursize = 0;
+    msg.maxsize = ropeHeaders + 7;
+    publishRope(msg, 7, nullptr, false, slots[7]);
+    check(msg.cursize == msg.maxsize && data[ropeHeaders + 4] == flagGone && slots[7].rope == 1,
+          "exact fit for a lifetime boundary");
     tally.verdict(name);
 }
 
@@ -2404,11 +2486,15 @@ void send(int num, Rope& r)
     // with an asleep rope's last sends
     const bool withRest = r.restSent != r.rest || r.asleep || sv.qcvm.time - r.restSentAt >= refreshTime ||
                           sv.qcvm.time < r.restSentAt;
-    if ((!changed && !due) || sv.datagram.cursize + writeSize(r, withRest) > MAX_DATAGRAM - 64)
+    if ((!changed && !due) || sv.datagram.cursize + ropeHeaders + writeSize(r, withRest) > MAX_DATAGRAM - 64)
     {
         return;
     }
-    write(&sv.datagram, num, &r, withRest);
+    auto& owner = server::effectSlots()[num];
+    publishRope(sv.datagram, num, &r, withRest, owner);
+    owner.broadcastPose = owner.ropeUpdate;
+    if (withRest)
+        owner.broadcastRest = owner.ropeUpdate;
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
     r.sent   = r.p;
     r.sentAt = sv.qcvm.time;
@@ -9420,7 +9506,7 @@ void grabbed(edict_t* player, int ent, const glm::vec3& at)
     physsound::ropeGrab(player, at, ent, material(ent));
 }
 
-void serverWriteAll(sizebuf_t* msg)
+void serverWriteAll(sizebuf_t* msg, za::Vector<int>& missing)
 {
     // (A loaded game's ropes are made at its first frame unpaused, after this player's spawn: made now, so they are
     // in his spawn's message and drawn on his first frame, not a datagram later or lost before he is in.)
@@ -9429,13 +9515,17 @@ void serverWriteAll(sizebuf_t* msg)
         const progs::ServerVm vm;
         makeNew();
     }
-    for (auto& kv : ropes)
+    missing.clear();
+    for (const auto& kv : ropes)
     {
-        if (msg->cursize + writeSize(kv.second, true) < msg->maxsize - 64)
-        {
-            write(msg, kv.first, &kv.second, true);
-        }
+        if (!initialShape(*msg, server::effectSlots(), kv.first, kv.second, 64))
+            missing.pushBack(kv.first);
     }
+}
+
+void retryInitial(sizebuf_t& msg, za::Vector<int>& missing)
+{
+    retryShapes(msg, missing, ropes, server::effectSlots());
 }
 
 void forget(int num)
@@ -9444,9 +9534,10 @@ void forget(int num)
     {
         freeSolids(it->second, num); // (ropes8a: its boxes go with it)
     }
-    if (ropes.erase(num) && sv.active && sv.reliable_datagram.cursize + 16 < sv.reliable_datagram.maxsize)
+    if (ropes.erase(num) && sv.active)
     {
-        write(&sv.reliable_datagram, num, nullptr, false);
+        server::ordered<ropeHeaders + 7>([&](sizebuf_t& msg)
+        { publishRope(msg, num, nullptr, false, server::effectSlots()[num]); });
     }
 }
 

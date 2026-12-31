@@ -301,10 +301,6 @@ struct VolumeScratch
     za::Vector<char>                   wet;
     za::Vector<geomodwater::PassedBox> passed;
     za::Vector<unsigned char>          texels;
-    auto                               members()
-    {
-        return mem::list(wet, passed, texels);
-    }
 };
 mem::Cache<VolumeScratch> volumeScratch{"water volume", mem::MapChange};
 
@@ -490,15 +486,14 @@ void buildVolume(qmodel_t* m)
     const int sx = hi[0] - lo[0], sy = hi[1] - lo[1], sz = hi[2] - lo[2];
     if (sx > 0 && sy > 0 && sz > 0)
     {
-        za::Vector<char> wet(static_cast<za::SizeT>(m->numleafs) + 1, 0);
+        auto& wet = volumeScratch.wet;
+        wet.resize(static_cast<za::SizeT>(m->numleafs) + 1);
         for (int i = 0; i <= m->numleafs; i++)
         {
-            if (wetLeaf(m, m->leafs + i))
-            {
-                wet[i] = 1;
-            }
+            wet[i] = wetLeaf(m, m->leafs + i) ? 1 : 0;
         }
-        za::Vector<unsigned char> subTexels(static_cast<za::SizeT>(sx) * sy * sz);
+        auto& subTexels = volumeScratch.texels;
+        subTexels.assign(static_cast<za::SizeT>(sx) * sy * sz, 0);
         const VolumeFill volume{m, wet, subTexels, sx, sy, volumeCell, curHas, curLo, curHi, lo[0], lo[1], lo[2]};
         if (sz >= 4)
         {

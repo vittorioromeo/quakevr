@@ -301,6 +301,7 @@ Quake/vr/vr_carvesupport.cpp|serverWorldReset mem::Reset ServerWorld State regis
 Quake/vr/vr_carvesupport.cpp|clientStateReset mem::Reset ClientWorld State registration for carve support calls drop.
 Quake/vr/vr_chainsaw.cpp|chainsawClientStateReset mem::Reset ClientState State registration for chainsaw calls reset.
 Quake/vr/vr_client.cpp|clientClientStateReset mem::Reset ClientState State registration for client calls forgetClientState.
+Quake/vr/vr_client.cpp|effectHistory ClientScene Shared wounds, blade streams and ropes have one lifetime per entity across all seats, reset with their map.
 Quake/vr/vr_climbrope.cpp|serverWorldReset mem::Reset ServerWorld State registration for climbrope calls serverReset.
 Quake/vr/vr_climbrope_view.cpp|clientStateReset mem::Reset ClientWorld State registration for climbrope calls clientReset.
 Quake/vr/vr_collectfx.cpp|collectfxClientStateReset mem::Reset ClientWorld State registration for collectfx calls clear.
@@ -471,6 +472,7 @@ Quake/game/vr_wpnany_test.cpp|wa TestFixture Only the server wpnany test.cpp|wa 
 Quake/game/vr_wpnstate_test.cpp|ws TestFixture Only the server wpnstate test.cpp|ws test owns this fixture during its run.
 Quake/game/vr_fgaim_test.cpp|fa TestFixture Only the server fgaim test owns this fixture during its run.
 Quake/game/vr_itemrespawn_test.cpp|rs TestFixture Only the server itemrespawn test owns this fixture during its run.
+Quake/game/vr_copperkeys_test.cpp|ck TestFixture Only the server copperkeys test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|st TestFixture Only the server weaponident test.cpp|st test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|holsterIds TestFixture Only the server weaponident test.cpp|holsterIds test owns this fixture during its run.
 Quake/game/vr_flatreload.cpp|prlFireUps PerMapConnection Trigger releases belong to the reloading player and hand until a map or connection reset.

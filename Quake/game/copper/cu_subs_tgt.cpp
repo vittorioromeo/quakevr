@@ -235,6 +235,25 @@ void cu_SUB_PrintMessage (Ent self)
 	}
 }
 
+// QVR: one target's use, by the entity that fires it (self). Ours read our activator: the player, or the player behind a
+// monster that is Copper's.
+static void useOne (Ent target)
+{
+	QCPP_VM ();
+	const Ent self = G->self, other = G->other, act = G->activator;
+	const Ent player = qc::cu_SUB_PlayerizeActivator ();
+	G->self = target;
+	G->other = self;
+	G->activator = player != G->world ? player : Ent (G->cu_activator);
+	if (target->use && target->use != game::Fn (fnum::cu_SUB_Null))
+	{
+		QCALLD (target->use);
+	}
+	G->self = self;
+	G->other = other;
+	G->activator = act;
+}
+
 // copper/cu_subs_tgt.qc:206
 Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 {
@@ -244,19 +263,7 @@ Ent cu_SUB_UseNextTarget (Ent cu_t, Str cu_tname)
 	{
 		return G->world;
 	}
-	int cu_stemp = G->self.ofs ();
-	int cu_otemp = G->other.ofs ();
-	G->self = cu_t;
-	G->other = Ent (cu_stemp);
-	if (E (G->self)->use != game::Fn (fnum::cu_SUB_Null))
-	{
-		if (E (G->self)->use)
-		{
-			QCALLD (E (G->self)->use);
-		}
-	}
-	G->self = Ent (cu_stemp);
-	G->other = Ent (cu_otemp);
+	useOne (cu_t);
 	return cu_t;
 }
 
@@ -476,7 +483,7 @@ void cu_SUB_UseRandomTarget ()
 	QCPP_FN (cu_SUB_UseRandomTarget);
 	float cu_randy, t0;
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
-	int cu_t, cu_act, cu_otemp, cu_stemp;
+	int cu_t, cu_act;
 	if (E (G->self)->delay != 0.0f)
 	{
 		qc::cu_SUB_UseTargetsDelay (game::self (), game::Fn (fnum::cu_DelayThinkRandom));
@@ -564,19 +571,7 @@ void cu_SUB_UseRandomTarget ()
 				cu_randy = cu_randy - 1.0f;
 			}
 		}
-		cu_stemp = G->self.ofs ();
-		cu_otemp = G->other.ofs ();
-		G->self = Ent (cu_t);
-		G->other = Ent (cu_stemp);
-		if (E (G->self)->use != game::Fn (fnum::cu_SUB_Null))
-		{
-			if (E (G->self)->use)
-			{
-				QCALLD (E (G->self)->use);
-			}
-		}
-		G->self = Ent (cu_stemp);
-		G->other = Ent (cu_otemp);
+		useOne (Ent (cu_t));
 		G->cu_activator = Ent (cu_act);
 	}
 	// set by SUB_CountTargets

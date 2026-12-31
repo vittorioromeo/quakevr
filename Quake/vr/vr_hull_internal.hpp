@@ -32,10 +32,6 @@ struct PlaneIndex
 {
     za::Vector<int> packed; // the planes 0 .. packed.size() - 1, by key then number
     ankerl::unordered_dense::map<long long, za::Vector<int>> added;
-    auto                                                     members()
-    {
-        return qvr::mem::list(packed, added);
-    }
 };
 // The lowest box the player ever has (the lying-down box's least, vr_prone_height): the recovered clip brushes' faces
 // that move with a box's height (recoverClips) have their bounds grown for it. Quake's box is 56 tall (half 28).
@@ -68,34 +64,6 @@ struct Tree
     int       solidLeaves = 0, emptyLeaves = 0;
     bool      fromDisk = false; // the world's tree read from the disk cache (vr_hull_cache)
     int       cutBack  = 0;     // the world's compile (or file): its pieces cut back (reported by settle)
-    auto      members()
-    {
-        return qvr::mem::list(nodes,
-                              planes,
-                              heads,
-                              index,
-                              indexed,
-                              keptNodes,
-                              keptPlanes,
-                              keptSolid,
-                              keptEmpty,
-                              keptHeads,
-                              forClipnodes,
-                              ext,
-                              ms,
-                              solidLeaves,
-                              emptyLeaves,
-                              redone,
-                              fromDisk,
-                              cutBack,
-                              growMs,
-                              unitsMs,
-                              mergeMs,
-                              slowestMs,
-                              slowestPieces,
-                              units,
-                              folded);
-    }
 };
 
 extern mem::Cache<Tree> tree;
@@ -106,10 +74,6 @@ struct ModelTree
 {
     za::SizeT sub = 0;
     Tree      tree;
-    auto      members()
-    {
-        return qvr::mem::list(sub, tree);
-    }
 };
 
 inline constexpr za::SizeT maxModelTrees = 128; // past these a model is swept each time
@@ -120,10 +84,6 @@ struct MonsterTrees
 {
     za::Vector<Tree>      trees;
     za::Vector<ModelTree> models; // (room for maxModelTrees from the first: a job holds its tree by pointer)
-    auto                  members()
-    {
-        return qvr::mem::list(trees, models);
-    }
 };
 
 extern mem::Cache<MonsterTrees> monsterTrees;
@@ -149,10 +109,6 @@ struct KeptMaps
 {
     za::Vector<KeptMap> maps;                 // the most recent last
     za::U64             hits = 0, misses = 0; // loads that got theirs back, loads that built them
-    auto                members()
-    {
-        return qvr::mem::list(maps, hits, misses);
-    }
 };
 
 // Kept across game folder changes too (a map package mounted and let go): the key is the map's content, and nothing
@@ -219,13 +175,12 @@ inline DiskCounts diskCounts;
 
 inline za::SizeT heldBytes(const Tree& t)
 {
-    return mem::heldBytes(t.nodes) + mem::heldBytes(t.planes) + mem::heldBytes(t.heads) + mem::heldBytes(t.index) +
-           mem::heldBytes(t.keptHeads);
+    return mem::memberBytes(t);
 }
 
 inline za::SizeT heldBytes(const KeptMap& k)
 {
-    return heldBytes(k.brushes) + heldBytes(k.player) + mem::heldBytes(k.monsters);
+    return mem::memberBytes(k);
 }
 
 float          widthSetting();

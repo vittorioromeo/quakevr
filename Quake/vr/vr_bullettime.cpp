@@ -365,10 +365,6 @@ struct TapScratch
     za::Vector<view::HandPart> parts;    // and their parts
     za::Vector<glm::vec3>      butt;     // the held gun's butt's points
     za::Vector<glm::vec3>      prop;     // the held prop's points
-    auto                       members()
-    {
-        return mem::list(strikers, surface, parts, butt, prop);
-    }
 };
 mem::Scratch<TapScratch> bullettimeScratch{"bullet time"};
 

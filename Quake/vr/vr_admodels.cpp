@@ -2591,10 +2591,6 @@ constexpr const char* widowmakerArtName = "progs/v_widowmaker.mdl"; // the hand-
 struct SourceInfo
 {
     bool artLoaded{};
-    auto members()
-    {
-        return mem::list(artLoaded);
-    }
 };
 mem::AssetCache<SourceInfo> sourceInfo{"Widowmaker model source"};
 } // namespace

@@ -14952,8 +14952,8 @@ QVR_TOGGLE(vr_jobs_parallel,
 QVR_TOGGLE(snd_mixasync,
            "Sound Mix on the Pool",
            "snd_mixasync: the sound's mix-ahead painted on the thread pool while the screen updates (the spatial "
-           "audio's voices too), joined before anything else touches the sound. Off: on the main thread in the "
-           "render, as before (the same samples, to compare).")
+           "audio's voices too), joined before anything else touches the sound. Off: on the main thread, "
+           "after the screen update (the same samples, to compare).")
 QVR_TOGGLE(vr_zone_threadcheck,
            "Catch Memory Use off the Main Thread",
            "The game crashes at once, with the culprit's stack (the crash report), when a thread other than the main one "

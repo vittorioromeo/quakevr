@@ -4,9 +4,9 @@
 // Render Scale's help: the size the eyes are rendered at, and the headset's images'.
 [[nodiscard]] const char* renderScaleHelp()
 {
-    char (&text)[192] = readouts.renderScaleHelp;
-    const Backend* be = backend();
-    const EyeSizes s  = be ? be->eyeSizes() : EyeSizes{};
+    auto&          text = readouts.renderScaleHelp.elements;
+    const Backend* be   = backend();
+    const EyeSizes s    = be ? be->eyeSizes() : EyeSizes{};
     if (s.width <= 0 || s.height <= 0)
     {
         return "Eye rendering resolution, times the headset's (SteamVR's resolution included). Above 1: smoother "

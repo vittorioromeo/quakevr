@@ -291,10 +291,6 @@ struct SetupScratch
 {
     za::String text;
     za::String wrapped; // drawViewText's, its long lines broken
-    auto       members()
-    {
-        return qvr::mem::list(text, wrapped);
-    }
 };
 mem::Scratch<SetupScratch> setupScratch{"setup"};
 

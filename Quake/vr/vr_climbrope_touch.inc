@@ -65,10 +65,6 @@ struct CutAsk
 struct TouchScratch
 {
     za::Vector<CutAsk> cuts;
-    auto               members()
-    {
-        return qvr::mem::list(cuts);
-    }
 };
 // seat-shared: scratch (the server's frame)
 mem::Scratch<TouchScratch> touchScratch{"climbrope touch"};

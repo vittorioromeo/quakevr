@@ -3438,5 +3438,7 @@ struct qfields
 	game::Ent vr_home_mover; // 4474: the lift or train an item was placed on, which its place (.oldorigin) goes with; world: none
 	float vr_home_mover_model; // 4475: ... its model
 	glm::vec3 vr_home_mover_at; // 4476: ... where it was then
+	game::Ent vr_spawner_next; // 4479: a Copper map's spawner of several monsters (VR_SF_SpawnerUse): the one waiting to come next
+	game::Str vr_spawner_class; // 4480: ... their classname (its own is vr_spawner)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

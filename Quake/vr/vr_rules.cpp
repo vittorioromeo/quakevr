@@ -149,6 +149,26 @@ constexpr const char* copperTbMods[] = {"copper", "dwell"};
 // Ours under Copper's rules too: the exploding boxes are our VR props (grabbed, thrown: our physics moves them, which
 // Copper's brush-model box does not survive: "SOLID_BSP without MOVETYPE_PUSH").
 constexpr const char* copperKeptOurs[] = {"misc_explobox", "misc_explobox2"};
+// Copper's fields with a second name (its defs.qc: `.float rand = healamount;`), which a map's key can be: the key, the
+// field our converted code reads it from.
+struct KeyField
+{
+    const char* key{};
+    const char* field{};
+};
+constexpr KeyField copperKeyFields[] = {
+    {"rand", "healamount"},       // a random part of a pause: spawners, explosions, bubbles, fireballs
+    {"include", "wad"},           // trigger_monsterjump: the monsters it is for; target_state: whose state
+    {"exclude", "map"},           // ... the ones it is not for
+    {"rmovedir", "cu_finaldest"}, // a spawned monster's push, by its angles
+    {"fadecolor", "fog_color"},   // func_void
+    {"svflags", "cu_jump_flag"},  // target_items: the runes
+    {"t_length", "cu_length"},    // func_door_secret: how far it goes
+    {"t_width", "cu_width"},
+};
+// Copper's under its rules although Quake VR has the monster: a map hurts its Shub-Niggurath by triggers and may let
+// her die without ending the game (Dwell's d1m9, d2m6), which ours, killed only by a telefrag, does not.
+constexpr const char* copperOwnedClashes[] = {"monster_oldone"};
 
 struct Ruleset
 {
@@ -218,7 +238,7 @@ constexpr Ruleset rulesets[] = {
      names(copperNotSignals),
      names(copperNotSignalPrefixes),
      {},
-     {},
+     names(copperOwnedClashes),
      nullptr,
      nullptr,
      names(copperExtraSignals),
@@ -435,9 +455,10 @@ namespace qvr::rules
 
 void beforeLoad()
 {
-    const int c   = VR_ActiveCampaign();
-    Id        own = c >= 0 && c < int(countof(campaignRulesets)) ? campaignRulesets[c] : ID;
-    countSignals(sv.worldmodel ? sv.worldmodel->entities : "");
+    const int             c     = VR_ActiveCampaign();
+    Id                    own   = c >= 0 && c < int(countof(campaignRulesets)) ? campaignRulesets[c] : ID;
+    const qmodel_t* const world = sv.worldmodel;
+    countSignals(world ? world->entities : "");
     mapRules.importedSpawns = mapRules.oursShared = 0;
     mapRules.package[0]                           = '\0';
     if (own == ID)
@@ -583,6 +604,22 @@ extern "C" const char* VR_Rules_SpawnName(const char* classname, int ours)
 extern "C" const char* VR_Rules_KeyPrefix(void)
 {
     return rulesets[mapRules.id].prefix;
+}
+
+// ... and the field of a key that is another field's second name in the ruleset's own code (Copper's), or null.
+extern "C" const char* VR_Rules_KeyField(const char* key)
+{
+    if (mapRules.id == qvr::rules::COPPER && !sv.loadgame) // (a save names our fields)
+    {
+        for (const KeyField& k : copperKeyFields)
+        {
+            if (ZA_STRCMP(k.key, key) == 0)
+            {
+                return k.field;
+            }
+        }
+    }
+    return nullptr;
 }
 
 // The toolgun's explicit variants (box3d::spawnClass): a classname with a ruleset's prefix (ad_monster_gaunt,

@@ -1,3 +1,4 @@
+#include "vr_cache_hash.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_hand_observations.hpp"
 #include "vr_mem.hpp"
@@ -573,24 +574,14 @@ struct SampleKey
 {
     const qmodel_t* model;
     int             pose;
-    bool            operator==(const SampleKey& o) const
-    {
-        return model == o.model && pose == o.pose;
-    }
-};
-struct SampleKeyHash
-{
-    za::SizeT operator()(const SampleKey& k) const
-    {
-        return ankerl::unordered_dense::hash<const void*>{}(k.model) ^ (static_cast<za::SizeT>(k.pose) * 2654435761u);
-    }
+    bool            operator==(const SampleKey&) const = default;
 };
 struct Samples
 {
     za::String            name;
     za::Vector<glm::vec3> raw;
 };
-ankerl::unordered_dense::map<SampleKey, za::UniquePtr<Samples>, SampleKeyHash> samplesCache; // (pointers into it are kept)
+ankerl::unordered_dense::map<SampleKey, za::UniquePtr<Samples>, cachekey::ModelIndexHash> samplesCache; // (pointers into it are kept)
 
 const za::Vector<glm::vec3>* samplesOf(const qmodel_t* model, int frame)
 {
@@ -726,10 +717,6 @@ struct Candidates
     za::Vector<int> nearby;   // all obstacles
     za::Vector<int> monsters; // a chainsaw's bar sinks into these
     za::Vector<int> live;     // a hand's way into a living body
-    auto            members()
-    {
-        return mem::list(nearby, monsters, live);
-    }
 };
 mem::Scratch<Candidates> candidates{"model contacts"};
 

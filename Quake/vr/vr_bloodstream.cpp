@@ -7,6 +7,7 @@
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_testkit.hpp"
 #include "vr_bloodflow.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_anchor.hpp"
@@ -1511,46 +1512,83 @@ int otherStreams()
     return n;
 }
 
-void onBladeWound(int blade, int ent, const glm::vec3& at, const glm::vec3& dir, int strength)
+// One blade can pour from only one wound. A new target can arrive before
+// the previous stop, or several updates can arrive before the first draw.
+static void updateBlade(auto& active, Pending (&queued)[maxPending], int& count, Pending next, double until)
 {
-    if (!enabled() || ent == cl.viewentity)
+    bool startNew = next.amount > 0;
+    for (Stream& s : active)
     {
-        return;
-    }
-    for (Stream& s : streams)
-    {
-        if (s.used && s.emitting && s.blade == blade && s.ent == ent)
+        if (!s.used || s.blade != next.blade)
+            continue;
+        if (startNew && s.emitting && s.ent == next.ent)
         {
-            s.bladeUntil = cl.time + bladeWordLasts;
-            s.power      = strength / 100.f;
-            return;
+            s.bladeUntil = until;
+            s.power      = next.amount / 100.f;
+            startNew     = false;
         }
-    }
-    if (pendingCount < maxPending)
-    {
-        pending[pendingCount++] = {ent, at, dir, strength, blade};
-    }
-}
-
-void stopBladeWound(int blade)
-{
-    for (Stream& s : streams)
-    {
-        if (s.used && s.blade == blade)
+        else
         {
-            s.emitting = false; // (what is falling lands)
+            s.emitting = false; // what is already falling still lands
             s.blade    = -1;
         }
     }
     int kept = 0;
-    for (int i = 0; i < pendingCount; i++)
-    {
-        if (pending[i].blade != blade)
+    for (int i = 0; i < count; ++i)
+        if (queued[i].blade != next.blade)
         {
-            pending[kept++] = pending[i];
+            if (i != kept)
+                queued[kept] = queued[i];
+            ++kept;
         }
-    }
-    pendingCount = kept;
+    if (startNew && kept < maxPending)
+        queued[kept++] = next;
+    count = kept;
+}
+
+void onBladeWound(int blade, int ent, const glm::vec3& at, const glm::vec3& dir, int strength)
+{
+    const int power = enabled() && ent != cl.viewentity ? strength : 0;
+    updateBlade(streams, pending, pendingCount, {ent, at, dir, power, blade}, cl.time + bladeWordLasts);
+}
+
+void stopBladeWound(int blade)
+{
+    updateBlade(streams, pending, pendingCount, {0, {}, {}, 0, blade}, 0.);
+}
+
+QVR_DEBUG_CMD void testBladeTransitions(testkit::Tally& tally)
+{
+    const auto check = tally.named("vr_effect_order_test");
+    Stream     active[2]{};
+    Pending    queued[maxPending]{};
+    int        count = 0;
+    const auto word  = [&](int blade, int ent, int power)
+    { updateBlade(active, queued, count, {ent, {}, {}, power, blade}, 3. + bladeWordLasts); };
+    word(5, 23, 55);
+    word(5, 23, 80);
+    check(count == 1 && queued[0].amount == 80, "same-frame blade refresh starts only once");
+    word(6, 23, 40);
+    word(5, 24, 70);
+    check(count == 2 && queued[0].blade == 6 && queued[1].ent == 24, "retarget before posing keeps the other blade");
+    word(5, 0, 0);
+    check(count == 1 && queued[0].blade == 6, "stop before first draw");
+    active[0].used = active[0].emitting = true;
+    active[0].ent                       = 23;
+    active[0].blade                     = 5;
+    active[0].count                     = 4;
+    word(5, 23, 50);
+    check(count == 1 && active[0].power == 0.5f && active[0].bladeUntil == 3. + bladeWordLasts,
+          "live refresh extends the existing stream");
+    word(5, 24, 90);
+    check(!active[0].emitting && active[0].count == 4 && count == 2 && queued[1].ent == 24,
+          "new target retires the old emitter while drops finish falling");
+    count = maxPending;
+    word(5, 25, 30);
+    check(count == maxPending && queued[count - 1].ent == 25 && queued[0].blade == 6,
+          "full queue reuses the blade's own place without dropping another wound");
+    word(7, 26, 40);
+    check(count == maxPending && queued[count - 1].ent == 25, "a full queue cannot evict an unrelated blade");
 }
 
 float bladeWoundAgeImpl(int blade)

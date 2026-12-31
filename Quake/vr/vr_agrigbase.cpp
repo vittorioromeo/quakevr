@@ -39,17 +39,14 @@ struct Front
 
 struct State
 {
-    bool       have[numKinds]{};
-    Base       base[numKinds];
-    int        madeAt[numKinds]{};                   // (its derive's generation, and its rig's and the grunt's: kept
-    int        rigAt[numKinds]{}, refAt[numKinds]{}; // ... while none changes: VR_AM_Row fills on every change of kind)
-    za::String madeOf[numKinds];
-    int        generation{};
-    za::Vector<Front> fronts;
-    auto              members()
-    {
-        return mem::list(have, base, madeAt, rigAt, refAt, madeOf, generation, fronts);
-    }
+    za::Array<bool, numKinds>       have{};
+    za::Array<Base, numKinds>       base;
+    za::Array<int, numKinds>        madeAt{}; // (its derive's generation, and its rig's and the grunt's: kept
+    za::Array<int, numKinds>        rigAt{};
+    za::Array<int, numKinds>        refAt{}; // ... while none changes: VR_AM_Row fills on every change of kind)
+    za::Array<za::String, numKinds> madeOf;
+    int                             generation{};
+    za::Vector<Front>               fronts;
 };
 mem::AssetCache<State> rigbaseState{"arm base poses", mem::ModelReload};
 

@@ -143,10 +143,6 @@ struct Reaction
 struct HitReacts
 {
     ankerl::unordered_dense::map<int, Reaction> entities;
-    auto                                        members()
-    {
-        return mem::list(entities);
-    }
 };
 mem::Cache<HitReacts> reacts{"hit reactions", mem::MapChange};
 

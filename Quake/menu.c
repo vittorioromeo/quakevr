@@ -7032,8 +7032,7 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 		M_ThrottledSound ("misc/menu2.wav");
 		m_entersound = false;
 	}
-
-	S_ExtraUpdate ();
+	// QVR: no S_ExtraUpdate here: a frame has one mix (host.c S_MixKick)
 }
 
 

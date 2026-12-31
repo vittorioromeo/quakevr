@@ -153,13 +153,9 @@ struct ClipBrushes
 // The current map's, by model number (the world 0, "*N" N), for the world model they were read for.
 struct WorldClips
 {
-    char                                           world[MAX_QPATH]{};
+    za::Array<char, MAX_QPATH>                     world{};
     int                                            vertexes{0}, surfaces{0};
     ankerl::unordered_dense::map<int, ClipBrushes> models;
-    auto                                           members()
-    {
-        return mem::list(world, vertexes, surfaces, models);
-    }
 };
 mem::AssetCache<WorldClips> worldClips{"ledge clip brushes"};
 
@@ -169,7 +165,7 @@ void readClipBrushes(const qmodel_t* w)
 {
     constexpr int contentsClip = -8; // (qbsp's BSPXBRUSHES_CONTENTS_CLIP)
     worldClips.models.clear();
-    q_strlcpy(worldClips.world, w->name, sizeof(worldClips.world));
+    q_strlcpy(worldClips.world.data(), w->name, sizeof(worldClips.world));
     worldClips.vertexes                   = w->numvertexes;
     worldClips.surfaces                   = w->numsurfaces;
     const za::Vector<unsigned char> lump  = bspx::mapBspxLump(w->name, "BRUSHLIST");
@@ -235,7 +231,7 @@ void readClipBrushes(const qmodel_t* w)
     {
         return nullptr;
     }
-    if (ZA_STRCMP(worldClips.world, w->name) != 0 || worldClips.vertexes != w->numvertexes ||
+    if (ZA_STRCMP(worldClips.world.data(), w->name) != 0 || worldClips.vertexes != w->numvertexes ||
         worldClips.surfaces != w->numsurfaces)
     {
         readClipBrushes(w);
@@ -763,21 +759,20 @@ mem::Process<Revisions> revisions;
 // The maps made, by model name ("*N" for the world's inline models), for the world model they were made with.
 struct Cache
 {
-    char world[MAX_QPATH]{};
-    int  vertexes{0}, surfaces{0};
+    using MoveOnlyBuffers = void;
+
+    za::Array<char, MAX_QPATH> world{};
+    int                        vertexes{0}, surfaces{0};
     ankerl::unordered_dense::map<za::String, za::UniquePtr<Map>, qza::NameHash, qza::NameEqual> maps;
     ankerl::unordered_dense::map<za::String, double, qza::NameHash, qza::NameEqual>             forgottenAt;
-    auto                                                                                        members()
-    {
-        return mem::list(world, vertexes, surfaces, maps, forgottenAt);
-    }
 };
 mem::AssetCache<Cache> cache{"ledge maps"};
 
 [[nodiscard]] bool cacheCurrent()
 {
     const qmodel_t* w = worldModel();
-    return w && !ZA_STRCMP(cache.world, w->name) && cache.vertexes == w->numvertexes && cache.surfaces == w->numsurfaces;
+    return w && !ZA_STRCMP(cache.world.data(), w->name) && cache.vertexes == w->numvertexes &&
+           cache.surfaces == w->numsurfaces;
 }
 
 
@@ -789,7 +784,7 @@ void resetCache()
     cache.world[0] = 0;
     if (const qmodel_t* w = worldModel())
     {
-        q_strlcpy(cache.world, w->name, sizeof(cache.world));
+        q_strlcpy(cache.world.data(), w->name, sizeof(cache.world));
         cache.vertexes = w->numvertexes;
         cache.surfaces = w->numsurfaces;
     }
@@ -831,7 +826,7 @@ void printStats(const char* when)
     }
     Con_Printf("ledges%s: %s: %d models, %d ledges (%.0f units of lip), %d samples, %.1f KB, built in %.1f ms",
                when,
-               cache.world,
+               cache.world.data(),
                static_cast<int>(cache.maps.size()),
                edges,
                length,

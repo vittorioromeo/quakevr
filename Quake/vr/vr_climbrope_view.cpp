@@ -119,11 +119,6 @@ struct ViewScratch
     za::Vector<glm::vec3>     smooth; // the client's curve through a rope's points
     za::Vector<float>         braid;  // (ropephys) the braid's place along it at each of them (braidNodes)
     za::Vector<gfx::TubeRing> rings;
-
-    auto members()
-    {
-        return mem::list(smooth, braid, rings);
-    }
 };
 // seat-shared: transient curve and GPU upload buffers
 mem::Scratch<ViewScratch> scratch{"climbrope.view"};
@@ -1245,6 +1240,11 @@ bool clientChain(int num)
     return it != clientRopes.end() && it->second.chain;
 }
 
+void forgetClient(int num)
+{
+    clientRopes.erase(num);
+}
+
 void parse()
 {
     const int num   = MSG_ReadShort();
@@ -1257,7 +1257,7 @@ void parse()
     }
     if (flags & flagGone)
     {
-        clientRopes.erase(num);
+        forgetClient(num);
         return;
     }
     ClientRope& c = clientRopes[num];

@@ -65,7 +65,7 @@ constexpr za::I32 quantMost    = 1 << 30;
 // A box's axes before its centre. Derive presence from the same quantized axis at
 // both ends, including an axis so small that it rounds to zero. No extra flag.
 template <class V>
-constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
+constexpr void visitBox(VrMove::Box& box, const glm::vec3& origin, V& v)
 {
     for (int i = 1; i < 4; ++i)
     {
@@ -326,8 +326,7 @@ struct Counter : movefields::Coverage
         c.touch(m.vr.holsters.angles[i]);
     }
     c.touch(m.impulse); // (a Press: writePress)
-    const auto& [time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr] = m;
-    return c.all(time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr) ? c.n : -1;
+    return c.complete(m) ? c.n : -1;
 }
 
 // The move's values, counted at compile time: a move grown past maxValues would overflow Quant::v (quantize).
@@ -637,12 +636,25 @@ bool readDelta(const Quant& base, Quant& q)
 }
 
 
+void writeAck(sizebuf_t* msg, MoveSeq move, PressId accepted)
+{
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
+    writeVarint(msg, move.value);
+    writeVarint(msg, accepted.value);
+}
+
+bool readAck(MoveSeq& move, PressId& accepted)
+{
+    return readVarint(move.value) && readVarint(accepted.value);
+}
+
 // [byte: 1 an impulse, 2 buttons, 4 a strike][varint how many moves before `newest`], then what the byte says.
 void writePress(sizebuf_t* buf, const Press& p, za::U32 newest)
 {
     const bool strike = p.kick.tracked();
     MSG_WriteByte(buf, (p.impulse ? 1 : 0) | (p.buttons ? 2 : 0) | (strike ? 4 : 0));
-    writeVarint(buf, newest - p.seq);
+    writeVarint(buf, newest - p.seq.value);
     if (p.impulse)
     {
         MSG_WriteByte(buf, p.impulse);
@@ -674,7 +686,7 @@ bool readPress(Press& p, za::U32 newest)
     {
         return false;
     }
-    p.seq = newest - back;
+    p.seq = {newest - back};
     if (what & 1)
     {
         p.impulse = static_cast<za::U8>(MSG_ReadByte());

@@ -46,6 +46,8 @@ VR: With leg trackers aligned, touch the low wall button slowly with your left b
 VR: Kick the low wall button, with a tracked leg or the kick key: the kick presses it once. {tags:vr,body} {test:leg_button}
 VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
+VR: Pick up the scarab key in front of you and turn it in your hand: it sits in your grip like the other keys do. {tags:vr,dwell} {test:dwell_scarab_key}
+VR: Run the drill, bring it close to one ear, sweep it past your face to the other ear and let go of the trigger: its sound crosses smoothly and ends without a click. {tags:vr,weapons,audio} {test:drill_range}
 
 [4. Bots and the wrist display]
 
@@ -152,6 +154,7 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 # Session: Flat-screen
 
 [9. Armed enemies]
+Flat-screen or VR: Shoot the zombie lying in front of you once: it lay flat on the floor like a corpse, and it gets up without a jump. {tags:flatscreen,vr,enemies,dwell} {test:dwell_zombie_lying}
 
 
 [10. Things in your hand, sounds and liquids]

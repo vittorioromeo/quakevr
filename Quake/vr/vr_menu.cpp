@@ -81,6 +81,7 @@
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/ReverseIterator.hpp"
+#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -166,6 +167,7 @@
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -2580,7 +2582,7 @@ void              resetAll(); // (below: after the pages' building)
 // The Advanced Settings page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
-    char (&text)[64] = readouts.buildVersion;
+    auto& text = readouts.buildVersion.elements;
     q_snprintf(text, sizeof(text), "Quake VR build %s", VR_BuildVersion());
     return text;
 }
@@ -2781,20 +2783,16 @@ struct MenuPages
     za::Vector<za::String> favorites, edits, visits;
     za::String             profile;
 
-    za::Vector<Item> built[pageCount];
-    int              resolvedFavorites{-1};
-    int              level[pageCount]{}; // the menu detail level each was built for
-    int  cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
-    int  aa[pageCount]{};    // the antialiasing rows' state (aaRowsState: which are dimmed)
-    bool done[pageCount]{};  // (the bools last: no padding between the arrays, whatever pageCount is)
-    bool qcTests[pageCount]{};   // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
-    bool vr[pageCount]{};        // whether a headset session ran then (byMode: a merged row shows the mode's setting)
-    bool stamping[pageCount]{};  // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
-    bool unstamped[pageCount]{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
-    auto members()
-    {
-        return qvr::mem::list(favorites, edits, visits, profile, built, resolvedFavorites, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
-    }
+    za::Array<za::Vector<Item>, pageCount> built;
+    int                                    resolvedFavorites{-1};
+    za::Array<int, pageCount>              level{}; // the menu detail level each was built for
+    za::Array<int, pageCount> cvars{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
+    za::Array<int, pageCount>  aa{};   // the antialiasing rows' state (aaRowsState: which are dimmed)
+    za::Array<bool, pageCount> done{}; // (the bools last: no padding between the arrays, whatever pageCount is)
+    za::Array<bool, pageCount> qcTests{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
+    za::Array<bool, pageCount> vr{}; // whether a headset session ran then (byMode: a merged row shows the mode's setting)
+    za::Array<bool, pageCount> stamping{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    za::Array<bool, pageCount> unstamped{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -3195,9 +3193,9 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
 // NOLINTBEGIN(clang-analyzer-security.ArrayBound): items(page): page is a page index (callers')
 [[nodiscard]] const za::Vector<Item>& items(int page)
 {
-    za::Vector<Item>(&built)[pageCount] = menuPages.built;
-    bool (&done)[pageCount]             = menuPages.done;
-    const bool weaponOffsets            = weaponOffsetsPage(PageRef::at(page));
+    auto&      built         = menuPages.built;
+    auto&      done          = menuPages.done;
+    const bool weaponOffsets = weaponOffsetsPage(PageRef::at(page));
     if (vrSettingsPage(page) || page == pageIndex(pageLocomotionSettings))
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now
@@ -4507,11 +4505,13 @@ void openPage(int target)
     return title;
 }
 
+using TreeChain = za::SmallVector<int, 8>;
+
 // `target` and the pages above it in the tree, from the top (its root first; `withOptions`: Options too where it is
 // that root, else it is left out: the VR pages' usual bottom).
-[[nodiscard]] za::Vector<int> treeChain(int target, bool withOptions)
+[[nodiscard]] TreeChain treeChain(int target, bool withOptions)
 {
-    za::Vector<int> chain;
+    TreeChain chain;
     for (int p = target; static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
     {
         if (p == PageMain && !withOptions && p != target)
@@ -4524,12 +4524,11 @@ void openPage(int target)
             break;
         }
     }
-    za::Vector<int> down;
-    for (const int p : za::reversed(chain))
+    for (za::SizeT i = 0; i < chain.size() / 2; ++i)
     {
-        down.pushBack(p);
+        za::genericSwap(chain[i], chain[chain.size() - 1 - i]);
     }
-    return down;
+    return chain;
 }
 
 // Opens `target` as from its place in the tree (menu_vr <n>), from Options: each page above it shown in
@@ -4541,7 +4540,7 @@ void openInTree(int target)
         showPage(target); // (refused: the page shown stays, its title saying so)
         return;
     }
-    const za::Vector<int> chain = treeChain(target, false);
+    const TreeChain chain = treeChain(target, false);
     navSyncTop();
     for (const int p : chain)
     {

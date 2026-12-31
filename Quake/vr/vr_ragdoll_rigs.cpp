@@ -69,16 +69,15 @@ using namespace qvr;
 namespace qvr::ragdoll
 {
 
-// A rig's heap memory (mem::Cache's count).
-[[nodiscard]] za::SizeT heldBytes(const Rig& r)
+[[nodiscard]] za::SizeT heldBytes(const Bone& bone)
 {
-    za::SizeT n = mem::heldBytes(r.vertBone) + mem::heldBytes(r.triBones) + mem::heldBytes(r.poseRot) +
-                  mem::heldBytes(r.posePos) + mem::heldBytes(r.poseHidden);
-    for (const Bone& b : r.bones)
-    {
-        n += mem::heldBytes(b.points);
-    }
-    return n;
+    return mem::heldBytes(bone.points);
+}
+
+// Include every bone's points and the per-vertex weights of authored rigs.
+[[nodiscard]] za::SizeT heldBytes(const Rig& rig)
+{
+    return mem::memberBytes(rig);
 }
 
 } // namespace qvr::ragdoll
@@ -2140,8 +2139,8 @@ bool rigFields(S& s, Rig& r)
     s.vec(r.poseHidden);
     s.pod(r.head);
     s.pod(r.deaths);
-    s.pod(r.deathFirst);
-    s.pod(r.deathLast);
+    s.pod(r.deathFirst.elements);
+    s.pod(r.deathLast.elements);
     s.pod(r.hideLoose);
     s.pod(r.looseInHands);
     s.pod(r.clusterRms);
@@ -2233,10 +2232,6 @@ struct RigCache
 {
     za::Vector<za::UniquePtr<Rig>> rigs; // made (and kept) for these models (a rig stays where it is: ragdolls point to it)
     za::Vector<const qmodel_t*> failed; // tried, not rigged
-    auto                        members()
-    {
-        return mem::list(rigs, failed);
-    }
 };
 mem::AssetCache<RigCache> rigCache{"ragdoll rigs"}; // (not a model reload: ragdolls point to their rigs)
 qvr::jobs::Site           warmSite{"ragdoll rigs"}; // (warmRigs' parallelFor: vr_jobs_sites)
@@ -2247,10 +2242,6 @@ struct AuthoredRigs
 {
     za::Vector<za::UniquePtr<Rig>> rigs, retired;
     za::Vector<const qmodel_t*>    failed;
-    auto                           members()
-    {
-        return mem::list(rigs, retired, failed);
-    }
 };
 mem::AssetCache<AuthoredRigs> authoredRigs{"ragdoll rigs (authored)"};
 
@@ -2685,10 +2676,6 @@ struct ProportionedRigs
 {
     za::Vector<za::UniquePtr<Rig>> rigs; // (kept: ragdolls point to them)
     za::Vector<ProportionKey>      keys; // rigs[i]'s
-    auto                           members()
-    {
-        return mem::list(rigs, keys);
-    }
 };
 mem::AssetCache<ProportionedRigs> proportionedRigs{"ragdoll rigs (proportioned)"}; // seat-shared: rigs (data)
 constexpr za::SizeT mostProportioned = 64; // (more: the base rig; a player's own changes of size make a few)

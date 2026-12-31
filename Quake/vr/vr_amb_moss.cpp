@@ -1,5 +1,6 @@
 // vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
 
+#include "vr_cache_hash.hpp"
 #include "vr_body_queries.hpp"
 #include "vr_alloccount.h"
 #include "vr_amb_moss.hpp"
@@ -116,15 +117,8 @@ struct MossInstance
 };
 static_assert(sizeof(MossInstance) == 72 && offsetof(MossInstance, styles) == 64); // QVK_V_BLADES
 
-struct ChunkKeyHash
-{
-    [[nodiscard]] za::U64 operator()(const ChunkKey& k) const
-    {
-        const za::U64 a = static_cast<za::U64>(static_cast<za::U32>(k.cx));
-        const za::U64 b = static_cast<za::U64>(static_cast<za::U32>(k.cy));
-        return (a * 0x9E3779B97F4A7C15ull) ^ (b * 0xBF58476D1CE4E5B9ull);
-    }
-};
+using cachekey::ChunkKeyHash;
+static_assert(ChunkKeyHash{}(ChunkKey{.cx = -1, .cy = 2}) == 0x9fa38c81b97c4899ull);
 
 struct Chunk
 {
@@ -2650,7 +2644,8 @@ float strandBurn(const glm::vec3& root)
 // u32 burns, each: pos (3 f32), radius, time (cl.time); u32 chunks with cuts, each: i32 cx, i32 cy, u64 the strands'
 // hash, u32 cuts, each: u32 the strand's index, f32 the share left.
 
-static_assert(savefx::maxBytes<Burn>() == 20 && savefx::maxBytes<StrandCut>() == 8);
+static_assert(savefx::checkedBytes<Burn, 0x2c603b54ed723044ull>() == 20 &&
+              savefx::checkedBytes<StrandCut, 0x492d0218d798e58dull>() == 8);
 
 void saveFx(savefx::Writer& w)
 {

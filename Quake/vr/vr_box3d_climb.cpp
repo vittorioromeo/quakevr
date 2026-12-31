@@ -30,16 +30,12 @@ struct ClimbShapeCache
         qvr::box3d::ClimbShape shape;
     };
     za::Vector<Entry> byNum;
-    auto              members()
-    {
-        return mem::list(byNum);
-    }
 };
 mem::Cache<ClimbShapeCache> climbShapes{"box3d climb shapes", mem::MapChange};
 
 [[nodiscard]] za::SizeT heldBytes(const ClimbShapeCache::Entry& e)
 {
-    return qvr::box3d::heldBytes(e.shape);
+    return qvr::mem::memberBytes(e);
 }
 
 // A hull's faces into `out` (its points in the body's frame, units).
@@ -125,7 +121,7 @@ namespace qvr::box3d
 {
 za::SizeT heldBytes(const ClimbShape& s)
 {
-    return mem::heldBytes(s.points) + mem::heldBytes(s.corner) + mem::heldBytes(s.across) + mem::heldBytes(s.faces);
+    return mem::memberBytes(s);
 }
 
 bool climbBody(int num, ClimbBody& body)

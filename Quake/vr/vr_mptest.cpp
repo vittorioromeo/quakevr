@@ -610,7 +610,7 @@ void world_f()
                sounds,
                cl.num_statics,
                static_cast<unsigned>(styles),
-               qvr::netsnap::clientAck());
+               qvr::netsnap::clientAck().value);
 }
 
 // (ammosync2) vr_mp_clip: this client's own main-hand weapon as the server tells it (STAT_QVR_WEAPONUID / _WEAPONCLIP):

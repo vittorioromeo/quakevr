@@ -163,6 +163,14 @@ bool turf(const texture_t* tx)
     return (surf->flags & SURF_PLANEBACK) ? -n : n;
 }
 
+[[nodiscard]] glm::vec3 corner(const qmodel_t* model, const msurface_t* surf, int i)
+{
+    const int    edge = model->surfedges[surf->firstedge + i];
+    const auto   v    = edge > 0 ? model->edges[edge].v[0] : model->edges[-edge].v[1];
+    const float* p    = model->vertexes[v].position;
+    return {p[0], p[1], p[2]};
+}
+
 void polygon(const qmodel_t* model, const msurface_t* surf, za::Vector<glm::vec3>& outVerts)
 {
     outVerts.clear();
@@ -173,17 +181,7 @@ void polygon(const qmodel_t* model, const msurface_t* surf, za::Vector<glm::vec3
     outVerts.reserve(static_cast<za::SizeT>(surf->numedges));
     for (int i = 0; i < surf->numedges; ++i)
     {
-        const int    edgeIdx = model->surfedges[surf->firstedge + i];
-        const float* v;
-        if (edgeIdx > 0)
-        {
-            v = model->vertexes[model->edges[edgeIdx].v[0]].position;
-        }
-        else
-        {
-            v = model->vertexes[model->edges[-edgeIdx].v[1]].position;
-        }
-        outVerts.pushBack(glm::vec3{v[0], v[1], v[2]});
+        outVerts.pushBack(corner(model, surf, i));
     }
 }
 

@@ -1,6 +1,9 @@
 // vr_rigseq.cpp -- the Rig Studio's animations in the game: see vr_rigseq.hpp.
 
 #include "vr_shared_world.hpp"
+#include "vr_entref.hpp"
+#include "vr_testkit.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_rigseq_internal.hpp"
 #include "vr_rigseq.hpp"
 #include "vr_agarms.hpp"
@@ -19,6 +22,7 @@
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order_server.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_rigdata.hpp"
@@ -29,6 +33,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -49,7 +54,8 @@ using qvr::rigseq::findSeq;
 // A sequence played on a server edict (the server's frame).
 struct ServerPlay
 {
-    int             ent{0};
+    EntRef          owner;
+    za::U64         id{};
     const qmodel_t* model{nullptr};
     za::String      name;
     double          start{0.0};
@@ -73,6 +79,39 @@ struct Plays
 {
     za::Vector<ServerPlay> server;
     QcSide                 qc;
+    za::U64                nextId{};
+
+    // One animation per wire slot. A replacement can have the same model and start time.
+    [[nodiscard]] za::SizeT index(int ent) const
+    {
+        for (za::SizeT i = 0; i < server.size(); ++i)
+        {
+            if (server[i].owner.number() == ent)
+                return i;
+        }
+        return server.size();
+    }
+
+    // QC can also remove other plays and move this one. Reacquire its index
+    // after each callback, before dispatching even another event on the same frame.
+    [[nodiscard]] bool dispatch(za::SizeT& i, const ServerPlay& p, const rigdata::Sequence& seq, int last, auto emit) const
+    {
+        for (int k = p.lastFrame + 1; k <= last; ++k)
+        {
+            const int at = k % p.length;
+            for (const auto& ev : seq.events)
+            {
+                if (ev.frame != at)
+                    continue;
+                emit(ev.name.cStr(), static_cast<float>(at));
+                const auto j = index(p.owner.number());
+                if (j == server.size() || server[j].id != p.id || !p.owner)
+                    return false;
+                i = j;
+            }
+        }
+        return true;
+    }
 };
 seat::SharedWorld<Plays, seat::Replication::Authoritative> serverPlays{"rig sequences"};
 // ---- The server ----
@@ -102,29 +141,33 @@ void sendStart(const ServerPlay& p)
 {
     // Service and type, entity, start tag, name terminator and start time.
     constexpr za::SizeT header = 2 + 2 + 1 + 1 + 4;
-    if (header + p.name.size() > static_cast<za::SizeT>(sv.reliable_datagram.maxsize - sv.reliable_datagram.cursize))
-    {
+    const auto          bytes  = header + p.name.size();
+    if (bytes > MAX_MSGLEN / 2)
         return;
-    }
-    MSG_WriteByte(&sv.reliable_datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.reliable_datagram, protocol::QVR_SVC_RIGSEQ);
-    MSG_WriteShort(&sv.reliable_datagram, p.ent);
-    MSG_WriteByte(&sv.reliable_datagram, 1);
-    MSG_WriteString(&sv.reliable_datagram, p.name.cStr());
-    MSG_WriteFloat(&sv.reliable_datagram, static_cast<float>(p.start));
+    za::SmallVector<byte, 128> data;
+    data.resize(bytes);
+    sizebuf_t msg{};
+    msg.data    = data.data();
+    msg.maxsize = static_cast<int>(bytes);
+    MSG_WriteByte(&msg, protocol::svc_quakevr);
+    MSG_WriteByte(&msg, protocol::QVR_SVC_RIGSEQ);
+    MSG_WriteShort(&msg, p.owner.number());
+    MSG_WriteByte(&msg, 1);
+    MSG_WriteString(&msg, p.name.cStr());
+    MSG_WriteFloat(&msg, static_cast<float>(p.start));
+    server::publishOrdered(msg);
 }
 
 void sendStop(int ent)
 {
-    if (sv.reliable_datagram.cursize + 16 > sv.reliable_datagram.maxsize)
+    server::ordered<9>([&](sizebuf_t& msg)
     {
-        return;
-    }
-    MSG_WriteByte(&sv.reliable_datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.reliable_datagram, protocol::QVR_SVC_RIGSEQ);
-    MSG_WriteShort(&sv.reliable_datagram, ent);
-    MSG_WriteByte(&sv.reliable_datagram, 0);
-    MSG_WriteFloat(&sv.reliable_datagram, static_cast<float>(sv.qcvm.time));
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_RIGSEQ);
+        MSG_WriteShort(&msg, ent);
+        MSG_WriteByte(&msg, 0);
+        MSG_WriteFloat(&msg, static_cast<float>(sv.qcvm.time));
+    });
 }
 
 // QC's VR_RigSeq_Event(seq, ev, frame), self the monster.
@@ -161,23 +204,11 @@ void setFields(edict_t* e, float len, float frame)
     progs::setFieldFloat(e, serverPlays.get().qc.frame, frame);
 }
 
-[[nodiscard]] za::SizeT serverIndex(int ent)
-{
-    for (za::SizeT i = 0; i < serverPlays.get().server.size(); i++)
-    {
-        if (serverPlays.get().server[i].ent == ent)
-        {
-            return i;
-        }
-    }
-    return serverPlays.get().server.size();
-}
-
 void stopOn(edict_t* e, const char* why)
 {
     const int       ent = NUM_FOR_EDICT(e);
-    const za::SizeT i   = serverIndex(ent);
-    if (i == serverPlays.get().server.size())
+    const za::SizeT i   = serverPlays.get().index(ent);
+    if (i == serverPlays.get().server.size() || serverPlays.get().server[i].owner.get() != e)
     {
         return;
     }
@@ -203,14 +234,15 @@ void startOn(edict_t* e, const char* name)
         }
         return;
     }
-    const za::SizeT old = serverIndex(ent);
+    const za::SizeT old = serverPlays.get().index(ent);
     if (old != serverPlays.get().server.size())
     {
         serverPlays.get().server.erase(
             serverPlays.get().server.begin() + static_cast<za::PtrDiffT>(old)); // (another one on it: replaced)
     }
     ServerPlay p;
-    p.ent   = ent;
+    p.owner = EntRef{e};
+    p.id    = ++serverPlays.get().nextId;
     p.model = model;
     p.name  = s->name;
     // (from when QC asked, if it said: its events' times then exact whatever the server frame it was taken in)
@@ -251,12 +283,12 @@ void advance()
     for (za::SizeT i = 0; i < serverPlays.get().server.size();)
     {
         ServerPlay p  = serverPlays.get().server[i]; // (a copy: the events' QC may start or stop others)
-        edict_t*   e  = p.ent > 0 && p.ent < sv.qcvm.num_edicts ? EDICT_NUM(p.ent) : nullptr;
+        edict_t*   e  = p.owner.get();
         const int  mi = e ? static_cast<int>(e->v.modelindex) : 0;
-        if (!e || e->free || mi <= 0 || mi >= MAX_MODELS || sv.models[mi] != p.model)
+        if (!e || mi <= 0 || mi >= MAX_MODELS || sv.models[mi] != p.model)
         {
             serverPlays.get().server.erase(serverPlays.get().server.begin() + static_cast<za::PtrDiffT>(i));
-            sendStop(p.ent);
+            sendStop(p.owner.number());
             continue;
         }
         if (p.hold && e->v.frame != p.heldFrame)
@@ -268,33 +300,23 @@ void advance()
         const float              fr = static_cast<float>(sv.qcvm.time - p.start) * p.fps;
         const int whole = static_cast<int>(za::floor(fr + 1e-3f)); // (0.3 s at 10 fps: frame 3, not 2.9999's 2)
         const int last  = p.loop ? whole : za::min(whole, p.length - 1);
-        for (int k = p.lastFrame + 1; s && k <= last; k++)
+        if (s && !serverPlays.get().dispatch(i, p, *s, last, [&](const char* ev, float at) {
+            callEvent(e, p.name.cStr(), ev, at);
+        }))
         {
-            const int at = k % p.length;
-            for (const rigdata::Event& ev : s->events)
-            {
-                if (ev.frame == at)
-                {
-                    callEvent(e, p.name.cStr(), ev.name.cStr(), static_cast<float>(at));
-                }
-            }
+            continue;
         }
-        const za::SizeT j = serverIndex(p.ent);
-        if (j == serverPlays.get().server.size() || serverPlays.get().server[j].start != p.start)
-        {
-            continue; // (stopped or replaced by its events' QC)
-        }
-        serverPlays.get().server[j].lastFrame = za::max(p.lastFrame, last);
+        serverPlays.get().server[i].lastFrame = za::max(p.lastFrame, last);
         if (!p.loop && fr + 1e-3f >= static_cast<float>(p.length))
         {
-            serverPlays.get().server.erase(serverPlays.get().server.begin() + static_cast<za::PtrDiffT>(j));
-            sendStop(p.ent);
+            serverPlays.get().server.erase(serverPlays.get().server.begin() + static_cast<za::PtrDiffT>(i));
+            sendStop(p.owner.number());
             setFields(e, 0.f, -1.f);
             callEvent(e, p.name.cStr(), "end", static_cast<float>(p.length));
             continue;
         }
         setFields(e, s ? rigdata::seconds(*s) : 0.f, static_cast<float>(p.loop ? whole % p.length : last));
-        i = j + 1;
+        ++i;
     }
 }
 
@@ -372,6 +394,50 @@ namespace qvr::rigseq
 {
 void reportServer(int clientCount, int studioEntity)
 {
+    if (sv.active && Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "test"))
+    {
+        const progs::ServerVm vm;
+        testkit::Tally        tally;
+        const auto            check = tally.named("rigseq_owner");
+        Plays                 plays;
+        edict_t*              e = ED_Alloc();
+        ServerPlay            p;
+        p.owner = EntRef{e};
+        p.id    = ++plays.nextId;
+        plays.server.pushBack(p);
+        rigdata::Sequence seq;
+        seq.events.resize(2); // two events at frame zero
+        za::SizeT i     = 0;
+        int       calls = 0;
+        check(!plays.dispatch(i,
+                              p,
+                              seq,
+                              0,
+                              [&](const char*, float)
+        {
+            ++calls;
+            plays.server[0].id = ++plays.nextId;
+        }) && calls == 1,
+              "same-tick replacement stops old events");
+        p     = plays.server[0];
+        calls = 0;
+        check(plays.dispatch(i, p, seq, 0, [&](const char*, float) { ++calls; }) && calls == 2,
+              "replacement receives its events");
+        calls = 0;
+        check(!plays.dispatch(i,
+                              p,
+                              seq,
+                              0,
+                              [&](const char*, float)
+        {
+            ++calls;
+            ED_NewLife(e);
+        }) && calls == 1,
+              "same slot and model, different lifetime");
+        ED_Free(e);
+        tally.verdict("rigseq_owner");
+        return;
+    }
     Con_Printf("rigseq: %d on the server, %d drawn; the studio's subject %d; any animation loaded: %s\n",
                static_cast<int>(serverPlays.get().server.size()),
                clientCount,
@@ -379,7 +445,11 @@ void reportServer(int clientCount, int studioEntity)
                rigdata::anyAnimation() ? "yes" : "no");
     for (const ServerPlay& p : serverPlays.get().server)
     {
-        Con_Printf("rigseq:   server: entity %d %s from %.2f, frame events sent to %d\n", p.ent, p.name.cStr(), p.start, p.lastFrame);
+        Con_Printf("rigseq:   server: entity %d %s from %.2f, frame events sent to %d\n",
+                   p.owner.number(),
+                   p.name.cStr(),
+                   p.start,
+                   p.lastFrame);
     }
 }
 void serverFrame()

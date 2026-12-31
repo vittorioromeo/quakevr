@@ -1839,8 +1839,32 @@ void onLoadGame()
     saved.armed = false; // (armed by the load's map: frame)
 }
 
+static void cleanupTest_f()
+{
+    testkit::Tally tally;
+    const auto     check         = tally.named("vr_drips_cleanup_test");
+    auto           savedBleeders = ZA_MOVE(bleeders);
+    bleeders.clear();
+    bleeders.resize(2);
+    bleeders[0].num   = 42;
+    bleeders[0].burst = 3.f;
+    bleeders[0].died  = 10.;
+    bleeders[1].num   = 43;
+    forgetBleeder(0);
+    check(bleeders.size() == 2, "unknown slot");
+    forgetBleeder(42);
+    forgetBleeder(42);
+    check(bleeders.size() == 1 && bleeders[0].num == 43, "only the retired bleeder, once");
+    bleeders.pushBack(Bleeder{});
+    bleeders.back().num = 42;
+    check(bleeders.back().died < 0 && !bleeders.back().burst, "same-slot replacement starts alive without a burst");
+    bleeders = ZA_MOVE(savedBleeders);
+    tally.verdict("vr_drips_cleanup_test");
+}
+
 void registerCommands()
 {
+    Cmd_AddCommand("vr_drips_cleanup_test", cleanupTest_f);
     Cmd_AddCommand("vr_drips_info", info_f);
     Cmd_AddCommand("vr_drips_check", check_f);
     Cmd_AddCommand("vr_drips_soak", soak_f);
@@ -1852,6 +1876,11 @@ float wetOf(const entity_t* e)
 {
     const Wet* w = e ? find(e) : nullptr;
     return w && w->wet > 0.f ? w->wet : 0.f;
+}
+
+void forgetBleeder(int num)
+{
+    za::vectorEraseIf(bleeders, [num](const Bleeder& b) { return b.num == num; });
 }
 
 void forget(const entity_t* e)

@@ -69,7 +69,7 @@ struct Mesh
 };
 [[nodiscard]] za::SizeT heldBytes(const Mesh& m) // (vr_mem.hpp)
 {
-    return mem::heldBytes(m.name) + mem::heldBytes(m.tris) + mem::heldBytes(m.rest) + mem::heldBytes(m.bindings);
+    return mem::memberBytes(m);
 }
 
 // Reads `modelName`'s triangles and rest pose. False: no such Quake model file (or a broken one).
@@ -299,10 +299,6 @@ void candidates(const Mesh& m, const glm::vec3& p, za::Vector<Bound>& out)
 struct AnchorCache
 {
     ankerl::unordered_dense::map<const qmodel_t*, Mesh> meshes;
-    auto                                                members()
-    {
-        return mem::list(meshes);
-    }
 };
 mem::Cache<AnchorCache> anchorCache{"anchors", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 

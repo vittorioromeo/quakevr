@@ -23,19 +23,16 @@ namespace qvr::portals
 using namespace detail;
 namespace
 {
-struct Replica : GateSet
+struct Replica
 {
+    GateSet                               geometry;
     za::Vector<teleport::PlainTeleporter> plain;
     int                                   expected = 0;
     bool                                  walking  = false;
 
     bool ready() const
     {
-        return expected > 0 && static_cast<int>(sides.size()) == expected;
-    }
-    auto members()
-    {
-        return mem::list(sides, exits, plain, expected, walking);
+        return expected > 0 && static_cast<int>(geometry.sides.size()) == expected;
     }
 };
 mem::Cache<Replica> remote{"portal replica", mem::MapChange};
@@ -100,15 +97,15 @@ void parseScene()
         return;
     }
     if (!mapresources::isReplica(map) || count > maxSides || first < 0 || first > count || walk < 0 || walk > 1 ||
-        (first && (remote.expected != count || first != static_cast<int>(remote.sides.size()))))
+        (first && (remote.expected != count || first != static_cast<int>(remote.geometry.sides.size()))))
         Host_Error("Invalid portal scene page");
     if (!first)
     {
         forgetViews();
-        remote.sides.clear();
-        remote.exits.clear();
-        remote.sides.reserve(count);
-        remote.exits.reserve(count);
+        remote.geometry.sides.clear();
+        remote.geometry.exits.clear();
+        remote.geometry.sides.reserve(count);
+        remote.geometry.exits.reserve(count);
         remote.expected = count;
     }
     const bool flagsOnly = first == count;
@@ -118,16 +115,16 @@ void parseScene()
     for (int i = flagsOnly ? 0 : first; i < end; ++i)
     {
         if (!flagsOnly)
-            remote.sides.pushBack(readSide(map->numleafs));
+            remote.geometry.sides.pushBack(readSide(map->numleafs));
         const int flags = MSG_ReadByte();
         if (flags < 0 || flags > 7)
             Host_Error("Invalid portal trigger flags");
-        Side& s         = remote.sides[i];
+        Side& s         = remote.geometry.sides[i];
         s.active        = (flags & activeFlag) != 0;
         s.openForModels = (flags & forModelsFlag) != 0;
         s.paired        = (flags & pairedFlag) != 0;
         if (!flagsOnly)
-            remote.exits.pushBack(reversed(remote, s));
+            remote.geometry.exits.pushBack(reversed(remote.geometry, s));
     }
     remote.walking = walk != 0;
     if (end == count)
@@ -144,7 +141,7 @@ const GateSet& viewGates()
 {
     if (const auto* local = localSource())
         return *local->gates;
-    return remote;
+    return remote.geometry;
 }
 bool viewReady(const qmodel_t* world, bool refresh)
 {
@@ -205,7 +202,7 @@ glm::vec3 pullImageSeen(const glm::vec3& from, const glm::vec3& point)
         return local->pull(from, point);
     if (!viewWalk())
         return point;
-    return projectedPull(remote,
+    return projectedPull(remote.geometry,
                          from,
                          point,
                          nullptr,

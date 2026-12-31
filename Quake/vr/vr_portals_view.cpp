@@ -856,10 +856,6 @@ za::SizeT heldBytes(const LightView& v)
 struct LightViews
 {
     za::Array<LightView, kLightViews> views;
-    auto                              members()
-    {
-        return mem::list(views);
-    }
 };
 // Client frame, before light selection. PVS rows are owned: Mod_LeafPVS reuses its decompression buffer.
 mem::Scratch<LightViews> lightViews{"portal light views"};
@@ -1063,7 +1059,7 @@ using namespace qvr;
 extern "C" int VR_PortalViews(const r_view_t* of, r_view_t* out, int max)
 {
     using namespace portals;
-    if (of->kind == R_VIEW_PORTAL || of->kind == R_VIEW_STILL || !cl.worldmodel) // (a still's round may lie within another's)
+    if (!R_IsRootView(of->kind) || !cl.worldmodel) // (a still's round may lie within another's)
     {
         return 0;
     }

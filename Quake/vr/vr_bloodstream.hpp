@@ -28,7 +28,11 @@
 namespace qvr
 {
 class WorldStep;
+namespace testkit
+{
+struct Tally;
 }
+} // namespace qvr
 
 namespace qvr::bloodstream
 {
@@ -51,6 +55,7 @@ void onWound(int ent, const glm::vec3& at, const glm::vec3& dir, int kind, int a
 // only for a word that never comes), past the caps' taking. It stops at stopBladeWound, or forget(blade): its removal.
 void onBladeWound(int blade, int ent, const glm::vec3& at, const glm::vec3& dir, int strength);
 void stopBladeWound(int blade);
+void testBladeTransitions(testkit::Tally& tally);
 
 // A point bound to a body as drawn (vr_drips.cpp's wounded): the vertex of entity `ent`'s model as drawn now (animated,
 // an armed humanoid's mesh, or its ragdoll: `kind`) nearest `at` within `reach`; false if none. anchorNow: where it is

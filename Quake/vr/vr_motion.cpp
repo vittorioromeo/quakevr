@@ -2412,10 +2412,6 @@ namespace
 struct MotionReadouts
 {
     za::String labelStatus;
-    auto       members()
-    {
-        return qvr::mem::list(labelStatus);
-    }
 };
 // seat-shared: the motion recorder's, a tool of the headset (one headset, one recording at a time)
 mem::Scratch<MotionReadouts> readouts{"motion readouts"};

@@ -5129,7 +5129,7 @@ QVR_CVAR(vr_ironman_refused, "0", CVAR_NONE)          // test aid: the saves Iro
 QVR_CVAR(vr_runpickups_test, "0", CVAR_NONE)          // 1: Randomized Pickups' test (QC vr_run_test.qc: e1m1, e1m2, save and load, a new run; verdict "runpickups: N passed, M failed"); 2: the map loaded now only (another game's maps: AD's)
 QVR_CVAR(vr_ironman_test, "0", CVAR_NONE)             // 1: Ironman's test (QC vr_run_test.qc: saves refused, a death on e1m2 restarts it with what e1m1 left you; verdict "ironman: N passed, M failed")
 QVR_CVAR(vr_run_test_step, "0", CVAR_NONE)            // test aid: the run mutators' tests' step across map loads (vr_run_test.qc)
-QVR_CVAR(vr_run_test_tally, "0", CVAR_NONE)           // test aid: their tally across map loads (passed * 1000 + failed)
+QVR_CVAR(vr_run_test_tally, "0", CVAR_NONE)           // test aid: decimal pass and failure counts across map loads
 QVR_CVAR(vr_run_test_a, "0", CVAR_NONE)               // test aid: a number kept across map loads (a layout's hash)
 QVR_CVAR(vr_run_test_b, "0", CVAR_NONE)               // test aid: another (unresolved targets)
 QVR_CVAR(vr_run_test_c, "0", CVAR_NONE)               // test aid: another (the map's monsters)

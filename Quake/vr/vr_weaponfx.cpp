@@ -206,10 +206,6 @@ unsigned seed = 0x2545F491u;
 struct WeaponFxScratch
 {
     za::Vector<gfx::Vertex> ribbons; // the tracers (drawTranslucent)
-    auto                    members()
-    {
-        return mem::list(ribbons);
-    }
 };
 mem::Scratch<WeaponFxScratch> weaponfxScratch{"weaponfx"};
 
@@ -720,6 +716,29 @@ void monsterFiredAgain(int ent)
     monsterFlash(ent, monsterPropSlot(ent));
 }
 
+enum class ShotResult
+{
+    Consumed,
+    WaitingForGun,
+    Expired
+};
+
+[[nodiscard]] constexpr ShotResult tryShot(double now, double at, auto fire)
+{
+    if (at > now || now - at > 0.1)
+        return ShotResult::Expired;
+    return fire() ? ShotResult::Consumed : ShotResult::WaitingForGun;
+}
+
+static_assert([]
+{
+    int        attempts = 0;
+    const auto fire     = [&] { return ++attempts == 2; };
+    return tryShot(0., 0., fire) == ShotResult::WaitingForGun && tryShot(0.1, 0., fire) == ShotResult::Consumed &&
+           tryShot(0.101, 0., fire) == ShotResult::Expired && tryShot(0., 1., fire) == ShotResult::Expired &&
+           attempts == 2;
+}());
+
 // Another player's shot from his `hand` (QVR_SVC_FIRED, syncfix2): at his copy's weapon (mpavatar::drawnWeapon) its
 // flash as yours (its size, time, an AD gun's colour) and its sparks and smoke. False until the gun is drawn.
 [[nodiscard]] bool otherPlayerFired(const SeatCtx& ctx, int ent, int hand, bool repeat, gunfx::Puffs smoke)
@@ -767,7 +786,8 @@ void retryShots(const SeatCtx& ctx)
     for (int i = 0; i < fx.numPending; i++)
     {
         const PendingShot& p = fx.pending[i];
-        if (p.at <= now && now - p.at <= 0.1 && !otherPlayerFired(ctx, p.ent, p.hand, p.repeat, p.smoke))
+        if (tryShot(now, p.at, [&] { return otherPlayerFired(ctx, p.ent, p.hand, p.repeat, p.smoke); }) ==
+            ShotResult::WaitingForGun)
         {
             fx.pending[keep++] = p;
         }
@@ -906,8 +926,10 @@ void parseFired(const SeatCtx& ctx)
         }
         else if (hand <= 1 && ent > 0 && ent <= MAX_SCOREBOARD)
         {
-            const bool repeat = CL_SeatFxRepeat() != 0;
-            if (!otherPlayerFired(ctx, ent, hand, repeat, smoke))
+            const bool   repeat = CL_SeatFxRepeat() != 0;
+            const double now    = ctx.client().time;
+            if (tryShot(now, now, [&] { return otherPlayerFired(ctx, ent, hand, repeat, smoke); }) ==
+                ShotResult::WaitingForGun)
             {
                 WeaponFxSeat& fx = fxSeat(ctx.mutableSeat());
                 if (fx.numPending < 2 * MAX_SCOREBOARD)

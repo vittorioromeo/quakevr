@@ -117,6 +117,7 @@
 #include "vr_props.hpp"
 #include "vr_propthink.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order_server.hpp"
 #include "vr_ropesim.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_body.hpp"
@@ -353,10 +354,6 @@ struct PullSearchScratch
 {
     za::Vector<glm::vec3> origins;
     za::Vector<edict_t*>  found; // the area grid's edicts near the origins
-    auto                  members()
-    {
-        return mem::list(origins, found);
-    }
 };
 mem::Scratch<PullSearchScratch> pullSearch{"force-grab search"};
 
@@ -1242,24 +1239,26 @@ void onEdictFree(edict_t* ed)
         brushes::edictFreed(num); // (a box made in the game: its brush goes with it)
         ladders::edictFreed(num); // (a ladder: its rails and rungs go with it)
     }
-    if (num <= 0 || num >= static_cast<int>(woundsSent.size()) || !woundsSent[static_cast<za::SizeT>(num)])
-    {
+    auto& slots = server::effectSlots().slots;
+    if (num <= 0 || num >= static_cast<int>(slots.size()))
         return;
-    }
-    woundsSent[static_cast<za::SizeT>(num)] = 0;
-    if (sv.reliable_datagram.cursize + 4 > sv.reliable_datagram.maxsize)
-    {
+    auto& owner = slots[static_cast<za::SizeT>(num)];
+    if (!owner.wounded)
         return;
-    }
-    MSG_WriteByte(&sv.reliable_datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.reliable_datagram, protocol::QVR_SVC_WOUNDCLEAR);
-    MSG_WriteShort(&sv.reliable_datagram, num);
+    server::ordered<16>([&](sizebuf_t& msg)
+    {
+        effects::Span span{msg, ++owner.wound};
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_WOUNDCLEAR);
+        MSG_WriteShort(&msg, num);
+        span.finish();
+    });
+    owner.wounded = false;
 }
 
 void resetBuiltinState()
 {
     settingsNamed.clear();
-    woundsSent.clear();
     woundEventCounts.clear();
 }
 

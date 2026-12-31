@@ -18,6 +18,7 @@
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
+	#include "vr_test_result.h"
 
 namespace
 {
@@ -48,10 +49,8 @@ void VR_AGPT2_Print (Str s)
 void VR_AGPT2_Check (Str what, float ok)
 {
 	QCPP_FN (VR_AGPT2_Check);
-	int tag = G->vr_test_tag.id ();
-	G->vr_test_tag = QS ("agparry");
+	const game::TestSection section (G->vr_test_tag, QS ("agparry"));
 	qc::VR_Test_Check (ok, what);
-	G->vr_test_tag = game::Str (tag);
 }
 
 // vr_armedgrunt_parry_test.qc:36
@@ -162,11 +161,10 @@ void VR_AGPT2_End ()
 		bi::remove (G->vr_agpt2_ogre);
 		G->vr_agpt2_ogre = G->world;
 	}
-	int tag = G->vr_test_tag.id ();
-	// (its checks' prefix: VR_AGPT2_Check; agtest's again for its "test N over")
-	G->vr_test_tag = QS ("agparry");
-	qc::VR_Test_Verdict ();
-	G->vr_test_tag = game::Str (tag);
+	{
+		const game::TestSection section (G->vr_test_tag, QS ("agparry"));
+		qc::VR_Test_Verdict ();
+	}
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
 	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }

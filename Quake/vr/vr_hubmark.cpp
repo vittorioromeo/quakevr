@@ -98,10 +98,6 @@ seat::PerSeat<State, seat::Lifetime::Client, seat::Replication::Local> perView{"
 struct Scratch
 {
     za::Vector<gfx::Vertex> triangles;
-    auto                    members()
-    {
-        return mem::list(triangles);
-    }
 };
 mem::Scratch<Scratch> hubmarkScratch{"hub marks"};
 

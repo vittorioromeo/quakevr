@@ -80,7 +80,7 @@ int Countdown::remaining(double now) const
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-Window::Window(za::Vector<Channel> channels) : spec(ZA_MOVE(channels)), devs(spec.size(), 0.f)
+Window::Window(za::Vector<Channel> channels) : spec(ZA_MOVE(channels)), means(spec.size()), devs(spec.size(), 0.f)
 {
 }
 
@@ -110,36 +110,36 @@ void Window::add(double time, const glm::vec3* v, double keep)
     }
 }
 
-bool Window::still(double now, double seconds, za::Vector<glm::vec3>& mean, int minSamples)
+za::Span<const glm::vec3> Window::still(double now, double seconds, int minSamples)
 {
     const za::SizeT nc = spec.size();
     za::fill(devs, 0.f);
     if (times.empty() || now - times.front() < seconds - 1e-3)
     {
-        return false;
+        return {};
     }
-    za::Vector<glm::vec3> m(nc, glm::vec3{0.f});
-    int                   n = 0;
+    za::fill(means, glm::vec3{0.f});
+    int n = 0;
     for (za::SizeT i = 0; i < times.size(); i++)
     {
         if (now - times[i] <= seconds + 1e-3)
         {
             for (za::SizeT c = 0; c < nc; c++)
             {
-                m[c] += values[i * nc + c];
+                means[c] += values[i * nc + c];
             }
             n++;
         }
     }
     if (n < minSamples)
     {
-        return false;
+        return {};
     }
     const float k = 1.f / static_cast<float>(n);
     for (za::SizeT c = 0; c < nc; c++)
     {
         const bool dir = spec[c].kind == Kind::Direction || spec[c].kind == Kind::AveragedDirection;
-        m[c]           = dir ? (glm::length(m[c]) > 1e-6f ? glm::normalize(m[c]) : m[c]) : m[c] * k;
+        means[c]       = dir ? (glm::length(means[c]) > 1e-6f ? glm::normalize(means[c]) : means[c]) : means[c] * k;
     }
     bool ok = true;
     for (za::SizeT i = 0; i < times.size(); i++)
@@ -156,16 +156,16 @@ bool Window::still(double now, double seconds, za::Vector<glm::vec3>& mean, int 
                 continue;
             }
             const glm::vec3& v = values[i * nc + c];
-            const float      d = ch.kind == Kind::Direction ? degreesBetween(v, m[c]) : glm::distance(v, m[c]);
+            const float      d = ch.kind == Kind::Direction ? degreesBetween(v, means[c]) : glm::distance(v, means[c]);
             devs[c]            = za::fmax(devs[c], d);
             ok                 = ok && d <= ch.tolerance;
         }
     }
-    if (ok)
+    if (!ok)
     {
-        mean = ZA_MOVE(m);
+        return {};
     }
-    return ok;
+    return means;
 }
 
 } // namespace qvr::still

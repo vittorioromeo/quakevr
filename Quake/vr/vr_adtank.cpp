@@ -320,10 +320,6 @@ struct AdTankScratch
     za::Vector<gfx::TubeRing> mirrored;
     za::Vector<char>          pinned;
     za::Vector<float>         rests;
-    auto                      members()
-    {
-        return qvr::mem::list(rings, mirrored, pinned, rests);
-    }
 };
 mem::Scratch<AdTankScratch> adtankScratch{"adtank"};
 

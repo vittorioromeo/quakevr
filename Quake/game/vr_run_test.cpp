@@ -14,6 +14,7 @@
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
+	#include "vr_test_result.h"
 
 namespace
 {
@@ -42,16 +43,16 @@ void VR_RT_Resume (Str tag)
 	QCPP_FN (VR_RT_Resume);
 	// (dprint: a broadcast before a map load never reaches the console)
 	qc::VR_Test_Begin (tag);
-	float t = qvr::vr_run_test_tally.value;
-	G->vr_test_pass = qbi::floor (t / 1000.0f);
-	G->vr_test_fail = t - (G->vr_test_pass * 1000.0f);
+	const auto result = game::readTestResult (qvr::vr_run_test_tally.string);
+	G->vr_test_pass = result.passed;
+	G->vr_test_fail = result.failed;
 }
 
 // vr_run_test.qc:41
 void VR_RT_Store ()
 {
 	QCPP_FN (VR_RT_Store);
-	bi::cvar_set (QS ("vr_run_test_tally"), Str (QI (bi::ftos ((G->vr_test_pass * 1000.0f) + G->vr_test_fail).bits ())));
+	bi::cvar_set (QS ("vr_run_test_tally"), bi::sprintf (QS ("%.0f %.0f"), G->vr_test_pass, G->vr_test_fail));
 }
 
 // vr_run_test.qc:50

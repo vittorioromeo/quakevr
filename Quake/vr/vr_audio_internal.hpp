@@ -264,6 +264,7 @@ void benchFrame();
 void bench_f();
 void wavCheck_f();
 void wrapTest_f();
+void stallTest_f();
 void mixCheckTest_f();
 void precacheTest_f();
 

@@ -44,10 +44,6 @@ struct Told
     za::Vector<int>       keys, adding;
     za::Vector<glm::vec3> eyes;
     int                   shared{0};
-    auto                  members()
-    {
-        return mem::list(keys, adding, eyes, shared);
-    }
 };
 mem::Scratch<Told> told{"growth bodies"};
 

@@ -30,10 +30,6 @@ struct GadgetScratch
     za::Vector<za::Pair<za::SizeT, float>> picked;       // those shown: wrapped's line, its alpha
     NotifyLine                             notifyLine;   // a console line read
     za::String                             plain;        // a line to check (VR_GameLineOnWrist)
-    auto                                   members()
-    {
-        return qvr::mem::list(messageLines, keep, hologramKey, hologramLine, used, wrapped, picked, notifyLine, plain);
-    }
 };
 mem::Scratch<GadgetScratch> scratch{"gadget"};
 
@@ -390,10 +386,6 @@ struct CollectScratch
 {
     NotifyLine  line;         // a console line read
     HoloMessage continuation; // a queued message's text, laid out again (continued since)
-    auto        members()
-    {
-        return qvr::mem::list(line, continuation);
-    }
 };
 [[nodiscard]] za::SizeT heldBytes(const HoloMessage& m) // (vr_mem.hpp)
 {

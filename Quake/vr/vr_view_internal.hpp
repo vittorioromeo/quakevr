@@ -20,7 +20,7 @@
 #include "q_defs.h"
 #include "render.h"
 #include "gl_model.h"
-#include "Zancle/Trait/DeclVal.hpp"
+#include "Zancle/Reflection/Rfl.hpp"
 #include "vr_move.hpp"
 #include "vr_backend.hpp"
 #include "vr_chainsaw.hpp"
@@ -186,217 +186,119 @@ float                   ssgStep(SsgDrawn& st, const qmodel_t* gun, int flags, bo
 inline constexpr int plateEntities = 5;
 inline constexpr int plateBridge = plateEntities; // entities.plate's last: the joints' leather (agarmor::playerBridgeModel)
 
+// Parts drawn together per index. Keep the parallel arrays for the
+// placement and visibility code that consumes a whole column at once.
+struct Pauldrons
+{
+    za::Array<view::ViewEntity, 2> cap, arm; // cap and lames, left then right
+};
+template <za::SizeT N>
+struct Shotguns
+{
+    za::Array<view::ViewEntity, N> frame, barrels;
+};
+template <za::SizeT N>
+struct Revolvers
+{
+    za::Array<view::ViewEntity, N>               frame, crane, cyl;
+    za::Array<za::Array<view::ViewEntity, 6>, N> shell;
+};
+
+// Declaration order is cl_visedicts order (draws at the same depth).
 struct Entities
 {
-    view::ViewEntity weapon[2];
-    view::ViewEntity weaponMorph[2]; // the model a gun is morphing out of (its other ammo's: vr_weapon_morph_time)
-    view::ViewEntity hand[2];        // the jointed hands (setupRigHand)
-    view::ViewEntity holster[HolsterCount];
-    view::ViewEntity holsterSlot[HolsterCount];
-    view::ViewEntity holsterButton[HolsterCount];      // the buttons of the holstered weapons,
-    view::ViewEntity worldButton[maxWorldWeapons];     // and of the weapons lying round (vr_weapon_screen_idle)
-    view::ViewEntity holsterFrontButton[HolsterCount]; // and the grappling guns' front buttons there
-    view::ViewEntity worldFrontButton[maxWorldWeapons];
-    view::ViewEntity body;
-    view::ViewEntity plate[plateEntities + 1]; // the armour's plates on it (vr_player_plates): the settled ones, then
-                                               // each morph (drawBody), then the joints' leather
-    view::ViewEntity pauldron[2];              // per side of the body (0 left): the cap,
-    view::ViewEntity pauldronArm[2];           // and the lames round the upper arm
-    view::ViewEntity shoulder;                 // the shoulder joins (vr_shoulderjoin.cpp: view::drawBody)
-    view::ViewEntity gadget;
-    view::ViewEntity gadgetStrap[2]; // round the forearm under its lugs (the elbow's side, the wrist's)
-    view::ViewEntity gearMount[2];   // belt loops, indexed by magholster::Gear
-    view::ViewEntity lighter;        // vr_lighter_pose.cpp
-    view::ViewEntity flashlight;     // vr_flashlight.cpp
-    view::ViewEntity fuelTank[2];    // back tank and an incoming pickup (vr_adtank.cpp)
-    view::ViewEntity pouch;          // the grenade pouch at the small of the back (vr_handgrenade)
-    view::ViewEntity ammoPouch;      // the ammo pouch on the front of the belt (vr_reload_mode 3)
-    view::ViewEntity ammoPouchItem[pouchitems::most]; // and the rounds in it (setupAmmoPouchItems; vr_pouchitems.cpp)
+    za::Array<view::ViewEntity, 2> weapon;
+    za::Array<view::ViewEntity, 2> weaponMorph; // the model a gun is morphing out of (its other ammo's: vr_weapon_morph_time)
+    za::Array<view::ViewEntity, 2>                 hand; // the jointed hands (setupRigHand)
+    za::Array<view::ViewEntity, HolsterCount>      holster;
+    za::Array<view::ViewEntity, HolsterCount>      holsterSlot;
+    view::ViewEntity                               body;
+    za::Array<view::ViewEntity, plateEntities + 1> plate; // the armour's plates on it (vr_player_plates): the settled
+                                                          // ones, then each morph (drawBody), then the joints' leather
+    Pauldrons                      pauldrons;
+    view::ViewEntity               shoulder; // the shoulder joins (vr_shoulderjoin.cpp: view::drawBody)
+    view::ViewEntity               gadget;
+    za::Array<view::ViewEntity, 2> gadgetStrap; // round the forearm under its lugs (the elbow's side, the wrist's)
+    za::Array<view::ViewEntity, 2> gearMount;   // belt loops, indexed by magholster::Gear
+    view::ViewEntity               lighter;     // vr_lighter_pose.cpp
+    view::ViewEntity               flashlight;  // vr_flashlight.cpp
+    za::Array<view::ViewEntity, 2> fuelTank;    // back tank and an incoming pickup (vr_adtank.cpp)
+    view::ViewEntity               pouch;       // the grenade pouch at the small of the back (vr_handgrenade)
+    view::ViewEntity               ammoPouch;   // the ammo pouch on the front of the belt (vr_reload_mode 3)
+    za::Array<view::ViewEntity, pouchitems::most> ammoPouchItem; // and the rounds in it (setupAmmoPouchItems; vr_pouchitems.cpp)
     view::ViewEntity prlPair; // the taped pair in the free hand while flat play's procedural reload is locked at a key pose (setupPrlPair)
-    view::ViewEntity mag[2];                     // the magazines in the guns in the hands (setupMagazines),
-    view::ViewEntity magOut[2];                  // one sliding out of them (not seated, not solid: MagSlide),
-    view::ViewEntity holsterMag[HolsterCount];   // in the holstered ones,
-    view::ViewEntity worldMag[maxWorldWeapons];  // and in the ones lying nearest (setupWorldWeapons' nearest)
-    view::ViewEntity well[2];                    // the magazine guns' wells (receivers): in the hands,
-    view::ViewEntity holsterWell[HolsterCount];  // holstered,
-    view::ViewEntity worldWell[maxWorldWeapons]; // and lying nearest
-    view::ViewEntity pumpBody[2];   // the shotgun in a hand while its auto pump strokes: the gun without its fore-end,
-    view::ViewEntity pump[2];       // drawn instead of it, and the fore-end, slid back (setupPumps)
-    view::ViewEntity ssgFrame[2];   // the super shotgun open (setupSsgParts): its frame and barrels,
-    view::ViewEntity ssgBarrels[2]; // in the hands,
-    view::ViewEntity holsterSsgFrame[HolsterCount]; // and holstered
-    view::ViewEntity holsterSsgBarrels[HolsterCount];
-    view::ViewEntity worldSsgFrame[maxWorldSsgs]; // and lying about (setupWorldSsgs)
-    view::ViewEntity worldSsgBarrels[maxWorldSsgs];
-    view::ViewEntity rvFrame[2]; // the heavy revolver in the hands, in its parts (setupRevolverParts): the frame with its
-    view::ViewEntity rvCrane[2]; // hammer and trigger, the crane, the cylinder and the shells in its chambers
-    view::ViewEntity rvCyl[2];
-    view::ViewEntity rvShell[2][6];
-    view::ViewEntity rvWorldFrame[maxWorldRevolvers]; // and lying about or stuck, swung out (setupWorldRevolvers)
-    view::ViewEntity rvWorldCrane[maxWorldRevolvers];
-    view::ViewEntity rvWorldCyl[maxWorldRevolvers];
-    view::ViewEntity rvWorldShell[maxWorldRevolvers][6];
-    view::ViewEntity rvHolsterFrame[HolsterCount]; // and holstered, swung out (wpnstate3: setupHolsterRevolvers)
-    view::ViewEntity rvHolsterCrane[HolsterCount];
-    view::ViewEntity rvHolsterCyl[HolsterCount];
-    view::ViewEntity rvHolsterShell[HolsterCount][6];
+    za::Array<view::ViewEntity, 2>               mag;    // the magazines in the guns in the hands (setupMagazines),
+    za::Array<view::ViewEntity, 2>               magOut; // one sliding out of them (not seated, not solid: MagSlide),
+    za::Array<view::ViewEntity, HolsterCount>    holsterMag; // in the holstered ones,
+    za::Array<view::ViewEntity, maxWorldWeapons> worldMag; // and in the ones lying nearest (setupWorldWeapons' nearest)
+    za::Array<view::ViewEntity, 2>               well;     // the magazine guns' wells (receivers): in the hands,
+    za::Array<view::ViewEntity, HolsterCount>    holsterWell; // holstered,
+    za::Array<view::ViewEntity, maxWorldWeapons> worldWell;   // and lying nearest
+    za::Array<view::ViewEntity, 2> pumpBody; // the shotgun in a hand while its auto pump strokes: the gun without its fore-end,
+    za::Array<view::ViewEntity, 2> pump; // drawn instead of it, and the fore-end, slid back (setupPumps)
+    Shotguns<2>                    ssg;
+    Shotguns<HolsterCount>         holsterSsg;
+    Shotguns<maxWorldSsgs>         worldSsg;
+    Revolvers<2>                   rv;
+    Revolvers<maxWorldRevolvers>   rvWorld;
+    Revolvers<HolsterCount>        rvHolster;
     view::ViewEntity sawHandle; // the chainsaw's cord's handle out of its seat (vr_chainsaw.cpp handleEntity)
-    view::ViewEntity button[2];
-    view::ViewEntity frontButton[2]; // the grappling gun's second button, near the muzzle (the reel-in)
-    view::ViewEntity ghost[2];       // the motion review's ghost of a take's weapons (view::setGhost)
-    view::ViewEntity ghostHand[2];   // Ghost Hands: each hand at its real controller (setupGhostHands)
-    view::ViewEntity muzzleFlash[2]; // the weapons' programmatic muzzle flashes (vr_weaponfx.cpp)
-    view::ViewEntity enemyFlash[weaponfx::maxEnemyFlashes]; // and the grunts' guns'
-    view::ViewEntity adBolt[2]; // AD support: the bolts in the hands' crossbows' grooves (vr_adcrossbow.cpp)
-    view::ViewEntity attach[2]; // the hands' guns' attachments (vr_attach.hpp: the bayonet; setupAttachments)
-    view::ViewEntity holsterAttach[HolsterCount];  // the holstered guns'
-    view::ViewEntity worldAttach[maxWorldWeapons]; // the lying guns' (dropped, thrown, stuck in a body)
+    za::Array<view::ViewEntity, 2> button;
+    za::Array<view::ViewEntity, 2> frontButton; // the grappling gun's second button, near the muzzle (the reel-in)
+    za::Array<view::ViewEntity, HolsterCount>    holsterButton; // the buttons of the holstered weapons,
+    za::Array<view::ViewEntity, maxWorldWeapons> worldButton; // and of the weapons lying round (vr_weapon_screen_idle)
+    za::Array<view::ViewEntity, HolsterCount>    holsterFrontButton; // and the grappling guns' front buttons there
+    za::Array<view::ViewEntity, maxWorldWeapons> worldFrontButton;
+    za::Array<view::ViewEntity, 2> ghost;       // the motion review's ghost of a take's weapons (view::setGhost)
+    za::Array<view::ViewEntity, 2> ghostHand;   // Ghost Hands: each hand at its real controller (setupGhostHands)
+    za::Array<view::ViewEntity, 2> muzzleFlash; // the weapons' programmatic muzzle flashes (vr_weaponfx.cpp)
+    za::Array<view::ViewEntity, weaponfx::maxEnemyFlashes> enemyFlash; // and the grunts' guns'
+    za::Array<view::ViewEntity, 2> adBolt; // AD support: the bolts in the hands' crossbows' grooves (vr_adcrossbow.cpp)
+    za::Array<view::ViewEntity, 2> attach; // the hands' guns' attachments (vr_attach.hpp: the bayonet; setupAttachments)
+    za::Array<view::ViewEntity, HolsterCount>    holsterAttach; // the holstered guns'
+    za::Array<view::ViewEntity, maxWorldWeapons> worldAttach;   // the lying guns' (dropped, thrown, stuck in a body)
     // (bayomounts) the bayonet's mount on each gun a bayonet fits (view::placeRail): the hands', the holsters', and
     // every other gun drawn in the world (lying, carried by a monster, a map's pickup: the nearest maxWorldRails)
-    view::ViewEntity rail[2];
-    view::ViewEntity holsterRail[HolsterCount];
-    view::ViewEntity worldRail[maxWorldRails];
-
-    // Every member, in the order forEachEntity visits them: the order they are added to cl_visedicts (keep it: draws at
-    // the same depth). A zip visits its arrays per index (cap and lames, frame and barrels, ...). Every member listed:
-    // checked by their sizes adding up to Entities' (below).
-    template <typename F>
-    decltype(auto) members(F&& f);
+    za::Array<view::ViewEntity, 2>             rail;
+    za::Array<view::ViewEntity, HolsterCount>  holsterRail;
+    za::Array<view::ViewEntity, maxWorldRails> worldRail;
 };
-
-// Arrays visited per index: zip(a, b) visits a[0], b[0], a[1], b[1], ...
-template <typename Visit, typename... A>
-struct EntityZip
-{
-    Visit visit; // visit(f): f(a, b, ...)
-};
-
-template <typename... A>
-[[nodiscard]] auto zip(A&... a)
-{
-    const auto visit = [&a...](auto&& f) { f(a...); };
-    return EntityZip<decltype(visit), A...>{visit};
-}
-
-template <typename M>
-constexpr za::SizeT entityBytes = sizeof(M);
-template <typename Visit, typename... A>
-constexpr za::SizeT entityBytes<EntityZip<Visit, A...>> = (sizeof(A) + ... + 0);
-
-template <za::SizeT N>
-struct EntityBytes
-{
-    static constexpr za::SizeT value = N;
-};
-
-struct CountEntityBytes
-{
-    template <typename... M>
-    auto operator()(const M&...) const -> EntityBytes<(entityBytes<M> + ... + 0)>
-    {
-        return {};
-    }
-};
-
-template <typename F>
-decltype(auto) Entities::members(F&& f)
-{
-    return f(weapon,
-             weaponMorph,
-             hand,
-             holster,
-             holsterSlot,
-             body,
-             plate,
-             zip(pauldron, pauldronArm),
-             shoulder,
-             gadget,
-             gadgetStrap,
-             gearMount,
-             lighter,
-             flashlight,
-             fuelTank,
-             pouch,
-             ammoPouch,
-             ammoPouchItem,
-             prlPair,
-             mag,
-             magOut,
-             holsterMag,
-             worldMag,
-             well,
-             holsterWell,
-             worldWell,
-             pumpBody,
-             pump,
-             zip(ssgFrame, ssgBarrels),
-             zip(holsterSsgFrame, holsterSsgBarrels),
-             zip(worldSsgFrame, worldSsgBarrels),
-             zip(rvFrame, rvCrane, rvCyl, rvShell),
-             zip(rvWorldFrame, rvWorldCrane, rvWorldCyl, rvWorldShell),
-             zip(rvHolsterFrame, rvHolsterCrane, rvHolsterCyl, rvHolsterShell),
-             sawHandle,
-             button,
-             frontButton,
-             holsterButton,
-             worldButton,
-             holsterFrontButton,
-             worldFrontButton,
-             ghost,
-             ghostHand,
-             muzzleFlash,
-             enemyFlash,
-             adBolt,
-             attach,
-             holsterAttach,
-             worldAttach,
-             rail,
-             holsterRail,
-             worldRail);
-}
-
-static_assert(decltype(za::declVal<Entities&>().members(CountEntityBytes{}))::value == sizeof(Entities),
-              "Entities::members lists every member");
 
 inline Entities& entities();
 
-template <typename F>
-void visitEntity(F& f, view::ViewEntity& ve)
+template <class F>
+void visitEntity(F& f, view::ViewEntity& entity)
 {
-    f(ve);
+    f(entity);
 }
 
-template <typename F, typename T, za::SizeT N>
-void visitEntity(F& f, T (&a)[N])
+template <class F, class T, za::SizeT N>
+void visitEntity(F& f, za::Array<T, N>& items)
 {
-    for (T& m : a)
-    {
-        visitEntity(f, m);
-    }
+    for (auto& item : items)
+        visitEntity(f, item);
 }
 
-template <typename F, typename Visit, typename... A>
-void visitEntity(F& f, const EntityZip<Visit, A...>& z)
+// One complete set of parts per hand, holster or world weapon.
+template <class F, class Parts>
+void visitEntity(F& f, Parts& parts)
 {
-    z.visit([&f](auto& first, auto&... rest)
-    {
-        constexpr za::SizeT n = sizeof(first) / sizeof(first[0]);
-        static_assert(((sizeof(rest) / sizeof(rest[0]) == n) && ...), "zipped arrays of one length");
-        for (za::SizeT i = 0; i < n; i++)
+    constexpr auto count = za::rfl::FieldType<0, Parts>::size();
+    for (za::SizeT i = 0; i < count; ++i)
+        za::rfl::forEachField(parts,
+                              [&]<class T, za::SizeT N>(za::Array<T, N>& column)
         {
-            visitEntity(f, first[i]);
-            (visitEntity(f, rest[i]), ...);
-        }
-    });
+            static_assert(N == count, "All parts must have one entry per slot");
+            visitEntity(f, column[i]);
+        });
 }
 
-// f(ve) for every view entity, in Entities::members' order.
-template <typename F>
+template <class F>
 void forEachEntity(Entities& of, F&& f)
 {
-    of.members([&f](auto&&... m) { (visitEntity(f, m), ...); });
+    za::rfl::forEachField(of, [&](auto& field) { visitEntity(f, field); });
 }
-template <typename F>
+template <class F>
 void forEachEntity(F&& f)
 {
     forEachEntity(entities(), f);
@@ -425,6 +327,8 @@ using view::viewModel;
 // The drawn hands' buffers, each frame (the main thread: the grasp solver runs there).
 struct ViewScratch
 {
+    using MoveOnlyBuffers = void;
+
     za::Vector<glm::vec3>       restVerts, nowVerts; // a held model's vertices at rest and as drawn (animationMotion)
     za::Vector<float>           weight;              // each vertex's weight by its distance (animationMotion)
     grasp::Shape                otherHand;           // the other hand as a shape, for a cupped grasp
@@ -433,34 +337,14 @@ struct ViewScratch
     za::Vector<glm::vec4>       handSpheres;         // a hand's grasp spheres, posed (emptyHandSpheres)
     za::Vector<glm::vec4>       fistSpheres;         // the closed empty hand's, in the hand (updateFist)
     za::Vector<glm::vec4>       boneSpheres;         // vr_debug_hand_bones's
-    za::Vector<glm::vec4>       collideSpheres[2];   // vr_body_collide's hands (selfCollideDrawn: Drawn views them)
-    za::Vector<glm::vec4>       collideRig;          // and the rig's
-    za::Vector<glm::vec3>       limbPoints;   // a held ragdoll limb's triangles, as the rig gives them (limbHold)
-    za::Vector<grasp::Triangle> limbTris;     // and as its shape is made of
-    za::Vector<glm::vec4>       anywhereFist; // an empty hand's fist in the world (fistSurfaceGap)
-    za::Vector<glm::vec3>       buttMiddle;   // a held gun's butt's points (heldWeaponButt)
-    za::Vector<glm::vec3>       surfaceVerts; // a drawn hand's vertices, posed (drawnHandSurface)
+    za::Array<za::Vector<glm::vec4>, 2> collideSpheres; // vr_body_collide's hands (selfCollideDrawn: Drawn views them)
+    za::Vector<glm::vec4>               collideRig;     // and the rig's
+    za::Vector<glm::vec3>               limbPoints; // a held ragdoll limb's triangles, as the rig gives them (limbHold)
+    za::Vector<grasp::Triangle>         limbTris;   // and as its shape is made of
+    za::Vector<glm::vec4>               anywhereFist; // an empty hand's fist in the world (fistSurfaceGap)
+    za::Vector<glm::vec3>               buttMiddle;   // a held gun's butt's points (heldWeaponButt)
+    za::Vector<glm::vec3>               surfaceVerts; // a drawn hand's vertices, posed (drawnHandSurface)
     za::Vector<glm::vec4> openSpheres; // the open empty hand's spheres, in the hand (updateGripFrame: the palm's skin)
-    auto                  members()
-    {
-        return qvr::mem::list(restVerts,
-                              nowVerts,
-                              weight,
-                              otherHand,
-                              otherHandTris,
-                              otherHandVerts,
-                              handSpheres,
-                              fistSpheres,
-                              boneSpheres,
-                              collideSpheres,
-                              collideRig,
-                              limbPoints,
-                              limbTris,
-                              anywhereFist,
-                              buttMiddle,
-                              surfaceVerts,
-                              openSpheres);
-    }
 };
 extern mem::Scratch<ViewScratch> scratch;
 void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, int frame, bool mirrored);

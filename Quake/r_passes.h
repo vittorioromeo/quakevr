@@ -2,6 +2,24 @@
 #pragma once
 #include "vk/qvk.h"
 typedef enum { R_VIEW_FLAT, R_VIEW_EYE, R_VIEW_PORTAL, R_VIEW_SPECTATOR, R_VIEW_STILL /* a gate's picture, an env cube's face */ } r_viewkind_t;
+#ifdef __cplusplus
+// The player's cameras and the spectator can own a frame decision.
+// Views rendered for another view (gates, stills) have their own projection.
+constexpr bool R_IsRootView(r_viewkind_t kind)
+{
+    switch (kind)
+    {
+        case R_VIEW_FLAT:
+        case R_VIEW_EYE:
+        case R_VIEW_SPECTATOR: return true;
+        case R_VIEW_PORTAL:
+        case R_VIEW_STILL: return false;
+    }
+    return false;
+}
+static_assert(R_IsRootView(R_VIEW_FLAT) && R_IsRootView(R_VIEW_EYE) && R_IsRootView(R_VIEW_SPECTATOR));
+static_assert(!R_IsRootView(R_VIEW_PORTAL) && !R_IsRootView(R_VIEW_STILL));
+#endif
 typedef struct r_view_s {
     r_viewkind_t kind; int eye, seat, depth;                   // depth: of a portal's view, 1 to 4
     int          eyes;                                         // 2: both at once in this pass, two layers of every target; else 1

@@ -139,10 +139,6 @@ namespace detail
 struct GlowCache
 {
     ankerl::unordered_dense::map<za::String, Measured> measured;
-    auto                                               members()
-    {
-        return mem::list(measured);
-    }
 };
 mem::Cache<GlowCache> glowCache{"relight glow images", mem::GameDirChange};
 

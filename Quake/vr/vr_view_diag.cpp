@@ -491,7 +491,7 @@ void printOwnHands(int ent)
     {
         w.visible = w.visible && w.ent.model && !qvr::view::handModel(w.ent.model); // (the empty hand's "weapon": none)
     }
-    printHands("mp_hands_own", ent, entities().hand, skin, weapon, entities().holster, HolsterCount);
+    printHands("mp_hands_own", ent, entities().hand.data(), skin, weapon, entities().holster.data(), HolsterCount);
 }
 
 qmodel_t* bodyModel(int build, bool bare)
@@ -1449,10 +1449,6 @@ struct HandPartsCache
     bool                 made       = false;
     unsigned             generation = 0;
     za::Vector<HandPart> parts;
-    auto                 members()
-    {
-        return mem::list(made, generation, parts);
-    }
 };
 mem::Cache<HandPartsCache> handPartsCache{"view hand parts", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
@@ -2178,7 +2174,7 @@ void dumpView_f()
         // The nail magazines' top nails (vr_view.cpp magFrame: 0 two, 1 one, 2 none): the first and last in the pouch,
         // and the ones seated in the hands' guns.
         const entity_t&         last   = entities().ammoPouchItem[za::max(rounds - 1, 0)].ent;
-        const view::ViewEntity* seated = entities().mag;
+        const view::ViewEntity* seated = entities().mag.data();
         Con_Printf("magazine frames: pouch first %d last %d, seated main %d (%s) off %d (%s)\n",
                    rounds ? first.frame : -1,
                    rounds ? last.frame : -1,

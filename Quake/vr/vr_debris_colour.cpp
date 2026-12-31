@@ -39,10 +39,6 @@ namespace
 struct DebrisCache
 {
     ankerl::unordered_dense::map<const texture_t*, glm::vec3> textureLab;
-    auto                                                      members()
-    {
-        return qvr::mem::list(textureLab);
-    }
 };
 mem::Cache<DebrisCache> cache{"debris", mem::MapChange | mem::GameDirChange};
 

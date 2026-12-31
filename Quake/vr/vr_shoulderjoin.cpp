@@ -153,10 +153,6 @@ struct Joins
 {
     za::Vector<Info> infos;
     za::Vector<Made> made;
-    auto             members()
-    {
-        return mem::list(infos, made);
-    }
 };
 mem::Cache<Joins> joins{"shoulder joins",
                         mem::GameDirChange | mem::ModelSlots | mem::ModelReload}; // seat-shared: the models are every seat's

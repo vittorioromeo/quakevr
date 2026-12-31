@@ -136,10 +136,6 @@ struct State
     za::Vector<Seen>      seen;     // by the model's address
     za::Vector<Buffer>    buffers;  // mostBuffers, made with the first round
     za::Vector<Round>     round;    // one
-    auto                  members()
-    {
-        return qvr::mem::list(faces, corners, leafStart, leafFaces, parents, depth, furthest, seen, buffers, round);
-    }
 };
 mem::Scratch<State> state{"occlusion"}; // seat-shared: the round being drawn (main thread; its jobs end with it)
 

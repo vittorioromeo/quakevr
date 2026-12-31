@@ -104,10 +104,6 @@ struct Session
     ankerl::unordered_dense::map<za::U64, SourceHex> sourceHashes;
     bool                                             provenanceLoaded{};
     bool                                             stockLoaded{};
-    auto                                             members()
-    {
-        return mem::list(provenance, stockSources, companions, sourceHashes, provenanceLoaded, stockLoaded);
-    }
 };
 mem::Cache<Session> session{"pbr companions", mem::GameDirChange};
 

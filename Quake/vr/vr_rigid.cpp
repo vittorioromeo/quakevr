@@ -145,10 +145,6 @@ struct ShapeMemo
 struct RigidShapeCache
 {
     za::Vector<ShapeMemo> entities;
-    auto                  members()
-    {
-        return mem::list(entities);
-    }
 };
 mem::Cache<RigidShapeCache> shapes{"rigid drawn boxes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
@@ -300,10 +296,6 @@ za::Vector<FreePlace> freePlaces; // by entity number, for this server
 struct BuriedMemoCache
 {
     za::Vector<BuriedMemo> entities;
-    auto                   members()
-    {
-        return mem::list(entities);
-    }
 };
 mem::Cache<BuriedMemoCache> buriedMemos{"rigid buried memos",
                                         mem::MapChange | mem::GameDirChange |

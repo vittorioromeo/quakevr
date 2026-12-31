@@ -914,6 +914,7 @@ void qvr::progs::testRemove_f()
     {
         // A classname: every live entity of it (a test's fresh monster: vr_test_remove monster_army; impulse 241).
         int removed = 0;
+        server::commandBroadcastBegin(); // (what goes out as one is freed, its sounds' stops: in the next frame's datagram)
         for (int i = svs.maxclients + 1; i < qcvm->num_edicts; ++i)
         {
             edict_t* const ed = EDICT_NUM(i);
@@ -923,6 +924,7 @@ void qvr::progs::testRemove_f()
                 ++removed;
             }
         }
+        server::commandBroadcastEnd();
         Con_Printf("vr_test_remove: %d %s removed\n", removed, arg);
         return;
     }
@@ -930,7 +932,9 @@ void qvr::progs::testRemove_f()
     if (num > svs.maxclients && num < qcvm->num_edicts && !EDICT_NUM(num)->free)
     {
         Con_Printf("vr_test_remove: entity %d (%s) removed\n", num, PR_GetString(EDICT_NUM(num)->v.classname));
+        server::commandBroadcastBegin();
         ED_Free(EDICT_NUM(num));
+        server::commandBroadcastEnd();
     }
     else
     {

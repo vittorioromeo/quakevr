@@ -125,24 +125,6 @@ struct Box3dScratch
     za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
     za::Vector<b3BodyId>      ropeBodies;    // the bodies near a rope, each once (ropeTouchers)
     za::Vector<int>           ropeNums;      // and their edicts
-    auto                      members()
-    {
-        return qvr::mem::list(propVerts,
-                              actorVerts,
-                              corners,
-                              untried,
-                              sleepers,
-                              moverContacts,
-                              carried,
-                              pushContacts,
-                              palmPatch,
-                              fistPatch,
-                              magVerts,
-                              braceContacts,
-                              propHullsGone,
-                              ropeBodies,
-                              ropeNums);
-    }
 };
 extern mem::Scratch<Box3dScratch> scratch;
 
@@ -610,10 +592,6 @@ struct GunShapeCache
     za::Vector<Entry>     entries;
     za::Vector<int>       pieceEnds; // each piece's end in points
     za::Vector<glm::vec3> points;    // the pieces' hulls' points, model units
-    auto                  members()
-    {
-        return mem::list(entries, pieceEnds, points);
-    }
 };
 extern mem::Cache<GunShapeCache> gunShapes;
 

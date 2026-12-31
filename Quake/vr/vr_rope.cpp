@@ -143,11 +143,9 @@ struct Mesh
 // game change, their data made again by a model reload).
 struct RopeMeshes
 {
+    using MoveOnlyBuffers = void;
+
     ankerl::unordered_dense::map<const qmodel_t*, za::UniquePtr<Mesh>> meshes; // (pointers into it are kept)
-    auto                                                               members()
-    {
-        return qvr::mem::list(meshes);
-    }
 };
 mem::Cache<RopeMeshes> cache{"rope meshes", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
@@ -167,10 +165,6 @@ struct RopeScratch
     za::Vector<int>         counts;
     za::Vector<char>        pinned; // each chain point: a pin
     za::Vector<float>       rests;  // each piece's length (verlet::holdLengths)
-    auto                    members()
-    {
-        return qvr::mem::list(onLine, samples, points, data, packed, packedFirst, path, from, resampled, lengths, counts, pinned, rests);
-    }
 };
 mem::Scratch<RopeScratch> ropeScratch{"rope"};
 

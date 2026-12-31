@@ -187,10 +187,6 @@ struct BasePose
 struct BasePoses
 {
     za::Vector<BasePose> slots;
-    auto                 members()
-    {
-        return mem::list(slots);
-    }
 };
 mem::AssetCache<BasePoses> basePoses{"authored base poses"};
 
@@ -1054,8 +1050,10 @@ void animFixture(const char* kind, const char* modelName)
     }
     if (!ZA_STRCMP(kind, "off"))
     {
-        rigdata::reload(model);
-        Con_Printf("rig2anim fixture: %s read from its files again\n", modelName);
+        if (rigdata::reload(model))
+            Con_Printf("rig2anim fixture: %s read from its files again\n", modelName);
+        else
+            Con_Printf("rig2anim fixture: FAIL: could not reload %s\n", modelName);
         return;
     }
     const rigdata::ModelData* had = rigdata::of(model);
