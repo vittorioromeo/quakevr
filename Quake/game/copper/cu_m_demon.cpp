@@ -587,14 +587,6 @@ static constexpr game::Frame frames_cu_m_demon[] = {
 	{fnum::cu_demon1_run5, 25, fnum::cu_demon1_run6, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_run (15.0f); }}, // $run5
 	{fnum::cu_demon1_run6, 26, fnum::cu_demon1_run1, cu_demon1_run6_act}, // $run6
 
-	// copper/cu_m_demon.qc:110
-	{fnum::cu_demon1_charge1, 21, fnum::cu_demon1_charge2, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (20.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run1
-	{fnum::cu_demon1_charge2, 22, fnum::cu_demon1_charge3, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (15.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run2
-	{fnum::cu_demon1_charge3, 23, fnum::cu_demon1_charge4, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (36.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run3
-	{fnum::cu_demon1_charge4, 24, fnum::cu_demon1_charge5, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (20.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run4
-	{fnum::cu_demon1_charge5, 25, fnum::cu_demon1_charge6, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (15.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run5
-	{fnum::cu_demon1_charge6, 26, fnum::cu_demon1_run1, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (36.0f); qc::cu_DemonCheckAttack (game::self ()); }}, // $run6
-
 	// copper/cu_m_demon.qc:118
 	{fnum::cu_demon1_pain1, 39, fnum::cu_demon1_pain2, [] (Ent self) { qc::cu_nmfast (self); }}, // $pain1
 	{fnum::cu_demon1_pain2, 40, fnum::cu_demon1_pain3, [] (Ent self) { qc::cu_nmfast (self); }}, // $pain2
@@ -613,9 +605,6 @@ static constexpr game::Frame frames_cu_m_demon[] = {
 	{fnum::cu_demon1_die7, 51, fnum::cu_demon1_die8}, // $death7
 	{fnum::cu_demon1_die8, 52, fnum::cu_demon1_die9}, // $death8
 	{fnum::cu_demon1_die9, 53, fnum::cu_SUB_Null}, // $death9
-
-	// copper/cu_m_demon.qc:167
-	{fnum::cu_demon1_jumpabort, 36, fnum::cu_demon1_jump11}, // $leap10
 
 	// copper/cu_m_demon.qc:169
 	{fnum::cu_demon1_jump1, 27, fnum::cu_demon1_jump2, cu_demon1_jump1_act}, // $leap1

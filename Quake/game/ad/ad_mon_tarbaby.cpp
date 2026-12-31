@@ -427,9 +427,6 @@ void ad_monster_tarbaby ()
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
 // clang-format off
 static constexpr game::Frame frames_ad_mon_tarbaby[] = {
-	// ad/ad_mon_tarbaby.qc:52
-	{fnum::ad_tbaby_hang1, 0, fnum::ad_tbaby_hang1, [] (Ent) { qc::ad_ai_stand (); }}, // $walk1
-
 	// ad/ad_mon_tarbaby.qc:155
 	{fnum::ad_tbaby_fly1, 56, fnum::ad_tbaby_fly2}, // $fly1
 	{fnum::ad_tbaby_fly2, 57, fnum::ad_tbaby_fly3}, // $fly2

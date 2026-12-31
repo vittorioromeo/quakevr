@@ -132,7 +132,7 @@ struct Request
 // registry on the pool. Check both predicted inputs against the ordinary gathers before adoption.
 struct Forecast : geomod::Preview
 {
-    const Plan&           plan;
+    Plan                  plan;
     MergeWork             first, settled;
     za::Vector<MergeItem> initial, mergedPieces;
     za::Vector<int>       freeIds;
@@ -145,7 +145,7 @@ struct Forecast : geomod::Preview
                settled.world.model == hull::carvedWorldModel() && settled.islandMax == vr_geomod_island_max.value;
     }
     void survivors(int nextSlot);
-    explicit Forecast(const Plan& p) : plan{p}
+    explicit Forecast(Plan p) : plan{ZA_MOVE(p)}
     {
     }
     void capture(const glm::dvec3& lo, const glm::dvec3& hi) override;
@@ -173,21 +173,26 @@ struct Pending : Request
 
 struct State
 {
-    za::Vector<Request>    queue;
-    za::UniquePtr<Pending> active;
-    za::SizeT              head{0};
-    Stats                  stats;
-    Plan                   last;
-    bool                   hasLast{false};
-    int                    frame{0};     // server frames counted (serverFrame)
-    bool                   flush{false}; // (flush: the pool's parts waited for)
+    za::Vector<Request>     queue;
+    za::UniquePtr<Pending>  active;
+    za::UniquePtr<Forecast> flight;
+    int                     missile{}, expire{};
+    za::SizeT               head{0};
+    Stats                   stats;
+    Plan                    last;
+    bool                    hasLast{false};
+    int                     frame{0};     // server frames counted (serverFrame)
+    bool                    flush{false}; // (flush: the pool's parts waited for)
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
 void reset()
 {
-    state.head   = 0;
-    state.active = {}; // Join the pool job before dropping its inputs.
+    state.head = 0;
+    geomod::discardPrediction();
+    state.flight  = {};
+    state.missile = state.expire = 0;
+    state.active                 = {}; // Join the pool job before dropping its inputs.
     state.queue.clear();
     state.hasLast = false;
     brushes::holdRebakes(false);
@@ -1123,6 +1128,7 @@ void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
             });
         });
     deform::CutWork cut{};
+    cut.insides = insides;
     for (const auto& it : mergedPieces)
         if (!geomod::isUncarvable(it.b.group) && deform::cutReaches(plan.shape, it.lo, it.hi))
             cut.chunks.pushBack(it.b);
@@ -1537,6 +1543,19 @@ bool finishHole(Pending& job, int made, int cut, int fewer)
     return false;
 }
 
+// A matching seed alone is insufficient: the hit and roughness still affect
+// the planes. Compare the entire plan before adopting any work done in flight.
+bool samePlan(const Plan& a, const Plan& b)
+{
+    if (a.centre != b.centre || a.normal != b.normal || a.radius != b.radius || a.seed != b.seed ||
+        a.shape.radius != b.shape.radius || a.facets.size() != b.facets.size())
+        return false;
+    for (za::SizeT i = 0; i < a.facets.size(); ++i)
+        if (a.facets[i].n != b.facets[i].n || a.facets[i].d != b.facets[i].d)
+            return false;
+    return true;
+}
+
 // One step of the queue's first crater; true when it is done (carved, or refused).
 bool step(Pending& job, double until)
 {
@@ -1553,12 +1572,24 @@ bool step(Pending& job, double until)
             QVR_CARVE_PERF(Promote);
             glm::dvec3 lo{}, hi{};
             deform::promoteBox(job.p.shape, lo, hi);
-            if (until > 0.0)
-                job.forecast = za::makeUnique<Forecast>(job.p);
-            if (!hull::carvedWorldModel() || !geomod::stage(lo, hi, job.forecast.get()))
+            if (state.flight && !state.flush && geomod::previewRunning())
+                return false; // never join an unfinished prediction on a live tick
+            if (state.flight && until > 0.0 && samePlan(state.flight->plan, job.p) && geomod::acceptPromotion(*state.flight))
+                job.forecast = ZA_MOVE(state.flight);
+            else
             {
-                ++state.stats.refused; // (said on the console)
-                return true;
+                if (state.flight)
+                {
+                    geomod::discardPrediction();
+                    state.flight = {};
+                }
+                if (until > 0.0)
+                    job.forecast = za::makeUnique<Forecast>(job.p);
+                if (!hull::carvedWorldModel() || !geomod::stage(lo, hi, job.forecast.get()))
+                {
+                    ++state.stats.refused; // (said on the console)
+                    return true;
+                }
             }
             state.stats.promoteMs = took();
             noteMs(state.stats.promoteMs, took());
@@ -1840,6 +1871,95 @@ const char* outcomeName(Outcome o)
     return "?";
 }
 
+namespace
+{
+double impactRadius(const glm::vec3& hit, const glm::vec3& normal, float damage, Kind kind, Stats& st)
+{
+    // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
+    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
+    st.lastKind = kind;
+    // texmarksmat: the texture's own marks on its material's (Materials Matter on): its resistance takes from the
+    // damage (a weak blast may carve nothing), its size scales the crater that carves.
+    const geomodtex::Marks tm = geomodtex::marksOf(st.lastTexture);
+    st.lastMaterial           = materialOf(st.lastTexture, tm);
+    const bool marked         = vr_blastmat.value != 0.f;
+    double     radius         = radiusFor(marked ? damage / za::max(tm.resist, 0.05f) : damage, kind, st.lastMaterial);
+    if (marked && radius > 0.0)
+    {
+        radius = za::min(radius * static_cast<double>(za::max(tm.size, 0.f)),
+                         static_cast<double>(vr_geomod_blast_radius_max.value));
+    }
+    st.lastRadius = radius;
+    return radius;
+}
+
+double carveDeadline()
+{
+    // Let small blasts use spare time this frame. Charge earlier work (including uploads and any
+    // previous server ticks) against one millisecond at most. Keep tight budgets on the staged path.
+    double slice = za::min(1.0, static_cast<double>(za::min(vr_geomod_blast_ms.value, vr_brush_upload_ms.value)));
+    carveperf::Frame frame;
+    if (carveperf::frame(0, frame) && frame.serial == profile::nextFrameSerial())
+    {
+        slice -= frame.totalMs;
+    }
+    return !state.flush && !isDedicated && slice >= 0.3 ? Sys_DoubleTime() + slice * 0.001 : 0.0;
+}
+
+// The stock player's rocket uses 120 radius damage. This is a hint only:
+// the real blast still traces, resolves its material, and builds its own plan.
+void predictRocket(int missile)
+{
+    const double until = carveDeadline();
+    if (until == 0.0 || missile <= 0 || missile >= qcvm->num_edicts || !roomFor())
+        return;
+    edict_t* e = EDICT_NUM(missile);
+    if (e->free || e->v.movetype != static_cast<float>(MOVETYPE_FLYMISSILE) || kindOf(e, false) != Kind::Rocket)
+        return;
+    QVR_CARVE_PERF(Promote);
+    // Match SV_Physics_Toss rounding at each tick, including the final missile trace.
+    const glm::vec3 v     = geom::vec(e->v.velocity);
+    const glm::vec3 start = geom::vec(e->v.origin);
+    const glm::vec3 move  = v * static_cast<float>(host_frametime);
+    constexpr int   ticks = 5;
+    const auto      ahead = worldtrace::serverLine(start, start + move * static_cast<float>(ticks), e);
+    if (ahead.ent != qcvm->edicts || ahead.startsolid || ahead.allsolid || ahead.fraction >= 1.f ||
+        ahead.fraction * ticks < 1.f)
+        return;
+    glm::vec3 from  = start;
+    const int steps = static_cast<int>(ahead.fraction * ticks);
+    for (int k = 0; k < steps; ++k)
+        from += move;
+    const auto touch = worldtrace::serverLine(from, from + move, e, MOVE_MISSILE);
+    if (touch.ent != qcvm->edicts || touch.startsolid || touch.allsolid || touch.fraction >= 1.f)
+        return;
+    // A small wall should pay for at most one gather on the approach.
+    state.expire           = host_framecount + steps + 1;
+    constexpr float damage = 120.f;
+    const float     reach  = static_cast<float>(radiusFor(damage, Kind::Rocket) * reachShare);
+    glm::vec3       hit{}, normal{};
+    bool            brushModel = false;
+    if (reach <= 0.f || !findSurface(geom::vec(touch.endpos), v, reach, e, hit, normal, brushModel) || brushModel)
+        return;
+    Stats        scratch{};
+    const double radius = impactRadius(hit, normal, damage, Kind::Rocket, scratch);
+    if (radius <= 0.0 || Sys_DoubleTime() + 0.00015 >= until || !brushes::trySyncLighting())
+        return;
+    auto f = za::makeUnique<Forecast>(plan(glm::dvec3{hit}, glm::dvec3{normal}, radius, vr_geomod_roughness.value));
+    glm::dvec3 lo{}, hi{};
+    deform::promoteBox(f->plan.shape, lo, hi);
+    if (Sys_DoubleTime() + 0.00015 < until && geomod::predictPromotion(lo, hi, *f))
+        state.flight = ZA_MOVE(f);
+}
+} // namespace
+
+extern "C" void VR_MissileFlight(edict_t* e)
+{
+    if (!isDedicated && svs.maxclients == 1 && !state.flight && host_framecount >= state.expire && state.queue.empty() &&
+        geomod::enabled() && vr_geomod_explosions.value != 0.f && kindOf(e, false) == Kind::Rocket)
+        state.missile = NUM_FOR_EDICT(e);
+}
+
 Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Source& from)
 {
     if (!inflictor)
@@ -1892,22 +2012,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     {
         return done(Outcome::BrushModel);
     }
-    // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
-    Stats& st = state.stats;
-    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
-    st.lastKind = kind;
-    // texmarksmat: the texture's own marks on its material's (Materials Matter on): its resistance takes from the
-    // damage (a weak blast may carve nothing), its size scales the crater that carves.
-    const geomodtex::Marks tm = geomodtex::marksOf(st.lastTexture);
-    st.lastMaterial           = materialOf(st.lastTexture, tm);
-    const bool marked         = vr_blastmat.value != 0.f;
-    double     radius         = radiusFor(marked ? damage / za::max(tm.resist, 0.05f) : damage, kind, st.lastMaterial);
-    if (marked && radius > 0.0)
-    {
-        radius = za::min(radius * static_cast<double>(za::max(tm.size, 0.f)),
-                         static_cast<double>(vr_geomod_blast_radius_max.value));
-    }
-    st.lastRadius = radius;
+    const double radius = impactRadius(hit, normal, damage, kind, state.stats);
     if (radius <= 0.0)
     {
         return done(Outcome::Small);
@@ -1951,13 +2056,23 @@ Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
 
 void serverFrame()
 {
-    if (geomod::enabled() && vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
+    const bool enabled = geomod::enabled() && vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel;
+    if (enabled)
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
     geomod::serverFrame(); // (geomodents: a carved static brush entity QC removed takes its pieces)
+    const int missile = state.missile;
+    state.missile     = 0;
     if (state.queue.empty())
     {
+        if (state.flight && host_framecount >= state.expire && !geomod::previewRunning())
+        {
+            geomod::discardPrediction();
+            state.flight = {};
+        }
+        if (missile && enabled)
+            predictRocket(missile);
         return;
     }
     if (!sv.active || !sv.worldmodel)
@@ -1970,15 +2085,8 @@ void serverFrame()
         return;
     }
     ++state.frame;
-    // Let small blasts use spare time this frame. Charge earlier work (including uploads and any
-    // previous server ticks) against one millisecond at most. Keep tight budgets on the staged path.
-    double slice = za::min(1.0, static_cast<double>(za::min(vr_geomod_blast_ms.value, vr_brush_upload_ms.value)));
-    carveperf::Frame frame;
-    if (carveperf::frame(0, frame) && frame.serial == profile::nextFrameSerial())
-    {
-        slice -= frame.totalMs;
-    }
-    const double deadline = !state.flush && !isDedicated && slice >= 0.3 ? Sys_DoubleTime() + slice * 0.001 : 0.0;
+    state.expire          = 0;
+    const double deadline = carveDeadline();
     // Once rubble is out, the next crater can start its promotion job while this frame renders.
     while (!state.queue.empty())
     {

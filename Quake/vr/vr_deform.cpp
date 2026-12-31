@@ -30,6 +30,7 @@
 #include "vr_progs.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_deform.hpp"
@@ -549,6 +550,7 @@ bool cutReaches(const Carve& s, const glm::dvec3& lo, const glm::dvec3& hi)
 void cutGather(const Carve& s, CutWork& w)
 {
     // The chunks to work on, collected first (copies: the solve may run on the pool, the frames going on).
+    w.insides = vr_geomod_insides.value != 0.f;
     w.chunks.clear();
     w.pieces.clear();
     w.built.clear();
@@ -592,8 +594,8 @@ void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild)
         {
             const brushes::Brush& chunk = w.chunks[k];
             // (geomodinsides: the cut faces the wall's inside, by its main texture -- faces[0])
-            const char* tex = geomod::insideTexture(chunk.faces.empty() ? w.fallback : chunk.faces[0].texture);
-            w.pieces[k]     = decomposeChunk(chunk, facets, tex);
+            const char* tex = geomod::insideTexture(chunk.faces.empty() ? w.fallback : chunk.faces[0].texture, w.insides);
+            w.pieces[k] = decomposeChunk(chunk, facets, tex);
             for (brushes::Brush& p : w.pieces[k])
             {
                 p.group = chunk.group;

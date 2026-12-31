@@ -21,7 +21,7 @@ namespace qvr::deform
 void registerCommands();
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The carve shapes and the CSG (DEFORMATION.md §4), shared with the carved world (vr_geomod.cpp).
+// The carve shapes and the CSG (DEFORMATION.md Â§4), shared with the carved world (vr_geomod.cpp).
 
 enum class ShapeKind
 {
@@ -91,6 +91,7 @@ bool carveWorld(const Carve&                  s,
 void promoteBox(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
 struct CutWork
 {
+    bool                                   insides{};
     za::Vector<brushes::Brush>             chunks;       // the brushes the shape reaches (copies)
     za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
     char                                   fallback[16]; // (a chunk without faces: the current texture)

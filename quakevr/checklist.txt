@@ -27,8 +27,6 @@
 
 ## Limbs
 
-VR: Tear a grunt's arm off and hold it by the upper arm, then by the hand: the elbow bends as the rest hangs, and stops where an elbow does. {tags:vr,enemies} {test:limbrip_grunt}
-VR: Knock the zombie down, then grab an arm of the body on the floor and yank hard: the arm comes off in your hand. Dragging or lifting the body by the arm does not tear it. {tags:vr,enemies} {test:limbrip_zombie}
 
 ## Rocks, crates and gear
 

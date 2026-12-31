@@ -17,7 +17,7 @@ struct Preview
         Waiting,
         Published
     };
-    bool                          direct{}, published{};
+    bool                          direct{}, published{}, insides{}, fromFlight{};
     brushes::Swap                 finalPieces;
     virtual bool                  unchanged() const = 0;
     brushes::TextureTable         textures;

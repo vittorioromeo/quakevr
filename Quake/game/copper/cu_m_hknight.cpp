@@ -48,26 +48,6 @@ float cu_hkCheckCharge ()
 	return 1.0f;
 }
 
-// copper/cu_m_hknight.qc:74
-float cu_hkCheckContinueCharge ()
-{
-	QCPP_FN (cu_hkCheckContinueCharge);
-	if (G->time > E (G->self)->cu_attack_finished)
-	{
-		qc::cu_ai_attack_finished (game::self (), 3.0f);
-		game::playFrame (game::Fn (fnum::cu_hknight_run1));
-		// done charging
-		return 0.0f;
-	}
-	if (qbi::random () > 0.5f)
-	{
-		qc::sound (G->self, qk::CHAN_WEAPON, QS ("knight/sword2.wav"), 1.0f, qk::ATTN_NORM);
-		return 1.0f;
-	}
-	qc::sound (G->self, qk::CHAN_WEAPON, QS ("knight/sword1.wav"), 1.0f, qk::ATTN_NORM);
-	return 1.0f;
-}
-
 // copper/cu_m_hknight.qc:129
 static void cu_hknight_run1_act (Ent)
 {
@@ -222,18 +202,6 @@ static void cu_hknight_magicc10nm_act (Ent self)
 	qc::cu_ai_face (self);
 	qc::cu_hknight_shot (self, 1.60000002f, qc::cu_crandom ());
 	qc::cu_hknight_shot (self, 2.5999999f, qc::cu_crandom ());
-}
-
-// copper/cu_m_hknight.qc:357
-static void cu_hknight_char_b1_act (Ent)
-{
-	// void() cu_hknight_char_b1 =[ $char_b1, cu_hknight_char_b2 ] {
-	if (qc::cu_hkCheckContinueCharge () != 0.0f)
-	{
-		return;
-	}
-	qc::cu_ai_rush (23.0f);
-	qc::cu_ai_melee ();
 }
 
 // copper/cu_m_hknight.qc:423
@@ -546,14 +514,6 @@ static constexpr game::Frame frames_cu_m_hknight[] = {
 	{fnum::cu_hknight_char_a14, 76, fnum::cu_hknight_char_a15, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (25.0f); }}, // $char_a14
 	{fnum::cu_hknight_char_a15, 77, fnum::cu_hknight_char_a16, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (21.0f); }}, // $char_a15
 	{fnum::cu_hknight_char_a16, 78, fnum::cu_hknight_run1, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_rush (13.0f); }}, // $char_a16
-
-	// copper/cu_m_hknight.qc:357
-	{fnum::cu_hknight_char_b1, 106, fnum::cu_hknight_char_b2, cu_hknight_char_b1_act}, // $char_b1
-	{fnum::cu_hknight_char_b2, 107, fnum::cu_hknight_char_b3, [] (Ent) { qc::cu_ai_rush (17.0f); qc::cu_ai_melee (); }}, // $char_b2
-	{fnum::cu_hknight_char_b3, 108, fnum::cu_hknight_char_b4, [] (Ent) { qc::cu_ai_rush (12.0f); qc::cu_ai_melee (); }}, // $char_b3
-	{fnum::cu_hknight_char_b4, 109, fnum::cu_hknight_char_b5, [] (Ent) { qc::cu_ai_rush (22.0f); qc::cu_ai_melee (); }}, // $char_b4
-	{fnum::cu_hknight_char_b5, 110, fnum::cu_hknight_char_b6, [] (Ent) { qc::cu_ai_rush (18.0f); qc::cu_ai_melee (); }}, // $char_b5
-	{fnum::cu_hknight_char_b6, 111, fnum::cu_hknight_char_b1, [] (Ent) { qc::cu_ai_rush (8.0f); qc::cu_ai_melee (); }}, // $char_b6
 
 	// copper/cu_m_hknight.qc:370
 	{fnum::cu_hknight_slice1, 112, fnum::cu_hknight_slice2, [] (Ent) { qc::cu_ai_charge (9.0f); }}, // $slice1

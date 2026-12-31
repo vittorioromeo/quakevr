@@ -402,68 +402,6 @@ void ad_setup_fog_controller (Ent self)
 	}
 }
 
-// ad/ad_globalfog.qc:369
-void ad_change_skyfog (Ent ad_client)
-{
-	QCPP_FN (ad_change_skyfog);
-	if (!G->ad_skyfog_control)
-	{
-		return;
-	}
-	if (qc::VR_AD_SkyFog (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden) != 0.0f)
-	{
-		return;
-	}
-	qc::stuffcmd (ad_client, QS ("\n\n\nr_skyfog "));
-	qc::ad_lftos (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	qc::stuffcmd (ad_client, QS ("\n"));
-}
-
-// ad/ad_globalfog.qc:384
-void ad_skyfog_controller_think (Ent self)
-{
-	QCPP_FN (ad_skyfog_controller_think);
-	if (self->state == qk::ad_STATE_SETUP)
-	{
-		// if (self.ad_skyfog_difftime <= ad_FADEFOG_TIME) {
-		if (self->ad_skyfog_difftime <= 0.0500000007f)
-		{
-			self.set (&qfields::state, qk::ad_STATE_OFF);
-			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
-			qc::ad_change_skyfog (self->owner);
-		}
-		else
-		{
-			self.set (&qfields::state, qk::ad_STATE_ON);
-			// self.ad_skyfog_steptime = self.ad_skyfog_difftime / ad_FADEFOG_TIME;
-			self.set (&qfields::ad_skyfog_steptime, self->ad_skyfog_difftime / 0.0500000007f);
-			// self.ad_skyfog_difftime = self.ad_skyfog_steptime * ad_FADEFOG_TIME;
-			self.set (&qfields::ad_skyfog_difftime, self->ad_skyfog_steptime * 0.0500000007f);
-			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_targden - self->ad_skyfog_currden);
-			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_diffden / self->ad_skyfog_steptime);
-		}
-	}
-	else
-	{
-		if ((self->ad_skyfog_steptime < 0.0f) && (self->state != qk::ad_STATE_OFF))
-		{
-			self.set (&qfields::state, qk::ad_STATE_OFF);
-			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
-			self.set (&qfields::ad_skyfog_currden, qc::ad_fog_check_range (self->ad_skyfog_currden));
-			qc::ad_change_skyfog (self->owner);
-		}
-		else if (self->state == qk::ad_STATE_ON)
-		{
-			self.set (&qfields::ad_skyfog_steptime, self->ad_skyfog_steptime - 1.0f);
-			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_currden + self->ad_skyfog_diffden);
-			qc::ad_change_skyfog (self->owner);
-		}
-	}
-	self.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
-	// self.nextthink = time + ad_FADEFOG_TIME;
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
 // ad/ad_globalfog.qc:433
 void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 {
@@ -478,56 +416,6 @@ void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 	G->ad_skyfog_control.set (&qfields::state, qk::ad_STATE_SETUP);
 }
 
-// ad/ad_globalfog.qc:452
-void ad_setup_skyfog_controller (Ent self)
-{
-	QCPP_FN (ad_setup_skyfog_controller);
-	if (!G->ad_skyfog_control)
-	{
-		G->ad_skyfog_active = 0.0f;
-		G->ad_skyfog_control = Ent (bi::spawn ().ofs ());
-		// Link back to client
-		G->ad_skyfog_control.set (&qfields::owner, self);
-		G->ad_skyfog_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
-		// No world interaction
-		G->ad_skyfog_control.set (&qfields::solid, qk::SOLID_NOT);
-		// Static item, no movement
-		G->ad_skyfog_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		bi::setorigin (G->ad_skyfog_control, glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::setsize (G->ad_skyfog_control, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-		if (E (G->world)->ad_skyfog_density <= 0.0f)
-		{
-			// out of sync
-			G->ad_skyfog_active = 0.0f;
-			// Bad default
-			G->ad_skyfog_control.set (&qfields::ad_skyfog_currden, qk::ad_DEF_SKYFOGDEN);
-			// Target
-			G->ad_skyfog_control.set (&qfields::ad_skyfog_targden, qk::ad_DEF_SKYFOGDEN);
-			// engine and QC insync
-		}
-		else
-		{
-			G->ad_skyfog_active = 1.0f;
-			G->ad_skyfog_control.set (&qfields::ad_skyfog_currden, E (G->world)->ad_skyfog_density);
-			G->ad_skyfog_control.set (&qfields::ad_skyfog_targden, E (G->world)->ad_skyfog_density);
-			// Difference
-		}
-		G->ad_skyfog_control.set (&qfields::ad_skyfog_diffden, 0.0f);
-		// Not fading atm
-		G->ad_skyfog_control.set (&qfields::state, qk::ad_STATE_OFF);
-		// fading sky fog time (seconds)
-		G->ad_skyfog_control.set (&qfields::ad_skyfog_difftime, 0.0f);
-		// How many steps to fade
-		G->ad_skyfog_control.set (&qfields::ad_skyfog_steptime, 0.0f);
-		G->ad_skyfog_control.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
-		// ad_skyfog_control.nextthink = time + ad_FADEFOG_TIME;
-		G->ad_skyfog_control.set (&qfields::nextthink, G->time + 0.0500000007f);
-		if (G->ad_skyfog_active != 0.0f)
-		{
-			qc::ad_change_skyfog (self);
-		}
-	}
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

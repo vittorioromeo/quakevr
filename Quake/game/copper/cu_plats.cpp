@@ -279,22 +279,6 @@ void cu_plat_crush ()
 	bi::dprint (QS ("plat_crush: bad self.state\n"));
 }
 
-// copper/cu_plats.qc:238
-void cu_plat_force (Ent cu_p)
-{
-	QCPP_FN (cu_plat_force);
-	if ((float)((int)E (cu_p)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
-	{
-		return;
-	}
-	if (E (cu_p)->state == qk::STATE_TOP || E (cu_p)->state == qk::STATE_UP)
-	{
-		qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_plat_go_down), cu_p);
-		return;
-	}
-	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_plat_go_up), cu_p);
-}
-
 // copper/cu_plats.qc:247
 void cu_plat_use ()
 {

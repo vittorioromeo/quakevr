@@ -318,29 +318,6 @@ void ad_dlord_die ()
 	}
 }
 
-// ad/ad_mon_dlord.qc:446
-void ad_dlord_sword_sound (Ent self)
-{
-	QCPP_FN (ad_dlord_sword_sound);
-	self.set (&qfields::lip, qbi::random ());
-	if (self->lip < 0.25f)
-	{
-		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1a.wav"), 1.0f, qk::ATTN_NORM);
-		return;
-	}
-	if (self->lip < 0.5f)
-	{
-		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2a.wav"), 1.0f, qk::ATTN_NORM);
-		return;
-	}
-	if (self->lip < 0.75f)
-	{
-		qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword1b.wav"), 1.0f, qk::ATTN_NORM);
-		return;
-	}
-	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sword2b.wav"), 1.0f, qk::ATTN_NORM);
-}
-
 // ad/ad_mon_dlord.qc:458
 void ad_monster_death_lord ()
 {

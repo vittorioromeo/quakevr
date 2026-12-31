@@ -892,7 +892,7 @@ static constexpr game::Frame frames_ad_mon_zombiek[] = {
 	{fnum::ad_zombiek_jump4, 155, fnum::ad_zombiek_jump5, [] (Ent self) { qc::ad_ai_face (self); }}, // $atta4
 	{fnum::ad_zombiek_jump5, 156, fnum::ad_zombiek_jump6, [] (Ent self) { qc::ad_ai_face (self); }}, // $atta5
 	{fnum::ad_zombiek_jump6, 157, fnum::ad_zombiek_jump6, [] (Ent self) { qc::ad_ai_face (self); }}, // $atta6
-	{fnum::ad_zombiek_jump7, 158, fnum::ad_zombiek_jump7, [] (Ent self) { qc::ad_ai_face (self); }}, // $atta7
+	// (nothing plays jump8, the exit starts at jump9; it stays: vr_blowline.cpp reads the leap's blow back through it)
 	{fnum::ad_zombiek_jump8, 159, fnum::ad_zombiek_jump9, ad_zombiek_jump8_act}, // $atta8
 	{fnum::ad_zombiek_jump9, 160, fnum::ad_zombiek_jump10, [] (Ent) { qc::ad_ai_melee (); }}, // $atta9
 	{fnum::ad_zombiek_jump10, 161, fnum::ad_zombiek_jump11, [] (Ent) { qc::ad_ai_melee (); }}, // $atta10

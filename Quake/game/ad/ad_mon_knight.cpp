@@ -41,29 +41,6 @@ static void ad_knight_idleb1_act (Ent)
 	qc::ad_ai_stand ();
 }
 
-// ad/ad_mon_knight.qc:124
-static void ad_knight_kneelup1_act (Ent)
-{
-	// void() ad_knight_kneelup1 =[ $kneelup1, ad_knight_kneelup2 ] {
-	// self.ad_startingpose = ad_KNIGHT_STANDING;
-	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_STANDING; ad_ai_stand(); ad_monster_idle_sound();};
-	game::self ().set (&qfields::ad_idlebusy, 0.0f);
-	qc::ad_ai_stand ();
-	qc::ad_monster_idle_sound (game::self ());
-}
-
-// ad/ad_mon_knight.qc:141
-static void ad_knight_runup1_act (Ent self)
-{
-	// void() ad_knight_runup1 =[ $kneelrun1, ad_knight_runup2 ] {
-	// self.ad_startingpose = ad_KNIGHT_STANDING;
-	self.set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_STANDING; ad_monster_idle_sound();};
-	self.set (&qfields::ad_idlebusy, 0.0f);
-	qc::ad_monster_idle_sound (self);
-}
-
 // ad/ad_mon_knight.qc:154
 static void ad_knight_kneel1_act (Ent)
 {
@@ -73,17 +50,6 @@ static void ad_knight_kneel1_act (Ent)
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_KNEELING);
 	qc::ad_monster_idle_sound (game::self ());
-	qc::ad_ai_stand ();
-}
-
-// ad/ad_mon_knight.qc:165
-static void ad_knight_kneeldn1_act (Ent)
-{
-	QCPP_VM ();
-	// void() ad_knight_kneeldn1 =[ $kneeldn1, ad_knight_kneeldn2 ] {
-	// self.ad_startingpose = ad_KNIGHT_STANDING;
-	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_KNEELING);
 	qc::ad_ai_stand ();
 }
 
@@ -541,29 +507,6 @@ static constexpr game::Frame frames_ad_mon_knight[] = {
 	{fnum::ad_knight_idleb13, 115, fnum::ad_knight_idleb14, [] (Ent) { qc::ad_ai_stand (); }}, // $idleb13
 	{fnum::ad_knight_idleb14, 116, fnum::ad_knight_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $idleb14
 
-	// ad/ad_mon_knight.qc:124
-	{fnum::ad_knight_kneelup1, 144, fnum::ad_knight_kneelup2, ad_knight_kneelup1_act}, // $kneelup1
-	{fnum::ad_knight_kneelup2, 145, fnum::ad_knight_kneelup3, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup2
-	{fnum::ad_knight_kneelup3, 146, fnum::ad_knight_kneelup4, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup3
-	{fnum::ad_knight_kneelup4, 147, fnum::ad_knight_kneelup5, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup4
-	{fnum::ad_knight_kneelup5, 148, fnum::ad_knight_kneelup6, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup5
-	{fnum::ad_knight_kneelup6, 149, fnum::ad_knight_kneelup7, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup6
-	{fnum::ad_knight_kneelup7, 150, fnum::ad_knight_kneelup8, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup7
-	{fnum::ad_knight_kneelup8, 151, fnum::ad_knight_kneelup9, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup8
-	{fnum::ad_knight_kneelup9, 152, fnum::ad_knight_kneelup10, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup9
-	{fnum::ad_knight_kneelup10, 153, fnum::ad_knight_kneelup11, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup10
-	{fnum::ad_knight_kneelup11, 154, fnum::ad_knight_stand1, [] (Ent) { qc::ad_ai_stand (); }}, // $kneelup11
-
-	// ad/ad_mon_knight.qc:141
-	{fnum::ad_knight_runup1, 155, fnum::ad_knight_runup2, ad_knight_runup1_act}, // $kneelrun1
-	{fnum::ad_knight_runup2, 156, fnum::ad_knight_runup3}, // $kneelrun2
-	{fnum::ad_knight_runup3, 157, fnum::ad_knight_runup4}, // $kneelrun3
-	{fnum::ad_knight_runup4, 158, fnum::ad_knight_runup5}, // $kneelrun4
-	{fnum::ad_knight_runup5, 159, fnum::ad_knight_runup6, [] (Ent self) { qc::ad_ai_face (self); }}, // $kneelrun5
-	{fnum::ad_knight_runup6, 160, fnum::ad_knight_runup7, [] (Ent self) { qc::ad_ai_face (self); }}, // $kneelrun6
-	{fnum::ad_knight_runup7, 161, fnum::ad_knight_runup8, [] (Ent self) { qc::ad_ai_face (self); }}, // $kneelrun7
-	{fnum::ad_knight_runup8, 162, fnum::ad_knight_run1, [] (Ent) { qc::ad_ai_run (0.0f); }}, // $kneelrun8
-
 	// ad/ad_mon_knight.qc:154
 	{fnum::ad_knight_kneel1, 138, fnum::ad_knight_kneel2, ad_knight_kneel1_act}, // $kneel1
 	{fnum::ad_knight_kneel2, 139, fnum::ad_knight_kneel3, [] (Ent) { qc::ad_ai_stand (); }}, // $kneel2
@@ -571,17 +514,6 @@ static constexpr game::Frame frames_ad_mon_knight[] = {
 	{fnum::ad_knight_kneel4, 141, fnum::ad_knight_kneel5, [] (Ent) { qc::ad_ai_stand (); }}, // $kneel4
 	{fnum::ad_knight_kneel5, 142, fnum::ad_knight_kneel6, [] (Ent) { qc::ad_ai_stand (); }}, // $kneel5
 	{fnum::ad_knight_kneel6, 143, fnum::ad_knight_kneel1, [] (Ent) { qc::ad_ai_stand (); }}, // $kneel6
-
-	// ad/ad_mon_knight.qc:165
-	{fnum::ad_knight_kneeldn1, 129, fnum::ad_knight_kneeldn2, ad_knight_kneeldn1_act}, // $kneeldn1
-	{fnum::ad_knight_kneeldn2, 130, fnum::ad_knight_kneeldn3, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn2
-	{fnum::ad_knight_kneeldn3, 131, fnum::ad_knight_kneeldn4, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn3
-	{fnum::ad_knight_kneeldn4, 132, fnum::ad_knight_kneeldn5, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn4
-	{fnum::ad_knight_kneeldn5, 133, fnum::ad_knight_kneeldn6, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn5
-	{fnum::ad_knight_kneeldn6, 134, fnum::ad_knight_kneeldn7, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn6
-	{fnum::ad_knight_kneeldn7, 135, fnum::ad_knight_kneeldn8, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn7
-	{fnum::ad_knight_kneeldn8, 136, fnum::ad_knight_kneeldn9, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn8
-	{fnum::ad_knight_kneeldn9, 137, fnum::ad_knight_kneel1, [] (Ent) { qc::ad_ai_stand (); }}, // $kneeldn9
 
 	// ad/ad_mon_knight.qc:179
 	{fnum::ad_knight_attn1, 121, fnum::ad_knight_attn2, ad_knight_attn1_act}, // $attn1

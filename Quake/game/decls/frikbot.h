@@ -179,5 +179,4 @@ void PrintQCWaypoint (game::Ent self);
 void QCDumpWaypoints (game::Ent self);
 void PrintBSPWaypoint (game::Ent self);
 void BSPDumpWaypoints ();
-void SaveWaypoint (game::Ent);
 } // namespace qc

@@ -35,18 +35,6 @@ void ad_mapvar_setuparray ()
 	}
 }
 
-// ad/ad_client_mapvar.qc:87
-void ad_mapvar_reset ()
-{
-	QCPP_FN (ad_mapvar_reset);
-	float ad_mapv_bank = 0.0f;
-	while (frame.turn () && (ad_mapv_bank < qk::ad_MAPV_BLCK))
-	{
-		game::ref (G->ad_mapvar, ad_mapv_bank) = 0.0f;
-		ad_mapv_bank = ad_mapv_bank + 1.0f;
-	}
-}
-
 // ad/ad_client_mapvar.qc:100
 float ad_query_mapvar (float ad_mapv_indx)
 {
@@ -132,50 +120,6 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 		qc::ad_update_mapvar (ad_mapv_loop, ad_mapv_dest.z);
 		ad_mapv_loop = ad_mapv_loop + 1.0f;
 	}
-}
-
-// ad/ad_client_mapvar.qc:183
-void ad_display_mapvar (Ent self)
-{
-	QCPP_FN (ad_display_mapvar);
-	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
-	{
-		return;
-	}
-	if (G->ad_developer == 0.0f)
-	{
-		qc::sprint (self, QS ("\333\311\315\320\325\314\323\305\335 Only works in developer mode!\n"));
-		return;
-	}
-	if (!QI (G->ad_mapvar_cvar))
-	{
-		qc::sprint (self, QS ("\333\315\301\320\326\301\322\335 System has not been setup yet!\n"));
-		return;
-	}
-	self.set (&qfields::impulse, 0.0f);
-	float ad_loopcell = 0.0f;
-	float ad_loopbank = 0.0f;
-	game::dprint (QS ("\n\333\315\301\320\326\301\322\335 Current System Values\n"),
-	              QS ("--------------------------------------\n"));
-	while (frame.turn () && (ad_loopbank < qk::ad_MAPV_BLCK))
-	{
-		game::dprint (QS ("Bank "), ad_loopbank, QS (" - "));
-		ad_loopcell = 0.0f;
-		float ad_loopspace = 4.0f;
-		while (frame.turn () && (ad_loopcell < qk::ad_MAPV_BITS))
-		{
-			float ad_loopval = qc::ad_query_mapvar ((ad_loopbank * qk::ad_MAPV_BITS) + ad_loopcell);
-			game::dprint (ad_loopval);
-			ad_loopcell = ad_loopcell + 1.0f;
-			if (!(ad_loopcell == ad_loopspace))
-				continue;
-			bi::dprint (QS (" "));
-			ad_loopspace = ad_loopspace + 4.0f;
-		}
-		bi::dprint (QS ("\n"));
-		ad_loopbank = ad_loopbank + 1.0f;
-	}
-	bi::dprint (QS ("--------------------------------------\n"));
 }
 
 // ad/ad_client_mapvar.qc:225

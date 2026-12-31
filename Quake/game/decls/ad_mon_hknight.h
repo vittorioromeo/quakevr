@@ -7,7 +7,6 @@
 namespace qc
 {
 void ad_CheckForCharge ();
-void ad_CheckContinueCharge ();
 void ad_hknight_melee (game::Ent);
 void ad_hknight_shot (game::Ent, float);
 void ad_hknight_create_attachment (game::Ent self);
