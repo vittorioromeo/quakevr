@@ -18,7 +18,7 @@ Read the [full changes since 1.1.0](docs/vr-port/PATCH_NOTES_1.2.md) or the [bet
 - **Multiplayer requires matching versions.** Update the host and all clients together. Beta 18 uses network version **87**. Earlier betas cannot join.
 - **Mods that bring their own progs.dat don't run** (the game code is built into the engine now). Arcane Dimensions, Quoth and Dwell are unaffected.
 - **On the Quest**, players coming from beta 1 or beta 2 must uninstall the old app once, and back up their saves first. Later betas update normally.
-- Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours.
+- Your settings carry over: configs from 1.0.1, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours.
 - **Sound Volume** moves from 0.7 to 1.0 if you kept the old default. Check it before playing. **Destructible World** now calls its highest setting Unrestricted.
 - **Choose VR or flat screen** at launch or use the dedicated shortcuts. Windows can retry a failed OpenXR startup without add-on layers. The fallback screen explains the failure and offers Try VR Again.
 

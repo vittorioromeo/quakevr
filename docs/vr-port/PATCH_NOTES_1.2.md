@@ -19,7 +19,7 @@ pull them off their feet. On the flat screen, reloads, melee, throwing, grabbing
 and Quoth join Arcane Dimensions as playable campaigns, and an experimental **destructible world** lets rockets and a
 drill open the maps' own walls. Visit the Destruction Yard to try dynamite, wall torches and the pocket lighter.
 
-Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
+Your settings carry over: configs from 1.0.1, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
 
 ## New in beta 18
