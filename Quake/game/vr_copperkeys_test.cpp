@@ -13,7 +13,7 @@
 //   38 keys that are a field's second name in Copper's code: (d1m1) a monster jump's `include` and `exclude`, and its
 //      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
 //   39 Copper's spawners: (d1m5) its last fight, ten knights from two of them, up to its exit; one without end, its
-//      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`.
+//      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`; (d1m4) one that comes where a player stands.
 //   40 (d1m7) its zombies with Copper's flag 4 lie down, shootable, and get up when woken; one comes so by a trigger.
 //   41 Copper's items: hidden until triggered (d1m9's keys, saved and loaded, and d1m3's, each by the map's own trigger),
 //      hanging until a target_drop (d2m6), back after `wait` as often as `count` says (d1m5, d1m4), brought back by a
@@ -962,6 +962,36 @@ void nameStep (Ent p)
 	finish ();
 }
 
+// d1m4's soldiers, whose spawners' flag 64 spares what stands there: not one that comes where a player does
+void standStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+			ck.source = named ("armyspawn");
+			check (ck.source->classname == Str::engine ("vr_spawner"), "d1m4 has its spawners of soldiers");
+			ck.monsters = g.killed_monsters;
+			ck.kills = livingOf (fld::classname, "monster_army");
+			bi::setorigin (p, ck.source->origin);
+			fire (p, "armyspawn");
+			next (0.6f);
+			return;
+		case 2:
+		{
+			checkText (livingOf (fld::classname, "monster_army") == ck.kills + 1 && g.killed_monsters == ck.monsters + 1.0f,
+			           "the soldier that comes where a player stands dies of it, the other doesn't (%d more, %g killed)",
+			           livingOf (fld::classname, "monster_army") - ck.kills,
+			           g.killed_monsters - ck.monsters);
+			const glm::vec3 at = p->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
+			bi::tracebox (at, p->mins, p->maxs, at, 0.0f, p);
+			check (p->health > 0.0f && g.trace_startsolid == 0.0f, "... the player lives, and is not stuck in it");
+			finish ();
+			return;
+		}
+	}
+}
+
 // ---- 40: the zombies that lie down
 
 bool lies (Ent zombie)
@@ -1444,6 +1474,7 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	ck.map = ck.scene == 40                                                  ? zombiesStep
 	         : ck.scene == 39 && globals ().mapname == Str::engine ("d1m5")  ? fightStep
 	         : ck.scene == 39 && globals ().mapname == Str::engine ("d2end") ? thrownStep
+	         : ck.scene == 39 && globals ().mapname == Str::engine ("d1m4")  ? standStep
 	         : ck.scene == 39                                                ? nameStep
 	         : ck.scene == 38 && globals ().mapname == Str::engine ("d1m1")  ? jumpsStep
 	         : ck.scene == 38 && globals ().mapname == Str::engine ("d2m4")  ? pillarStep

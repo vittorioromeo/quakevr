@@ -59,6 +59,12 @@ void VR_SF_MonsterRunStart ()
 	G->activator = E (G->self)->MG_monster_activator;
 	const glm::vec3 place = E (G->self)->origin;
 	QCALLD (E (G->self)->MG_monster_start);
+	if (qc::CU_Rules () && qc::VR_SF_Has (G->self, qk::VR_SF_MON_NOTELEFRAG) && E (G->self)->maxs.z >= 0.0f)
+	{
+		// (no monster was there: it kills this one, which can be hurt from now on, where a player stands, and is gone
+		// before another walks into it)
+		qc::spawn_tdeath (place, game::self ()).set (&qfields::nextthink, G->time + 0.0500000007f);
+	}
 	copperPush (game::self (), place);
 	if (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f)
 	{
@@ -97,11 +103,6 @@ void VR_SF_MonsterAppear (Ent self)
 	else if (!noTelefrag)
 	{
 		qc::spawn_tdeath (self->origin, self);
-	}
-	else if (copper)
-	{
-		// (no monster there: gone before this one moves, it only keeps a player from being stuck in it)
-		qc::spawn_tdeath (self->origin, self).set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
 	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_NOSPAWNFX)))
 	{
