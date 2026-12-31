@@ -2207,6 +2207,7 @@ void init()
     Cmd_AddCommand("vr_snd_bench", bench_f);
     Cmd_AddCommand("vr_snd_wav_check", wavCheck_f);
     Cmd_AddCommand("vr_snd_wrap_test", wrapTest_f);
+    Cmd_AddCommand("vr_snd_stall_test", stallTest_f);
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
     makeInterpTable();

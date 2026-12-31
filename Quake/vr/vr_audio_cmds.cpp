@@ -906,6 +906,44 @@ void wavCheck_f()
     tally.verdict("vr_snd_wav_check");
 }
 
+// vr_snd_stall_test: a frame longer than the sound mixed ahead (half a second asleep here, with sounds playing): nothing is
+// left in the ring to be played again (snd_sdl.c paint_audio). Ends on "vr_snd_stall_test: N passed, M failed".
+void stallTest_f()
+{
+    constexpr const char* N = "vr_snd_stall_test";
+    testkit::Tally        tally;
+    if (!shm || !shm->buffer || shm->samplebits != 16)
+    {
+        tally.check(false, N, "sound on, a 16-bit device");
+        tally.verdict(N);
+        return;
+    }
+    const auto left = []()
+    {
+        int count = 0;
+        SNDDMA_LockBuffer();
+        const short* ring = reinterpret_cast<const short*>(shm->buffer);
+        for (int i = 0; i < shm->samples; i++)
+        {
+            count += ring[i] != 0;
+        }
+        SNDDMA_Submit();
+        return count;
+    };
+    S_MixJoin();
+    const int before = left();
+    Sys_Sleep(500);
+    const int after = left();
+    Con_Printf("%s: %d samples of %d in the ring that are not silent, %d after half a second with no mix\n",
+               N,
+               before,
+               shm->samples,
+               after);
+    tally.check(before > 0, N, "the sound mixed ahead is in the ring");
+    tally.check(after == 0, N, "none of it is left once it is played");
+    tally.verdict(N);
+}
+
 // vr_snd_wrap_test [1|2]: the sample counter's wrap (snd_dma.c GetSoundtime, after ~6h45m: every sound was stopped, the
 // static ones for good; vkQuake 03fa1ce8). 1 (on a map with static sounds): the counter jumped a buffer short of the
 // wrap, the statics noted; the script waits for "sample counter wrapped" (vr_waitprint); 2: the same statics still
