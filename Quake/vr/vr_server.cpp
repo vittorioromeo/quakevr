@@ -1,5 +1,6 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "vr_api_coopsave.h"
 #include "vr_loadouts.hpp"
 #include "vr_flail_pose.hpp"
 #include "vr_alloccount.h"
@@ -1218,7 +1219,7 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
     {
         return;
     }
-    static constexpr const char* whyDropped[4] = {"", " DROPPED: not precached", " DROPPED: datagram full", " DROPPED: muted"};
+    static constexpr const char* whyDropped[3] = {"", " DROPPED: not precached", " DROPPED: datagram full"};
     Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n",
                qcvm->time,
                ent,
@@ -1226,7 +1227,7 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
                channel,
                sample,
                volume / 255.0,
-               whyDropped[dropped < 0 || dropped > 3 ? 0 : dropped]);
+               whyDropped[dropped < 0 || dropped > 2 ? 0 : dropped]);
 }
 
 extern "C" void VR_BroadcastClear()
@@ -3610,12 +3611,14 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
     }
 }
 
-extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
+extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg, int loaded)
 {
     // (his client cleared its snapshots for this map: the next goes whole, B7b; the counts kept)
-    netsnap::serverResetMap(static_cast<int>(host_client - svs.clients));
+    const int slot = static_cast<int>(host_client - svs.clients);
+    netsnap::serverResetMap(slot);
     if (vrProtocol())
     {
+        VR_WritePlayerSave(slot, loaded, msg);
         worldtext::serverWriteAll(msg);
         tips::serverWriteAll(msg);
         serverrules::serverWriteAll(msg);

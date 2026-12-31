@@ -5,7 +5,6 @@
 #include "q_defs.h"
 #include "sys.h"
 #include "common.h"
-#include "cvar.h"
 #include "console.h"
 #include "q_sound.h"
 #include "Zancle/Algorithm/Fill.hpp"
@@ -20,7 +19,6 @@
 #include "vr_jobs.hpp"
 #include "vr_units.hpp"
 #include "vr_audiotest_internal.hpp"
-#include "cvars/vr_cvars_snd.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
@@ -271,7 +269,7 @@ za::Vector<float> samplesOf(const sfxcache_t* sc, bool full)
     return x;
 }
 
-// Through Quake's 11 kHz lowpass (S_LowpassTest), a mono sound or one ear (`side` its filter's memory).
+// Through Quake's 11 kHz lowpass (S_LowpassTest), a mono sound (`side`: which of its two filters' memory).
 void quakeLowpass(za::Vector<float>& x, int side)
 {
     const int       n = static_cast<int>(x.size());
@@ -302,10 +300,8 @@ float sine441(int i, unsigned&)
 // band-limited (VR_SndFullRun) instead of Quake's held samples. An id-style 8-bit 11025 Hz noise and a 16-bit 22050 Hz
 // one: the copy's images (above the sound's own Nyquist) gone where the held samples' are loud, its level below 4.5 kHz
 // Quake's (through its lowpass), the 22 kHz sound's 6-10 kHz kept. Then as a voice (HRTF; 60 degrees right, ahead,
-// behind): no images; the 22 kHz sound's highs reach the ears (the cues that tell ahead from behind); the 11 kHz sound's
-// level at each ear as through the anti-aliasing and Quake's lowpass below 1.5 kHz, and up to ~1 dB brighter above (a
-// voice read the held samples, whose response droops to -3.9 dB at 5.5 kHz; Quake's own channels never had that). And a
-// looping sound's seam: a 441 Hz sine whose loop is whole periods comes out as the sine all through, the wrap included.
+// behind): no images; the 22 kHz sound's highs reach the ears (the cues that tell ahead from behind). And a looping
+// sound's seam: a 441 Hz sine whose loop is whole periods comes out as the sine all through, the wrap included.
 void testFullBand(Result& res)
 {
     const int    from  = 4096;
@@ -361,70 +357,36 @@ void testFullBand(Result& res)
     }
     const Listener lis    = centred();
     const float    r      = 2.f * units::perMetre;
-    const auto     render = [&](const sfxcache_t* sc, float az, bool fullBand, float rate = 1.f)
+    const auto     render = [&](const sfxcache_t* sc, float az, float rate = 1.f)
     {
         Features f          = baseFeatures();
-        f.fullBand          = fullBand;
         f.rate              = rate;
         const float     a   = az * 3.14159265f / 180.f;
         const glm::vec3 pos = r * (za::cos(a) * lis.fwd + za::sin(a) * lis.right);
         return renderVoice(m, sc, lis, f, nullptr, 1.5f, [&](double, VoiceInput& in) { in.pos = pos; });
     };
-    const auto throughQuake = [](Render& x)
     {
-        AntiAlias aa;
-        aa.apply(x.l.data(), x.r.data(), static_cast<int>(x.l.size()));
-        quakeLowpass(x.l, 0);
-        quakeLowpass(x.r, 1);
-    };
-    {
-        const Render full  = render(id11.cache(), 60.f, true);
-        Render       quake = render(id11.cache(), 60.f, false);
-        throughQuake(quake);
-        float worstImg   = -200.f;
-        float worstLevel = 0.f;
-        float worstLow   = 0.f;
-        for (int ear = 0; ear < 2; ear++)
+        const Render full     = render(id11.cache(), 60.f);
+        float        worstImg = -200.f;
+        for (const za::Vector<float>* x : {&full.l, &full.r})
         {
-            const za::Vector<float>& x = ear ? full.r : full.l;
-            const za::Vector<float>& y = ear ? quake.r : quake.l;
-            worstImg        = za::max(worstImg, density(x, from, 5800.f, 22000.f) - density(x, from, 250.f, 4500.f));
-            const float d   = earBand(x, from, 250.f, 4500.f) - earBand(y, from, 250.f, 4500.f);
-            worstLevel      = za::abs(d) > za::abs(worstLevel) ? d : worstLevel;
-            const float low = earBand(x, from, 250.f, 1500.f) - earBand(y, from, 250.f, 1500.f);
-            worstLow        = za::abs(low) > za::abs(worstLow) ? low : worstLow;
+            worstImg = za::max(worstImg, density(*x, from, 5800.f, 22000.f) - density(*x, from, 250.f, 4500.f));
         }
-        Con_Printf(
-            "snd_test fullband: 11 kHz voice at 60 degrees: 5.8-22 kHz against 0.25-4.5 %.1f dB/Hz (worse ear); "
-            "minus anti-aliased and Quake's lowpass: 0.25-1.5 kHz %+.2f dB, 0.25-4.5 %+.2f (worse ear; the held "
-            "samples' droop gone)\n",
-            worstImg,
-            worstLow,
-            worstLevel);
+        Con_Printf("snd_test fullband: 11 kHz voice at 60 degrees: 5.8-22 kHz against 0.25-4.5 %.1f dB/Hz (worse ear)\n",
+                   worstImg);
         res.check("fullband: an 11 kHz voice has no images (< -55 dB)", worstImg < -55.f);
-        res.check("fullband: an 11 kHz voice as loud as through Quake's lowpass (0.25-1.5 kHz, within 0.5 dB)",
-                  za::abs(worstLow) < 0.5f);
-        res.check("fullband: and no duller (0.25-4.5 kHz, 0..+1.5 dB)", worstLevel >= 0.f && worstLevel < 1.5f);
     }
     {
-        const Render ahead   = render(mod22.cache(), 0.f, true);
-        const Render behind  = render(mod22.cache(), 180.f, true);
-        Render       aheadQ  = render(mod22.cache(), 0.f, false);
-        Render       behindQ = render(mod22.cache(), 180.f, false);
-        throughQuake(aheadQ);
-        throughQuake(behindQ);
-        const auto highs = [&](const Render& x)
+        const Render ahead  = render(mod22.cache(), 0.f);
+        const Render behind = render(mod22.cache(), 180.f);
+        const auto   highs  = [&](const Render& x)
         {
             return 0.5f * (earBand(x.l, from, 6000.f, 10000.f) + earBand(x.r, from, 6000.f, 10000.f)) -
                    0.5f * (earBand(x.l, from, 1000.f, 4000.f) + earBand(x.r, from, 1000.f, 4000.f));
         };
-        Con_Printf(
-            "snd_test fullband: 22 kHz voice, 6-10 kHz against 1-4 kHz: ahead %+.1f, behind %+.1f dB (through "
-            "Quake's lowpass: %+.1f, %+.1f)\n",
-            highs(ahead),
-            highs(behind),
-            highs(aheadQ),
-            highs(behindQ));
+        Con_Printf("snd_test fullband: 22 kHz voice, 6-10 kHz against 1-4 kHz: ahead %+.1f, behind %+.1f dB\n",
+                   highs(ahead),
+                   highs(behind));
         res.check("fullband: a 22 kHz voice's highs reach the ears (6-10 kHz > -15 dB of 1-4)", highs(ahead) > -15.f);
         res.check("fullband: ahead brighter than behind (6-10 kHz, > 2 dB)", highs(ahead) - highs(behind) > 2.f);
     }
@@ -432,7 +394,7 @@ void testFullBand(Result& res)
     // Slow motion (a quarter speed): read between the copy's samples, windowed-sinc (linearly, the 22 kHz sound's
     // highs left images at 8-14 kHz).
     {
-        const Render slow = render(mod22.cache(), 30.f, true, 0.25f);
+        const Render slow = render(mod22.cache(), 30.f, 0.25f);
         const float  img  = za::max(density(slow.l, from, 3500.f, 20000.f) - density(slow.l, from, 250.f, 2500.f),
                                     density(slow.r, from, 3500.f, 20000.f) - density(slow.r, from, 250.f, 2500.f));
         Con_Printf(
@@ -442,49 +404,39 @@ void testFullBand(Result& res)
         res.check("fullband: slowed, no images (< -50 dB)", img < -50.f);
     }
 
-    // The cost: 32 moving voices (Doppler: read between samples), HRTF, a 90 Hz frame's 490 samples, held samples read
-    // linearly against the copies read windowed-sinc.
+    // The cost: 32 moving voices (Doppler: read between samples, windowed-sinc), HRTF, a 90 Hz frame's 490 samples.
     {
         const int         frame  = m.frameSize();
         const int         blocks = (testRate / 90 + frame - 1) / frame;
         za::Vector<float> bl(static_cast<za::SizeT>(blocks * frame)), br(static_cast<za::SizeT>(blocks * frame));
-        double            ms[2]{};
-        for (int full = 0; full < 2; full++)
+        Features          f = baseFeatures();
+        f.doppler           = 1.f;
+        for (int v = 0; v < Mixer::maxVoices; v++)
         {
-            Features f = baseFeatures();
-            f.doppler  = 1.f;
-            f.fullBand = full != 0;
-            for (int v = 0; v < Mixer::maxVoices; v++)
-            {
-                m.start(v, mod22.cache(), static_cast<double>(v * 1000));
-                VoiceInput  in;
-                const float a = static_cast<float>(v) * 0.7f;
-                in.pos        = r * 2.f * (za::cos(a) * lis.fwd + za::sin(a) * lis.right);
-                in.vel        = glm::vec3{300.f, 0.f, 0.f};
-                in.gain       = 0.1f;
-                m.set(v, in);
-            }
-            for (int k = 0; k < 10; k++)
-            {
-                m.render(blocks, lis, f, nullptr, bl.data(), br.data());
-            }
-            const double  start  = Sys_DoubleTime();
-            constexpr int frames = 200;
-            for (int k = 0; k < frames; k++)
-            {
-                m.render(blocks, lis, f, nullptr, bl.data(), br.data());
-            }
-            ms[full] = (Sys_DoubleTime() - start) * 1000.0 / frames;
+            m.start(v, mod22.cache(), static_cast<double>(v * 1000));
+            VoiceInput  in;
+            const float a = static_cast<float>(v) * 0.7f;
+            in.pos        = r * 2.f * (za::cos(a) * lis.fwd + za::sin(a) * lis.right);
+            in.vel        = glm::vec3{300.f, 0.f, 0.f};
+            in.gain       = 0.1f;
+            m.set(v, in);
         }
+        for (int k = 0; k < 10; k++)
+        {
+            m.render(blocks, lis, f, nullptr, bl.data(), br.data());
+        }
+        const double  start  = Sys_DoubleTime();
+        constexpr int frames = 200;
+        for (int k = 0; k < frames; k++)
+        {
+            m.render(blocks, lis, f, nullptr, bl.data(), br.data());
+        }
+        Con_Printf("snd_test fullband: 32 moving voices a 90 Hz frame: %.3f ms\n",
+                   (Sys_DoubleTime() - start) * 1000.0 / frames);
         for (int v = 0; v < Mixer::maxVoices; v++)
         {
             m.stop(v);
         }
-        Con_Printf(
-            "snd_test fullband: 32 moving voices a 90 Hz frame: held samples (linear) %.3f ms, copies "
-            "(windowed sinc) %.3f ms\n",
-            ms[0],
-            ms[1]);
     }
 
     // Made as they are mixed (VR_SndFullRun), so a stretch at a time, by one kernel or another: each stretch the same
@@ -542,8 +494,8 @@ void testFullBand(Result& res)
 // ----------------------------------------------------------------------------
 // golden: fixed renders through the mix's whole path, kept to check that an optimisation leaves the sound as it was.
 // renderVoices with 24 voices of made sounds loaded as S_LoadSound loads them (their band-limited copies), moving round
-// the head (Doppler, the HRTF's directions, the near field), each with its occlusion EQ and air, the reverb, the
-// anti-aliasing; at the normal speed and slowed to 0.25; and the band-limited copies themselves. Each is written raw
+// the head (Doppler, the HRTF's directions, the near field), each with its occlusion EQ and air, the reverb;
+// at the normal speed and slowed to 0.25; and the band-limited copies themselves. Each is written raw
 // (float32, left and right) to sound_tests/golden_<case>.f32 and, when golden_<case>_ref.f32 is there (a copy of an
 // earlier build's), compared with it: bit-identical, else the SNR (PASS over 60 dB) and the largest difference.
 
@@ -598,7 +550,6 @@ void compareRaw(Result& res, const char* name, const za::Vector<float>& x)
 // The scene: 24 voices round the head, moving, for 200 calls of two frames.
 za::Vector<float> goldenMix(const za::Vector<Loaded>&        sounds,
                             float                            rate,
-                            int                              fullBand,
                             const IPLReflectionEffectParams* reverb,
                             IPLReflectionEffectType          type,
                             bool                             hrtf)
@@ -611,22 +562,17 @@ za::Vector<float> goldenMix(const za::Vector<Loaded>&        sounds,
         return out;
     }
     m.setReverb(type, 1, 2.0f);
-    const float upm           = units::perMetre;
-    Features    f             = baseFeatures();
-    f.hrtf                    = hrtf;
-    f.occlusion               = 1.f;
-    f.air                     = true;
-    f.reverb                  = 0.5f;
-    f.doppler                 = 1.f;
-    f.nearfield               = 1.f;
-    f.rate                    = rate;
-    f.fullBand                = fullBand >= 1;
-    const float savedFullBand = vr_snd_fullband.value;
-    Cvar_SetValueQuick(&vr_snd_fullband, static_cast<float>(fullBand));
+    const float upm       = units::perMetre;
+    Features    f         = baseFeatures();
+    f.hrtf                = hrtf;
+    f.occlusion           = 1.f;
+    f.air                 = true;
+    f.reverb              = 0.5f;
+    f.doppler             = 1.f;
+    f.nearfield           = 1.f;
+    f.rate                = rate;
     const Listener    lis = centred();
-    AntiAlias         aa;
     za::Vector<float> mixL(Mixer::maxSamples, 0.f), mixR(Mixer::maxSamples, 0.f);
-    za::Vector<float> revL(Mixer::maxSamples, 0.f), revR(Mixer::maxSamples, 0.f);
     constexpr int     voices = 24;
     const int         count  = static_cast<int>(sounds.size());
     for (int i = 0; i < voices; i++)
@@ -661,14 +607,13 @@ za::Vector<float> goldenMix(const za::Vector<Loaded>&        sounds,
             in.direct.air[2]          = 0.7f - 0.05f * static_cast<float>(i % 5);
             m.set(i, in);
         }
-        renderVoices(m, blocks, lis, f, reverb, mixL, mixR, revL, revR, aa);
+        renderVoices(m, blocks, lis, f, reverb, mixL, mixR);
         for (int s = 0; s < blocks * frame; s++)
         {
             out.pushBack(mixL[s]);
             out.pushBack(mixR[s]);
         }
     }
-    Cvar_SetValueQuick(&vr_snd_fullband, savedFullBand);
     return out;
 }
 
@@ -701,10 +646,9 @@ void testGolden(Result& res)
     parametric.reverbTimes[1] = 1.1f;
     parametric.reverbTimes[2] = 0.7f;
     parametric.eq[0] = parametric.eq[1] = parametric.eq[2] = 1.f;
-    compareRaw(res, "mix", goldenMix(sounds, 1.f, 1, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, true));
-    compareRaw(res, "slow", goldenMix(sounds, 0.25f, 1, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, true));
-    compareRaw(res, "nofull", goldenMix(sounds, 1.f, 0, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, true));
-    compareRaw(res, "panning", goldenMix(sounds, 0.5f, 1, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, false));
+    compareRaw(res, "mix", goldenMix(sounds, 1.f, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, true));
+    compareRaw(res, "slow", goldenMix(sounds, 0.25f, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, true));
+    compareRaw(res, "panning", goldenMix(sounds, 0.5f, &parametric, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, false));
 
     // (Not the convolution reverb: its response is simulated with Steam Audio's random rays, a little different each
     // run. It goes through the same calls as the parametric one above.)

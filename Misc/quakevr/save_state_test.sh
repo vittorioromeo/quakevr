@@ -7,20 +7,21 @@ run_snapshot() {
     local script=$1
     shift
     bash "$KIT/run.sh" "$AGENT" "$@" -Script "sv_autosave 0;$script;echo snapshot_done" \
-        -QuitOn snapshot_done -Filter 'stance: prone|ironsight:|^gear lights:|^bullet time meter:|crouch toggle|^torchprobe .* mode |^toolgun: target|^vr_grass_fire_info:|geomoddoors_rocketcheck:|^doubletap state|snapshot_done' 2>&1 | tr -d '\r'
+        -QuitOn snapshot_done -Filter 'stance: prone|ironsight:|^gear lights:|^vr_chainsaw_cord_pulled 0|^bullet time meter:|crouch toggle|^torchprobe .* mode |^toolgun: target|^vr_grass_fire_info:|geomoddoors_rocketcheck:|^doubletap state|snapshot_done' 2>&1 | tr -d '\r'
 }
 sequence() { sed -nE "$1" <<<"$log" | paste -sd ' ' -; }
 
 flat='vr_flat_lean_toggle 1;vr_flat_key_lean_left k;vr_flat_aim_mode 1;vr_flat_lean 1;vr_prone 1'
 flat="$flat;vr_bullettime_meter_mode 1;vr_bullettime_enabled 1;vr_bullettime_duration 20;vr_bullettime_cooldown 9"
-show='vr_bullettime_meter;vr_flatplay_status;vr_gear_lights_info'
+show='vr_bullettime_meter;vr_flatplay_status;vr_gear_lights_info;vr_chainsaw_cord_pulled'
 lean='vr_mock_key k down;wait4;vr_mock_key k up;wait60'
-flat="$flat;map vrtesthall;wait70;vr_gear_lights 0;vr_prone_toggle;vr_flat_aim 1;$lean;vr_bullettime_meter 1;vr_bullettime;wait8;$show;save audit_on"
-flat="$flat;wait10;vr_bullettime;vr_prone_toggle;vr_gear_lights_toggle;vr_flat_aim 0;$lean;$show;save audit_off"
+flat="$flat;map vrtesthall;wait70;vr_chainsaw_cord_pulled 1;vr_gear_lights 0;vr_prone_toggle;vr_flat_aim 1;$lean;vr_bullettime_meter 1;vr_bullettime;wait8;$show;save audit_on"
+flat="$flat;wait10;vr_bullettime;vr_prone_toggle;vr_gear_lights_toggle;vr_chainsaw_cord_pulled 0;vr_flat_aim 0;$lean;$show;save audit_off"
 log=$(run_snapshot "$flat;wait10;load audit_on;wait35;$show;load audit_off;wait35;$show" -ExtraArgs -flatscreenmode)
 check $([ "$(sequence 's/^ *stance: prone ([01])\.00, lean (-?[01])\.00/\1,\2/p')" = '1,-1 0,0 1,-1 0,0' ] && echo 1 || echo 0) "saved prone and lean toggles"
 check $([ "$(sequence 's/^ *ironsight: (asked|off).*/\1/p')" = 'asked off asked off' ] && echo 1 || echo 0) "aim toggle"
 check $([ "$(sequence 's/^gear lights: (on|off) .*/\1/p')" = 'off on off on' ] && echo 1 || echo 0) "gear lights"
+check $([ "$(sequence 's/^vr_chainsaw_cord_pulled 0[|]1: ([01]).*/\1/p')" = '1 0 1 0' ] && echo 1 || echo 0) "chainsaw cord hint"
 check $([ "$(sequence 's/^bullet time meter: .*\((running|off), kept, cooldown ([0-9]).*/\1\2/p' | sed -E 's/off[1-9]/cooling/g')" = 'running0 cooling running0 cooling' ] && echo 1 || echo 0) "active bullet time and remaining cooldown"
 
 log=$(run_snapshot 'map vrtesthall;wait70;vr_crouch_toggle;wait60;vr_seated_status;save audit_down;wait8;vr_crouch_toggle;wait60;vr_seated_status;save audit_up;wait8;load audit_down;wait35;vr_seated_status;load audit_up;wait35;vr_seated_status')

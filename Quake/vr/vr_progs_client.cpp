@@ -117,6 +117,7 @@ void attachLocalView()
             beforeSpawn,
             rigstudio::beforeSave,
             rigstudio::afterLoad,
+            savefx::capturePlayer,
             readVisuals,
             restoreVisuals,
             saveVisuals,

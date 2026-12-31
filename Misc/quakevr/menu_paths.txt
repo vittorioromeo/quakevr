@@ -393,22 +393,18 @@ vr_depth_float|1|Headset|Float Depth|Advanced Settings > Headset > Float Depth
 @page|1|Sound||Advanced Settings > Sound
 vr_snd_spatial|1|Sound|Spatial Audio|Advanced Settings > Sound > Spatial Audio
 vr_snd_hrtf|1|Sound|Sounds Around Your Head (HRTF)|Advanced Settings > Sound > Sounds Around Your Head (HRTF)
-vr_snd_hrtf_interp|1|Sound|HRTF Smoothing|Advanced Settings > Sound > HRTF Smoothing
 vr_snd_fullband|1|Sound|Full-Band Sound|Advanced Settings > Sound > Full-Band Sound
 vr_snd_hrtf_gain|1|Sound|HRTF Volume|Advanced Settings > Sound > HRTF Volume
 vr_snd_voices|1|Sound|Spatial Voices|Advanced Settings > Sound > Spatial Voices
 vr_snd_occlusion|1|Sound|Occlusion|Advanced Settings > Sound > Occlusion
 vr_snd_occlusion_samples|1|Sound|Occlusion Rays|Advanced Settings > Sound > Occlusion Rays
 vr_snd_occlusion_radius|1|Sound|Sound Source Size|Advanced Settings > Sound > Sound Source Size
-vr_snd_air|1|Sound|Air Absorption|Advanced Settings > Sound > Air Absorption
 vr_snd_falloff|1|Sound|Distance Falloff|Advanced Settings > Sound > Distance Falloff
 vr_snd_reverb|1|Sound|Room Reverb|Advanced Settings > Sound > Room Reverb
 vr_snd_reverb_own|1|Sound|Your Sounds' Reverb|Advanced Settings > Sound > Your Sounds' Reverb
 vr_snd_reverb_quality|1|Sound|Reverb Quality|Advanced Settings > Sound > Reverb Quality
 vr_snd_reverb_interval|1|Sound|Reverb Update|Advanced Settings > Sound > Reverb Update
 snd_waterfx|1|Sound|Underwater Muffle|Advanced Settings > Sound > Underwater Muffle
-vr_snd_hands|1|Sound|Weapons From Your Hands|Advanced Settings > Sound > Weapons From Your Hands
-vr_snd_follow|1|Sound|Sounds Follow Things|Advanced Settings > Sound > Sounds Follow Things
 vr_snd_doppler|1|Sound|Doppler|Advanced Settings > Sound > Doppler
 vr_snd_pitch_jitter|1|Sound|Pitch Variation|Advanced Settings > Sound > Pitch Variation
 vr_snd_hit_layer|1|Sound|Blow Material Layer|Advanced Settings > Sound > Blow Material Layer
@@ -502,7 +498,6 @@ vr_blood_amount|1|Gore|Blood Amount|Advanced Settings > Gore > Blood Amount
 vr_blood_speed|1|Gore|Blood Speed|Advanced Settings > Gore > Blood Speed
 vr_blood_size|1|Gore|Blood Size|Advanced Settings > Gore > Blood Size
 vr_gore_sound|1|Gore|Gore Volume|Advanced Settings > Gore > Gore Volume
-vr_gore_sound_choke|1|Gore|Gore Sounds: Chokes|Advanced Settings > Gore > Gore Sounds: Chokes
 vr_gore_sound_drips|2|Gore|Gore Sounds: Drips Heard|Advanced Settings > Gore > Gore Sounds: Drips Heard
 vr_footprints|1|Gore|Bloody Footprints|Advanced Settings > Gore > Bloody Footprints
 vr_footprint_fade|1|Gore|Footprint Fade|Advanced Settings > Gore > Footprint Fade
@@ -4970,7 +4965,6 @@ vr_gore_sound_vol_squelch|2|Tunables|Gore Sounds: Squelches|Advanced Settings > 
 vr_gore_sound_vol_splash|2|Tunables|Gore Sounds: Pool Splash|Advanced Settings > Debug > Tunables > Gore Sounds: Pool Splash
 vr_gore_sound_vol_step|2|Tunables|Gore Sounds: Wet Steps|Advanced Settings > Debug > Tunables > Gore Sounds: Wet Steps
 vr_gore_sound_vol_slap|2|Tunables|Gore Sounds: Slaps|Advanced Settings > Debug > Tunables > Gore Sounds: Slaps
-vr_gore_sound_vol_choke|2|Tunables|Gore Sounds: Chokes Volume|Advanced Settings > Debug > Tunables > Gore Sounds: Chokes Volume
 vr_gore_sound_vol_drip|2|Tunables|Gore Sounds: Drips|Advanced Settings > Debug > Tunables > Gore Sounds: Drips
 vr_model_light_grid_intensity|2|Tunables|Probe Intensity|Advanced Settings > Debug > Tunables > Probe Intensity
 vr_model_light_grid_cell|2|Tunables|Probe Spacing|Advanced Settings > Debug > Tunables > Probe Spacing
@@ -8231,7 +8225,6 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Spatial Audio Info|Advanced Settings > Debug > Tests > Spatial Audio Info
 |2|Debug - Tests|32 Sounds Around You|Advanced Settings > Debug > Tests > 32 Sounds Around You
 |2|Debug - Tests|Voice Transform Test|Advanced Settings > Debug > Tests > Voice Transform Test
-|2|Debug - Tests|Export Voice Samples|Advanced Settings > Debug > Tests > Export Voice Samples
 |2|Debug - Tests|Five Explosions at Once|Advanced Settings > Debug > Tests > Five Explosions at Once
 |2|Debug - Tests|Your Shotgun's Report|Advanced Settings > Debug > Tests > Your Shotgun's Report
 |2|Debug - Tests|A Sound 45 Degrees Right|Advanced Settings > Debug > Tests > A Sound 45 Degrees Right

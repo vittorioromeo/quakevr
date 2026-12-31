@@ -6,7 +6,6 @@
 #   ph_spurt1..3.wav   a stump's spurt: one wet pulse of blood (a low gush, bubbly)
 #   ph_pour1..2.wav    a stream's splatter on the floor: 0.6 s grains played back to back
 #                                            (faded in and out: their fades cross), a dense patter of drops
-#   ph_choke1..2.wav   a wet choke / gargle (a voiced buzz through bubbling, a cough at the end)
 #   ph_tear1..2.wav    a limb or head torn off: a wet rip, then a bone crack
 #   ph_squelch1..2.wav a hand closing on a gib or a bloody body
 #   ph_step1..3.wav    a wet footstep (a thud, a short splash)
@@ -141,27 +140,6 @@ def pour(rng):
     return fade(normalise(out), 0.08, 0.08)
 
 
-def choke(rng, f0):
-    n = 1.1
-    out = zeros(n)
-    ph = 0.0
-    voice = []
-    for i in range(int(0.8 * RATE)):
-        t = i / RATE
-        f = f0 * (1.0 - 0.25 * t) * (1.0 + 0.04 * math.sin(2 * math.pi * 5 * t))
-        ph += 2 * math.pi * f / RATE
-        buzz = sum(math.sin(k * ph) / k for k in range(1, 9))
-        gate = 0.5 + 0.5 * math.sin(2 * math.pi * 17 * t + 2 * math.sin(2 * math.pi * 3 * t))  # the gargle's bubbling
-        voice.append(buzz * gate * min(1.0, t / 0.04) * math.exp(-t / 0.5))
-    voice = lowpass(bandpass(voice, 450, 0.9), 1600)
-    add(out, 0, voice, 1.0)
-    b = bubbles(rng, 0.8, 45, 200, 600, 0.015)
-    add(out, 0.02, b, 0.4)
-    cough = lowpass(noise(rng, 0.18), 900)
-    add(out, 0.82, mul(cough, env(len(cough), 0.01, 0.05)), 0.8)
-    return fade(normalise(out), 0.005, 0.08)
-
-
 def tear(rng):
     n = 0.55
     out = zeros(n)
@@ -231,8 +209,6 @@ def main():
         files["ph_spurt%d.wav" % (k + 1)] = spurt(rng)
     for k in range(2):
         files["ph_pour%d.wav" % (k + 1)] = pour(rng)
-    files["ph_choke1.wav"] = choke(rng, 115)
-    files["ph_choke2.wav"] = choke(rng, 92)
     for k in range(2):
         files["ph_tear%d.wav" % (k + 1)] = tear(rng)
     for k in range(2):

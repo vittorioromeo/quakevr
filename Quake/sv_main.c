@@ -445,11 +445,6 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 		return;
 	}
 
-	if (!reliable && VR_GoreSoundMutes (ent, channel)) // QVR: its cry while it chokes (vr/vr_goresound.cpp)
-	{
-		VR_SoundLog (ent, channel, sample, volume, 3);
-		return;
-	}
 	VR_SoundLog (ent, channel, sample, volume, 0);
 
 // directed messages go only to the entity the are targeted on
@@ -658,7 +653,7 @@ void SV_ConnectClient (int clientnum)
 		PR_ExecuteProgram (pr_global_struct->SetNewParms);
 		for (i=0 ; i<NUM_SPAWN_PARMS ; i++)
 			client->spawn_parms[i] = (&pr_global_struct->parm1)[i];
-		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by his name: his level-start parms
+		// QVR BEGIN: the parms kept; (B15) a player back in a coop game he left, by profile: his level-start parms
 		// (vr/vr_coopsave.cpp)
 		VR_StoreSpawnParms (clientnum);
 		VR_CoopRejoinParms (clientnum, NET_QSocketGetQvrName (netconnection), NET_QSocketGetQvrKey (netconnection));
@@ -693,8 +688,7 @@ void SV_CheckForNewClients (void)
 	//
 	// init a new client structure
 	//
-		// QVR BEGIN: in a loaded coop game, the saved player's slot of his name (vr/vr_coopsave.cpp): the name from
-		// the connect request, with slot zero reserved for the listen host
+		// QVR BEGIN: match the connection's profile to its saved slot (legacy saves used names).
 		islocal = NET_QSocketLocalSeat (ret) == 0; // (splitscreen seats 1-3 take free slots, as network players)
 		i = VR_CoopPickSlot (NET_QSocketGetQvrName (ret), NET_QSocketGetQvrKey (ret), islocal);
 		if (i < 0)
@@ -899,13 +893,13 @@ static void SV_WriteEntitiesToClient (edict_t *clent, sizebuf_t *msg, int snapsh
 			// a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
 			if (VR_SV_HiddenFromOthers (ent))
 				continue;
-			// QVR END
 
 			//johnfitz -- don't send model>255 entities if protocol is 15
 			if (sv.protocol == PROTOCOL_NETQUAKE && (int)ent->v.modelindex & 0xFF00)
 				continue;
 
-			VR_NoteEntityInSight (e); // QVR
+			VR_NoteEntityInSight (e);
+			// QVR END
 			if (sort)
 			{
 				// compute ent bbox size and distance from org to the closest point in ent's bbox

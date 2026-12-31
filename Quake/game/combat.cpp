@@ -1237,7 +1237,7 @@ void T_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 }
 
 // sysdmg (A Damage 13): a blunt hit on a humanoid's face from anything but your own hand's blow (VR_Teeth_Blow has
-// those): a thrown prop, a grunt's rifle butt, a club: teeth out (vr_teeth_blunt), a choke when it is hard enough
+// those): a thrown prop, a grunt's rifle butt, a club: teeth out (vr_teeth_blunt)
 void VR_Teeth_BluntHit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
@@ -1272,11 +1272,6 @@ void VR_Teeth_BluntHit (Ent targ, Ent inflictor, Ent attacker, float take)
 	const float hard = qc::VR_Decap_BluntHardness (qbi::vlen (E (inflictor)->velocity), take);
 	qc::VR_Teeth_Hard (targ, dir, hard);
 	teethBluntHits.record ();
-	if (qc::VR_GoreSnd_Mouthed (targ) != 0.0f &&
-	    (hard >= qbi::max_ (0.5f, qvr::vr_teeth_hardness.value) || take >= E (targ)->health))
-	{
-		qc::VR_GoreSnd_Choke (targ, G->vr_teeth_mouth, qbi::min_ (1.0f, 0.6f + 0.4f * hard));
-	}
 }
 int VR_Teeth_BluntHits ()
 {
@@ -4236,8 +4231,6 @@ s94894:
 		}
 		// VR: a punch to the face knocks teeth out (vr_teeth.qc)
 		qc::VR_Teeth_Blow (game::self (), targ, attacker, damage);
-		// VR: a heavy blow to the face: a choke, not a cry (vr_teeth.qc)
-		qc::VR_GoreSnd_FaceBlow (game::self (), targ, attacker, damage);
 		// VR: a beheading cut (vr_decap.qc): Killed cuts the head off
 		decap = qc::VR_Decap_Blow (game::self (), targ, attacker, damage);
 	}

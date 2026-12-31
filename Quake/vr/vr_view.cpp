@@ -254,6 +254,24 @@
 // (out of line, not inlined: buildtu, BUILD_SPEED.md)
 [[gnu::noinline]] qvr::view::ViewEntity::ViewEntity() = default;
 
+namespace
+{
+qvr::seat::Seat& viewOwner()
+{
+    return qvr::seat::current();
+}
+} // namespace
+
+qvr::gearlights::State& qvr::gearlights::lights()
+{
+    return view_detail::seatView(viewOwner()).gearLights;
+}
+
+bool qvr::gearlights::usesArchivedSwitch()
+{
+    return viewOwner().index == 0;
+}
+
 namespace view_detail
 {
 mem::Scratch<ViewScratch> scratch{"view hands"};
@@ -269,7 +287,7 @@ SeatView& seatView(seat::Seat& s)
 
 SeatView& seatView()
 {
-    return seatView(qvr::seat::current());
+    return seatView(viewOwner());
 }
 
 SeatView& seatViewOf(const int s)

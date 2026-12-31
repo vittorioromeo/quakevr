@@ -2079,8 +2079,61 @@ def split_campaign(s, headset=False):
             inst.wait("mp_event: .*joined map=" + level, 120, mark, inst.name + " on " + level)
         seats(command + " preserves every player")
 
-    # Splitscreen uses level-start autosaves. Wait for signon and a complete
-    # save including the guests before changing levels a second time.
+    # A manual save must restore the same seat and guest independently. First
+    # change their states so a failed load or a stale live value cannot pass.
+    def lighter(inst, prefix, hand, lit):
+        mark = inst.mark()
+        inst.cmd(prefix + "vr_lighter_info")
+        _, line = inst.wait(r"lighter: hand=", 10, mark)
+        return "hand=%d " % hand in line and "lit=%d " % lit in line
+
+    def cord(inst, prefix):
+        mark = inst.mark()
+        inst.cmd(prefix + "vr_chainsaw_cord_pulled")
+        _, line = inst.wait(r"vr_chainsaw_cord_pulled 0\|1: ", 10, mark)
+        return int(line.strip()[-1])
+
+    a.cmd("vr_lighter 1; seat 2 vr_lighter_take; seat 2 vr_chainsaw_cord_pulled 1; seat 2 give n 23")
+    b.cmd("vr_lighter 1; vr_lighter_take; vr_lighter_toggle; vr_chainsaw_cord_pulled 1; give n 57")
+    before, _ = inventories_until(a, lambda inv, _: inv.get(1, {}).get("nails") == 23 and
+                                  inv.get(sb, {}).get("nails") == 57)
+    time.sleep(0.6)
+    s.check("seat two holds a closed lighter, guest B a burning one",
+            lighter(a, "seat 2 ", 0, 0) and lighter(b, "", 0, 1))
+    mark, start = a.mark(), time.time()
+    a.cmd("save split_manual")
+    a.wait(r"Saving game to .*split_manual", 10, mark)
+    path, contents = saved_text(s, "split_manual", start)
+    records = re.findall(r"^// qvr_player_state 1 (\d+) ([0-9a-f]{16}) ([1-9]\d*) ([0-9a-f]+)$", contents, re.M)
+    s.check("one complete snapshot per distinct profile", len({r[1] for r in records}) == total and
+            {int(r[0]) for r in records} == set(wanted) and all(2 * int(n) == len(data) for _, _, n, data in records))
+    a.cmd("seat 2 vr_lighter_take; seat 2 vr_chainsaw_cord_pulled 0; seat 2 give n 11")
+    b.cmd("vr_lighter_take; vr_chainsaw_cord_pulled 0; give n 12")
+    inventories_until(a, lambda inv, _: inv.get(1, {}).get("nails") == 11 and inv.get(sb, {}).get("nails") == 12)
+    s.check("both lighters stowed after the save", lighter(a, "seat 2 ", -1, 0) and lighter(b, "", -1, 0))
+    s.check("cord hint reset after save", cord(a, "seat 2 ") == cord(b, "") == 0)
+    # Duplicate player blocks must fail before any live client is disconnected.
+    entry = re.search(r"^// qvr_player_state .*?$", contents, re.M).group()
+    with open(os.path.join(os.path.dirname(path), "split_duplicate.sav"), "w", encoding="latin-1") as file:
+        file.write(contents.replace(entry, entry + "\n" + entry, 1))
+    mark = a.mark()
+    a.cmd("load split_duplicate")
+    a.wait("Invalid saved player record", 10, mark)
+    seats("bad player record rejected with the live session intact")
+    travel("load split_manual", "e1m1")
+    s.check("cord hint belongs to each local and remote player",
+            [cord(a, "seat 1 "), cord(a, "seat 2 "), cord(b, ""), cord(c, "")] == [0, 1, 1, 0])
+    after, _ = inventories_until(a, lambda inv, _: len(inv) == total)
+    s.check("manual load restores each player's ammunition", all(
+        after.get(slot, {}).get("nails") == before[slot]["nails"] for slot in wanted))
+    s.check("manual load restores seat two's lighter alone on the host",
+            lighter(a, "seat 2 ", 0, 0) and lighter(a, "seat 1 ", -1, 0))
+    s.check("manual load restores B's lit lighter and keeps C's hand empty",
+            lighter(b, "", 0, 1) and lighter(c, "", -1, 0))
+    a.cmd("seat 2 vr_lighter_take")
+    b.cmd("vr_lighter_take")
+
+    # Also exercise a complete level-start autosave including both guests.
     b.cmd("give n 47")
     c.cmd("give r 15")
 
@@ -7619,7 +7672,7 @@ def campaign(s):
     slots_in = re.findall(r"^// qvr_coopslot (\d+) 1 (\d+) ", text, re.M)
     s.note("the save: %s; %s; players in: %s" % (path, coop_line.group(0) if coop_line else None, slots_in))
     s.check("a coop save on the dedicated server, each player's block in it (qvr_coop: 4 slots; qvr_coopslot for A's "
-            "and B's)", coop_line is not None and coop_line.group(2) == "4" and
+            "and B's)", coop_line is not None and coop_line.groups() == ("2", "4", "1") and
             sorted(int(x[0]) for x in slots_in) == sorted((sa, sb)) and "// qvr_save 2 " in text,
             "qvr_coop %s; slots in %s" % (coop_line.group(0) if coop_line else None, slots_in))
 
@@ -7682,7 +7735,7 @@ def campaign(s):
 def campaign_listen(s):
     """A coop save on a listen host (A): loaded with B connected (both kept, the host's own client reconnecting as at a
     changelevel), then by A alone after he left for a single player server (the save's 4 players set again: maxplayers
-    and listen), C joining first and B after him, each into his own saved slot by his name (B4c: C's connection would
+    and listen), C joining first and B after him, each into his own saved slot by profile (B4c: C's connection would
     take B's slot, the first free one) with what he had. Then (REVIEW_MP_2026-11-18 finding 3) the host loads it alone
     renamed: his own client still in slot 0 and the game's own player (campaign_listen_host_slot)."""
     srv, a, b, ea, eb = join(s, listen=True)
@@ -7730,16 +7783,26 @@ def campaign_listen(s):
     srv_line = next((l for l in st if l.startswith("mp_status:")), "")
     s.check("the coop save loaded by a single player host plays it with its 4 players",
             fields(srv_line).get("clients") == "4", srv_line)
-    # C first: the first free slot is B's (1); his name gives him his own (2). Then B, into his.
+    # Save and load with both guests absent. They still own their original player blocks.
+    mark = a.mark()
+    a.cmd("save b4pending")
+    a.wait("Saving game to .*b4pending", 10, mark)
+    a.cmd("load b4pending")
+    a.wait(r"mp_event: .*joined map=e1m1", 120, mark)
+    other = s.client("D", flat=True).start()
+    other.cmd("name B; " + s.connect_cmd(other))
+    _, fresh = other.wait(r"mp_event: .*joined map=e1m1", 120)
+    s.check("a different profile using B's name gets the unsaved slot", int(fields(fresh)["self"]) == 4, fresh)
+    # Rejoin in reverse order. A renamed profile still owns its saved slot.
     since_c = c.mark()
-    c.cmd(s.connect_cmd(c))
+    c.cmd("name Renamed; " + s.connect_cmd(c))
     _, jc = c.wait(r"mp_event: .*joined map=e1m1", 120, since_c, "C joining the loaded game")
     since_b = b.mark()
     b.cmd(s.connect_cmd(b))
     _, jb = b.wait(r"mp_event: .*joined map=e1m1", 120, since_b, "B joining the loaded game")
     alone, _ = inventories_until(a, lambda inv, m: sb in inv and inv[sb]["rockets"] == 12 and sc in inv and
                                  inv[sc]["nails"] == 33)
-    for slot, ent, j, name in ((sc, ec, jc, "C (joining first: matched by name)"), (sb, eb, jb, "B")):
+    for slot, ent, j, name in ((sc, ec, jc, "C (renamed, joining first)"), (sb, eb, jb, "B")):
         diff = carried(inv1.get(slot, {}), alone.get(slot, {}), INV_KEYS, change=False)
         s.check("%s joins into his saved slot with what he had at the save" % name,
                 int(fields(j)["self"]) == ent and not diff,
@@ -7766,30 +7829,14 @@ def host_load(s, a, name):
 
 
 def campaign_listen_host_slot(s, a, sa, inv1):
-    """(REVIEW_MP_2026-11-18 finding 3) The host's own client takes slot 0 in a loaded coop save whatever name slot 0 was
-    saved under, and the game's own player (loopback player, clientprefs::ownSlot) is his. Renamed Z (no saved slot
-    of his): he takes slot 0's saved player (before: the first free slot nobody waited for, slot 3, with the game's own
-    player slot 0's, nobody's until A's name came back). Renamed B (B's saved slot 1 his by name): B's block swapped
-    into slot 0, slot 1 left for A's name."""
-    ent, srv, lines = host_load(s, a, "Z")
-    said = next((l for l in lines if "coop save: the host Z takes slot 0" in l), None)
-    s.check("the host renamed Z loads the coop save alone: his own client in slot 0 (entity 1), the game's own player "
-            "his (loopback player: entity 1; ownSlot 0)", ent == 1 and srv.get("own") == "1" and srv.get("ownslot") == "0"
-            and said is not None and "no saved slot of his own" in said,
-            "entity %d; mp_server own=%s ownslot=%s; %s" % (ent, srv.get("own"), srv.get("ownslot"),
-                                                           said.strip() if said else "no 'takes slot 0' line"))
-    inv, _ = inventories_until(a, lambda inv, m: sa in inv)
-    diff = carried(inv1.get(sa, {}), inv.get(sa, {}), INV_KEYS, change=False)
-    s.check("the host renamed Z has slot 0's saved player (what A had at the save)", not diff,
-            "saved %s; now %s (differ: %s)" % (inv1.get(sa), inv.get(sa), diff))
-
-    ent, srv, lines = host_load(s, a, "B")
-    said = next((l for l in lines if "coop save: the host B takes slot 0" in l), None)
-    s.check("the host renamed B (B's saved slot 1) loads it: slot 0 (entity 1), loopback player his, B's saved block swapped "
-            "into slot 0", ent == 1 and srv.get("own") == "1" and srv.get("ownslot") == "0" and said is not None and
-            "his own saved slot 1 swapped" in said,
-            "entity %d; mp_server own=%s ownslot=%s; %s" % (ent, srv.get("own"), srv.get("ownslot"),
-                                                           said.strip() if said else "no 'takes slot 0' line"))
+    """Renaming the host, even to another saved player's name, keeps the host's own body and inventory."""
+    for name in ("Z", "B"):
+        ent, srv, _ = host_load(s, a, name)
+        s.check("host renamed %s owns the local player" % name,
+                ent == sa + 1 and srv.get("own") == str(ent) and srv.get("ownslot") == str(sa), str(srv))
+        inv, _ = inventories_until(a, lambda inv, m: sa in inv)
+        diff = carried(inv1[sa], inv.get(sa, {}), INV_KEYS, change=False)
+        s.check("host renamed %s keeps A's inventory" % name, not diff, str(diff))
 
 
 def saved_text(s, relname, t0, tries=50):
@@ -9162,7 +9209,7 @@ def rejoin_keep(s):
     """(REVIEW_MP_2026-11-18 finding 8) The leavers' table (B15, vr_mp_rejoin_keep), on a dedicated server. A game under
     a leaver's name with another vr_mp_clientkey is a new player (E as B: none of B's things), and B's own game back gets
     them. B leaves with a rocket launcher, the level changes, he comes back: his suicide respawns him with it (his
-    level-start parms what he carried into the level, not the last level's start). 17 names leave: the oldest record
+    level-start parms what he carried into the level, not the last level's start). 17 profiles leave: the oldest record
     makes room for the 17th, who comes back with his things (before: the 17th was not kept, the feature stopped). In a
     level loaded from a coop save B leaves and comes back with his things (before: a new player for that whole level)."""
     srv, a, b, ea, eb = join(s)
@@ -9217,9 +9264,10 @@ def rejoin_keep(s):
             left is not None and back is not None and fresh.get(sb, {}).get("items", 0) & IT_ROCKET_LAUNCHER and
             fresh[sb].get("rockets") == 9, "back %s; respawned %s" % (back is not None, fresh.get(sb)))
 
-    # 17 names leave (B's record taken back above; E's is the oldest): the 17th's record replaces the oldest
+    # Each leaver needs its own profile. Renaming a single profile would reuse one record.
     d = s.client("D").start()
     for i in range(1, 17):
+        d.cmd("vr_mp_clientkey qvrtestleaver%d" % i)
         ed, _ = come_back(s, srv, d, "D%d" % i, "e1m2", "D%d joining" % i)
         if i == 16:
             d.cmd("give 5; give n 55")

@@ -5,7 +5,7 @@ import sys
 from collections import defaultdict
 
 path, before, after = sys.argv[1:4]
-stages = sys.argv[4:] or ["paint", "spatial", "voices", "reverb", "antialias", "select", "listener", "shadow",
+stages = sys.argv[4:] or ["paint", "spatial", "voices", "reverb", "select", "listener", "shadow",
                           "cpu_read", "cpu_direct", "cpu_binaural", "sim_direct", "sim_reflections"]
 rows = defaultdict(dict)  # (tag, scene) -> stage -> numbers (the last run of the label)
 for line in open(path, encoding="utf-8"):

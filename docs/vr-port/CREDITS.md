@@ -381,7 +381,7 @@ also Quake's own `zombie/z_miss.wav` (the player's copy, not distributed).
 
 ### Gore sounds (`quakevr/sound/vr/gore/`)
 
-The gore's spurts, blood streams, chokes, tears, squelches, wet steps, pool splashes and wall slaps (`vr_goresound.cpp`; archive/ROUND22.md,
+The gore's spurts, blood streams, tears, squelches, wet steps, pool splashes and wall slaps (`vr_goresound.cpp`; archive/ROUND22.md,
 "Gore sounds: recordings"), all cut from sources released under
 [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (each page checked to say so; public domain: no attribution
 needed, credited here anyway). `Misc/quakevr/make_gore_sounds.py` cuts them from the downloads (Freesound's
@@ -396,8 +396,6 @@ the source.
 | `spurt2.wav` | the same | [563315](https://freesound.org/people/magnuswaker/sounds/563315/): *Gushing Flesh*, magnuswaker; 0.00-0.36 |
 | `spurt3.wav` | the same (low-passed at 2.5 kHz) | [800865](https://freesound.org/people/TyrantTim/sounds/800865/): *Blood squirting*, TyrantTim; 1.78-2.16 |
 | `pour1.wav`, `pour2.wav` | a blood stream splattering (0.6 s grains) | [518474](https://freesound.org/people/phonoflora/sounds/518474/): *wringing wet cloth onto paving.WAV*, phonoflora; 0.6 s at 2.76, 3.46 |
-| `choke1.wav` | a monster's choke (played at 0.85 speed) | [482836](https://freesound.org/people/craigsmith/sounds/482836/): *R08-56-Man Choking on Water.wav*, craigsmith; the gargle 0.22-0.98, the cough 11.53-11.76 |
-| `choke2.wav` | the same (played at 0.9 speed) | [545723](https://freesound.org/people/Bronxio/sounds/545723/): *Gargles*, Bronxio; 13.00-13.75; the cough: [826999](https://freesound.org/people/JadeW40/sounds/826999/): *Gurgling-Choking*, JadeW40; 4.58-4.78 |
 | `tear1.wav` | a limb or a head torn off | [411683](https://freesound.org/people/neilsher/sounds/411683/): *Cabbage Rip.wav*, neilsher; 1.20-1.62; with [814734](https://freesound.org/people/MalikArsYasakani/sounds/814734/): *Gore Tear 1*, MalikArsYasakani; 3.90-4.32; the crack: [574752](https://freesound.org/people/ericnorcross81/sounds/574752/): *Bone Breaks (celery snaps)*, ericnorcross81; 0.36-0.56 |
 | `tear2.wav` | the same | [697398](https://freesound.org/people/CJspellsfish/sounds/697398/): *Watermelon Ripping*, CJspellsfish; 4.84-5.30; with 411683 (above) 2.84-3.20; the crack: [762893](https://freesound.org/people/FelixL-H/sounds/762893/): *Bones Breaking*, FelixL-H; 0.14-0.42 |
 | `squelch1.wav` | a hand taking a gib or a body | [684877](https://freesound.org/people/ominouswhoosh/sounds/684877/): *Tomato Squish*, ominouswhoosh; 5.84-6.10 |

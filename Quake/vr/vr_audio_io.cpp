@@ -70,10 +70,10 @@ extern "C" const char* VR_SndDerived(const char* name, float* rate)
 
 // The sounds layered from Quake's own as they load (VR_SndLayered): vr_sndlayer.cpp.
 
-// vr_snd_fullband: 0 Quake's 11 kHz lowpass on every sound (as it was), 1 not on the voices (the default), 2 on none.
+// vr_snd_fullband: Quake's 11 kHz lowpass (1, the default) on all but the voices, 2 on nothing.
 extern "C" int VR_SndFullBand(void)
 {
-    return za::clamp(static_cast<int>(vr_snd_fullband.value), 0, 2);
+    return za::clamp(static_cast<int>(vr_snd_fullband.value), 1, 2);
 }
 
 namespace qvr::audio

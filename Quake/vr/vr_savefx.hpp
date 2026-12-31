@@ -9,9 +9,11 @@
 //
 // Read with the save (VR_ReadSaveInfo: staged), confirmed by the load (VR_OnLoadGame), armed at the client's next
 // clear (its new serverinfo: the loaded map) and applied there: the grass and webs at once (after their own clears),
-// the moss and trees when indexed, local gear at the first valid hand pose. Dropped at the next clear. A
-// multiplayer client keeps its own (a save holds the host's view; nothing is sent).
+// the moss and trees when indexed. These world marks belong to the host's view.
+// Each player's controls and gear have a separate PlayerSnapshot sent privately at signon.
 #pragma once
+#include "vr_player_snapshot.hpp"
+struct sizebuf_s;
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -24,8 +26,8 @@ class SeatCtx;
 namespace qvr::savefx
 {
 
-// The blob's sections. Stable tags, including player gear owned only by
-// the local client. Gear stored on the player edict needs no blob section.
+// Stable tags shared with the legacy world blob. Append new player tags before Count.
+// vr_savefx.cpp requires exactly one gear or control registration for each player tag.
 enum class Section : za::U8
 {
     PlayerField = 0,
@@ -34,7 +36,7 @@ enum class Section : za::U8
     Webs        = 3, // vr_amb_webs.cpp: the damaged webs, by key
     Boughs      = 4, // vr_treeboughs.cpp: the trees' boughs cut and burnt, by number
     Lighter     = 5,
-    LampFlight  = 6,
+    Lamp        = 6,
     Prone       = 7,
     Lean        = 8,
     Aim         = 9,
@@ -42,6 +44,7 @@ enum class Section : za::U8
     BulletTime  = 11,
     GearLights  = 12,
     Sprint      = 13,
+    SawCord     = 14,
     Count
 };
 
@@ -81,6 +84,9 @@ struct Reader
 
 void readSaveLines(const char* text); // VR_ReadSaveInfo: the loading save's lines staged (none: nothing restored)
 void onLoadGame();                    // VR_OnLoadGame: the staged lines are the loaded game's (armed at the next clear)
+bool capturePlayer(int seat, PlayerSnapshot& out);
+void readPlayer(const SeatCtx& ctx);
+void sendPlayer(const SeatCtx& ctx, sizebuf_s& reliable);
 void restoreControls();               // before sampling input on the first frame after signon
 void restoreGear(const SeatCtx& ctx); // once the loaded player's hands are available
 

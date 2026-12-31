@@ -74,7 +74,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
       deathmatch 0
       skill 1                    // 0 easy .. 3 nightmare
       teamplay 0
-      vr_mp_rejoin_keep 1        // a player who comes back by the same name gets back what they had (the default)
+      vr_mp_rejoin_keep 1        // a player who comes back with the same profile gets back what they had (the default)
       vr_mp_respawn_armor 1      // armor comes back too (Coop, below, has the other items)
       vr_sv_status 60            // the console's status line every 60 s (the default; 0: off)
       map e1m1                   // the level to start on (last: the settings above apply to it)
@@ -123,7 +123,11 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 
 - The campaign as in single player, monsters scaled by the host's skill; every player respawns at the level's start
   with their level-start things. Level changes take everyone along.
-- The host's game autosaves at each level's start (a coop save: the host can load it and the others join again).
+- The host can save and load a co-op game manually, including in splitscreen. Level-start autosaves also work.
+  Each player keeps their own inventory, gear and control toggles. Remote changes that have yet to reach the
+  server can miss a save. Players can rejoin in any order and change display names. Keep the same game
+  profile and local seat number. Saved slots remain reserved while those players are away.
+  New saves require matching profiles. Older co-op saves still use player names.
 - **What comes back after it is taken** is the host's choice, in **Options > Co-op Settings** or `server.cfg`
   (1: comes back, 0: stays gone):
 
@@ -216,7 +220,6 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 These stay off in multiplayer (the world can't slow down or stop for one player):
 
 - Time scale and bullet time; the fly camera's pause.
-- Saving and loading at will (the host's level-start coop autosave is the multiplayer save).
 - The wooden crates Quake VR places about a map (crates a mapper placed work).
 - Dimension of the Past, Dimension of the Machine, Dawn of the Machine and Arcane Dimensions (their campaigns run in
   single player only).

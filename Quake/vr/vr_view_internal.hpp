@@ -1094,12 +1094,13 @@ struct MantleHeld
 };
 struct SeatView
 {
-    MantleHeld    mantleHeld[2];
-    float         fingerFrames[2][FingerCount]{};
-    float         fingerBias[2][FingerCount]{};
-    MagSlide      magSlides[2];
-    SsgDrawn      ssgHands[2];
-    RevolverDrawn rvHands[2];
+    gearlights::State gearLights;
+    MantleHeld        mantleHeld[2];
+    float             fingerFrames[2][FingerCount]{};
+    float             fingerBias[2][FingerCount]{};
+    MagSlide          magSlides[2];
+    SsgDrawn          ssgHands[2];
+    RevolverDrawn     rvHands[2];
     RevolverDrawn rvEmbedded[2]; // embedghost: a heavy revolver stuck in a body, held by the hand (setupRevolverParts)
     const entity_t* rvEmbeddedSource[2]{}; // its own entity, drawn in entities.rv* in its place this frame (its blood's key)
     RevolverDrawn rvWorld[maxWorldRevolvers]; // wpnstate: heavy revolvers lying about or stuck, swung out (setupWorldRevolvers)

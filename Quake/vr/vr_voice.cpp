@@ -22,7 +22,6 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_v.hpp"
 #include "sys.h"
-#include "strl_fn.h"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -30,7 +29,6 @@
 #include "host.h"
 #include "q_sound.h"
 #include "vr_engine_sound.hpp"
-#include "vr_files.hpp"
 #include "vr_grunts.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
@@ -39,9 +37,7 @@
 #include "vr_mpavatar.hpp"
 
 #include "Zancle/Algorithm/NthElement.hpp"
-#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -61,7 +57,6 @@
 
 #include <stdio.h>
 
-extern "C" qboolean Image_WritePNGPath(const char* pathname, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
 
 using namespace qvr;
 
@@ -1082,168 +1077,6 @@ void voiceTest_f()
     qvr::testkit::verdict("vr_voice_test", passed, failed);
 }
 
-void writeWav(const char* path, const za::Vector<float>& x, const int rate)
-{
-    const za::SizeT  bytes = x.size() * 2;
-    za::Vector<byte> file(44 + bytes);
-    const auto       u32 = [&](za::SizeT at, unsigned v)
-    {
-        for (int i = 0; i < 4; i++)
-        {
-            file[at + i] = static_cast<byte>((v >> (8 * i)) & 0xff);
-        }
-    };
-    const auto u16 = [&](za::SizeT at, unsigned v)
-    {
-        file[at]     = static_cast<byte>(v & 0xff);
-        file[at + 1] = static_cast<byte>((v >> 8) & 0xff);
-    };
-    ZA_MEMCPY(file.data(), "RIFF", 4);
-    u32(4, static_cast<unsigned>(36 + bytes));
-    ZA_MEMCPY(file.data() + 8, "WAVEfmt ", 8);
-    u32(16, 16);
-    u16(20, 1);
-    u16(22, 1);
-    u32(24, static_cast<unsigned>(rate));
-    u32(28, static_cast<unsigned>(rate * 2));
-    u16(32, 2);
-    u16(34, 16);
-    ZA_MEMCPY(file.data() + 36, "data", 4);
-    u32(40, static_cast<unsigned>(bytes));
-    for (za::SizeT i = 0; i < x.size(); i++)
-    {
-        u16(44 + 2 * i, static_cast<unsigned short>(toShort(x[i])));
-    }
-    if (!files::writeBytes(path, file.data(), file.size()))
-    {
-        Con_Printf("vr_voice_export: couldn't write %s\n", path);
-    }
-}
-
-// Spectrograms of `before` over `after` (both at `rate`), 0..8 kHz, -80..0 dB of the louder's peak, a tick every kHz.
-void writeSpectrogram(const char* path, const za::Vector<float>& before, const za::Vector<float>& after, const int rate)
-{
-    constexpr za::SizeT size     = 1024;
-    constexpr int       gap      = 4;
-    const int           bins     = za::min(static_cast<int>(size / 2), static_cast<int>(8000.0 * size / rate));
-    const int           rowsEach = bins * 2;
-    const za::SizeT     longest  = za::max(before.size(), after.size());
-    const za::SizeT hop = za::clamp(longest / 600, static_cast<za::SizeT>(16), static_cast<za::SizeT>(128)); // (~600 wide)
-    const int         width  = static_cast<int>(longest / hop) + 1;
-    const int         height = rowsEach * 2 + gap;
-    za::Vector<float> db(static_cast<za::SizeT>(width * bins * 2), -200.f);
-    za::Vector<float> re(size);
-    za::Vector<float> im(size);
-    const double      pi  = static_cast<double>(za::pi);
-    float             top = -200.f;
-    for (int which = 0; which < 2; which++)
-    {
-        const za::Vector<float>& x = which == 0 ? before : after;
-        for (int c = 0; c < width; c++)
-        {
-            for (za::SizeT i = 0; i < size; i++)
-            {
-                const za::SizeT k = static_cast<za::SizeT>(c) * hop + i;
-                const float     w = static_cast<float>(0.5 - 0.5 * za::cos(2.0 * pi * static_cast<double>(i) / size));
-                re[i]             = k < x.size() ? x[k] * w : 0.f;
-                im[i]             = 0.f;
-            }
-            fft(re, im);
-            for (int b = 0; b < bins; b++)
-            {
-                const float m                                              = re[b] * re[b] + im[b] * im[b];
-                const float v                                              = 10.f * za::log10(za::max(m, 1e-12f));
-                db[static_cast<za::SizeT>((which * bins + b) * width + c)] = v;
-                top                                                        = za::max(top, v);
-            }
-        }
-    }
-    za::Vector<byte> rgb(static_cast<za::SizeT>(width * height * 3), 0);
-    for (int row = 0; row < height; row++)
-    {
-        for (int c = 0; c < width; c++)
-        {
-            byte* p = rgb.data() + (row * width + c) * 3;
-            if (row >= rowsEach && row < rowsEach + gap)
-            {
-                p[0] = p[1] = p[2] = 255;
-                continue;
-            }
-            const int   which = row < rowsEach ? 0 : 1;
-            const int   local = row - (which == 0 ? 0 : rowsEach + gap);
-            const int   b     = bins - 1 - local / 2; // (low frequencies at the bottom)
-            const float v = za::clamp((db[static_cast<za::SizeT>((which * bins + b) * width + c)] - top + 80.f) / 80.f,
-                                      0.f,
-                                      1.f);
-            p[0]          = static_cast<byte>(za::clamp(3.f * v, 0.f, 1.f) * 255.f);
-            p[1]          = static_cast<byte>(za::clamp(3.f * v - 1.f, 0.f, 1.f) * 255.f);
-            p[2]          = static_cast<byte>(za::clamp(3.f * v - 2.f, 0.f, 1.f) * 255.f);
-            const double hz     = static_cast<double>(b) * rate / size;
-            const double nextHz = static_cast<double>(b + 1) * rate / size;
-            if (c < 8 && static_cast<int>(hz / 1000.0) != static_cast<int>(nextHz / 1000.0))
-            {
-                p[0] = p[1] = p[2] = 200;
-            }
-        }
-    }
-    if (!Image_WritePNGPath(path, rgb.data(), width, height, 24, true))
-    {
-        Con_Printf("vr_voice_export: couldn't write %s\n", path);
-    }
-}
-
-// vr_voice_export <directory>: five of the voice sounds before (Quake's, at its rate) and after (the feminine voice
-// at the settings, at the mix's rate) as WAV files, and two spectrogram pairs (before above, after below).
-void export_f()
-{
-    if (Cmd_Argc() < 2)
-    {
-        Con_Printf("vr_voice_export <directory>: before/after WAVs of five voice sounds, two spectrograms\n");
-        return;
-    }
-    constexpr const char* exported[] =
-        {"player/pain2.wav", "player/death1.wav", "player/plyrjmp8.wav", "player/land2.wav", "player/gasp2.wav"};
-    const char*      arg      = Cmd_Argv(1);
-    const bool       absolute = arg[0] == '/' || arg[0] == '\\' || (arg[0] != 0 && arg[1] == ':');
-    const za::String dir{absolute ? arg : va("%s/%s", com_gamedir, arg)}; // (a relative one in the game's folder)
-    files::createDirectories(dir.cStr());
-    const int outRate = mixRate();
-    int       written = 0;
-    for (za::SizeT e = 0; e < sizeof exported / sizeof exported[0]; e++)
-    {
-        za::Vector<float> sound;
-        int               rate = 0;
-        if (!loadGameSound(exported[e], sound, rate))
-        {
-            Con_Printf("vr_voice_export: %s not found\n", exported[e]);
-            continue;
-        }
-        za::Vector<float> out;
-        voice::transform(sound, rate, outRate, semitonesSetting(), formantSetting(), voicingSetting(), out);
-        const char* base = ZA_STRRCHR(exported[e], '/') + 1;
-        char        stem[64];
-        q_strlcpy(stem, base, sizeof stem);
-        if (char* dot = ZA_STRRCHR(stem, '.'))
-        {
-            *dot = 0;
-        }
-        writeWav(va("%s/%s_before.wav", dir.cStr(), stem), sound, rate);
-        writeWav(va("%s/%s_after.wav", dir.cStr(), stem), out, outRate);
-        if (e < 2)
-        {
-            za::Vector<float> up;
-            resample(sound, static_cast<double>(outRate) / rate, up);
-            writeSpectrogram(va("%s/%s_spectrogram.png", dir.cStr(), stem), up, out, outRate);
-        }
-        written++;
-    }
-    Con_Printf("vr_voice_export: %d sounds written to %s (pitch +%.2f semitones, formants +%.0f%%)\n",
-               written,
-               dir.cStr(),
-               semitonesSetting(),
-               formantSetting());
-}
-
 // vr_voice_hear [sound]: one of the player's voice sounds played to you (the next of a few each time), as set now.
 void hear_f()
 {
@@ -1402,7 +1235,6 @@ void init()
     Cvar_SetCallback(&vr_voice_formant, onSettingChanged);
     Cvar_SetCallback(&vr_voice_voicing, onSettingChanged);
     Cmd_AddCommand("vr_voice_test", voiceTest_f);
-    Cmd_AddCommand("vr_voice_export", export_f);
     Cmd_AddCommand("vr_voice_hear", hear_f);
     Cmd_AddCommand("vr_voice_info", info_f);
 }

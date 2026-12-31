@@ -3527,18 +3527,12 @@ QVR_TOGGLE(vr_snd_hrtf,
            "Sounds Around Your Head (HRTF)",
            "Binaural: each sound shaped as your ears would hear it from where it is, by your head's position and "
            "turn: in front, behind, above and below, not just left or right. Off: Quake's panning.")
-QVR_CYCLE(vr_snd_hrtf_interp,
-          "HRTF Smoothing",
-          "Between the measured directions: blended (moving sounds glide), or the nearest one.",
-          {1.f, "Smooth (Bilinear)"},
-          {0.f, "Nearest (Cheaper)"})
 QVR_CYCLE(vr_snd_fullband,
           "Full-Band Sound",
           "Quake's 11 kHz low-pass (sndspeed 11025, the default) cuts everything above 5.5 kHz, where the "
           "binaural sounds' cues for ahead, behind, above and below are. Binaural Sounds: those skip it, each "
           "resampled cleanly (no hiss from Quake's old 11 kHz sounds; the 22 and 44 kHz ones keep their highs). "
-          "All Sounds: the panned ones too. Off: everything through it, as Quake.",
-          {0.f, "Off (Quake's 11 kHz)"},
+          "All Sounds: the panned ones too.",
           {1.f, "Binaural Sounds"},
           {2.f, "All Sounds"})
 QVR_SLIDER(vr_snd_hrtf_gain,
@@ -3576,7 +3570,6 @@ QVR_SLIDER(vr_snd_occlusion_samples,
            noExt,
            "Rays from each sound (1: hidden or not; more: partly hidden, round corners). On the thread pool.")
 QVR_SLIDER(vr_snd_occlusion_radius, "Sound Source Size", 0.1f, 2.f, 0.1f, "%.1f m", noExt, "The sphere a sound comes from, for partial occlusion.")
-QVR_TOGGLE(vr_snd_air, "Air Absorption", "Far sounds lose their highs in the air.")
 QVR_SLIDER(vr_snd_falloff,
            "Distance Falloff",
            0.f,
@@ -3628,14 +3621,6 @@ QVR_SLIDER_BYNAME(snd_waterfx,
                   "%.1f",
                   noExt,
                   "Sounds muffled while your head is in water, slime or lava (your head's place, not your body's). 0 off.")
-QVR_TOGGLE(vr_snd_hands,
-           "Weapons From Your Hands",
-           "Your guns' shots, your blows and what your hands do (a parry, a reload, drawing and holstering, a dry "
-           "click, the grenade pouch, a chainsaw's cord) sound from the hand doing it, not from the middle of your "
-           "head.")
-QVR_TOGGLE(vr_snd_follow,
-           "Sounds Follow Things",
-           "A sound stays with what made it as it moves (a monster, a door, a hook in flight).")
 QVR_SLIDER(vr_snd_doppler,
            "Doppler",
            0.f,
@@ -4709,12 +4694,8 @@ QVR_SLIDER(vr_gore_sound,
            ext(0.f, 2.f),
            "How loud the gore's own sounds are (0 none): stumps spurting with each pulse, streams splattering on the "
            "floor, limbs tearing off, a hand squelching into a gib or a body, a splash stepping into a pool of blood "
-           "and wet steps after it, gibs slapping walls; a choke if on (below). Each kind's own volume (a tuning "
+           "and wet steps after it, gibs slapping walls. Each kind's own volume (a tuning "
            "constant: Debug > Tunables > Gore), times this (vr_gore_sound).")
-QVR_TOGGLE(vr_gore_sound_choke,
-           "Gore Sounds: Chokes",
-           "A beheaded or face-smashed enemy gargles and chokes instead of crying out (its pain or death cry dropped "
-           "for a moment). Off: never, every cry plays (vr_gore_sound_choke).")
 QVR_SLIDER(vr_gore_sound_drips,
            "Gore Sounds: Drips Heard",
            0.f,
@@ -14259,8 +14240,8 @@ QVR_CYCLE_BYNAME(developer,
                  {2.f, "Verbose"})
 QVR_TOGGLE(vr_gore_sound_debug,
            "Gore Sounds",
-           "vr_gore_sound_debug: each gore sound played or dropped (capped, rate-limited, too far, off) and why, "
-           "and a choking monster's cry dropped (Gore > Gore Volume; vr_gore_sound_stats counts them).")
+           "vr_gore_sound_debug: each gore sound played or dropped (capped, rate-limited, too far, off) and why "
+           "(Gore > Gore Volume; vr_gore_sound_stats counts them).")
 QVR_TOGGLE(vr_bloodprints_debug,
            "Bloody Prints",
            "vr_bloodprints_debug: each bloody footprint and handprint (where, its way, size, strength; the ankle and "

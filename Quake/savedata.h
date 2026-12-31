@@ -48,7 +48,8 @@ extern "C"
                               // the run's line, up to 1024, and its settings', up to 6000)
         const char* vrbrushes; // QVR: the runtime brushes' lines (VR_SaveBrushLines; valid until the next fill)
         const char* vrdecals;  // QVR: the permanent decals' lines (VR_SaveDecalLines; valid until the next fill)
-        const char* vrcoop;    // QVR: a coop game's per-player blocks (VR_SaveCoopLines; valid until the next fill)
+        int         vrformat;  // QVR: selected at capture before the save thread runs
+        const char* vrcoop;    // QVR: per-player records (VR_SaveCoopLines, valid until the next fill)
         const char* vrwet;     // QVR: the wet things' lines (VR_SaveWetLines; valid until the next fill)
         const char* vrpermanent; // QVR: the map's permanent entities' lines (VR_SavePermanentLines; valid until the next fill)
         const char* vrfx; // QVR: the grass's, moss's and cobwebs' marks' lines (VR_SaveFxLines; valid until the next fill)

@@ -1144,7 +1144,7 @@ static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
 // (a monster, a player, a crate) at `xAt` going `xFwd` for `xDmg`: a punch's hit (W_FistMelee's) with the foot for its hand
 // (VR_HAND_FOOT, its own blow: an unarmed blunt punch at the kick's strike speed, vr_flat_kick_strike_speed): the fist's
 // sound on what it met (its material), the blunt hit layer, the blood, then T_Damage_VRMelee as a melee hit (the hit zone's
-// damage, teeth, a face blow's choke, a blunt head pop or limb, the gore, the melee stagger); no held weapon's (the paths
+// damage, teeth, a blunt head pop or limb, the gore, the melee stagger); no held weapon's (the paths
 // reading a hand's weapon skip hands under 0) and no melee push (the kick's shove is its push: VR_Bash_Hit).
 // Whether it hurt (T_Damage_VRMelee's).
 float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
