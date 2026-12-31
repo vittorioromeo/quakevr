@@ -28,7 +28,7 @@ server authoritative game/ad/ad_ai_ammoresist game/ad/ad_ai_checkattack game/ad/
 server authoritative game/ad/ad_ai_enemytarget game/ad/ad_ai_explosion game/ad/ad_ai_gibs game/ad/ad_ai_hazards
 server authoritative game/ad/ad_ai_minions game/ad/ad_ai_passive game/ad/ad_ai_pathcorner
 server authoritative game/ad/ad_ai_projectiles game/ad/ad_ai_states game/ad/ad_ai_subs game/ad/ad_ai_tether
-server authoritative game/ad/ad_breakable game/ad/ad_chaosmode game/ad/ad_client game/ad/ad_client_advinfo
+server authoritative game/ad/ad_breakable game/ad/ad_chaosmode game/ad/ad_client
 server authoritative game/ad/ad_client_camera game/ad/ad_client_cshift game/ad/ad_client_debuff
 server authoritative game/ad/ad_client_evilmode game/ad/ad_client_ghook game/ad/ad_client_info
 server authoritative game/ad/ad_client_mapvar game/ad/ad_client_power game/ad/ad_defs game/ad/ad_estate
@@ -74,7 +74,7 @@ server authoritative game/copper/cu_m_zombie game/copper/cu_maths game/copper/cu
 server authoritative game/copper/cu_monsters game/copper/cu_plats game/copper/cu_player game/copper/cu_projectiles
 server authoritative game/copper/cu_shooters game/copper/cu_sound game/copper/cu_subs game/copper/cu_subs_move
 server authoritative game/copper/cu_subs_tgt game/copper/cu_t_ctrl game/copper/cu_t_level game/copper/cu_t_tele
-server authoritative game/copper/cu_t_void game/copper/cu_triggers game/copper/cu_utility game/copper/cu_w_axe
+server authoritative game/copper/cu_t_void game/copper/cu_triggers game/copper/cu_utility
 server authoritative game/copper/cu_w_lightning game/copper/cu_w_nails game/copper/cu_w_rockets
 server authoritative game/copper/cu_w_shotguns game/copper/cu_walls game/copper/cu_weapons game/copper/cu_world
 server authoritative game/doors game/dwell/dw_bosses game/dwell/dw_common game/dwell/dw_items
@@ -166,7 +166,8 @@ server authoritative game/vr_gunprep game/vr_handgrabutil game/vr_haptics game/v
 server authoritative game/vr_hitreact_test game/vr_hitstagger game/vr_hitstagger_test game/vr_holdpoint_test
 server authoritative game/vr_holsterammo_test game/vr_hosterror_test game/vr_hotblade game/vr_hotblade_test
 server authoritative game/vr_humrepl game/vr_humrepl_test game/vr_humscheme_test game/vr_impacts_test
-server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_loadouts_test game/vr_itemrules_test game/vr_itemutil
+server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_loadouts_test game/vr_itemrespawn_test
+server authoritative game/vr_itemrules_test game/vr_itemutil
 server authoritative game/vr_juice game/vr_kdtrig game/vr_knockdown game/vr_knockdown_test game/vr_leanaim
 server authoritative game/vr_ledgeshove_test game/vr_legsweep game/vr_limbs game/vr_limbs_test
 server authoritative game/vr_limbs_wear_test game/vr_liquids game/vr_load_models_test game/vr_magholster

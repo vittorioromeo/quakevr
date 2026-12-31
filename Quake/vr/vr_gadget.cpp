@@ -1350,7 +1350,7 @@ constexpr float cmPerModelUnit = 3.048f;
     return CLAMP(0.f, (f - 0.2f) / 0.3f, 1.f);
 }
 
-int imageDraws = 0; // the hologram's and the frame rate's images drawn so far (gadget::imageDrawCount)
+int imageDraws = 0; // the hologram's, the frame rate's and the visor panels' images drawn so far (gadget::imageDrawCount)
 
 #include "vr_gadget_holo.inc"
 #include "vr_gadget_fps.inc"

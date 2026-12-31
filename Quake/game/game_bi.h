@@ -55,10 +55,6 @@ inline void ad_centerprint_msg4 (float a0, float a1, float a2, float a3, float a
 {
 	qcpp_builtin (qcvm, 9667, a0, a1, a2, a3, a4);
 }
-inline void ad_centerprint_msg7 (int a0, int a1, int a2, int a3, int a4, int a5, int a6, int a7)
-{
-	qcpp_builtin (qcvm, 9668, a0, a1, a2, a3, a4, a5, a6, a7);
-}
 inline float ad_checkextension (int a0)
 {
 	qcpp_builtin (qcvm, 9669, a0);
@@ -1692,10 +1688,6 @@ inline float unseenfar (Ent a0, float a1, Ent a2)
 {
 	qcpp_builtin (qcvm, 150, a0, a1, a2);
 	return detail::retF ();
-}
-inline void unzone (int a0)
-{
-	qcpp_builtin (qcvm, 9633, a0);
 }
 inline glm::vec3 vectoangles (const glm::vec3 &v)
 {

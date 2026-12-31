@@ -1,0 +1,3 @@
+// Quake VR: permanent entities for id1/dm2, spawned with the map (docs/vr-port/TOOLGUN.md, "Permanent entities").
+// Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, "_permanent" its number.
+// next 2

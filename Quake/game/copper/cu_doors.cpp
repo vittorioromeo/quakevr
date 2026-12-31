@@ -242,21 +242,6 @@ void cu_door_killed ()
 	qc::cu_door_use ();
 }
 
-// copper/cu_doors.qc:205
-void cu_door_force (Ent cu_d)
-{
-	QCPP_FN (cu_door_force);
-	int cu_od;
-	cu_od = E (cu_d)->owner.ofs ();
-	do
-	{
-		frame.loop ();
-		Ent (cu_od).set (&qfields::items, 0.0f);
-		cu_od = E (cu_od)->enemy.ofs ();
-	} while (cu_od != cu_d.ofs ());
-	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_door_fire), E (cu_d)->owner);
-}
-
 // copper/cu_doors.qc:224
 void cu_door_touch ()
 {

@@ -125,6 +125,25 @@ Four alternating 900-frame ThinLTO runs per build with detailed profiling off (`
 
 The `lights` case in `shadows_check.py` checks both ways to draw the shadow maps, then turns the cache off and on for a second comparison. It requires evidence that multiple draws and multiple references to the same caster were actually combined.
 
+## Quest figures of 27 December with a cold launch
+
+Both apps of a comparison used one file for their finished pipelines. The file is refused when the shaders differ, so an app that followed the other one often had to compile again, and the compiling ran on into the first scene. In the 26 comparisons of two builds this hit 27 of the 53 launches of the old build and 11 of the 53 of the new one, which makes a change look better than it is: by up to 1 ms of CPU time in ad_magna as the first scene. A cold launch also holds more memory: about 60 MiB in the median of 60 pairs, but single pairs differ from 117 less to 360 more.
+
+No decision in this document changes when only the warm launches are read. These sizes do. Each side has one or two launches, so take them as rough.
+
+| Label | Figure | As printed | Warm launches only |
+| --- | --- | ---: | ---: |
+| `s27partQ` | ad_magna, CPU p50, ms | no clear change | 12.08 → 11.62 |
+| `s27memdeepA`, `s27memdeepB` | hub, PSS, MiB | −58 | −73 and −99 |
+| `s27memdeepA`, `s27memdeepB` | frozen fight, PSS, MiB | −120 | −87 and −86 |
+| `s27memdeepA`, `s27memdeepB` | ad_magna, PSS, MiB | −78 | −81 and −45 |
+| `s27magpaired` | ad_magna, PSS, MiB | −46 | −110 |
+| `s27magpaired` | ad_magna, CPU p50, ms | 12.14 → 11.82 | 11.56 → 11.14 |
+| `s27hide` | hub, graphics memory, MiB | −51 | −36 |
+| `s27hide` | ad_magna, graphics memory, MiB | −79 | −88 |
+
+`quest_ab.py` now gives each APK a file of its own and makes a launch again that started cold. Its report names the cold launches of older labels.
+
 ## Quest 3 pipeline memory
 
 The Quest pack used to preload combinations that the engine cannot submit. The depth shaders always omit motion. An alias variant without model AO also omits its AO input. Single-color world and water shaders on the tiler omit motion. Removing redundant combinations leaves the desktop list intact. The game still creates any valid pipeline on demand.
@@ -177,7 +196,7 @@ Widening the software occlusion buffer from 256 to 384 columns costs up to 144 K
 | 48 combatants | 4.451 | 4.455 |
 | Combined | 9.986 | 9.992 |
 
-In the combined Quest 3 test at 90 Hz and 0.75× (`s27wide90`), the first ad_magna baseline included time at a lower CPU frequency. Restricting the comparison to launches at 2361/492 MHz, CPU/GPU medians for the baseline were 11.35/7.67 ms and for the two new runs 10.80/7.40 and 10.77/7.31. App rates were 81.88, 84.90 and 85.96 fps. These are frozen views, with the non-LTO build. The baseline has too few matched runs to infer a reliable change in missed intervals.
+In the combined Quest 3 test at 90 Hz and 0.75× (`s27wide90`), the first ad_magna baseline started cold and ran at a lower CPU frequency. Restricting the comparison to launches at 2361/492 MHz, CPU/GPU medians for the baseline were 11.35/7.67 ms and for the two new runs 10.80/7.40 and 10.77/7.31. App rates were 81.88, 84.90 and 85.96 fps. These are frozen views, with the non-LTO build. The baseline has too few matched runs to infer a reliable change in missed intervals.
 
 ## Optional NIS scaling on Quest
 

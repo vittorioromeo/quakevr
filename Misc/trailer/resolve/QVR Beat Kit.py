@@ -306,7 +306,19 @@ def history(comp, mode):
 def apply(comp, frame, mode, power=1., duration=9, first=None, glitch_frames=2, glitch_power=None,
           clip_start=0, timing=None):
     if mode in ("Undo", "Redo"):
-        return history(comp, mode)
+        events = history(comp, mode)
+    else:
+        events = edit_graph(comp, frame, mode, power, duration, first, glitch_frames, glitch_power,
+                            clip_start, timing)
+    # Resolve can evaluate keys in Fusion while Edit still has no active
+    # composition. Notify the host after EndUndo and Unlock, including on
+    # history changes. Resolve may consume the flag immediately.
+    comp.SetAttrs({"COMPB_Modified": True})
+    return events
+
+
+def edit_graph(comp, frame, mode, power, duration, first, glitch_frames, glitch_power,
+               clip_start, timing):
     outputs = list((comp.GetToolList(False, "MediaOut") or {}).values())
     require(len(outputs) == 1, "This composition needs one MediaOut.")
     output = outputs[0].FindMainInput(1)

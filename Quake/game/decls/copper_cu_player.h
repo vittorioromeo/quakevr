@@ -6,9 +6,6 @@
 
 namespace qc
 {
-void cu_player_axecyc (game::Ent);
-void cu_player_axe (game::Ent);
-void cu_player_nail (game::Ent);
 void cu_PainSound (game::Ent);
 void cu_player_pain (game::Ent self, game::Ent, float);
 void cu_DeathBubblesSpawn (game::Ent self);

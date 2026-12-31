@@ -4,7 +4,6 @@
 #include "game_entry.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
-#include "decls/frikbot.h"
 #include "gview/copper/cu_w_rockets.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -108,95 +107,6 @@ void cu_T_MissileTouch ()
 	qc::cu_T_ExplosiveTouch ();
 }
 
-// copper/cu_w_rockets.qc:85
-void cu_W_FireRocket (Ent self)
-{
-	QCPP_FN (cu_W_FireRocket);
-	[[maybe_unused]] int cu_missile;
-	float t0 = self->ammo_rockets - 1.0f;
-	self.set (&qfields::ammo_rockets, t0);
-	self.set (&qfields::currentammo, t0);
-	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/sgun1.wav"), 1.0f, qk::ATTN_NORM);
-	QSETF (self, fld::punchangle_x, 793759, -2.0f);
-	bi::makevectors (self->v_angle);
-	glm::vec3 cu_loc = (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
-	cu_missile = qc::cu_launch_rocket (self, cu_loc, G->v_forward * 1000.0f).ofs ();
-	self.set (&qfields::cu_attack_finished, G->time + 0.800000012f);
-}
-
-// copper/cu_w_rockets.qc:113
-void cu_GrenadeExplode ()
-{
-	QCPP_FN (cu_GrenadeExplode);
-	F (OFS_PARM1) = E (G->self)->cu_trueowner.bits ();
-	I (OFS_PARM0) = G->self.ofs ();
-	F (OFS_PARM2) = 120.0f;
-	I (OFS_PARM3) = G->world.ofs ();
-	F (OFS_PARM4) = qk::cu_DMGTYPE_EXPLOSION;
-	QCPP_CALL (793781, 5, game::entry<qc::cu_T_RadiusDamage>);
-	qc::cu_BecomeExplosion (game::self ());
-}
-
-// copper/cu_w_rockets.qc:123
-void cu_GrenadeTouch ()
-{
-	QCPP_FN (cu_GrenadeTouch);
-	// don't explode on owner
-	if (G->other == E (G->self)->owner)
-	{
-		return;
-	}
-	if (qc::cu_CheckProjectilePassthru (game::self ()) != 0.0f)
-	{
-		return;
-	}
-	if (E (G->other)->takedamage == qk::DAMAGE_AIM)
-	{
-		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		qc::cu_T_MissileExplode ();
-		qc::cu_T_ExplosiveTouch ();
-		return;
-	}
-	qc::cu_GrenadeHandlePhysics (game::self ());
-	// bounce sound
-	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/bounce.wav"), 1.0f, qk::ATTN_NORM);
-	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
-	{
-		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	}
-}
-
-// copper/cu_w_rockets.qc:147
-void cu_W_FireGrenade (Ent self)
-{
-	QCPP_FN (cu_W_FireGrenade);
-	glm::vec3 cu_gvel;
-	float t1 = self->ammo_rockets - 1.0f;
-	self.set (&qfields::ammo_rockets, t1);
-	self.set (&qfields::currentammo, t1);
-	qc::sound (self, qk::CHAN_WEAPON, QS ("weapons/grenade.wav"), 1.0f, qk::ATTN_NORM);
-	QSETF (self, fld::punchangle_x, 793825, -2.0f);
-	bi::makevectors (self->v_angle);
-	float cu_base = 200.0f;
-	if (self->v_angle.x != 0.0f)
-	{
-		glm::vec3 v0 = ((G->v_forward * cu_base) * 3.0f) + (G->v_up * cu_base);
-		float t90 = qc::cu_crandom ();
-		v0 = v0 + ((t90 * G->v_right) * 10.0f);
-		float t91 = qc::cu_crandom ();
-		cu_gvel = v0 + ((t91 * G->v_up) * 10.0f);
-	}
-	else
-	{
-		cu_gvel = qc::aim (self, qk::cu_AUTOAIM_DIST);
-		cu_gvel = (cu_gvel * cu_base) * 3.0f;
-		cu_gvel.z = cu_base;
-	}
-	int cu_g = qc::cu_launch_grenade (self->origin, cu_gvel).ofs ();
-	self.set (&qfields::cu_attack_finished, G->time + 0.600000024f);
-	Ent (cu_g).set (&qfields::touch, game::Fn (fnum::cu_GrenadeTouch));
-	Ent (cu_g).set (&qfields::cu_th_die, game::Fn (fnum::cu_GrenadeExplode));
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

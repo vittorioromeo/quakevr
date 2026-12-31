@@ -1289,9 +1289,19 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         slider("Ammo Respawn Time", vr_mp_ammo_delay, 5.f, 120.f, 5.f, "%.0f s")
             .help("Time until a collected ammunition box returns."),
         toggle("Respawn Health Packs", vr_mp_respawn_health)
-            .help("Restock ordinary map health packs. Megahealth and other power-ups stay gone."),
+            .help("Restock ordinary map health packs. Megahealth has its own setting."),
         slider("Health Respawn Time", vr_mp_health_delay, 5.f, 120.f, 5.f, "%.0f s")
             .help("Time until a collected health pack returns."),
+        toggle("Respawn Armor", vr_mp_respawn_armor).help("Restock the map's armor of every color, and armor shards."),
+        slider("Armor Respawn Time", vr_mp_armor_delay, 5.f, 120.f, 5.f, "%.0f s").help("Time until collected armor returns."),
+        header("Power-ups"),
+        toggle("Respawn Megahealth", vr_mp_respawn_mega).help("Bring back the map's Megahealth."),
+        toggle("Respawn Quad Damage", vr_mp_respawn_quad).help("Bring back the map's Quad Damage."),
+        toggle("Respawn Pentagram", vr_mp_respawn_pent).help("Bring back the map's Pentagram of Protection (invulnerability)."),
+        toggle("Respawn Other Power-ups", vr_mp_respawn_powerups)
+            .help("Bring back the map's Ring of Shadows, Biosuit and the expansions' power-ups."),
+        slider("Power-up Respawn Time", vr_mp_powerup_delay, 30.f, 600.f, 30.f, "%.0f s")
+            .help("Time until a collected Megahealth or power-up returns."),
         header("Death and Respawning"),
         toggle("Keep Weapons", vr_mp_keep_weapons)
             .help("Keep both hands and all holstered weapons, including attachments and loaded rounds, instead of dropping them."),

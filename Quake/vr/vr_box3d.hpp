@@ -180,7 +180,15 @@ bool                 runLiveSpawn(edict_t* e, func_t fn, bool probe = false);
 // The toolgun's (vr_toolgun.cpp). A prop pinned is a kinematic body where its entity is (as a pickup hanging), until
 // unpinned: frozen, or moved by the physgun's beam (its entity moved, its body follows and pushes the others). Edict
 // numbers; forgotten when the entity goes (toolForget) or the server is new (reset).
-void               setPinned(int num, bool pinned);
+enum class Pin
+{
+    Free,
+    Drag,
+    Frozen
+};
+void               setPinned(int num, Pin pin);
+void               appendSaveLines(za::String& out);
+void               restoreToolLine(const char* line);
 [[nodiscard]] bool isPinned(int num);
 // Joints between two props' bodies (loose or pinned), kept across their bodies being made again: a weld, a ball and a
 // hinge (turning about `axis`) and a slider (along `axis`) at `atB`; a rope (no longer than now) and a spring (that

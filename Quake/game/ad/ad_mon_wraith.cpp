@@ -880,13 +880,6 @@ static constexpr game::Frame frames_ad_mon_wraith[] = {
 	{fnum::ad_wraith_run1, 3, fnum::ad_wraith_run2, ad_wraith_run1_act}, // $stand3
 	{fnum::ad_wraith_run2, 4, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (7.0f); }}, // $stand4
 	{fnum::ad_wraith_run3, 5, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (7.0f); }}, // $stand5
-	{fnum::ad_wraith_run4, 6, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $stand6
-	{fnum::ad_wraith_run5, 7, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $stand7
-	{fnum::ad_wraith_run6, 8, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (5.0f); }}, // $stand8
-	{fnum::ad_wraith_run7, 9, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (5.0f); }}, // $stand9
-	{fnum::ad_wraith_run8, 10, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $stand10
-	{fnum::ad_wraith_run9, 11, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand11
-	{fnum::ad_wraith_run10, 12, fnum::ad_wraith_run3, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $stand12
 
 	// ad/ad_mon_wraith.qc:454
 	{fnum::ad_wraith_debuff1, 13, fnum::ad_wraith_magicA2, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicA1

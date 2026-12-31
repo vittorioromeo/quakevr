@@ -41,103 +41,6 @@ void cu_GotoNextMap ()
 	bi::changelevel (G->cu_nextmap);
 }
 
-// copper/cu_t_level.qc:32
-void cu_ExitIntermission ()
-{
-	QCPP_FN (cu_ExitIntermission);
-	if (G->deathmatch != 0.0f)
-	{
-		qc::cu_GotoNextMap ();
-		return;
-	}
-	if (!QI (G->cu_intermission))
-	{
-		return;
-	}
-	G->cu_intermission_exittime = G->time + 1.0f;
-	G->cu_intermission = G->cu_intermission + 1.0f;
-	if (G->cu_intermission == 2.0f)
-	{
-		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
-		qc::WriteByte (to::everyone (), 2.0f);
-		qc::WriteByte (to::everyone (), 3.0f);
-		if (QI (QCPP_SNE (G->cu_inter_text, game::Str {})))
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			qc::WriteString (to::everyone (), G->cu_inter_text);
-			return;
-		}
-		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e1m7.bsp")))
-		{
-			if (!QI (bi::cvar (QS ("registered"))))
-			{
-				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString (to::everyone (),
-				                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task in the other three\nhaunted lands of Quake. Or are you? If\nyou don't register Quake, you'll never\nknow what awaits you in the Realm of\nBlack Magic, the Netherworld, and the\nElder World!"));
-				return;
-			}
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString (to::everyone (),
-			                 QS ("As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now that you have\nconquered the Dimension of the Doomed,\nrealm of Earth Magic, you are ready to\ncomplete your task. A Rune of magic\npower lies at the end of each haunted\nland of Quake. Go forth, seek the\ntotality of the four Runes!"));
-			return;
-		}
-		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e2m6.bsp")))
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString (to::everyone (),
-			                 QS ("The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hell-Mother; Shub-Niggurath!\nYou now know that she is behind all the\nterrible plotting which has led to so\nmuch death and horror. But she is not\ninviolate! Armed with this Rune, you\nrealize that once all four Runes are\ncombined, the gate to Shub-Niggurath's\nPit will open, and you can face the\nWitch-Goddess herself in her frightful\notherworld cathedral."));
-			return;
-		}
-		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e3m6.bsp")))
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
-			qc::WriteString (to::everyone (),
-			                 QS ("The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its terrible secrets blight\nyour mind. Gathering the shreds of your\ncourage, you shake the devil's shackles\nfrom your soul, and become ever more\nhard and determined to destroy the\nhideous creatures whose mere existence\nthreatens the souls and psyches of all\nthe population of Earth."));
-			return;
-		}
-		if (QCPP_SEQ (E (G->world)->model, QS ("maps/e4m7.bsp")))
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString (to::everyone (),
-			                 QS ("Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond good and evil,\nbeyond life and death, the Rune\npulsates, heavy with import. Patient and\npotent, the Elder Being Shub-Niggurath\nweaves her dire plans to clear off all\nlife from the Earth, and bring her own\nfoul offspring to our world! For all the\ndwellers in these nightmare dimensions\nare her descendants! Once all Runes of\nmagic power are united, the energy\nbehind them will blast open the Gateway\nto Shub-Niggurath, and you can travel\nthere to foil the Hell-Mother's plots\nin person."));
-			return;
-		}
-		qc::cu_GotoNextMap ();
-	}
-	if (G->cu_intermission == 3.0f)
-	{
-		if (!QI (bi::cvar (QS ("registered"))))
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
-			return;
-		}
-		if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
-		{
-			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
-			qc::WriteString (to::everyone (),
-			                 QS ("Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to use the Runes Herself to\nclear off the Earth, but now instead,\nyou will use them to enter her home and\nconfront her as an avatar of avenging\nEarth-life. If you defeat her, you will\nbe remembered forever as the savior of\nthe planet. If she conquers, it will be\nas if you had never been born."));
-			return;
-		}
-		qc::cu_GotoNextMap ();
-	}
-	if (G->cu_intermission == 4.0f)
-	{
-		qc::cu_GotoNextMap ();
-	}
-	if (G->cu_intermission >= 5.0f)
-	{
-		qc::cu_GotoNextMap ();
-		return;
-	}
-	bi::dprint (QS ("fell off the end of exitintermission\n"));
-}
-
 // copper/cu_t_level.qc:135
 void cu_ClearItemEffects (Ent cu_who)
 {
@@ -271,36 +174,6 @@ Ent cu_FindIntermission ()
 	return G->world;
 }
 
-// copper/cu_t_level.qc:256
-Ent cu_FindNextIntermission (Ent cu_start)
-{
-	QCPP_FN (cu_FindNextIntermission);
-	if (!cu_start)
-	{
-		return G->world;
-	}
-	if (QI (QCPP_SNE (E (cu_start)->classname, QS ("info_intermission"))))
-	{
-		return cu_start;
-	}
-	return E (cu_start)->enemy;
-}
-
-// copper/cu_t_level.qc:264
-Ent cu_FindPreviousIntermission (Ent cu_start)
-{
-	QCPP_FN (cu_FindPreviousIntermission);
-	if (!cu_start)
-	{
-		return G->world;
-	}
-	if (QI (QCPP_SNE (E (cu_start)->classname, QS ("info_intermission"))))
-	{
-		return cu_start;
-	}
-	return E (cu_start)->cu_oldenemy;
-}
-
 // copper/cu_t_level.qc:274
 void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 {
@@ -327,22 +200,6 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	cu_client.set (&qfields::weaponmodel, game::Str {});
 	// need to get fog from any camera we jump to
 	qc::cu_fog_setFromEnt (cu_client, cu_spot);
-}
-
-// copper/cu_t_level.qc:303
-void cu_move_player_to_next_intermission (Ent self)
-{
-	QCPP_FN (cu_move_player_to_next_intermission);
-	int cu_spot = qc::cu_FindNextIntermission (self->goalentity).ofs ();
-	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
-}
-
-// copper/cu_t_level.qc:310
-void cu_move_player_to_previous_intermission (Ent self)
-{
-	QCPP_FN (cu_move_player_to_previous_intermission);
-	int cu_spot = qc::cu_FindPreviousIntermission (self->goalentity).ofs ();
-	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
 }
 
 // copper/cu_t_level.qc:317

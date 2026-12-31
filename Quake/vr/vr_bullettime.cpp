@@ -4,6 +4,7 @@
 #include "vr_svstatus.hpp"
 #include "vr_solo.hpp"
 #include "vr_bullettime.hpp"
+#include "vr_player_controls.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -245,10 +246,15 @@ void earn()
     }
 }
 
+[[nodiscard]] bool signedOn()
+{
+    return cls.state == ca_connected && cls.signon == SIGNONS;
+}
+
 [[nodiscard]] bool inGame()
 {
-    return vr_bullettime_enabled.value != 0.f && svstatus::local().singlePlayer() && cls.state == ca_connected &&
-           cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] > 0;
+    return vr_bullettime_enabled.value != 0.f && svstatus::local().singlePlayer() && signedOn() && !cl.intermission &&
+           cl.stats[STAT_HEALTH] > 0;
 }
 
 void playSound(const Tunable& name)
@@ -854,6 +860,10 @@ void advance(double dt)
     {
         stop(true);
     }
+    // Loading is not elapsed play time. In particular don't earn or refill
+    // the loaded edict's meter before its active/cooldown state is restored.
+    if (!signedOn())
+        return;
     readMeter();
     earn();
     const float step = static_cast<float>(dt);
@@ -1101,6 +1111,26 @@ Look look()
         l.tint = glm::clamp(glm::vec3{r, g, b}, glm::vec3{0.f}, glm::vec3{2.f});
     }
     return l;
+}
+
+void saveControls(savefx::Writer& w)
+{
+    w.u8(state.active);
+    w.f32(state.cooldown);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto  active   = r.u8();
+    const float cooldown = r.f32();
+    if (!r.ok || active > 1 || !(cooldown >= 0.f && cooldown < 1e7f))
+        return;
+    state         = BullettimeState{};
+    state.written = -1.f;
+    readMeter(); // spent belongs to the loaded player edict
+    state.active   = active && inGame() && state.level > 0.f;
+    state.look     = state.active ? 1.f : 0.f;
+    state.cooldown = cooldown;
 }
 
 } // namespace qvr::bullettime

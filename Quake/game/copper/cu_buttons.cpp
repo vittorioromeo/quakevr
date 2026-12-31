@@ -188,14 +188,6 @@ void cu_button_killed ()
 	qc::cu_button_fire ();
 }
 
-// copper/cu_buttons.qc:158
-void cu_button_force (Ent cu_b)
-{
-	QCPP_FN (cu_button_force);
-	cu_b.set (&qfields::enemy, G->self);
-	qc::cu_SUB_CallAsSelf (game::Fn (fnum::cu_button_fire), cu_b);
-}
-
 // copper/cu_buttons.qc:164
 void cu_button_sounds (Ent self)
 {

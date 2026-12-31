@@ -56,23 +56,6 @@ void ad_precache_poisongibs ()
 	bi::precache_model (QS (qk::ad_GIB5_POISON));
 }
 
-// ad/ad_ai_gibs.qc:153
-void ad_precache_bloodgibs ()
-{
-	QCPP_FN (ad_precache_bloodgibs);
-	G->ad_gibblood = 1.0f;
-	// New gib - arm/leg
-	bi::precache_model (QS (qk::ad_GIB1_BLOOD));
-	// New gib - body
-	bi::precache_model (QS (qk::ad_GIB2_BLOOD));
-	// New gib - slice
-	bi::precache_model (QS (qk::ad_GIB3_BLOOD));
-	// New gib - small chunk/ball
-	bi::precache_model (QS (qk::ad_GIB4_BLOOD));
-	// New gib - large chunk/ball
-	bi::precache_model (QS (qk::ad_GIB5_BLOOD));
-}
-
 // ad/ad_ai_gibs.qc:164
 float ad_check_gibsound (float ad_gibsound)
 {

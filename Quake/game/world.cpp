@@ -33,19 +33,6 @@ using game::Str;
 namespace qc
 {
 
-// world.qc:2
-void main_ ()
-{
-	QCPP_FN (main);
-	bi::dprint (QS ("main function\n"));
-	bi::precache_sound (QS ("misc/menu1.wav"));
-	bi::precache_sound (QS ("misc/menu2.wav"));
-	bi::precache_sound (QS ("misc/menu3.wav"));
-	bi::precache_sound (QS ("ambience/water1.wav"));
-	bi::precache_sound (QS ("ambience/wind2.wav"));
-	bi::precache_sound (QS ("items/inv3.wav"));
-}
-
 // world.qc:178
 void VR_World_Precache ()
 {

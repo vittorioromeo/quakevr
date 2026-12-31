@@ -6,7 +6,7 @@
 //   vr_dump list <file>                    all of them with their sizes and hashes
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
 //   vr_vk_lose [<a pass's name>]            the core told that the device was lost (no GPU is hung), with such a pass open: its report, then the end
-//   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
+//   vr_vk_memory [list]                    the memory in play, then after vk_trim: the same at the same map, or something leaks; each image and buffer
 //   vr_vk_memory targets                   live render targets and the frames they were created in, without readback
 //   vr_vk_samplers                         what the settings' samplers mean now: qvk_sampler_settings as applied
 // A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name, "<name>#new" of these
@@ -453,6 +453,11 @@ static void Memory_f (void)
 				Con_Printf ("target %s: %dx%d id %u made %llu\n", s->name, s->desc.width, s->desc.height, i.id, (unsigned long long) s->madeframe);
 		return;
 	}
+	n = vk_memory_count ();
+	Con_Printf ("in play: %u pieces, %llu bytes in use, %u blocks of %llu bytes, %u allocations so far\n", n.pieces, (unsigned long long) n.usedbytes,
+				n.blocks, (unsigned long long) n.blockbytes, n.allocations);
+	Con_Printf ("a frame's own memory at most: %u KB of uploads, %u KB of the GPU's\n", vk_ring_most[0] >> 10, vk_ring_most[1] >> 10);
+	vk_ring_most[0] = vk_ring_most[1] = 0;
 	vk_trim ();
 	n = vk_memory_count ();
 	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "list"))

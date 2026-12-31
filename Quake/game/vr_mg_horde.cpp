@@ -1742,37 +1742,6 @@ void horde_manager (Ent self)
 	self.set (&qfields::wave, 0.0f);
 }
 
-// vr_mg_horde.qc:1675
-void MGH_PowerupFade (Ent self)
-{
-	QCPP_FN (MGH_PowerupFade);
-	if (self->alpha > 0.0f)
-	{
-		self.set (&qfields::alpha, self->alpha - (0.25f * G->frametime));
-		// think next frame
-		self.set (&qfields::nextthink, G->time);
-		return;
-	}
-	qc::VR_Carry_Forget (self);
-	bi::remove (self);
-}
-
-// vr_mg_horde.qc:1688
-void MGH_horde_powerup_think (Ent self)
-{
-	QCPP_FN (MGH_horde_powerup_think);
-	if (self->velocity.z < 0.0f)
-	{
-		bi::dprint (QS ("WARNING: Powerup fell out of world. Remove\n"));
-		qc::VR_Carry_Forget (self);
-		bi::remove (self);
-		return;
-	}
-	self.set (&qfields::alpha, 1.0f);
-	self.set (&qfields::think, game::Fn (fnum::MGH_PowerupFade));
-	self.set (&qfields::nextthink, G->time);
-}
-
 // vr_mg_horde.qc:1703
 void MGH_horde_spawn_powerup ()
 {

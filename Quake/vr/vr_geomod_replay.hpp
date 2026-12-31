@@ -28,6 +28,8 @@ struct WorldOps
     DoorReport (*doors)();
     int (*records)();
     void (*printStats)();
+    void (*joinStage)(); // geomod::joinStage, previewRunning
+    bool (*previewRunning)();
 };
 const WorldOps& runtime();
 #if !defined(QVR_CLIENT_TU)

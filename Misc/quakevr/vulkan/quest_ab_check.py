@@ -169,6 +169,40 @@ I/VrApi ( 17): FPS=72/72,CPU4/GPU=4/3,2361/545MHz,App=6.0ms
                 self.fail("continued after GPU setting failed")
             self.assertEqual(props, saved)
 
+    def test_waiting_prompt(self):
+        for prompt in ("", "* Hist  #0: ActivityRecord{fe5b35d u0 com.oculus.os.vrusb/.USBDebuggingAlertActivity t25164}"):
+            def shell(cmd):
+                return "Quest 3" if "ro.product.model" in cmd else prompt if "USBDebugging" in cmd else ""
+            with patch.object(ab.q, "sh", shell), patch.object(ab, "front", return_value=""), patch.object(ab, "spent", return_value=""):
+                self.assertEqual("USB debugging" in ab.usable("Quest 3"), bool(prompt))
+
+    def test_cold_launches(self):
+        taken = "I/QuakeVR ( 17): vk: the pipelines' file /sdcard/a.bin (900 KB) is taken\n"
+        other = "I/QuakeVR ( 17): vk: the pipelines' file /sdcard/a.bin is another driver's, other shaders' or broken\n"
+        made = "I/QuakeVR ( 17): vk: 15 pipelines are being made (start; 0 are there already)\n"
+        for log, cold in ((taken + made, False), (other + made, True), (made, True), ("I/QuakeVR ( 17): OpenGL ES 3.2\n", False)):
+            with patch("builtins.open", mock_open(read_data=log)):
+                self.assertEqual(ab.started_cold("run"), cold)
+                self.assertEqual(ab.has_compiled("run", 9000, 9050), cold)
+        with patch("builtins.open", mock_open(read_data=taken + made)):  # (a file that a crash left half full is taken as well)
+            self.assertTrue(ab.has_compiled("run", 4000, 9000))
+        with patch("builtins.open", mock_open(read_data="I/QuakeVR ( 17): OpenGL ES 3.2\n")):
+            self.assertFalse(ab.has_compiled("run", 0, 0))
+
+    def test_pipelines_files(self):
+        mine = ab.pipelines_file("0" * 32)
+        old = [ab.pipelines_file("1" * 32), ab.pipelines_file("2" * 32) + ".new"]
+        gone = []
+
+        def shell(cmd):
+            if cmd.startswith("find "):
+                self.assertIn("-mtime +0", cmd)
+                return "\n".join([mine, *old, f"{ab.q.DEV}/qab_notes.bin"])
+            gone.append(cmd)
+        with patch.object(ab.q, "sh", shell):
+            ab.forget_pipelines([mine])
+        self.assertEqual(gone, ["rm -f " + path for path in old])
+
 
 if __name__ == "__main__":
     unittest.main()

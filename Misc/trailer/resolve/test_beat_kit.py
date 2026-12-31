@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 spec = importlib.util.spec_from_file_location("kit", Path(__file__).with_name("QVR Beat Kit.py"))
 kit = importlib.util.module_from_spec(spec)
@@ -10,6 +10,28 @@ spec.loader.exec_module(kit)
 
 
 class BeatTest(unittest.TestCase):
+    def test_edit_page_notified_after_graph_and_history_changes(self):
+        for mode in ("Both", "Shake", "Clear", "Remove", "Undo", "Redo"):
+            with self.subTest(mode=mode):
+                comp = Mock()
+                events = []
+                action = "history" if mode in ("Undo", "Redo") else "edit_graph"
+
+                def edit(*args):
+                    comp.SetAttrs.assert_not_called()
+                    return events
+
+                with patch.object(kit, action, side_effect=edit):
+                    self.assertIs(kit.apply(comp, 113, mode), events)
+                comp.SetAttrs.assert_called_once_with({"COMPB_Modified": True})
+
+    def test_rejected_action_does_not_mark_composition_modified(self):
+        comp = Mock()
+        comp.GetToolList.return_value = {}
+        with self.assertRaisesRegex(ValueError, "MediaOut"):
+            kit.apply(comp, 113, "Both")
+        comp.SetAttrs.assert_not_called()
+
     def test_compound_uses_outer_range(self):
         item = Mock()
         item.GetMediaPoolItem.return_value.GetClipProperty.return_value = "Compound Clip"

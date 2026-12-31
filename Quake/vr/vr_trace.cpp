@@ -25,6 +25,7 @@
 #include "vr_profile.h"
 #include "vr_hull.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_brushes.hpp"
 #include "vr_entlists.hpp"
@@ -371,6 +372,11 @@ trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, 
         return tr;
     }
     return withBrushEntities(tr, start, end, ownFiles, skipA, skipB, hitEntity);
+}
+
+WorldKey worldKey()
+{
+    return {geomod::version(), brushes::worldPieceSerial(), geomodnet::worldTraceMeetsPieces()};
 }
 
 trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)

@@ -363,6 +363,7 @@ vr_pickup_test   28       vr_fgaim_test.cpp                 gripgrab (map vrtuto
 vr_pickup_test   29       vr_fgaim_test.cpp                 gripgrab, live: the shelf kit pulled by the grip, caught with the grip kept closed (as 27; the same script)
 vr_pickup_test   30       vr_fgaim_test.cpp                 gripgrab, live: ..., the grip opened after the flick and closed again as the kit arrives
 vr_pickup_test   31       vr_fgaim_test.cpp                 gripgrab, live: a kit in the hand's reach gripped, the shelf kit it aims at left alone
+vr_pickup_test   32       vr_itemrespawn_test.cpp           a map's taken items come back at their places as they were, with their physics, in co-op, deathmatch and alone: knocked away, force-grabbed, carried; on a lift; the Megahealth's rot; each co-op rule (map e2m1; VR_ItemRespawnTest_Start; Misc/quakevr/item_respawn_test.sh)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

@@ -332,22 +332,6 @@ static void cu_zombie_getupw_act (Ent self)
 	self.set (&qfields::cu_dmgtime, G->time + 1.5f);
 }
 
-// copper/cu_m_zombie.qc:468
-void cu_zombie_knockdown (Ent cu_zom)
-{
-	QCPP_FN (cu_zombie_knockdown);
-	int cu_oself = G->self.ofs ();
-	G->self = cu_zom;
-	if (E (G->self)->cu_pain_finished < G->time)
-	{
-		game::self ().set (&qfields::cu_pain_finished, G->time + 0.100000001f);
-	}
-	float t90 = qc::cu_not (E (G->self)->cu_customflags, qk::cu_CFL_INPAIN);
-	game::self ().set (&qfields::cu_customflags, t90);
-	QCALLD (E (G->self)->cu_th_pain, cu_oself, 50.0f);
-	G->self = Ent (cu_oself);
-}
-
 // copper/cu_m_zombie.qc:501
 void cu_zombie_pain (Ent self, Ent, float cu_take)
 {

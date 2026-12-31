@@ -46,6 +46,7 @@
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_box3d.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_climb.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_ropesim.hpp"
@@ -153,6 +154,7 @@ bool loadingSaveGame = false;
 // by VR_OnLoadGame). Load state of the main thread, emptied when used.
 struct SaveInfo
 {
+    za::Vector<za::String> world;  // by edict number, resolved after the map and its physics reset
     za::Vector<za::String> models; // [the saved .modelindex] its model's name ("": none; `// qvr_model` lines)
     za::Vector<za::String> sounds; // the saved sound precache list (`// qvr_sound` lines)
 };
@@ -1056,6 +1058,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     using qvr::progs::saveInfo;
     saveInfo.models.clear();
     saveInfo.sounds.clear();
+    saveInfo.world.clear();
     qvr::clientworld::notices().savedGame.clear();
     const char* line = ZA_STRSTR(text, "\n// qvr_save ");
     if (!line)
@@ -1072,6 +1075,12 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     unsigned int crc        = 0;
     char         build[128] = "?";
     sscanf(line, "// qvr_save %d progs %x build %127[^\r\n]", &format, &crc, build);
+    constexpr char prefix[] = "\n// qvrworld ";
+    for (const char* p = ZA_STRSTR(text, prefix); p; p = ZA_STRSTR(p + 1, prefix))
+    {
+        const char* at = p + sizeof(prefix) - 1;
+        saveInfo.world.pushBack(za::String{at, ZA_STRCSPN(at, "\r\n")});
+    }
     qvr::brushes::readSaveLines(text);     // (made again after the load: restoreAfterLoad)
     qvr::geomod::readSaveLines(text);      // (the carved world's boxes: set again after the brushes are back)
     qvr::shootlights::readSaveLines(text); // (the shot-out lamps: broken again after the load)
@@ -1514,6 +1523,11 @@ extern "C" void VR_OnLoadGame()
     qvr::brushes::restoreAfterLoad(); // (the saved game's brushes on their entities, their models by the names just bound)
     qvr::geomod::restoreAfterLoad(); // (the carved world: its boxes again, the world's collision without the promoted brushes)
     qvr::shootlights::restoreAfterLoad(); // (the saved game's shot-out lamps broken again)
+
+    qvr::geomoddoors::restoreDamage(qvr::progs::saveInfo.world);
+    for (const auto& line : qvr::progs::saveInfo.world)
+        qvr::box3d::restoreToolLine(line.cStr());
+    qvr::progs::saveInfo.world.clear();
 
     qvr::walltorch::restoreAfterLoad(); // the map's wall torches the save lacks (made with vr_walltorch 0, now on)
     qvr::permanent::restoreAfterLoad(); // the map's permanent entities added since the save (vr_permanent.cpp)

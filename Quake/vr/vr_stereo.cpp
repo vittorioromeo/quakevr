@@ -1541,6 +1541,12 @@ void hideEarly(const EyeFrame& f)
                                ? foveated::rateImageFlipped(v.eye, v.eyes, v.area, targetWidth, targetHeight, samples)
                                : be.eyeDensity(v.eye)
                          : foveated::rateImage(v.eye, v.eyes, v.width, v.height, targetWidth, targetHeight, samples);
+        // What no standalone preset draws has its pipelines made from the first frame on that does.
+        if (qvk_device()->tiler && ((direct && !v.rate.id) || eyecheck::way() != eyecheck::Way::Usual ||
+                                    vr_retro.value != 0.f || vr_retrolight.value != 0.f))
+        {
+            VR_WarmMobile();
+        }
     }
     const bool shot   = vr_eyeshot.value > 0.f;
     const bool withUi = !shot || vr_eyeshot.value >= 3.f; // (else after the picture was taken: shootEyes)
@@ -1618,17 +1624,17 @@ void hideEarly(const EyeFrame& f)
             showRates(one, f, QVK_EYES, images[eye], f.layer(eye), direct && be.eyeImagesFoveated());
         }
     }
+    for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture? Copied with what draws it)
+    {
+        // (a read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
+        const bool runtime = !be.eyeImagesOurs();
+        const int  y       = runtime ? f.imageHeight - f.shownHeight : 0;
+        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight, runtime);
+    }
     qvk_submit(QVK_EYES);
     if (shot)
     {
         shootEyes(views, count, f, images, resampled);
-    }
-    for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture?)
-    {
-        // (qvk_read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
-        const bool runtime = !be.eyeImagesOurs();
-        const int  y       = runtime ? f.imageHeight - f.shownHeight : 0;
-        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight, runtime);
     }
     for (int eye = 0; eye < 2; eye++) // (after the submit that draws them)
     {

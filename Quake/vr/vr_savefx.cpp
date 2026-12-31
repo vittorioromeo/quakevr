@@ -26,6 +26,9 @@
 #include "vr_amb_moss.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_grassburn.hpp"
+#include "vr_gear_net.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_player_controls.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 
@@ -187,7 +190,7 @@ namespace
 
 constexpr za::SizeT   LINE_CHARS = 4000; // base64 characters a line (a multiple of 4)
 constexpr const char* B64        = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-constexpr int         SECTIONS   = 5; // (tags 1..4)
+constexpr int         SECTIONS   = static_cast<int>(Section::Count);
 
 [[nodiscard]] int b64Value(const char c)
 {
@@ -227,6 +230,8 @@ struct SaveFx
     bool               suppressNext{false}; // (vr_savefx_test: the next save without its lines, as an older build's)
     // the save being loaded
     Phase              phase{Phase::None};
+    bool               gearPending{};
+    bool               controlsPending{};
     za::Vector<za::U8> staged;
     Span               spans[SECTIONS];
     char               map[64]{};
@@ -288,6 +293,29 @@ void buildLines()
         treeboughs::saveFx(w);
         section(fx.blob, Section::Boughs, bytes);
     }
+    // A cooperative checkpoint is shared and has no single local gear owner.
+    if (svstatus::local().singlePlayer())
+    {
+        for (const auto& control : controls)
+        {
+            if (!control.applies(flatplay::active()))
+                continue;
+            bytes.clear();
+            Writer w{bytes};
+            w.u8(1); // schema version, also keeps explicit off/zero values
+            control.save(w);
+            section(fx.blob, control.tag, bytes);
+        }
+        for (const auto& gear : gearNet::table)
+        {
+            if (!gear.state.save)
+                continue;
+            bytes.clear();
+            Writer w{bytes};
+            gear.state.save(w);
+            section(fx.blob, gear.state.section, bytes);
+        }
+    }
     if (fx.blob.empty())
     {
         return;
@@ -319,7 +347,9 @@ void buildLines()
 
 void drop()
 {
-    fx.phase = Phase::None;
+    fx.phase           = Phase::None;
+    fx.controlsPending = false;
+    fx.gearPending     = false;
     fx.staged.clear();
     for (Span& s : fx.spans)
     {
@@ -344,9 +374,11 @@ void onClientClear()
     fx.phase                = Phase::Armed;
     const double t0         = Sys_DoubleTime();
     const auto   hostStatus = qvr::svstatus::local();
-    const char*  at         = hostStatus.active ? hostStatus.mapName : "";
-    float        shift      = 0.f;
-    if (Reader r = take(Section::Grass, at, shift); r.ok && !grass::burnmap::loadFx(r))
+    fx.gearPending          = hostStatus.singlePlayer();
+    fx.controlsPending      = hostStatus.singlePlayer();
+    const char* at          = hostStatus.active ? hostStatus.mapName : "";
+    float       shift       = 0.f;
+    if (Reader r = take(Section::Grass, at, shift); r.ok && !grass::burnmap::loadFx(r, shift))
     {
         Con_Printf("savefx: the saved game's grass burns and cuts are cut short: not kept\n");
         grass::burnmap::clear();
@@ -649,6 +681,40 @@ Reader take(const Section s, const char* map, float& shift)
     return r;
 }
 
+void restoreControls()
+{
+    if (!fx.controlsPending)
+        return;
+    seat::withLocalSeat(0,
+                        [](const SeatCtx& ctx)
+    {
+        fx.controlsPending = false;
+        float shift{};
+        for (const auto& control : controls)
+        {
+            if (!control.applies(flatplay::active()))
+                continue;
+            if (Reader r = take(control.tag, ctx.client().mapname, shift); r.ok && r.u8() == 1)
+                control.restore(r);
+        }
+    });
+}
+
+void restoreGear(const SeatCtx& ctx)
+{
+    if (!fx.gearPending || !ctx.signedOn())
+        return;
+    fx.gearPending = false;
+    float shift{};
+    for (const auto& gear : gearNet::table)
+    {
+        if (!gear.state.restore)
+            continue;
+        if (Reader r = take(gear.state.section, ctx.client().mapname, shift); r.ok)
+            gear.state.restore(r);
+    }
+}
+
 void readSaveLines(const char* text)
 {
     drop();
@@ -683,7 +749,7 @@ void readSaveLines(const char* text)
     }
     if (fx.staged.size() < static_cast<za::SizeT>(count))
     {
-        Con_Printf("savefx: the saved game's grass, moss and cobweb marks are cut short: not kept\n");
+        Con_Printf("savefx: the saved game's client state is cut short: not kept\n");
         drop();
         return;
     }

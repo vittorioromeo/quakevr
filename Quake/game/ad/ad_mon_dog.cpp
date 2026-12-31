@@ -477,7 +477,6 @@ static constexpr game::Frame frames_ad_mon_dog[] = {
 	{fnum::ad_dog_leap4, 63, fnum::ad_dog_leap5}, // $leap4
 	{fnum::ad_dog_leap5, 64, fnum::ad_dog_leap6}, // $leap5
 	{fnum::ad_dog_leap6, 65, fnum::ad_dog_leap6, ad_dog_leap6_act}, // $leap6
-	{fnum::ad_dog_leap7, 66, fnum::ad_dog_leap8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $leap7
 	{fnum::ad_dog_leap8, 67, fnum::ad_dog_leap9, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $leap8
 	{fnum::ad_dog_leap9, 68, fnum::ad_dog_run1, [] (Ent self) { qc::ad_ai_resetangles (self); }}, // $leap9
 

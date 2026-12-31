@@ -75,7 +75,8 @@ struct LoadState
     int           pipelines     = 0;
     double        asked         = 0.0; // when they were asked for (Sys_DoubleTime)
     bool          warmedHalf    = false;
-    unsigned      warmedSamples = 0; // bit mask of queued sample counts
+    unsigned      warmedSamples = 0;     // bit mask of queued sample counts
+    bool          mobileToo     = false; // the group `mobile` queued with them
 };
 LoadState load;
 
@@ -454,6 +455,7 @@ extern "C" void VR_PipelinesStart(void)
 {
     const int warm     = COM_CheckParm("-vkwarm");
     load.warmedSamples = COM_CheckParm("-vkfullwarm") ? ~0u : 0u;
+    load.mobileToo     = !VR_Android() || load.warmedSamples;
     qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start", 0);
     load.warmedHalf = false;
     load.pipelines  = qvk_pipelines_left();
@@ -467,12 +469,18 @@ extern "C" void VR_PipelinesStart(void)
 // sample counts only when the player selects them, including both eye
 // layouts, post-processing and the direct paths. Sample counts are powers
 // of two, so each occupies one bit and reselecting it is free.
+// The group `mobile` holds what no standalone preset draws. A headset queues
+// it once a frame needs it (VR_WarmMobile), a PC under -vkmobile always.
 extern "C" void VR_WarmSamples(int samples)
 {
     if (samples > 0 && !(load.warmedSamples & static_cast<unsigned>(samples)))
     {
         load.warmedSamples |= static_cast<unsigned>(samples);
         qvk_pipelines_warm(qvk_pipelines_txt, "quest", samples);
+        if (load.mobileToo)
+        {
+            qvk_pipelines_warm(qvk_pipelines_txt, "mobile", samples);
+        }
     }
 }
 
@@ -480,8 +488,33 @@ extern "C" void VR_WarmHalfMotion()
 {
     if (!load.warmedHalf)
     {
-        load.warmedHalf = true;
-        qvk_pipelines_warm_half_motion(qvk_pipelines_txt);
+        load.warmedHalf  = true;
+        const bool tiler = qvk_device()->tiler;
+        qvk_pipelines_warm_half_motion(qvk_pipelines_txt, tiler ? "quest" : "play");
+        if (tiler && load.mobileToo)
+        {
+            qvk_pipelines_warm_half_motion(qvk_pipelines_txt, "mobile");
+        }
+    }
+}
+
+extern "C" void VR_WarmMobile(void)
+{
+    if (load.mobileToo)
+    {
+        return;
+    }
+    load.mobileToo = true;
+    for (unsigned samples = 1; samples <= load.warmedSamples; samples <<= 1)
+    {
+        if (load.warmedSamples & samples)
+        {
+            qvk_pipelines_warm(qvk_pipelines_txt, "mobile", static_cast<int>(samples));
+        }
+    }
+    if (load.warmedHalf)
+    {
+        qvk_pipelines_warm_half_motion(qvk_pipelines_txt, "mobile");
     }
 }
 
@@ -493,13 +526,18 @@ extern "C" int VR_PipelinesPending(void)
         VR_GPUStep("pipelines: done in %.0f ms", (Sys_DoubleTime() - load.asked) * 1000.0);
         if ((qvr::vr_xr_spacewarp.value || qvr::vr_spacewarp_test.value) && !qvr::vr_taa.value)
             VR_WarmHalfMotion();
-        if (qvk_device()->tiler && load.warmedSamples != ~0u)
+        if (!qvk_device()->tiler)
+        {
+            qvk_pipelines_warm(qvk_pipelines_txt, "play", 0);
+        }
+        else if (load.warmedSamples != ~0u)
         {
             VR_WarmSamples(1);
         }
         else
         {
-            qvk_pipelines_warm(qvk_pipelines_txt, qvk_device()->tiler ? "quest" : "play", 0);
+            qvk_pipelines_warm(qvk_pipelines_txt, "quest", 0);
+            qvk_pipelines_warm(qvk_pipelines_txt, "mobile", 0);
         }
         if (load.firstShown)
         {

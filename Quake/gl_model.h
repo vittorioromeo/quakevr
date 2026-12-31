@@ -178,6 +178,7 @@ typedef struct msurface_s
 	short		light_s, light_t;	// gl lightmap coordinates
 
 	byte		styles[MAXLIGHTMAPS];
+	int			lightofs;		// QVR: sample index in the owning BSP's lighting lump, -1 if unlit
 	byte		*samples;			// [numstyles*surfsize]
 	byte		*luxsamples;		// QVR: the light's directions (.lux, deluxemaps): [numstyles*surfsize*3], or NULL
 
@@ -540,6 +541,7 @@ typedef struct qmodel_s
 
 	byte		*visdata;
 	int			visdatasize;	// QVR: its bytes (Mod_DecompressVis reads no further: a map's last rows can be cut short)
+	int			numlightsamples; // QVR: RGB triples in lightdata and, when present, luxdata
 	byte		*lightdata;
 	byte		*luxdata;	// QVR: the light's directions at each luxel (a .lux beside the .lit; deluxemaps), or NULL
 	char		*entities;
@@ -587,6 +589,7 @@ typedef struct qmodel_s
 //============================================================================
 
 void	Mod_Init (void);
+byte	*Mod_BindSurfaceLighting (const qmodel_t *model, msurface_t *surf); // QVR: checked BSP light and direction samples
 void	Mod_ClearAll (void);
 void	Mod_ResetAll (void); // for gamedir changes (Host_Game_f)
 qmodel_t *Mod_ForName (const char *name, qboolean crash);

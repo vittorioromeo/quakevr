@@ -859,10 +859,6 @@ bool makeModel(qmodel_t* mod)
 
 void prepare()
 {
-    if (vr_agarmor.value == 0.f)
-    {
-        return;
-    }
     const clientseat_t* net = seat::netIfMade(thisSeat().index);
     if (!net || !net->cstate.worldmodel)
     {

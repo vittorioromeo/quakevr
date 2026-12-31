@@ -217,6 +217,10 @@ Nothing here was timed. Recommend one Tracy session on the Quest first, then fix
     once those sessions are done. S/M
 93. **Dead code of the imported mods and of Ironwail.** Recommend: leave it; it costs almost nothing, old saves may name some
     of it, and cutting Ironwail's makes later merges harder. -
+    **Done for the mods' game code, 2026-12-31** (the author's decision): 337 functions and 351 frame rows of `Quake/game`
+    that nothing reached are gone, each one's number kept free (`QCPP_UNUSED`). Still there: 73 that the original games'
+    progs have too (a custom map's key can name one: ROUND30.md, deadgame), Copper's own versions of 40
+    monsters, items and weapons (a typed `cu_` name spawns them), chaos mode's 7 functions (planned), Ironwail's code.
 94. **A few documents describe things that are gone** (pmtrace scripts, `vr_pmove_own`, retired settings). Recommend: correct
     them. S
 

@@ -49,9 +49,12 @@
 #include "vr_profile.hpp"
 #include "vr_api_core.h"
 #include "vr_geomod_index.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_shootlights.hpp"
+#include "vr_box3d.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 
@@ -382,17 +385,17 @@ void refreshEntities()
 }
 
 // World brush i's model (0: the world's own; else the static brush entity's submodel, refreshEntities').
-[[nodiscard]] int modelOfBrush(int i)
+[[nodiscard]] int modelOfBrush(int i, const EntityList& ents = state)
 {
-    const za::SizeT at = static_cast<za::SizeT>(i - state.worldCount);
-    return i >= state.worldCount && at < state.brushSub.size() ? state.brushSub[at] : 0;
+    const za::SizeT at = static_cast<za::SizeT>(i - ents.worldCount);
+    return i >= ents.worldCount && at < ents.brushSub.size() ? ents.brushSub[at] : 0;
 }
 
 // Submodel `sub`'s pieces are ghosts (a func_illusionary's).
-[[nodiscard]] bool entityGhost(int sub)
+[[nodiscard]] bool entityGhost(int sub, const EntityList& ents = state)
 {
-    return sub > 0 && static_cast<za::SizeT>(sub) < state.entKind.size() &&
-           state.entKind[static_cast<za::SizeT>(sub)] == entGhost;
+    return sub > 0 && static_cast<za::SizeT>(sub) < ents.entKind.size() &&
+           ents.entKind[static_cast<za::SizeT>(sub)] == entGhost;
 }
 
 // World brush i is met by the collision's carve (hull::setCarved): the world's, a solid entity's (a ghost's never).
@@ -966,10 +969,9 @@ void alignTo(brushes::Face& f, const msurface_t& s)
 // False: it has no faces, or it is a sliver (geomodbridge: a leaf of no volume, or one under 4 faces with area -- the
 // rest dropped as areas of nothing -- bounds nothing: clipped to the carve's box it became the whole box below its one
 // face; vrstart's bridge, a flat leaf under a plank, grew a cube of planks where the rocket hit).
-bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
+bool worldBrush(int i, int model, brushes::Brush& out, int& contents, char (&tex)[16])
 {
-    out                      = brushes::Brush{};
-    const int          model = modelOfBrush(i);
+    out = brushes::Brush{};
     za::Vector<za::U8> matched;
     double             mainArea = -1.0;
     tex[0]                      = '\0';
@@ -1276,7 +1278,7 @@ int outsidePieces(const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTe
 }
 
 // The world brushes meeting a box (the sky's left out): promoted there.
-void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
+void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out, const EntityList& ents = state)
 {
     hull::worldSolidsMeeting(0,
                              hull::worldSolidCount(),
@@ -1290,15 +1292,15 @@ void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
         }
     });
     // geomodents: the static brush entities' brushes after them (refreshEntities' list; the sky's left out too)
-    hull::worldSolidsMeeting(state.worldCount,
-                             state.worldCount + static_cast<int>(state.brushSub.size()),
+    hull::worldSolidsMeeting(ents.worldCount,
+                             ents.worldCount + static_cast<int>(ents.brushSub.size()),
                              lo,
                              hi,
                              [&](int i)
     {
         int        contents = 0;
         glm::dvec3 blo{}, bhi{};
-        if (state.brushSub[static_cast<za::SizeT>(i - state.worldCount)] != 0 &&
+        if (ents.brushSub[static_cast<za::SizeT>(i - ents.worldCount)] != 0 &&
             hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
             contents == CONTENTS_SOLID)
         {
@@ -1677,21 +1679,27 @@ void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
 // World brush i's pieces inside lo..hi (clipped to the box and the map's, split by the world's looks, less the earlier
 // boxes, split at the protected zones' cores, fitted to a brush's planes) into `out`; how many of them are bedrock.
 // Pure data: any thread (promote's pool).
-int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
+int piecesOf(int                         i,
+             const EntityList&           ents,
+             bool                        insides,
+             const glm::dvec3&           lo,
+             const glm::dvec3&           hi,
+             const char*                 rockTex,
+             za::Vector<brushes::Brush>& out)
 {
     brushes::Brush b;
     int            contents = 0;
     char           tex[16]{};
     int            rocks = 0;
-    const int      model = modelOfBrush(i); // (geomodents: 0 the world's, else a static brush entity's)
-    if (!worldBrush(i, b, contents, tex))
+    const int      model = modelOfBrush(i, ents); // (geomodents: 0 the world's, else a static brush entity's)
+    if (!worldBrush(i, model, b, contents, tex))
     {
         return 0;
     }
     const brushes::Brush whole = b; // (geomodprotect: its open faces, its core's depth)
     // Every face cut inside the solid below (the box's, the looks' and the fit's splits, the earlier boxes', the core's
     // layer) the main texture's inside (geomodinsides: insideTexture; the wall's own faces keep theirs).
-    const char* inner = insideTexture(tex);
+    const char* inner = insideTexture(tex, insides);
     // Clipped to the box and the map's box (outside it: outsidePieces' bedrock).
     glm::dvec3 clo = lo, chi = hi, mlo{}, mhi{};
     if (mapBox(mlo, mhi))
@@ -1775,7 +1783,7 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
             {
                 coreLook(piece, open);
             }
-            piece.group = model != 0 ? entityGroup(model, isCore, entityGhost(model))
+            piece.group = model != 0 ? entityGroup(model, isCore, entityGhost(model, ents))
                           : rock     ? bedrockGroup
                           : isCore   ? coreGroup
                                      : worldGroup;
@@ -1792,6 +1800,10 @@ jobs::Site promoteSite{"geomod promote"}; // seat-shared: a parallelFor site (vr
 // a frame, then shown with the box applied at once.
 struct Staged
 {
+    bool                                   predicted{};
+    EntityList                             entities; // private until the actual hit confirms the static submodels
+    unsigned                               marks{};
+    bool                                   insides{};
     Preview*                               preview{};
     glm::dvec3                             lo{0.0}, hi{0.0};
     za::Vector<int>                        met;
@@ -1817,12 +1829,12 @@ void prepare()
     startClassify();
 }
 
-bool previewRunning()
+bool stagedPreviewRunning()
 {
     return staged.preview && staged.job.valid() && !staged.job.ready();
 }
 
-void joinStage(Preview* retiring)
+void joinStaged(Preview* retiring)
 {
     if (staged.job.valid())
     {
@@ -1834,7 +1846,7 @@ void joinStage(Preview* retiring)
 
 void joinHullReaders()
 {
-    joinStage();
+    joinStaged();
     if (preparing.job.valid())
     {
         preparing.job.wait(); // (its result stays for adopt, or the reset drops it)
@@ -1852,7 +1864,31 @@ bool classified()
     return preparing.job.valid() || !state.kind.empty();
 }
 
-bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
+namespace
+{
+void postCollision(const Staged& g)
+{
+    // The collision's carve after it: the promoted brushes with the met ones (addPromoted's order), the boxes with it.
+    za::Vector<int> promoted = carveIndex.promoted;
+    for (const int i : g.met)
+    {
+        bool has = !collides(i); // (addPromoted's rule: a ghost's brush is not in the collision's carve)
+        for (const int q : promoted)
+        {
+            has = has || q == i;
+        }
+        if (!has)
+        {
+            promoted.pushBack(i);
+        }
+    }
+    za::Vector<glm::dvec3> boxes = carveIndex.boxes;
+    boxes.pushBack(g.lo);
+    boxes.pushBack(g.hi);
+    hull::postCarved(promoted, boxes);
+}
+
+bool startPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview, bool predicted)
 {
     QVR_PROFILE("crater stage");
     cancelStaged(true);
@@ -1871,34 +1907,29 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
     state.coreDepth    = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
     Staged& g          = staged;
     g                  = Staged{};
-    carveIndex.staging = true;
+    carveIndex.staging = !predicted;
+    g.predicted        = predicted;
+    g.marks            = geomodtex::generation();
+    g.insides          = vr_geomod_insides.value != 0.f;
     g.lo               = lo;
     g.hi               = hi;
-    refreshEntities(); // (geomodents: the static brush entities there now; the pool reads the list)
-    brushesIn(lo, hi, g.met);
+    if (predicted)
+        g.entities = readEntities();
+    else
+        refreshEntities();
+    brushesIn(lo, hi, g.met, predicted ? g.entities : state);
+    if (predicted && (g.met.size() < 12 || g.met.size() > Preview::directLimit))
+    {
+        cancelStaged();
+        return false;
+    }
     nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
     g.rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
     (void)brushes::defaultTexture();
     g.each.resize(g.met.size());
     g.rocks.resize(g.met.size(), 0);
-    // The collision's carve after it: the promoted brushes with the met ones (addPromoted's order), the boxes with it.
-    za::Vector<int> promoted = carveIndex.promoted;
-    for (const int i : g.met)
-    {
-        bool has = !collides(i); // (addPromoted's rule: a ghost's brush is not in the collision's carve)
-        for (const int q : promoted)
-        {
-            has = has || q == i;
-        }
-        if (!has)
-        {
-            promoted.pushBack(i);
-        }
-    }
-    za::Vector<glm::dvec3> boxes = carveIndex.boxes;
-    boxes.pushBack(lo);
-    boxes.pushBack(hi);
-    hull::postCarved(promoted, boxes);
+    if (!predicted)
+        postCollision(g);
     // Tiny promotions often finish on the impact tick already. Bound both the snapshot and
     // the speculative work on more crowded walls, including zones which split a brush many ways.
     if (preview && g.met.size() > 4 && g.met.size() <= Preview::directLimit && nearSurfaces.list.size() <= 1024)
@@ -1919,11 +1950,17 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
                 if (before != preview->textures.items.size())
                     brushes::noteTexture(insideTexture(name), preview->textures);
             }
-            g.preview = preview;
+            g.preview        = preview;
+            preview->insides = g.insides;
             // Multiplayer still needs the individual promotion, merge and cut journals.
             preview->direct = svs.maxclients == 1;
             preview->capture(lo, hi);
         }
+    }
+    if (predicted && (!g.preview || !g.preview->direct))
+    {
+        cancelStaged();
+        return false;
     }
     // geomodperf2: each world brush's pieces made on the job pool (pure data: the world's brushes and surfaces, the
     // boxes; each brush's own list), then taken in the brushes' order: the same pieces whatever ran where. geomodperf3:
@@ -1939,7 +1976,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
         {
             for (za::SizeT k = begin; k < end; ++k)
             {
-                j.rocks[k] = piecesOf(j.met[k], j.lo, j.hi, j.rockTex, j.each[k]);
+                j.rocks[k] = piecesOf(j.met[k], j.predicted ? j.entities : state, j.insides, j.lo, j.hi, j.rockTex, j.each[k]);
             }
         });
         for (auto& list : j.each)
@@ -1953,6 +1990,65 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
     return true;
 }
 
+double protectionRadius()
+{
+    return vr_geomod_protect.value != 0.f && !extreme()
+               ? za::max(0.0, static_cast<double>(vr_geomod_protect_radius.value))
+               : -2.0;
+}
+} // namespace
+
+bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
+{
+    return startPromotion(lo, hi, preview, false);
+}
+
+bool predictPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview& preview)
+{
+    if (carveIndex.staging || staged.predicted || !serverReady() ||
+        (preparing.job.valid() ? !preparing.job.ready() : state.kind.empty()))
+        return false;
+    return startPromotion(lo, hi, &preview, true);
+}
+
+void discardPrediction()
+{
+    if (staged.predicted)
+        cancelStaged();
+}
+
+bool acceptPromotion(Preview& preview)
+{
+    Staged& g = staged;
+    if (!g.predicted || g.preview != &preview || !g.job.ready() || !preview.unchanged() || !preview.current() ||
+        preview.finalPieces.made.empty() || svs.maxclients != 1 || g.marks != geomodtex::generation() ||
+        g.insides != (vr_geomod_insides.value != 0.f) || g.rockTex != bedrockTexture() ||
+        state.zonesRadius != protectionRadius() ||
+        state.coreDepth != za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value)))
+        return false;
+
+    // A submodel may have disappeared or changed solidity in flight. Validate the
+    // ordered gather and group inputs before touching the live ownership table.
+    EntityList      now = readEntities();
+    za::Vector<int> met;
+    brushesIn(g.lo, g.hi, met, now);
+    if (met.size() != g.met.size())
+        return false;
+    for (za::SizeT i = 0; i < met.size(); ++i)
+    {
+        const int model = modelOfBrush(met[i], now);
+        if (met[i] != g.met[i] || model != modelOfBrush(met[i], g.entities) ||
+            entityGhost(model, now) != entityGhost(model, g.entities))
+            return false;
+    }
+    static_cast<EntityList&>(state) = ZA_MOVE(now);
+    g.predicted                     = false;
+    preview.fromFlight              = true;
+    carveIndex.staging              = true;
+    postCollision(g);
+    return true;
+}
+
 namespace
 {
 Preview::Result publishFinal(Preview& p, za::SizeT count, double budgetMs, double until)
@@ -1963,10 +2059,13 @@ Preview::Result publishFinal(Preview& p, za::SizeT count, double budgetMs, doubl
         count + brushes::count() > static_cast<za::SizeT>(geomodnet::carveRoom()) ||
         swap.made.size() + brushes::count() > static_cast<za::SizeT>(geomodnet::carveRoom()))
         return Result::Fallback;
+    // Installing the ready set is atomic. Leave about 4 us per brush on the
+    // impact tick or publish next tick, keeping this tick's uploads and group job.
+    const double reserve = p.fromFlight && swap.ids.empty() ? 0.000004 * swap.made.size() : 0.0;
     if (swap.ids.empty() && !brushes::beginPrepared(swap))
         return Result::Fallback;
     if (!brushes::swapPrepare(swap, budgetMs, until) ||
-        (budgetMs < 1e9 && (!hull::carvedReady() || (until > 0.0 && Sys_DoubleTime() >= until))))
+        (budgetMs < 1e9 && (!hull::carvedReady() || (until > 0.0 && Sys_DoubleTime() + reserve >= until))))
         return Result::Waiting;
     return brushes::publishPrepared(swap) ? Result::Published : Result::Fallback;
 }
@@ -2141,7 +2240,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
 void cancelStaged(bool removePieces)
 {
     Staged& g = staged;
-    if (!carveIndex.staging)
+    if (!carveIndex.staging && !g.predicted)
     {
         return;
     }
@@ -2175,7 +2274,7 @@ void protectProbe(const glm::dvec3& p)
     (void)protectedZones();
     brushes::Brush whole;
     char           tex[16]{};
-    (void)worldBrush(i, whole, contents, tex);
+    (void)worldBrush(i, modelOfBrush(i), whole, contents, tex);
     za::Vector<deform::FacetPlane> open;
     bool                           thin  = false;
     const double                   depth = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
@@ -2212,9 +2311,7 @@ void protectProbe(const glm::dvec3& p)
 const za::Vector<ProtectZone>& protectedZones()
 {
     const qmodel_t* w      = world();
-    const double    radius = vr_geomod_protect.value != 0.f && !extreme() // (Unrestricted, vr_geomod 2: none)
-                                 ? za::max(0.0, static_cast<double>(vr_geomod_protect_radius.value))
-                                 : -2.0; // (off: none)
+    const double    radius = protectionRadius();
     if (w != state.zonesWorld || radius != state.zonesRadius)
     {
         cancelStaged(); // (the pool reads them)
@@ -2497,6 +2594,8 @@ const char* saveLines(const char* prefix)
         }
         saveText += "\n";
     }
+    box3d::appendSaveLines(saveText);
+    geomoddoors::appendSaveLines(saveText);
     geomodwater::appendSaveLines(saveText);
     shootlights::appendSaveLines(saveText); // (the shot-out lamps: vr_shootlights.cpp)
     return saveText.cStr();

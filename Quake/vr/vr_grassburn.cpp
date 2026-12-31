@@ -80,7 +80,7 @@ struct BurnChunk
     za::Array<za::U8, CHUNK_CELLS> dyn{};
     za::Array<za::U8, CHUNK_CELLS> fixed{};
     za::Array<za::U8, CHUNK_CELLS> cut{};
-    za::Array<za::U8, CHUNK_CELLS> heat{}; // alight: 255 as it catches to 0 (not saved)
+    za::Array<za::U8, CHUNK_CELLS> heat{}; // alight: 255 as it catches to 0 (rebuilt from the hot cells)
     bool                           hasFixed{false};
 };
 
@@ -1007,9 +1007,18 @@ void saveFx(savefx::Writer& w)
             w.packed(c.cut.data(), CHUNK_CELLS);
         }
     }
+    // Optional tail. Older readers stop after the chunks. Keep each
+    // ignition time, including cells waiting for the blast front.
+    w.u32(static_cast<za::U32>(burns.hot.size()));
+    for (const HotCell& h : burns.hot)
+    {
+        w.u64(h.key);
+        w.u32(h.cell);
+        w.f32(static_cast<float>(h.at));
+    }
 }
 
-bool loadFx(savefx::Reader& r)
+bool loadFx(savefx::Reader& r, float shift)
 {
     const za::U32 count = r.u32();
     if (!r.ok || count > 65536u)
@@ -1036,6 +1045,20 @@ bool loadFx(savefx::Reader& r)
             c.cut[i] = za::max(c.cut[i], cuts[i]);
         }
         markDirty(keyOf(cx, cy));
+    }
+    if (r.p < r.end)
+    {
+        const auto hot = r.u32();
+        if (!r.ok || hot > HOT_MOST)
+            return false;
+        for (za::U32 i = 0; i < hot; ++i)
+        {
+            HotCell h{r.u64(), r.u32(), r.f32() + shift};
+            if (!r.ok || h.cell >= CHUNK_CELLS || !(h.at >= -1 && h.at < 1e10))
+                return false;
+            if (find(h.key))
+                burns.hot.pushBack(h);
+        }
     }
     countCells();
     return true;
@@ -1509,7 +1532,7 @@ void burnHere_f()
 }
 
 // vr_grass_fire_info: the explosions' fires this map (mp_grassfire: the same on every player's machine; a saved game
-// loaded mid-burn: the burn whole, nothing alight).
+// loaded mid-burn: the front continues).
 void fireInfo_f()
 {
     const Stats& s = burns.stats;
@@ -1539,10 +1562,10 @@ int textureDiffers(int& compared, const SeatCtx& ctx)
 
 void init()
 {
-    Cmd_AddCommand("vr_grass_burn_test", burnTest_f);   // vr_grass_burn_test [map]
-    Cmd_AddCommand("vr_grass_burn_here", burnHere_f);   // vr_grass_burn_here [scale]
-    Cmd_AddCommand("vr_grass_burn_clear", clear); // every burn gone
-    Cmd_AddCommand("vr_grass_fire_info", fireInfo_f);   // the explosions' fires this map, summed
+    Cmd_AddCommand("vr_grass_burn_test", burnTest_f); // vr_grass_burn_test [map]
+    Cmd_AddCommand("vr_grass_burn_here", burnHere_f); // vr_grass_burn_here [scale]
+    Cmd_AddCommand("vr_grass_burn_clear", clear);     // every burn gone
+    Cmd_AddCommand("vr_grass_fire_info", fireInfo_f); // the explosions' fires this map, summed
 }
 
 void testFrame()

@@ -96,6 +96,13 @@
 #include <stdio.h>
 #include "vr_geom.hpp"
 #include "vr_toolgun_geometry.hpp"
+#include "vr_pickup_pose.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_misc_i.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_misc_i.hpp"
 #include "vr_trace_client.hpp"
 
 #include "vr_api_phys.h"   // (VR_GeomodClipEntity)
@@ -612,6 +619,39 @@ bool flatNudge(float push, float turn)
     return true;
 }
 
+// Never run a spawn function to measure a preview. The selected model and
+// pickup rules give us its draw transform without allocating a server edict.
+static glm::vec3 itemPreview(const Selection& sel, const qmodel_t& model)
+{
+    auto& vr           = seatGhosts().transform;
+    vr                 = {};
+    const glm::vec3 lo = geom::vec(model.mins), hi = geom::vec(model.maxs);
+    glm::vec3       delta{0.f, 0.f, -sel.lift - 1.f};
+    if (model.type == mod_brush)
+    {
+        const bool health = !ZA_STRCMP(sel.classname, "item_health");
+        if (health ? vr_forcegrabbable_health_boxes.value : vr_forcegrabbable_ammo_boxes.value)
+        {
+            const float scale = vr_forcegrabbable_box_scale.value > 0 ? vr_forcegrabbable_box_scale.value : 1.f;
+            const auto  box   = pickup::box(lo, hi, scale);
+            vr.scale          = glm::vec3{scale - 1.f};
+            vr.offset         = -box.centre;
+            delta += glm::vec3{box.centre.x, box.centre.y, box.lift};
+        }
+        return delta;
+    }
+    const bool  armour = !ZA_STRNCMP(sel.classname, "item_armor", 10);
+    const bool  object = armour ? vr_armor_wear.value != 0
+                                : vr_item_objects.value != 0 && (!ZA_STRNCMP(sel.classname, "item_key", 8) ||
+                                                                 !ZA_STRCMP(sel.classname, "item_artifact_envirosuit"));
+    const float size   = armour && object ? vr_armor_scale.value : vr_pickup_scale.value;
+    const float scale  = size > 0.f ? size : 1.f;
+    vr.scale           = glm::vec3{scale - 1.f};
+    const float height = vr_item_float_height.value;
+    delta.z += object ? pickup::objectLift(lo.z * scale, hi.z * scale, height) : za::max(0.f, height) - lo.z * scale;
+    return delta;
+}
+
 void tempEntities()
 {
     const auto modelNamed = [](const char* name, bool precached = false) -> qmodel_t*
@@ -639,7 +679,7 @@ void tempEntities()
         {
             if (auto* model = modelNamed(name, true))
             {
-                if (auto* marker = CL_NewTempEntity())
+                if (auto* marker = CL_NewPreviewEntity())
                 {
                     marker->model = model;
                     for (int k = 0; k < 3; ++k)
@@ -659,14 +699,7 @@ void tempEntities()
     {
         return; // (a ladder's ghost is drawn as it: ladders::presentPreview; a rope's too: climbrope::presentPreview)
     }
-    // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
-    // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
-    // items are precached with every map: QC VR_Toolgun_Precache), or an alias model loaded now; a brush model not
-    // loaded with the map (its lightmaps are made at the map's load) only as a point.
-    const GhostLook& look   = gh().ghostLook;
-    const bool       looked = look.valid && probedChoice(tg().sel) && look.entry == tg().sel.entry &&
-                              !ZA_STRCMP(look.classname, tg().sel.classname);
-    qmodel_t*        model  = modelNamed(looked ? look.model : tg().sel.model);
+    qmodel_t* model = modelNamed(tg().sel.model);
     if (!model)
     {
         return;
@@ -680,7 +713,7 @@ void tempEntities()
         for (int h = 0; h < ag.count; h++)
         {
             qmodel_t* wm = ag.model[h][0] ? modelNamed(ag.model[h]) : nullptr;
-            entity_t* we = wm ? CL_NewTempEntity() : nullptr;
+            entity_t* we = wm ? CL_NewPreviewEntity() : nullptr;
             if (!we)
             {
                 continue;
@@ -697,23 +730,24 @@ void tempEntities()
             tg().ghostParts[h] = we;
         }
     }
-    entity_t* ent = CL_NewTempEntity();
+    entity_t* ent = CL_NewPreviewEntity();
     if (!ent)
     {
         return;
     }
-    const glm::vec3 origin = tg().ghostOrigin + (looked ? look.delta : glm::vec3{0.f});
-    const glm::vec3 angles = tg().ghostAngles + (looked ? look.turn : glm::vec3{0.f});
+    const bool      looked = itemChoice(tg().sel);
+    const glm::vec3 origin = tg().ghostOrigin + (looked ? itemPreview(tg().sel, *model) : glm::vec3{0.f});
+    const glm::vec3 angles = tg().ghostAngles;
     for (int k = 0; k < 3; k++)
     {
         ent->origin[k] = origin[k];
         ent->angles[k] = angles[k];
     }
-    ent->model    = model;
-    ent->skinnum  = looked ? look.skin : tg().sel.skin;
-    ent->frame    = model->numframes > 0 ? za::clamp(looked ? look.frame : tg().sel.frame, 0, model->numframes - 1) : 0;
-    ent->alpha    = static_cast<byte>(ENTALPHA_ENCODE(0.45f));
-    tg().ghostEnt = ent;
+    ent->model       = model;
+    ent->skinnum     = tg().sel.skin;
+    ent->frame       = model->numframes > 0 ? za::clamp(tg().sel.frame, 0, model->numframes - 1) : 0;
+    ent->alpha       = static_cast<byte>(ENTALPHA_ENCODE(0.45f));
+    tg().ghostEnt    = ent;
     tg().ghostLooked = looked;
 }
 
@@ -721,13 +755,7 @@ const client::EntityVr* ghostVr(const entity_t* e)
 {
     if (!e || e != tg().ghostEnt || !tg().ghostLooked)
         return nullptr;
-    auto&       localGhosts = seatGhosts();
-    auto&       vr          = localGhosts.transform;
-    const auto& look        = localGhosts.ghostLook.vr;
-    vr.scale                = look.scale;
-    vr.scaleOrigin          = look.scaleOrigin;
-    vr.offset               = look.offset;
-    return &vr;
+    return &seatGhosts().transform;
 }
 
 float entityGlow(const entity_t* e)
@@ -964,31 +992,6 @@ void pick(int num)
 }
 
 
-// The ghost's look for the choice (GhostLook), probed once: the choice made where the ghost stands on a floor, aimed at
-// directly (not held, no offsets: its drop is then the placed one's), read and removed at once.
-void probeLook()
-{
-    const Selection& sel  = tg().sel;
-    GhostLook&       look = gh().ghostLook;
-    if (!probedChoice(sel) || !toolact::hosting())
-    {
-        return;
-    }
-    if (look.entry != sel.entry || ZA_STRCMP(look.classname, sel.classname) != 0)
-    {
-        look       = {};
-        look.entry = sel.entry;
-        q_strlcpy(look.classname, sel.classname, sizeof(look.classname));
-    }
-    const bool onFloor = !gh().ghostHold.fixed && tg().offset == glm::vec3{0.f} && tg().aim.normal.z > 0.7f &&
-                         !(tg().aim.target && tg().aim.targetDistance < tg().aim.worldDistance);
-    if (look.valid || look.tries >= 3 || !onFloor || (sel.entry >= 0 && !toolgun::spawnableAvailable(sel.entry)))
-    {
-        return;
-    }
-    look.tries++;
-    queries().hostedLook(activeSeat(), sel, tg().ghostOrigin, tg().ghostAngles, look);
-}
 // Where the ghost stands: on ghostPoint (or where it was fixed), moved by the offsets along the gun's level way, facing
 // you, turned by the turn.
 void updateGhost()
@@ -1026,7 +1029,6 @@ void updateGhost()
         }
     }
     tg().ghost = true;
-    probeLook();
     if (tg().sel.armed && VR_HostsWorld())
     {
         armed::refresh();

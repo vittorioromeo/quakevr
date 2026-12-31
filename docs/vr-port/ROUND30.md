@@ -565,3 +565,45 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The throw**: the kill's push and the blast's no longer add up, the stronger counts (`blastRagdoll`'s `thrown`): 17 m/s, as before, not 25.
 - **Only blasts**: 42 other deaths (shots, blows, falls, fire, poison, cuts; a grunt's and a knight's) end where they did, to the last digit.
 - **Test**: `ragdoll/blastdeath_test.sh` (suite: `ragdoll_blastdeath`), real rockets, whole bodies, limbs lost, AD's knight and its explosive box: 0 of 10 limp before.
+## vkfix: a headset holds less and stops less, four drawing faults (agent/vkfix, 2026-12-31)
+
+- **A headset's start** makes the pipelines that a Standalone preset draws, 675 on a Quest 3 (1,290 before) and 589 on a Quest 2 or Pro (1,217).
+  The others (retro look, sun volume, eyes without foveation) are the group `mobile` of `pipelines.txt`, made once a frame needs them.
+- **Memory on a tiler**: blocks of 16 MB (64), the frame's own in chunks of 2 (8). The hub under `-vkmobile`: 1,181-1,198 MB of blocks,
+  1,349-1,416 before. `vr_vk_memory` also prints the memory in play.
+- **No pipeline made in play** for boughs, the grapple's rope, skies whose faces differ in size, glowing skins, menus and the view under water.
+  Still made in play: SpaceWarp on a headset, the eyes in different liquids, the retro look without its light.
+- **Black-eyes check**: strips copied with the frame, judged a few frames later; it no longer waits for the GPU.
+- **Armour shells** are made at the map load again, also for a monster that waits for its trigger (death guard in ad_tears: 8 ms in play before).
+- **Light of standing models** follows a blasted wall (`worldtrace::worldKey`, shared with the blob shadows). Test: `modellight_test.sh`.
+- **Blob shadows**: one disc for an armoured enemy, as wide as its own model, not its rig's safe box.
+- **Beside a see-through teleporter** dense particles choose half size and order by the player's view, not the gate's; shore foam and drops too.
+- **The flat visor's letters** change at once with the gadget's font style.
+- **`quest_ab.py`**: a file of finished pipelines for each APK; a launch that compiled is made again, not counted. SPEED.md names old figures it changes.
+- **Measured on a Quest 3** (`quest_ab.py`, old and new in turns; hub, fight and ad_magna frozen, 3 launches each; a flight through ad_tears, 2 each):
+  - The app's whole memory (PSS): 297 to 357 MB less in the frozen scenes, 296 less in ad_tears. The graphics blocks alone (`vr_vk_memory`, one run each):
+    hub 887 to 854 MB, e1m1 903 to 802, ad_tears 1,528 to 1,444. Most of the gain is therefore not the blocks'.
+  - Frame times: no difference beyond the launches' own spread.
+  - The black-eyes check's frame in the hub: 26 to 31 ms of CPU before, 10 to 11 now.
+  - ad_tears' longest frame: 61 and 70 ms before (death guard's and knight's armour), 31 and 33 now, with no armour made in play.
+  - The hub's armour shells cost its load 50 ms. What ad_tears' own load pays was not logged on the headset.
+## deadgame: 14,100 lines of unreachable game code removed (agent/deadgame, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (questions page, `unreachable-game-code`), REVIEW_NEXT_1222.md item 93.
+- **Gone**: 337 functions and 351 frame rows of `Quake/game` that nothing reached (no call, frame, think or touch, map entity, console command,
+  engine lookup or save of a release): most of AD's and Copper's own client, player, weapon and impulse code, whose work Quake VR's does; with
+  them their declarations, 71 constants and 2 builtin wrappers. Two files went whole: `ad_client_advinfo.cpp`, `cu_w_axe.cpp`.
+- **Numbers**: every other function keeps its own (`QCPP_UNUSED (n)` at the 613 gaps in `game_table.cpp`; the digest in `game_gview.py` is new).
+- **Kept though nothing here reaches them**: the 73 functions that the original games' own `progs.dat` have too (`knight_bow1`.., `hknight_magica1`..,
+  `mummy_paine1`.., `gremlin_nail1`.., `SUB_CalcAngleMoveDone`, `CheckContinueCharge`, ..). A custom map can name any function without parameters
+  in a key (`"think" "knight_bow1"`), and not every map is on this machine. A dead-code scan lists them: leave them.
+- **Kept, the row `ad_zombiek_jump8`**: `vr_blowline.cpp` finds a blow's line by walking all rows back from the monster's frame, dead ones too:
+  without it the zombie knight's leap (jump9, jump10) had another parry line. Before removing a frame row, look at what comes after it. The
+  rows before `ad_dog_leap8`, `ad_knight_kneel1` and `cu_demon1_jump11` did go: no blow falls in those frames, only the line that Show Disarm
+  Volumes (a debug drawing, off by default) shows there for a moment can differ.
+- **Kept on purpose**: `dragon_tail_touch`; `VR_Wrap180`, `VR_Lerp`, `VR_SegmentDistance`; chaos mode's 7 functions (planned); Copper's own versions of
+  40 monsters, items and weapons (a typed `cu_` name spawns them).
+- **Repeatable traces**: `vr_bench_statetrace` differed from run to run on one exe. With `vr_hull_async 0; vr_nav_async 0; vr_box3d_new_props_ms 100000;
+  vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
+  tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
+  each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.

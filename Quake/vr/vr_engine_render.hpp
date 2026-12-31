@@ -50,6 +50,7 @@ extern "C"
     extern vec3_t lightcolor;                    // gl_rlight.c: R_LightPoint's light (vr_coil.cpp)
     void R_SetupAliasLighting(entity_t* e); // r_alias.c: a model's light into lightcolor (vr_humlook.cpp's glowtest, undrawn)
     entity_t* CL_NewTempEntity(void);       // cl_tent.c: a visedict for this frame (after CL_UpdateTEnts)
+    entity_t* CL_NewPreviewEntity(void); // draw only, absent from world queries
     int  Mod_ReloadAliasModels(int (*match)(const char* name, void* ctx), void* ctx); // gl_model.c (vr_model_reload)
     void TexMgr_ReloadAlphaTested(void); // gl_texmgr.c: as vr_alpha_coverage changes
     int TexMgr_FileTextureHashes(void (*fn)(void* ctx, const char* name, unsigned hash),

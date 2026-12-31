@@ -34,6 +34,7 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "vr_svstatus.hpp"
+#include "vr_savefx.hpp"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -7178,6 +7179,8 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     // the seats share (null but in the frame's first pass to get here).
     const SeatStep* const  own   = pass.seatStep();
     const WorldStep* const world = pass.worldStep();
+    if (own)
+        savefx::restoreGear(ctx);
 
     seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
     seatView().drawnFromValid = true;

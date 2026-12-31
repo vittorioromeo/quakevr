@@ -70,18 +70,6 @@ void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 	G->self = Ent (oself);
 }
 
-// honey_sknight.qc:82
-float IS_PARENTED_ (Ent self)
-{
-	QCPP_FN (IS_PARENTED);
-	int t0 = QI (QCPP_SEQ (self->classname, QS ("spear")));
-	if (t0)
-	{
-		self.set (&qfields::flags, qk::SPEAR_STATE_PARENTED);
-	}
-	return QF (t0) && qk::SPEAR_STATE_PARENTED;
-}
-
 // honey_sknight.qc:90
 glm::vec3 getSpearOffset (glm::vec3 o, glm::vec3 a, float d)
 {

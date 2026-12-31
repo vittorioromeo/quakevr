@@ -444,20 +444,6 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 }
 
-// the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)
-// clang-format off
-static constexpr game::Frame frames_ad_ai_explosion[] = {
-	// ad/ad_ai_explosion.qc:11
-	{fnum::ad_s_explode1, 0, fnum::ad_s_explode2},
-	{fnum::ad_s_explode2, 1, fnum::ad_s_explode3},
-	{fnum::ad_s_explode3, 2, fnum::ad_s_explode4},
-	{fnum::ad_s_explode4, 3, fnum::ad_s_explode5},
-	{fnum::ad_s_explode5, 4, fnum::ad_s_explode6},
-	{fnum::ad_s_explode6, 5, fnum::ad_SUB_Remove},
-};
-// clang-format on
-extern const game::FrameTable ad_ai_explosion_frames {frames_ad_ai_explosion, (int)Q_COUNTOF (frames_ad_ai_explosion)};
-
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

@@ -198,7 +198,6 @@ void VR_AG_DrawMain (game::Ent);
 void VR_AG_DropMain (game::Ent, glm::vec3);
 float VR_AG_SoldierDrop (game::Ent self);
 float VR_AG_Dying ();
-void VR_AG_Die ();
 void monster_vr_grunt ();
 void monster_vr_enforcer ();
 void monster_vr_knight ();
@@ -242,7 +241,6 @@ float VR_AGS_HullGap (game::Ent, game::Ent, float, glm::vec3, glm::vec3, float);
 bool VR_AGS_OnForearm (game::Ent, game::Ent, glm::vec3, glm::vec3, float); // (hand-written)
 void VR_AGS_MeetOne (game::Ent, game::Ent, glm::vec3, glm::vec3);
 float VR_AGS_Held (game::Ent);
-void VR_AGS_Meet (glm::vec3, glm::vec3);
 void VR_AGS_Add (game::Ent, float, glm::vec3, float, glm::vec3, float, game::Ent);
 float VR_AGS_Blocks (game::Ent, glm::vec3, glm::vec3, game::Ent, float);
 void VR_AGS_Stopped (game::Ent, glm::vec3, float);

@@ -69,8 +69,8 @@ void preparePictures();
 // screens' into theirs: text3d::renderScreens).
 void renderScreen();
 
-// The hologram's and the frame rate's images drawn so far (each drawn again only when its text or its font's style
-// changes: vr_fontstyle_live_test).
+// The hologram's, the frame rate's and the visor panels' images drawn so far (each drawn again only when what it shows
+// or its font's style changes: vr_fontstyle_live_test).
 [[nodiscard]] int imageDrawCount();
 
 // Panel boards (worldtext::isPanel: the Survival Arena's banners): a map's board laid out by this screen's code, in its

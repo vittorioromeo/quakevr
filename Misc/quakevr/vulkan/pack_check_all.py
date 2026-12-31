@@ -75,7 +75,8 @@ def load(dump):
 
 
 # These have no GL inventory entry. The remarks on hidden_area and picture describe their use.
-VULKAN_ONLY = {"hidden_area", "picture", "rain_splash", "envmap_average", "frame_generation_present", "board_mip"}
+VULKAN_ONLY = {"hidden_area", "picture", "rain_splash", "envmap_average", "frame_generation_present", "board_mip", "vr_bezel", "vr_lines",
+               "shadow_fence", "gaze_rates"}
 
 # GL names in the list but absent from this corpus, including the lazy GL_WorldDecalRetroProgram(..., pdo=true).
 NOT_DUMPED = {"alias min", "ambient sun volume fetch", "vr in-tile grade", "vr dlss depth copy", "readback depth bits", "imgui",

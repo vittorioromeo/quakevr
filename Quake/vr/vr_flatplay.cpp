@@ -29,6 +29,7 @@
 
 #include "vr_local_motion.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_player_controls.hpp"
 #include "vr_flat_motion.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -7442,6 +7443,8 @@ void status_f()
                vrActive() ? "up" : "none",
                active() ? "on" : "off");
     viewSizeReport();
+    if (active())
+        Con_Printf("  stance: prone %.2f, lean %.2f\n", proneRatio(), flatmove::leanShare());
     if (!session.flag)
     {
         Con_Printf("  start the game with -flatscreenmode to play it on the desktop screen.\n");
@@ -8073,6 +8076,30 @@ void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward)
                glm::length(model),
                traceArmHolds,
                flatsight::stanceShare(HAND_MAIN));
+}
+
+void saveControls(savefx::Writer& w)
+{
+    const auto& k = keyState();
+    w.u8(k.prone);
+    w.u8(k.riseWanted);
+    w.f32(k.proneLin);
+    w.f32(k.lin);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto  prone = r.u8(), rise = r.u8();
+    const float down = r.f32(), crouch = r.f32();
+    if (!r.ok || prone > 1 || rise > prone || !(down >= 0 && down <= 1 && crouch >= 0 && crouch <= 1))
+        return;
+    auto& k      = keyState();
+    k.prone      = prone && vr_prone.value != 0.f;
+    k.riseWanted = rise && k.prone;
+    k.proneLin   = vr_prone.value != 0.f ? down : 0.f;
+    k.proneRatio = crouchShape(k.proneLin);
+    k.lin        = crouch;
+    k.ratio      = crouchShape(k.lin);
 }
 
 } // namespace qvr::flatplay
