@@ -798,6 +798,9 @@ QVR_CVAR(vr_xr_eye_scale, "1", CVAR_ARCHIVE)
 // vr_xr_foveation (XR_FB_foveation): the eye images' fixed foveation, 1 low, 2 medium, 3 high, 4 high (top): Meta's
 // HighTop, more of the top reduced (questfovmusic; refused: high shifted down) (dynamic: off).
 QVR_CVAR(vr_xr_refresh_rate, "0", CVAR_ARCHIVE)
+// ... in Arcane Dimensions and on other big maps (dynres::refreshRate): at most this (0: no limit). Quake's and the
+// expansions' maps keep 120 Hz on a Quest 3, those keep 90.
+QVR_CVAR(vr_xr_refresh_rate_big, "90", CVAR_ARCHIVE)
 // vr_quest_check (each Android start, after the saved config; vr_gfxpresets.cpp): 1 the settings that break the Quest's
 // frames (MSAA, bloom) set back, each said in the log; 0 only said.
 QVR_CVAR(vr_quest_guard, "1", CVAR_ARCHIVE)

@@ -62,6 +62,14 @@ S5="$S5; echo qv_check q3_high 3; vr_xr_foveation"
 S5="$S5; vr_standalone_preset 0; wait3; echo qv_check q3_72 0; vr_xr_refresh_rate; vr_graphics_preset_status"
 S5="$S5; vr_standalone_preset 1; wait3; vr_standalone_preset 2; wait3; echo qv_check q2_72 0; vr_xr_refresh_rate"
 S5="$S5; vr_graphics_preset_status; echo qd_run_end; toggleconsole; quit"
+# Run 6: the refresh rate by the map: 120 in the campaign, at most vr_xr_refresh_rate_big (90) on the hub and in AD, none asked for by
+# the 72 Hz preset; 0 lifts the limit.
+S6="vr_standalone_preset 3; map ad_tears; wait30; echo rr_check ad 90; vr_dynres_rules"
+S6="$S6; map vrstart; wait30; echo rr_check hub 90; vr_dynres_rules; map e1m1; wait30; echo rr_check e1m1 120; vr_dynres_rules"
+S6="$S6; vr_xr_refresh_rate_big 0; map vrstart; wait30; echo rr_check nolimit 120; vr_dynres_rules; vr_xr_refresh_rate_big 90"
+S6="$S6; vr_standalone_preset 0; wait3; echo rr_check q3_72 0; vr_dynres_rules; echo qd_run_end; toggleconsole; quit"
+LOG6=$W/scratch/questdefaults_test_rate.log
+bash $KIT/run.sh $AGENT -ExtraArgs "-game ad" -Script "$S6" -QuitOn "qd_run_end" -Filter "rr_check|refresh rate|qd_run_end" -Timeout 300 > $LOG6 2>&1
 LOG5=$W/scratch/questdefaults_test_refresh.log
 bash $KIT/run.sh $AGENT -Script "$S5" -QuitOn "qd_run_end" -Filter "qv_check|\"vr_(xr_refresh_rate|render_scale|dynres|xr_foveation)\" is|graphics preset|qd_run_end" -Timeout 200 > $LOG5 2>&1
 cat $LOG5 >> $LOG4
@@ -75,6 +83,14 @@ else
   fail=$((fail + 1))
   echo "FAIL: shafts on -fakeandroid: $(grep -m1 'vr_amb_shafts_info: level' $LOG | cut -c1-80)"
 fi
+while read -r what want; do
+  if grep -A2 "rr_check $what $want" $LOG6 | tr -d '\r\n' | grep -q "refresh rate $want\b"; then pass=$((pass + 1)); echo "refresh rate, $what: $want (PASS)"
+  else fail=$((fail + 1)); echo "FAIL: refresh rate, $what: not $want"; fi
+done <<< "ad 90
+hub 90
+e1m1 120
+nolimit 120
+q3_72 0"
 # The voices: each "qv_check <what> <want>" line followed by the cvar's print ("vr_snd_voices" is "<value>" ...).
 want=""
 what=""

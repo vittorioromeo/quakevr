@@ -6,6 +6,7 @@
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_xr.hpp"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -22,6 +23,7 @@
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
 #include "client.h"
+#include "gl_model.h"
 #include "vr_ad.hpp"
 #include "vr_presets.hpp"
 #include "host.h"
@@ -71,6 +73,7 @@ struct DynresState
     unsigned long long settledSerial = 0;   // frames before this one are not read: VR's start, a load, a hitch
     bool fight       = false; // the fight floor open (vr_dynres_min_fight): the scale may go below vr_dynres_min
     int  overAtFloor = 0;     // frames over the budget at vr_dynres_min (leaky: one under takes overLeak back)
+    bool bigMap      = false; // the last map played was a big one (refreshRate)
 };
 DynresState st;
 
@@ -97,9 +100,14 @@ FightStats fightStats;
 }
 
 // The per-map rules (questdefaults, his call 2026-12-07 on deepquest P8): the map being played now, as the rules see it.
+[[nodiscard]] const qmodel_t* playedWorld()
+{
+    return cls.state == ca_connected ? cl.worldmodel : nullptr;
+}
+
 [[nodiscard]] dynres::MapRule currentRule()
 {
-    if (cls.state != ca_connected || !cl.worldmodel)
+    if (!playedWorld())
     {
         return dynres::MapRule::None;
     }
@@ -264,6 +272,18 @@ RuleState ruleState()
     return {currentRule(), normalFloorScale(), ceilingScale()};
 }
 
+float refreshRate()
+{
+    // Quake's and the expansions' largest map has 11,109 faces, vrtutorial 14,211, vrropesdemo 23,678, the hub 83,567.
+    constexpr int bigMapFaces = 20000;
+    if (const qmodel_t* const world = playedWorld())
+    {
+        st.bigMap = currentRule() == MapRule::ArcaneDimensions || world->numsurfaces > bigMapFaces;
+    }
+    const float rate = vr_xr_refresh_rate.value, most = vr_xr_refresh_rate_big.value;
+    return st.bigMap && most > 0.f ? za::min(rate, most) : rate;
+}
+
 namespace
 {
 constexpr const char* ruleNames[] = {"none", "hub", "ad"};
@@ -275,15 +295,16 @@ void rules_f()
     const char*     name = ruleNames[static_cast<int>(r.rule)];
     Con_Printf(
         "vr_dynres_rules: map %s, rule %s, floor %.2f, ceiling %.2f (vr_dynres_min %g, vr_dynres_min_hub %g, "
-        "vr_render_scale %g, vr_render_scale_ad_max %g)\n",
-        cls.state == ca_connected ? cl.mapname : "(none)",
+        "vr_render_scale %g, vr_render_scale_ad_max %g), refresh rate %g\n",
+        playedWorld() ? cl.mapname : "(none)",
         name,
         static_cast<double>(r.floor),
         static_cast<double>(r.ceiling),
         static_cast<double>(vr_dynres_min.value),
         static_cast<double>(vr_dynres_min_hub.value),
         static_cast<double>(vr_render_scale.value),
-        static_cast<double>(vr_render_scale_ad_max.value));
+        static_cast<double>(vr_render_scale_ad_max.value),
+        static_cast<double>(refreshRate()));
     if (Cmd_Argc() >= 4)
     {
         const bool ok = !ZA_STRCMP(name, Cmd_Argv(1)) && za::abs(r.floor - Q_atof(Cmd_Argv(2))) < 1e-3f &&
