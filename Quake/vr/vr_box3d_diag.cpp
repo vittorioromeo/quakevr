@@ -903,11 +903,6 @@ void gunPiecesCacheStats_f()
         d.differed.loadSeqCst());
 }
 
-// vr_physics_mem: Box3D's memory, one line (Debug > Profiling and Memory; MP_PLAN B21's soaks).
-void physicsMem_f()
-{
-    qvr::box3d::printMemory("vr_physics_mem");
-}
 } // namespace
 
 void printVersion()
@@ -926,7 +921,8 @@ void startup()
     b3SetAllocator(heapAllocate, heapFree); // (before anything of Box3D's: vr_physics_mtbench makes worlds with no map)
     Cmd_AddCommand("vr_physics_player", player_f);
     Cmd_AddCommand("vr_gun_pieces_cache_stats", gunPiecesCacheStats_f);
-    Cmd_AddCommand("vr_physics_mem", physicsMem_f);
+    // vr_physics_mem: Box3D's memory, one line (Debug > Profiling and Memory; MP_PLAN B21's soaks).
+    Cmd_AddCommand("vr_physics_mem", [] { qvr::box3d::printMemory("vr_physics_mem"); });
     Cmd_AddCommand("vr_physics_stack", stack_f);
     Cmd_AddCommand("vr_physics_pyramid", pyramid_f);
     Cmd_AddCommand("vr_physics_list", list_f);

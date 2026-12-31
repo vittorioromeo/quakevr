@@ -45,11 +45,6 @@ void onChoice(cvar_t* var)
     }
 }
 
-void statusCmd()
-{
-    kind().printStatus();
-}
-
 // vr_gore_preset_test: the preset sets its rows and shows Custom after a change by hand; Minimal's hit still bleeds a
 // little and leaves no stain; Off bleeds not at all. Needs a map (a world to mark).
 void testCmd()
@@ -136,7 +131,7 @@ void testCmd()
 void init()
 {
     Cvar_SetCallback(&vr_gore_preset, onChoice);
-    Cmd_AddCommand("vr_gore_preset_status", statusCmd);
+    Cmd_AddCommand("vr_gore_preset_status", [] { kind().printStatus(); });
     Cmd_AddCommand("vr_gore_preset_test", testCmd);
 }
 

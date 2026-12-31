@@ -2843,10 +2843,6 @@ void undo_f()
 // vr_bodycal_debug: each empty hand's wrist (tracking metres from the head, as vr_mock_hand takes them) and the drawn
 // hand's, and the chest frame's view of both wrists.
 bool debugNext = false;
-void debug_f()
-{
-    debugNext = true;
-}
 
 // vr_bodycal_history: Previous Calibrations, newest first (1..); vr_bodycal_revert <n>: back to the n-th.
 void history_f()
@@ -2897,7 +2893,7 @@ void init()
     Cmd_AddCommand("vr_bodycal_apply", apply_f);
     Cmd_AddCommand("vr_bodycal_cancel", cancel_f);
     Cmd_AddCommand("vr_bodycal_undo", undo_f);
-    Cmd_AddCommand("vr_bodycal_debug", debug_f);
+    Cmd_AddCommand("vr_bodycal_debug", [] { debugNext = true; });
     Cmd_AddCommand("vr_bodycal_history", history_f);
     Cmd_AddCommand("vr_bodycal_revert", revert_f);
 }

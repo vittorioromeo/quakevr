@@ -1268,16 +1268,6 @@ void lockStep(int by)
     Cvar_SetValueQuick(&vr_flat_prl_lock, static_cast<float>(k));
 }
 
-void lockNext_f()
-{
-    lockStep(1);
-}
-
-void lockPrev_f()
-{
-    lockStep(-1);
-}
-
 // The skew matrix of `v` (k * x = v cross x).
 [[nodiscard]] glm::mat3 skew(const glm::vec3& v)
 {
@@ -1646,8 +1636,8 @@ void init()
 {
     Cmd_AddCommand("vr_flatprocreload_report", flatprocreloadReport_f);
     Cmd_AddCommand("vr_flatprocreload_pose", pose_f);
-    Cmd_AddCommand("vr_flat_prl_lock_next", lockNext_f);
-    Cmd_AddCommand("vr_flat_prl_lock_prev", lockPrev_f);
+    Cmd_AddCommand("vr_flat_prl_lock_next", [] { lockStep(1); });
+    Cmd_AddCommand("vr_flat_prl_lock_prev", [] { lockStep(-1); });
     reloadsys::init();
     (void)reloadsys::load();
 }

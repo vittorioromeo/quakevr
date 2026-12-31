@@ -3622,11 +3622,6 @@ void hoverFrame(const hands::State& s)
 
 // --- commands ------------------------------------------------------------------------------------------------------
 
-void start_f()
-{
-    start(-1);
-}
-
 void done_f()
 {
     finish(true);
@@ -4284,7 +4279,7 @@ namespace qvr::posestudio
 
 void init()
 {
-    Cmd_AddCommand("vr_posestudio", start_f);
+    Cmd_AddCommand("vr_posestudio", [] { start(-1); });
     Cmd_AddCommand("vr_posestudio_done", done_f);
     Cmd_AddCommand("vr_posestudio_cancel", cancel_f);
     Cmd_AddCommand("vr_posestudio_undo", undo_f);

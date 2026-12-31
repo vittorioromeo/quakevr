@@ -120,11 +120,6 @@ void saveCmd()
     Con_Printf("gameplay preset: My Settings saved (%d settings, %s)\n", kind().table().rowCount, kind().minePath().cStr());
 }
 
-void statusCmd()
-{
-    kind().printStatus();
-}
-
 // vr_gameplay_preset_test: every level sets every row; Unleashed is each default; a change by hand shows Custom; My
 // Settings kept on the first apply and set back exactly; Save as My Settings; the console's button; Classic Quake sets
 // the three presets and Back to My Settings sets the three back. The players' own My Settings untouched (the test's in
@@ -534,7 +529,7 @@ void init()
     Cvar_SetCallback(&vr_gameplay_preset, onPresetCvar);
     Cvar_SetCallback(&vr_classic_quake, onClassicCvar);
     Cmd_AddCommand("vr_gameplay_preset_save", saveCmd);
-    Cmd_AddCommand("vr_gameplay_preset_status", statusCmd);
+    Cmd_AddCommand("vr_gameplay_preset_status", [] { kind().printStatus(); });
     Cmd_AddCommand("vr_gameplay_preset_test", testCmd);
     Cmd_AddCommand("vr_gameplay_classic_check", classicCheckCmd);
     Cmd_AddCommand("vr_classic_roundtrip_test", roundTripCmd);

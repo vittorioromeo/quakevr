@@ -1120,11 +1120,6 @@ void startCapture(za::I64 now)
     dropGpu();
 }
 
-void dump_f()
-{
-    report(za::Clock::nowNanoseconds(), true);
-}
-
 } // namespace
 
 const char* phaseName(Phase phase)
@@ -1350,7 +1345,7 @@ void initCapture(Sample sample)
     root.system = systems::rootSystem();
     root.view   = systems::rootView();
     capture.nodes.pushBack(root);
-    Cmd_AddCommand("vr_profile_dump", dump_f);
+    Cmd_AddCommand("vr_profile_dump", [] { report(za::Clock::nowNanoseconds(), true); });
     Cmd_AddCommand("vr_gl_markers_report", glMarkersReport_f);
     systems::init();
 }

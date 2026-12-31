@@ -514,11 +514,6 @@ void closeStudio(const char* why)
                vr_agrunt_freeze.value);
 }
 
-void close_f()
-{
-    closeStudio("");
-}
-
 // His note 2026-11-10: "After closing the armour studio it seems that armed humanoids do not recover their
 // AI/damageability." The studio holds every armed humanoid still (vr_agrunt_freeze) until its Close; its window's X or
 // Escape, or the menu closed, left it running, and them frozen. With vr_armourstudio_autoclose those close it too: the
@@ -1876,7 +1871,7 @@ void testFrame()
 void init()
 {
     Cmd_AddCommand("vr_armourstudio", start_f);
-    Cmd_AddCommand("vr_armourstudio_close", close_f);
+    Cmd_AddCommand("vr_armourstudio_close", [] { closeStudio(""); });
     Cmd_AddCommand("vr_armourstudio_save", save_f);
     Cmd_AddCommand("vr_armourstudio_undo", undo_f);
     Cmd_AddCommand("vr_armourstudio_reset_part", resetPart_f);
