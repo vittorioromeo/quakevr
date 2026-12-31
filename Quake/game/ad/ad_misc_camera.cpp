@@ -90,21 +90,6 @@ void ad_camera_check_skip (Ent ad_targ)
 	}
 }
 
-// ad/ad_misc_camera.qc:117
-float ad_camera_check_anglezero (float ad_cam_angle1, float ad_cam_angle2)
-{
-	QCPP_FN (ad_camera_check_anglezero);
-	float ad_cam_anglelarge = qc::ad_mathlib_max (ad_cam_angle1, ad_cam_angle2);
-	float ad_cam_anglesmall = qc::ad_mathlib_min (ad_cam_angle1, ad_cam_angle2);
-	float ad_cam_angledist = ad_cam_anglelarge - ad_cam_anglesmall;
-	float ad_cam_anglewrap = (360.0f - ad_cam_anglelarge) + ad_cam_anglesmall;
-	if (ad_cam_anglewrap < ad_cam_angledist)
-	{
-		return 1.0f;
-	}
-	return 0.0f;
-}
-
 // ad/ad_misc_camera.qc:140
 float ad_bezier_axis (float ad_baxis_start, float ad_baxis_control, float ad_baxis_end, float ad_baxis_time)
 {

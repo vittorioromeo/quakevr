@@ -8,7 +8,6 @@
 namespace qc
 {
 float cu_hkCheckCharge ();
-float cu_hkCheckContinueCharge ();
 void cu_hknight_die (game::Ent self);
 void cu_hknight_bolt (game::Ent self, glm::vec3, glm::vec3);
 void cu_hknight_shot (game::Ent self, float, float);

@@ -454,8 +454,7 @@ game-busy-hand Quake/game/weapons.cpp 2  # from before VR_Hand_Free, or a test o
 
 # --- game-chain: use RadiusList (Quake/game/vr_radiuslist.h): the search's own list
 game-chain Quake/game/vr_radiuslist.h 1  # SharedChain: the imported blasts that walk QuakeC's shared chain as their mod does (each use says which)
-game-chain Quake/game/copper/cu_utility.cpp 11  # Copper's own chains (cu_findalltargets, cu_findradiusplus and the like), linked by itself
-game-chain Quake/game/copper/cu_dev.cpp 1  # Copper's developer command walking cu_findalltargets's chain
+game-chain Quake/game/copper/cu_utility.cpp 6  # Copper's own chains (cu_findradiusplus, cu_findalltargeters), linked by itself
 game-chain Quake/game/copper/cu_fx.cpp 7  # Copper's target_fade keeps its faders linked through .chain
 game-chain Quake/game/hip_subs.cpp 2  # hipnotic's CopyEnt copies every field
 game-chain Quake/game/vr_mg_rope.cpp 10  # Dawn of the Machine's ropes: their segments linked for good (never found by a search: SOLID_NOT)

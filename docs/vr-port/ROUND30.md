@@ -490,3 +490,23 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+## deadgame: 14,100 lines of unreachable game code removed (agent/deadgame, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (questions page, `unreachable-game-code`), REVIEW_NEXT_1222.md item 93.
+- **Gone**: 337 functions and 351 frame rows of `Quake/game` that nothing reached (no call, frame, think or touch, map entity, console command,
+  engine lookup or save of a release): most of AD's and Copper's own client, player, weapon and impulse code, whose work Quake VR's does; with
+  them their declarations, 71 constants and 2 builtin wrappers. Two files went whole: `ad_client_advinfo.cpp`, `cu_w_axe.cpp`.
+- **Numbers**: every other function keeps its own (`QCPP_UNUSED (n)` at the 613 gaps in `game_table.cpp`; the digest in `game_gview.py` is new).
+- **Kept though nothing here reaches them**: the 73 functions that the original games' own `progs.dat` have too (`knight_bow1`.., `hknight_magica1`..,
+  `mummy_paine1`.., `gremlin_nail1`.., `SUB_CalcAngleMoveDone`, `CheckContinueCharge`, ..). A custom map can name any function without parameters
+  in a key (`"think" "knight_bow1"`), and not every map is on this machine. A dead-code scan lists them: leave them.
+- **Kept, the row `ad_zombiek_jump8`**: `vr_blowline.cpp` finds a blow's line by walking all rows back from the monster's frame, dead ones too:
+  without it the zombie knight's leap (jump9, jump10) had another parry line. Before removing a frame row, look at what comes after it. The
+  rows before `ad_dog_leap8`, `ad_knight_kneel1` and `cu_demon1_jump11` did go: no blow falls in those frames, only the line that Show Disarm
+  Volumes (a debug drawing, off by default) shows there for a moment can differ.
+- **Kept on purpose**: `dragon_tail_touch`; `VR_Wrap180`, `VR_Lerp`, `VR_SegmentDistance`; chaos mode's 7 functions (planned); Copper's own versions of
+  40 monsters, items and weapons (a typed `cu_` name spawns them).
+- **Repeatable traces**: `vr_bench_statetrace` differed from run to run on one exe. With `vr_hull_async 0; vr_nav_async 0; vr_box3d_new_props_ms 100000;
+  vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
+  tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
+  each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.

@@ -614,43 +614,6 @@ void cu_target_kill (Ent self)
 	self.set (&qfields::use, game::Fn (fnum::cu_target_kill_use));
 }
 
-// copper/cu_misc.qc:542
-void cu_toggle_autosave ()
-{
-	QCPP_FN (cu_toggle_autosave);
-	float cu_printed;
-	int cu_e;
-	cu_e = G->world.ofs ();
-	cu_printed = 0.0f;
-	do
-	{
-		frame.loop ();
-		cu_e = bi::find (Ent (cu_e), fld::classname, QS ("target_autosave")).ofs ();
-		if (!cu_e)
-		{
-			return;
-		}
-		if (E (cu_e)->use == game::Fn (fnum::cu_target_autosave_use))
-		{
-			Ent (cu_e).set (&qfields::use, game::Fn (fnum::cu_SUB_Null));
-			if (!QI (cu_printed))
-			{
-				bi::bprint (QS ("Autosaves disabled\n"));
-				cu_printed = 1.0f;
-			}
-		}
-		else
-		{
-			Ent (cu_e).set (&qfields::use, game::Fn (fnum::cu_target_autosave_use));
-			if (!QI (cu_printed))
-			{
-				bi::bprint (QS ("Autosaves reenabled\n"));
-				cu_printed = 1.0f;
-			}
-		}
-	} while (cu_e != G->world.ofs ());
-}
-
 // copper/cu_misc.qc:570
 void cu_target_autosave_use (Ent self)
 {

@@ -90,32 +90,6 @@ void ad_centerprint3 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3)
 	qc::sprint (ad_client, QS ("\n"));
 }
 
-// ad/ad_defs.qc:265
-void ad_centerprint7 (Ent ad_client, Str ad_s1, Str ad_s2, Str ad_s3, Str ad_s4, Str ad_s5, Str ad_s6, Str ad_s7)
-{
-	QCPP_FN (ad_centerprint7);
-	if (!QI (E (ad_client)->ad_suppressCenterPrint))
-	{
-		bi::ad_centerprint_msg7 (ad_client.ofs (),
-		                         ad_s1.id (),
-		                         ad_s2.id (),
-		                         ad_s3.id (),
-		                         ad_s4.id (),
-		                         ad_s5.id (),
-		                         ad_s6.id (),
-		                         ad_s7.id ());
-		return;
-	}
-	qc::sprint (ad_client, QS ("(centerprint) "));
-	qc::sprint (ad_client, ad_s1);
-	qc::sprint (ad_client, ad_s2);
-	qc::sprint (ad_client, ad_s3);
-	qc::sprint (ad_client, ad_s4);
-	qc::sprint (ad_client, ad_s5);
-	qc::sprint (ad_client, ad_s6);
-	qc::sprint (ad_client, ad_s7);
-	qc::sprint (ad_client, QS ("\n"));
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

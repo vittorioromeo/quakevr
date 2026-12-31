@@ -179,8 +179,6 @@ void MGH_RespawnAllPlayers ();
 void MGH_Wavecheck ();
 void MGH_SetHorde (game::Ent self);
 void horde_manager (game::Ent self);
-void MGH_PowerupFade (game::Ent self);
-void MGH_horde_powerup_think (game::Ent self);
 void MGH_horde_spawn_powerup ();
 void MGH_remote_wavecheck ();
 float MGH_CheckBlockedSpawn (game::Ent);

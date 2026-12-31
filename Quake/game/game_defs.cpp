@@ -540,7 +540,7 @@ static const QCppInitF initfloats[] = {
 };
 static const QCppInitI initints[] = {
 #include "game_fieldofs.inc" // (made by the build: an int member named as a field holds its offset)
-	{82, {FN (main), FN (StartFrame)}},
+	{83, {FN (StartFrame)}},
 	{QG (PlayerPreThink), {FN (PlayerPreThink)}},
 	{QG (PlayerPostThink), {FN (PlayerPostThink), FN (ClientKill)}},
 	{QG (ClientConnect), {FN (ClientConnect)}},
