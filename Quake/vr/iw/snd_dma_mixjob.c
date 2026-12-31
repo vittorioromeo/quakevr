@@ -77,8 +77,6 @@ void S_MixKick (void)
 
 	if (snd_mixstats.posted || snd_noextraupdate.value || !snd_mixasync.value || !sound_started || snd_blocked > 0)
 		return;
-	if (CL_SeatDesk () > 0 && CL_SeatIndex () != 0)
-		return; // (mixedseats: the desk seat's view being drawn: the mix is the headset player's, S_Update's)
 	// The playing sounds' samples in memory, at the head of the cache's LRU: a load is the main thread's (S_LoadSound
 	// off it only looks), and every channel playing has its sound loaded already (S_StartSound), so this finds them.
 	for (i = 0, ch = snd_channels; i < total_channels; i++, ch++)

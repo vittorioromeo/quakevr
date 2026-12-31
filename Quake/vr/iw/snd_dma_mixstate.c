@@ -56,7 +56,7 @@ typedef struct
 	double		jobms;		// the posted mixes' time, summed (on whichever thread ran them)
 	double		waitms;		// the joins' time, summed (the main thread's cost besides the kick)
 	int		paints;		// S_Update_ calls that painted
-	int		underruns;	// ... that found the device past what was painted (it played old samples: a glitch)
+	int		underruns;	// ... that found the device past what was painted (it played silence: a gap)
 	int		minlead;	// sample pairs painted ahead of the device at a paint's start, the least (-1: none yet)
 	int		lefttopool;	// S_Update paints left to the pool's mix (snd_mixasync_lead)
 	int		lastkicks;	// kicks at the last S_Update (a mix ran on the pool since: the pool works)
