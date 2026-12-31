@@ -621,3 +621,18 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Baked marks**: one page table of its exact size, freed with the map, instead of a ring of three: 103.7 MB to 23.0 in ad_tears.
 - **Particles**: the full-size reverse order and its five `vr_particle_saturate` settings are gone; Ultra's row too. Config version 236 puts a stored
   `vr_particle_halfres 0` back to 1 once, as Ultra's can't be told from one set by hand.
+
+## copperkeys: what a Copper map asks of our monsters, items and keys (agent/copperkeys, 2026-12-31)
+
+- **Player**: d1m9's way out opens after its four doors, d1m5's after its last fight, udob6's only once its boss is dead. Dwell's keys can be seen,
+  its zombies lie down, its ambushes come in full. Nothing changes in another map.
+- **Shub-Niggurath** is Copper's own in a Copper map (`copperOwnedClashes`, vr_rules.cpp): ours ended the game at her first blow and fired no target.
+- **`target2`..`target4`** of our monsters, items, keys and weapons fire where Copper's `cu_SUB_UseTargets` would, also after a `delay`.
+- **Second names**: Copper's `defs.qc` gives eight fields two names (`rand` is `healamount`), and maps use both. The entity parser knows them in a
+  Copper map only.
+- **Spawners**: `count`, `wait`, `rand`, `netname`, `movedir`, `rmovedir` (`VR_SF_Spawner*`, vr_rules_monsters.cpp). One of several is an entity of its
+  own, `vr_spawner`; its next monster waits, made. `killtarget` removes a monster without firing its targets.
+- **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
+  dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
+- **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
+- **Tests**: `vr_pickup_test` 33 to 42, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
