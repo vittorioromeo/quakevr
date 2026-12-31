@@ -43,10 +43,10 @@ between visits; a visit puts back the APK that it found (kept in the label's fol
 where there was none, ours stays. At a visit's end: Home in front, asleep. Below 30 % or above 42 C nothing is started. The log
 is read for our app's own user id only, never cleared; a picture is taken only while our app is in front. Another headset than
 the usual one wants a lock of its own: QUEST_LOCK_FILE in the environment.
-Each APK keeps its finished pipelines in a file of its own on the headset (-vkcache, named after the APK and the scenes): with one
-file for both, two APKs with different shader packs would each start cold after the other, and the compiling would run on into the
-first scenes. A launch that starts cold plays its scenes to fill the file and is then made again. It is never counted. The files of
-other APKs and scenes are deleted at the start of a visit.
+Each APK keeps its finished pipelines in a file of its own on the headset (-vkcache, named after the APK): with one file for both,
+two APKs with different shader packs would each start cold after the other, and the compiling would run on into the first scenes.
+A launch that found no such file, or whose file grew by more than 1 %, has compiled: it is made again, not counted (three times at
+most). Files that no run has written for a day are deleted at the start of a visit.
 A run that stopped goes on where it was: the launches already there are not made again. Each launch keeps the md5 of its APK,
 its scenes and its preset (build.json): a label whose launches had others is refused, another build wants a label of its own. Nothing is saved in the player's config (-noconfigwrite)."""
 import argparse
@@ -270,16 +270,29 @@ def clocks(pin):
         yield
 
 
-def pipelines_file(apk, scenes):
-    """The headset's file with the finished pipelines of this APK (its md5) in these scenes: another scene can ask for more."""
-    return f"{q.DEV}/qab_{apk}_{hashlib.md5(','.join(scenes).encode()).hexdigest()[:8]}.bin"
+def pipelines_file(apk):
+    """The headset's file with the finished pipelines of this APK (its md5)."""
+    return f"{q.DEV}/qab_{apk}.bin"
 
 
 def forget_pipelines(keep):
-    """Deletes the pipelines' files that this script left there, but for those in `keep`."""
-    for path in re.findall(r"\S+/qab_[0-9a-f]{32}_[0-9a-f]{8}\.bin", q.sh(f"ls {q.DEV}/qab_*.bin")):
-        if path not in keep:
+    """Deletes the pipelines' files that this script left there and no run wrote for a day (another label may be waiting for its next
+    visit), a half-written one (.new) too, but for those in `keep`."""
+    for path in q.sh(f"find {q.DEV} -maxdepth 1 -name 'qab_*.bin*' -mtime +0").split():
+        if re.fullmatch(r"\S+/qab_[0-9a-f]{32}\.bin(\.new)?", path) and path not in keep:
             q.sh("rm -f " + path)
+
+
+def size_of(path):
+    """The bytes of a file on the headset; 0: there is none."""
+    said = q.sh(f"stat -c %s {path}")
+    return int(said) if said.isdigit() else 0
+
+
+def has_compiled(out, before, after):
+    """Whether a launch compiled its pipelines, all or many: its file (bytes before and after it) is written while it does, so one that
+    a crash or a short scene left half full is taken too, and grows. OpenGL writes none."""
+    return started_cold(out) or after > before * 1.01
 
 
 def started_cold(out):
@@ -614,8 +627,8 @@ def run(a):
         sys.exit(f"quest_ab.py: label {a.label}: {why}. Take a new label")
     with open(root + "/apks.json", "w") as f:
         json.dump({n: {"path": p, "md5": md5(p)} for n, p in apks.items()} | {"_order": names, "_launches": a.launches, "_scenes": scenes}, f, indent=1)
-    files = {n: pipelines_file(b["md5"], scenes) for n, b in builds.items()}
-    colds = set()  # the files that a cold launch has filled
+    files = {n: pipelines_file(b["md5"]) for n, b in builds.items()}
+    filling = dict.fromkeys(files.values(), 0)  # launches in a row that compiled
     todo = [(k, n) for k, n in ab_numbers.turns(names, a.launches) if not os.path.exists(f"{root}/{k}_{n}/numbers.json")]
     longest, waited, failed = 240.0, time.time(), 0
     while todo and failed < 2:
@@ -649,19 +662,22 @@ def run(a):
                 t0, out = time.time(), f"{root}/{k}_{n}"
                 os.makedirs(out, exist_ok=True)
                 install(apks[n])
-                state = battery()
+                state, file = battery(), files[n]
+                had = size_of(file)
                 # (the lock runs out after --minutes: a launch that hangs ends before that)
                 with clocks(a.pin):
-                    ok = play(out, scenes, a.preset, files[n], min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin, **mode)
-                if ok and started_cold(out) and files[n] not in colds:
-                    colds.add(files[n])
-                    os.replace(out + "/qab.log", out + "/cold.log")
-                    longest = max(120.0 if longest == 240.0 else longest, time.time() - t0)
-                    print("  it started cold: made again, not counted", flush=True)
-                    continue
-                if ok and started_cold(out):
-                    print(f"  it started cold again: {files[n]} isn't kept", flush=True)
-                    ok = False
+                    ok = play(out, scenes, a.preset, file, min(LAUNCH_LIMIT, a.minutes * 60 - 30 - (time.time() - visit)), a.pin, **mode)
+                has = size_of(file)
+                if ok and has_compiled(out, had, has):
+                    filling[file] += 1
+                    print(f"  it compiled its pipelines ({had >> 10} KB of them before it, {has >> 10} after): not counted", flush=True)
+                    if filling[file] <= 3:
+                        os.replace(out + "/qab.log", out + "/cold.log")
+                        longest = max(120.0 if longest == 240.0 else longest, time.time() - t0)
+                        continue
+                    ok = False  # (the file isn't kept, or never complete)
+                elif ok:
+                    filling[file] = 0
                 ok = ok and fetch(out)
                 try:
                     res = measure(out, scenes, **mode) if ok else {}
@@ -750,8 +766,9 @@ def report(a):
     about, names, numbers, notes, runs, strange, cold = load(a.label)
     noise = None
     if a.noise:
-        _, tn, twins, *_ = load(a.noise)
+        _, tn, twins, *_, twins_cold = load(a.noise)
         noise = ab_numbers.noise_of(twins, tn[0], tn[1])
+        cold += [f"{a.noise}/{x}" for x in twins_cold]
     lines, over = ab_numbers.table(numbers, names, noise)
     print("\n".join(lines))
     unit = "launch" if runs == 1 else "launches"

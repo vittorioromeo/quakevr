@@ -127,7 +127,7 @@ The `lights` case in `shadows_check.py` checks both ways to draw the shadow maps
 
 ## Quest figures of 27 December with a cold launch
 
-Both apps of a comparison used one file for their finished pipelines. The file is refused when the shaders differ, so an app that followed the other one often had to compile again, and the compiling ran on into the first scene. In the 26 comparisons of two builds this hit 27 of the 53 launches of the old build and 11 of the 53 of the new one, which makes a change look better than it is: by up to 1 ms of CPU time in ad_magna as the first scene. A cold launch also holds about 50 to 70 MiB more.
+Both apps of a comparison used one file for their finished pipelines. The file is refused when the shaders differ, so an app that followed the other one often had to compile again, and the compiling ran on into the first scene. In the 26 comparisons of two builds this hit 27 of the 53 launches of the old build and 11 of the 53 of the new one, which makes a change look better than it is: by up to 1 ms of CPU time in ad_magna as the first scene. A cold launch also holds more memory: about 60 MiB in the median of 60 pairs, but single pairs differ from 117 less to 360 more.
 
 No decision in this document changes when only the warm launches are read. These sizes do. Each side has one or two launches, so take them as rough.
 
