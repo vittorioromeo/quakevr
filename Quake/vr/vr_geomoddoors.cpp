@@ -1346,14 +1346,19 @@ void appendSaveLines(za::String& out)
             out += va("// qvrworld door %d %.9g\n", h.num, h.damage);
 }
 
-void restoreDamageLine(const char* line)
+void restoreDamage(const za::Vector<za::String>& lines)
 {
-    Hurt h;
-    if (sscanf(line, "door %d %f", &h.num, &h.damage) == 2 && h.damage > 0 && h.damage < 1e9f &&
-        progs::edictAt(h.num) && isPiece(EDICT_NUM(h.num)))
+    // A quick reload of the same map need not produce a clock jump.
+    // Even an empty snapshot replaces the previous damage completely.
+    syncMap();
+    state.hurt.clear();
+    for (const auto& line : lines)
     {
-        syncMap();
-        hurtOf(h.num) = h.damage;
+        Hurt h;
+        if (sscanf(line.cStr(), "door %d %f", &h.num, &h.damage) != 2 || !(h.damage > 0 && h.damage < 1e9f))
+            continue;
+        if (const auto* e = progs::edictAt(h.num); e && isPiece(e))
+            hurtOf(h.num) = h.damage;
     }
 }
 

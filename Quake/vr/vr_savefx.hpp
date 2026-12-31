@@ -41,6 +41,7 @@ enum class Section : za::U8
     Crouch      = 10,
     BulletTime  = 11,
     GearLights  = 12,
+    Sprint      = 13,
     Count
 };
 

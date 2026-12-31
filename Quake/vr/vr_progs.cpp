@@ -1524,11 +1524,9 @@ extern "C" void VR_OnLoadGame()
     qvr::geomod::restoreAfterLoad(); // (the carved world: its boxes again, the world's collision without the promoted brushes)
     qvr::shootlights::restoreAfterLoad(); // (the saved game's shot-out lamps broken again)
 
+    qvr::geomoddoors::restoreDamage(qvr::progs::saveInfo.world);
     for (const auto& line : qvr::progs::saveInfo.world)
-    {
         qvr::box3d::restoreToolLine(line.cStr());
-        qvr::geomoddoors::restoreDamageLine(line.cStr());
-    }
     qvr::progs::saveInfo.world.clear();
 
     qvr::walltorch::restoreAfterLoad(); // the map's wall torches the save lacks (made with vr_walltorch 0, now on)

@@ -36,6 +36,11 @@ namespace gearlights
 void saveControls(savefx::Writer&);
 void restoreControls(savefx::Reader&);
 } // namespace gearlights
+namespace input
+{
+void saveControls(savefx::Writer&);
+void restoreControls(savefx::Reader&);
+} // namespace input
 
 namespace savefx
 {
@@ -65,6 +70,7 @@ inline constexpr Control controls[]{
     {Section::Crouch, Control::Headset, seated::saveControls, seated::restoreControls},
     {Section::BulletTime, Control::Both, bullettime::saveControls, bullettime::restoreControls},
     {Section::GearLights, Control::Both, gearlights::saveControls, gearlights::restoreControls},
+    {Section::Sprint, Control::Both, input::saveControls, input::restoreControls},
 };
 
 static_assert(

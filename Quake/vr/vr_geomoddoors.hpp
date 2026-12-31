@@ -54,7 +54,7 @@
 namespace qvr::geomoddoors
 {
 void appendSaveLines(za::String& out);
-void restoreDamageLine(const char* line);
+void restoreDamage(const za::Vector<za::String>& lines);
 
 inline constexpr int maxPieces = 8; // a group's pieces looked at (Quake's double doors: 2; a few maps' 4)
 
