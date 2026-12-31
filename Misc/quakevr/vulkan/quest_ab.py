@@ -184,6 +184,8 @@ def usable(model):
     top = front()
     if top and not any(o in top for o in q.OURS):
         return "another app is in front: " + top
+    if q.sh("dumpsys activity activities | grep -m1 'Hist .*USBDebuggingAlertActivity'"):
+        return "its prompt \"Allow USB debugging\" waits for an answer: until then the headset starts no app"
     return spent()
 
 

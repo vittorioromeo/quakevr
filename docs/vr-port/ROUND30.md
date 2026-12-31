@@ -490,3 +490,18 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+## vkfix: a headset holds less and stops less, four drawing faults (agent/vkfix, 2026-12-31)
+
+- **A headset's start** makes the pipelines that a Standalone preset draws, 675 on a Quest 3 (1,290 before) and 589 on a Quest 2 or Pro (1,217).
+  The others (retro look, sun volume, eyes without foveation) are the group `mobile` of `pipelines.txt`, made once a frame needs them.
+- **Memory on a tiler**: blocks of 16 MB (64), the frame's own in chunks of 2 (8). The hub under `-vkmobile`: 1,181-1,198 MB of blocks,
+  1,349-1,416 before. `vr_vk_memory` also prints the memory in play. **Neither is measured on a headset yet.**
+- **No pipeline made in play** for boughs, the grapple's rope, skies whose faces differ in size, glowing skins, menus and the view under water.
+  Still made in play: SpaceWarp on a headset, the eyes in different liquids, the retro look without its light.
+- **Black-eyes check**: strips copied with the frame, judged a few frames later; it no longer waits for the GPU.
+- **Armour shells** are made at the map load again, also for a monster that waits for its trigger (death guard in ad_tears: 8 ms in play before).
+- **Light of standing models** follows a blasted wall (`worldtrace::worldKey`, shared with the blob shadows). Test: `modellight_test.sh`.
+- **Blob shadows**: one disc for an armoured enemy, as wide as its own model, not its rig's safe box.
+- **Beside a see-through teleporter** dense particles choose half size and order by the player's view, not the gate's; shore foam and drops too.
+- **The flat visor's letters** change at once with the gadget's font style.
+- **`quest_ab.py`**: a file of finished pipelines for each APK; a launch that compiled is made again, not counted. SPEED.md names old figures it changes.
