@@ -5419,7 +5419,7 @@ void envFrame(State& s, const Parts& p, const Context& c, float t, za::Array<glm
     {
         e.started  = true;
         e.floorSet = false;
-        e.on       = vr_ragdoll_active_env.value != 0.f && d.on && !d.collapse && armLength(s, p) > 0.f;
+        e.on       = vr_ragdoll_active_env.value != 0.f && d.on && !d.collapse && !d.limp && armLength(s, p) > 0.f;
         e.seed     = hash(static_cast<za::U32>(c.num), static_cast<za::U32>(s.begun * 72.0)) ^
                      static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 2246822519u;
         e.baseAt   = s.base;
@@ -5785,12 +5785,14 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
     d.length = za::max(static_cast<float>(last) - di.frame + 1.f, 2.f) * 0.1f * stretch;
     s.clip   = Clip{first, last, za::clamp(di.frame, static_cast<float>(first), static_cast<float>(last)), now, 10.f};
     // A procedural death (deathproc, vr_ragactive_death.cpp procBegin): his death animation's chance missed (or burnt
-    // or poisoned to death): the frame he went limp in held, the reel from the blow its own.
+    // or poisoned to death): the frame he went limp in held, the reel from the blow its own. Blown up, never his death
+    // animation: he flies limp (procBegin).
     const bool suffers = (di.blow == DeathBlow::Fire && vr_ragdoll_active_fire_death.value > 0.f) ||
                          (di.blow == DeathBlow::Poison && vr_ragdoll_active_poison_death.value > 0.f);
-    d.proc = !di.collapse &&
-             (di.baked >= 0 ? di.baked == 0 || suffers
-                            : suffers || roll(di.seed, 3u) >= za::clamp(vr_ragdoll_active_baked.value, 0.f, 1.f));
+    d.proc             = !di.collapse &&
+                         (di.baked >= 0 ? di.baked == 0 || suffers
+                                        : suffers || di.blow == DeathBlow::Blast ||
+                                              roll(di.seed, 3u) >= za::clamp(vr_ragdoll_active_baked.value, 0.f, 1.f));
     if (d.proc)
     {
         // (Its first frame: the most upright; the frame he went limp in is already falling his baked way.)

@@ -96,6 +96,7 @@ SUITE = [
     ("ragdoll_rest_enforcer", "ragdoll/rest_test.sh", ["8"], 900, False),
     ("ragdoll_rest_knight", "ragdoll/rest_test.sh", ["5"], 900, False),
     ("ragdoll_rest_ogre", "ragdoll/rest_test.sh", ["1"], 900, False),
+    ("ragdoll_blastdeath", "ragdoll/blastdeath_test.sh", [], 600, False),
     ("ragdoll_grip", "foegrab/raggrab_test.py", ["lift", "kindlook", "kindsave", "kindkill"], 1200, False),
     ("footstrike", "footstrike_test.py", [], 1200, False),
     ("expansion_weapons", "expansion_weapons_test.py", [], 900, False),

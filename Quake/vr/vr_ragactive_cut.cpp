@@ -565,6 +565,19 @@ void dismemberFrame(State& s, const Parts& p, const Context& c, float t)
     }
     dismemberPitch(wk, p);
     dismemberBalance(wk, s, p, c, t);
+    if (d.limp && d.airFrom >= 0.0)
+    {
+        // (Blown away: he flails (airFrame), and minds his stump and writhes once he is down. The strengths a writhe or
+        // a curl set are his death's again: off a ledge after them, he was held in their pose as he fell.)
+        m.holdFrom   = t + 0.05f;
+        m.writheFrom = m.writheFrom >= 0.f ? za::max(m.writheFrom, t + 0.05f) : m.writheFrom;
+        m.curling    = false;
+        for (const Channel ch : {Channel::Torso, Channel::Legs})
+        {
+            s.fade[static_cast<za::SizeT>(ch)] = m.deathFade[static_cast<za::SizeT>(ch)];
+        }
+        return;
+    }
     dismemberHand(wk, s, p, c, t);
     dismemberWrithe(wk, s, p, t);
     dismemberCurl(wk, s, p, c, t);

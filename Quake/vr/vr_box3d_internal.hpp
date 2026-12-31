@@ -1122,9 +1122,10 @@ struct World
         double    since{-1.0};
         glm::vec3 origin{0.f}, last{0.f}; // where it is, and where it was the server frame before (createRagdoll)
         double    changed{-1.0}; // when its frame last changed from one seen (not as it was first seen: a load)
-        bool dying{false};   // seen dead but still solid (its frame and origin kept): the frame it stops being solid in
-                             // is known to be new or not (the fiend's death6: SOLID_NOT and the frame together)
-        bool settled{false}; // put at its death's last frame, once (settleCorpses: left still mid-death)
+        bool dying{false}; // seen dead but still solid (its frame and origin kept): the frame it stops being solid in
+                           // is known to be new or not (the fiend's death6: SOLID_NOT and the frame together)
+        bool  settled{false}; // put at its death's last frame, once (settleCorpses: left still mid-death)
+        float hitIn{-1.f};    // killed by a blast: the frame it was in alive, its ragdoll made from it (blastLimp)
     };
     za::Vector<CorpseWatch> corpseWatch;
     int  limbTaking{0};          // the edict a hand is taking by a limb in this call (ragdollLimbTaking), 0: none
@@ -1140,6 +1141,7 @@ struct World
         // Its own motion the last frame it was alive (units/s), and when (an active death's stumble: deathMotion).
         glm::vec3 alive{0.f};
         double    aliveAt{-1.0};
+        float     frame{-1.f}; // the frame it was in the last time it was seen alive (-1: never)
     };
     za::Vector<MonsterMotion> motion;
     // watchCorpses' edicts: the monsters it left a watch or a motion on (ascending; every other's is cleared), and the
@@ -1690,6 +1692,7 @@ constexpr float corpseTop = 24.f; // units: a corpse's box no taller (VR_Corpse_
 constexpr float corpseStep = 16.f; // units: a corpse a player or monster steps over is this high to them (Quake's step: 18)
 [[nodiscard]] int  corpseMode();
 [[nodiscard]] bool deadMonster(edict_t* ent);
+[[nodiscard]] bool killedByBlast(edict_t* ent);
 [[nodiscard]] bool knockedDown(edict_t* ent);
 
 void                                         watchCorpses();
@@ -1705,7 +1708,8 @@ void overlapShrunk(b3BodyId body, float sink, b3QueryFilter filter, b3OverlapRes
 void noteCorpseInside(int num, const Slot& s);
 void addCorpseShapes(edict_t* ent, int num, qmodel_t* model, Slot& s);
 
-void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage); // (below)
+// (`thrown`: units/s its parts have from the kill's own push already; the blast adds only what it gives past that.)
+void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown = glm::vec3{0.f});
 
 // Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the
 // classes whose death animation their ragdoll plays (the most common, most humanoid ones: their rigs' arms and legs are
@@ -1834,7 +1838,6 @@ void                followRiseFloor(RagdollBodies& r);
     StandQuery       query       = StandQuery::Nearby,
     int*             cursor      = nullptr,
     edict_t**        floorEntity = nullptr);
-void                   blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
 [[nodiscard]] b3BodyId ragdollPartNear(int num, const glm::vec3& at);
 struct CutLaunch
 {

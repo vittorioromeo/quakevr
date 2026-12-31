@@ -803,6 +803,13 @@ namespace
            static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
 }
 
+// The way the killing blow came from (QC's .vr_death_from: from his origin, units), at `dist` units, in metres.
+[[nodiscard]] glm::vec3 deathBlowFrom(edict_t* ent, float dist)
+{
+    const glm::vec3 from = fields().vr_death_from >= 0 ? fieldVec(ent, fields().vr_death_from) : glm::vec3{0.f};
+    return glm::length(from) > 1e-3f ? glm::normalize(from) * (dist / world->m2u) : glm::vec3{0.f};
+}
+
 // An active death's start (createRagdoll; vr_ragactive.cpp beginDeath): his death animation from `frame` (the one the
 // parts were made in), the blow that killed him (QC's .vr_death_hit and .vr_death_hitpos: a headshot or beheading is a
 // collapse; the body or a limb, a wound a hand may hold), his motion as he died (a stumble), a roll of his own (the
@@ -866,7 +873,7 @@ void startActiveDeath(edict_t*         ent,
     di.blow     = ragactive::deathBlowOf(blowKind);
     di.blowDmg  = blowDmg;
     di.blowDist = blowDist;
-    di.blowFrom = glm::length(from) > 1e-3f ? glm::normalize(from) * (blowDist / world->m2u) : glm::vec3{0.f};
+    di.blowFrom = deathBlowFrom(ent, blowDist);
     // (deaths2: beheaded or his head popped, a collapse that twitches; a dying stagger's footing as a shove's.)
     di.headless   = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig.head >= 0;
     di.boxFloor   = (ent->v.origin[2] + ent->v.mins[2]) / world->m2u;
@@ -918,8 +925,17 @@ void startCutDeath(edict_t*         ent,
     di.crawler            = ac && ac->crawls;
     di.collapse           = head;
     di.headless           = head;
+    // (A blast tore it off: he flies limp, as without the cut, and keeps no balance on the leg left.)
+    if (killedByBlast(ent))
+    {
+        di.blow     = ragactive::DeathBlow::Blast;
+        di.blowDmg  = fieldFloatOr(ent, fields().vr_death_dmg, 0.f);
+        di.blowDist = glm::length(fields().vr_death_from >= 0 ? fieldVec(ent, fields().vr_death_from) : glm::vec3{0.f});
+        di.blowFrom = deathBlowFrom(ent, di.blowDist);
+        di.torn     = true;
+    }
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
-    r.active.dismember.liveFrame = frame;
+    r.active.dismember.liveFrame = r.active.death.limp ? -1 : frame;
     if (vr_debug_ragdoll.value)
     {
         Con_Printf(
@@ -1025,6 +1041,7 @@ struct CreateWork
     float                                   progress{};
     int                                     prevPose{};
     int                                     drawnPose{};
+    bool                                    blown{}; // just killed by a blast: made in the pose it was hit in
     glm::vec3                               drawnOrigin{};
     glm::quat                               turn{};
     glm::vec3                               origin{};
@@ -1068,10 +1085,15 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     RagdollBodies&       r     = *w.r;
     int&                 frame = w.frame;
     frame                      = static_cast<int>(ent->v.frame);
-    int& pose                  = w.pose;
-    pose                       = ragdoll::poseOfFrame(model, frame);
-    float& progress            = w.progress;
-    progress                   = ragdoll::deathProgress(*rig, frame);
+    // (Just killed by a blast: made in the pose it was hit in, its death animation not begun.)
+    const float hitIn = num < static_cast<int>(world->corpseWatch.size())
+                            ? world->corpseWatch[static_cast<za::SizeT>(num)].hitIn
+                            : -1.f;
+    w.blown           = hitIn >= 0.f;
+    int& pose         = w.pose;
+    pose              = ragdoll::poseOfFrame(model, w.blown ? static_cast<int>(hitIn) : frame);
+    float& progress   = w.progress;
+    progress          = w.blown ? 0.f : ragdoll::deathProgress(*rig, frame);
     // (A mapper's corpse, or one put at its death's end, lay still: none of its animation's motion.)
     const bool still    = fieldFloatOr(ent, fields().vr_corpse_placed, 0.f) != 0.f ||
                           (num < static_cast<int>(world->corpseWatch.size()) &&
@@ -1114,7 +1136,7 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     bool& headless = w.headless;
     headless = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f || fieldFloatOr(ent, fields().vr_limbcut, 0.f) != 0.f;
     while (r.count > 1 && rig->bones[r.count - 1].joint == ragdoll::Joint::Loose &&
-           (now || headless || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1) ||
+           (now || headless || w.blown || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1) ||
             (!knockedDown(ent) && (rig->undrawn & (1u << (r.count - 1))))))
     {
         r.count--;
@@ -1456,7 +1478,8 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
     // An active death (vr_ragdoll_active): his body plays his death animation from here (startActiveDeath).
     if (activeDeath(ent, num, progress))
     {
-        startActiveDeath(ent, num, r, joints.data(), drawnOrigin, drawnPose != pose ? frame - 1 : frame, jointFriction, stiffness);
+        const int from = w.blown ? rig->deathFirst[0] : drawnPose != pose ? frame - 1 : frame;
+        startActiveDeath(ent, num, r, joints.data(), drawnOrigin, from, jointFriction, stiffness);
     }
     // A limb cut off as he dies (ragdollCutLimb, made now): killed standing by it, driven from his death animation's
     // start (startCutDeath); dying already, from the frame he is in, as an active death.
@@ -1620,13 +1643,15 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
         QVR_TRACY_SCOPE(tracyStart, "ragdoll create: start");
         createRagdollStart(w, ent, num, s, now);
     }
-    // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
-    bool blasted = false;
+    // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once). Killed
+    // by it, he is thrown by the kill's push already: the blast only brings him up to its own throw.
+    const glm::vec3 thrown  = killedByBlast(ent) ? world->toU(b3Body_GetLinearVelocity(w.r->body[0])) : glm::vec3{0.f};
+    bool            blasted = false;
     for (const World::RecentBlast& rb : world->recentBlasts)
     {
         if (rb.damage > 0.f && qcvm->time - rb.time < recentBlastTime)
         {
-            blastRagdoll(*w.r, rb.at, rb.damage);
+            blastRagdoll(*w.r, rb.at, rb.damage, thrown);
             blasted = true;
         }
     }

@@ -547,3 +547,21 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   of e1m1, e1m3, e2m2, e4m1: 16 of 284 before, 0 of 288 now.
 - **Still so**: a moving door is not swept. A monster killed right in front of a thin door can become a ragdoll with a part already in it.
 - **Test**: `Misc/quakevr/box3d_door_test.sh` (`vr_box3d_door_test`; on another map: at its closed doors without openings).
+## physfive, 6: a monster killed by a blast flies limp (agent/physfive, 2026-12-31)
+
+- **The player**: blown up, a monster goes limp in the pose it was hit in and is thrown like that, only its arms and legs flailing. Before, it
+  stood up in the air, as if to play its death animation (the author, of the clip of a knight killed on the run). It flies about as far.
+- **Why**: a monster stays solid for its first death frames (a knight 2, a fiend 5), and only then became a ragdoll: for some 12 frames of 72 a
+  second it flew as the animated model, then its ragdoll began upright, its muscles holding that pose.
+- **Now**: its ragdoll is made in the tick the blast kills it (`blastLimp`, `CorpseWatch::hitIn`, `vr_box3d_corpses.cpp`), and never plays the
+  death animation. The harder the blast or its throw, the less its muscles hold (`held`, `procBegin`). Thrown well (`Death::limp`), it reaches
+  for nothing in the air: no wall, no floor, no wound, no curling up.
+- **A limb torn off by the blast** (most direct hits): his death wasn't told of the blast, and he staggered or balanced on one leg in the air.
+  Now he flies limp too (`startCutDeath`), and minds his stump once he is down.
+- **Arcane Dimensions' monsters** never noted what killed them; an explosion's kill now is (`ad_T_Damage`): your rockets, and its own explosive
+  boxes, rockets and grenades. A knight there staggered away from a rocket at 3 m/s; now he is thrown at 14. Their other deaths still don't
+  know their blow: not changed.
+- **The tests' own rocket deaths** (`vr_ragdoll_act death_rocket`, the debug menu, the Ragdoll Tool) go the same way (`killedByBlast`).
+- **The throw**: the kill's push and the blast's no longer add up, the stronger counts (`blastRagdoll`'s `thrown`): 17 m/s, as before, not 25.
+- **Only blasts**: 42 other deaths (shots, blows, falls, fire, poison, cuts; a grunt's and a knight's) end where they did, to the last digit.
+- **Test**: `ragdoll/blastdeath_test.sh` (suite: `ragdoll_blastdeath`), real rockets, whole bodies, limbs lost, AD's knight and its explosive box: 0 of 10 limp before.

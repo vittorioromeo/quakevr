@@ -615,6 +615,14 @@ void airFrame(State& s, const Parts& p, const Context& c, float t)
         const float since = static_cast<float>(c.now - d.airFrom);
         const float k     = za::min(1.5f, on * (0.5f + 0.5f * smooth01(since / 0.4f)));
         deathFlailLimbs(s, p, k, since);
+        for (Reach& r : s.reach)
+        {
+            if (d.limp && r.weight > 0.f)
+            {
+                r.strength *= r.weight; // (eased in by strength: by weight, half of it was his standing pose)
+                r.weight = 1.f;
+            }
+        }
         d.airMost = za::max(d.airMost, k);
     }
     else if (d.airFrom >= 0.0)
@@ -878,11 +886,24 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
             return;
         }
         startSteps(s, p, way, steps, dur, glm::length(carry));
-        const float pin = za::max(vr_ragdoll_active_pin.value, 0.f);
+        // (Blown up, the harder the blast or its throw, the limper: nothing of a pose left to hold and nothing to stand
+        // on, or he stood up in the air (the author, 2026-12-31: "ragdolling without any baked death animation is
+        // fine"); only his arms and legs flail: airFrame.)
+        float held = 1.f;
+        if (di.blow == DeathBlow::Blast)
+        {
+            glm::vec3 vel{0.f};
+            (void)massCentre(p, &vel);
+            // (Thrown at 4 m/s, or about to be: limp.)
+            held       = di.torn ? 0.f : (1.f - h) * (1.f - smooth01((glm::length(vel - di.walk) - 1.f) / 3.f));
+            d.limp     = held < 0.5f;
+            d.woundArm = d.limp ? -1 : d.woundArm;
+        }
+        const float pin = za::max(vr_ragdoll_active_pin.value, 0.f) * held;
         if (d.stumble)
         {
             // (His weight held up by his muscles while he steps (a stagger's support), giving with his knees.)
-            s.pin.force = za::max(pin, 1.f) * (1.f - 0.5f * h);
+            s.pin.force = za::max(pin, held) * (1.f - 0.5f * h);
             s.pin.fade  = Fade{1.f, 0.f, 0.6f * stepsTime, stepsTime + 0.2f};
             s.support   = Fade{0.85f * (1.f - h), 0.f, 0.7f * stepsTime, stepsTime + 0.6f * collapse};
         }
@@ -892,10 +913,10 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
             s.pin.fade  = Fade{1.f, 0.f, 0.f, 0.15f + 0.25f * (1.f - h)};
         }
         setFades(s,
-                 Fade{1.f, 0.f, stepsTime, D},
-                 Fade{1.f, 0.f, 0.1f + 0.6f * stepsTime * (1.f - h), D + 0.5f},
-                 Fade{1.f, 0.f, stepsTime + 0.2f, D + 1.f},
-                 Fade{1.f, 0.f, 0.1f + 0.6f * stepsTime, D + 0.6f});
+                 Fade{held, 0.f, stepsTime, D},
+                 Fade{held, 0.f, 0.1f + 0.6f * stepsTime * (1.f - h), D + 0.5f},
+                 Fade{held, 0.f, stepsTime + 0.2f, D + 1.f},
+                 Fade{held, 0.f, 0.1f + 0.6f * stepsTime, D + 0.6f});
         d.length = za::max(D + 0.6f, 0.8f);
         // A light blow: his other hand to the wound in his body too.
         if (d.woundArm >= 0 && d.woundPart >= 0 && h < 0.5f && channelOf(p.rig->bones[d.woundPart]) == Channel::Torso)
