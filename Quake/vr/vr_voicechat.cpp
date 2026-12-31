@@ -544,15 +544,6 @@ void openMic()
         return;
     }
     cap.retryAt = realtime + 30.0;
-    if (COM_CheckParm("-nomic"))
-    {
-        if (!cap.noMicSaid)
-        {
-            cap.noMicSaid = true;
-            Con_Printf("Voice chat: no microphone (-nomic)\n");
-        }
-        return;
-    }
     if (!cap.audioInit)
     {
         if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)

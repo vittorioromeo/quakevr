@@ -1,5 +1,6 @@
 // vr_micbroker.hpp -- serializes SDL audio capture device open/close across vr_voicechat and vr_voicenotes.
 // Guarantees COM initialization on worker threads and prevents concurrent WASAPI/ALSA open/close races.
+// The one place that opens a microphone: none with -nomic (the harness).
 
 #pragma once
 
