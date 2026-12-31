@@ -26,9 +26,6 @@
 #include "vr_profile.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
-#include "vr_brushes.hpp"
-#include "vr_geomod.hpp"
-#include "vr_geomod_net.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
 #include "r_passes.h"
@@ -62,19 +59,12 @@ seat::PerSeat<DiscBatch, seat::Lifetime::Managed, seat::Replication::Local> batc
 // same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushBoxes): the
 // same trace as worldtrace::world. ~200 lines a frame in ad_sepulcher, most of them under things that stand still
 // (candles, items, corpses). r_perf_off 1: every line traced anew.
-struct FloorWorld
-{
-    unsigned boxes{};
-    za::U32  pieces{};
-    bool     meetsPieces{};
-    bool     operator==(const FloorWorld&) const = default;
-};
 struct FloorLine
 {
-    FloorWorld world{};
-    glm::vec3  from{0.f};
-    float      down = 0.f;
-    trace_t    tr{};
+    worldtrace::WorldKey world{};
+    glm::vec3            from{0.f};
+    float                down = 0.f;
+    trace_t              tr{};
 };
 // Each group covers 64 successive boxes. Only a brush in both the X and Y
 // band can meet a vertical line. The outer bands extend to infinity.
@@ -85,7 +75,7 @@ struct BrushBands
 
 struct FloorLines
 {
-    FloorWorld                       world{};
+    worldtrace::WorldKey             world{};
     za::Vector<FloorLine>            slots;   // a slot per entity (by its address), blobSlots of them once used
     za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
     za::Vector<BrushBands>           bands;
@@ -107,7 +97,7 @@ int brushBand(float v)
 void indexBrushes(int visible)
 {
     // A crater can move the floor under a stationary model. Track both the holes and the replacement pieces.
-    floorLines.world  = {geomod::version(), brushes::worldPieceSerial(), geomodnet::worldTraceMeetsPieces()};
+    floorLines.world  = worldtrace::worldKey();
     const auto& boxes = floorLines.brushes;
     auto&       bands = floorLines.bands;
     bands.clear();
