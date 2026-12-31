@@ -32,6 +32,10 @@ void            qvk_native_end (qvk_cmd *c);                   // whatever it bo
 void            qvk_queue_lock (void);                         // round every call of a runtime or a vendor that may use the queue, and round our submits
 void            qvk_queue_unlock (void);
 void            qvk_queue_hold (void);                         // the lock alone: for a call that uses the queue but needs nothing of what was submitted before
+// fn on the recording thread, after all that was submitted before it; it takes the lock itself, and ctx stays until it is done. Its place, for the wait.
+// 0: no such thread (-vknothread), or not asked by the main one: nothing was done.
+uint64_t        qvk_queue_later (void (*fn) (void *ctx), void *ctx);
+void            qvk_queue_later_wait (uint64_t place);         // until that one is done
 #ifdef __cplusplus
 }
 #endif

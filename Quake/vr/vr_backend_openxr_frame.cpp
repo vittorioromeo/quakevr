@@ -134,12 +134,14 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     frame.shouldRender = false;
     frame.hold         = false;
 
+    collectFrame(); // (first: the events, the swapchains and xrWaitFrame come after the last frame's end)
     if (frameBegun)
     {
         // The previous frame was not rendered, nor finished after its panel's copy (vr_panel.cpp): the screen not
         // drawn (a load, scr_disabled_for_loading).
         timing.endedLate++;
         endFrame(false);
+        collectFrame();
     }
     if (lostByResult) // (the last xrEndFrame's)
     {
@@ -440,10 +442,8 @@ void OpenXrBackend::releaseEyeImage(int eye)
     {
         return;
     }
-    const double t0 = Sys_DoubleTime();
     releaseImage(swapchains[arrayEyes ? 0 : eye]);
     arrayHeld = false;
-    timeCall(CallRelease, t0);
 }
 
 bool OpenXrBackend::holdEyes()
@@ -473,16 +473,20 @@ void OpenXrBackend::endFrame(bool rendered)
         }
     }
 
-    XrCompositionLayerProjectionView  projViews[2]{};
-    XrCompositionLayerSpaceWarpInfoFB spaceWarpInfo[2]{};
-    XrCompositionLayerProjection      layer{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
+    if (lateEnd) // (never: beginFrame collected the last one)
+    {
+        collectFrame();
+    }
+    frameEnd        = FrameEnd{};
+    auto& projViews = frameEnd.projViews;
+    auto& layer     = frameEnd.layer;
+    auto& endInfo   = frameEnd.info;
+    auto& submitted = frameEnd.submitted;
 
-    XrFrameEndInfo endInfo{XR_TYPE_FRAME_END_INFO};
     endInfo.displayTime          = frameState.predictedDisplayTime;
     endInfo.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;
 
-    const XrCompositionLayerBaseHeader* submitted[2];
-    za::U32                             count = 0;
+    za::U32 count = 0;
 
     const bool held = rendered && holding && haveLastViews;
     holding         = false;
@@ -519,7 +523,7 @@ void OpenXrBackend::endFrame(bool rendered)
             const Pose& d = spaceWarpFrame.appSpaceDelta;
             for (int eye = 0; eye < 2; eye++)
             {
-                XrCompositionLayerSpaceWarpInfoFB& info = spaceWarpInfo[eye];
+                XrCompositionLayerSpaceWarpInfoFB& info = frameEnd.spaceWarp[eye];
                 info            = XrCompositionLayerSpaceWarpInfoFB{XR_TYPE_COMPOSITION_LAYER_SPACE_WARP_INFO_FB};
                 info.layerFlags = spaceWarpFrame.skip ? XR_COMPOSITION_LAYER_SPACE_WARP_INFO_FRAME_SKIP_BIT_FB : 0;
                 info.motionVectorSubImage.swapchain = spaceWarpMotion[eye].handle;
@@ -548,7 +552,7 @@ void OpenXrBackend::endFrame(bool rendered)
         timing.empty += panelPending ? 0 : 1;
     }
 
-    XrCompositionLayerQuad quad{XR_TYPE_COMPOSITION_LAYER_QUAD};
+    XrCompositionLayerQuad& quad = frameEnd.quad;
     if (panelPending && frameState.shouldRender)
     {
         // Placed anew only after it was away for a while, not across a frame or two without
@@ -585,21 +589,114 @@ void OpenXrBackend::endFrame(bool rendered)
                       projected ? ": the eyes' projection" : "",
                       quadSent ? (projected ? " and the panel's quad" : ": the panel's quad") : ""));
     }
-    const double t0 = Sys_DoubleTime();
-    xrstall::debugStall(); // (vr_debug_frame_stall_ms: as if the runtime held the frame)
-    mirrorcap::debugEndWait();
-    XrResult ended = XR_SUCCESS;
-    QVR_TRACY_CALL("xrEndFrame", ended = onGraphicsQueue([&] { return xrEndFrame(session, &endInfo); }));
+    frameEnd.held        = held;
+    frameEnd.stallMs     = vr_debug_frame_stall_ms.value;
+    spaceWarpReleased[0] = spaceWarpReleased[1] = false; // (the next frame's own)
+    if (endsLate())
+    {
+        frameEnd.late       = true;
+        const za::U64 place = qvk_queue_later([](void* backend) {
+            static_cast<OpenXrBackend*>(backend)->callEndFrame();
+        }, this);
+        if (place)
+        {
+            latePlace = place;
+            lateEnd   = true;
+            return;
+        }
+        frameEnd.late = false;
+    }
+    collectFrame(); // (nothing, unless the way changed within the frame)
+    callEndFrame();
+    frameEnded();
+}
+
+void OpenXrBackend::callEndFrame()
+{
+    FrameEnd&    end = frameEnd;
+    const double t0  = Sys_DoubleTime();
+    xrstall::debugStall(end.stallMs); // (as if the runtime held the frame)
+    if (!end.late)                    // (the PC's window: its own state, the main thread's)
+    {
+        mirrorcap::debugEndWait();
+    }
+    // An image that could not be given back: a frame without the panel or SpaceWarp's, as when they are not drawn.
+    for (int i = 0; i < numLateReleases; i++)
+    {
+        const LateRelease& r = lateReleases[i];
+        if (XR_FAILED(r.result) && r.handle == end.quad.subImage.swapchain)
+        {
+            end.quad.subImage.swapchain = XR_NULL_HANDLE;
+            end.info.layerCount--; // (the last layer)
+        }
+        else if (XR_FAILED(r.result))
+        {
+            end.projViews[0].next = end.projViews[1].next = nullptr;
+        }
+    }
+    QVR_TRACY_CALL("xrEndFrame", end.result = onGraphicsQueue([&] { return xrEndFrame(session, &end.info); }));
+    end.at = Sys_DoubleTime();
+    end.ms = (end.at - t0) * 1000.0;
+}
+
+void OpenXrBackend::collectFrame()
+{
+    if (!latePlace)
+    {
+        return;
+    }
+    qvk_queue_later_wait(latePlace);
+    // (all taken out first: a failure prints, and a print can draw the screen, which comes back here)
+    XrResult   results[maxLateReleases];
+    const int  count = numLateReleases;
+    const bool ended = lateEnd;
+    for (int i = 0; i < count; i++)
+    {
+        const LateRelease& r = lateReleases[i];
+        results[i]           = r.result;
+        addTime(CallRelease, r.ms);
+        if (!ended && XR_FAILED(r.result)) // (collected within the frame: its end goes without them)
+        {
+            panelPending = panelPending && r.handle != panel.handle;
+            for (int eye = 0; eye < 2; eye++)
+            {
+                spaceWarpReleased[eye] = spaceWarpReleased[eye] && r.handle != spaceWarpMotion[eye].handle &&
+                                         r.handle != spaceWarpDepth[eye].handle;
+            }
+        }
+    }
+    latePlace       = 0;
+    numLateReleases = 0;
+    lateEnd         = false;
+    for (int i = 0; i < count; i++)
+    {
+        released(results[i]);
+    }
+    if (ended)
+    {
+        frameEnded();
+    }
+}
+
+void OpenXrBackend::frameEnded()
+{
+    // (copies: a failure prints, as in collectFrame)
+    const FrameEnd& end   = frameEnd;
+    const XrResult  ended = end.result;
+    const za::U32   count = end.info.layerCount;
+    const bool eyes = count && end.submitted[0] == reinterpret_cast<const XrCompositionLayerBaseHeader*>(&end.layer);
+    const XrExtent2Di size  = end.projViews[0].subImage.imageRect.extent;
+    const bool        held  = end.held;
+    const double      endMs = end.ms;
+    const double      endAt = end.at;
     if (!checkFrameCall(ended, "xrEndFrame"))
     {
         lostBy(ended, "xrEndFrame");
     }
     // The startup trace may cover only loading quads. Record the first actual eye submission too.
-    if (firstProjection && count && submitted[0] == reinterpret_cast<const XrCompositionLayerBaseHeader*>(&layer) &&
-        XR_SUCCEEDED(ended))
+    if (firstProjection && eyes && XR_SUCCEEDED(ended))
     {
-        firstProjection  = false;
-        const auto& size = projViews[0].subImage.imageRect.extent;
+        firstProjection = false;
         step("first eye projection submitted: %dx%d, %u layers, held %d, xrEndFrame %d",
              size.width,
              size.height,
@@ -608,7 +705,6 @@ void OpenXrBackend::endFrame(bool rendered)
              int(ended));
     }
     destroyRetired(false);
-    spaceWarpReleased[0] = spaceWarpReleased[1] = false; // (the next frame's own)
     if (traceFramesLeft > 0)
     {
         // The last traced frame says so: a later crash's "last OpenXR step" isn't this frame's.
@@ -620,8 +716,8 @@ void OpenXrBackend::endFrame(bool rendered)
         }
         tracedFrame++;
     }
-    const double endMs = timeCall(CallEnd, t0);
-    mirrorcap::frameEnded(endMs, Sys_DoubleTime()); // (the driver's cap on a background window's presents can wait in here)
+    addTime(CallEnd, endMs);
+    mirrorcap::frameEnded(endMs, endAt); // (the driver's cap on a background window's presents can wait in here)
     timing.frames++;
     // Held frames (the runtime holding them, as at the 2026-10-17 drop): said once as they start and end.
     xrstall::frame(frameWaitMs, endMs, static_cast<double>(frameState.predictedDisplayPeriod) * 1e-6, stateName(sessionState));
@@ -672,8 +768,12 @@ void OpenXrBackend::destroyRetired(bool all)
 
 double OpenXrBackend::timeCall(Call call, double since)
 {
-    CallTime&    c  = timing.calls[call];
-    const double ms = (Sys_DoubleTime() - since) * 1000.0;
+    return addTime(call, (Sys_DoubleTime() - since) * 1000.0);
+}
+
+double OpenXrBackend::addTime(Call call, double ms)
+{
+    CallTime& c = timing.calls[call];
     c.sum += ms;
     c.max = za::max(c.max, ms);
     c.count++;
@@ -1222,6 +1322,7 @@ qvk_image OpenXrBackend::acquireImage(Swapchain& sc)
     // A timeout or failed wait leaves the oldest acquisition pending. Retry
     // that wait before acquiring another image, even across frames.
     double t0{};
+    collectFrame(); // (its last image is given back; a frame without eyes takes the panel's after its end)
     if (sc.state == Swapchain::State::Ready)
     {
         return {};
@@ -1279,13 +1380,38 @@ bool OpenXrBackend::releaseImage(Swapchain& sc)
                &sc == &panel           ? " (the panel)"
                : &sc == &swapchains[0] ? " (the left eye)"
                                        : " (the right eye)");
-    XrSwapchainImageReleaseInfo releaseInfo{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
-    XrResult                    released = XR_SUCCESS;
-    QVR_TRACY_CALL("xrReleaseSwapchainImage",
-                   released = onGraphicsQueue([&] { return xrReleaseSwapchainImage(sc.handle, &releaseInfo); }));
+    // On either thread: this record alone.
+    const auto release = [](void* record)
+    {
+        LateRelease&                r = *static_cast<LateRelease*>(record);
+        XrSwapchainImageReleaseInfo info{XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
+        const double                t0 = Sys_DoubleTime();
+        QVR_TRACY_CALL("xrReleaseSwapchainImage",
+                       r.result = onGraphicsQueue([&] { return xrReleaseSwapchainImage(r.handle, &info); }));
+        r.ms = (Sys_DoubleTime() - t0) * 1000.0;
+    };
     sc.state = Swapchain::State::Idle;
-    lostBy(released, "xrReleaseSwapchainImage");
-    return check(released, "xrReleaseSwapchainImage");
+    if (endsLate() && numLateReleases < maxLateReleases)
+    {
+        LateRelease& r = lateReleases[numLateReleases];
+        r              = LateRelease{sc.handle};
+        if (const za::U64 place = qvk_queue_later(release, &r))
+        {
+            latePlace = place;
+            numLateReleases++;
+            return true; // (a failure is said at the collection)
+        }
+    }
+    LateRelease now{sc.handle};
+    release(&now);
+    addTime(CallRelease, now.ms);
+    return released(now.result);
+}
+
+bool OpenXrBackend::released(XrResult result)
+{
+    lostBy(result, "xrReleaseSwapchainImage");
+    return check(result, "xrReleaseSwapchainImage");
 }
 
 Pose OpenXrBackend::toPose(const XrPosef& p, bool valid)

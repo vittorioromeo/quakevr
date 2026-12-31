@@ -256,11 +256,11 @@ void callFailed(const char* call, int code, const char* codeName)
     f = Failure{call, code, now, 0};
 }
 
-void debugStall()
+void debugStall(float ms)
 {
-    if (vr_debug_frame_stall_ms.value > 0.f)
+    if (ms > 0.f)
     {
-        Sys_Sleep(static_cast<unsigned long>(za::min(vr_debug_frame_stall_ms.value, 1000.f)));
+        Sys_Sleep(static_cast<unsigned long>(za::min(ms, 1000.f)));
     }
 }
 

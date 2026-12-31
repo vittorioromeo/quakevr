@@ -9,6 +9,7 @@
 // - Whoever needs that all has been done says vk_thread_drain: a runtime's or a vendor's call (qvk_queue_lock does it), a wait for
 //   the GPU, a read, more command buffers out of the pool that the thread records into, the layer's count of errors.
 // - A submit's failure comes back with the next submit or wait.
+// - On a headset of its own (caps.tiler) it also gives the eyes' images back to the runtime and ends the frame (qvk_queue_later).
 // -vknothread: every call is made at once by the main thread, for comparisons and to look for a fault.
 #include "../q_stdinc.h"
 #include "../sys.h"
@@ -141,6 +142,15 @@ static void *New (void (*run) (const call_t *c), VkCommandBuffer cb, size_t size
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // The thread's.
 
+static void Make_Later (const call_t *c);
+
+static void Done (uint64_t at)
+{
+	__atomic_store_n (&shared.done, at, __ATOMIC_SEQ_CST);
+	if (__atomic_load_n (&shared.waiting, __ATOMIC_SEQ_CST) && __atomic_exchange_n (&shared.waiting, 0, __ATOMIC_SEQ_CST))
+		SDL_SemPost (idle);
+}
+
 static int SDLCALL Run (void *arg)
 {
 	uint64_t at = 0;
@@ -182,10 +192,10 @@ static int SDLCALL Run (void *arg)
 			}
 			c->run (c);
 			at += c->bytes;
+			if (c->run == Make_Later && at < end)
+				Done (at); // (who waits for it doesn't wait for what was written after it)
 		}
-		__atomic_store_n (&shared.done, at, __ATOMIC_SEQ_CST);
-		if (__atomic_load_n (&shared.waiting, __ATOMIC_SEQ_CST) && __atomic_exchange_n (&shared.waiting, 0, __ATOMIC_SEQ_CST))
-			SDL_SemPost (idle);
+		Done (at);
 	}
 	return 0;
 }
@@ -826,6 +836,41 @@ bool vk_thread_presented (VkResult *r)
 	presentplace = 0;
 	*r = presentresult;
 	return true;
+}
+
+// A runtime's calls at a frame's end (vr_backend_openxr_frame.cpp): they need the submits before them, and nobody on the main
+// thread needs them before the next frame.
+typedef struct {
+	call_t c;
+	void (*fn) (void *ctx);
+	void *ctx;
+} later_t;
+static void Make_Later (const call_t *c)
+{
+	const later_t *o = (const later_t *) c;
+	o->fn (o->ctx);
+}
+
+uint64_t qvk_queue_later (void (*fn) (void *ctx), void *ctx)
+{
+	later_t *o;
+	if (!on || SDL_ThreadID () != mainthread)
+		return 0;
+	o = (later_t *) New (Make_Later, VK_NULL_HANDLE, sizeof (*o));
+	o->fn = fn;
+	o->ctx = ctx;
+	Publish ();
+	return written;
+}
+
+void qvk_queue_later_wait (uint64_t place)
+{
+	// (closed since, perhaps open again: vk_thread_close has done all that there was)
+	if (!on || SDL_ThreadID () != mainthread || place > written || LOAD (shared.done) >= place)
+		return;
+	VR_ProfileBegin ("xr end wait");
+	WaitFor (place);
+	VR_ProfileEnd ();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -383,6 +383,7 @@ bool OpenXrBackend::startRuntime()
 
 void OpenXrBackend::stop()
 {
+    collectFrame();
     if (instance != XR_NULL_HANDLE)
     {
         xrruntime::keepGraphicsModules();
@@ -391,6 +392,7 @@ void OpenXrBackend::stop()
     if (frameBegun)
     {
         endFrame(false);
+        collectFrame();
     }
 
     if (session != XR_NULL_HANDLE)
