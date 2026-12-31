@@ -786,6 +786,14 @@ static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origi
 		CL_AddDemoRewindSound (entnum, entchannel, old_sfx, old_origin, old_vol, old_atten);
 
 	target_chan->sfx = sfx;
+	// QVR BEGIN: soundmix: its category's gain, which SND_Spatialize above couldn't know (the channel had no sfx yet): a
+	// mix may paint it before S_Update looks at it again
+	target_chan->mixgain = VR_SndMixGain (target_chan);
+	target_chan->leftvol = (int) (target_chan->leftvol * target_chan->mixgain);
+	target_chan->rightvol = (int) (target_chan->rightvol * target_chan->mixgain);
+	target_chan->deskleft = (int) (target_chan->deskleft * target_chan->mixgain);
+	target_chan->deskright = (int) (target_chan->deskright * target_chan->mixgain);
+	// QVR END
 	target_chan->pos = 0.0;
 	target_chan->end = paintedtime + sc->length;
 	// QVR BEGIN: its playback rate (snd_mix.c paints it at it; the voices read at it, vr/vr_audio.cpp)
