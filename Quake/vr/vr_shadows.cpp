@@ -64,11 +64,24 @@ seat::PerSeat<DiscBatch, seat::Lifetime::Managed, seat::Replication::Local> batc
 // (candles, items, corpses). r_perf_off 1: every line traced anew.
 struct FloorLine
 {
-    worldtrace::WorldKey world{};
-    glm::vec3            from{0.f};
-    float                down = 0.f;
-    trace_t              tr{};
+    struct Key
+    {
+        worldtrace::WorldPoint from;
+        float                  down{};
+        bool                   operator==(const Key&) const = default;
+    } key;
+    trace_t tr{};
 };
+static_assert([]
+{
+    using Key = FloorLine::Key;
+    constexpr glm::vec3 at{1.f, 2.f, 3.f};
+    constexpr Key       query{{at, {4, 5, true}}, 64.f};
+    return query == query && query != Key{{at, {6, 5, true}}, 64.f} && query != Key{{at, {4, 6, true}}, 64.f} &&
+           query != Key{{at, {4, 5, false}}, 64.f} && query != Key{{glm::vec3{0.f}, query.from.world}, 64.f} &&
+           query != Key{query.from, 32.f};
+}());
+
 // Each group covers 64 successive boxes. Only a brush in both the X and Y
 // band can meet a vertical line. The outer bands extend to infinity.
 struct BrushBands
@@ -137,14 +150,13 @@ trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
     {
         slots.assign(blobSlots, FloorLine{});
     }
-    const auto address = reinterpret_cast<unsigned long long>(key);
-    FloorLine& slot    = slots[static_cast<za::SizeT>(((address >> 4) * 2654435761ull) >> 7) & (blobSlots - 1)];
-    if (slot.from != from || slot.down != down || slot.world != floorLines.world)
+    const auto           address = reinterpret_cast<unsigned long long>(key);
+    FloorLine&           slot = slots[static_cast<za::SizeT>(((address >> 4) * 2654435761ull) >> 7) & (blobSlots - 1)];
+    const FloorLine::Key query{{from, floorLines.world}, down};
+    if (slot.key != query)
     {
-        slot.world = floorLines.world;
-        slot.from  = from;
-        slot.down  = down;
-        slot.tr    = worldtrace::worldOnly(from, to);
+        slot.key = query;
+        slot.tr  = worldtrace::worldOnly(from, to);
     }
     if (slot.tr.startsolid)
     {
