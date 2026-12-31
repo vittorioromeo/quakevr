@@ -204,10 +204,10 @@ void quad(za::Vector<Vertex>& out,
     return uploadParticles(all, true, cells);
 }
 
-// What prepareParticlesHalf and prepareParticlesUnder made is in the picture.
+// What prepareParticlesHalf made is in the picture.
 struct Drawn
 {
-    bool half{false}, under{false}, filtered{false};
+    bool half{false}, filtered{false};
 };
 
 // The scene, by the same calls for one eye and for two.
@@ -266,14 +266,13 @@ struct Drawn
     drawBent(bent, links);
     R_EndPass(c);
 
-    // The particles: large ones at half size, small ones in reverse order, before the pass that shows both.
+    // The particles: large ones at half size, before the pass that shows them and the small ones over them.
     const ParticleBatch batch = puffs();
     const ParticleSplit split{.pixelScale = 0.65f * side, .largePixels = 20.f, .viewWidth = side, .viewHeight = side};
     const State         state{.shade          = Shade::Texture,
                               .blend          = Blend::Premultiplied,
                               .sceneDistances = qvk_sample(v.distances, QVK_NEAREST)};
-    drawn.half  = prepareParticlesHalf(v, batch, false, scene.picture, split, true, 0);
-    drawn.under = prepareParticlesUnder(v, batch, false, state, scene.picture, ParticlePass::Small, split);
+    drawn.half = prepareParticlesHalf(v, batch, false, scene.picture, split, true, 0);
 
     pass.color[0].load  = QVK_LOAD;
     pass.depth.load     = QVK_LOAD;
@@ -285,7 +284,7 @@ struct Drawn
     }
     qvk_set_view(c, &v.set);
     drawn.half = drawParticlesHalf(true) && drawn.half;
-    drawParticles(batch, false, state, scene.picture, ParticlePass::Small, split, drawn.under);
+    drawParticles(batch, false, state, scene.picture, ParticlePass::Small, split);
     drawn.filtered = drawParticlesHalf(false); // (over them once more, as where the depth can't be read)
 
     // In clip space: the same picture in both eyes, whatever the view. Then its left half's red alone.
@@ -396,7 +395,6 @@ void compareEyes()
     for (const Drawn& d : drawn)
     {
         t.check(d.half && d.filtered, testName, "the particles at half size are drawn");
-        t.check(d.under, testName, "the particles in reverse order are drawn");
     }
     const Picture eyes[2]{read(scene.color[0], 0), read(scene.color[0], 1)},
         left = read(scene.color[1], 0), right = read(scene.color[2], 0);

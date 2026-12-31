@@ -18,8 +18,8 @@ games do about many overlapping transparent particles (they remembered it GPU-bo
 | Near-camera fade and cull | off by default now; in this review: fade from 30 cm, none drawn within 10 cm | `vr_particle_near_fade`, `vr_particle_near_cull` |
 | Screen-size cap | a particle at most 15% of the view's height across (shrunk round its centre) | `vr_particle_max_screen` |
 | Soft particles | fade against the opaque scene's depth (no hard intersections) | `vr_soft_particles`... |
-| Reduced-resolution offscreen buffer | from 1.5 views of large particles: all drawn at half size into an RGBA16F target, blended back with a depth-aware upsample | `vr_particle_halfres`, `_upsample`, `_dense` |
-| Front-to-back "under" compositing | from 10 views of cover: drawn in reverse into their own target, saturated pixels skipped | `vr_particle_saturate` |
+| Reduced-resolution offscreen buffer | from 1.5 views of large particles: all drawn at half size into an RGBA16F target, blended back with a depth-aware upsample | `vr_particle_halfres`, `_upsample` |
+| Front-to-back "under" compositing | removed on 2026-12-31 (`vr_particle_saturate`): the half size above took every frame it was for | |
 
 Not done: depth sorting (premultiplied blending of mostly-similar colours hides most order errors; a sort of ~3-4k
 records a frame is cheap on the CPU but buys little visually), weighted blended OIT (would change the look of

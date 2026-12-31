@@ -306,8 +306,6 @@ program vr_particles vs=gfx/particles.vert fs=gfx/shade.frag   # vr particles, v
     define HALFRES 1 if PARTICLE_HALF=1
     define PARTICLE_TRIM 1 if PARTICLE_TRIMMED=1
     define PARTICLE_WASTE 1 if PARTICLE_WASTED=1
-program vr_particles_under_mark vs=gfx/composite.vert fs=gfx/under_mark.frag   # vr particles (reverse order, opaque marked)
-program vr_particles_under vs=gfx/composite.vert fs=gfx/under.frag   # vr particles (reverse order, blended in)
 program vr_particles_half_depth vs=gfx/composite.vert fs=gfx/half_depth.frag   # vr particles (half size, depth-aware)
 program vr_particles_half vs=gfx/composite.vert fs=gfx/half.frag   # vr particles (half size, blended in)
 

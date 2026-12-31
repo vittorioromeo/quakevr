@@ -2960,7 +2960,6 @@ vr_blood_near_mult|1|Graphics - Models and Effects|Blood at the Eyes|Advanced Se
 vr_particle_retro_min_blocks|1|Graphics - Models and Effects|Retro Particle Detail|Advanced Settings > Graphics > Models and Effects > Retro Particle Detail
 vr_particle_halfres|1|Graphics - Models and Effects|Half-Res Heavy Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Heavy Particles
 vr_particle_trim|1|Graphics - Models and Effects|Trim Particle Margins|Advanced Settings > Graphics > Models and Effects > Trim Particle Margins
-vr_particle_saturate|1|Graphics - Models and Effects|Skip Hidden Particles|Advanced Settings > Graphics > Models and Effects > Skip Hidden Particles
 vr_particle_retro_halfres|1|Graphics - Models and Effects|Half-Res Retro Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Retro Particles
 vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res Size|Advanced Settings > Graphics > Models and Effects > Retro Half-Res Size
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Settings > Graphics > Models and Effects > Ammo Switch Morph
@@ -7466,10 +7465,6 @@ vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advance
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
 |2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
-vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
-vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
-vr_particle_saturate_batches|2|Debug - Profiling and Memory|Skip Batches|Advanced Settings > Debug > Profiling and Memory > Skip Batches
-vr_particle_saturate_opacity|2|Debug - Profiling and Memory|Opaque At|Advanced Settings > Debug > Profiling and Memory > Opaque At
 vr_debug_particle_waste|2|Debug - Profiling and Memory|Count Wasted Particle Fill|Advanced Settings > Debug > Profiling and Memory > Count Wasted Particle Fill
 |2|Debug - Profiling and Memory|Blood by Emitter|Advanced Settings > Debug > Profiling and Memory > Blood by Emitter
 |2|Debug - Profiling and Memory|Particle Fill Waste Report|Advanced Settings > Debug > Profiling and Memory > Particle Fill Waste Report

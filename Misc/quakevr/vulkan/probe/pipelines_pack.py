@@ -41,7 +41,7 @@ STATES = [
     (r"^vr bloom", "bloom", "none", "-"),
     (r"^vr scene distances", "distance", "none", "-"),
     (r"^(wound paint|vr permanent decals bake)", "bake", "alpha", "-"),
-    (r"half size\)|^ambient sun volume(?! composite)|reverse order, opaque", "half", "alpha", "r"),
+    (r"half size\)|^ambient sun volume(?! composite)", "half", "alpha", "r"),
     (r"^(gui|viewblend|view warp|postprocess|vr flat|vr visor|vr upscale|vr fsr|vr taa apply|vr foveated debug|vr dynres)", "post", "alpha", "-"),
     (r"", "scene", "alpha", "r"),  # water, particles, sprites, beams, motes, rain, webs, text, haze, trails, ...
 ]

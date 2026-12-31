@@ -256,31 +256,17 @@ struct ParticleSplit
 constexpr int      particleWasteSlots = 64;
 [[nodiscard]] bool readParticleWaste(za::Span<za::U32> counts);
 // Draws them in the scene view (sceneViewProjection, sceneCamera); `pull`: moved towards the eye by their pull.
-// `reverse`: as prepareParticlesUnder drew them for this view, if it did; else as without it.
 void drawParticles(const ParticleBatch& batch,
                    bool                 pull,
                    const State&         state,
                    Texture              texture,
-                   ParticlePass         pass    = ParticlePass::All,
-                   const ParticleSplit& split   = {},
-                   bool                 reverse = false);
-// The two below draw into passes of their own, so they are called before the scene's pass that shows their image begins
-// (VR_ParticlesHalf_Between), with no pass open in the view's stream. Neither is for a direct view.
-//
-// vr_particle_saturate: the same particles composited in reverse order into a target of their own, tested against the
-// view's depth, the pixels already opaque skipped by the ones under them (the same image, less fill). False, and
-// nothing drawn, when it can't be (a view of several samples): drawParticles draws them itself then.
-[[nodiscard]] bool prepareParticlesUnder(
-    const r_view_s&      view,
-    const ParticleBatch& batch,
-    bool                 pull,
-    const State&         state,
-    Texture              texture,
-    ParticlePass         pass,
-    const ParticleSplit& split);
+                   ParticlePass         pass  = ParticlePass::All,
+                   const ParticleSplit& split = {});
 // The large ones (split) drawn at half the scene's size into a target of their own (`view`.halfparticles, set here),
 // hidden behind the view's distances (which must be drawn; `soft`: fading against them too). A quarter of their
 // fragments, a little softer. `retro`: their effective retro set (0 off). False, and nothing drawn, when it can't be.
+// Into a pass of its own, so it is called before the scene's pass that shows the image begins
+// (VR_ParticlesHalf_Between), with no pass open in the view's stream. Not for a direct view.
 [[nodiscard]] bool prepareParticlesHalf(
     r_view_s&            view,
     const ParticleBatch& batch,
@@ -292,9 +278,8 @@ void drawParticles(const ParticleBatch& batch,
 // Then, in the scene's pass: that image blended over the scene in one draw. `depthReadable`: the pass doesn't write the
 // view's depth (depth_readonly), so that it can be read: edges are kept by it, else filtered over. False when there is none.
 [[nodiscard]] bool drawParticlesHalf(bool depthReadable);
-[[nodiscard]] int  halfTargetsMade();  // its targets made so far (vr_frame_log)
-[[nodiscard]] int  underTargetsMade(); // vr_particle_saturate's
-// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size, reverse order) freed, made again
+[[nodiscard]] int  halfTargetsMade(); // its targets made so far (vr_frame_log)
+// VR stopped (stereo::releaseTargets): the particles' scene-sized targets (half size) freed, made again
 // at their next use.
 void releaseSceneTargets();
 void trimSceneTargets(unsigned idle); // those not drawn into for `idle` frames

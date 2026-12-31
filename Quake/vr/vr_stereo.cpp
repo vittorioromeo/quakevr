@@ -1875,7 +1875,7 @@ struct TargetsTest
     testkit::Tally tally;
     int            frame         = 0;
     long long      hiddenUploads = 0;
-    int            underMade     = 0;
+    int            halfMade      = 0; // the half-size particles' targets
     unsigned       eyeGeneration = 0; // the eye targets' at begin (made again: another)
     int renderTargetsMade = 0; // gfx::targetsMade at begin (the resample target, the glow's chain, the particles')
     int dynresChanges     = 0;
@@ -1900,15 +1900,15 @@ void targetsTest_f()
         t.tally.reset();
         t.frame             = host_framecount;
         t.hiddenUploads     = hiddenMeshes.uploads;
-        t.underMade         = gfx::underTargetsMade();
+        t.halfMade          = gfx::halfTargetsMade();
         t.eyeGeneration     = left.generation;
         t.renderTargetsMade = gfx::targetsMade;
         t.dynresChanges     = dynres::changes();
         t.drawnWidth        = left.drawnWidth;
-        Con_Printf("%s: begun (hidden area uploads %lld, reverse-order targets %d)\n",
+        Con_Printf("%s: begun (hidden area uploads %lld, half-size particles' targets %d)\n",
                    targetsTestName,
                    t.hiddenUploads,
-                   t.underMade);
+                   t.halfMade);
     }
     else if (!q_strcasecmp(step, "steady"))
     {
@@ -1925,12 +1925,12 @@ void targetsTest_f()
             targetsCheck(hiddenMeshes.uploads == t.hiddenUploads,
                          va("... not uploaded again (%lld at begin, %lld now)", t.hiddenUploads, hiddenMeshes.uploads));
         }
-        if (vr_particle_saturate.value != 0.f)
+        if (vr_particle_halfres_force.value != 0.f)
         {
-            targetsCheck(gfx::underTargetsMade() > 0 && gfx::underTargetsMade() == t.underMade,
-                         va("reverse-order particles' targets not made again (%d at begin, %d now)",
-                            t.underMade,
-                            gfx::underTargetsMade()));
+            targetsCheck(gfx::halfTargetsMade() > 0 && gfx::halfTargetsMade() == t.halfMade,
+                         va("half-size particles' targets not made again (%d at begin, %d now)",
+                            t.halfMade,
+                            gfx::halfTargetsMade()));
         }
     }
     else if (!q_strcasecmp(step, "stepped"))

@@ -50,7 +50,6 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
-#include "cvars/vr_cvars_particle.hpp"
 #include "cvars/vr_cvars_retrolight.hpp"
 #include "cvars/vr_cvars_water.hpp"
 #include "vr_gfx.hpp"
@@ -2927,7 +2926,7 @@ struct FrameChoice
     bool on{false};
     int  frame{-1};
 };
-FrameChoice halfRes[MAX_SPLITSEATS], reverseOrder[MAX_SPLITSEATS]; // seat-shared: one a seat, by the view's
+FrameChoice halfRes[MAX_SPLITSEATS]; // seat-shared: one a seat, by the view's
 
 // Whether this frame's particles are drawn at half size (vr_particle_halfres): for every view (the eyes alike), when
 // they would cover enough of the first one to pay for blending them in (and clearing their target): from a view and a
@@ -2946,14 +2945,13 @@ FrameChoice halfRes[MAX_SPLITSEATS], reverseOrder[MAX_SPLITSEATS]; // seat-share
 
 // How many times over this frame's particles cover the view: each one's square (its middle's, not its streak) where
 // it is on the screen, in views (not what the scene hides of them).
-[[nodiscard]] float screenCover(const gfx::ParticleSplit& split, const FirstEye& eye, float enough = 0.f)
+[[nodiscard]] float screenCover(const gfx::ParticleSplit& split, const FirstEye& eye)
 {
     const float width = split.viewWidth, height = split.viewHeight;
     if (width <= 0.f || height <= 0.f)
     {
         return 0.f;
     }
-    const float       stop = enough > 0.f ? enough * (width * height) : ZA_FLOAT_MAX;
     const DrawnLimits lim  = drawnLimits(height);
     float             area = 0.f;
     for (za::SizeT i = 0; i < instanceCount; i++)
@@ -2971,33 +2969,9 @@ FrameChoice halfRes[MAX_SPLITSEATS], reverseOrder[MAX_SPLITSEATS]; // seat-share
         if (across > 0.f && down > 0.f)
         {
             area += across * down;
-            if (area >= stop && area / (width * height) >= enough)
-            {
-                break;
-            }
         }
     }
     return area / (width * height);
-}
-
-// Whether this frame's particles are composited in reverse order, skipping what is hidden (vr_particle_saturate): for
-// every view, when all of them would cover enough of the first one to pay for the target's clear, the opaque marks and
-// the blend into the scene: from vr_particle_saturate_cover views of them, until under two thirds of that (0: always).
-[[nodiscard]] bool reverseOrderThisFrame(const gfx::ParticleSplit& split, const FirstEye& eye)
-{
-    if (vr_particle_saturate.value == 0.f)
-    {
-        return false;
-    }
-    FrameChoice& c = reverseOrder[eye.seat];
-    if (c.frame != host_framecount)
-    {
-        c.frame               = host_framecount;
-        const float from      = za::max(0.f, vr_particle_saturate_cover.value);
-        const float threshold = c.on ? from * (2.f / 3.f) : from;
-        c.on                  = threshold <= 0.f || screenCover(split, eye, threshold) >= threshold;
-    }
-    return c.on;
 }
 
 // vr_frame_log: this frame's particles in its first own view (`framelog:` lines): live, drawn, how many within half a
@@ -3015,7 +2989,7 @@ void logFrame(const gfx::ParticleSplit& split, const FirstEye& eye, bool half)
     }
     profile::systems::frameLogLine(
         va("framelog: %d particles %d live, %d drawn, %d within 0.5 m, cover %.2f views (large %.2f), half %d, "
-           "reverse %d, view %dx%d, half targets made %d\n",
+           "view %dx%d, half targets made %d\n",
            host_framecount,
            liveCount(),
            static_cast<int>(instanceCount),
@@ -3023,7 +2997,6 @@ void logFrame(const gfx::ParticleSplit& split, const FirstEye& eye, bool half)
            screenCover(split, eye),
            largeCover(split, eye),
            half ? 1 : 0,
-           reverseOrderThisFrame(split, eye) ? 1 : 0,
            static_cast<int>(split.viewWidth),
            static_cast<int>(split.viewHeight),
            gfx::halfTargetsMade()));
@@ -3037,7 +3010,6 @@ struct SceneDraw
     bool               inView{false}; // the particles' bounds in the view
     bool               soft{false};   // fading by the scene's distances
     bool               half{false};
-    bool               under{false}; // in reverse order
     int                retroSet{0};
     gfx::ParticleSplit split{};
 };
@@ -3111,8 +3083,8 @@ void gather(r_view_t& v)
     const bool distances = !v.direct && v.kind != R_VIEW_PORTAL;
     d.soft               = distances && softOn();
 
-    // Retro keeps the full-resolution look by default. Its separate opt-in half-resolution
-    // mode retains the world grid/palette but trades some edge detail for lower overdraw.
+    // Retro particles have a half-size setting of their own, on by default like the others': it keeps the world grid and
+    // the palette but trades some edge detail for lower overdraw.
     // (Quake's projection: its rows swapped about, as R_DrawParticles reads it: 1 / tan(fov y / 2) at [2][1].)
     d.split              = gfx::ParticleSplit{za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(v.area.h),
                                               d.retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value)
@@ -3125,12 +3097,9 @@ void gather(r_view_t& v)
     if (d.inView && v.kind != R_VIEW_PORTAL && v.kind != R_VIEW_STILL)
     {
         const FirstEye eye = firstEye(v);
-        // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
-        // archive/ROUND22.md "Half resolution in the densest frames".)
+        // (Also in the densest frames: at 2784 an eye 1.4 against 5.0 ms at full size, archive/ROUND22.md "Half
+        // resolution in the densest frames".)
         d.half = distances && allowHalf && halfResThisFrame(d.split, eye);
-        // The large ones at half size, the small ones (if there is such a thing) in reverse order over them.
-        d.under = !v.direct && v.samples <= 1 && (!d.half || d.split.largePixels > 0.f) &&
-                  reverseOrderThisFrame(d.split, eye);
         if (loggedFrame != host_framecount && profile::systems::frameLogOn())
         {
             loggedFrame = host_framecount;
@@ -3147,7 +3116,6 @@ void gather(r_view_t& v)
         v.wants_late_distances |= sprites && d.drawn;
     }
     v.wants_halfparticles = d.half;
-    v.wants_under         = d.under;
 }
 
 // How the view's particles are drawn over its scene: hard while its distances are none.
@@ -3186,8 +3154,7 @@ void drawScene(const r_view_t& v)
                                state,
                                atlas,
                                halfDrawn ? gfx::ParticlePass::Small : gfx::ParticlePass::All,
-                               d.split,
-                               d.under);
+                               d.split);
         }
     }
 }
@@ -3212,25 +3179,6 @@ extern "C" void VR_ParticlesHalf_Between(r_view_t* v)
     if (scene.half)
     {
         (void)gfx::prepareParticlesHalf(*v, batch, distances != 0, atlas, scene.split, distances != 0, scene.retroSet);
-    }
-}
-
-// The rest in reverse order (vr_particle_saturate), in passes of their own too.
-extern "C" void VR_ParticlesUnder_Between(r_view_t* v)
-{
-    using namespace qvr;
-    using namespace qvr::particles;
-    QVR_GPU_PROFILE("reverse order");
-    if (scene.under)
-    {
-        const gfx::State state = stateIn(*v);
-        (void)gfx::prepareParticlesUnder(*v,
-                                         batch,
-                                         state.sceneDistances != 0,
-                                         state,
-                                         atlas,
-                                         v->halfparticles.id ? gfx::ParticlePass::Small : gfx::ParticlePass::All,
-                                         scene.split);
     }
 }
 

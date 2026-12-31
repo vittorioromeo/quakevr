@@ -40,7 +40,6 @@
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
-#include "cvars/vr_cvars_particle.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_progs.hpp"

@@ -47,11 +47,7 @@ layout(location = 7) flat out vec2 particleCell;   // its cell's size in the atl
 const vec2 signs[6] = vec2[6](vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, 1.0));
 void main()
 {
-    // In reverse order (drawReverseOrder): the last first, the vertices' order the reverse of the records'.
-    int index = gl_VertexIndex / 6;
-    if(Reverse > 0)
-        index = Reverse - 1 - index;
-    Particle p = particles[index];
+    Particle p = particles[gl_VertexIndex / 6];
     vec3 org = p.orgHalf.xyz;
     float eyeDistance = distance(org, Eye);
     if(eyeDistance < NearFade.y)

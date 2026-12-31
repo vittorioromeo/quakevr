@@ -302,7 +302,7 @@ settings afterwards to taste. Its first line says what the settings match now: a
 | Low | 2 | none | 256, 1024 | no bumps, parallax, AO, carved holes, refraction, teleporter views, heat haze; fewer lights from things | 1.4 ms |
 | Medium | 4 | 2 | 512, 1536 | everything (parallax without its depth, as in High: things meet the surface, not its relief) | 2.0 ms |
 | High (as shipped) | 8 | 4 | 1024, 3072 | the shipped defaults (the parallax depth write off since config 192) | 2.0 ms |
-| Ultra | 12 | 6 | 1024, 4096 | the parallax depth write (things meet the relief), more torch lights, particles at full resolution, the finer bloom, more parallax steps | 3.6 ms |
+| Ultra | 12 | 6 | 1024, 4096 | the parallax depth write (things meet the relief), more torch lights, the finer bloom, more parallax steps | 3.6 ms |
 | Standalone | none | none | 256, 768 | for a standalone headset (picked on the Quest's first start): Low, then a steady 72 fps first: 0.9 of the eye size with dynamic resolution (floor 0.65), no MSAA, TAA, bloom, order-independent transparency, heat haze, reflections or rim light, dynamic lights Quake's way, 24-bit depth, and fewer particles, marks, small gibs, limbs and ragdolls | – |
 
 GPU: the eyes' GPU time a frame in a 90 Hz benchmark of an Arcane Dimensions fight (`play_ad_tfuma_fight`,

@@ -729,7 +729,7 @@ Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit lo
 Quake/vr/vr_physsound_client.cpp|localSounds Device One mixer owns the impact sample handles for all views, refreshed when a map is prepared.
 Quake/vr/vr_rangerhead.cpp|ranger Process Session-latched head geometry and persistent skin pixels shared by all body builds, including server helmet fitting. Model slots are revalidated before reuse.
 Quake/vr/vr_gfx_gl.cpp|eyeToEye Device The second eye's transform from the first one's, by the two matrices it was made for: right for any view.
-Quake/vr/vr_gfx_gl.cpp|particle Device The particles' atlas numbers, their scene-sized targets and the last reverse-order draw, of the one device all views share.
+Quake/vr/vr_gfx_gl.cpp|particle Device The particles' atlas numbers and their scene-sized targets, of the one device all views share.
 Quake/vr/vr_gfx_gl.cpp|canvases Device The passes of the canvas being drawn and of the panel's canvas, open within one call sequence.
 Quake/vr/vr_gfx_gl.cpp|ownTextures Device The images behind the textures that gfx:: made, until destroyTexture.
 Quake/vr/vr_gfx_eyes_test.cpp|scene Device The eyes' test's pictures, textures and vertex buffer.

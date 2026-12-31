@@ -54,7 +54,6 @@ Formats and sizes are those of `vr_dump list` in 16 golden scenes on the PC (two
 | `vr scene distances` | the scene's distances, for soft particles and liquids | R32F | half of w x h | vr_water.cpp |
 | `vr haze scene copy`, `vr haze scene copy (half)` | what the heat haze bends | as the scene | w x h, half | vr_haze.cpp |
 | `vr particles (half size)` | near smoke, drawn smaller | RGBA16F | half | vr_gfx_gl.cpp |
-| `vr particles (reverse order)` † | particles drawn from the front to the back | RGBA16F | w x h | vr_gfx_gl.cpp |
 | `gore wash stencil` † | which pixels a stream of water has washed | S8, or a D24S8 | w x h | vr_wounds.cpp |
 | `vr bloom down`, `vr bloom up` | the bloom's chain: several of each name. An image a step, no mip levels | R11G11B10F | a quarter, an eighth, a sixteenth | vr_bloom.cpp |
 | `vr bloom mean` | the frame's mean brightness | R11G11B10F | 1x1 | vr_bloom.cpp |
