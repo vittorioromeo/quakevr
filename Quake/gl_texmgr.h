@@ -146,8 +146,7 @@ extern texfilter_t gl_texfilter;
 float TexMgr_FrameUsage (void);
 gltexture_t *TexMgr_FindTexture (qmodel_t *owner, const char *name);
 gltexture_t *TexMgr_NewTexture (void);
-void TexMgr_FreeTexture (gltexture_t *kill);
-void TexMgr_FreeTextures (unsigned int flags, unsigned int mask);
+void TexMgr_FreeTexture (gltexture_t *kill); // QVR: removed the unused TexMgr_FreeTextures
 void TexMgr_FreeTexturesForOwner (qmodel_t *owner);
 void TexMgr_FreeTexturesForOwners (qboolean (*match) (const qmodel_t *owner)); // QVR (modknown)
 void TexMgr_NewGame (void);

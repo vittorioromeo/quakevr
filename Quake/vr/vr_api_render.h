@@ -85,9 +85,7 @@ extern "C"
     void VR_ViewSetup(const struct r_view_s* v); // R_SetupView: `v` is drawn next: an eye's own r_refdef again (vr_stereo.cpp)
     void VR_DebugViewTrace(int multiview); // R_SetupView: vr_debug_views (vr_viewtrace.cpp)
     // Both eyes in one view (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
-    int  VR_StereoSinglePhase(void);                      // 1 while a view of both eyes is set up and drawn, else 0
-    void VR_StereoSingleEyeOrigin(int eye, float out[3]); // of such a view: an eye's position
-    void VR_StereoSingleEyeMatrices(int eye, float proj[16], float view[16]); // ... its projection and view matrices
+    int  VR_StereoSinglePhase(void); // 1 while a view of both eyes is set up and drawn, else 0
     void VR_GrassImpulse(const vec3_t pos,
                          float        radius,
                          float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)

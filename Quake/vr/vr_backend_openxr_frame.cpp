@@ -1454,7 +1454,6 @@ bool OpenXrBackend::createSwapchains()
 
 bool OpenXrBackend::createEyeSwapchains()
 {
-    ++eyeSwapchainsMade; // (the images' GL names may be reused by the new ones: vr_stereo.cpp's per-image framebuffers)
     const float scale = CLAMP(0.5f, vr_xr_eye_scale.value, 1.f);
     eyeScaleMade      = vr_xr_eye_scale.value;
     const auto scaled = [scale](za::U32 recommended, za::U32 largest)

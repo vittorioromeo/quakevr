@@ -322,33 +322,9 @@ void RMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr) // QVR: Vulkan me
 
 /*
 ================
-RMesh_LoadVertexBuffers -- QVR: Vulkan mesh storage
-
-Loop over all precached alias models, and upload each one to a VBO.
-================
-*/
-void RMesh_LoadVertexBuffers (void) // QVR: Vulkan mesh storage
-{
-	int j;
-	qmodel_t *m;
-	aliashdr_t *hdr;
-
-	for (j = 1; j < MAX_MODELS; j++)
-	{
-		if (!(m = cl.model_precache[j])) break;
-		if (m->type != mod_alias) continue;
-
-		hdr = (aliashdr_t *) Mod_Extradata (m);
-		
-		RMesh_LoadVertexBuffer (m, hdr); // QVR: Vulkan mesh storage
-	}
-}
-
-/*
-================
 RMesh_DeleteVertexBuffers -- QVR: Vulkan mesh storage
 
-Delete VBOs for all loaded alias models
+Delete VBOs for all loaded alias models // QVR: removed the unused RMesh_LoadVertexBuffers before it
 ================
 */
 // QVR BEGIN: one model's buffers freed (Mod_ReloadAliasModel)
@@ -360,7 +336,7 @@ void RMesh_DeleteVertexBuffer (qmodel_t *m) // QVR: one model's (Mod_ReloadAlias
 }
 // QVR END
 
-void RMesh_DeleteVertexBuffers (void)
+void RMesh_DeleteVertexBuffers (void) // QVR
 {
 	int j;
 	qmodel_t *m;

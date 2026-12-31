@@ -100,7 +100,6 @@ struct SpacewarpState
     bool  havePose{false};
     bool  jump{false};
     float nearZ{0.f}, farZ{0.f};
-    bool  eyesDone[2]{false, false};
     bool  acquired[2]{false, false}; // the runtime's images drawn into, to be given back once that is submitted
     bool  wasOn{false};
     Stats stats;
@@ -245,8 +244,7 @@ void beginFrame()
     const bool offered = be && be->spaceWarpOffered(w, h);
     const bool want    = (vr_xr_spacewarp.value != 0.f && offered) || testOn();
     // (a menu, the console: the UI over the eyes is not the scene's, it has no motion vectors of its own)
-    spacewarpState.frameOn     = want && key_dest == key_game && !con_forcedup;
-    spacewarpState.eyesDone[0] = spacewarpState.eyesDone[1] = false;
+    spacewarpState.frameOn = want && key_dest == key_game && !con_forcedup;
     if (spacewarpState.frameOn != spacewarpState.wasOn)
     {
         spacewarpState.wasOn = spacewarpState.frameOn;
@@ -313,7 +311,6 @@ void eyePass(const EyeInputs& in)
         readStats(images);
     }
     spacewarpState.stats.frames++;
-    spacewarpState.eyesDone[in.eye] = true;
 
     // The frame's information, from the left eye (the right's is the same play space)
     if (in.eye == 0 && in.origin && in.angles)

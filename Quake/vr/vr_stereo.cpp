@@ -1786,16 +1786,6 @@ bool isSpectator()
     return spectatorView;
 }
 
-bool isWindowView()
-{
-    return spectatorView || !renderingEye;
-}
-
-ViewSize viewSize()
-{
-    return {vid.width, vid.height, glwidth, glheight};
-}
-
 glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight)
 {
     const double w = za::max(allocatedWidth, 1), h = za::max(allocatedHeight, 1);
@@ -1839,17 +1829,6 @@ bool isFirstEye()
 int nextEyeshot()
 {
     return eyeshotCount;
-}
-
-unsigned eyeTargetsGeneration()
-{
-    return leftCamera().generation;
-}
-
-void eyeMatrices(int eye, float proj[16], float view[16])
-{
-    ZA_MEMCPY(proj, viewStates[eye & 1].proj, sizeof(viewStates[0].proj));
-    ZA_MEMCPY(view, viewStates[eye & 1].view, sizeof(viewStates[0].view));
 }
 
 namespace

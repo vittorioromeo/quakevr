@@ -220,11 +220,9 @@ static qvk_sampler TexMgr_SamplerOf (gltexture_t *glt) // QVR: Vulkan
 TexMgr_SetFilterModes -- the texture as shaders sample it: its image's place and its sampler // QVR: Vulkan
 ===============
 */
-int texmgr_filter_serial; // QVR: TexMgr_SetFilterModes' calls (vr/vr_worldarrays.cpp: the arrays' filtering copied again)
 static void TexMgr_SetFilterModes (gltexture_t *glt)
 {
 // QVR BEGIN: Vulkan
-	texmgr_filter_serial++; // QVR
 	if (texmgr_variantcount && !texmgr_variantreload) // QVR (splitprof): its images kept aside have the old filtering
 		TexMgr_VariantsDrop (glt);
 	glt->texnum = glt->image.id ? qvk_sample (glt->image, TexMgr_SamplerOf (glt)) : 0;
@@ -768,36 +766,17 @@ void TexMgr_FreeTexture (gltexture_t *kill)
 
 /*
 ================
-TexMgr_FreeTextures
-
-compares each bit in "flags" to the one in glt->flags only if that bit is active in "mask"
+TexMgr_FreeTexturesForOwner // QVR: removed the unused TexMgr_FreeTextures before it
 ================
 */
-void TexMgr_FreeTextures (unsigned int flags, unsigned int mask)
+void TexMgr_FreeTexturesForOwner (qmodel_t *owner) // QVR
 {
 	gltexture_t *glt, *next;
 
 	for (glt = active_gltextures; glt; glt = next)
 	{
 		next = glt->next;
-		if ((glt->flags & mask) == (flags & mask))
-			TexMgr_FreeTexture (glt);
-	}
-}
-
-/*
-================
-TexMgr_FreeTexturesForOwner
-================
-*/
-void TexMgr_FreeTexturesForOwner (qmodel_t *owner)
-{
-	gltexture_t *glt, *next;
-
-	for (glt = active_gltextures; glt; glt = next)
-	{
-		next = glt->next;
-		if (glt && glt->owner == owner)
+		if (glt && glt->owner == owner) // QVR
 			TexMgr_FreeTexture (glt);
 	}
 }
@@ -2192,20 +2171,6 @@ static void RPalette_InvalidateRemapped (void)
 	int i;
 	for (i = 0; i < (int) Q_COUNTOF (remapped); i++)
 		remapped[i].gamma = -1.f;
-}
-
-/*
-================
-RPalette_DeleteResources
-================
-*/
-void RPalette_DeleteResources (void)
-{
-	gl_palette_lut = 0;
-	qvk_image_destroy (&palette_lut);
-	for (int i = 0; i < (int) Q_COUNTOF (remapped); i++)
-		qvk_buffer_destroy (&remapped[i].buffer);
-	qvk_buffer_destroy (&palette_source);
 }
 
 /*

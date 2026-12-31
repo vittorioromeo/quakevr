@@ -49,7 +49,7 @@ static vk_bound *Bound (qvk_cmd *c)
 	if (!c->sent.pipeline)
 	{
 		memset (b, 0xFF, sizeof (*b));
-		b->viewset = b->ownset = b->drawset = VK_NULL_HANDLE;
+		b->viewset = b->ownset = VK_NULL_HANDLE;
 		b->has = b->given = b->fresh = 0;
 		b->table = false;
 		b->pushed = b->flags = 0;

@@ -146,15 +146,9 @@ typedef struct
 
 // split11: the window's vid sizes while a seat's pass has made its tile the window (null outside a pass). The scene
 // targets keep the window's size: a view rendered into their corner is warped into its tile from there, so the warp's
-// texture scale is the view's part of the targets (SCR_SceneTargetSize), not of the tile; a damage or burn flash, water
+// texture scale is the view's part of the targets, not of the tile; a damage or burn flash, water
 // or the blood (needwarpscale) drew the whole target squashed into the tile, its stale rest in the other part.
 static const scrwindow_t *scr_passwindow; // seat-shared: set only inside SCR_DrawSeats' pass, never across frames
-
-void SCR_SceneTargetSize (int *w, int *h)
-{
-	*w = scr_passwindow ? scr_passwindow->width : vid.width;
-	*h = scr_passwindow ? scr_passwindow->height : vid.height;
-}
 
 static void SCR_SeatPassBegin (const vrect_t *tile, scrwindow_t *saved)
 {

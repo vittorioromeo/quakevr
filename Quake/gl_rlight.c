@@ -401,7 +401,7 @@ static void InterpolateLightmap (vec3_t color, msurface_t *surf, int ds, int dt,
 	color[2] = ((((((((b11-b10) * dsfrac) >> 4) + b10)-((((b01-b00) * dsfrac) >> 4) + b00)) * dtfrac) >> 4) + ((((b01-b00) * dsfrac) >> 4) + b00)) * (1.f/256.f);
 }
 
-#include "vr/iw/gl_rlight_holdspoint.c" // QVR: R_SurfaceHoldsPoint: a light point on the surface itself, not only in its extents' box (moved out as it was)
+#include "vr/iw/gl_rlight_holdspoint.c" // QVR: R_SurfaceHoldsPointOf: a light point on the surface itself, not only in its extents' box (moved out as it was)
 
 /*
 =============
@@ -475,7 +475,7 @@ loc0:
 			ds -= surf->texturemins[0];
 			dt -= surf->texturemins[1];
 
-			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPointOf (world, surf, mid)) // QVR: the point on the surface itself (R_SurfaceHoldsPoint)
+			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPointOf (world, surf, mid)) // QVR: the point on the surface itself
 				continue;
 
 			if (surf->plane->type < 3)

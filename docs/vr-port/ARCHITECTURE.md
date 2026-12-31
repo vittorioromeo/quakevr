@@ -172,9 +172,9 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
   become defaults with `Misc/quakevr/tune_promote.py` (CODE_STYLE.md, "Settings and the config").
 - **Debug and test aids**: in the Debug menu pages; tests in the game's `Quake/game/*_test.cpp` under `#ifdef QVR_TESTS`, or C++
   `_diag.cpp` commands; a numbered test claims its number in `Quake/game/test_numbers.txt`.
-- **A view's sizes**: a pass that sizes or reads by the view takes its allocated or its drawn size from
-  `stereo::viewSize()` (CODE_STYLE.md, "A view's two sizes": dynamic resolution draws a part of targets allocated at
-  its ceiling), never `vid.width` for the drawn one.
+- **A view's sizes**: a pass that sizes or reads by the view means its allocated or its drawn size (CODE_STYLE.md,
+  "A view's two sizes": dynamic resolution draws a part of targets allocated at its ceiling). The drawn one is the
+  view's `width`/`height` (`r_view_t`, r_passes.h), never `vid.width`.
 - **Rendering**: multiview-ready (CODE_STYLE.md, "Rendering stays multiview-ready"): per-view values through
   the view's block, a new program in `Quake/shaders/programs.txt`, a new pass placed in `r_passes.c`, a device feature the
   Quest lacks with its other way (tried with `-vkmobile`).

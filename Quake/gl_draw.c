@@ -1084,29 +1084,7 @@ void Draw_SubPic (float x, float y, float w, float h, qpic_t *pic, float s1, flo
 }
 
 #include "vr/iw/gl_draw_texrect.c" // QVR: a texture drawn whole over a rectangle (the wrist gadget's Doom screen) (moved out as it was)
-/*
-=============
-Draw_TransPicTranslate -- johnfitz -- rewritten to use texmgr to do translation
-
-Only used for the player color selection menu
-=============
-*/
-void Draw_TransPicTranslate (int x, int y, qpic_t *pic, int top, int bottom)
-{
-	static int oldtop = -2;
-	static int oldbottom = -2;
-
-	if (top != oldtop || bottom != oldbottom)
-	{
-		glpic_t *p = (glpic_t *)pic->data;
-		gltexture_t *glt = p->gltexture;
-		oldtop = top;
-		oldbottom = bottom;
-		TexMgr_ReloadImage (glt, top, bottom);
-	}
-	Draw_Pic (x, y, pic);
-}
-
+// QVR: removed the unused Draw_TransPicTranslate.
 /*
 ================
 Draw_ConsoleBackground -- johnfitz -- rewritten
@@ -1643,10 +1621,10 @@ void Draw_Abort (void)
 
 /*
 ================
-Draw_Set2D
+Draw_Set2D // QVR: was GL_Set2D
 ================
 */
-void Draw_Set2D (void)
+void Draw_Set2D (void) // QVR
 {
 	glcanvas.type = CANVAS_INVALID;
 	glcanvas.texture = NULL;

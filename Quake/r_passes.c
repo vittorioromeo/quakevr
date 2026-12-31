@@ -324,7 +324,7 @@ typedef struct
 	r_view_t *v;
 	bool	  has[HAS_COUNT];
 	uint32_t  want, real; // bits of r_between_t: what comes between, and what of it is a hook's work and not the test's
-	bool	  foam, late, oit, wash, motion1x, sampleScene;
+	bool	  foam, late, oit, wash, sampleScene;
 	qvk_image motionms;
 	// the walk's own
 	bool	 counting, open, depthread; // depthread: the scene's next pass reads its depth and doesn't write it
