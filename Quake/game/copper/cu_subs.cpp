@@ -67,6 +67,11 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 		bi::remove (E (cu_victim)->cu_trigger_field);
 	}
 	qc::sound (cu_victim, qk::CHAN_VOICE, QS ("misc/null.wav"), 1.0f, 1.0f);
+	// QVR: a spawner of our monsters (VR_SF_SpawnerUse): the one waiting to come goes with it
+	if (cu_victim->vr_spawner_next)
+	{
+		bi::remove (cu_victim->vr_spawner_next);
+	}
 	bi::remove (cu_victim);
 }
 

@@ -1603,6 +1603,13 @@ typedef struct
 	dfunction_t	*func;
 } edcopy_t;
 
+static void ED_RunSpawn (edict_t *ent, dfunction_t *func)
+{
+	pr_global_struct->self = EDICT_TO_PROG(ent);
+	PR_ExecuteProgram (func - qcvm->functions);
+	VR_OnEntitySpawned (ent); // QVR
+}
+
 static void ED_CallSpawn (edict_t *ent, dfunction_t *func)
 {
 	SV_ReserveSignonSpace (512);
@@ -1615,9 +1622,17 @@ static void ED_CallSpawn (edict_t *ent, dfunction_t *func)
 		if (pickup)
 			pickup->_float = 1.f;
 	}
-	pr_global_struct->self = EDICT_TO_PROG(ent);
-	PR_ExecuteProgram (func - qcvm->functions);
-	VR_OnEntitySpawned (ent); // QVR
+	VR_Rules_SpawnerKeys (ent); // (Copper's spawner of several monsters)
+	ED_RunSpawn (ent, func);
+}
+
+// QVR: an entity made during the game with a map entity's keys (vr_rules_monsters.cpp's spawners): its spawn function, by the
+// map's ruleset. The caller keeps self.
+void VR_ED_SpawnKeys (edict_t *ent)
+{
+	dfunction_t *func = ED_SpawnFunction (PR_GetString (ent->v.classname));
+	if (func)
+		ED_RunSpawn (ent, func);
 }
 // QVR END
 

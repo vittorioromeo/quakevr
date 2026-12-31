@@ -2228,6 +2228,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"monster_vr_ogre", &game::entry<qc::monster_vr_ogre>},
 	{"VR_FoeGrab_LimbRip", &game::entry<qc::VR_FoeGrab_LimbRip>}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
 	QVR_TEST_FN("VR_CK_Count", game::entrySelf<qc::VR_CK_Count>), // (copperkeys: a test counter's use)
+	{"VR_SF_MonsterAppear", &game::entrySelf<qc::VR_SF_MonsterAppear>},
+	{"VR_SF_SpawnerKeys", &game::entrySelf<qc::VR_SF_SpawnerKeys>}, // (copperkeys: the engine's VR_Rules_SpawnerKeys calls it)
+	{"VR_SF_SpawnerUse", &game::entrySelf<qc::VR_SF_SpawnerUse>},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

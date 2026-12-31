@@ -4,6 +4,7 @@
 #include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
+#include "decls/copper_cu.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
@@ -197,6 +198,12 @@ void SUB_KillTarget (Ent t)
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		qc::MG_KillTarget (t);
+		return;
+	}
+	if (qc::CU_Rules () != 0.0f)
+	{
+		// (Copper's removes a monster, unseen, and takes it off the count; it doesn't kill it, which would fire its targets)
+		qc::cu_RemoveTarget (game::self (), t);
 		return;
 	}
 	qc::Honey_KillTarget (t);

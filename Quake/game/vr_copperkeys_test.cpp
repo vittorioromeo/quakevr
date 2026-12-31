@@ -11,6 +11,8 @@
 //   37 (Underdark Overbright's udob3) its grenade launcher taken: the ambush its target2 names comes.
 //   38 keys that are a field's second name in Copper's code: (d1m1) a monster jump's `include` and `exclude`, and its
 //      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
+//   39 Copper's spawners: (d1m5) its last fight, ten knights from two of them, up to its exit; one without end, its
+//      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -44,9 +46,15 @@ struct KeysState
 	int step = 0;
 	float at = 0.0f; // the next step's time
 	Ent source {}; // what fires, of a case with a delay
+	Ent late {}; // what came by a trigger
 	int left = 0; // Shubs before; 1: on the way to another level
 	void (*map) (Ent) = nullptr; // the scene's steps in this map
 	float monsters = 0.0f;
+	float total = 0.0f; // the level's monsters
+	int kills = 0;
+	int later = 0;
+	int waiting = 0;
+	glm::vec3 lastPlace {0.0f, 0.0f, 0.0f};
 	char text[320] {};
 };
 KeysState ck;
@@ -688,6 +696,197 @@ void secretDoorStep (Ent)
 	           door->cu_length);
 	finish ();
 }
+
+// ---- 39: Copper's spawners
+
+void fire (Ent p, const char* name)
+{
+	QG_VIEW& g = globals ();
+	const Ent relay = bi::spawn ();
+	relay.set (&qfields::target, Str::engine (name));
+	const game::SelfScope scope (relay);
+	g.activator = p;
+	qc::SUB_UseTargets ();
+	bi::remove (relay);
+}
+
+// every monster waiting unseen
+int deferred ()
+{
+	int n = 0;
+	for (Ent e = bi::nextent (globals ().world); e != globals ().world; e = bi::nextent (e))
+		n += e->MG_deferred != 0.0f;
+	return n;
+}
+
+bool livingMonster (Ent e)
+{
+	return ((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && e->MG_deferred == 0.0f && e->takedamage != 0.0f;
+}
+
+// those there, on their feet, of this kind or name
+int livingOf (int field, const char* text)
+{
+	int n = 0;
+	for (Ent e = bi::find (globals ().world, field, Str::engine (text)); e != globals ().world;
+	     e = bi::find (e, field, Str::engine (text)))
+		n += livingMonster (e);
+	return n;
+}
+
+// each monster there that a target of the map counts is killed, as a player would: how many new ones there were
+int killThose (Ent p, const char* target)
+{
+	constexpr float counted = 77.0f;
+	const game::SelfScope scope (p);
+	int n = 0;
+	const Ent world = globals ().world;
+	for (Ent e = bi::nextent (world); e != world; e = bi::nextent (e))
+	{
+		if (livingMonster (e) && (e->target == Str::engine (target) || e->cu_target2 == Str::engine (target)))
+		{
+			// (some take less of a hit: again next time)
+			n += e->count != counted;
+			e.set (&qfields::count, counted);
+			qc::T_Damage (e, p, p, e->health + 200.0f);
+		}
+	}
+	return n;
+}
+
+void deterrentStep (Ent p);
+
+// d1m5's last fight, to its exit: ten knights from two spawners, then what their deaths bring
+void fightStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent exit = named ("exitdr");
+	if (ck.step == 1)
+	{
+		ck.total = g.total_monsters;
+		check (exit->classname == Str::engine ("func_door") && exit->velocity.z == 0.0f, "d1m5's exit is closed");
+		ck.lastPlace = exit->origin;
+		fire (p, "am5");
+		next (0.7f);
+		return;
+	}
+	if (ck.step == 3)
+	{
+		// (the rest from a loaded game)
+		bi::localcmd (Str::engine ("save copperkeys_spawn\nload copperkeys_spawn\n"));
+		next (1.5f);
+		return;
+	}
+	ck.kills += killThose (p, "am5_c");
+	const int first = ck.kills;
+	ck.later += killThose (p, "am5_c2") + killThose (p, "am5_c3");
+	const bool open = exit->origin.z != ck.lastPlace.z;
+	if (!open && ck.step < 60)
+	{
+		next (0.5f);
+		return;
+	}
+	checkText (first == 14, "d1m5's last fight: its 4 monsters and ten knights from two spawners (%d)", first);
+	checkText (ck.later == 6, "... their deaths brought %d more (6)", ck.later);
+	check (open, "... and the exit opens");
+	checkText (g.total_monsters == ck.total, "... the level's monsters stay %g (%g)", ck.total, g.total_monsters);
+	ck.map = deterrentStep;
+	ck.step = 0;
+	next (0.0f);
+}
+
+// one without end, half a second after its trigger
+void deterrentStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	constexpr const char* kind = "monster_tarbaby";
+	switch (ck.step)
+	{
+		case 1:
+			ck.left = 0;
+			ck.kills = livingOf (fld::classname, kind);
+			ck.total = g.total_monsters;
+			fire (p, "jumpdeterrent");
+			next (0.3f);
+			return;
+		case 2:
+			check (livingOf (fld::classname, kind) == ck.kills, "a spawner with `wait` 0.5: nothing after 0.3 s");
+			next (0.7f);
+			return;
+		case 3:
+			check (livingOf (fld::classname, kind) == ck.kills + 1, "... its monster after 1 s");
+			[[fallthrough]];
+		case 4:
+		case 5:
+			// (away from its place, where the next one would kill it: Copper's do too)
+			for (Ent e = bi::find (g.world, fld::classname, Str::engine (kind)); e != g.world;
+			     e = bi::find (e, fld::classname, Str::engine (kind)))
+			{
+				if (livingMonster (e) && qbi::vlen (e->origin - named ("jumpdeterrent")->origin) < 200.0f)
+				{
+					++ck.left;
+					bi::remove (e);
+				}
+			}
+			if (ck.step < 5)
+			{
+				fire (p, "jumpdeterrent");
+				next (1.0f);
+				return;
+			}
+			checkText (ck.left == 3 && g.total_monsters == ck.total + 3.0f,
+			           "triggered three times: %d monsters, %g more in the count",
+			           ck.left,
+			           g.total_monsters - ck.total);
+			ck.monsters = g.total_monsters;
+			ck.waiting = deferred ();
+			qc::cu_RemoveTarget (p, named ("jumpdeterrent"));
+			check (named ("jumpdeterrent") == g.world && g.total_monsters == ck.monsters && deferred () == ck.waiting - 1,
+			       "killed by a killtarget: gone, with the one waiting");
+			finish ();
+			return;
+	}
+}
+
+// d2end's death knights, thrown out of the pit: two at once, two after 4 s
+void thrownStep (Ent p)
+{
+	switch (ck.step)
+	{
+		case 1:
+			ck.kills = waiting ("bullet2_dudes");
+			fire (p, "bullet2_dudes");
+			next (0.5f);
+			return;
+		case 2:
+		{
+			int up = 0;
+			for (Ent e = ofClass ("monster_hell_knight"); e != globals ().world;
+			     e = bi::find (e, fld::classname, Str::engine ("monster_hell_knight")))
+				up += livingMonster (e) && e->velocity.z > 100.0f && e->origin.z > 40.0f;
+			checkText (up == 2, "d2end: %d death knights fly out of the pit (2)", up);
+			finish ();
+			return;
+		}
+	}
+}
+
+// dwelldm2's knights answer to the spawner's `netname`
+void nameStep (Ent p)
+{
+	if (ck.step == 1)
+	{
+		ck.kills = livingOf (fld::targetname, "dr3");
+		fire (p, "am5_pre");
+		next (1.0f);
+		return;
+	}
+	checkText (ck.kills == 0 && livingOf (fld::targetname, "dr3") == 2,
+	           "dwelldm2: %d of its spawners' monsters go by their netname (2)",
+	           livingOf (fld::targetname, "dr3"));
+	finish ();
+}
+
 } // namespace
 
 namespace qc
@@ -706,17 +905,20 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	begin ();
 	ck = {};
 	ck.scene = (int)ask;
-	ck.map = ck.scene == 38 && globals ().mapname == Str::engine ("d1m1")   ? jumpsStep
-	         : ck.scene == 38 && globals ().mapname == Str::engine ("d2m4") ? pillarStep
-	         : ck.scene == 38                                               ? secretDoorStep
-	         : globals ().mapname == Str::engine ("d2m6")                   ? d2m6Step
-	         : globals ().mapname == Str::engine ("d2m8")                   ? changelevelStep
-	         : globals ().mapname == Str::engine ("udob6")                  ? closedExitStep
-	         : globals ().mapname == Str::engine ("d1end")                  ? messageStep
-	         : ck.scene == 33                                               ? targetsStep
-	         : ck.scene == 34                                               ? d1m9Step
-	         : ck.scene == 37                                               ? ambushStep
-	                                                                        : endStep;
+	ck.map = ck.scene == 39 && globals ().mapname == Str::engine ("d1m5")    ? fightStep
+	         : ck.scene == 39 && globals ().mapname == Str::engine ("d2end") ? thrownStep
+	         : ck.scene == 39                                                ? nameStep
+	         : ck.scene == 38 && globals ().mapname == Str::engine ("d1m1")  ? jumpsStep
+	         : ck.scene == 38 && globals ().mapname == Str::engine ("d2m4")  ? pillarStep
+	         : ck.scene == 38                                                ? secretDoorStep
+	         : globals ().mapname == Str::engine ("d2m6")                    ? d2m6Step
+	         : globals ().mapname == Str::engine ("d2m8")                    ? changelevelStep
+	         : globals ().mapname == Str::engine ("udob6")                   ? closedExitStep
+	         : globals ().mapname == Str::engine ("d1end")                   ? messageStep
+	         : ck.scene == 33                                                ? targetsStep
+	         : ck.scene == 34                                                ? d1m9Step
+	         : ck.scene == 37                                                ? ambushStep
+	                                                                         : endStep;
 	next (0.0f);
 }
 

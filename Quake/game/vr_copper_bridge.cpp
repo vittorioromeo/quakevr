@@ -7,6 +7,7 @@
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
 #include "decls/vr_stealth.h"
+#include "decls/vr_util.h"
 #include "gview/vr_copper_bridge.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -42,6 +43,18 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 		qc::T_Damage (targ, inflictor, attacker, damage);
 	}
 	return 1.0f;
+}
+
+// how many players there are: a `count` of -4
+float VR_CU_Players ()
+{
+	QCPP_VM ();
+	float players = 0.0f;
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+	{
+		players = players + 1.0f;
+	}
+	return players;
 }
 
 // vr_copper_bridge.qc:36

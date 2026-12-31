@@ -32,22 +32,22 @@ one() { # <game> <lane> <campaign or -> <map>:<test>...
         echo "alias ck$i \"$map;wait60;echo copperkeys: map ${c%:*};vr_ruleset_info;god;notarget;alias ck_next ck$((i + 1));vr_pickup_test ${c#*:}\"" >> "$cfg"
     done
     echo "alias ck$((i + 1)) \"echo copperkeys: done\"" >> "$cfg"
-    QVR_LANE=$lane bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-nomapindex -noaddons" -Timeout 240 -QuitOn "^copperkeys: done" \
+    QVR_LANE=$lane bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-nomapindex -noaddons" -Timeout 240 -QuitOn "^copperkeys: done|^Host_Error|ENGINE CRASH" \
         -Script "$s;exec copperkeys_$name.cfg;ck1" \
         -Filter "^copperkeys|Ruleset:|ENGINE CRASH|Host_Error|SV_Error|exit=" > "$OUT/$name.log" 2>&1 &
 }
 one targets 1 - ancient:33 udob6:36 udob3:37
-one stock 2 - e1m1:33
+one stock 2 - e1m1:33 end:35
 one shub 3 dwell d1m9:34 d2m6:34
 one exits 4 dwell d2m8:36 d1end:36
-one ending 5 - end:35
+one spawners 5 dwell d1m5:39 d2end:39 dwelldm2:39
 one keys 6 dwell d1m1:38 d2m4:38 d2m8:38
 wait
 for g in "${games[@]}"; do
     log=$OUT/${g%:*}.log
-    grep -aE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log" | sed "s/^/  ${g%:*}: /"
+    grep -aE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log" | grep -v "^exit=quit-on" | sed "s/^/  ${g%:*}: /"
     n=$(grep -ac "^copperkeys: scene over" "$log")
-    bad=$(grep -acE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log")
+    bad=$(grep -aE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log" | grep -vc "^exit=quit-on")
     ok=$(grep -aoE "^copperkeys: [0-9]+ passed" "$log" | awk '{ s += $2 } END { print s + 0 }')
     check $([ "$n" = "${g#*:}" ] && [ "$bad" = 0 ] && echo 1 || echo 0) "${g%:*}: $n of ${g#*:} scenes, $ok checks passed"
 done

@@ -283,7 +283,7 @@ void VR_FgAimTest_Frame ();
 // (vr_itemrespawn_test.cpp: vr_pickup_test 32; C++ only, no table line)
 void VR_ItemRespawnTest_Start (game::Ent);
 void VR_ItemRespawnTest_Frame ();
-// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 38; the last two C++ only, no table line)
+// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 39; the last two C++ only, no table line)
 void VR_CK_Count (game::Ent self);
 void VR_CopperKeysTest_Start (game::Ent, float);
 void VR_CopperKeysTest_Frame ();
@@ -2828,6 +2828,12 @@ void VR_CU_Intermission (float, float, game::Str); // (C++ only, no table line, 
 void VR_CU_ShareActivator ();
 bool VR_CU_MoreTargets (game::Ent);
 game::Ent VR_CU_PlayerBehind (game::Ent);
+// (vr_rules_monsters.cpp: a Copper map's spawner of several monsters)
+void VR_SF_MonsterAppear (game::Ent self);
+void VR_SF_SpawnerKeys (game::Ent self);
+void VR_SF_SpawnerUse (game::Ent self);
+void VR_SF_SpawnerGone (game::Ent monster); // (C++ only, no table line)
+float VR_CU_Players (); // (C++ only, no table line)
 void CU_WorldSpawn (game::Ent self);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();

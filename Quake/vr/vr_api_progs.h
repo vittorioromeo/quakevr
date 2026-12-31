@@ -45,6 +45,8 @@ extern "C"
     int  VR_Run_MonsterSpawning(edict_t* ent); // ED_LoadFromFile, before a map's entity spawns: Randomized Enemies'
                                                // swap, Enemy Count's copies of it (vr_runsetup.cpp)
     void VR_Run_MonsterRefused(edict_t* ent); // ... a swapped-in kind's spawn left nothing: refused on the map (vr_runsetup.cpp)
+    void VR_Rules_SpawnerKeys(edict_t* ent); // ED_CallSpawn: Copper's spawner of several monsters keeps its keys (vr_runsetup.cpp)
+    void VR_ED_SpawnKeys(edict_t* ent); // an entity made from a map entity's keys: its spawn function run (pr_edict.c)
     int VR_Run_MonsterCopy(edict_t* copy, edict_t* orig, int k); // ... after the map: its copy k (its keys parsed again)
                                                                  // placed beside it, 0: no room (vr_runsetup.cpp)
     void VR_Run_MonsterCopied(edict_t* copy,
