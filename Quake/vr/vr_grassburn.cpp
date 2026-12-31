@@ -1539,10 +1539,10 @@ int textureDiffers(int& compared, const SeatCtx& ctx)
 
 void init()
 {
-    Cmd_AddCommand("vr_grass_burn_test", burnTest_f);   // vr_grass_burn_test [map]
-    Cmd_AddCommand("vr_grass_burn_here", burnHere_f);   // vr_grass_burn_here [scale]
-    Cmd_AddCommand("vr_grass_burn_clear", clear); // every burn gone
-    Cmd_AddCommand("vr_grass_fire_info", fireInfo_f);   // the explosions' fires this map, summed
+    Cmd_AddCommand("vr_grass_burn_test", burnTest_f); // vr_grass_burn_test [map]
+    Cmd_AddCommand("vr_grass_burn_here", burnHere_f); // vr_grass_burn_here [scale]
+    Cmd_AddCommand("vr_grass_burn_clear", clear);     // every burn gone
+    Cmd_AddCommand("vr_grass_fire_info", fireInfo_f); // the explosions' fires this map, summed
 }
 
 void testFrame()

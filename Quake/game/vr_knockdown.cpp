@@ -607,8 +607,7 @@ void VR_Knockdown_Think ()
 	if (flying)
 	{
 		const Ent flyer = G->self;
-		if (!held &&
-		    bi::ragdollgetup (flyer, 0.f, 0.f, flyer->vr_kd_mins, flyer->vr_kd_maxs, 0.f) >= 3.f)
+		if (!held && bi::ragdollgetup (flyer, 0.f, 0.f, flyer->vr_kd_mins, flyer->vr_kd_maxs, 0.f) >= 3.f)
 		{
 			flyer.set (&qfields::attack_state, qk::AS_STRAIGHT);
 			qc::VR_Knockdown_Afoot (flyer, QS ("returns to flight"));

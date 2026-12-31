@@ -31,6 +31,16 @@ namespace qvr::brushes
 using namespace detail;
 namespace
 {
+struct LayoutEpoch
+{
+    unsigned value{}; // Main thread. Survives map resets so a reused world address cannot validate old seeds.
+    auto     members()
+    {
+        return mem::list(value);
+    }
+};
+mem::Cache<LayoutEpoch> layoutEpoch{"brush layout generation", mem::Never};
+
 struct Lighting
 {
     // carvefast3: vr_brush_rebake check's (every brush baked again): the bakes landed, those that changed their
@@ -182,8 +192,8 @@ bool layFromWorld(Entry& e)
 
 // A brush's light laid out and lit flat, computed only (reads its model, the world and its lights: any thread, the
 // job pool's in frame(); geomodperf2: 2-5 ms a crater's frame on the main thread before).
-unsigned layoutGeneration{}; // main thread, invalidates seeds even if a map address is reused
-void     captureLayout(LayoutInput& in)
+
+void captureLayout(LayoutInput& in)
 {
     brushlight::prepare();
     in.world            = brushview::drawMap();
@@ -192,12 +202,12 @@ void     captureLayout(LayoutInput& in)
     in.bedrock          = brushlight::groupShade(geomod::bedrockGroup);
     in.luxel            = vr_brush_luxel.value;
     in.worldChanges     = worldrelight::changes();
-    in.layoutGeneration = layoutGeneration;
+    in.layoutGeneration = layoutEpoch.value;
 }
 
 bool currentLayout(const LayoutInput& in)
 {
-    if (in.layoutGeneration != layoutGeneration || in.world != brushview::drawMap() ||
+    if (in.layoutGeneration != layoutEpoch.value || in.world != brushview::drawMap() ||
         in.shade != vr_brush_shade.value || in.luxel != vr_brush_luxel.value ||
         in.bedrock != brushlight::groupShade(geomod::bedrockGroup) || in.worldChanges != worldrelight::changes())
         return false;
@@ -390,7 +400,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
 void dropLayouts()
 {
     geomod::joinStage();
-    ++layoutGeneration;
+    ++layoutEpoch.value;
     if (layJob.job.valid())
     {
         layJob.job.wait();

@@ -1691,7 +1691,7 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
         if (hasFlag(ent, FL_FLY))
         {
             rp->hovering = true;
-            rp->hoverZ = ent->v.origin[2] / world->m2u;
+            rp->hoverZ   = ent->v.origin[2] / world->m2u;
         }
     }
     if (!rp || !rp->active.on || !rp->active.stagger.on || rp->active.stagger.outcome != ragactive::Outcome::Going)
@@ -1731,7 +1731,8 @@ constexpr float limbHandEven = 0.1f;
 static void updateGripMotion(World::RagdollGrab::Motion& motion, const glm::vec3& at, const edict_t* holder)
 {
     const glm::vec3 arm = holder ? at - vec(holder->v.origin) / world->m2u : at;
-    const float dt = static_cast<float>(qcvm->time - motion.holdSeen);
+    const auto      now = qcvm->time;
+    const float     dt  = static_cast<float>(now - motion.holdSeen);
     if (motion.holdSeen >= 0.0 && dt > 1e-4f && dt < 0.2f)
     {
         const float blend = 1.f - za::exp(-dt / limbHandEven);
@@ -1745,7 +1746,7 @@ static void updateGripMotion(World::RagdollGrab::Motion& motion, const glm::vec3
     }
     motion.armAt    = arm;
     motion.holdAt   = at;
-    motion.holdSeen = qcvm->time;
+    motion.holdSeen = now;
 }
 
 // Level or downward travel in one sustained pull. Lifting and short
@@ -1763,8 +1764,8 @@ static float pullDistance(World::RagdollGrab::Motion& motion, const LimbHold& ho
         motion.pulling  = true;
         motion.pullFrom = motion.armAt;
     }
-    glm::vec3 way = motion.armAt - motion.pullFrom;
-    way.z         = za::min(way.z, 0.f);
+    glm::vec3 way        = motion.armAt - motion.pullFrom;
+    way.z                = za::min(way.z, 0.f);
     const float distance = glm::length(way);
     return distance >= hold.pull ? distance : 0.f;
 }
@@ -1775,19 +1776,23 @@ static void holdFlyer(RagdollBodies& r, const LimbHold& hold)
     {
         if (h.num != r.num || h.player <= 0 || h.player >= qcvm->num_edicts || !b3Body_IsValid(h.anchor))
             continue;
-        edict_t* player = EDICT_NUM(h.player);
-        const glm::vec3 v = vec(player->v.velocity) / world->m2u;
+        edict_t*        player = EDICT_NUM(h.player);
+        const glm::vec3 v      = vec(player->v.velocity) / world->m2u;
         updateGripMotion(h.motion, glmv(b3Body_GetPosition(h.anchor)), player);
         // A running grab or the downward part of a jump also loads the
         // grip, even if the arm stays still relative to the player.
         const bool running = glm::length(glm::vec2{v}) > 4.f;
         const bool falling = !hasFlag(player, FL_ONGROUND) && v.z < -2.5f;
-        float speed;
+        float      speed;
         if (running || falling || pullDistance(h.motion, hold, speed) > 0.f)
         {
             r.hovering = false;
             if (vr_knockdown_debug.value)
-                Con_Printf("knockdown: %d pulled out of flight (%s)\n", r.num, running ? "speed" : falling ? "fall" : "yank");
+                Con_Printf("knockdown: %d pulled out of flight (%s)\n",
+                           r.num,
+                           running   ? "speed"
+                           : falling ? "fall"
+                                     : "yank");
             break;
         }
     }
@@ -1892,7 +1897,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         // (measured on origin/next: 2.05 s pulled, 2.16 s still). The arm's way in one go (the hand against its
         // player's place), level or down (a lift is none), counted from where its evened speed passed the pull's
         // and only while it stays past it: a tremble, a to-and-fro and a slow lead never add up.)
-        float speed;
+        float       speed;
         const float way = pullDistance(motion, hold, speed);
         if (way > 0.f && pullHand < 0)
         {
@@ -2481,12 +2486,12 @@ int resumeFlight(edict_t* ent, RagdollBodies* body, const glm::vec3& mins, const
     // Using that height as the origin would raise it with every release.
     if (body && body->hovering)
         pelvis.z -= b3Body_GetLocalCenter(body->body[0]).z * world->m2u;
-    vec3_t          lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z};
+    vec3_t lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z};
     // The scrag is taller than Quake's 56-unit BSP hull 1. Check the
     // additional height against brushes and leave the tail clear of the
     // floor when possible. A low opening can still fit a lower hover.
-    const float     hover = body && body->hovering ? 0.f : 16.f;
-    const float     extra = za::max(0.f, maxs.z - mins.z - 56.f);
+    const float hover = body && body->hovering ? 0.f : 16.f;
+    const float extra = za::max(0.f, maxs.z - mins.z - 56.f);
     for (float lift = 0.f; lift <= -mins.z + 12.f; lift += 4.f)
     {
         vec3_t          at{pelvis.x, pelvis.y, pelvis.z + lift};

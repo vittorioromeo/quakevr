@@ -3152,11 +3152,11 @@ void driveActive(Slot& s, float dt)
             {
                 if (partCut(r, b))
                     continue;
-                const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
-                const b3Vec3 centre = b3Body_GetWorldCenter(body);
-                const float target = r.hoverZ + b3Body_GetLocalCenter(body).z;
-                const float lift = 64.f * (target - centre.z) - 12.f * b3Body_GetLinearVelocity(body).z;
-                const float accel = gravity + za::clamp(lift, -gravity, gravity);
+                const b3BodyId body   = r.body[static_cast<za::SizeT>(b)];
+                const b3Vec3   centre = b3Body_GetWorldCenter(body);
+                const float    target = r.hoverZ + b3Body_GetLocalCenter(body).z;
+                const float    lift   = 64.f * (target - centre.z) - 12.f * b3Body_GetLinearVelocity(body).z;
+                const float    accel  = gravity + za::clamp(lift, -gravity, gravity);
                 b3Body_ApplyLinearImpulseToCenter(body, {0.f, 0.f, b3Body_GetMass(body) * accel * dt}, true);
             }
         }

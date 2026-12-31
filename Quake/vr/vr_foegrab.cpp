@@ -787,7 +787,8 @@ bool limbJoin(edict_t* player, int h, int target)
         other.num >= qcvm->num_edicts)
         return false;
     edict_t* m = EDICT_NUM(other.num);
-    if ((target && target != other.num) || !carryOf(m) || m->free || m->v.health <= 0.f || box3d::ragdollHeld(player, h) == 1)
+    if ((target && target != other.num) || !carryOf(m) || m->free || m->v.health <= 0.f ||
+        box3d::ragdollHeld(player, h) == 1)
         return false;
     // A second grip normally joins the body immediately, before the game's hand touch.
     // Leave the weapon and its holding arm to the same tug as on a downed enemy.
@@ -1940,8 +1941,15 @@ qvr::mem::Reset serverWorldReset{"foegrab", qvr::mem::ResetEvent::ServerWorld, q
 }
 } // namespace
 
-float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, const glm::vec3& to, float most,
-                              edict_t*& foe, bool weapons, glm::vec3 mainOffset)
+float qvr::foegrab::flatReach(
+    edict_t*         player,
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& to,
+    float            most,
+    edict_t*&        foe,
+    bool             weapons,
+    glm::vec3        mainOffset)
 {
     Holder*         hd    = holderOf(player);
     constexpr float thick = 1.f; // units round the line
@@ -1986,7 +1994,7 @@ float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, 
     if (foe && hand >= 0 && hand < 2)
     {
         const bool pair = at.tri >= 0 && glm::length(mainOffset) > 0.f;
-        hd->pairEnt = pair ? NUM_FOR_EDICT(foe) : 0;
+        hd->pairEnt     = pair ? NUM_FOR_EDICT(foe) : 0;
         for (int h = 0; h < 2; ++h)
         {
             if (!pair && h != hand)
@@ -1997,7 +2005,7 @@ float qvr::foegrab::flatReach(edict_t* player, int hand, const glm::vec3& from, 
             if (pair)
             {
                 const glm::vec3 offset = h ? mainOffset : -mainOffset;
-                hitmodel::Hit side;
+                hitmodel::Hit   side;
                 if (hitmodel::segment(foe, from + offset, to + offset, thick, most, hitmodel::Class::Melee, side) &&
                     side.tri >= 0 && za::abs(side.t - best) * glm::length(to - from) < 6.f)
                     contact = side;

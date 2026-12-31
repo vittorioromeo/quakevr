@@ -65,6 +65,9 @@ Quake/vr/vr_ao.cpp|bakeSite jobs::Site Process-wide worker statistics for ao bak
 Quake/vr/vr_audio.cpp|audioSources jobs::Site Process-wide worker statistics for audio sources.
 Quake/vr/vr_audio.cpp|audioLanes jobs::Site Process-wide worker statistics for audio lanes.
 Quake/vr/vr_audio.cpp|audioTaps jobs::Site Process-wide worker statistics for audio band-limit taps.
+Quake/vr/vr_blastcarve.cpp|previewSite jobs::Site Worker statistics for preview model preparation.
+Quake/vr/vr_blastcarve.cpp|mergePairs jobs::Site Worker statistics for crater pair merging.
+Quake/vr/vr_blastcarve.cpp|mergeShapes jobs::Site Worker statistics for crater shape merging.
 Quake/vr/vr_blastcarve.cpp|settleSite jobs::Site Process-wide worker statistics for blast carve settled pieces' models.
 Quake/vr/vr_box3d_carve.cpp|chunkSite jobs::Site Process-wide worker statistics for box3d level chunks.
 Quake/vr/vr_box3d_carve.cpp|carveSite jobs::Site Process-wide worker statistics for box3d carved chunks.
@@ -673,6 +676,7 @@ Quake/vr/vr_brush_query.cpp|liveBrushes Cache The server or replica owns the com
 Quake/vr/vr_brush_runtime.cpp|registry Cache Slot occupancy, edit staging and entity lookup for the one runtime map, cleared with the host or replica world.
 Quake/vr/vr_brush_runtime.cpp|uploads LocalSink Synchronous notifications to the local renderer for edits, slot writes and lighting fences.
 Quake/vr/vr_brush_upload.cpp|layJob Cache The brush layout job owns copied faces until the renderer joins it before a map reset.
+Quake/vr/vr_brush_upload.cpp|layoutEpoch Cache Main-thread generation shared by all views, incremented when brush layouts are discarded.
 Quake/vr/vr_brush_upload.cpp|lighting Cache Lighting changes and fading brushes belong to the drawn map and clear with the registry.
 Quake/vr/vr_geomod_test.cpp|observations TestFixture Interactive carving tests bind the view once before command registration. No scene pointers are cached.
 Quake/vr/vr_brushbake.cpp|baked Cache Baked submodel metadata belongs to the loaded client BSP and expires before map storage can be reused.
@@ -743,6 +747,7 @@ Quake/vr/vr_tracy.cpp|vr_tracy_physics_zones CLinkage Frame-latched Tracy profil
 Quake/vr/vr_tracy.cpp|vr_tracy_render_zones CLinkage Frame-latched Tracy profiling flag shared with C.
 Quake/vr/vr_box3d_floattest.cpp|floatTestState SharedWorld One self-test's crates are entities of the server map's shared physics world.
 Quake/vr/vr_box3d_watertest.cpp|waterTestState SharedWorld One self-test's crates and grunts are entities of the server map's shared physics world.
+Quake/vr/vr_oneusescreen.cpp|images Device Render targets keyed by ammo readout, shared across views before per-view effects.
 Quake/vr/vr_oneusescreen.cpp|bezels Cache Local painted bezel blocks keyed by digit count, independent of pose, lighting and seat.
 Quake/vr/vr_oneusescreen.cpp|scratch Scratch Reusable One-Use ammo screen queue and vertices, emptied each frame, released at map change.
 Quake/vr/vr_oneusescreen.cpp|shownBy ClientScene The hands' last One-Use screen readout for vr_oneuse_screen_test, common to all local views.

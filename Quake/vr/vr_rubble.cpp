@@ -78,6 +78,7 @@ struct Chunk
 struct State
 {
     za::Vector<Chunk>     chunks; // the oldest first
+    cells::Subscriber     supports{"rubble", cells::KindBox | cells::KindBrush, 1.f};
     cells::Taken          dirty;  // reused for support invalidation
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
     za::Vector<za::U32>   modelKeys;
@@ -87,8 +88,8 @@ struct State
     za::Vector<za::U32>   colourKeys;
     za::Vector<glm::vec3> colours;
 };
-State             state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
-cells::Subscriber supports{"rubble", cells::KindBox | cells::KindBrush, 1.f}; // seat-shared: the world's changes
+State state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
+
 
 // FNV-1a of a texture name, case folded.
 [[nodiscard]] za::U32 nameKey(const char* s)
@@ -673,7 +674,7 @@ void step(const WorldStep& now)
     const float dt = now.seconds(0.05);
     if (dt > 0.f)
     {
-        const bool changed = cells::take(supports, state.dirty);
+        const bool changed = cells::take(state.supports, state.dirty);
         for (Chunk& c : state.chunks)
         {
             if (changed && c.worldSupported && state.dirty.meets(supportEnd(c), c.pos))

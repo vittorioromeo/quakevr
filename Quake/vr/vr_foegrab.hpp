@@ -52,18 +52,19 @@ float sweepDown(edict_t* player, edict_t* m, const glm::vec3& sweep, float toppl
 // along it, -1 none. flatSpot: where that spot is now (false: gone, dead, down). flatGrip: the hand is there and
 // closes. A nonzero mainOffset records a pair of body contacts either side of the aim point, towards the main hand
 // and opposite it. flatHolds: it holds a standing enemy, or is about to. flatLetGo: the hand opens (true: it held one).
-[[nodiscard]] float flatReach(edict_t*         player,
-                              int              hand,
-                              const glm::vec3& from,
-                              const glm::vec3& to,
-                              float            most,
-                              edict_t*&        foe,
-                              bool             weapons = true,
-                              glm::vec3        mainOffset = glm::vec3{0.f});
-[[nodiscard]] bool  flatSpot(edict_t* player, int hand, glm::vec3& at);
-void                flatGrip(edict_t* player, int hand);
-[[nodiscard]] bool  flatHolds(edict_t* player, int hand);
-bool                flatLetGo(edict_t* player, int hand);
+[[nodiscard]] float flatReach(
+    edict_t*         player,
+    int              hand,
+    const glm::vec3& from,
+    const glm::vec3& to,
+    float            most,
+    edict_t*&        foe,
+    bool             weapons    = true,
+    glm::vec3        mainOffset = glm::vec3{0.f});
+[[nodiscard]] bool flatSpot(edict_t* player, int hand, glm::vec3& at);
+void               flatGrip(edict_t* player, int hand);
+[[nodiscard]] bool flatHolds(edict_t* player, int hand);
+bool               flatLetGo(edict_t* player, int hand);
 
 void preThink(edict_t* ent);
 void serverFrame(); // VR_ServerFrameEnd, before hitmodel::serverFrame
