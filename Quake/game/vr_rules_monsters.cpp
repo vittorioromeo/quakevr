@@ -58,11 +58,21 @@ void VR_SF_MonsterRunStart ()
 	int oldact = G->activator.ofs ();
 	G->activator = E (G->self)->MG_monster_activator;
 	const glm::vec3 place = E (G->self)->origin;
-	QCALLD (E (G->self)->MG_monster_start);
-	if (qc::CU_Rules () && qc::VR_SF_Has (G->self, qk::VR_SF_MON_NOTELEFRAG) && E (G->self)->maxs.z >= 0.0f)
+	bool playersOnly = qc::CU_Rules () && qc::VR_SF_Has (G->self, qk::VR_SF_MON_NOTELEFRAG);
+	if (playersOnly)
 	{
-		// (no monster was there: it kills this one, which can be hurt from now on, where a player stands, and is gone
-		// before another walks into it)
+		// (another monster has stepped beside it since it came: spared, as one there before)
+		const Ent self = game::self ();
+		const float solid = self->solid;
+		self.set (&qfields::solid, qk::SOLID_NOT);
+		playersOnly = !qc::cu_find_touching (self, 1.0f);
+		self.set (&qfields::solid, solid);
+	}
+	QCALLD (E (G->self)->MG_monster_start);
+	if (playersOnly && E (G->self)->maxs.z >= 0.0f)
+	{
+		// (it kills this one, which can be hurt from now on, where a player stands, and is gone before a monster walks
+		// into it)
 		qc::spawn_tdeath (place, game::self ()).set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
 	copperPush (game::self (), place);

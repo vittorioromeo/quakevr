@@ -54,6 +54,7 @@ struct KeysState
 	float at = 0.0f; // the next step's time
 	Ent source {}; // what fires, of a case with a delay
 	Ent late {}; // what came by a trigger
+	Ent beside {}; // the monster next to it
 	int left = 0; // Shubs before; 1: on the way to another level
 	void (*map) (Ent) = nullptr; // the scene's steps in this map
 	float monsters = 0.0f;
@@ -1017,6 +1018,18 @@ void nameStep (Ent p)
 	finish ();
 }
 
+Ent soldierAt (const glm::vec3& place)
+{
+	for (Ent e = ofClass ("monster_army"); e != globals ().world;
+	     e = bi::find (e, fld::classname, Str::engine ("monster_army")))
+	{
+		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && e->MG_deferred == 0.0f &&
+		    qbi::fabs (e->origin.x - place.x) < 40.0f && qbi::fabs (e->origin.y - place.y) < 40.0f)
+			return e;
+	}
+	return {};
+}
+
 // d1m4's soldiers, whose spawners' flag 64 spares what stands there: not one that comes where a player does
 void standStep (Ent p)
 {
@@ -1063,6 +1076,33 @@ void standStep (Ent p)
 			           "... its corpse a killtarget's: the level's monsters stay %g (%g)",
 			           ck.total,
 			           g.total_monsters);
+			// (two more; the first steps aside for the next)
+			bi::setorigin (p, ck.source->origin + glm::vec3 (0.0f, 96.0f, 0.0f));
+			fire (p, "armyspawn");
+			next (0.6f);
+			return;
+		case 4:
+			ck.beside = soldierAt (ck.source->origin);
+			check (ck.beside && ck.beside->takedamage != 0.0f, "one comes with no player in its place");
+			if (ck.beside)
+				bi::setorigin (ck.beside, ck.source->origin + glm::vec3 (100.0f, 0.0f, 24.0f));
+			ck.monsters = g.killed_monsters;
+			fire (p, "armyspawn");
+			next (0.04f);
+			return;
+		case 5:
+			ck.late = soldierAt (ck.source->origin);
+			check (ck.late && ck.late != ck.beside && ck.late->takedamage == 0.0f, "... another after it, not yet awake");
+			if (ck.late && ck.beside)
+				bi::setorigin (ck.beside,
+				               ck.late->origin + glm::vec3 (ck.late->maxs.x - ck.beside->mins.x + 2.0f, 0.0f, 0.0f));
+			next (0.3f);
+			return;
+		case 6:
+			checkText (ck.late->health > 0.0f && ck.beside->health > 0.0f && g.killed_monsters == ck.monsters,
+			           "... the first steps beside it: both live (%g and %g health)",
+			           ck.late->health,
+			           ck.beside->health);
 			finish ();
 			return;
 	}
@@ -1250,6 +1290,7 @@ Rolled rolledBoxes ()
 // gun beside one before it comes.
 void quadKeysStep (Ent p)
 {
+	QG_VIEW& g = globals ();
 	const Rolled boxes = rolledBoxes ();
 	const Ent silver = itemNamed ("silverkey");
 	const Ent gold = itemNamed ("goldkey");
@@ -1273,6 +1314,17 @@ void quadKeysStep (Ent p)
 			           "... and two of the boxes (%d), which may bring a gun as any (%d without)",
 			           ck.waiting - boxes.hidden,
 			           boxes.thereUnrolled);
+			// (in deathmatch no box of a map throws for a gun)
+			for (Ent e = bi::nextent (g.world); e != g.world; e = bi::nextent (e))
+			{
+				if (!qc::IsAmmoBox (e) || there (e) || e->use != game::Fn (fnum::VR_CU_ItemAppear))
+					continue;
+				g.deathmatch = 1.0f;
+				use (e, p);
+				g.deathmatch = 0.0f;
+				check (there (e) && e->vr_ammobox_rolls == 0.0f, "... in deathmatch a box comes without a throw for a gun");
+				break;
+			}
 			next (19.5f);
 			return;
 		case 3:
