@@ -636,7 +636,9 @@ void checkPlayerFields()
         float x;
         int   y;
     };
+#if QVR_SAVE_FINGERPRINTS
     static_assert(layout<Pair>().fingerprint != layout<Swapped>().fingerprint);
+#endif
     static_assert(layout<Pair>().fingerprint != layout<Retyped>().fingerprint);
     player::State<Persistent, Transient> from{}, to{};
     from.on              = true;

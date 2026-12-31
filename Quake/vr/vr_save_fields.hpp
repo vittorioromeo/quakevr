@@ -4,10 +4,19 @@
 #include "vr_savefx.hpp"
 #include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Container/Array.hpp"
-#include "Zancle/Reflection/RflNames.hpp"
+#include "Zancle/Reflection/Rfl.hpp"
 #include "Zancle/Trait/IsTriviallyCopyable.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
+
+// The layouts' fingerprints need the fields' names, which Clang reads at compile time from version 19 on. The Quest's
+// NDK has 18: there the sizes alone are worked out, and the PC's build, of the same records, checks the fingerprints.
+#if defined(__clang__) && __clang_major__ < 19
+    #define QVR_SAVE_FINGERPRINTS 0
+#else
+    #define QVR_SAVE_FINGERPRINTS 1
+    #include "Zancle/Reflection/RflNames.hpp"
+#endif
 
 namespace qvr::savefx
 {
@@ -140,12 +149,14 @@ constexpr void fields(Stream& io, T& value)
         if constexpr (__is_same(Stream, MaxBytes))
         {
             io.tag('{');
+#if QVR_SAVE_FINGERPRINTS
             za::rfl::tieAsFieldNamesTuple<T>().forEach([&](za::StringView name)
             {
                 for (char c : name)
                     io.tag(c);
                 io.tag(0);
             });
+#endif
         }
         za::rfl::forEachField(value, [&](auto& member) { fields(io, member); });
         if constexpr (__is_same(Stream, MaxBytes))
@@ -169,7 +180,9 @@ template <class T, za::U64 Expected>
 consteval int checkedBytes()
 {
     constexpr auto actual = layout<T>();
+#if QVR_SAVE_FINGERPRINTS
     static_assert(actual.fingerprint == Expected, "Saved layout changed. Check format compatibility and version.");
+#endif
     return actual.size;
 }
 
