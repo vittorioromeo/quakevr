@@ -3278,13 +3278,14 @@ namespace
 // take it by (twohand::recordGroundSpot), if any.
 void updateGroundSpots(const hands::State& s)
 {
-    const float reach           = groundSpotReachCm * 0.01f * units::metresToUnits();
-    const float fromHandle      = groundSpotFromHandleCm * 0.01f * units::metresToUnits();
-    const float anywhereMin     = za::max(vr_weapon_grab_anywhere_min.value, 0.f) * 0.01f * units::metresToUnits();
-    const float anywhereAllowed = (vr_carry_grab_bias.value + za::max(vr_weapon_grab_slack.value, 0.f)) * 0.01f *
-                                  units::metresToUnits();
-    const float anywhereReach   = za::fmax(anywhereAllowed, 0.f) + 1.f; // (how far the fist's gap is measured)
-    bool        printedGround   = false;                                // (vr_debug_2h_grip 2)
+    const float     reach           = groundSpotReachCm * 0.01f * units::metresToUnits();
+    const float     fromHandle      = groundSpotFromHandleCm * 0.01f * units::metresToUnits();
+    const float     anywhereMin     = za::max(vr_weapon_grab_anywhere_min.value, 0.f) * 0.01f * units::metresToUnits();
+    const float     anywhereAllowed = (vr_carry_grab_bias.value + za::max(vr_weapon_grab_slack.value, 0.f)) * 0.01f *
+                                      units::metresToUnits();
+    const float     anywhereReach   = za::fmax(anywhereAllowed, 0.f) + 1.f; // (how far the fist's gap is measured)
+    bool            printedGround   = false;                                // (vr_debug_2h_grip 2)
+    constexpr float groundReach     = 64.f;                                 // (from the hand to the handle)
     for (int hand = 0; hand < 2; hand++)
     {
         twohand::clearGroundSpot(hand);
@@ -3313,13 +3314,19 @@ void updateGroundSpots(const hands::State& s)
             const int       slot = weapons::slotForModel(e->model);
             const glm::vec3 origin{e->origin[0], e->origin[1], e->origin[2]};
             float           handle = glm::distance(at, origin);
+            // (Out of reach whichever way round it is held, before that is worked out: the reversed grip's point is
+            // within the weapon's own length of its handle.)
+            if (slot < 0 || slot == weapons::fistSlot() || handle > groundReach + 128.f)
+            {
+                continue;
+            }
             // (A sword or dagger: its handle the other way round too, a hand taking it reversed: the flip grip, as the
             // server's vr_physics.cpp weaponHandleDistance.)
             if (glm::vec3 reversed; view::looseReversedHandPoint(*e, reversed))
             {
                 handle = za::min(handle, glm::distance(at, reversed));
             }
-            if (slot < 0 || slot == weapons::fistSlot() || handle > 64.f)
+            if (handle > groundReach)
             {
                 continue;
             }

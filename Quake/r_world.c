@@ -1242,14 +1242,16 @@ static bool R_PlanWorld (r_view_t *v)
 	++bmodel_callcache_gen;
 	bplan.numcalls = bplan.numbatches = bplan.nummeshcmds = bplan.numinstances = 0;
 	bplan.split = false;
+	VR_ProfileBegin ("brush shown");
 	bplan.numopaque = R_BrushModelsShown (v, false, bplan.shown);
 	translucent = R_BrushModelsShown (v, true, bplan.shown + bplan.numopaque);
+	VR_ProfileEnd ();
 	bplan.ents = bplan.shown;
 	bplan.numents = bplan.numopaque + translucent;
 	if (!bplan.numents || !gl_bmodel_vbo.id)
 		return false;
 
-	VR_TracyBegin ("brush plan", 0); // QVR: (profiling builds)
+	VR_ProfileBegin ("brush plan");
 	R_PlanInstances ();
 	R_PlanOpaque (bplan.numopaque);
 	R_PlanWater (v, bplan.numopaque, false); // only opaque entities can have opaque water
@@ -1265,12 +1267,16 @@ static bool R_PlanWorld (r_view_t *v)
 		state.planes = 1 << 1;
 		R_PlanSimple (bplan.numents, BL_SHOWTRIS, state, (textype_t) 0, TEXTYPE_COUNT, BP_SHOWTRIS);
 	}
-	VR_TracyEnd ();
+	VR_ProfileEnd ();
 
 	if (!bplan.numcalls)
 		return false;
+	VR_ProfileBegin ("brush merges");
 	R_PlanMerges ();
+	VR_ProfileEnd ();
+	VR_ProfileBegin ("world dispatch");
 	R_DispatchPlan (v);
+	VR_ProfileEnd ();
 	return true;
 }
 
