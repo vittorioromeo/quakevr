@@ -28,6 +28,11 @@ namespace qvr::view
 {
 struct ViewEntity;
 }
+namespace qvr::savefx
+{
+struct Writer;
+struct Reader;
+} // namespace qvr::savefx
 namespace qvr::coil
 {
 class Cord;
@@ -41,6 +46,8 @@ struct Flight
     glm::quat rot{1.f, 0.f, 0.f, 0.f}, from{1.f, 0.f, 0.f, 0.f};
     double    last{}, landed{-1}, recall{-1}, released{};
     unsigned  called{};
+    void      save(savefx::Writer&) const;
+    bool      restore(savefx::Reader&);
     void      release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow);
     bool      step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp);
 };

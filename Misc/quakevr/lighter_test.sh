@@ -39,6 +39,11 @@ done
 key='vr_mock_key l down;wait3;vr_mock_key l up;wait30;vr_lighter_info'
 s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;$key;$key" -ExtraArgs -flatscreenmode)")
 check $([ "$s" = "$lit|$belt" ] && echo 1 || echo 0) "flat key ($s)"
+# Change the hand and lid between snapshots. A replay of L would light the closed case.
+swap='vr_mock_key 3 down;wait4;vr_mock_key 3 up;wait55;vr_lighter_info'
+s=$(states "$(run_lighter "map vrtesthall;wait70;vr_flat_key_lighter l;vr_flat_key_swap 3;$key;save lighter_lit;wait8;$key;load lighter_lit;wait70;vr_lighter_info;$swap;vr_lighter_toggle;wait30;vr_lighter_info;save lighter_closed;wait8;$key;load lighter_closed;wait70;vr_lighter_info" -ExtraArgs -flatscreenmode)")
+main_closed='hand=1 open=0 frame=0 lit=0'
+check $([ "$s" = "$lit|$belt|$lit|hand=1 open=1 frame=8 lit=1|$main_closed|$belt|$main_closed" ] && echo 1 || echo 0) "flat save/load preserves hand and flame ($s)"
 # Real carried entities on the rear bench. Use the regular hand buttons, with
 # the first case held through ignition and the second tapped before winding up.
 yard='vr_flat_grenade_debug 1;vr_scenario highlight_destruction;wait75;impulse 47;wait40'

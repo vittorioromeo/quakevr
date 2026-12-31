@@ -3,6 +3,7 @@
 #include "client.h"
 #include "vr_local_motion.hpp"
 #include "vr_seated.hpp"
+#include "vr_player_controls.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_avatar.hpp"
@@ -1034,6 +1035,24 @@ void registerCommands()
     Cmd_AddCommand("vr_seated_status", seatedStatus_f);
     Cmd_AddCommand("vr_crouch_toggle", crouchToggle_f);
     Cmd_AddCommand("vr_seated_height_now", heightNow_f);
+}
+
+void saveControls(savefx::Writer& w)
+{
+    w.u8(crouch.on);
+    w.f32(crouch.eased);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto  on    = r.u8();
+    const float eased = r.f32();
+    if (!r.ok || on > 1 || !(eased >= 0 && eased <= 1))
+        return;
+    crouch.on    = on != 0;
+    crouch.eased = eased;
+    crouch.died  = false;
+    crouch.last  = realtime;
 }
 
 } // namespace qvr::seated

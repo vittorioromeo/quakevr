@@ -135,8 +135,8 @@ namespace qvr::toolgun::local
     return ac;
 }
 
-// Whether the choice is an item (the Items tab's, or a picked item_): its ghost is drawn from a probe (GhostLook).
-[[nodiscard]] bool probedChoice(const Selection& sel)
+// Whether the choice is an item (the Items tab's, or a picked item_): its model uses pickup placement.
+[[nodiscard]] bool itemChoice(const Selection& sel)
 {
     return sel.valid && (sel.entry >= 0 ? sel.entry < spawnableTotal && !ZA_STRCMP(spawnables[sel.entry].section, "Items")
                                         : !ZA_STRNCMP(sel.classname, "item_", 5));

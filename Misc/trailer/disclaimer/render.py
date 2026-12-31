@@ -15,7 +15,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 FONTS = HERE.parent / "titles" / "fonts"
 W, H, FPS, RATE = 2560, 1440, 60, 48000
-LENGTH = 10 * FPS
+LENGTH = 7 * FPS
 END_FADE = 4 * FPS
 # Original seven-second cut had a 24-frame fade. Extend its hold by ten seconds.
 END_LENGTH = (7 * FPS - 24) + 10 * FPS + END_FADE
@@ -23,23 +23,20 @@ END_LENGTH = (7 * FPS - 24) + 10 * FPS + END_FADE
 # Start frame, duration in frames, then (baseline, size, copy, amber accents).
 CUES = [
     (12, 37, [
-        (279, 57, "All gameplay was recorded in", ()),
-        (449, 143, "FLATSCREEN MODE", ()),
-        (554, 57, "with a mouse and keyboard.", ()),
+        (344, 57, "All gameplay was recorded in", ()),
+        (514, 143, "FLATSCREEN MODE", ()),
+        (619, 57, "with a mouse and keyboard.", ()),
     ]),
-    (92, 27, [(739, 55, "Also fully playable in VR on PC and standalone Quest.", ("VR", "PC", "Quest"))]),
-    (169, 26, [(864, 55, "The HUD and crosshair are off for this trailer only.", ("HUD", "crosshair"))]),
-    (242, 22, [(989, 55, "All features are optional and customizable.", ("optional", "customizable"))]),
-    (318, 38, [(1114, 52, "Fully supports all official expansions, Arcane Dimensions, Dwell & Quoth.",
-                ("official expansions", "Arcane Dimensions", "Dwell", "Quoth"))]),
+    (92, 27, [(821, 55, "Also fully playable in VR on PC and standalone Quest.", ("VR", "PC", "Quest"))]),
+    (169, 22, [(962, 55, "All features are optional and customizable.", ("optional", "customizable"))]),
 ]
-ENJOY_START, ENJOY_FADE = 422, 36
+ENJOY_START, ENJOY_FADE = 251, 36
 END_CUES = [
     (58, 24, [(706, 82, "Download link in the description", ("Download",))]),
     (126, 22, [(874, 82, "Support the project on Ko-fi", ("Ko-fi",))]),
     (192, 15, [(1042, 82, "Join our Discord", ("Discord",))]),
 ]
-FADES = [(CUES[0][0]+CUES[0][1], 12, 600, 637), (ENJOY_START, ENJOY_FADE, 1180, 1360)]
+FADES = [(CUES[0][0]+CUES[0][1], 12, 665, 702), (ENJOY_START, ENJOY_FADE, 1055, 1235)]
 END_FADES = [(3, 32, 215, 495), (20, 22, 510, 581), (210, 32, 1150, 1370)]
 
 
@@ -254,8 +251,8 @@ def typeset(rgb, baseline, size, text, accents, display=False, spacing=None):
 
 def design(end=False):
     rgb = background()
-    ornament(rgb, 157 if end else 132, 85, 708)
-    typeset(rgb, 189 if end else 164, 119, "Q", (), True)
+    ornament(rgb, 157 if end else 180, 85, 708)
+    typeset(rgb, 189 if end else 212, 119, "Q", (), True)
     base = rgb.copy()
     if end:
         typeset(rgb, 420, 134, "THANKS FOR WATCHING", (), True)
@@ -263,9 +260,9 @@ def design(end=False):
         ornament(rgb, 1244, 516, 986)
         typeset(rgb, 1264, 55, "with ❤️ by Vittorio Romeo", (), spacing=.082)
     else:
-        ornament(rgb, 618, 0, 485)
-        ornament(rgb, 1277, 223, 705)
-        typeset(rgb, 1310, 113, "Enjoy.", (), True)
+        ornament(rgb, 683, 0, 485)
+        ornament(rgb, 1152, 223, 705)
+        typeset(rgb, 1185, 113, "Enjoy.", (), True)
     rows = []
     for start, duration, lines in (END_CUES if end else CUES):
         group = [typeset(rgb, y, size, text, accents, size >= 100) for y, size, text, accents in lines]
@@ -446,11 +443,11 @@ if __name__ == "__main__":
     parser.add_argument("--still", action="store_true")
     args = parser.parse_args()
     folder = args.out or ROOT / "out" / "embers"
-    stem = "EndScreen_extended" if args.end else "Flatscreen"
+    stem = "EndScreen_extended" if args.end else "Flatscreen_short"
     folder.mkdir(exist_ok=True, parents=True)
     base, full, rows = design(args.end)
     poster = full.copy()
-    yy, xx, rgb = Embers(base, full, args.end).sample(350 if args.end else 510, base)
+    yy, xx, rgb = Embers(base, full, args.end).sample(350, base)
     poster[yy, xx] = rgb
     still(poster, folder / f"{stem}.png")
     if not args.still:

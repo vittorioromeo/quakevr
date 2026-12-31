@@ -2,6 +2,7 @@
 #include "vr_body_queries.hpp"
 #include "vr_toolgun_local.hpp"
 #include "vr_toolgun_session.hpp"
+#include "vr_client.hpp"
 #include "vr_map_authority.h"
 #include "vr_toolgun_icons.hpp"
 #include "vr_toolgun_brush.hpp"
@@ -426,17 +427,16 @@ void toolgunStatus_f()
                    gh().ghostHold.fixed ? "fixed" : "following");
         if (tg().ghostEnt && tg().ghostLooked)
         {
-            // (as the item will be once placed: its probe's, GhostLook)
-            const GhostLook& l = gh().ghostLook;
-            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f, scale %.3f, offset %.1f %.1f %.1f (probed)\n",
-                       l.model,
+            const auto& vr = *ghostVr(tg().ghostEnt);
+            Con_Printf("toolgun: ghost drawn %s at %.1f %.1f %.1f, scale %.3f, offset %.1f %.1f %.1f (preview)\n",
+                       tg().ghostEnt->model->name,
                        tg().ghostEnt->origin[0],
                        tg().ghostEnt->origin[1],
                        tg().ghostEnt->origin[2],
-                       1.f + l.vr.scale.x,
-                       l.vr.offset.x,
-                       l.vr.offset.y,
-                       l.vr.offset.z);
+                       1.f + vr.scale.x,
+                       vr.offset.x,
+                       vr.offset.y,
+                       vr.offset.z);
         }
         else if (tg().ghostEnt)
         {

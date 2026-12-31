@@ -42,17 +42,19 @@
 // each other). A game without late precaches (AD's progs) still gets whole bodies.
 //
 // Saves keep it as entities (the inert pieces, the bodies); multiplayer clients get the bodies as any entity (nothing
-// of the carved world's journal is needed). Blast damage short of the threshold is not saved (a file-scope sum, reset
-// at a map's load).
+// of the carved world's journal is needed). The save's qvrworld lines keep accumulated blast damage to standing doors.
 #pragma once
 
 #include <glm/vec3.hpp>
 
 #include "Zancle/Container/Vector.hpp"
 #include "edict.h"
+#include "Zancle/String/String.hpp"
 
 namespace qvr::geomoddoors
 {
+void appendSaveLines(za::String& out);
+void restoreDamageLine(const char* line);
 
 inline constexpr int maxPieces = 8; // a group's pieces looked at (Quake's double doors: 2; a few maps' 4)
 

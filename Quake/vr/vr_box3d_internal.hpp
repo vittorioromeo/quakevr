@@ -1350,9 +1350,14 @@ struct ToolJointRecord
     float                 length{0.f};        // rope and spring: the rest length (metres)
     b3JointId             id{b3_nullJointId}; // the joint now (null: made at the next frame both bodies are there)
 };
+struct ToolPin
+{
+    int  num;
+    bool frozen; // a drag pins only while the beam is held
+};
 struct ToolRecords
 {
-    za::Vector<int>             pinned;
+    za::Vector<ToolPin>         pinned;
     za::Vector<ToolJointRecord> joints;
 };
 inline ToolRecords toolRecords;

@@ -23,6 +23,7 @@
 #include "game_ent.h"
 #include "vr_coop_rules.h"
 #include "vr/vr_propthink.hpp"
+#include "vr/vr_pickup_pose.hpp"
 #include "vr/vr_weapon_ids.h"
 
 namespace
@@ -1097,7 +1098,7 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 void VR_PickupObj_Place (Ent self)
 {
 	QCPP_FN (VR_PickupObj_Place);
-	float ternary, ternary_77512;
+	float ternary;
 	if (QCPP_SEQ (self->model, game::Str {}))
 	{
 		// not spawned yet (a trigger spawns it)
@@ -1152,15 +1153,7 @@ void VR_PickupObj_Place (Ent self)
 	if (self->movetype != qk::MOVETYPE_NONE)
 	{
 		glm::vec3 o = self->origin;
-		if (h > 0.0f)
-		{
-			ternary_77512 = (floorZ + h) - ((lo.z + hi.z) * 0.5f);
-		}
-		else
-		{
-			ternary_77512 = (floorZ - lo.z) + 0.25f;
-		}
-		o.z = ternary_77512;
+		o.z = floorZ + qvr::pickup::objectLift (lo.z, hi.z, h);
 		bi::setorigin (self, o);
 	}
 	self.set (&qfields::oldorigin, self->origin);
@@ -1815,16 +1808,15 @@ void MakeItemGrabbable (Ent self)
 	}
 	glm::vec3 lo = bi::modelbounds (self, 0.0f);
 	glm::vec3 hi = bi::modelbounds (self, 1.0f);
-	glm::vec3 centre = (lo + hi) * 0.5f;
-	glm::vec3 half = (hi - lo) * (0.5f * scaleFactor);
+	const auto box = qvr::pickup::box (lo, hi, scaleFactor);
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (scaleFactor));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	self.set (&qfields::model_scale_origin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// model units, before the scale
-	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f) - centre);
-	glm::vec3 o = self->origin + centre;
-	o.z = ((self->origin.z + lo.z) + half.z) + 0.25f;
-	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f) - half, half);
+	self.set (&qfields::model_offset, -box.centre);
+	glm::vec3 o = self->origin + box.centre;
+	o.z = self->origin.z + box.lift;
+	bi::setsize (self, -box.half, box.half);
 	bi::setorigin (self, o);
 	self.set (&qfields::oldorigin, self->origin);
 	self.set (&qfields::rad_time, -999.0f);

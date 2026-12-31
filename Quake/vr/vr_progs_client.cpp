@@ -23,7 +23,7 @@
 #include "vr_api_content.h"
 #include "vr_api_client.h"
 #include "vr_svstatus.hpp"
-#include "vr_flashlight.hpp"
+#include "vr_gear_net.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::clientworld
 {
@@ -51,7 +51,9 @@ void saveVisuals(const char** decals, const char** wet, const char** fx)
 
 void restoreVisuals()
 {
-    flashlight::restoreState();
+    for (const auto& gear : gearNet::table)
+        if (gear.state.restoreField)
+            gear.state.restoreField();
     drips::onLoadGame();
     savefx::onLoadGame();
 }
@@ -67,7 +69,7 @@ void clearClients()
         {
             continue;
         }
-        const qvr::seat::Scope in(qvr::seat::at(s));
+        const qvr::seat::Scope in(s);
         if (s == current || cl.worldmodel || cl_entities)
         {
             VR_OnClientClearState();
@@ -132,4 +134,48 @@ extern "C" void VR_ShowLoadNotice()
         text = VR_AndroidDataNotice();
     if (text)
         SCR_CenterPrint(text);
+}
+
+namespace
+{
+// Fresh starts include seats that played earlier and still own gear.
+template <typename F>
+void forEachGearSeat(F fn)
+{
+    for (int i = 0; i < CL_SeatCount(); i++)
+    {
+        auto& owner = qvr::seat::at(i);
+        bool  worn  = false;
+        for (const auto& gear : qvr::gearNet::table)
+            worn |= owner.parts[static_cast<int>(gear.owner)] != nullptr;
+        if (i == 0 || (qvr::seat::netIfMade(i) && (qvr::seat::plays(i) || worn)))
+        {
+            const qvr::seat::Scope scope{owner};
+            fn();
+        }
+    }
+}
+} // namespace
+
+extern "C" void VR_SaveEquipment(int levelChange)
+{
+    const auto save = [levelChange]
+    {
+        for (const auto& gear : qvr::gearNet::table)
+            if (gear.state.saveField)
+                gear.state.saveField(levelChange != 0);
+    };
+    if (levelChange)
+        forEachGearSeat(save);
+    else
+        save();
+}
+
+extern "C" void VR_OnFreshStart()
+{
+    forEachGearSeat([]
+    {
+        for (const auto& gear : qvr::gearNet::table)
+            gear.state.reset();
+    });
 }

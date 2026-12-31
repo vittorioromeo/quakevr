@@ -53,6 +53,8 @@
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_shootlights.hpp"
+#include "vr_box3d.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 
@@ -2592,6 +2594,8 @@ const char* saveLines(const char* prefix)
         }
         saveText += "\n";
     }
+    box3d::appendSaveLines(saveText);
+    geomoddoors::appendSaveLines(saveText);
     geomodwater::appendSaveLines(saveText);
     shootlights::appendSaveLines(saveText); // (the shot-out lamps: vr_shootlights.cpp)
     return saveText.cStr();

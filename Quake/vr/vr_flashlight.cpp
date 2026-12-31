@@ -40,6 +40,7 @@
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 
 #include "vr_flashlight.hpp"
+#include "vr_savefx.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
 #include "vr_lighter.hpp"
 #include "vr_flatplay.hpp"
@@ -2860,10 +2861,11 @@ void setupView(const SeatStep& own, const hands::State& s, view::ViewEntity& ve)
     noteIntent(game);
 
     // Rebuild poses and model bindings, preserving the player's attachment.
-    int& generation = st().viewGeneration;
-    if (cl.worldmodel != st().world || worldGeneration() != generation)
+    int&        generation = st().viewGeneration;
+    auto* const model      = cl.worldmodel;
+    if (model != st().world || worldGeneration() != generation)
     {
-        st().world          = cl.worldmodel;
+        st().world          = model;
         generation          = worldGeneration();
         st().gunModel       = nullptr;
         st().restorePending = true;
@@ -3717,6 +3719,36 @@ void saveState(bool levelChange)
     solo::session().write(ctx.index(), solo::Gear::Lamp, packed);
 }
 
+void saveFlight(savefx::Writer& w)
+{
+    if (st().mode != Mode::Returning)
+        return;
+    w.u8(1);
+    w.u8(static_cast<za::U8>(st().releasedBy + 1));
+    st().flight.save(w);
+}
+
+void restoreFlight(savefx::Reader& r)
+{
+    if (headMode() || r.u8() != 1)
+        return;
+    const int          hand = r.u8() - 1;
+    magholster::Flight flight;
+    if (hand > 1 || !flight.restore(r))
+        return;
+    // Bind this world's saved lamp before setupView can reapply its
+    // mounted fallback from the level-transition field.
+    restoreState();
+    auto& lamp          = st();
+    lamp.world          = cl.worldmodel;
+    lamp.viewGeneration = worldGeneration();
+    lamp.restorePending = false;
+    lamp.mode           = Mode::Returning;
+    lamp.flight         = flight;
+    lamp.releasedBy     = hand;
+    lamp.releasedAt     = flight.released;
+}
+
 void restoreState()
 {
     const auto ctx = seat::currentCtx({});
@@ -3933,47 +3965,7 @@ bool ownsLight(int key)
 
 } // namespace qvr::flashlight
 
-namespace
-{
-// split18: every seat's torch (each seat wears its own); one seat: seat 0's alone, as before. (A seat that plays, or
-// did: an unused one's client is made too, and its torch and lighter with it here.)
-void forEachTorchSeat(void (*fn)())
-{
-    for (int i = 0; i < CL_SeatCount(); i++)
-    {
-        auto&      owner = qvr::seat::at(i);
-        const bool worn  = owner.parts[static_cast<int>(qvr::seat::Part::Flashlight)] != nullptr;
-        if (i == 0 || (qvr::seat::netIfMade(i) && (qvr::seat::plays(i) || worn)))
-        {
-            const qvr::seat::Scope scope{owner};
-            fn();
-        }
-    }
-}
-} // namespace
-
-extern "C" void VR_SaveFlashlightState(int levelChange)
-{
-    if (!levelChange)
-    {
-        qvr::flashlight::saveState();
-        return;
-    }
-    forEachTorchSeat([] { qvr::flashlight::saveState(true); });
-}
-
 extern "C" void VR_OnRemoteLevelChange()
 {
     qvr::flashlight::remoteLevelChange();
-}
-
-// A new game, a map started afresh or a save loaded (host_cmd.c), not a changelevel: the
-// flashlight off, on the belt (a changelevel leaves it where it is, put out: VR_SaveFlashlightState).
-extern "C" void VR_OnFreshStart()
-{
-    forEachTorchSeat([]
-    {
-        qvr::flashlight::reset();
-        qvr::lighter::reset();
-    });
 }

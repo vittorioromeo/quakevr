@@ -179,7 +179,7 @@ struct ToolgunState
     int             glow2{0};
     const entity_t* ghostEnt{nullptr};     // the ghost's temp entity this frame (glowing as a hologram)
     const entity_t* ghostParts[2]{};       // and an armed monster's held weapons' (ArmedGhost)
-    bool            ghostLooked{false};    // and it is drawn as its probe saw it (ghostVr: its scale and offsets)
+    bool            ghostLooked{false};    // item transform applied (ghostVr: its scale and offsets)
     Tool            lastTool{Tool::Spawn}; // last frame's (the Brush tool's holds let go when it changes)
     // (toolsync) Seats 2-4's own tool and joint (seat 1's: vr_toolgun_tool, _joint); -1: not chosen yet (seat 1's).
     int tool{-1};
@@ -195,26 +195,6 @@ struct ToolgunState
     // and the aim lost for this many more frames (as a hand's tracking lost).
     float testWobble{0.f};
     int   testDropout{0};
-};
-// The ghost of an item as it will be once made (QC VR_SpawnLive_Finish: placed at once, a box shrunk to an object, a
-// pickup scaled and floated; its model, its scale and offsets, where its origin ends up), from a probe: the choice made
-// once where the ghost stands on a floor and removed at once (box3d::spawnClass's probe, probeLook). The probe
-// precaches what its spawn function needs, so by the time it is placed the client has it all.
-struct GhostLook
-{
-    int       entry{-2}; // the choice it is for (its entry and class)
-    char      classname[64]{};
-    int       tries{0}; // probes made for it (a few: one that fell out of the level is tried again elsewhere)
-    bool      valid{false};
-    char      model[64]{};
-    int       skin{0};
-    int       frame{0};
-    glm::vec3 delta{0.f}; // its origin's move from where it was made (world axes: a box's middle is)
-    glm::vec3 turn{0.f};  // its angles' change
-    struct Transform
-    {
-        glm::vec3 scale{}, scaleOrigin{}, offset{};
-    } vr; // its networked scale and offsets, as its client entity has them (render::networkData)
 };
 // The ghost's held weapons for a choice (QC VR_AM_UiGhost), the monster at the origin facing +x.
 struct ArmedGhost
@@ -232,7 +212,6 @@ struct ArmedGhost
 struct Ghosts
 {
     GhostHold  ghostHold;
-    GhostLook  ghostLook;
     ArmedGhost armed;
 };
 struct EntityRead
@@ -306,7 +285,7 @@ glm::vec3       propScale(int);
 void            spawnStep(bool fire, climbrope::Preview& preview);
 void            cancelPoint(Tool tool);
 glm::vec3       ghostPoint(const Aim&);
-bool            probedChoice(const Selection&);
+bool            itemChoice(const Selection&);
 
 #ifndef QVR_SERVER_TU
 void        testAngles(float pitch, float yaw);
@@ -327,7 +306,6 @@ glm::vec3   jointNormal(const Aim&);
 void        hostedAim(int seat, Aim&, vec3_t start, vec3_t end, float range);
 bool        hostedEntity(int num, EntityRead&);
 bool        hostedProp(int num, PropRead&);
-void        hostedLook(int seat, const Selection&, const glm::vec3&, const glm::vec3&, GhostLook&);
 void        hostedLadder(const glm::vec3&, const glm::vec3&, float, glm::vec3&, float&, bool&);
 void        armedGhostRefresh(const Selection&, ArmedGhost&);
 void        traceFrame(const SpawnView& view, int seat);

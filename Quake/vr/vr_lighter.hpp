@@ -18,8 +18,15 @@ namespace qvr::hands
 {
 struct State;
 }
+namespace qvr::savefx
+{
+struct Writer;
+struct Reader;
+} // namespace qvr::savefx
 namespace qvr::lighter
 {
+void  save(savefx::Writer&);
+void  restore(savefx::Reader&);
 bool  held(int hand);
 int   heldHand();
 bool  enabled();

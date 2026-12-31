@@ -380,6 +380,9 @@ typedef struct clientseat_s
 	dlight_t		dlights[MAX_DLIGHTS];
 	entity_t		temp_entities[MAX_TEMP_ENTITIES];
 	int				num_temp_entities;
+	// Draw-only models are never world visedicts (fire, fly attractors, etc.).
+	entity_t		previews[MAX_TEMP_ENTITIES];
+	int				numpreviews;
 	beam_t			beams[MAX_BEAMS];
 	entity_t		*visedicts[MAX_VISEDICTS];
 	int				numvisedicts;
@@ -409,6 +412,8 @@ void CL_SeatNetReady (clientseat_t *net);	// a fresh seat's: disconnected, its m
 #define	cl_lightstyle		(cl_seat->lightstyle)
 #define	cl_dlights			(cl_seat->dlights)
 #define	cl_temp_entities	(cl_seat->temp_entities)
+#define	cl_previews			(cl_seat->previews)
+#define	cl_numpreviews		(cl_seat->numpreviews)
 #define	num_temp_entities	(cl_seat->num_temp_entities)
 #define	cl_beams			(cl_seat->beams)
 #define	cl_visedicts		(cl_seat->visedicts)

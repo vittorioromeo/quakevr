@@ -287,13 +287,12 @@ extern "C"
     int VR_MenuReopen(void);       // M_ToggleMenu_f, opening: nonzero if it reopened the page left
     int VR_MenuToggleCloses(void); // M_ToggleMenu_f, in a menu: nonzero if it closes from this page at once (VR
                                    // Calibration waiting on Body Calibration's page), not to the main menu first
-    void VR_SaveFlashlightState(
-        int levelChange); // before a save snapshot or changelevel parms are captured (a changelevel: put out)
+    void VR_SaveEquipment(int levelChange); // before a save snapshot or changelevel parms are captured (a changelevel: put out)
     void VR_CrouchDisconnected(void); // CL_Disconnect, seat 0: the crouch toggle let go (vr_seated.cpp)
     void VR_CrouchLoading(int on);    // around the disconnect of a save's load: the toggle kept
     void VR_OnRemoteLevelChange(
         void); // Host_Reconnect_f, a client in another's game: its next level (the seat's flashlight put out)
-    void VR_OnFreshStart(void); // Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
+    void VR_OnFreshStart(void); // Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, reset all local gear
     int VR_MenuRunsGame(void); // Host_ServerFrame: nonzero if a single player game runs on under the menu (live preview)
     int VR_RuntimeMenuPause(
         void); // Host_ServerFrame, SV_RunClients: nonzero while the runtime's menu pauses a single player game (vr_xr_unfocused_pause)

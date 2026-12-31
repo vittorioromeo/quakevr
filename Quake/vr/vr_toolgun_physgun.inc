@@ -130,7 +130,7 @@ void releaseStrandedDrag(const ServerDrag& held, int slot)
     VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
     if (held.prop)
     {
-        box3d::setPinned(held.num, false);
+        box3d::setPinned(held.num, box3d::Pin::Free);
         setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
     }
     if (held.writes)
@@ -193,7 +193,7 @@ qvr::toolact::Result qvr::toolact::serve::dragStart(const Action& a)
     sd->prop   = isRigidProp(e);
     if (sd->prop)
     {
-        box3d::setPinned(num, true);
+        box3d::setPinned(num, box3d::Pin::Drag);
     }
     else if (box3d::isRagdoll(num))
     {
@@ -284,6 +284,7 @@ qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
     e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) & ~FL_ONGROUND);
     if (held.prop && a.kind)
     {
+        box3d::setPinned(num, box3d::Pin::Frozen);
         VectorCopy(vec3_origin, e->v.velocity);
         Con_Printf("toolgun: froze %d %s\n", num, PR_GetString(e->v.classname));
     }
@@ -297,7 +298,7 @@ qvr::toolact::Result qvr::toolact::serve::dragEnd(const Action& a)
         VR_FindRadius_MayMove(e); // (findradiusmoving's movers)
         if (held.prop)
         {
-            box3d::setPinned(num, false);
+            box3d::setPinned(num, box3d::Pin::Free);
             setFieldVec(e, fields().vr_spin, glm::vec3{0.f});
         }
         Con_Printf("toolgun: physgun let go of %d %s at %.0f u/s\n", num, PR_GetString(e->v.classname), glm::length(a.a));
@@ -451,7 +452,7 @@ qvr::toolact::Result qvr::toolact::serve::unfreezeAll(const Action&)
             kept++;
             continue;
         }
-        box3d::setPinned(n, false);
+        box3d::setPinned(n, box3d::Pin::Free);
         freed++;
     }
     Con_Printf("toolgun: unfroze %d props (%d held kept)\n", freed, kept);

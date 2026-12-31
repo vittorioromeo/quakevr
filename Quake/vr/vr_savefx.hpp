@@ -1,4 +1,4 @@
-// vr_savefx.hpp -- the world's client-side marks kept in saved games (savefx, his request 2026-12-05; ROUND26 "savefx"):
+// vr_savefx.hpp -- client gear and world marks kept in saved games (savefx, his request 2026-12-05; ROUND26 "savefx"):
 // the grass's burn and cut map (vr_grassburn.cpp), the hanging moss's burns and cuts (vr_amb_moss.cpp) and the cobwebs'
 // damage (vr_amb_webs.cpp), the trees' boughs' (vr_treeboughs.cpp). Before, a loaded game showed them all fresh.
 //
@@ -9,7 +9,7 @@
 //
 // Read with the save (VR_ReadSaveInfo: staged), confirmed by the load (VR_OnLoadGame), armed at the client's next
 // clear (its new serverinfo: the loaded map) and applied there: the grass and webs at once (after their own clears),
-// the moss when it next indexes the map (its draw), the trees as their map is made ready. Dropped at the clear after that. Client state, as before: a
+// the moss and trees when indexed, local gear at the first valid hand pose. Dropped at the next clear. A
 // multiplayer client keeps its own (a save holds the host's view; nothing is sent).
 #pragma once
 
@@ -17,16 +17,31 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 namespace qvr::savefx
 {
 
-// The blob's sections.
+// The blob's sections. Stable tags, including player gear owned only by
+// the local client. Gear stored on the player edict needs no blob section.
 enum class Section : za::U8
 {
-    Grass  = 1, // vr_grassburn.cpp: the burn map's burnt and cut chunks
-    Moss   = 2, // vr_amb_moss.cpp: the burns kept for the map and the strands cut
-    Webs   = 3, // vr_amb_webs.cpp: the damaged webs, by key
-    Boughs = 4, // vr_treeboughs.cpp: the trees' boughs cut and burnt, by number
+    PlayerField = 0,
+    Grass       = 1, // vr_grassburn.cpp: the burn map's burnt and cut chunks
+    Moss        = 2, // vr_amb_moss.cpp: the burns kept for the map and the strands cut
+    Webs        = 3, // vr_amb_webs.cpp: the damaged webs, by key
+    Boughs      = 4, // vr_treeboughs.cpp: the trees' boughs cut and burnt, by number
+    Lighter     = 5,
+    LampFlight  = 6,
+    Prone       = 7,
+    Lean        = 8,
+    Aim         = 9,
+    Crouch      = 10,
+    BulletTime  = 11,
+    GearLights  = 12,
+    Count
 };
 
 // A section being written: little-endian values, PackBits runs.
@@ -65,6 +80,8 @@ struct Reader
 
 void readSaveLines(const char* text); // VR_ReadSaveInfo: the loading save's lines staged (none: nothing restored)
 void onLoadGame();                    // VR_OnLoadGame: the staged lines are the loaded game's (armed at the next clear)
+void restoreControls();               // before sampling input on the first frame after signon
+void restoreGear(const SeatCtx& ctx); // once the loaded player's hands are available
 
 void init(); // its commands (vr_savefx_info, vr_savefx_test)
 void testFrame();

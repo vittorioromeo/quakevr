@@ -44,6 +44,7 @@
 #include "vr_trace_server.hpp"
 #include "vr_units.hpp"
 #include "vr_geomoddoors.hpp"
+#include <stdio.h>
 
 namespace qvr::geomoddoors
 {
@@ -1336,6 +1337,24 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
                                     : "a command",
                 made);
     return made > 0;
+}
+
+void appendSaveLines(za::String& out)
+{
+    for (const Hurt& h : state.hurt)
+        if (const auto* e = progs::edictAt(h.num); h.damage > 0 && e && isPiece(e))
+            out += va("// qvrworld door %d %.9g\n", h.num, h.damage);
+}
+
+void restoreDamageLine(const char* line)
+{
+    Hurt h;
+    if (sscanf(line, "door %d %f", &h.num, &h.damage) == 2 && h.damage > 0 && h.damage < 1e9f &&
+        progs::edictAt(h.num) && isPiece(EDICT_NUM(h.num)))
+    {
+        syncMap();
+        hurtOf(h.num) = h.damage;
+    }
 }
 
 void blast(edict_t* inflictor, const glm::vec3& origin, float damage)

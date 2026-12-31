@@ -113,6 +113,6 @@ namespace qvr::grass::burnmap
 // savefx (vr_savefx.cpp): the burns' and cuts' layers of every stored chunk into a saved game, and back (after the
 // client's clear: the lava edges are scanned again). loadFx false: the section was cut short (nothing kept).
 void               saveFx(savefx::Writer& w);
-bool               loadFx(savefx::Reader& r);
+bool               loadFx(savefx::Reader& r, float shift);
 [[nodiscard]] bool empty(); // nothing burnt or cut by events (the lava edges' layer aside)
 } // namespace qvr::grass::burnmap
