@@ -20,10 +20,6 @@ namespace
 struct ArmSkins
 {
     za::Vector<za::UniquePtr<Skin>> models;
-    auto                            members()
-    {
-        return mem::list(models);
-    }
 };
 mem::AssetCache<ArmSkins> cache{"arm skins", mem::ModelReload};
 constexpr float wristBack = 0.34f; // the wrist: this share of the forearm bone's length back from its end (its hand)

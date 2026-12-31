@@ -158,31 +158,6 @@ struct Registry
     za::Vector<GroupsAhead*> aheadRunning;
     GroupsAhead*             aheadReady{nullptr};
     AheadStats               aheadStats;
-    auto                     members()
-    {
-        return mem::list(authority,
-                         journal,
-                         slotsEmptied,
-                         occupied,
-                         slotUsed,
-                         slotFreedAt,
-                         stagedKeys,
-                         nextStagedKey,
-                         stagedRevisions,
-                         spareModels,
-                         batch,
-                         gameEdits,
-                         rebakeLo,
-                         rebakeHi,
-                         rebakeHeld,
-                         replica,
-                         byEdictStale,
-                         aheadChecking,
-                         byEdict,
-                         aheadRunning,
-                         aheadReady,
-                         aheadStats);
-    }
 };
 mem::Cache<Registry> registry{"brush runtime", mem::Never};
 

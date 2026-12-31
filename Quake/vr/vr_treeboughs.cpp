@@ -746,10 +746,6 @@ struct Gathered
 struct BlazeScratch
 {
     za::Vector<Gathered> all;
-    auto                 members()
-    {
-        return mem::list(all);
-    }
 };
 mem::Scratch<BlazeScratch> blazeScratch{"burning trees' lights"};
 

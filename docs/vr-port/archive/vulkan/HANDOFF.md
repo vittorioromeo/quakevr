@@ -146,7 +146,7 @@ headset's state); `pc_core2.sh <label> <scenes> <repeats>` and `phases.py <label
 - `r_perf_off` and the tunables are compiled out of release builds.
 - On Adreno, a `discard` anywhere in a program stops early rejection behind it, and dead code in the world's fragment shader costs time. Settings bits compile code out; only bit 8 is
   free, and `pack_check.py faults` uses it.
-- The build's seat-state check refuses new file-scope state and new uses of `cl` and similar in `Quake/vr` and in upstream C. Put scratch data into `mem::Scratch` structs whose `members()` lists every member.
+- The build's seat-state check refuses new file-scope state and new uses of `cl` and similar in `Quake/vr` and in upstream C. Put scratch data into `mem::Scratch` aggregates. Reflection visits their members automatically.
 - `pc_ab.py` takes the ThinLTO build where one exists. A plain rebuild alone isn't what gets timed.
 - Don't rebuild `vulkan` or `vkref` during a PC timing run.
 

@@ -187,10 +187,6 @@ struct BasePose
 struct BasePoses
 {
     za::Vector<BasePose> slots;
-    auto                 members()
-    {
-        return mem::list(slots);
-    }
 };
 mem::AssetCache<BasePoses> basePoses{"authored base poses"};
 

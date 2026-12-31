@@ -174,10 +174,6 @@ struct DecalScratch
 {
     za::Vector<glm::vec3> poly, clipped; // a face's polygon cut to the mark (clipToWorld)
     za::Vector<Corner>    tris;          // brush entity triangles (addOnEntity)
-    auto                  members()
-    {
-        return qvr::mem::list(poly, clipped, tris);
-    }
 };
 mem::Scratch<DecalScratch> decalsScratch{"decals"};
 

@@ -188,10 +188,6 @@ struct MagScratch
     za::Vector<char>          pinned;
     za::Vector<char>  held; // pinned, or lying on the world (vr_magholster_chain_limit leaves those to the collision)
     za::Vector<float> rests;
-    auto              members()
-    {
-        return qvr::mem::list(rings, tail, from, resampled, pinned, held, rests);
-    }
 };
 mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 

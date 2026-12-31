@@ -207,6 +207,7 @@
 #include "vr_doom.hpp"
 #include "vr_physics.hpp"
 #include "vr_mem.hpp"
+#include "vr_counters.hpp"
 #include "vr_menu.hpp"
 #include "vr_checklist.hpp"
 #include "vr_scenario.hpp"
@@ -1052,20 +1053,6 @@ struct FrameCounts
         beams{0.0}, channels{0.0}, texts{0.0};
 };
 
-void addCounts(FrameCounts& to, const FrameCounts& from)
-{
-    to.samples += from.samples;
-    to.visedicts += from.visedicts;
-    to.dlights += from.dlights;
-    to.shadowDlights += from.shadowDlights;
-    to.shadowMapLights += from.shadowMapLights;
-    to.particles += from.particles;
-    to.vrParticles += from.vrParticles;
-    to.beams += from.beams;
-    to.channels += from.channels;
-    to.texts += from.texts;
-}
-
 struct Readers
 {
     profile::PhaseSums sums;
@@ -1105,8 +1092,8 @@ void sampleCounts()
     int texts = 0, boards = 0;
     text3d::counts(texts, boards);
     c.texts = texts;
-    addCounts(logReader.counts, c);
-    addCounts(commandReader.counts, c);
+    addCounters(logReader.counts, c);
+    addCounters(commandReader.counts, c);
 }
 
 void drainPhases()

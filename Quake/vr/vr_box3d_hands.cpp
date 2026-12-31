@@ -1218,10 +1218,6 @@ struct SweepScratch
 {
     za::Vector<int> found;  // the props one swept piece meets
     za::Vector<int> struck; // the props met so far (touching at the start, or struck by the sweep)
-    auto            members()
-    {
-        return mem::list(found, struck);
-    }
 };
 mem::Scratch<SweepScratch> sweepScratch{"sweepReach"};
 

@@ -50,6 +50,7 @@ extern "C"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -191,13 +192,17 @@ struct ScenarioState
     za::Vector<za::String> queue; // vr_scenario runall's ids still to run
     za::String             error; // the most recent launch error
     za::String             hint;  // the hint shown
-    za::String skipWhy;           // runall: why the current one is skipped (an add-on it needs not here), "" to run it
-    Status     status;
-    double     phaseSince{}, hintUntil{}, placedAt{};
-    float      givenWeapon[2] = {-1.f, -1.f}; // off, main hand after giving
+    za::String          skipWhy;  // runall: why the current one is skipped (an add-on it needs not here), "" to run it
+    Status              status;
+    double              phaseSince{}, hintUntil{}, placedAt{};
+    za::Array<float, 2> givenWeapon{-1.f, -1.f}; // off, main hand after giving
     struct Interrupted
     {
-        za::String id, why;
+        za::String       id, why;
+        friend za::SizeT heldBytes(const Interrupted& value)
+        {
+            return mem::memberBytes(value);
+        }
     } interrupted;                         // runall resumes next frame if another map interrupts a test
     za::String generatedId, generatedText; // the generated pose line-up
     int        slotsBefore{};              // restored after the local bot scene
@@ -205,42 +210,6 @@ struct ScenarioState
     int        runAllStill{}; // frames in a row the game's clock stood still (a menu page the scene opened)
     double     runAllClock{}; // the clock then
     bool       runAll{}, runAllQuit{}, reloaded{}, startNotInstalled{};
-    auto       members()
-    {
-        return qvr::mem::list(placed,
-                              bots,
-                              run,
-                              lastHint,
-                              saved,
-                              before,
-                              errors,
-                              notes,
-                              requested,
-                              queue,
-                              error,
-                              hint,
-                              skipWhy,
-                              status,
-                              phaseSince,
-                              hintUntil,
-                              placedAt,
-                              givenWeapon,
-                              generatedId,
-                              generatedText,
-                              interrupted.id,
-                              interrupted.why,
-                              slotsBefore,
-                              runAllCount,
-                              runAllFailed,
-                              runAllSkipped,
-                              runAllFrames,
-                              runAllStill,
-                              runAllClock,
-                              runAll,
-                              runAllQuit,
-                              reloaded,
-                              startNotInstalled);
-    }
 };
 mem::Cache<ScenarioState> state{"scenario", mem::Never};
 

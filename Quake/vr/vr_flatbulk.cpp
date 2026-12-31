@@ -109,10 +109,6 @@ struct Candidates
 {
     glm::vec3                              wanted{};
     za::InPlaceVector<Try, 6 * 5 * 4 * 16> tries;
-    auto                                   members()
-    {
-        return mem::list(wanted, tries);
-    }
 };
 // The ordering is independent of geometry, hand, view and reach. Each solve
 // overwrites the scores it uses and joins its workers before the next seat.

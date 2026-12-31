@@ -100,10 +100,6 @@ struct KeepState
     ankerl::unordered_dense::set<const qmodel_t*>     kept; // the switch's (VR_ModelsKeepDecide to VR_ModelsKeepEnd)
     ankerl::unordered_dense::set<const cache_user_t*> keptCaches;
     za::Vector<qmodel_t*> boxes; // the item boxes kept across maps (VR_MapModelsLoad), in their hunk layer
-    auto                  members()
-    {
-        return qvr::mem::list(sources, recording, pakTimes, before, kept, keptCaches, boxes);
-    }
 };
 // The hunk and alias cache survive a campaign switch. Release only entries whose
 // sources changed. The memory registry counts their storage without clearing it.

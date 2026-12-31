@@ -173,10 +173,6 @@ struct AoScratch
     za::Vector<const entity_t*> owners;   // each candidate's entity
     za::Vector<int>             order;    // the candidates in view, nearest first
     za::Vector<Gathered>        gathered; // each visible model's (vr_ao_jobs), by cl_visedicts' order
-    auto                        members()
-    {
-        return qvr::mem::list(owners, order, gathered);
-    }
 };
 mem::Scratch<AoScratch> aoScratch{"ao"};
 jobs::Site        gatherSite{"ao occluders' gather"};  // seat-shared: a parallelFor site's counters (vr_jobs_sites)

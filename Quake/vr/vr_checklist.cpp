@@ -59,33 +59,6 @@ struct ChecklistState
     za::Vector<int>                          tagOpens;     // each tag's open items, and its items
     za::Vector<int>                          tagTotals;
     ankerl::unordered_dense::set<za::String> pickedTags; // the tag filter: the tags picked (by name), those gone too
-    auto                                     members()
-    {
-        return qvr::mem::list(sections,
-                              texts,
-                              scenarios,
-                              shown,
-                              section,
-                              subs,
-                              firstLine,
-                              lines,
-                              tickedTexts,
-                              failedTexts,
-                              undoTexts,
-                              undoWasTicked,
-                              sectionOpens,
-                              sectionTotals,
-                              sectionDefaults,
-                              collapsedNames,
-                              expandedNames,
-                              tagNames,
-                              itemTags,
-                              itemTagTexts,
-                              itemSessions,
-                              tagOpens,
-                              tagTotals,
-                              pickedTags);
-    }
 };
 mem::Cache<ChecklistState> checklistState{"checklist", mem::Never};
 

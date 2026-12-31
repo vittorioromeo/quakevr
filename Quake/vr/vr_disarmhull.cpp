@@ -212,12 +212,8 @@ HandHulls hands;
 constexpr int arenaSlots = 2;
 struct MakeScratch
 {
-    za::Vector<b3Vec3> points;
-    za::Vector<char>   slot[arenaSlots];
-    auto               members()
-    {
-        return mem::list(points, slot[0], slot[1]);
-    }
+    za::Vector<b3Vec3>                      points;
+    za::Array<za::Vector<char>, arenaSlots> slot;
 };
 mem::Scratch<MakeScratch> makeScratch{"disarm hulls"};
 int                       arenaUsed = 0; // slots given out in this b3CreateHullWith call

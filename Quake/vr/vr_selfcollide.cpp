@@ -269,10 +269,6 @@ struct FitScratch
 {
     za::Vector<glm::vec3> pts;
     za::Vector<float>     along, us, vs;
-    auto                  members()
-    {
-        return qvr::mem::list(pts, along, us, vs);
-    }
 };
 mem::Scratch<FitScratch> fitScratch{"self-collision fit"};
 

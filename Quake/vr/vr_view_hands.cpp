@@ -1756,10 +1756,6 @@ struct PosedSpheresMemo
 struct PosedSpheresCache
 {
     za::Array<PosedSpheresMemo, 4> memos; // [hand * 2 + fist] (released whole: not valid)
-    auto                           members()
-    {
-        return mem::list(memos);
-    }
 };
 // seat-shared: a cache of the shared models
 mem::Cache<PosedSpheresCache> posedSpheresMemo{"view posed spheres", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};

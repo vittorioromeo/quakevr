@@ -1470,10 +1470,6 @@ struct UnseenScratch
     za::Vector<byte>   pvs;  // player i's at [i * stride, (i + 1) * stride)
     za::Vector<double> made; // player i's: the server time it was made at
     za::Vector<float>  eyes; // player i's: the eye it was made from (x y z)
-    auto               members()
-    {
-        return mem::list(pvs, made, eyes);
-    }
 };
 mem::Scratch<UnseenScratch> unseenScratch{"unseenfar"};
 

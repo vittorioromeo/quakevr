@@ -213,10 +213,6 @@ PhyssoundState state;
 struct PhysSoundScratch
 {
     za::Vector<int> stillScraping; // (frameEnd)
-    auto            members()
-    {
-        return qvr::mem::list(stillScraping);
-    }
 };
 mem::Scratch<PhysSoundScratch> physsoundScratch{"physsound"};
 

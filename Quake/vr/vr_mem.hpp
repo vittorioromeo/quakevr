@@ -13,7 +13,6 @@
 //     {
 //         za::Vector<int> nearby;          // holds near a hand (nearbyHolds)
 //         za::Vector<edict_t*> movers;     // (findHolds)
-//         auto members() { return qvr::mem::list(nearby, movers); }
 //     };
 //     mem::Scratch<ClimbScratch> scratch{"climb"};
 //
@@ -30,9 +29,28 @@
 #include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
-#include "Zancle/Trait/DeclVal.hpp"
+#include "Zancle/Reflection/Rfl.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+
+#ifndef ZA_PRIV_RFL_HAS_SIZE_BUILTIN
+// ZANCLE-TODO: the fallback's Anything converts to T&, which attempts to
+// copy move-only fields (including maps of unique pointers). Probe these
+// value-only aggregates with prvalues until Rfl supports them upstream.
+namespace za::rfl::priv
+{
+template <SizeT>
+struct ValueProbe
+{
+    template <class T>
+    consteval operator T() const;
+};
+
+template <class T, SizeT... I>
+    requires(__is_same(typename T::MoveOnlyBuffers, void))
+inline constexpr bool isInitializableWithAnythings<T, IndexSequence<I...>> = requires { T{ValueProbe<I>{}...}; };
+} // namespace za::rfl::priv
+#endif
 
 namespace qvr::mem
 {
@@ -204,31 +222,24 @@ private:
     Registration* next_;
 };
 
-// A scratch or cache struct's members, as its members() lists them: `return qvr::mem::list(a, b, c);`.
-template <class Visit, class... M>
-struct List
+// Visit just the owning aggregate. Containers and user-defined values keep
+// their own heldBytes overloads, including those found by ADL.
+template <class T>
+[[nodiscard]] za::SizeT memberBytes(const T& owner)
 {
-    Visit                      visit; // visit(f): f(a, b, c)
-    static constexpr za::SizeT listedBytes = (sizeof(M) + ... + 0);
-};
-
-template <class... M>
-[[nodiscard]] auto list(M&... m)
-{
-    const auto visit = [&m...](auto&& f) -> decltype(auto) { return f(m...); };
-    return List<decltype(visit), M...>{visit};
+    za::SizeT result{};
+    za::rfl::forEachField(owner, [&](const auto& member) { result += heldBytes(member); });
+    return result;
 }
 
 namespace detail
 {
 
-// A set: T's members, as its members() lists them (every member listed: checked by their sizes adding up to T's).
+// Reflect T alone, leaving registration and its linked list untouched.
 template <class T>
 class Set : public T, public Registration
 {
-    static constexpr za::SizeT listed = decltype(za::declVal<T&>().members())::listedBytes;
-    static_assert(listed <= sizeof(T) && sizeof(T) - listed < alignof(T),
-                  "a scratch or cache struct lists every member in members()");
+    static_assert(__is_aggregate(T) && za::rfl::numFields<T> > 0);
 
 public:
     Set(const char* system, Kind kind, unsigned events) noexcept : Registration(system, kind, events)
@@ -237,12 +248,12 @@ public:
 
     [[nodiscard]] za::SizeT bytes() override
     {
-        return T::members().visit([](auto&... m) { return (heldBytes(m) + ... + za::SizeT{0}); });
+        return memberBytes(static_cast<const T&>(*this));
     }
 
     void release() override
     {
-        T::members().visit([](auto&... m) { (mem::release(m), ...); });
+        za::rfl::forEachField(static_cast<T&>(*this), [](auto& member) { mem::release(member); });
     }
 };
 

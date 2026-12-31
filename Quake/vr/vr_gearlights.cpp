@@ -79,10 +79,6 @@ struct DrawScratch
 {
     za::Vector<glm::vec4>     volume; // the tapping hand's striking volume (debugDraw)
     za::Vector<unsigned char> parts;  // and its points' parts
-    auto                      members()
-    {
-        return mem::list(volume, parts);
-    }
 };
 mem::Scratch<DrawScratch> gearlightsScratch{"gear lights"};
 

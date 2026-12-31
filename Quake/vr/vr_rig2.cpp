@@ -674,10 +674,6 @@ struct BoneBoxes
 struct BoneBoxList
 {
     za::Vector<BoneBoxes> models;
-    auto                  members()
-    {
-        return mem::list(models);
-    }
 };
 // seat-shared: made from the shared models
 mem::Cache<BoneBoxList> boneBoxes{"authored rig bone boxes", mem::MapChange | mem::ModelReload | mem::GameDirChange};

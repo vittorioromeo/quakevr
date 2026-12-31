@@ -1716,10 +1716,6 @@ namespace
 struct ReviewReadouts
 {
     za::String summary, reviewed, eval, listTitle;
-    auto       members()
-    {
-        return qvr::mem::list(summary, reviewed, eval, listTitle);
-    }
 };
 // seat-shared: the motion review's (a menu tool of the headset's recordings)
 mem::Scratch<ReviewReadouts> readouts{"review readouts"};

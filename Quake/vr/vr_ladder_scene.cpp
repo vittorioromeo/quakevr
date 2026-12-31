@@ -7,10 +7,6 @@ namespace
 struct Scene
 {
     za::Vector<Pose> poses;
-    auto             members()
-    {
-        return mem::list(poses);
-    }
 };
 mem::Cache<Scene> scene{"ladder poses", mem::MapChange};
 } // namespace

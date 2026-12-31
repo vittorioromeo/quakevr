@@ -43,10 +43,6 @@ struct BatchScratch
     za::Vector<CmdRun>                 runs;
     za::Vector<bmodel_draw_indirect_t> commands;
     za::Vector<texture_t*>             textures;
-    auto                               members()
-    {
-        return mem::list(runs, commands, textures);
-    }
 };
 mem::Scratch<BatchScratch> batchScratch{"brush draw batches"};
 // The groups' commands (the reserve's: twice the slots' room, a group's run taken anew at each change).

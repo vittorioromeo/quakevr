@@ -61,6 +61,8 @@ struct GateSet
 {
     za::Vector<Side> sides, exits;
 };
+[[nodiscard]] za::SizeT heldBytes(const GateSet& gates);
+
 glm::vec3 projectedPull(const GateSet&                                            gates,
                         const glm::vec3&                                          from,
                         const glm::vec3&                                          point,

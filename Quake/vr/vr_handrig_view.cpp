@@ -49,12 +49,8 @@ struct ShellModels
         char name[MAX_QPATH]{};
         int  count{0};
     };
-    Entry entries[capacity]{};
-    int   count{0};
-    auto  members()
-    {
-        return mem::list(entries, count);
-    }
+    za::Array<Entry, capacity> entries{};
+    int                        count{0};
 };
 // Retained models keep their shell counts across campaign switches.
 mem::Cache<ShellModels> shells{"glove meshes", mem::Never};

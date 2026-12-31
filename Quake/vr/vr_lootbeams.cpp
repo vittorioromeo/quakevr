@@ -130,10 +130,6 @@ struct Beam
 struct LootBeamScratch
 {
     za::Vector<gfx::Vertex> triangles; // a view's (drawTranslucent)
-    auto                    members()
-    {
-        return mem::list(triangles);
-    }
 };
 mem::Scratch<LootBeamScratch> lootbeamsScratch{"lootbeams"};
 

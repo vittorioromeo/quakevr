@@ -87,10 +87,6 @@ constexpr float modelTipLen = 69.47f; // the model's grip (its origin) to the pi
 struct DrillAsset
 {
     const qmodel_t* model{};
-    auto            members()
-    {
-        return mem::list(model);
-    }
 };
 mem::AssetCache<DrillAsset> drill{"drill dimensions", mem::MapChange | mem::ModelReload};
 } // namespace

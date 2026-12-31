@@ -148,10 +148,6 @@ struct ClientBody
 struct ClientRagScratch
 {
     za::Vector<glm::vec3> pos;
-    auto                  members()
-    {
-        return mem::list(pos);
-    }
 };
 mem::Scratch<ClientRagScratch> clientRagScratch{
     "beast armour client ragdolls"}; // seat-shared: a scratch buffer (filled and used in one call)

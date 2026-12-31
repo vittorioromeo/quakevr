@@ -317,10 +317,6 @@ struct TrailScratch
 {
     za::Vector<Sample> path;
     za::Vector<Vertex> vertices;
-    auto               members()
-    {
-        return qvr::mem::list(path, vertices);
-    }
 };
 mem::Scratch<TrailScratch> bttrailsScratch{"bttrails"};
 

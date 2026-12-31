@@ -19,10 +19,6 @@ namespace
 struct LegModels
 {
     za::Vector<Model> models;
-    auto              members()
-    {
-        return mem::list(models);
-    }
 };
 mem::AssetCache<LegModels> legModels{"leg skins", mem::ModelReload};
 } // namespace

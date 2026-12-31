@@ -111,10 +111,6 @@ struct RestBuffer
 struct RestBuffers
 {
     ankerl::unordered_dense::map<const qmodel_t*, RestBuffer> models;
-    auto                                                      members()
-    {
-        return mem::list(models);
-    }
 };
 mem::Cache<RestBuffers> restBuffers{"anim smooth rest", mem::Never};
 
@@ -126,10 +122,6 @@ struct SmoothBatches
     za::Vector<glm::vec4> swing0;
     za::Vector<glm::vec4> swing1;
     za::Vector<glm::vec4> kept; // channel 0's rows of the first eye's instances, for the second eye's (VR_AnimSmoothKeep)
-    auto members()
-    {
-        return mem::list(swing0, swing1, kept);
-    }
 };
 mem::Scratch<SmoothBatches> batches{"anim smooth"};
 
@@ -176,10 +168,6 @@ struct Memo
 struct SmoothMemos
 {
     ankerl::unordered_dense::map<const entity_t*, Memo> entities;
-    auto                                                members()
-    {
-        return mem::list(entities);
-    }
 };
 mem::Cache<SmoothMemos> memos{"anim smooth entities", mem::MapChange | mem::ModelReload};
 Memo                    onceMemo; // seat-shared: drawnPoints' `once` rows, meaningless past the call

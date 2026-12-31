@@ -14,7 +14,7 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
-`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 210 files, about 1.1 MB.
+`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 212 files, about 1.1 MB.
 
 - `include/Zancle/`: `Algorithm` (Sort, StableSort, NthElement, Find, AnyOf, Count, Copy, Erase, Remove, Rotate,
   Unique, MaxElement, Fill, Iota, Replace, LowerBound, UpperBound, StablePartition), `Base` (the builtin macros:
@@ -22,7 +22,7 @@ includes and every header they reach, each reached header's source file, and moo
   `Chrono` (Clock, with nanosecond readings, and Time), `Concurrency` (Atomic, AtomicMutex, LockGuard, Thread,
   ThreadPool, ParallelFor), `Container` (Vector, SmallVector, InPlaceVector, ChunkedVector, Array, Bitset,
   AnkerlUnorderedDense), `Math` (the math wrappers, with Abs, Hypot, Cbrt, Log2, Exp2, Llround, Copysign; MinMax,
-  Clamp), `Random` (FastNonCryptoRng and its xoroshiro128++ generator), `Reflection` (`Rfl.hpp` for player save records),
+  Clamp), `Random` (FastNonCryptoRng and its xoroshiro128++ generator), `Reflection` (`Rfl.hpp` for aggregates and `RflNames.hpp` for save layout checks),
   `String` (String, StringView, ToString, ToChars,
   FmtAppendMixinFwd), `Trait`, `Vocabulary` (Optional, Span, UniquePtr, Pair, FunctionRef, FixedFunction,
   InPlacePImpl), `Config.hpp`.

@@ -22,6 +22,7 @@
 #include "vr_testkit.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 
@@ -182,6 +183,22 @@ void test()
         probe.get(1) = 23;
         runProbe(ResetEvent::ServerWorld, -1);
         check(!probe.get(0) && !probe.get(1), "map input reset clears all slots on load");
+    }
+    // Exercise both visits on a temporary registration. A later field and
+    // the last slot of a nested container must both be counted and freed.
+    {
+        struct Buffers
+        {
+            za::Array<za::Vector<int>, 2> slots;
+            za::Vector<int>               tail;
+        };
+        Scratch<Buffers> probe{"scratch probe"};
+        probe.slots[1].reserve(17);
+        probe.tail.reserve(41);
+        const auto count = probe.slots[1].capacity() + probe.tail.capacity();
+        check(probe.bytes() == count * sizeof(int), "scratch counts the last slot and trailing field");
+        probe.release();
+        check(!probe.slots[1].capacity() && !probe.tail.capacity() && !probe.bytes(), "scratch releases both allocations");
     }
     // The registry: the test's own resets, made out of their order, run in it (phase, then name), each once a run; made
     // here and gone at the scope's end.

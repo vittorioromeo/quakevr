@@ -302,10 +302,6 @@ struct KeptPlan
     bool                  valid = false;
     za::U64               key   = 0;
     za::Vector<Placement> placements;
-    auto                  members()
-    {
-        return qvr::mem::list(valid, key, placements);
-    }
 };
 mem::Cache<KeptPlan> kept{"debris plan", mem::GameDirChange};
 
@@ -339,10 +335,6 @@ namespace
 struct DebrisScratch
 {
     za::Vector<glm::vec3> verts; // a piece's drawn vertices (put)
-    auto                  members()
-    {
-        return qvr::mem::list(verts);
-    }
 };
 mem::Scratch<DebrisScratch> debrisScratch{"debris"};
 

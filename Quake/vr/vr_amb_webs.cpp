@@ -3438,7 +3438,7 @@ const char* pageLine(const int line)
 namespace
 {
 
-static_assert(savefx::maxBytes<Cut>() == 73);
+static_assert(savefx::checkedBytes<Cut, 0x5d55899825396529ull>() == 73);
 
 void putDamage(savefx::Writer& w, const Web& web)
 {

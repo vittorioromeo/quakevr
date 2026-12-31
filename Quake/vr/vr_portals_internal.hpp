@@ -44,10 +44,6 @@ struct PortalScratch
     za::Vector<glm::vec3> added;
     za::Vector<int>       seen, nextSeen; // VR_PortalAddPVS: the sides whose rooms are sent, a gate deeper each round
     za::Vector<byte>      hopPvs;
-    auto                  members()
-    {
-        return mem::list(sourcePvs, added, seen, nextSeen, hopPvs);
-    }
 };
 
 
@@ -102,8 +98,9 @@ namespace qvr::portals::detail
 [[nodiscard]] bool                 enabled();
 extern mem::Scratch<PortalScratch> scratch;
 bool                               hostedMap(const qmodel_t* world);
-struct ServerGates : GateSet
+struct ServerGates
 {
+    GateSet         geometry;
     const qmodel_t* builtFor        = nullptr;
     int             builtGeneration = -1;
     float           builtPairExits  = -1.f;
@@ -112,10 +109,6 @@ struct ServerGates : GateSet
     // The last published trigger flags. The renderer can refresh its
     // own openForModels between sends without consuming network changes.
     za::Vector<byte> flags;
-    auto             members()
-    {
-        return mem::list(sides, exits, builtFor, builtGeneration, builtPairExits, builds, state, flags);
-    }
 };
 extern mem::Cache<ServerGates> gateWorld;
 void                           build();

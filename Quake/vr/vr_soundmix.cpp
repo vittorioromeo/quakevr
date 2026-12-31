@@ -120,10 +120,6 @@ struct RulesCache
     za::String       gamedir;
     int              generation{0}; // the rules' (sfx_t mixgen: the categories looked up with them); 0: not read
     bool             read{false};
-    auto             members()
-    {
-        return mem::list(rules, gamedir, generation, read);
-    }
 };
 // Shared by all listeners. A new mount or an explicit reload invalidates the categories cached on sfx_t.
 mem::AssetCache<RulesCache> rulesCache{"sound categories"};

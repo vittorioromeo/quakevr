@@ -93,9 +93,16 @@ the lighter trip does in `vr_gear_save.hpp`. Both totals must fit
 `PlayerSnapshot::capacity`. The runtime bounds check remains in place.
 
 Every player tag must have exactly one registration. The compiler checks
-coverage across both tables. Choosing which state persists and preserving
-disk compatibility still require review. Changing the field order, types
-or count changes the layout. Version the section and keep a reader for
+coverage across both tables. `checkedBytes` also checks each reflected
+record against a compile-time fingerprint of its ordered field names,
+encoding tags, nested records and arrays. The fingerprints never go into
+a save or packet. Reordering two floats or changing an integer to a float
+fails the build even if the total size stays the same.
+
+Review any mismatch before replacing the expected value with the one
+reported by the compiler. A rename alone can trigger this check. Changes
+to meaning, enum values or conditions for optional fields still require
+manual review. Version the section and keep a reader for
 old layouts when needed. The flashlight illustrates this with its current
 reflected record and its two earlier encodings.
 

@@ -105,10 +105,6 @@ struct ModelKick
 struct KickCache
 {
     ankerl::unordered_dense::map<const qmodel_t*, ModelKick> models;
-    auto                                                     members()
-    {
-        return mem::list(models);
-    }
 };
 mem::Cache<KickCache> kickCache{"kick cancel", mem::Never};
 
@@ -124,10 +120,6 @@ struct FitScratch
     za::Vector<unsigned char> keep;      // this pose's kept vertices
     za::Vector<glm::vec3>     drawnRest; // drawnBody's (byte space)
     za::Vector<glm::vec3>     drawnNow;
-    auto                      members()
-    {
-        return mem::list(rest, posed, a, b, err, weight, keep, drawnRest, drawnNow);
-    }
 };
 mem::Scratch<FitScratch> kickcancelScratch{"kick cancel fit"};
 

@@ -492,6 +492,11 @@ struct AliasCandidates
     za::Vector<AliasCandidate*> selected; // parallel to aliasCasters for this light
 };
 
+za::SizeT heldBytes(const AliasCandidates& value)
+{
+    return mem::memberBytes(value);
+}
+
 // A shadow map's draw's buffers (the main thread).
 struct CasterScratch
 {
@@ -506,23 +511,6 @@ struct CasterScratch
     za::Vector<LayeredDraw>     draws;       // layered: the world's and the brush casters' draws
     za::Vector<za::U32>         entries;     // their instances: draw << 3 | face
     za::Vector<IndirectCommand> commands;    // and commands
-    auto                        members()
-    {
-        return qvr::mem::list(fences,
-                              portalFences,
-                              dynamicAliases.collected,
-                              dynamicAliases.all,
-                              dynamicAliases.selected,
-                              brushModels,
-                              faceCasters,
-                              posed,
-                              layered,
-                              holey,
-                              holeyBits,
-                              draws,
-                              entries,
-                              commands);
-    }
 };
 mem::Scratch<CasterScratch> casterScratch{"shadow casters"};
 
@@ -1732,10 +1720,6 @@ struct ShadowScratch
     za::Vector<Request>   estimate;         // a map's lights' faces at once (atlasEstimate)
     za::Vector<qvk_query> checkTimers;      // vr_shadow_layered_check: one query per measured pass
     BrushCandidates       brushCandidates;  // the frame's brush entities (VR_ShadowMaps_Frame: an AD map has hundreds)
-    auto                  members()
-    {
-        return qvr::mem::list(both, dlightCandidates, dlightFading, mapCandidates, requests, estimate, brushCandidates, checkTimers);
-    }
 };
 mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 

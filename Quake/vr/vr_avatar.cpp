@@ -295,10 +295,6 @@ struct ViewBodies
 struct PosedMeshScratch
 {
     za::Vector<unsigned char> vertPart; // a surface's vertices' parts
-    auto                      members()
-    {
-        return qvr::mem::list(vertPart);
-    }
 };
 mem::Scratch<PosedMeshScratch> posedMeshScratch{"avatar posed mesh"};
 

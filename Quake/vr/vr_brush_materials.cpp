@@ -24,11 +24,7 @@ struct TextureCache
 {
     const qmodel_t*        world{nullptr};
     za::Vector<texture_t*> usable;
-    char                   defaultName[16]{};
-    auto                   members()
-    {
-        return mem::list(world, usable, defaultName);
-    }
+    za::Array<char, 16>    defaultName{};
 };
 mem::AssetCache<TextureCache> textureCache{"brush textures", mem::MapChange};
 
@@ -141,7 +137,7 @@ namespace
             }
         }
     }
-    q_strlcpy(c.defaultName, best ? best->name : "base", sizeof(c.defaultName));
+    q_strlcpy(c.defaultName.data(), best ? best->name : "base", sizeof(c.defaultName));
     return c;
 }
 
@@ -162,7 +158,7 @@ texture_t* textureAt(int index)
 const char* defaultTexture()
 {
     const auto& c = textures();
-    return c.defaultName[0] ? c.defaultName : "base";
+    return c.defaultName[0] ? c.defaultName.data() : "base";
 }
 
 const char* TextureChoice::name() const

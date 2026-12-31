@@ -497,10 +497,6 @@ struct SurfTable
     cells::Index     index;
     const qmodel_t*  world{nullptr};
     za::Vector<Surf> usable;
-    auto             members()
-    {
-        return qvr::mem::list(world, usable, index.world, index.made, index.first, index.items, index.lo, index.hi);
-    }
 };
 mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shared: the server's world (one world)
 

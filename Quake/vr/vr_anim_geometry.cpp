@@ -68,10 +68,6 @@ struct ServerRows
         rigpose::Spline        spline;
         bool                   swung{false}, rebuild{false};
     } kept;
-    auto members()
-    {
-        return mem::list(rows, kept);
-    }
 };
 // The server's rows, rebuilt before each use; serverBox's kept rows let go with the models' smooth data (gemrev4: a
 // model reload, the Rig Studio's rig switch, makes it again for the same model: its rows were the old rig's)

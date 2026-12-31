@@ -110,10 +110,6 @@ float eyePixelsPerTan = 0.f;
 struct PanelScratch
 {
     za::Vector<gfx::Vertex> vertices;
-    auto                    members()
-    {
-        return qvr::mem::list(vertices);
-    }
 };
 mem::Scratch<PanelScratch> panelScratch{"panel"};
 bool                       stereoThisFrame = false;

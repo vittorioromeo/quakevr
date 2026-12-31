@@ -73,11 +73,9 @@ struct SmoothModel
 // The models' data (their slots: a game dir change; a model reload makes the VR models again).
 struct SmoothCache
 {
+    using MoveOnlyBuffers = void;
+
     ankerl::unordered_dense::map<const qmodel_t*, za::UniquePtr<SmoothModel>> models;
-    auto                                                                      members()
-    {
-        return mem::list(models);
-    }
 };
 extern mem::Cache<SmoothCache> smoothCache;
 

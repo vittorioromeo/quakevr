@@ -152,10 +152,6 @@ struct LiveBrushes
     za::Vector<za::UniquePtr<Entry>> staged;            // hidden until the writer commits a swap
     za::U32                          revisions{0};      // the models made (each its own revision)
     za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
-    auto                             members()
-    {
-        return mem::list(entries, groups, staged, revisions, worldRevisions);
-    }
 };
 extern mem::Cache<LiveBrushes> liveBrushes;
 

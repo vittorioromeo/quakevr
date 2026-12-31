@@ -64,10 +64,6 @@ struct EdgeCache
 {
     za::Vector<Entry>   entries;
     za::Vector<za::U32> pairs;
-    auto                members()
-    {
-        return mem::list(entries, pairs);
-    }
 };
 mem::Cache<EdgeCache> cache{"skin edges", mem::GameDirChange};
 
@@ -77,10 +73,6 @@ struct EdgeScratch
     za::Vector<za::U8>  inside;  // per texel: 1 a triangle has its middle
     za::Vector<za::U32> source;  // per texel: 1 + the texel it copies (0 none yet)
     za::Vector<za::U32> touched; // the edge texels found, in the order found
-    auto                members()
-    {
-        return mem::list(inside, source, touched);
-    }
 };
 mem::Scratch<EdgeScratch> skinedgeScratch{"skin edges"};
 
@@ -109,10 +101,6 @@ struct EdgeTriScratch
     za::Vector<za::U32> setBy; // per texel with a source: the triangle that gave it
     za::Vector<za::U64> order; // (triangle << 32 | texel) of the edge texels: the order a serial walk finds them
     za::Vector<za::U32> pairs; // the (texel, source) pairs made (the entry's and the disk cache's)
-    auto                members()
-    {
-        return mem::list(tris, setBy, order, pairs);
-    }
 };
 mem::Scratch<EdgeTriScratch> triScratch{"skin edges triangles"};
 jobs::Site                   edgeSite{"skin edges"}; // (its parallelFor: vr_jobs_sites)

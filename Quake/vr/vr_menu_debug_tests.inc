@@ -5,7 +5,7 @@
 // "Stamina 0.40: heavy x1.35, empty hand 0.8 kg, shake 0.21, run x0.98": the tired arms and legs now (Tests page).
 [[nodiscard]] const char* staminaReadout()
 {
-    char (&text)[96] = readouts.stamina;
+    auto& text = readouts.stamina.elements;
     q_snprintf(text,
                sizeof(text),
                "Stamina %.2f: heavy x%.2f, empty hand %.1f kg, shake %.2f, run x%.2f",

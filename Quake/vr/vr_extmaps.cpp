@@ -107,10 +107,6 @@ struct SessionResults
     ankerl::unordered_dense::map<za::U64, FrameMatch> frames;   // frameMatch's, by both pictures' pixels
     ankerl::unordered_dense::map<za::U64, za::String> matTexts; // readMat's .mat files (empty: none), by the base's hash
     za::U64 context{0}; // the settings and palette they were made with (contextKey)
-    auto    members()
-    {
-        return mem::list(prepared, missingFiles, frames, matTexts, context);
-    }
 };
 mem::Cache<SessionResults> results{"extmaps session results", mem::GameDirChange};
 za::ThreadId resultsOwner; // the main thread (the first VR_ExtMapsPrepare's): VR_ExtMapsOpen's others ask the disk

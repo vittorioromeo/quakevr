@@ -187,24 +187,6 @@ struct EdictIndex
     // min-heap of (time, edict) entries, stale ones (wakeAt changed since) skipped as they come out.
     za::Vector<float>    wakeAt;
     za::Vector<PhysWake> wakes;
-    auto                 members()
-    {
-        return mem::list(valid,
-                         words,
-                         maxEdicts,
-                         floatBits,
-                         floatValue,
-                         classBits,
-                         classBucket,
-                         volatileBits,
-                         bucketOfText,
-                         bucketOfString,
-                         pendingMask,
-                         pending,
-                         physActive,
-                         wakeAt,
-                         wakes);
-    }
 };
 mem::Cache<EdictIndex> edictIndex{"edict index", mem::MapChange};
 

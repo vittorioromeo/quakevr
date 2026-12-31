@@ -37,10 +37,6 @@ struct Heights
 {
     za::Vector<Kept> maps;
     za::Vector<int>  slots; // grid index plus one, zero if absent, negative if the source is gone
-    auto             members()
-    {
-        return mem::list(maps, slots);
-    }
 };
 mem::AssetCache<Heights> kept{"texture heights"};
 

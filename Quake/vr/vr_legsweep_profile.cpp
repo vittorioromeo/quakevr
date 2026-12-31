@@ -26,10 +26,6 @@ namespace
 struct MeasureScratch
 {
     za::Vector<glm::vec3> projected;
-    auto                  members()
-    {
-        return mem::list(projected);
-    }
 };
 mem::Scratch<MeasureScratch> measureScratch{"leg sweep"};
 // The sharp part of a weapon (the QC melee layout's edge: vr_melee.qc VR_Melee_PartAt; the hot blades' too,

@@ -73,37 +73,6 @@ struct Brushes
     // The world's own (build): external models' brushes, planes and leaves follow (subOf), let go when kept.
     za::SizeT worldSubs = 0, worldPlanes = 0, worldBrushes = 0, worldLeafBrush = 0;
     int       worldBevels = 0, worldDropped = 0;
-    auto      members()
-    {
-        return qvr::mem::list(clipnodes,
-                              planes,
-                              brushes,
-                              leafBrush,
-                              subs,
-                              modelSub,
-                              clips,
-                              leafClipStart,
-                              leafClipList,
-                              clipStamp,
-                              stamp,
-                              hull1Clip,
-                              ms,
-                              clipMs,
-                              bevels,
-                              dropped,
-                              hull1Leaves,
-                              holePairs,
-                              holeDropped,
-                              holeMs,
-                              numnodes,
-                              key,
-                              worldSubs,
-                              worldPlanes,
-                              worldBrushes,
-                              worldLeafBrush,
-                              worldBevels,
-                              worldDropped);
-    }
 };
 
 extern mem::Cache<Brushes> built;
@@ -188,26 +157,6 @@ struct Carved
     za::Vector<glm::vec3> boxes;                       // lo, hi pairs, near ones together (placeBoxes)
     za::Vector<glm::vec3> blocks;                      // lo, hi round each boxBlock of them in turn (carvedReach)
     glm::vec3             allLo{1e30f}, allHi{-1e30f}; // union of all carved boxes (O(1) reject)
-    auto                  members()
-    {
-        return qvr::mem::list(clipnodes,
-                              firstBrush,
-                              numBrushes,
-                              worldCount,
-                              contents,
-                              pieces,
-                              pieceFirst,
-                              pieceCount,
-                              pieceTree,
-                              treeNodes,
-                              treePieces,
-                              treeMs,
-                              asks,
-                              boxes,
-                              blocks,
-                              allLo,
-                              allHi);
-    }
 };
 extern mem::Cache<Carved> carved;
 // The trees of these pieces (first, count: each brush's): brushes of fewer than pieceTreeFewest pieces get none.

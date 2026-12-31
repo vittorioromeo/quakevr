@@ -622,7 +622,22 @@ void checkPlayerFields()
     {
         const char* label{};
     };
-    static_assert(maxBytes<Persistent>() == 15);
+    static_assert(layout<Persistent>().size == 15);
+    struct Pair
+    {
+        float x, y;
+    };
+    struct Swapped
+    {
+        float y, x;
+    };
+    struct Retyped
+    {
+        float x;
+        int   y;
+    };
+    static_assert(layout<Pair>().fingerprint != layout<Swapped>().fingerprint);
+    static_assert(layout<Pair>().fingerprint != layout<Retyped>().fingerprint);
     player::State<Persistent, Transient> from{}, to{};
     from.on              = true;
     from.stance.proneLin = 0.5f;
@@ -743,21 +758,21 @@ void restoreControl(Reader& r)
         saved.apply();
 }
 
-template <class T>
+template <class T, za::U64 Expected>
 constexpr Control control(Section tag, Control::Mode mode)
 {
-    return {tag, mode, 1 + maxBytes<T>(), saveControl<T>, restoreControl<T>};
+    return {tag, mode, 1 + checkedBytes<T, Expected>(), saveControl<T>, restoreControl<T>};
 }
 
 constexpr Control controls[]{
-    control<flatplay::ProneState>(Section::Prone, Control::Flat),
-    control<flatmove::LeanState>(Section::Lean, Control::Flat),
-    control<flatsight::AimState>(Section::Aim, Control::Flat),
-    control<seated::CrouchState>(Section::Crouch, Control::Headset),
-    control<bullettime::BulletTimeState>(Section::BulletTime, Control::Both),
-    control<gearlights::GearLightsState>(Section::GearLights, Control::Both),
-    control<input::SprintState>(Section::Sprint, Control::Both),
-    control<chainsaw::SawCordState>(Section::SawCord, Control::Both),
+    control<flatplay::ProneState, 0xfff6f8f0bcf389bbull>(Section::Prone, Control::Flat),
+    control<flatmove::LeanState, 0xc6cc42d115991867ull>(Section::Lean, Control::Flat),
+    control<flatsight::AimState, 0xbf122dd79b2458b5ull>(Section::Aim, Control::Flat),
+    control<seated::CrouchState, 0x146297a21a849adaull>(Section::Crouch, Control::Headset),
+    control<bullettime::BulletTimeState, 0x30472a65246c06a2ull>(Section::BulletTime, Control::Both),
+    control<gearlights::GearLightsState, 0x8e907d37511d45e4ull>(Section::GearLights, Control::Both),
+    control<input::SprintState, 0x99875a6a5ee81707ull>(Section::Sprint, Control::Both),
+    control<chainsaw::SawCordState, 0x1834f29201f7b2c7ull>(Section::SawCord, Control::Both),
 };
 
 // Keep stable numeric IDs independent of table order. Both registration types

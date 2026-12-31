@@ -243,10 +243,6 @@ struct HandposeScratch
     za::Vector<glm::vec3> model;  // the weapon model's points (makeShape)
     za::Vector<Plane>     planes; // the rays' planes (gunDepenetrate)
     za::Vector<glm::vec4> fist;   // the drawn hand model's vertices (gunWallDepth_f)
-    auto                  members()
-    {
-        return qvr::mem::list(model, planes, fist);
-    }
 };
 mem::Scratch<HandposeScratch> handposeScratch{"handpose"};
 

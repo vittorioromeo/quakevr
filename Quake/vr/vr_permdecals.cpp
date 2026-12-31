@@ -284,10 +284,6 @@ Counts counts;
 struct PermScratch
 {
     za::Vector<glm::vec3> poly, clipped;
-    auto                  members()
-    {
-        return qvr::mem::list(poly, clipped);
-    }
 };
 mem::Scratch<PermScratch> permdecalsScratch{"permdecals"};
 

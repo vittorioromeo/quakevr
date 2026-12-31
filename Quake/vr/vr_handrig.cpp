@@ -99,10 +99,6 @@ struct RigModels
 {
     ModelCheck checked;
     bool       reloading{}; // Explicit reload is synchronous. Report it even outside developer mode.
-    auto       members()
-    {
-        return mem::list(checked, reloading);
-    }
 };
 mem::Cache<RigModels> rigModels{"hand model metadata", mem::Never};
 

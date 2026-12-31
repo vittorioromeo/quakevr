@@ -16,10 +16,6 @@ namespace
 struct CmdTokenReadouts
 {
     za::String token;
-    auto       members()
-    {
-        return qvr::mem::list(token);
-    }
 };
 qvr::mem::Scratch<CmdTokenReadouts> readouts{"cmd token"};
 

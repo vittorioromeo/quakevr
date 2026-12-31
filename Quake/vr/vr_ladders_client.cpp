@@ -79,10 +79,6 @@ struct DrawScratch
     za::Vector<Piece>         pieces;
     za::Vector<gfx::TubeRing> rings;
     za::Vector<glm::vec3>     points;
-    auto                      members()
-    {
-        return qvr::mem::list(pieces, rings, points);
-    }
 };
 // seat-shared: scratch
 mem::Scratch<DrawScratch> laddersScratch{"ladders"};

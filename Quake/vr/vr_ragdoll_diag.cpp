@@ -55,10 +55,6 @@ struct MotionPoints
     za::Vector<glm::vec3> rag;  // a frame's maxBones (the parts')
     za::Vector<glm::vec3> prop; // a frame's one
     za::Vector<glm::vec3> hand; // a frame's two (the off hand, the main)
-    auto                  members()
-    {
-        return mem::list(rag, prop, hand);
-    }
 };
 mem::Cache<MotionPoints> motionPoints{"drawn motion test", mem::MapChange};
 

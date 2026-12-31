@@ -124,10 +124,6 @@ struct GripTopology
 struct GripTopologies
 {
     ankerl::unordered_dense::map<const qmodel_t*, za::Vector<GripTopology>> models;
-    auto                                                                    members()
-    {
-        return mem::list(models);
-    }
 };
 mem::Cache<GripTopologies> gripTopologies{"limb grip rims",
                                           mem::MapChange | mem::GameDirChange | mem::ModelReload |
@@ -345,10 +341,6 @@ struct DrawnMesh
 struct DrawnMeshCache
 {
     ankerl::unordered_dense::map<za::U64, DrawnMesh> meshes; // by the model, pose and transform's hash
-    auto                                             members()
-    {
-        return mem::list(meshes);
-    }
 };
 // seat-shared: a cache of the shared models
 mem::Cache<DrawnMeshCache> drawnMeshes{"held drawn meshes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
@@ -695,10 +687,6 @@ struct HeldScratch
     za::Vector<Triangle>     fitTris;        // surfaceFit
     za::Vector<Triangle>     partTris;       // drawnVertices: a jointed limb's one part
     za::Vector<glm::vec4>    fitCells;       // surfaceFit: the fist's cells (the hand's frame)
-    auto                     members()
-    {
-        return qvr::mem::list(centreVertices, fistLocal, fistNearest, grabSpheres, fitTris, partTris, fitCells);
-    }
 };
 // seat-shared: scratch, used within one call
 mem::Scratch<HeldScratch> heldScratch{"held"};

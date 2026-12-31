@@ -91,10 +91,6 @@ struct Index
     int               pages{0};
     int               rated{-1}; // packages the ratings were found for (-1: none fetched, e.g. read from the cache)
 
-    auto members()
-    {
-        return mem::list(entries, text, source, fetchedAt, fetchedBytes, jsonPeak, cacheBytes, fetchMs, parseMs, pages);
-    }
 
     // A field as a C string ("" when it has nothing), and its length.
     [[nodiscard]] const char* field(const Text& t) const

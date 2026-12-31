@@ -157,10 +157,6 @@ struct WispScratch
 {
     za::Vector<ribbons::Point> points;
     za::Vector<gfx::Vertex>    triangles;
-    auto                       members()
-    {
-        return qvr::mem::list(points, triangles);
-    }
 };
 mem::Scratch<WispScratch> muzzlewispsScratch{"muzzlewisps"};
 

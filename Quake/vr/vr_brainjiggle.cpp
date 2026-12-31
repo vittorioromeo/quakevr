@@ -61,10 +61,6 @@ struct Spring
 struct Springs
 {
     ankerl::unordered_dense::map<za::UIntPtrT, Spring> springs;
-    auto                                               members()
-    {
-        return mem::list(springs);
-    }
 };
 mem::Cache<Springs> cache{"brain jiggle", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 

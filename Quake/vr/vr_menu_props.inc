@@ -44,7 +44,7 @@ SlotListingTexts slotListingTexts;
 // "Main: 8.0 kg x1.00, 1.2 cm 3.4 deg": what a hand holds as the weight sees it (the spring's offset from the hand).
 [[nodiscard]] const char* weightReadout(int hand)
 {
-    za::String(&text)[2]    = readouts.weight;
+    auto&              text = readouts.weight;
     const weight::Load l    = weight::load(hand);
     const char*        name = hand == 1 ? "Main" : "Off";
     if (!l.valid)
@@ -132,7 +132,7 @@ void weaponWeightsPrint()
 
 [[nodiscard]] const char* weaponWeightsDamageReadout(int line)
 {
-    za::String(&text)[2] = readouts.weaponWeightsDamage;
+    auto& text = readouts.weaponWeightsDamage;
     using weapons::Key;
     const int slot = weaponWeightsSlot;
     text[line]     = damageReadout(weapons::value(slot, Key::Mass),
@@ -146,7 +146,7 @@ void weaponWeightsPrint()
 // and Throw Damage Curve): line 0 the least speed it hurts at, 1 its damage factor (times its base) at a few speeds.
 [[nodiscard]] const char* weaponWeightsHitsReadout(int line)
 {
-    za::String(&text)[2] = readouts.weaponWeightsHits;
+    auto& text = readouts.weaponWeightsHits;
     using weapons::Key;
     const int   slot = weaponWeightsSlot;
     const float mass = weapons::value(slot, Key::Mass), minMult = weapons::value(slot, Key::ThrowMinSpeed);
@@ -562,8 +562,8 @@ void heldObjectWeightsPrint()
 
 [[nodiscard]] const char* heldObjectDamageReadout(int line)
 {
-    za::String(&text)[2] = readouts.heldObjectDamage;
-    const weight::Load l = weight::load(heldObjectHand);
+    auto&              text = readouts.heldObjectDamage;
+    const weight::Load l    = weight::load(heldObjectHand);
     if (!l.valid || strcmp(l.model, heldObjectModel.cStr()) != 0)
     {
         return line == 0 ? "Damage: (let go of)" : "";

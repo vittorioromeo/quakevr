@@ -1449,10 +1449,6 @@ struct HandPartsCache
     bool                 made       = false;
     unsigned             generation = 0;
     za::Vector<HandPart> parts;
-    auto                 members()
-    {
-        return mem::list(made, generation, parts);
-    }
 };
 mem::Cache<HandPartsCache> handPartsCache{"view hand parts", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 

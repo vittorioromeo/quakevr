@@ -136,11 +136,6 @@ struct ModelSlots
 {
     ankerl::unordered_dense::map<za::String, int, qza::NameHash, qza::NameEqual> slotCache;
     ankerl::unordered_dense::map<const qmodel_t*, int>                           modelSlotCache;
-
-    auto members()
-    {
-        return mem::list(slotCache, modelSlotCache);
-    }
 };
 mem::AssetCache<ModelSlots> lookups{"prop model slots", mem::MapChange};
 

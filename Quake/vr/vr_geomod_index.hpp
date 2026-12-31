@@ -22,10 +22,6 @@ struct CarveIndex
     za::Vector<int>          promoted;    // the world brushes promoted (by any box)
     unsigned                 version = 1; // the renderer's upload (vr_geomod_draw.cpp)
     bool                     staging = false;
-    auto                     members()
-    {
-        return mem::list(boxes, promoted, version, staging, lumpStatics, lumpWorld);
-    }
 };
 extern mem::Cache<CarveIndex> carveIndex;
 } // namespace qvr::geomod::detail

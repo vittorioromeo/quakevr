@@ -95,10 +95,6 @@ struct SmoothDebug
     Pin     pin;
     Trace   trace;
     Capture capture;
-    auto    members()
-    {
-        return mem::list(pin, trace, capture);
-    }
 };
 extern mem::Cache<SmoothDebug> smoothDebug;
 // The splines worked out since the last vr_anim_smooth_info (an entity's each frame it is drawn mid-lerp): with a key

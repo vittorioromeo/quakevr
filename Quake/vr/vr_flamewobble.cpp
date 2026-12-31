@@ -110,10 +110,6 @@ struct FlamewobbleSprings
     ankerl::unordered_dense::map<za::UIntPtrT, Shelter> shelters;
     za::Vector<Source> sources;     // the flames drawn by their own code, registered since the last frame()
     za::Vector<Source> lastSources; // ... the last frame's (vr_flame_wobble_info)
-    auto               members()
-    {
-        return mem::list(wobbles, shelters, sources, lastSources);
-    }
 };
 mem::Cache<FlamewobbleSprings> springs{"flame wobble", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 

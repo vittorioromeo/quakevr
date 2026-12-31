@@ -92,10 +92,6 @@ struct ReverseGeometry
 struct ReverseModels
 {
     za::Array<ReverseGeometry, weapons::numSlots> slots{};
-    auto                                          members()
-    {
-        return mem::list(slots);
-    }
 };
 mem::AssetCache<ReverseModels>       geometry{"reverse grips", mem::ModelReload};
 [[nodiscard]] const ReverseGeometry* reverseGeometryOf(int slot)

@@ -211,10 +211,6 @@ struct CellCordScratch
 {
     za::Vector<gfx::TubeRing> rings;
     za::Vector<gfx::TubeRing> plug;
-    auto                      members()
-    {
-        return qvr::mem::list(rings, plug);
-    }
 };
 mem::Scratch<CellCordScratch> cellcordScratch{"cellcord"};
 

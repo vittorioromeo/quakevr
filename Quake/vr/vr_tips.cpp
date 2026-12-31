@@ -86,10 +86,6 @@ za::Vector<MapTip> mapTips;
 struct TipsScratch
 {
     za::String seenKey; // a map tip's key in tips_seen.txt (seenKeyOf)
-    auto       members()
-    {
-        return mem::list(seenKey);
-    }
 };
 mem::Scratch<TipsScratch> tipsScratch{"tips"};
 

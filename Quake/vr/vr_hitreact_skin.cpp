@@ -132,10 +132,6 @@ struct ClearSamples
 struct ClearCache
 {
     za::Vector<ClearSamples> models;
-    auto                     members()
-    {
-        return mem::list(models);
-    }
 };
 mem::Cache<ClearCache> clearCache{"dazzle head clearance samples",
                                   mem::GameDirChange | mem::ModelSlots | mem::ModelReload}; // seat-shared: per model
@@ -145,10 +141,6 @@ struct ClearScratch
     za::Vector<glm::vec3>                 tris;  // (samplesOf: the model's triangles)
     ankerl::unordered_dense::set<za::U64> cells; // (samplesOf: the samples' cells, one sample a cell)
     za::Vector<glm::vec3> at; // (clearWant: the weapon's samples past its hand, model space, less the correction)
-    auto                  members()
-    {
-        return mem::list(tris, cells, at);
-    }
 };
 mem::Scratch<ClearScratch> clearScratch{"dazzle head clearance"}; // seat-shared: scratch (the main thread)
 

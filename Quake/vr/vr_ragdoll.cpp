@@ -131,10 +131,6 @@ GetupWatch getupWatch;
 struct GetupPoints
 {
     za::Vector<glm::vec3> last, step, now;
-    auto                  members()
-    {
-        return mem::list(last, step, now);
-    }
 };
 mem::Cache<GetupPoints> getupPoints{"get-up motion", mem::MapChange};
 
@@ -143,10 +139,6 @@ struct DrawScratch
 {
     za::Vector<glm::vec3> animated, skinned;
     za::Vector<int>       poses; // (fillAO)
-    auto                  members()
-    {
-        return mem::list(animated, skinned, poses);
-    }
 };
 mem::Scratch<DrawScratch> drawScratch{"ragdolls drawn"};
 

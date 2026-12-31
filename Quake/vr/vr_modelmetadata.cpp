@@ -431,6 +431,8 @@ za::SizeT heldBytes(const CachedModel& model)
 }
 struct Models
 {
+    using MoveOnlyBuffers = void;
+
     ankerl::unordered_dense::map<const qmodel_t*, za::UniquePtr<CachedModel>> models;
     // The models last asked for, by their address (recentSlots, a power of two): ~30 questions an entity a frame.
     struct Recent
@@ -439,10 +441,6 @@ struct Models
         CachedModel*    memo{nullptr}; // (models' own: stable until it is cleared, this with it)
     };
     za::Vector<Recent> recent;
-    auto               members()
-    {
-        return mem::list(models, recent);
-    }
 };
 constexpr za::SizeT     recentSlots = 1024;
 mem::AssetCache<Models> cache{"model metadata", mem::MapChange | mem::ModelReload};

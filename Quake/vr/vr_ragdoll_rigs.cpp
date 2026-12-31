@@ -2233,10 +2233,6 @@ struct RigCache
 {
     za::Vector<za::UniquePtr<Rig>> rigs; // made (and kept) for these models (a rig stays where it is: ragdolls point to it)
     za::Vector<const qmodel_t*> failed; // tried, not rigged
-    auto                        members()
-    {
-        return mem::list(rigs, failed);
-    }
 };
 mem::AssetCache<RigCache> rigCache{"ragdoll rigs"}; // (not a model reload: ragdolls point to their rigs)
 qvr::jobs::Site           warmSite{"ragdoll rigs"}; // (warmRigs' parallelFor: vr_jobs_sites)
@@ -2247,10 +2243,6 @@ struct AuthoredRigs
 {
     za::Vector<za::UniquePtr<Rig>> rigs, retired;
     za::Vector<const qmodel_t*>    failed;
-    auto                           members()
-    {
-        return mem::list(rigs, retired, failed);
-    }
 };
 mem::AssetCache<AuthoredRigs> authoredRigs{"ragdoll rigs (authored)"};
 
@@ -2685,10 +2677,6 @@ struct ProportionedRigs
 {
     za::Vector<za::UniquePtr<Rig>> rigs; // (kept: ragdolls point to them)
     za::Vector<ProportionKey>      keys; // rigs[i]'s
-    auto                           members()
-    {
-        return mem::list(rigs, keys);
-    }
 };
 mem::AssetCache<ProportionedRigs> proportionedRigs{"ragdoll rigs (proportioned)"}; // seat-shared: rigs (data)
 constexpr za::SizeT mostProportioned = 64; // (more: the base rig; a player's own changes of size make a few)

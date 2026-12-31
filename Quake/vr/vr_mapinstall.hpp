@@ -90,11 +90,6 @@ struct Job
     int                       written{0}; // files written
     int                       skipped{0}; // files left as they were (already on disk)
     za::Vector<InstalledFile> wrote;      // what it put in the game dir (poll() records these in maps_installed.txt)
-
-    auto members()
-    {
-        return mem::list(sha, title, phase, install, message, gotBytes, zipBytes, extractMs, downloadMs, written, skipped, wrote);
-    }
 };
 
 // maps_get, maps_install, maps_installed, maps_uninstall.

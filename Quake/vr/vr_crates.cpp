@@ -257,10 +257,6 @@ struct KeptPlan
     za::Vector<Placement> placements;
     za::Vector<CrowbarOn> crowbars;
     za::Vector<CrowbarOn> flareGuns;
-    auto                  members()
-    {
-        return qvr::mem::list(valid, key, placements, crowbars, flareGuns);
-    }
 };
 mem::Cache<KeptPlan> kept{"crates plan", mem::GameDirChange};
 
@@ -395,10 +391,6 @@ struct SightCache
 {
     double          time{-1.0};
     za::Vector<int> fixed;
-    auto            members()
-    {
-        return qvr::mem::list(time, fixed);
-    }
 };
 mem::Cache<SightCache> sightCache{"crates", mem::MapChange};
 

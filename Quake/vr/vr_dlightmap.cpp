@@ -69,6 +69,7 @@ namespace
 // One light as the texels take it (in the model's space: the world's, or a brush entity's).
 struct Light
 {
+    bool      operator==(const Light&) const = default;
     glm::vec3 pos{0.f};
     float     radius = 0.f;
     glm::vec3 color{0.f};
@@ -103,10 +104,6 @@ struct Written
     za::Vector<const entity_t*> brushes;
     za::Vector<const entity_t*> laterBrushes;
     za::SizeT                   ownBrushes = 0;
-    auto                        members()
-    {
-        return mem::list(blocks, surfStamp, atlas, builtLights, builtInputs, brushes, laterBrushes, ownBrushes);
-    }
 };
 mem::Cache<Written> written{"dlightmap blocks", mem::MapChange};
 
@@ -137,10 +134,6 @@ struct FrameScratch
     za::Vector<Block>      dirty;  // the blocks written into the atlas this frame (uploadMerged; surf unused)
     za::Vector<float>      inputs; // the frame's other inputs (questdefaults: Written::builtInputs to compare with)
     za::Vector<Block>      rects;  // uploadMerged's rectangles, joined further (dlcoalesce; surf unused)
-    auto                   members()
-    {
-        return mem::list(works, lights, local, pairs, keep, sums, texels, reach, dirty, inputs, rects);
-    }
 };
 mem::Scratch<FrameScratch> dlightmapScratch{"dlightmap"};
 
@@ -1093,7 +1086,7 @@ bool frame()
     {
         for (za::SizeT i = 0; i < lights.size() && changedLight < 0; i++)
         {
-            changedLight = ZA_MEMCMP(&lights[i], &written.builtLights[i], sizeof(Light)) != 0 ? static_cast<int>(i) : -1;
+            changedLight = lights[i] != written.builtLights[i] ? static_cast<int>(i) : -1;
         }
     }
     const bool sameLights = valid && lights.size() == written.builtLights.size() && changedLight < 0;

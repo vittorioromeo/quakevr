@@ -348,10 +348,6 @@ struct HazeScratch
 {
     za::Vector<LavaLayer> lava;       // the lava layers drawn
     za::Vector<Ellipsoid> ellipsoids; // the explosions and flames
-    auto                  members()
-    {
-        return qvr::mem::list(lava, ellipsoids);
-    }
 };
 mem::Scratch<HazeScratch> hazeScratch{"haze"};
 

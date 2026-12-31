@@ -102,10 +102,6 @@ struct CrossbowAssets
 {
     Known  known;
     sfx_t* boltSound{};
-    auto   members()
-    {
-        return mem::list(known, boltSound);
-    }
 };
 mem::AssetCache<CrossbowAssets> crossbow{"crossbow assets", mem::ModelReload};
 

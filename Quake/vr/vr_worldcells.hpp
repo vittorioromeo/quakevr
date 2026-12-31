@@ -49,6 +49,7 @@ struct Index
     za::Vector<glm::vec3> lo, hi; // per item
     [[nodiscard]] bool    valid() const;
 };
+[[nodiscard]] za::SizeT heldBytes(const Index& index);
 // Made from the items' bounds (any thread, the grid made first on the main thread: ensureGrid).
 void build(Index& out, const za::Vector<glm::vec3>& lo, const za::Vector<glm::vec3>& hi);
 // Each item whose bounds meet lo..hi, once (in no particular order).

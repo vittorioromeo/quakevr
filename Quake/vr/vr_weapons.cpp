@@ -239,11 +239,6 @@ struct WeaponModels
     // A part drawn on its gun (slotForPart) with no slot of its own -> its gun's slot, likewise.
     ankerl::unordered_dense::map<const qmodel_t*, int>           partSlotCache;
     ankerl::unordered_dense::map<const qmodel_t*, TransformMemo> transformCache;
-
-    auto members()
-    {
-        return mem::list(slotCache, partSlotCache, transformCache);
-    }
 };
 mem::AssetCache<WeaponModels> models{"weapon models", mem::MapChange};
 

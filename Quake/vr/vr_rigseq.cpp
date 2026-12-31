@@ -66,10 +66,6 @@ struct Playback
 {
     za::Vector<ClientPlay> client;
     StudioPose             studio;
-    auto                   members()
-    {
-        return mem::list(client, studio);
-    }
 };
 // Shared by views of this map. The client-world reset clears the live
 // sequences, and changing maps also releases their backing allocation.
