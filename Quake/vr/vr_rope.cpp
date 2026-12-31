@@ -43,6 +43,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
@@ -362,11 +363,17 @@ void stepChain(Chain& ch, const za::Vector<glm::vec3>& path, float slack)
         counts[static_cast<za::SizeT>(i)] = za::max(1, static_cast<int>(za::ceil(lengths[static_cast<za::SizeT>(i)] / spacing)));
     }
 
-    const double now = vr_gametime;
-    bool rebuild = ch.p.empty() || ch.pins.size() != path.size() || ch.time < 0.0 || now - ch.time > 0.5 || now < ch.time;
+    const double now     = vr_gametime;
+    const bool   still   = za::fabs(now - ch.time) < 1e-6; // (paused, the clock may wobble by a rounding step)
+    bool         rebuild = ch.p.empty() || ch.pins.size() != path.size() || ch.time < 0.0 || now - ch.time > 0.5 ||
+                           (now < ch.time && !still);
     for (za::SizeT k = 0; k < ch.pins.size() && !rebuild; k++)
     {
         rebuild = glm::distance(ch.p[static_cast<za::SizeT>(ch.pins[k])], path[k]) > 128.f; // (jumped: a new place)
+    }
+    if (!rebuild && still)
+    {
+        return; // (no time passed: paused, or another seat's view of this frame; its ends are put right by simPoints)
     }
     const float dt = rebuild ? 1.f / 90.f : static_cast<float>(za::clamp(now - ch.time, 1.0 / 500.0, 1.0 / 20.0));
     if (rebuild)
@@ -655,9 +662,12 @@ void drawDump_f()
         {
             length += glm::distance(ch.drawn[i], ch.drawn[i + 1]);
         }
+        const glm::vec3 from   = ch.p.empty() ? glm::vec3{0.f} : ch.p.front();
+        const glm::vec3 middle = ch.p.empty() ? glm::vec3{0.f} : ch.p[ch.p.size() / 2];
         Con_Printf(
             "rope drawn %d: %d points, %d corners, length %.1f, lowest %.1f; %d points inside the world, %d pieces "
-            "through it; most a point moved %.2f units in %.1f ms (%d of %zu, at z %.1f); into the hook %.0f degrees off\n",
+            "through it; most a point moved %.2f units in %.1f ms (%d of %zu, at z %.1f); into the hook %.0f degrees off; "
+            "from %.1f %.1f %.1f, its middle at %.3f %.3f %.3f\n",
             key & 0xFFFF,
             static_cast<int>(ch.drawn.size()),
             static_cast<int>(ch.pins.size()) - 2 - (ch.tail ? 1 : 0),
@@ -670,7 +680,13 @@ void drawDump_f()
             ch.fastestAt,
             ch.p.size(),
             ch.fastestAt >= 0 ? static_cast<double>(ch.p[static_cast<za::SizeT>(ch.fastestAt)].z) : 0.0,
-            static_cast<double>(ch.endAngle));
+            static_cast<double>(ch.endAngle),
+            static_cast<double>(from.x),
+            static_cast<double>(from.y),
+            static_cast<double>(from.z),
+            static_cast<double>(middle.x),
+            static_cast<double>(middle.y),
+            static_cast<double>(middle.z));
     }
 }
 
