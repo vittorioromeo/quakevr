@@ -9,6 +9,7 @@
 #include "vr_box3d.hpp"
 #include "vr_nav.hpp"
 #include "vr_limbmodel.hpp"
+#include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -104,10 +105,42 @@ Precached precache(const za::Vector<za::String>& names, bool all)
     }
     return p;
 }
+// Every weapon model the game has precached and its convex pieces cut (or read) and written: a map precaches most of
+// them, the game lists the rest (VR_GunPrep_Model). Those whose file is not there are passed over.
+void prepareGuns()
+{
+    const progs::ServerVm vm;
+    const func_t          count   = progs::findFunction("VR_GunPrep_Count");
+    const func_t          modelOf = progs::findFunction("VR_GunPrep_Model");
+    if (!count || !modelOf)
+    {
+        return;
+    }
+    PR_ExecuteProgram(count);
+    const int n = static_cast<int>(G_FLOAT(OFS_RETURN));
+    for (int k = 0; k < n; k++)
+    {
+        G_FLOAT(OFS_PARM0) = static_cast<float>(k);
+        PR_ExecuteProgram(modelOf);
+        char name[MAX_QPATH]; // (a copy: the string does not outlive the next call)
+        q_strlcpy(name, PR_GetString(G_INT(OFS_RETURN)), sizeof(name));
+        char file[MAX_QPATH];
+        q_strlcpy(file, name, sizeof(file));
+        if (char* made = ZA_STRCHR(file, '#')) // (a model made from another's: that one's file)
+        {
+            *made = 0;
+        }
+        if (file[0] && COM_FileExists(file, nullptr))
+        {
+            (void)VR_LatePrecacheModel(Hunk_Strdup(name, "vr_prepare_guns"));
+        }
+    }
+    box3d::finishGuns();
+}
 } // namespace
 void registerCacheJobs()
 {
-    static constexpr CacheJobs jobs{writeAllTrees, finishMap, finishHulls, box3d::gunPiecesCount, precache};
+    static constexpr CacheJobs jobs{writeAllTrees, finishMap, finishHulls, prepareGuns, box3d::gunPiecesCount, precache};
     attach(jobs);
 }
 } // namespace qvr::prepare

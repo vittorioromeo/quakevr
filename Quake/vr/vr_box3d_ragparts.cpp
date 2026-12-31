@@ -75,7 +75,7 @@ using qvr::box3d::detail::Tune;
 
 // A blast of `damage` at `at` (box3d::blast) on a ragdoll's parts: each thrown as a prop of the whole ragdoll's mass
 // would be (thrown together, the nearer parts harder: it tumbles), if the blast sees its middle.
-void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
+void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown)
 {
     // (An active one blasted: its muscles mostly gone, its hands letting go of what they hold (a ledge's lip too:
     // ledgebreak). Only one the blast reaches: once every active ragdoll on the level was weakened by any blast,
@@ -113,8 +113,9 @@ void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage)
         }
         glm::vec3 dir = distance > 0.01f ? (centre - at) / distance : glm::vec3{0.f, 0.f, 1.f};
         dir           = glm::normalize(dir + glm::vec3{0.f, 0.f, 0.35f});
-        const float speed = strength *
+        const float given = strength *
                             za::min(4.f * points * CLAMP(0.5f, za::sqrt(referenceMass / za::max(total, 1e-3f)), 2.f), 600.f);
+        const float speed = za::max(given - za::max(glm::dot(thrown, dir), 0.f), 0.f);
         b3Body_ApplyLinearImpulse(body, world->toM(dir * (speed * b3Body_GetMass(body))), b3Body_GetWorldCenter(body), true);
         reached = true;
         if (vr_debug_ragdoll.value)

@@ -490,6 +490,81 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+## physfive, 1: dead monsters come to rest (agent/physfive, 2026-12-31)
+
+- **The player**: a killed monster's body goes limp once its death is over, and sleeps. Before, many stayed driven for good: they cost time each
+  frame and stiffened in the hands.
+- **Causes**: feet left planted after a dying stagger; a limb or the head cut off while staggering kept strengths that don't fade; the head cut
+  off after a limb kept the balance's or the writhe's; a wall or ledge reaction that stood down left limbs reaching.
+- **Also**: on one leg his hips sink less (10, 5, 2 units for grunt, knight, ogre; 17, 20, 3 before), so he keeps his balance longer. A worn
+  backpack is no prop of its own. One who lost a leg isn't turned onto his front to crawl: an ogre was thrown his own length by it.
+- **To judge**: an ogre who lost a leg may lie propped on an arm until his strength ends some 6 s after the cut, then drop flat (4 of 12).
+- **Test**: `ragdoll/rest_test.sh` (suite: `ragdoll_rest_<monster>`): 0 of 164 bodies still driven after 12.5 s; 95 before.
+## physfive, 2: a blast throws a monster killed on the run (agent/physfive, 2026-12-31)
+
+- **The player**: killed as it ran at you, a monster hit by a rocket or a point-blank super shotgun is thrown away from the blow, as a standing one
+  is. Before, it took one more step and fell about where it was hit, or nearer to you.
+- **Measured**, a grunt at 200 units/s, 2 s later: 174 to 188 units back (rocket), 129 to 149 (super shotgun). A plain shotgun blast still lets it
+  stumble on.
+- **The world's blow** leaves no step either: a knight who falls to his death while running slides on for 48 to 92 units, once 175 (26 to 55
+  before). An ogre hardly differs; in lava and water there is little to see.
+- **Tests**: `vr_ragdoll_act death_ssg_run`, `death_rocket_run` (Debug > Tests > Ragdoll Behaviours).
+## physfive, 3: a closed hand beside a gun on the floor costs next to nothing (agent/physfive, 2026-12-31)
+
+- **The player**: no hitch while a fist is held near a gun, a crate or a box on the floor. What can be grabbed, and from how far, is the same.
+- **Why**: to learn whether a fist touches a thing, all 93 balls of the fist were measured against every triangle near it: about 3 ms a call
+  beside a shotgun.
+- **Now**: `held::fistTouches` asks only "does it touch, within this allowance?" by the drawn mesh's box tree: 6 to 9 us beside the shotgun, 2 to 18
+  beside a crowbar, an ammo box or a crate (a busy PC, no benchmark). `fistContact`, which says how far and where, stays for the debug drawing
+  and as the test's reference.
+- The mesh's winding sign is worked out once, when the mesh is made; the box tree's depth is bounded, so a walk can't lose a part of it.
+- **Test**: `fistcontact_test.sh` (`vr_fistcontact_test`): both answers for 60 fists a gun or box, half a minute. With 200 fists, 0 wrong of 34,172;
+  each rule broken on purpose was caught. 1,638 calls in play gave the same answer both ways.
+- **Known**: `prop_2h_test.sh` doesn't get its off hand onto the prop, before this change too.
+## physfive, 4: guns that enemies drop are not cut in the middle of a fight (agent/physfive, 2026-12-31)
+
+- **The player**: the first grunt, knight or ogre to drop its weapon no longer costs a hitch of 5 to 100 ms.
+- **Why**: a lying gun's triangles came in another order than the held gun's, so its convex pieces matched neither the session's shapes nor the
+  files on disk, and were cut on the main thread as it fell.
+- **Now**: one set of pieces a gun model, cut from the gun as a hand holds it, with its box. Lying guns and guns with a changed scale or offset take
+  the same pieces, moved into their own box (`gunKey`, `lyingGunKey`, `gunPieces`). A held weapon's collision follows its Scale setting.
+- **Prepared ahead**: every weapon model the server precaches, on the pool (`prepareHeldGuns`); no list of monsters' drops any more. Setup's
+  preparation run cuts the guns itself (`prepareGuns`): it used `vr_pickup_test 4`, which a release has not.
+- **Measured**, 12 kills a map, no files on disk: cuts in play e1m1 4 to 0, e1m2 4 to 0, e2m2 3 to 0. Of 33 weapons 28 keep the same hulls; 5 differ
+  by at most 0.14 units, mass the same.
+- **Cost**: the first map without files prepares 34 guns; the main thread waited 50 ms for them at that load (5 before).
+- **Test**: `gun_drops_test.sh` (`vr_gun_drops_test`): 32 of 37 checks fail on the old code, none now.
+## physfive, 5: thrown bodies stop at closed doors (agent/physfive, 2026-12-31)
+
+- **The player**: a body thrown fast at a closed door, a grating or a slab of wall stays on this side. Before, an arm, a leg or more could end up
+  behind it, the thinner the door the more often.
+- **Why**: Box3D sweeps a fast body against static bodies only, and every brush entity was a kinematic one. Now it is static while it rests,
+  kinematic from the tick it moves, static again after 0.25 s (`follow`, `setMoverType`, `vr_box3d_props.cpp`): before Box3D puts to sleep what
+  rests on it (0.5 s).
+- **Riders**: what touches it wakes in the tick it starts; the change of type is no new touch (`World::stillTouching`: without it a grenade lying
+  on a lift bounced as the lift started).
+- **Measured**: a dead grunt at 300 to 1200 units/s, slabs 4, 8, 16 thick: parts beyond after 7, 5, 1 of 12 throws before, none now; closed doors
+  of e1m1, e1m3, e2m2, e4m1: 16 of 284 before, 0 of 288 now.
+- **Still so**: a moving door is not swept. A monster killed right in front of a thin door can become a ragdoll with a part already in it.
+- **Test**: `Misc/quakevr/box3d_door_test.sh` (`vr_box3d_door_test`; on another map: at its closed doors without openings).
+## physfive, 6: a monster killed by a blast flies limp (agent/physfive, 2026-12-31)
+
+- **The player**: blown up, a monster goes limp in the pose it was hit in and is thrown like that, only its arms and legs flailing. Before, it
+  stood up in the air, as if to play its death animation (the author, of the clip of a knight killed on the run). It flies about as far.
+- **Why**: a monster stays solid for its first death frames (a knight 2, a fiend 5), and only then became a ragdoll: for some 12 frames of 72 a
+  second it flew as the animated model, then its ragdoll began upright, its muscles holding that pose.
+- **Now**: its ragdoll is made in the tick the blast kills it (`blastLimp`, `CorpseWatch::hitIn`, `vr_box3d_corpses.cpp`), and never plays the
+  death animation. The harder the blast or its throw, the less its muscles hold (`held`, `procBegin`). Thrown well (`Death::limp`), it reaches
+  for nothing in the air: no wall, no floor, no wound, no curling up.
+- **A limb torn off by the blast** (most direct hits): his death wasn't told of the blast, and he staggered or balanced on one leg in the air.
+  Now he flies limp too (`startCutDeath`), and minds his stump once he is down.
+- **Arcane Dimensions' monsters** never noted what killed them; an explosion's kill now is (`ad_T_Damage`): your rockets, and its own explosive
+  boxes, rockets and grenades. A knight there staggered away from a rocket at 3 m/s; now he is thrown at 14. Their other deaths still don't
+  know their blow: not changed.
+- **The tests' own rocket deaths** (`vr_ragdoll_act death_rocket`, the debug menu, the Ragdoll Tool) go the same way (`killedByBlast`).
+- **The throw**: the kill's push and the blast's no longer add up, the stronger counts (`blastRagdoll`'s `thrown`): 17 m/s, as before, not 25.
+- **Only blasts**: 42 other deaths (shots, blows, falls, fire, poison, cuts; a grunt's and a knight's) end where they did, to the last digit.
+- **Test**: `ragdoll/blastdeath_test.sh` (suite: `ragdoll_blastdeath`), real rockets, whole bodies, limbs lost, AD's knight and its explosive box: 0 of 10 limp before.
 ## vkfix: a headset holds less and stops less, four drawing faults (agent/vkfix, 2026-12-31)
 
 - **A headset's start** makes the pipelines that a Standalone preset draws, 675 on a Quest 3 (1,290 before) and 589 on a Quest 2 or Pro (1,217).

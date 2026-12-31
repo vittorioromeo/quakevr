@@ -315,9 +315,16 @@ struct FistContact
 // nothing is within `reach` units of the fist's bounds (out.gap is then more than reach).
 bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach, FistContact& out);
 
+// Whether that gap is at most `allowed` units (negative: sunk in at least so far): the same answer as fistContact's gap
+// with touchReach(allowed) as its reach, by the mesh's box tree, going no further than a yes or no needs. (The grab's
+// question: each tick, for each hand by a thing.)
+[[nodiscard]] bool  fistTouches(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allowed);
+[[nodiscard]] float touchReach(float allowed);
+
 // vr_fistcontact_test [1: print the first misses]: fistContact's gap and inside test against a brute-force reference
 // (every triangle's distance, the winding number) on every gun model the server has loaded, at points by its corners,
-// edges and faces and with the main fist (vr_fistcontact_test.cpp); ends `fistcontact: N passed, M failed`.
+// edges and faces and with the main fist; and fistTouches' answer against fistContact's gap, on those and the loaded
+// brush boxes (vr_fistcontact_test.cpp). Ends `fistcontact: N passed, M failed`.
 void fistContactTest_f();
 
 // Whether the world point `p` is within `margin` units of the box `ent`'s model is drawn in (turned with it).

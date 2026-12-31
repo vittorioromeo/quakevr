@@ -3188,11 +3188,7 @@ struct qglobals
 	int _36225[7];
 	float vr_lm_got_wid; // 36232
 	game::Str vr_lm_got_model; // 36233
-	int _36234[3];
-	float vr_gp_seen[32]; // 36237
-	float vr_gp_order[32]; // 36269
-	float vr_gp_n; // 36301
-	int _36302[12];
+	int _36234[80];
 	float vr_deadanim_count; // 36314
 	int _36315[8];
 	game::Ent dl_m; // 36323

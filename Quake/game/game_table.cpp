@@ -1888,7 +1888,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("AD_GunTest", game::entry<qc::AD_GunTest>, 1, 77499, 125, 2, {1, 1}),
 	QCPP_FUNCTIONS (vr_ad, VR_ADMelee_ForClass, AD_MeleeTest),
 	QCPP_TESTS (vr, VR_LMTest_Installed, VR_LMTest_Frame),
-	QCPP_FUNCTIONS (vr, VR_GunPrep_Wid, VR_GunPrep_Model),
+	QCPP_UNUSED (5),
 	QCPP_TESTS (vr_ad, AD_MT_Report, AD_MonstersTestFrame),
 	QCPP_FUNCTIONS (vr, VR_DeadAnim_IsDead, VR_DeadAnim_TestFrame),
 	QCPP_TESTS (vr, VR_DL_Name, VR_DL_Poke),
@@ -2227,6 +2227,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
 	{"monster_vr_ogre", &game::entry<qc::monster_vr_ogre>},
 	{"VR_FoeGrab_LimbRip", &game::entry<qc::VR_FoeGrab_LimbRip>}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
+	QVR_TEST_FN("VR_PickupTest_Drop", game::entry<qc::VR_PickupTest_Drop>), // (vr_gun_drops_test)
+	{"VR_GunPrep_Count", &game::entry<qc::VR_GunPrep_Count>}, // (Setup's preparation: vr_prepare_server.cpp prepareGuns)
+	{"VR_GunPrep_Model", &game::entry<qc::VR_GunPrep_Model>},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

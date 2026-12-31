@@ -66,6 +66,9 @@ constexpr double      forceFor     = 20.0;  // s: a test's forcing lasts at most
 constexpr double      getUpAfter   = 2.5;   // s: a get-up's ask after its knockdown
 constexpr double      placeSettle  = 0.15;  // s: moved to a wall or a ledge (or turned), killed after this
 constexpr float       catchPush    = 2.f;   // Killing Blows for a catch's shot in the back
+constexpr float       runSpeed     = 200.f; // units/s: killed on the run (a death knight's run)
+constexpr double      thrownAfter  = 2.0;   // s: where his body is this long after the blow
+constexpr float       thrownLeast  = 40.f;  // units: thrown away from the blow at least this far by then
 constexpr float       twoPi        = 6.2831853f;
 
 struct Run;
@@ -92,6 +95,7 @@ struct Run
     double        fired{0.0};
     Fire          then{nullptr}; // a later step (a get-up after its knockdown), at `thenAt` (server time)
     double        thenAt{0.0};
+    glm::vec3     from{0.f}, way{0.f}; // killed on the run: where he was, and the way he ran (level)
     bool          done{false};
 };
 
@@ -390,6 +394,34 @@ bool fireDeathSsg(edict_t* t, Run& run)
 bool fireDeathRocket(edict_t* t, Run& run)
 {
     return procKill(t, run, 3, 100.f, 40.f);
+}
+
+// The level way from the first player to `t`.
+[[nodiscard]] glm::vec3 awayFromPlayer(const edict_t* t)
+{
+    glm::vec3 away = vec(t->v.origin) - vec(progs::playerBySlot(0)->v.origin);
+    away.z         = 0.f;
+    return glm::length(away) > 1e-3f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
+}
+
+// `t` as if running at the first player as he is killed.
+void runAtPlayer(edict_t* t, Run& run)
+{
+    run.from            = vec(t->v.origin);
+    run.way             = -awayFromPlayer(t);
+    force(run.num).walk = run.way * runSpeed;
+}
+
+bool fireRunSsg(edict_t* t, Run& run)
+{
+    runAtPlayer(t, run);
+    return fireDeathSsg(t, run);
+}
+
+bool fireRunRocket(edict_t* t, Run& run)
+{
+    runAtPlayer(t, run);
+    return fireDeathRocket(t, run);
 }
 
 bool fireDeathGrenade(edict_t* t, Run& run)
@@ -704,11 +736,9 @@ bool grabOther(edict_t* t, Run& run, bool baked)
         Con_Printf("ragact: no other monster within 1024 units of him to grab (spawn one)\n");
         return false;
     }
-    glm::vec3 away = o - vec(progs::playerBySlot(0)->v.origin);
-    away.z         = 0.f;
-    away           = glm::length(away) > 1e-3f ? glm::normalize(away) : glm::vec3{1.f, 0.f, 0.f};
-    glm::vec3   at{0.f};
-    const float gap = za::max(t->v.maxs[0], 16.f) + za::max(other->v.maxs[0], 16.f) + 6.f;
+    const glm::vec3 away = awayFromPlayer(t);
+    glm::vec3       at{0.f};
+    const float     gap = za::max(t->v.maxs[0], 16.f) + za::max(other->v.maxs[0], 16.f) + 6.f;
     if (!standAt(other, o + away * gap, o.z + t->v.mins[2], at))
     {
         Con_Printf("ragact: no room behind him for %s\n", PR_GetString(other->v.classname));
@@ -796,7 +826,19 @@ bool headTwitchBegan(const Run&, const ragactive::State* s, const char*& detail)
 bool procHeavyBegan(const Run&, const ragactive::State* s, const char*& detail)
 {
     detail = "a procedural death, thrown back at once by a heavy blow (no steps)";
-    return s && s->death.on && s->death.proc && !s->death.stumble && s->death.force >= 0.9f;
+    return s && s->death.on && s->death.proc && !s->death.stumble && !s->death.staggered && s->death.force >= 0.9f;
+}
+
+// Killed on the run by a heavy blow: judged by where his body is a while later.
+bool thrownBegan(const Run& run, const ragactive::State* s, const char*& detail)
+{
+    if (!s || tests.last - run.fired < thrownAfter) // (tests.last: now)
+    {
+        return false;
+    }
+    const float went = glm::dot(vec(EDICT_NUM(run.num)->v.origin) - run.from, run.way);
+    detail           = va("his body %.0f units %s the blow", za::abs(went), went < 0.f ? "away from" : "towards");
+    return went < -thrownLeast;
 }
 
 bool airBegan(const Run&, const ragactive::State* s, const char*& detail)
@@ -1092,6 +1134,22 @@ constexpr Action actions[] = {
      fireDeathRocket,
      airBegan,
      3.f},
+    {"vr_ragdoll_act death_ssg_run",
+     "Procedural Deaths",
+     "Super Shotgun on the Run",
+     "Killed as if running at you (200 units/s) by a point-blank super shotgun blast: thrown back, away from you.",
+     deaths,
+     fireRunSsg,
+     thrownBegan,
+     2.2f},
+    {"vr_ragdoll_act death_rocket_run",
+     "Procedural Deaths",
+     "Rocket on the Run",
+     "Killed as if running at you (200 units/s) by a rocket's blast: launched away from you.",
+     deaths,
+     fireRunRocket,
+     thrownBegan,
+     2.2f},
     {"vr_ragdoll_act death_grenade",
      "Procedural Deaths",
      "Grenade",
@@ -1621,9 +1679,10 @@ void ragtest::frame()
                        run.num,
                        a.within,
                        a.began == flinchBegan ? "no hit reaction drawn: no blow sent, or vr_hit_react off" // (no ragdoll's)
-                       : !s     ? "no ragdoll"
-                       : !s->on ? "its ragdoll not driven"
-                                : "driven, but not this");
+                       : detail[0] && a.began == thrownBegan ? detail
+                       : !s                                  ? "no ragdoll"
+                       : !s->on                              ? "its ragdoll not driven"
+                                                             : "driven, but not this");
             tests.missed++;
             run.done = true;
         }

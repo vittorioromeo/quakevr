@@ -927,6 +927,8 @@ struct GunPiecesCount
     int written{0};
 };
 [[nodiscard]] GunPiecesCount gunPiecesCount();
+// Every weapon model precached has its pieces and their file (Setup's preparation: waits for the pool's cuts).
+void finishGuns();
 
 // Read-only iteration over active Box3D props, corpses and ragdoll limb bodies near `origin` (within `maxDist` Quake
 // units), for visual effects like interactive grass bending (vr_grass.cpp). No-op when no Box3D world exists.

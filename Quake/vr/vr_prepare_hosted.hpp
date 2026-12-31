@@ -18,6 +18,7 @@ struct CacheJobs
     void (&writeAllTrees)();
     void (&finishMap)();
     bool (&finishHulls)(char (&key)[24]);
+    void (&prepareGuns)();
     box3d::GunPiecesCount (&gunPiecesCount)();
     Precached (&precache)(const za::Vector<za::String>& names, bool all);
 };

@@ -501,7 +501,8 @@ za::Vector<Item> pageDebugAutomation()
         command("Fist Contact Test", "vr_fistcontact_test")
             .help("vr_fistcontact_test [1]: the fist's gap to a gun's drawn surface and whether it is sunk in, against a "
                   "brute-force reference on every gun model loaded (by its corners, edges and faces, and your main fist "
-                  "posed about it): no fist off a gun read as touching. The verdict in the console (a few seconds)."),
+                  "posed about it): no fist off a gun read as touching. And the grab's yes or no against that gap, on "
+                  "the guns and the loaded boxes. The verdict in the console (the game stands still for half a minute)."),
         command("Grip Scan: a Head at the Main Hand", "vr_gripscan gib:progs/h_ogre.mdl main 1")
             .help("vr_gripscan <class | gib:model | debris:model | limb:monster's model> main|off <seed>: the thing put with a "
                   "random point of its surface at your closing fingers (the seed's), to be gripped at once; Grip Scan: Gaps then "

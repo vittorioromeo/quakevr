@@ -35,6 +35,7 @@
 #include "vr_convex.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_held.hpp"
+#include "vr_weapons.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ledges.hpp"
 #include "vr_modelmetadata.hpp"
@@ -458,44 +459,15 @@ void pruneRagdollsInside()
     return za::anyOf(world->roomRefused.begin(), world->roomRefused.end(), [&](int n) { return n == num; });
 }
 
-// Every player's weapons in its hands and holsters (seats, remote clients and bots alike, not only player 1's), as one
-// number (a change: prepareHeldGuns again, which collects every player's guns: VR_GunPrep_Collect).
-[[nodiscard]] int heldLoadout()
-{
-    const FieldOffsets& f   = fields();
-    unsigned            key = 0; // (unsigned: wraps without overflow)
-    for (int n = 1; n <= svs.maxclients; n++)
-    {
-        edict_t* player = EDICT_NUM(n);
-        if (player->free)
-        {
-            continue;
-        }
-        const int ids[] = {static_cast<int>(player->v.weapon),
-                           static_cast<int>(fieldFloatOr(player, f.weapon2, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon0, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon1, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon2, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon3, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon4, 0.f)),
-                           static_cast<int>(fieldFloatOr(player, f.holsterweapon5, 0.f))};
-        for (const int id : ids)
-        {
-            key = key * 31u + static_cast<unsigned>(id + 1);
-        }
-    }
-    return static_cast<int>(key);
-}
-
 namespace
 {
 jobs::Site gunPrepSite{"box3d gun pieces ahead"}; // (prepareHeldGuns' parallelFor: vr_jobs_sites)
 
 struct GunPrepWork
 {
-    const qmodel_t*           model{nullptr};
+    PropHullKey               key{};             // gunKey, taken with the triangles
     char                      name[MAX_QPATH]{}; // its name as posted (the commit skips a model slot reused since)
-    za::Vector<glm::vec3>     triangles;         // the model's own (held::modelTriangles: a held gun's key, -2)
+    za::Vector<glm::vec3>     triangles;         // the gun as a hand holds it (held::modelTriangles)
     za::Vector<convex::Piece> pieces;
     convex::Report            report;
     bool                      fromDisk{false};
@@ -538,30 +510,18 @@ void cutGunPrep(za::Vector<GunPrepWork>& work, const convex::Settings& settings)
     }
 }
 
-// The cut guns into gunShapes under the key a hand holding one asks for (main thread). A model already there (cut at a
-// pickup that did not wait: none, gunPieces joins first) or whose slot now holds another model is skipped.
+// The cut guns into gunShapes (main thread). A model already there (cut at a pickup that did not wait: none, gunPieces
+// joins first) or whose slot now holds another model is skipped.
 void commitGunPrep(za::Vector<GunPrepWork>& work, int most, const char* list, double ms)
 {
     int read = 0;
     for (GunPrepWork& w : work)
     {
-        const PropHullKey key{w.model, -2, {}};
-        if (ZA_STRCMP(w.model->name, w.name) != 0 ||
-            za::anyOf(gunShapes.entries.begin(), gunShapes.entries.end(), [&](const GunShapeCache::Entry& e) {
-            return e.key == key && e.most == most;
-        }))
+        if (ZA_STRCMP(w.key.model->name, w.name) != 0 || findGunShape(w.key, most))
         {
             continue;
         }
-        GunShapeCache::Entry entry{key, most, static_cast<int>(gunShapes.pieceEnds.size()), 0, {}};
-        for (const convex::Piece& piece : w.pieces)
-        {
-            gunShapes.points.emplaceBackRange(piece.points.data(), piece.points.size());
-            gunShapes.pieceEnds.pushBack(static_cast<int>(gunShapes.points.size()));
-        }
-        entry.pieces = static_cast<int>(w.pieces.size());
-        entry.report = w.report;
-        gunShapes.entries.pushBack(entry);
+        (void)addGunShape(w.key, most, w.pieces, w.report);
         read += w.fromDisk ? 1 : 0;
         if (developer.value) // (its pieces' points as one number)
         {
@@ -597,7 +557,7 @@ void joinHeldGuns(const qmodel_t* model, bool all)
     for (za::SizeT i = 0; i < gunPrepPending.size();)
     {
         GunPrepJob& j    = gunPrepPending[i];
-        const bool  mine = all || (model && (*j.work)[0].model == model);
+        const bool  mine = all || (model && (*j.work)[0].key.model == model);
         if (!mine && !j.done.ready())
         {
             i++;
@@ -614,92 +574,39 @@ void joinHeldGuns(const qmodel_t* model, bool all)
     }
 }
 
-// The held guns of every weapon the map can give made at its load (QC's VR_GunPrep_Models lists their models: the
-// weapons lying about, its monsters' drops, backpacks, the players' hands and holsters): each one's convex pieces read
-// from the disk or cut (cutGun) on the pool, kept in gunShapes under the key a hand holding it asks for (makeReach), so
-// a first pickup in play finds them made (the cut was 35-60 ms, at the pickup, when the disk lacked it). Models the
-// server has not precached are skipped (their weapons cannot be held here). Once a world.
+// The guns a map can give cut before one is met: each weapon's model (weapons::heldAtOrigin) as the server precaches
+// it, at the map's load or later, whoever carries it or drops it. Its convex pieces read from the disk or cut (cutGun)
+// on the pool, kept in gunShapes for hands (makeReach) and lying guns (addPropShapes) alike, so neither a pickup nor a
+// drop cuts one in play (35-60 ms). Each server frame: only the models precached since the last one are looked at.
+// (vr_box3d_gun_pieces changed or the models reloaded in the middle of a map: each gun is cut when it is next met.)
 void prepareHeldGuns()
 {
-    const int    most    = za::min(static_cast<int>(vr_box3d_gun_pieces.value), maxGunPieces);
-    const func_t collect = qvr::progs::findFunction("VR_GunPrep_Collect");
-    const func_t modelOf = qvr::progs::findFunction("VR_GunPrep_Model");
-    if (most < 2 || !collect || !modelOf)
+    const int most = za::min(static_cast<int>(vr_box3d_gun_pieces.value), maxGunPieces);
+    if (most < 2)
     {
         return;
     }
-    const double t0 = Sys_DoubleTime();
-    char list[2048]{}; // " name name ..." (QC returns a string per call: a tempstring does not outlive the next)
-    {
-        QcCallGuard guard;
-        PR_ExecuteProgram(collect);
-        const int count = static_cast<int>(G_FLOAT(OFS_RETURN));
-        za::SizeT used  = 0;
-        for (int k = 0; k < count * 2 && k < 64; k++)
-        {
-            G_FLOAT(OFS_PARM0) = static_cast<float>(k);
-            PR_ExecuteProgram(modelOf);
-            const char*     name   = PR_GetString(G_INT(OFS_RETURN));
-            const za::SizeT length = ZA_STRLEN(name);
-            if (length && used + length + 2 < sizeof(list))
-            {
-                list[used++] = ' ';
-                ZA_MEMCPY(list + used, name, length + 1);
-                used += length;
-            }
-        }
-    }
-    if (vr_debug_box3d.value)
-    {
-        Con_Printf("box3d: held guns the map can give:%s\n", list);
-    }
+    const double            t0 = Sys_DoubleTime();
     za::Vector<GunPrepWork> work;
-    for (const char* p = list; *p;)
+    for (; world->gunsLooked + 1 < MAX_MODELS && sv.model_precache[world->gunsLooked + 1]; world->gunsLooked++)
     {
-        while (*p == ' ')
-        {
-            p++;
-        }
-        const char* end = p;
-        while (*end && *end != ' ')
-        {
-            end++;
-        }
-        char            name[MAX_QPATH];
-        const za::SizeT n = za::min(static_cast<za::SizeT>(end - p), sizeof(name) - 1);
-        ZA_MEMCPY(name, p, n);
-        name[n]         = 0;
-        p               = end;
-        qmodel_t* model = nullptr;
-        for (int i = 1; n && i < MAX_MODELS && sv.models[i]; i++)
-        {
-            if (!ZA_STRCMP(sv.models[i]->name, name))
-            {
-                model = sv.models[i];
-                break;
-            }
-        }
-        if (!model || model->type != mod_alias)
-        {
-            continue;
-        }
-        const PropHullKey key{model, -2, {}};
-        const bool made = za::anyOf(gunShapes.entries.begin(), gunShapes.entries.end(), [&](const GunShapeCache::Entry& e) {
-            return e.key == key && e.most == most;
-        });
-        const bool queued = za::anyOf(work.begin(), work.end(), [&](const GunPrepWork& w) { return w.model == model; });
-        const bool posted = za::anyOf(gunPrepPending.begin(), gunPrepPending.end(), [&](const GunPrepJob& j) {
-            return j.most == most && (*j.work)[0].model == model;
-        });
-        if (made || queued || posted)
+        const qmodel_t* model = sv.models[world->gunsLooked + 1];
+        if (!weapons::heldAtOrigin(model) || findGunShape(gunKey(model), most) ||
+            za::anyOf(gunPrepPending.begin(), gunPrepPending.end(), [&](const GunPrepJob& j) {
+            return j.most == most && (*j.work)[0].key.model == model;
+        }))
         {
             continue;
         }
         GunPrepWork one;
-        one.model = model;
+        one.key = gunKey(model);
         q_strlcpy(one.name, model->name, sizeof(one.name));
         if (held::modelTriangles(model, false, one.triangles)) // (the main thread: it reads the model's cache)
         {
+            if (vr_debug_box3d.value)
+            {
+                Con_Printf("box3d: a gun the map can give: %s\n", one.name);
+            }
             work.pushBack(ZA_MOVE(one));
         }
     }
@@ -731,7 +638,7 @@ void prepareHeldGuns()
     }
     cutGunPrep(work, settings);
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
-    commitGunPrep(work, most, list, ms);
+    commitGunPrep(work, most, "", ms);
     VR_TimeAdd("box3d: the map's held guns' pieces (prepareHeldGuns)", ms / 1000.0); // load timing (vr_startup_times)
 }
 
@@ -896,6 +803,13 @@ namespace
            static_cast<za::U32>(za::max(vr_ragdoll_active_seed.value, 0.f)) * 40503u;
 }
 
+// The way the killing blow came from (QC's .vr_death_from: from his origin, units), at `dist` units, in metres.
+[[nodiscard]] glm::vec3 deathBlowFrom(edict_t* ent, float dist)
+{
+    const glm::vec3 from = fields().vr_death_from >= 0 ? fieldVec(ent, fields().vr_death_from) : glm::vec3{0.f};
+    return glm::length(from) > 1e-3f ? glm::normalize(from) * (dist / world->m2u) : glm::vec3{0.f};
+}
+
 // An active death's start (createRagdoll; vr_ragactive.cpp beginDeath): his death animation from `frame` (the one the
 // parts were made in), the blow that killed him (QC's .vr_death_hit and .vr_death_hitpos: a headshot or beheading is a
 // collapse; the body or a limb, a wound a hand may hold), his motion as he died (a stumble), a roll of his own (the
@@ -959,7 +873,7 @@ void startActiveDeath(edict_t*         ent,
     di.blow     = ragactive::deathBlowOf(blowKind);
     di.blowDmg  = blowDmg;
     di.blowDist = blowDist;
-    di.blowFrom = glm::length(from) > 1e-3f ? glm::normalize(from) * (blowDist / world->m2u) : glm::vec3{0.f};
+    di.blowFrom = deathBlowFrom(ent, blowDist);
     // (deaths2: beheaded or his head popped, a collapse that twitches; a dying stagger's footing as a shove's.)
     di.headless   = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig.head >= 0;
     di.boxFloor   = (ent->v.origin[2] + ent->v.mins[2]) / world->m2u;
@@ -1011,8 +925,17 @@ void startCutDeath(edict_t*         ent,
     di.crawler            = ac && ac->crawls;
     di.collapse           = head;
     di.headless           = head;
+    // (A blast tore it off: he flies limp, as without the cut, and keeps no balance on the leg left.)
+    if (killedByBlast(ent))
+    {
+        di.blow     = ragactive::DeathBlow::Blast;
+        di.blowDmg  = fieldFloatOr(ent, fields().vr_death_dmg, 0.f);
+        di.blowDist = glm::length(fields().vr_death_from >= 0 ? fieldVec(ent, fields().vr_death_from) : glm::vec3{0.f});
+        di.blowFrom = deathBlowFrom(ent, di.blowDist);
+        di.torn     = true;
+    }
     ragactive::beginDeath(r.active, parts, di, qcvm->time);
-    r.active.dismember.liveFrame = frame;
+    r.active.dismember.liveFrame = r.active.death.limp ? -1 : frame;
     if (vr_debug_ragdoll.value)
     {
         Con_Printf(
@@ -1118,6 +1041,7 @@ struct CreateWork
     float                                   progress{};
     int                                     prevPose{};
     int                                     drawnPose{};
+    bool                                    blown{}; // just killed by a blast: made in the pose it was hit in
     glm::vec3                               drawnOrigin{};
     glm::quat                               turn{};
     glm::vec3                               origin{};
@@ -1161,10 +1085,15 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     RagdollBodies&       r     = *w.r;
     int&                 frame = w.frame;
     frame                      = static_cast<int>(ent->v.frame);
-    int& pose                  = w.pose;
-    pose                       = ragdoll::poseOfFrame(model, frame);
-    float& progress            = w.progress;
-    progress                   = ragdoll::deathProgress(*rig, frame);
+    // (Just killed by a blast: made in the pose it was hit in, its death animation not begun.)
+    const float hitIn = num < static_cast<int>(world->corpseWatch.size())
+                            ? world->corpseWatch[static_cast<za::SizeT>(num)].hitIn
+                            : -1.f;
+    w.blown           = hitIn >= 0.f;
+    int& pose         = w.pose;
+    pose              = ragdoll::poseOfFrame(model, w.blown ? static_cast<int>(hitIn) : frame);
+    float& progress   = w.progress;
+    progress          = w.blown ? 0.f : ragdoll::deathProgress(*rig, frame);
     // (A mapper's corpse, or one put at its death's end, lay still: none of its animation's motion.)
     const bool still    = fieldFloatOr(ent, fields().vr_corpse_placed, 0.f) != 0.f ||
                           (num < static_cast<int>(world->corpseWatch.size()) &&
@@ -1207,7 +1136,7 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
     bool& headless = w.headless;
     headless = fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f || fieldFloatOr(ent, fields().vr_limbcut, 0.f) != 0.f;
     while (r.count > 1 && rig->bones[r.count - 1].joint == ragdoll::Joint::Loose &&
-           (now || headless || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1) ||
+           (now || headless || w.blown || rig->hideLoose || ragdoll::collapsed(*rig, pose, r.count - 1) ||
             (!knockedDown(ent) && (rig->undrawn & (1u << (r.count - 1))))))
     {
         r.count--;
@@ -1549,7 +1478,8 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
     // An active death (vr_ragdoll_active): his body plays his death animation from here (startActiveDeath).
     if (activeDeath(ent, num, progress))
     {
-        startActiveDeath(ent, num, r, joints.data(), drawnOrigin, drawnPose != pose ? frame - 1 : frame, jointFriction, stiffness);
+        const int from = w.blown ? rig->deathFirst[0] : drawnPose != pose ? frame - 1 : frame;
+        startActiveDeath(ent, num, r, joints.data(), drawnOrigin, from, jointFriction, stiffness);
     }
     // A limb cut off as he dies (ragdollCutLimb, made now): killed standing by it, driven from his death animation's
     // start (startCutDeath); dying already, from the frame he is in, as an active death.
@@ -1713,13 +1643,15 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
         QVR_TRACY_SCOPE(tracyStart, "ragdoll create: start");
         createRagdollStart(w, ent, num, s, now);
     }
-    // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once).
-    bool blasted = false;
+    // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once). Killed
+    // by it, he is thrown by the kill's push already: the blast only brings him up to its own throw.
+    const glm::vec3 thrown  = killedByBlast(ent) ? world->toU(b3Body_GetLinearVelocity(w.r->body[0])) : glm::vec3{0.f};
+    bool            blasted = false;
     for (const World::RecentBlast& rb : world->recentBlasts)
     {
         if (rb.damage > 0.f && qcvm->time - rb.time < recentBlastTime)
         {
-            blastRagdoll(*w.r, rb.at, rb.damage);
+            blastRagdoll(*w.r, rb.at, rb.damage, thrown);
             blasted = true;
         }
     }
@@ -3152,11 +3084,11 @@ void driveActive(Slot& s, float dt)
             {
                 if (partCut(r, b))
                     continue;
-                const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
-                const b3Vec3 centre = b3Body_GetWorldCenter(body);
-                const float target = r.hoverZ + b3Body_GetLocalCenter(body).z;
-                const float lift = 64.f * (target - centre.z) - 12.f * b3Body_GetLinearVelocity(body).z;
-                const float accel = gravity + za::clamp(lift, -gravity, gravity);
+                const b3BodyId body   = r.body[static_cast<za::SizeT>(b)];
+                const b3Vec3   centre = b3Body_GetWorldCenter(body);
+                const float    target = r.hoverZ + b3Body_GetLocalCenter(body).z;
+                const float    lift   = 64.f * (target - centre.z) - 12.f * b3Body_GetLinearVelocity(body).z;
+                const float    accel  = gravity + za::clamp(lift, -gravity, gravity);
                 b3Body_ApplyLinearImpulseToCenter(body, {0.f, 0.f, b3Body_GetMass(body) * accel * dt}, true);
             }
         }
