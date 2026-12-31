@@ -35,6 +35,7 @@
 
 #include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -259,8 +260,11 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
             if (R_CullBox(lo, hi))
             {
                 // Its light's direction only now and then, each model in its turn: a quick look round then doesn't
-                // trace for all that comes into view in one frame.
-                if ((i + host_framecount) % modellight::KEPT_UP_EVERY == 0)
+                // trace for all that comes into view in one frame. (By its address: its place in the list changes
+                // as others come and go, and its turn would be missed.)
+                const auto turn = static_cast<int>(
+                    reinterpret_cast<za::UIntPtrT>(e) / sizeof(entity_t) % modellight::KEPT_UP_EVERY);
+                if ((turn + host_framecount) % modellight::KEPT_UP_EVERY == 0)
                 {
                     (void)modellight::direction(e);
                 }
