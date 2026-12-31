@@ -17,4 +17,5 @@ bool sharedKey (float iid);
 void takeKey (float iid);
 void spendKey (float iid);
 void giveKeys (game::Ent p);
+float respawnDelay (game::Ent item); // (items.cpp)
 } // namespace cooprules

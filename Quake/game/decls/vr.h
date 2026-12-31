@@ -280,6 +280,9 @@ void VR_FgAimTest_Run (game::Ent);
 void VR_FgAimTest_Start (game::Ent, int = 0);
 void VR_FgButtonTest_Run (game::Ent);
 void VR_FgAimTest_Frame ();
+// (vr_itemrespawn_test.cpp: vr_pickup_test 32; C++ only, no table line)
+void VR_ItemRespawnTest_Start (game::Ent);
+void VR_ItemRespawnTest_Frame ();
 float VR_Forcegrab_Flicked (game::Ent self, float, game::Ent);
 void VR_Forcegrab_Restore (game::Ent);
 float VR_Forcegrab_FlatFree (game::Ent self, float);

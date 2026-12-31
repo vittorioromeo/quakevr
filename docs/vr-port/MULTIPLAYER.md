@@ -75,6 +75,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
       skill 1                    // 0 easy .. 3 nightmare
       teamplay 0
       vr_mp_rejoin_keep 1        // a player who comes back by the same name gets back what they had (the default)
+      vr_mp_respawn_armor 1      // armor comes back too (Coop, below, has the other items)
       vr_sv_status 60            // the console's status line every 60 s (the default; 0: off)
       map e1m1                   // the level to start on (last: the settings above apply to it)
 
@@ -123,6 +124,22 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - The campaign as in single player, monsters scaled by the host's skill; every player respawns at the level's start
   with their level-start things. Level changes take everyone along.
 - The host's game autosaves at each level's start (a coop save: the host can load it and the others join again).
+- **What comes back after it is taken** is the host's choice, in **Options > Co-op Settings** or `server.cfg`
+  (1: comes back, 0: stays gone):
+
+  | Items | Setting | Default | Seconds until they return |
+  | --- | --- | --- | --- |
+  | Ammunition | `vr_mp_respawn_ammo` | 1 | `vr_mp_ammo_delay` (30) |
+  | Health packs | `vr_mp_respawn_health` | 1 | `vr_mp_health_delay` (30) |
+  | Armor and armor shards | `vr_mp_respawn_armor` | 0 | `vr_mp_armor_delay` (30) |
+  | Megahealth | `vr_mp_respawn_mega` | 0 | `vr_mp_powerup_delay` (120) |
+  | Quad Damage | `vr_mp_respawn_quad` | 0 | `vr_mp_powerup_delay` |
+  | Pentagram of Protection | `vr_mp_respawn_pent` | 0 | `vr_mp_powerup_delay` |
+  | Ring of Shadows, Biosuit, the expansions' power-ups | `vr_mp_respawn_powerups` | 0 | `vr_mp_powerup_delay` |
+
+  An item comes back where the map put it, however far it was thrown, blasted or pulled first; one on a lift comes back
+  on the lift. If a lift or a door is in its place, it waits until that has moved. Its triggers fire only the first
+  time. The Classic preset brings nothing back. Crate loot and what players or enemies drop never come back.
 - Players see each other's real heads, hands, fingers, held weapons and bodies (sized by each one's own calibration),
   can hand weapons and ammo to each other, and pick up what the others dropped.
 - A hit player's wounds and bleeding show on them for everyone (blood pouring, drops, drips: you hear the pour land),

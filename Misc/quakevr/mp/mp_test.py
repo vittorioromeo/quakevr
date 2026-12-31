@@ -8731,9 +8731,12 @@ def coop_rules(s, listen=False):
     """The host's campaign rules, tested with separate processes and real pickups and shots."""
     s.games = ["-game", "quakevr"]  # id1's key and inventory bits, no expansion data required
     enhanced = dict(vr_mp_friendly_fire=0, vr_mp_respawn_ammo=1, vr_mp_ammo_delay=30, vr_mp_respawn_health=1,
-                    vr_mp_health_delay=30, vr_mp_keep_weapons=1, vr_mp_keep_ammo=1, vr_mp_min_ammo=1,
+                    vr_mp_health_delay=30, vr_mp_respawn_armor=0, vr_mp_armor_delay=30, vr_mp_respawn_mega=0,
+                    vr_mp_respawn_quad=0, vr_mp_respawn_pent=0, vr_mp_respawn_powerups=0, vr_mp_powerup_delay=120,
+                    vr_mp_keep_weapons=1, vr_mp_keep_ammo=1, vr_mp_min_ammo=1,
                     vr_mp_spawn_health=100, vr_mp_share_keys=1, vr_mp_rejoin_keep=1)
     local = {k: 1 - v if v <= 1 else 15 for k, v in enhanced.items()}
+    local["vr_mp_powerup_delay"] = 60  # (its range starts at 30 s; a guest shows a value in the range)
 
     def config(values):
         return "; ".join("%s %s" % pair for pair in values.items())
@@ -8753,7 +8756,7 @@ def coop_rules(s, listen=False):
         r, _ = rules_report(inst, values)
         s.check(label, matches(r, values, locked), repr(r) if not matches(r, values, locked) else inst.name)
 
-    check_rules(srv, enhanced, False, "Host owns all eleven co-op settings")
+    check_rules(srv, enhanced, False, "Host owns every co-op setting")
     check_rules(a, enhanced, not listen, "A's rule locks match the server type")
     check_rules(b, enhanced, True, "B joins with the host's rules, locked")
     # Attempt both a menu edit and direct console changes. B's own preferences must survive the round trip.
@@ -8770,7 +8773,7 @@ def coop_rules(s, listen=False):
     rules_until(s, b, local, lambda r, h: matches(r, local, True), "host changes reach B")
     srv.cmd(config(enhanced))
     rules_until(s, b, enhanced, lambda r, h: matches(r, enhanced, True), "host restores Enhanced")
-    s.check("All eleven live host changes reach B both ways", True)
+    s.check("Every live host change reaches B both ways", True)
 
     # Count only a confirmed pellet hit. A miss cannot pass the protected-player case.
     srv.cmd("developer 1; vr_debug_shots 1")

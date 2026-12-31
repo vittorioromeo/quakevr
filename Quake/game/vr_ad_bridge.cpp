@@ -646,7 +646,7 @@ void AD_ItemRespawnUse (Ent self)
 		return;
 	}
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-	qc::VR_PickupObj_Regen (self);
+	qc::SUB_regen (self);
 }
 
 // vr_ad_bridge.qc:533
@@ -677,7 +677,7 @@ void AD_ItemTaken (Ent xItem)
 		xItem.set (&qfields::use, game::Fn (fnum::AD_ItemRespawnUse));
 		return;
 	}
-	xItem.set (&qfields::think2, game::Fn (fnum::VR_PickupObj_Regen));
+	xItem.set (&qfields::think2, game::Fn (fnum::SUB_regen));
 	xItem.set (&qfields::nextthink2,
 	           G->time + (E (xItem)->ad_respawn_time > 0.0f ? qbi::max_ (1.0f, E (xItem)->ad_respawn_time) : 30.0f));
 }

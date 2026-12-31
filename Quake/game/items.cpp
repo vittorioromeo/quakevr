@@ -35,6 +35,33 @@ namespace bi = game::bi;
 using game::Str;
 } // namespace
 
+// How long after it is taken a map's item comes back in campaign co-op, by the host's rules (0: it doesn't).
+float cooprules::respawnDelay (Ent item)
+{
+	QCPP_VM ();
+	const auto after = [] (const auto& rule, const auto& delay)
+	{ return rule.value != 0.0f ? qbi::max_ (1.0f, delay.value) : 0.0f; };
+	const game::Fn taken = item->th_die; // (the item's own touch: PlaceItem)
+	if (taken == game::Fn (fnum::ammo_touch))
+		return after (qvr::vr_mp_respawn_ammo, qvr::vr_mp_ammo_delay);
+	if (taken == game::Fn (fnum::health_touch))
+		return item->healtype == 2.0f ? after (qvr::vr_mp_respawn_mega, qvr::vr_mp_powerup_delay)
+		                              : after (qvr::vr_mp_respawn_health, qvr::vr_mp_health_delay);
+	if (taken == game::Fn (fnum::armor_touch) || taken == game::Fn (fnum::MG3_armor_shard_touch))
+		return after (qvr::vr_mp_respawn_armor, qvr::vr_mp_armor_delay);
+	// (not the Horn of Conjuring: what it calls is the map's, once)
+	if (taken == game::Fn (fnum::powerup_touch) || taken == game::Fn (fnum::HIP_powerup_touch) ||
+	    taken == game::Fn (fnum::newitems_touch) || taken == game::Fn (fnum::dw_powerup_touch))
+	{
+		if (item->vr_itemId == qk::IID_QUAD)
+			return after (qvr::vr_mp_respawn_quad, qvr::vr_mp_powerup_delay);
+		if (item->vr_itemId == qk::IID_INVULNERABILITY)
+			return after (qvr::vr_mp_respawn_pent, qvr::vr_mp_powerup_delay);
+		return after (qvr::vr_mp_respawn_powerups, qvr::vr_mp_powerup_delay);
+	}
+	return 0.0f; // (keys, weapons, runes, a backpack)
+}
+
 namespace qc
 {
 // An item's spawnflag (quakevr.fgd, Item): it rests on what it was placed on (a table, a shelf), not Item Float Height
@@ -57,17 +84,85 @@ void VRItemPickupHaptic (Ent entPlayer)
 	qc::VR_Haptic_Pickup (qc::VRGetTouchingHand (entPlayer));
 }
 
+// Where an item belongs: where it is now, as it is placed. One that `rides` what it stands on (a box on a lift or a
+// train, not a pickup floating over it) belongs on that, wherever that goes (itemHome).
+static void setItemHome (Ent item, bool rides)
+{
+	QCPP_VM ();
+	const Ent ground = item->groundentity;
+	const bool onMover = rides && ground && ground->solid == qk::SOLID_BSP;
+	item.set (&qfields::oldorigin, item->origin);
+	item.set (&qfields::mangle, item->angles);
+	item.set (&qfields::vr_home_mover, onMover ? ground : G->world);
+	item.set (&qfields::vr_home_mover_model, onMover ? ground->modelindex : 0.0f);
+	item.set (&qfields::vr_home_mover_at, onMover ? ground->origin : glm::vec3 (0.0f, 0.0f, 0.0f));
+}
+
+static glm::vec3 itemHome (Ent item)
+{
+	const Ent mover = item->vr_home_mover;
+	// (its model too: a mover that is gone may have left its number to something else)
+	if (!mover || mover->solid != qk::SOLID_BSP || mover->modelindex != item->vr_home_mover_model)
+	{
+		return item->oldorigin;
+	}
+	return item->oldorigin + mover->origin - item->vr_home_mover_at;
+}
+
+// Whether a lift, a door or another moving brush is where the item belongs. (The level itself doesn't count: a map may
+// have sunk the item's middle in it.)
+static bool itemHomeFilled (Ent item)
+{
+	QCPP_VM ();
+	const glm::vec3 middle = itemHome (item) + (item->mins + item->maxs) * 0.5f;
+	bi::traceline (middle, middle, 1.0f, item);
+	return G->trace_startsolid != 0.0f && G->trace_ent != G->world;
+}
+
 // items.qc:21
+// A taken item comes back: where it belongs and as it was placed, whatever a hand, a force grab or an explosion did to it
+// before it was taken. Every timer that brings an item back runs this (co-op's rules, deathmatch, an authored wait, AD's).
 void SUB_regen (Ent self)
 {
 	QCPP_FN (SUB_regen);
+	if (itemHomeFilled (self))
+	{
+		self.set (&qfields::model, game::Str {});
+		self.set (&qfields::think2, game::Fn (fnum::SUB_regen));
+		self.set (&qfields::nextthink2, G->time + 1.0f);
+		return;
+	}
 	// restore original model
 	self.set (&qfields::model, self->mdl);
-	// allow it to be touched again
-	self.set (&qfields::solid, qk::SOLID_TRIGGER);
+	if ((int)self->flags & (int)qk::FL_FORCEGRABBABLE)
+	{
+		qc::VR_PickupObj_Return (self);
+		self.set (&qfields::think, game::Fn (fnum::forcegrabbable_item_think));
+		self.set (&qfields::nextthink, G->time + 0.0199999996f);
+	}
+	else
+	{
+		// allow it to be touched again
+		self.set (&qfields::solid, qk::SOLID_TRIGGER);
+		self.set (&qfields::angles, self->mangle);
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		bi::setorigin (self, itemHome (self));
+		// (taken in its first moments, before it was made an object for the hands: now)
+		if (self->th_die == game::Fn (fnum::ammo_touch))
+		{
+			qc::AfterPlacementAmmoBox (self);
+		}
+		else if (self->th_die == game::Fn (fnum::health_touch))
+		{
+			qc::AfterPlacementHealthBox (self);
+		}
+		else if (self->vr_pickup_obj != 0.0f)
+		{
+			qc::VR_PickupObj_Place (self);
+		}
+	}
 	// play respawn sound
 	qc::sound (self, qk::CHAN_VOICE, QS ("items/itembk2.wav"), 1.0f, qk::ATTN_NORM);
-	bi::setorigin (self, self->origin);
 }
 
 /*QUAKED noclass (0 0 0) (-8 -8 -8) (8 8 8)
@@ -405,6 +500,7 @@ void PlaceItem ()
 	}
 	qc::VRScalePickup (self);
 	qc::VRFloatPickup (self);
+	setItemHome (self, self->movetype != qk::MOVETYPE_NONE);
 	QSETF (G->self, fld::nextthink, 98000, G->time + 0.200000003f);
 	self.set (&qfields::think, game::Fn (fnum::PlacedItem));
 	qc::VRBoxObjectNow (self);
@@ -562,6 +658,28 @@ void item_health (Ent self)
 	self.set (&qfields::nextthink2, G->time + 0.75f);
 }
 
+// A Megahealth's extra health rots away 5 s after it is taken, by an entity of its own (`owner`: who took it, `enemy`: the
+// item): the item may be back, or another player's, long before that ends. Taken again by the same player: from the start.
+static void startMegaRot (Ent item, Ent taker)
+{
+	QCPP_VM ();
+	const Str name = QS ("vr_megahealth_rot");
+	Ent rot = bi::find (G->world, fld::classname, name);
+	while (rot && (rot->owner != taker || rot->enemy != item))
+	{
+		rot = bi::find (rot, fld::classname, name);
+	}
+	if (!rot)
+	{
+		rot = bi::spawn ();
+		rot.set (&qfields::classname, name);
+		rot.set (&qfields::owner, taker);
+		rot.set (&qfields::enemy, item);
+		rot.set (&qfields::think, game::Fn (fnum::item_megahealth_rot));
+	}
+	rot.set (&qfields::nextthink, G->time + 5.0f);
+}
+
 // items.qc:445
 void health_touch ()
 {
@@ -621,9 +739,7 @@ s98225:
 	if (E (G->self)->healtype == 2.0f && !qc::RuneHasElder (G->other))
 	{
 		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_SUPERHEALTH);
-		game::self ().set (&qfields::nextthink, G->time + 5.0f);
-		game::self ().set (&qfields::think, game::Fn (fnum::item_megahealth_rot));
-		game::self ().set (&qfields::owner, G->other);
+		startMegaRot (game::self (), G->other);
 	}
 }
 
@@ -631,14 +747,15 @@ s98225:
 void item_megahealth_rot (Ent self)
 {
 	QCPP_FN (item_megahealth_rot);
-	G->other = self->owner;
-	if (E (G->other)->health > E (G->other)->max_health)
+	const Ent taker = self->owner;
+	if (taker->health > taker->max_health)
 	{
-		G->other.set (&qfields::health, E (G->other)->health - 1.0f);
+		taker.set (&qfields::health, taker->health - 1.0f);
 		self.set (&qfields::nextthink, G->time + 1.0f);
 		return;
 	}
-	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_SUPERHEALTH);
+	qc::VR_ItemUtil_EntDelItem (taker, qk::IID_SUPERHEALTH);
+	bi::remove (self);
 }
 
 // items.qc:525
@@ -834,39 +951,10 @@ void VR_PickupObj_Return (Ent xItem)
 	xItem.set (&qfields::vr_rigid, !E (xItem)->vr_wear_floats);
 	xItem.set (&qfields::flags, E (xItem)->flags - (float)((int)E (xItem)->flags & (int)qk::FL_ONGROUND));
 	xItem.set (&qfields::rad_time, -999.0f);
-	bi::setorigin (xItem, E (xItem)->oldorigin);
+	xItem.set (&qfields::fg_state, 0.0f);
+	xItem.set (&qfields::fg_portal, 0.0f);
+	bi::setorigin (xItem, itemHome (xItem));
 	game::dprint (QS ("pickup: "), E (xItem)->classname, QS (" back at "), E (xItem)->origin, QS ("\n"));
-}
-
-// items.qc:688
-void VR_PickupObj_Regen (Ent self)
-{
-	QCPP_FN (VR_PickupObj_Regen);
-	qc::SUB_regen (self);
-	qc::VR_PickupObj_Return (self);
-	self.set (&qfields::think, game::Fn (fnum::forcegrabbable_item_think));
-	self.set (&qfields::nextthink, G->time + 0.0199999996f);
-}
-
-// items.qc:698
-void VR_PickupObj_Taken (Ent xItem)
-{
-	QCPP_FN (VR_PickupObj_Taken);
-	// AD support: AD's item respawn in an AD map (vr_ad_bridge.qc)
-	qc::AD_ItemTaken (xItem);
-	if (QI (QCPP_SNE (E (xItem)->model, game::Str {})))
-	{
-		return;
-	}
-	if (E (xItem)->think2 == game::Fn (fnum::SUB_regen))
-	{
-		xItem.set (&qfields::think2, game::Fn (fnum::VR_PickupObj_Regen));
-	}
-	// (a powerup's own respawn: the biosuit's, the wetsuit's, the horn's)
-	if (E (xItem)->think == game::Fn (fnum::SUB_regen))
-	{
-		xItem.set (&qfields::think, game::Fn (fnum::VR_PickupObj_Regen));
-	}
 }
 
 // items.qc:719
@@ -889,7 +977,7 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 		              QS (" type "),
 		              self->armortype,
 		              QS ("\n"));
-		qc::VR_PickupObj_Taken (xArmor);
+		qc::AD_ItemTaken (xArmor);
 		return 1.0f;
 	}
 	bi::dprint (QS ("armour: not worn, yours is as good\n"));
@@ -924,7 +1012,7 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 	if (QCPP_SEQ (E (xItem)->model, game::Str {}))
 	{
 		game::dprint (QS ("pickup: "), E (xItem)->netname, QS (" taken at a holster\n"));
-		qc::VR_PickupObj_Taken (xItem);
+		qc::AD_ItemTaken (xItem);
 		return;
 	}
 	qc::VR_Hand_Release (G->self, xHand, QS ("pickup"));
@@ -983,7 +1071,7 @@ void VR_PickupObj_WeaponTouch ()
 	{
 		game::self ().set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 		QCALLD (E (G->self)->carry_use);
-		qc::VR_PickupObj_Taken (G->self);
+		qc::AD_ItemTaken (G->self);
 		if (QI (QCPP_SNE (E (G->self)->model, game::Str {})))
 		{
 			game::dprint (QS ("pickup: "), E (G->self)->netname, QS (" not taken away\n"));
@@ -1012,7 +1100,7 @@ void VR_PickupObj_Handtouch ()
 	{
 		// touching takes it
 		QCALLD (E (G->self)->carry_use);
-		qc::VR_PickupObj_Taken (G->self);
+		qc::AD_ItemTaken (G->self);
 		return;
 	}
 	if (!E (G->self)->vr_rigid && E (G->self)->carry_player == G->world)
@@ -1045,7 +1133,7 @@ void VR_PickupObj_Handtouch ()
 			return;
 		}
 		QCALLD (E (G->self)->carry_use);
-		qc::VR_PickupObj_Taken (G->self);
+		qc::AD_ItemTaken (G->self);
 		return;
 	}
 	if (E (G->self)->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON && QCPP_SEQ (E (G->other)->classname, QS ("player")))
@@ -1054,7 +1142,7 @@ void VR_PickupObj_Handtouch ()
 		return;
 	}
 	qc::VR_Carry_Handtouch ();
-	qc::VR_PickupObj_Taken (G->self);
+	qc::AD_ItemTaken (G->self);
 	if (E (G->self)->carry_player != G->world)
 	{
 		// held, it no longer spins as a pickup
@@ -1156,8 +1244,7 @@ void VR_PickupObj_Place (Ent self)
 		o.z = floorZ + qvr::pickup::objectLift (lo.z, hi.z, h);
 		bi::setorigin (self, o);
 	}
-	self.set (&qfields::oldorigin, self->origin);
-	self.set (&qfields::mangle, self->angles);
+	setItemHome (self, !self->vr_wear_floats);
 	self.set (&qfields::rad_time, -999.0f);
 	qc::MakeGrabbable (self);
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE));
@@ -1688,7 +1775,8 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 	QCPP_FN (forcegrabbable_item_reposition);
 	glm::vec3 o0 = self->origin;
 	o0.z = 0.0f;
-	glm::vec3 o1 = self->oldorigin;
+	const glm::vec3 home = itemHome (self);
+	glm::vec3 o1 = home;
 	o1.z = 0.0f;
 	float origDiff = qbi::vlen (o1 - o0);
 	if (origDiff > 1.0f || G->time < self->nextthink2)
@@ -1700,7 +1788,7 @@ void forcegrabbable_item_reposition (Ent self, float xTime)
 		}
 		if (G->time >= self->rad_time || self->solid == qk::SOLID_NOT)
 		{
-			bi::setorigin (self, self->oldorigin);
+			bi::setorigin (self, home);
 			self.set (&qfields::rad_time, -999.0f);
 			if (self->solid != qk::SOLID_NOT)
 			{
@@ -1722,7 +1810,7 @@ static bool forcegrabbable_item_idle (Ent self)
 	{
 		glm::vec3 o0 = self->origin;
 		o0.z = 0.0f;
-		glm::vec3 o1 = self->oldorigin;
+		glm::vec3 o1 = itemHome (self);
 		o1.z = 0.0f;
 		if (qbi::vlen (o1 - o0) > 1.0f || G->time < self->nextthink2)
 			return false;
@@ -1818,7 +1906,7 @@ void MakeItemGrabbable (Ent self)
 	o.z = self->origin.z + box.lift;
 	bi::setsize (self, -box.half, box.half);
 	bi::setorigin (self, o);
-	self.set (&qfields::oldorigin, self->origin);
+	setItemHome (self, true);
 	self.set (&qfields::rad_time, -999.0f);
 	qc::MakeGrabbable (self);
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE));

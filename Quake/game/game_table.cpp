@@ -468,7 +468,9 @@ static const QCppFunction qcpp_functions[] = {
 	QCPP_TESTS (combat, VR_TestOnly, VR_TestHurt_Frame),
 	QCPP_FUNCTIONS (base, knight_attack, OgreCheckAttack),
 	QCPP_FUNCTIONS (vr, VR_AimCone_Shooter, VR_RN_LaserDamage),
-	QCPP_FUNCTIONS (items, VRItemPickupHaptic, Backpack_Setup),
+	QCPP_FUNCTIONS (items, VRItemPickupHaptic, VR_PickupObj_Return),
+	QCPP_UNUSED (2),
+	QCPP_FUNCTIONS (items, VR_Armor_LetGo, Backpack_Setup),
 	QCPP_FUNCTIONS (base, SUB_Null, InitTrigger),
 	{"", nullptr}, // (qcidiom2: SUB_CalcMoveEnt, named nowhere)
 	{"SUB_CalcMove", &game::entrySelf<qc::SUB_CalcMove>},

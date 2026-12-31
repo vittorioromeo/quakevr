@@ -36,8 +36,6 @@ float VR_Armor_IsBetter (game::Ent, game::Ent);
 float VR_Armor_PointAtTorso (game::Ent, glm::vec3);
 float VR_Armor_AtTorso (game::Ent self, game::Ent, float, game::Ent);
 void VR_PickupObj_Return (game::Ent);
-void VR_PickupObj_Regen (game::Ent self);
-void VR_PickupObj_Taken (game::Ent);
 float VR_Armor_LetGo (float, game::Ent);
 void VR_PickupObj_Holster (float, game::Ent);
 void VR_Armor_HeldFrame (game::Ent self, float, game::Ent);
