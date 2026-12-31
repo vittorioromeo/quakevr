@@ -217,13 +217,6 @@ program alias_lean vs=alias/alias.vert fs=alias/alias.frag   # alias lean
     define ALPHATEST 0
     define QVR_ALIAS_OPAQUE 1
     define QVR_ALIAS_LEAN 1
-program alias_min vs=alias/alias.vert fs=alias/alias.frag   # alias min
-    axis MODE 0 1 2
-    axis POSEVERTTYPE 0 1 2
-    define OIT 0
-    define ALPHATEST 0
-    define QVR_ALIAS_OPAQUE 1
-    define QVR_PROBE_AMIN 1
 program alias_depth vs=alias/alias.vert   # alias depth
     define QVR_DEPTH_ONLY 1
     axis POSEVERTTYPE 0 1 2

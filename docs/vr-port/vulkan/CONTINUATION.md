@@ -143,7 +143,7 @@ Both renderers found 407 marker pixels on the right with the fixed seeds.
 
 - Validate the models with `python Misc/quakevr/vulkan/models_check.py --lane 41`.
   The joined build passed all 32 checks. Its 1,216 mesh parts (15,551,710 bytes) matched
-  the OpenGL reference (`--pool`, gone with it). The 3D preparation test compares the worker output with the main thread.
+  the OpenGL reference (`--pool`, gone with it).
   The alias scope no longer charges nested timers or counts each draw twice.
 - Build both local Android benchmarks with game tests. The ordinary distribution build
   omits the commands that populate the two combat scenes. Apply the same isolated
