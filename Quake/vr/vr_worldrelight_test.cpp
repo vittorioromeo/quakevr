@@ -30,6 +30,7 @@
 #include "console.h"
 #include "host.h"
 #include "world.h"
+#include "gl_model.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -357,6 +358,36 @@ void verdict(const char* phase, const testkit::Tally& t)
     return true;
 }
 
+// Exercise the map-load binding on a private face. Two 2x2 styles end
+// exactly at the end of the lump. Both cached addresses belong elsewhere.
+void checkSurfaceBinding(testkit::Tally& t)
+{
+    byte       rgb[72]{}, lux[72]{};
+    qmodel_t   model{};
+    msurface_t face{};
+    model.lightdata       = rgb;
+    model.luxdata         = lux;
+    model.numlightsamples = 24;
+    face.lightofs         = 16;
+    face.extents[0] = face.extents[1] = 16;
+    face.styles[1]  = 1;
+    face.styles[2]  = 255;
+    face.samples    = lux;
+    face.luxsamples = rgb;
+    t.check(Mod_BindSurfaceLighting(&model, &face) == rgb + 48 && face.samples == rgb + 48 &&
+                face.luxsamples == lux + 48,
+            "worldrelight_find", "both sample addresses restored from the owning BSP");
+    --model.numlightsamples;
+    t.check(!Mod_BindSurfaceLighting(&model, &face) && !face.samples && !face.luxsamples,
+            "worldrelight_find", "the final style must fit in full");
+    face.lightofs = -1;
+    t.check(!Mod_BindSurfaceLighting(&model, &face), "worldrelight_find", "unlit face");
+    face.lightofs = 0;
+    model.luxdata = nullptr;
+    t.check(Mod_BindSurfaceLighting(&model, &face) == rgb && !face.luxsamples,
+            "worldrelight_find", "first sample without a direction map");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (Cmd_Argc() < 2 || !sv.active)
@@ -408,6 +439,7 @@ QVR_DEBUG_CMD void test_f()
     }
     if (!strcmp(phase, "find"))
     {
+        checkSurfaceBinding(t);
         find(t);
     }
     else if (!kase.found)

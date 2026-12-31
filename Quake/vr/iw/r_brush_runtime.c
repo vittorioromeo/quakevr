@@ -522,7 +522,7 @@ int R_WorldSurfaceLightmap (void *surfp, unsigned *from, unsigned *to, int cap, 
 	// (made where the texture's copy is, then the copy put back as it was: the caller writes when it wants)
 	for (r = 0; r < h; r++)
 		memcpy (from + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));
-	R_FillSurfaceLightmap (surf);
+	R_FillSurfaceLightmap (surf, surf->samples);
 	for (r = 0; r < h; r++)
 	{
 		memcpy (to + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));

@@ -722,12 +722,38 @@ paths of moving objects even with identical final crater geometry.
 
 One instrumented pass crashed loading the next map in `R_FillSurfaceLightmap`
 after wall 5. The replacement pass and 32 further map loads on the clean build
-passed, including switches while rockets were in flight. The cause remains
-unresolved. Separate mixed-map timing checks also showed intermittent spikes
+passed, including switches while rockets were in flight. See the investigation
+below. Separate mixed-map timing checks also showed intermittent spikes
 under load, including 44.89 ms in relighting after three rockets. Both builds
 passed the repeated mixed-map checks. The save regression passed all 43 checks
 on rerun, including the empty world before impact and a changed crater during
 flight. See `Misc/quakevr/geomodsave_test.sh`.
+
+### Follow-up on the vrstart reload crash
+
+The main thread faulted reading the first RGB sample on the seventh load,
+before firing the next rocket. The dump's atlas entry 48337 maps to BSP face
+48730. Its 3 × 4 samples at index 1570644 fit within the 1590864-sample map.
+The address was consistent with a one-bit difference from the expected
+allocation. The dump did not capture the face's memory, so it cannot tell us
+how the address became invalid.
+
+The failure did not recur in 116 loads across the instrumented build, the
+build before rocket prediction, destruction disabled, repeated wall 5 shots
+and map switches during flight. In 52 of those loads, checks of the RGB and
+direction offsets found no disagreement. No link to prediction was established.
+
+`Mod_BindSurfaceLighting` checks the BSP offset and all styles before forming
+either pointer. The atlas fill resolves each face against its owning model
+again and reports any changed address. A local fault injection on face 48730
+reached the old RGB read with an invalid source. Skipping that read alone
+still left the direction pass reading the same address. Rebinding restored
+both the RGB and direction atlases byte for byte (32 MiB total). The fix
+passed 40 guarded reloads and 24 further reloads on the final release build.
+All 12 wall cases retained their original geometry hashes and saved brush
+and carve records. `vr_worldrelight_test find`
+checks stale pointers, a truncated last style, an unlit face and a map without
+direction samples on a private test face.
 
 ## Path 3 stage D: the carved world in multiplayer
 

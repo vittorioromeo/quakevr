@@ -994,6 +994,7 @@ static void Mod_LoadLighting (lump_t *l, const char *modelFile) // QVR: resolve 
 	unsigned int path_id;
 
 	Mod_LoadLux (loadmodel, l, modelFile); // QVR: deluxemaps
+	loadmodel->numlightsamples = l->filelen / (loadmodel->bspversion == BSPVERSION_QUAKE64 ? 2 : 1);
 	loadmodel->lightdata = NULL;
 	loadmodel->litfile = false;
 	// LordHavoc: check for a .lit file
@@ -1442,6 +1443,36 @@ void Mod_CalcSurfaceBounds (msurface_t *s)
 	}
 }
 
+// QVR: Keep the BSP index across the server load and the client's lightmap build.
+// Validate the full span in samples before doing any pointer arithmetic. The RGB
+// and direction maps have the same layout, including all the surface's styles.
+byte *Mod_BindSurfaceLighting (const qmodel_t *model, msurface_t *surf)
+{
+	int styles = 0;
+	byte *rgb = NULL, *lux = NULL;
+	if (model->lightdata && surf->lightofs >= 0 && surf->extents[0] >= 0 && surf->extents[1] >= 0)
+	{
+		const int64_t area = (int64_t)((surf->extents[0] >> 4) + 1) * ((surf->extents[1] >> 4) + 1);
+		while (styles < MAXLIGHTMAPS && surf->styles[styles] != 255)
+			++styles;
+		if (styles && surf->lightofs + area * styles <= model->numlightsamples)
+		{
+			const size_t offset = (size_t)surf->lightofs * 3;
+			rgb = model->lightdata + offset;
+			if (model->luxdata)
+				lux = model->luxdata + offset;
+		}
+	}
+	// Other light consumers cache these addresses. Avoid writing to shared map
+	// data during normal rebuilds (including runtime brush slot growth).
+	if (surf->samples != rgb || surf->luxsamples != lux)
+	{
+		surf->samples = rgb;
+		surf->luxsamples = lux;
+	}
+	return rgb;
+}
+
 // QVR BEGIN: Mod_LoadFaces's chunk of faces on the job pool
 static void Mod_FaceExtentsChunk (int begin, int end, void *ctx)
 {
@@ -1538,14 +1569,9 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 		// loop, on the job pool
 
 	// lighting info
-		if (loadmodel->bspversion == BSPVERSION_QUAKE64)
+		if (lofs >= 0 && loadmodel->bspversion == BSPVERSION_QUAKE64)
 			lofs /= 2; // Q64 samples are 16bits instead 8 in normal Quake 
-
-		if (lofs == -1)
-			out->samples = NULL;
-		else
-			out->samples = loadmodel->lightdata + (lofs * 3); //johnfitz -- lit support via lordhavoc (was "+ i")
-		out->luxsamples = lofs != -1 && loadmodel->luxdata ? loadmodel->luxdata + (lofs * 3) : NULL; // QVR: deluxemaps
+		out->lightofs = lofs;
 
 		texture = loadmodel->textures[out->texinfo->texnum];
 
@@ -1558,7 +1584,7 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 			out->flags |= SURF_DRAWTURB;
 			if (out->texinfo->flags & TEX_SPECIAL)
 				out->flags |= SURF_DRAWTILED;
-			else if (out->samples && !loadmodel->haslitwater)
+			else if (lofs >= 0 && loadmodel->lightdata && !loadmodel->haslitwater)
 			{
 				Con_DPrintf ("Map has lit water\n");
 				loadmodel->haslitwater = true;
@@ -1579,7 +1605,7 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 		}
 		else if (out->texinfo->flags & TEX_MISSING)
 		{
-			if (out->samples) //lightmapped
+			if (lofs >= 0 && loadmodel->lightdata) //lightmapped
 			{
 				out->flags |= SURF_NOTEXTURE;
 			}
@@ -1594,20 +1620,13 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 	// QVR BEGIN: each face's extents and bounds on the job pool (after vkQuake 64ce1738): each reads the edges and vertexes
 	// loaded before and writes only its own face; then the extents checked here, on the main thread
 	VR_TIMED ("map faces' extents", VR_ParallelFor (VR_PF_SURFACES, count, 2048, Mod_FaceExtentsChunk, loadmodel->surfaces));
-	const int64_t lightsize = ((dheader_t *)mod_base)->lumps[LUMP_LIGHTING].filelen / (loadmodel->bspversion == BSPVERSION_QUAKE64 ? 2 : 1);
 	for (surfnum = 0, out = loadmodel->surfaces; surfnum < count; surfnum++, out++)
 	{
 		for (i = 0; i < 2; i++)
 			if (!(out->texinfo->flags & TEX_SPECIAL) && out->extents[i] > 2000) //johnfitz -- was 512 in glquake, 256 in winquake
 				Sys_Error ("Bad surface extents");
-		if (out->samples) // a face whose light runs past the map's (a damaged file): as one with none
-		{
-			int64_t used = (int64_t)((out->extents[0] >> 4) + 1) * ((out->extents[1] >> 4) + 1), first = (out->samples - loadmodel->lightdata) / 3;
-			for (i = 0; i < MAXLIGHTMAPS && out->styles[i] != 255; i++)
-				;
-			if (!loadmodel->lightdata || first < 0 || first + used * i > lightsize)
-				out->samples = out->luxsamples = NULL;
-		}
+		if (!Mod_BindSurfaceLighting (loadmodel, out))
+			out->lightofs = -1;
 	}
 	// QVR END
 }
