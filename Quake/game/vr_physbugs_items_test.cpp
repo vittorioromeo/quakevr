@@ -4,6 +4,7 @@
 //      staying on it. Counted in what leaves the server for the player.
 //   2. A gib stuck on a wall, stabbed off it, stays on the blade past the time it would have fallen from the wall; one
 //      stabbed in its flight doesn't stick to a wall from the blade.
+//   3. A crate's board carried for longer than boards last lies about for its full time once let go of, then fades.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -374,6 +375,66 @@ void stepWallGib (Ent p)
 			return;
 	}
 }
+
+constexpr float boardLife = 3.0f;
+
+void startBoard (Ent p)
+{
+	bi::tune_set (QS ("vr_crate_piece_time"), bi::sprintf (QS ("%g"), boardLife));
+	pb.box = bi::spawn ();
+	bi::setmodel (pb.box, QS ("progs/vr_plank1.mdl"));
+	bi::setorigin (pb.box, p->offhandpos);
+	qc::VR_CratePiece_Setup (pb.box);
+	bi::localcmd (QS ("+graboff\n"));
+}
+
+bool boardThere ()
+{
+	return !pb.box.ed ()->free && pb.box->classname == Str::engine ("vr_crate_piece");
+}
+
+void stepBoard (Ent p)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	switch (pb.step)
+	{
+		case 0:
+			if (!grabbing (p, qk::cVR_OffHand))
+				return;
+			qc::VR_Carry_Start (p, qk::cVR_OffHand, pb.box);
+			next ();
+			return;
+		case 1:
+			if (since () < boardLife + 1.5f)
+				return;
+			check (boardThere () && pb.box->carry_player == p,
+			       "a crate's board is still in the hand after longer than boards last");
+			bi::localcmd (QS ("-graboff\n"));
+			next ();
+			return;
+		case 2:
+			if (boardThere () && pb.box->carry_player == p)
+				return;
+			next ();
+			return;
+		case 3:
+			if (since () < boardLife * 0.5f)
+				return;
+			checkf (boardThere () && pb.box->carry_player == g.world && pb.box->alpha == 0.0f,
+			        QS ("let go of, it lies there solid %.1f s later (there %g, alpha %.2f, 0: solid)"),
+			        since (),
+			        (float)boardThere (),
+			        boardThere () ? (float)pb.box->alpha : 0.0f);
+			next ();
+			return;
+		case 4:
+			if (since () < boardLife + 2.5f)
+				return;
+			check (!boardThere (), "its time over, it is gone");
+			finish ();
+			return;
+	}
+}
 } // namespace
 
 namespace qc
@@ -401,6 +462,10 @@ void VR_PhysbugsItemsTest_Frame ()
 			case 2:
 				startWallGib (p);
 				pb.run = stepWallGib;
+				return;
+			case 3:
+				startBoard (p);
+				pb.run = stepBoard;
 				return;
 		}
 		check (false, "no such number");

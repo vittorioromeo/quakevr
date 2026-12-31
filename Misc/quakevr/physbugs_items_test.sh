@@ -17,6 +17,7 @@ one() { # <case> <lane> <map> <number> [<console commands first>]
 }
 one buzz 1 e1m1 1
 one wallgib 2 e1m1 2
+one board 3 e1m1 3
 wait
 for c in $CASES; do
     grep -aE "PASS|FAIL|ENGINE CRASH|_Error|TIMEOUT" "$OUT/$c.log" | sed "s/^/  $c: /"
