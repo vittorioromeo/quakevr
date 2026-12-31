@@ -67,6 +67,8 @@ void relinkEntity(seat::Seat& own, struct entity_s* e, int num, int type, int pi
 // entities (the tests).
 [[nodiscard]] int drawnCount(bool parts = false);
 [[nodiscard]] int leatherDrawn();
+// Whether an entity is a piece or the leather that relinkEntity added.
+[[nodiscard]] bool isArmour(const struct entity_s* e);
 // A junction entity's bones (VR_AliasBonePoses through agarmor::bonePoses).
 [[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices);
 

@@ -26,6 +26,9 @@
 #include "vr_profile.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_agarmor.hpp"
+#include "vr_beastarmour.hpp"
+#include "vr_render.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
 #include "r_passes.h"
@@ -223,10 +226,17 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
         {
             continue;
         }
+        if (agarmor::sourceOf(e) || beastarmour::isArmour(e))
+        {
+            continue; // an armoured enemy's plates and leather: under its body's disc
+        }
 
-        const float     scale = VR_EntityScale(e);
-        const glm::vec3 mins{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
-        const glm::vec3 maxs{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
+        // A body drawn on its rig is sized by its own model: the skinned copy's box is a safe one, 128 units wide.
+        const qmodel_t* source = render::sourceModel(e);
+        const qmodel_t& sized  = source ? *source : *e->model;
+        const float     scale  = VR_EntityScale(e);
+        const glm::vec3 mins{sized.mins[0], sized.mins[1], sized.mins[2]};
+        const glm::vec3 maxs{sized.maxs[0], sized.maxs[1], sized.maxs[2]};
         const float     width = za::max(maxs.x - mins.x, maxs.y - mins.y) * scale;
         if (width < 4.f)
         {
