@@ -197,6 +197,7 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	cu_client.set (&qfields::goalentity, cu_spot);
 	bi::setorigin (cu_client, E (cu_spot)->origin);
 	cu_client.set (&qfields::model, game::Str {});
+	cu_client.set (&qfields::modelindex, 0.0f); // QVR: (as our intermissions)
 	cu_client.set (&qfields::weaponmodel, game::Str {});
 	// need to get fog from any camera we jump to
 	qc::cu_fog_setFromEnt (cu_client, cu_spot);
@@ -210,9 +211,7 @@ void cu_move_players_to_intermission ()
 	G->other = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 	while (frame.turn () && (G->other != G->world))
 	{
-		// properly end all weapon firing states
-		G->other.set (&qfields::think, game::Fn (fnum::cu_player_run));
-		G->other.set (&qfields::nextthink, G->time);
+		// QVR: (our player, our weapons: none of Copper's firing states to end)
 		qc::cu_move_player_to_intermission (G->other, Ent (cu_spot));
 		G->other.set (&qfields::cu_lifetime_finished, G->time + 6.0f);
 		G->other = Ent (bi::find (G->other, fld::classname, QS ("player")).ofs ());

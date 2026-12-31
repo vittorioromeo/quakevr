@@ -149,6 +149,9 @@ constexpr const char* copperTbMods[] = {"copper", "dwell"};
 // Ours under Copper's rules too: the exploding boxes are our VR props (grabbed, thrown: our physics moves them, which
 // Copper's brush-model box does not survive: "SOLID_BSP without MOVETYPE_PUSH").
 constexpr const char* copperKeptOurs[] = {"misc_explobox", "misc_explobox2"};
+// Copper's under its rules although Quake VR has the monster: a map hurts its Shub-Niggurath by triggers and may let
+// her die without ending the game (Dwell's d1m9, d2m6), which ours, killed only by a telefrag, does not.
+constexpr const char* copperOwnedClashes[] = {"monster_oldone"};
 
 struct Ruleset
 {
@@ -218,7 +221,7 @@ constexpr Ruleset rulesets[] = {
      names(copperNotSignals),
      names(copperNotSignalPrefixes),
      {},
-     {},
+     names(copperOwnedClashes),
      nullptr,
      nullptr,
      names(copperExtraSignals),

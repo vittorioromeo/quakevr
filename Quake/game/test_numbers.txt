@@ -364,6 +364,10 @@ vr_pickup_test   29       vr_fgaim_test.cpp                 gripgrab, live: the 
 vr_pickup_test   30       vr_fgaim_test.cpp                 gripgrab, live: ..., the grip opened after the flick and closed again as the kit arrives
 vr_pickup_test   31       vr_fgaim_test.cpp                 gripgrab, live: a kit in the hand's reach gripped, the shelf kit it aims at left alone
 vr_pickup_test   32       vr_itemrespawn_test.cpp           a map's taken items come back at their places as they were, with their physics, in co-op, deathmatch and alone: knocked away, force-grabbed, carried; on a lift; the Megahealth's rot; each co-op rule (map e2m1; VR_ItemRespawnTest_Start; Misc/quakevr/item_respawn_test.sh)
+vr_pickup_test   33       vr_copperkeys_test.cpp            target2, target3 and target4 of a taken item and a killed monster, at once and after a delay: fired in a Copper map, not in another (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
+vr_pickup_test   34       vr_copperkeys_test.cpp            Copper's Shub-Niggurath: d1m9's four doors kill her and open the way out, through a save and a load; each of d2m6's ten dies of one blow; the game goes on (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
+vr_pickup_test   35       vr_copperkeys_test.cpp            Copper's Shub-Niggurath in Underdark Overbright's end: her death shows the ending, a press leads to the start map (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
+vr_pickup_test   36       vr_copperkeys_test.cpp            Copper's exits: d2m8's target_changelevel, udob6's exit closed until triggered, d1end's message after the statistics (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

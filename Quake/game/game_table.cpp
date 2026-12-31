@@ -2227,6 +2227,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
 	{"monster_vr_ogre", &game::entry<qc::monster_vr_ogre>},
 	{"VR_FoeGrab_LimbRip", &game::entry<qc::VR_FoeGrab_LimbRip>}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
+	QVR_TEST_FN("VR_CK_Count", game::entrySelf<qc::VR_CK_Count>), // (copperkeys: a test counter's use)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

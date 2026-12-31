@@ -1,0 +1,572 @@
+// vr_copperkeys_test.cpp -- what a map built for Copper asks of Quake VR's own monsters, items, keys and weapons, and of
+// Copper's Shub-Niggurath (vr_pickup_test 33 and up; Misc/quakevr/copperkeys_test.sh plays them in their maps):
+//   33 (any map) target2, target3 and target4 of a taken item and a killed monster, at once and after a `delay`: all fired
+//      in a Copper map, none of them in another.
+//   34 (d1m9) four doors shot open kill Shub (saved and loaded halfway), and the wall over the way out goes; (d2m6) each
+//      of its ten dies of one blow. Neither ends the game.
+//   35 (Underdark Overbright's end) her death shows the ending, a press leads to the start map.
+//   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob6) an exit
+//      closed until triggered; (d1end) an exit's message, a page after the statistics.
+// Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_consts.h"
+#include "decls/vr.h"
+#include "decls/base.h"
+#include "decls/combat.h"
+#include "decls/items.h"
+#include "decls/vr_util.h"
+#include "gview/vr_copperkeys_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "game_test.h"
+#include "console.h"
+#include "vr/vr_weapon_ids.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+using game::check;
+using game::Ent;
+using game::Str;
+namespace bi = game::bi;
+
+// the test's state (not saved: a test's run, which goes on after its own save and load)
+struct KeysState
+{
+	int scene = 0;
+	int step = 0;
+	float at = 0.0f; // the next step's time
+	Ent source {}; // what fires, of a case with a delay
+	int left = 0; // Shubs before; 1: on the way to another level
+	void (*map) (Ent) = nullptr; // the scene's steps in this map
+	float monsters = 0.0f;
+	char text[320] {};
+};
+KeysState ck;
+
+template <typename... A>
+void checkText (bool ok, const char* format, const A&... args)
+{
+	q_snprintf (ck.text, sizeof ck.text, format, args...);
+	check (ok, ck.text);
+}
+
+QG_VIEW& globals ()
+{
+	return game::glob<QG_VIEW> ();
+}
+
+Ent named (const char* targetname)
+{
+	return bi::find (globals ().world, fld::targetname, Str::engine (targetname));
+}
+
+Ent ofClass (const char* classname)
+{
+	return bi::find (globals ().world, fld::classname, Str::engine (classname));
+}
+
+void next (float wait)
+{
+	++ck.step;
+	ck.at = globals ().time + wait;
+}
+
+void begin ()
+{
+	qc::VR_Test_BeginFlags (Str::engine ("copperkeys"), qk::VR_TEST_LOUD);
+}
+
+void finish ()
+{
+	ck.step = 0;
+	qc::VR_Test_Verdict ();
+	Con_Printf ("copperkeys: scene over\n");
+	// (copperkeys_test.sh's next scene, its alias; elsewhere an unknown command)
+	bi::localcmd (Str::engine ("ck_next\n"));
+}
+
+// ---- 33: the targets
+
+constexpr const char* counters[] = {"vr_ck_1", "vr_ck_2", "vr_ck_3", "vr_ck_4"};
+
+void makeCounters ()
+{
+	for (const char* name : counters)
+	{
+		const Ent e = bi::spawn ();
+		e.set (&qfields::classname, Str::engine ("vr_ck_counter"));
+		e.set (&qfields::targetname, Str::engine (name));
+		e.set (&qfields::use, game::Fn (fnum::VR_CK_Count));
+	}
+}
+
+void clearCounters ()
+{
+	for (const char* name : counters)
+	{
+		named (name).set (&qfields::count, 0.0f);
+		named (name).set (&qfields::enemy, globals ().world);
+		named (name).set (&qfields::owner, globals ().world);
+	}
+}
+
+void giveTargets (Ent e, float delay, bool first)
+{
+	e.set (&qfields::target, first ? Str::engine (counters[0]) : Str {});
+	e.set (&qfields::cu_target2, Str::engine (counters[1]));
+	e.set (&qfields::cu_target3, Str::engine (counters[2]));
+	e.set (&qfields::cu_target4, Str::engine (counters[3]));
+	e.set (&qfields::delay, delay);
+	clearCounters ();
+}
+
+// each of its targets fired once (outside Copper's maps: only `target`), by the player
+void checkFired (Ent p, const char* what, bool first)
+{
+	const bool copper = qc::CU_Rules () != 0.0f;
+	const float n[] = {named (counters[0])->count,
+	                   named (counters[1])->count,
+	                   named (counters[2])->count,
+	                   named (counters[3])->count};
+	const float more = copper ? 1.0f : 0.0f;
+	checkText (n[0] == (first ? 1.0f : 0.0f) && n[1] == more && n[2] == more && n[3] == more,
+	           "%s: target, target2, target3 and target4 fired %g, %g, %g and %g times",
+	           what,
+	           n[0],
+	           n[1],
+	           n[2],
+	           n[3]);
+	if (!copper)
+		return;
+	checkText (named (counters[1])->enemy == p && named (counters[1])->owner == p,
+	           "%s: ... by the player, for our entities and for Copper's",
+	           what);
+}
+
+Ent giveItem (Ent p, const char* classname, float delay)
+{
+	p.set (&qfields::health, 50.0f);
+	p.set (&qfields::ammo_shells, 0.0f);
+	p.set (&qfields::armortype, 0.0f);
+	p.set (&qfields::armorvalue, 0.0f);
+	qc::VR_ItemUtil_EntDelItem (p, qk::IID_KEY1);
+	qc::VRSetEntWeapon (p, qk::cVR_MainHand, WID_FIST);
+	qc::VRSetMainHandGrabbingBit (p, 1.0f);
+	const Ent item = qc::VR_ITT_Spawn (Str::engine (classname), p->origin + glm::vec3 (0.0f, 0.0f, 8.0f), 0.0f);
+	giveTargets (item, delay, true);
+	return item;
+}
+
+Ent giveMonster (Ent p, float delay, bool first)
+{
+	QG_VIEW& g = globals ();
+	bi::makevectors (p->angles);
+	const Ent grunt = qc::VR_Test_Spawn (p, 0.0f, p->origin + g.v_forward * 80.0f, -1.0f);
+	if (grunt == g.world)
+	{
+		check (false, "a grunt spawned");
+		return grunt;
+	}
+	giveTargets (grunt, delay, first);
+	return grunt;
+}
+
+void kill (Ent p, Ent e)
+{
+	QG_VIEW& g = globals ();
+	const game::SelfScope scope (p);
+	// (as if something else had fired in Copper's code meanwhile)
+	g.cu_activator = g.world;
+	check (e != g.world && e->takedamage != 0.0f, "the grunt can be hurt");
+	qc::T_Damage (e, p, p, e->health + 20.0f);
+}
+
+void targetsStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+		{
+			makeCounters ();
+			constexpr const char* items[][2] = {{"item_health", "a health box taken"},
+			                                    {"item_key1", "a key taken"},
+			                                    {"weapon_supershotgun", "a weapon taken"},
+			                                    {"item_armor1", "armour taken"}};
+			for (const auto& it : items)
+			{
+				const Ent item = giveItem (p, it[0], 0.0f);
+				g.cu_activator = g.world;
+				qc::VR_ITT_Touch (p, item);
+				checkFired (p, it[1], true);
+			}
+			ck.source = giveItem (p, "item_health", 0.5f);
+			qc::VR_ITT_Touch (p, ck.source);
+			check (named (counters[0])->count == 0.0f && named (counters[3])->count == 0.0f,
+			       "an item with a delay taken: nothing fired yet");
+			next (0.8f);
+			return;
+		}
+		case 2:
+			checkFired (p, "an item with a delay, after it", true);
+			ck.source = giveMonster (p, 0.0f, true);
+			next (0.5f); // (on its feet first)
+			return;
+		case 3:
+			kill (p, ck.source);
+			checkFired (p, "a monster killed", true);
+			ck.source = giveMonster (p, 0.0f, false);
+			next (0.5f);
+			return;
+		case 4:
+			kill (p, ck.source);
+			checkFired (p, "a monster killed, no target of its own", false);
+			ck.source = giveMonster (p, 0.5f, true);
+			next (0.5f);
+			return;
+		case 5:
+			kill (p, ck.source);
+			next (0.8f);
+			return;
+		case 6:
+			checkFired (p, "a monster with a delay, after it", true);
+			finish ();
+			return;
+	}
+}
+
+// ---- 34: Shub
+
+int shubs ()
+{
+	int n = 0;
+	for (Ent e = ofClass ("monster_oldone"); e != globals ().world;
+	     e = bi::find (e, fld::classname, Str::engine ("monster_oldone")))
+		++n;
+	return n;
+}
+
+bool gameOn ()
+{
+	QG_VIEW& g = globals ();
+	return g.intermission_running == 0.0f && g.cu_intermission == 0.0f;
+}
+
+void use (Ent e, Ent by)
+{
+	QCPP_VM ();
+	QG_VIEW& g = globals ();
+	const game::SelfScope scope (e);
+	g.other = by;
+	g.activator = by;
+	g.cu_activator = by;
+	QCALLD (e->use);
+}
+
+// a player's shot opens a tentacle's door: it hurts her
+void shootDoor (Ent p, const char* name)
+{
+	const Ent door = named (name);
+	checkText (door != globals ().world && door->takedamage != 0.0f, "%s can be shot", name);
+	const game::SelfScope scope (p);
+	qc::T_Damage (door, p, p, door->health + 1.0f);
+}
+
+Ent wayOut ()
+{
+	QG_VIEW& g = globals ();
+	for (Ent e = named ("oldoneded"); e != g.world; e = bi::find (e, fld::targetname, Str::engine ("oldoneded")))
+	{
+		if (e->classname == Str::engine ("func_wall"))
+			return e;
+	}
+	return g.world;
+}
+
+void d1m9Step (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+			check (shubs () == 1, "d1m9 has its Shub-Niggurath");
+			check (wayOut () != g.world && wayOut ()->solid == qk::SOLID_BSP, "a wall closes the way out");
+			ck.monsters = g.killed_monsters;
+			shootDoor (p, "tent1");
+			next (3.0f);
+			return;
+		case 2:
+			check (shubs () == 1, "one door: she lives");
+			shootDoor (p, "tent2");
+			next (3.0f);
+			return;
+		case 3:
+			// (the rest from a loaded game)
+			bi::localcmd (Str::engine ("save copperkeys_shub\nload copperkeys_shub\n"));
+			next (1.5f);
+			return;
+		case 4:
+			check (shubs () == 1 && wayOut ()->solid == qk::SOLID_BSP,
+			       "two doors, saved and loaded: she lives, the way out closed");
+			shootDoor (p, "tent3");
+			next (3.0f);
+			return;
+		case 5:
+			check (shubs () == 1, "three doors: she lives");
+			shootDoor (p, "tent4");
+			next (4.0f);
+			return;
+		case 6:
+			check (shubs () == 0, "four doors: she is dead");
+			check (wayOut ()->solid == qk::SOLID_NOT, "... and the wall over the way out is gone");
+			checkText (g.killed_monsters == ck.monsters + 1.0f, "... one kill more (%g, was %g)", g.killed_monsters, ck.monsters);
+			check (gameOn () && p->takedamage != 0.0f && p->movetype == qk::MOVETYPE_WALK, "... the game goes on");
+			finish ();
+			return;
+	}
+}
+
+void d2m6Step (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+			ck.left = shubs ();
+			checkText (ck.left == 10, "d2m6 has %d Shub-Nigguraths (10)", ck.left);
+			ck.monsters = g.killed_monsters;
+			next (0.0f);
+			return;
+		case 2:
+			for (Ent e = ofClass ("monster_oldone"); e != g.world;
+			     e = bi::find (e, fld::classname, Str::engine ("monster_oldone")))
+			{
+				check (static_cast<bool> (e->use), "a trigger hurts her");
+				if (e->use)
+					use (e, p);
+			}
+			next (4.0f);
+			return;
+		case 3:
+			checkText (shubs () == 0 && g.killed_monsters == ck.monsters + ck.left,
+			           "each dies of it: %d left, %g kills",
+			           shubs (),
+			           g.killed_monsters - ck.monsters);
+			check (gameOn (), "... the game goes on");
+			finish ();
+			return;
+	}
+}
+
+// ---- 35: the endings
+
+// a press of the player's
+void press (Ent p)
+{
+	const game::SelfScope scope (p);
+	p.set (&qfields::button0, 1.0f);
+	qc::IntermissionThink (p);
+}
+
+// ... which leads to another level: this one's verdict first (the test's counts are the level's)
+void pressToLeave (Ent p)
+{
+	qc::VR_Test_Verdict ();
+	press (p);
+	ck.left = 1;
+	next (3.0f);
+}
+
+void checkArrived (const char* map)
+{
+	QG_VIEW& g = globals ();
+	checkText (g.mapname == Str::engine (map) && gameOn (), "a press: the map it leads to (%s, %s)", g.mapname.c_str (), map);
+	finish ();
+}
+
+void endStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+		{
+			const Ent shub = ofClass ("monster_oldone");
+			check (shub != g.world && shub->use, "Underdark Overbright's end has its Shub-Niggurath");
+			if (shub == g.world || !shub->use)
+			{
+				finish ();
+				return;
+			}
+			// (the four runes in hand: her death takes them, and the way is not to the four runes' text)
+			g.serverflags = 15.0f;
+			use (shub, p);
+			next (3.0f);
+			return;
+		}
+		case 2:
+		case 3:
+			checkText (shubs () == 1 && gameOn (), "%d blows: she lives", ck.step - 1);
+			use (ofClass ("monster_oldone"), p);
+			next (ck.step == 3 ? 12.0f : 3.0f);
+			return;
+		case 4:
+			check (shubs () == 0, "the third blow: she is dead");
+			checkText (!gameOn () && g.intermission_running != 0.0f && p->movetype == qk::MOVETYPE_NONE,
+			           "... the ending is shown (stage %g)",
+			           g.intermission_running);
+			checkText (g.serverflags == 0.0f, "... the runes are used up (%g)", g.serverflags);
+			pressToLeave (p);
+			return;
+		case 5:
+			checkArrived ("start");
+			return;
+	}
+}
+
+void changelevelStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	switch (ck.step)
+	{
+		case 1:
+		{
+			const Ent e = named ("theend2");
+			check (e != g.world && e->use, "d2m8 has its target_changelevel");
+			use (e, p);
+			next (4.0f);
+			return;
+		}
+		case 2:
+			checkText (g.intermission_running == 1.0f && p->movetype == qk::MOVETYPE_NONE,
+			           "used: the intermission (stage %g)",
+			           g.intermission_running);
+			pressToLeave (p);
+			return;
+		case 3:
+			checkArrived ("d2m9");
+			return;
+	}
+}
+
+void walkInto (Ent p, Ent trigger)
+{
+	QCPP_VM ();
+	QG_VIEW& g = globals ();
+	const game::SelfScope scope (trigger);
+	g.other = p;
+	g.activator = p;
+	QCALLD (trigger->touch);
+}
+
+void closedExitStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent out = ofClass ("trigger_changelevel");
+	switch (ck.step)
+	{
+		case 1:
+		{
+			check (out != g.world && out->solid == qk::SOLID_NOT, "udob6's exit is closed");
+			const Ent boss = bi::spawn ();
+			boss.set (&qfields::classname, Str::engine ("vr_ck_boss"));
+			boss.set (&qfields::target, out->targetname);
+			const game::SelfScope scope (boss);
+			g.activator = p;
+			qc::SUB_UseTargets ();
+			next (0.5f);
+			return;
+		}
+		case 2:
+			check (out->solid == qk::SOLID_TRIGGER, "its boss dead: open");
+			walkInto (p, out);
+			next (4.0f);
+			return;
+		case 3:
+			checkText (g.intermission_running == 1.0f, "taken: the intermission (stage %g)", g.intermission_running);
+			pressToLeave (p);
+			return;
+		case 4:
+			checkArrived ("start");
+			return;
+	}
+}
+
+void messageStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent out = ofClass ("trigger_changelevel");
+	switch (ck.step)
+	{
+		case 1:
+			check (out != g.world && bi::strlen (out->message) > 100.0f, "d1end's exit has its text");
+			walkInto (p, out);
+			next (4.0f);
+			return;
+		case 2:
+			checkText (g.intermission_running == 1.0f, "taken: the statistics (stage %g)", g.intermission_running);
+			checkText (bi::strlen (g.MG_intermissiontext) > 100.0f, "... its text waits for a press");
+			press (p);
+			next (2.0f);
+			return;
+		case 3:
+			checkText (g.intermission_running == 2.0f && g.MG_intermissiontext == Str {},
+			           "a press: the text (stage %g)",
+			           g.intermission_running);
+			pressToLeave (p);
+			return;
+		case 4:
+			checkArrived ("start");
+			return;
+	}
+}
+} // namespace
+
+namespace qc
+{
+// a counter's use: how often, and who fired it for our entities and for Copper's
+void VR_CK_Count (Ent self)
+{
+	QG_VIEW& g = globals ();
+	self.set (&qfields::count, self->count + 1.0f);
+	self.set (&qfields::enemy, g.activator);
+	self.set (&qfields::owner, g.cu_activator);
+}
+
+void VR_CopperKeysTest_Start (Ent, float ask)
+{
+	begin ();
+	ck = {};
+	ck.scene = (int)ask;
+	ck.map = globals ().mapname == Str::engine ("d2m6")    ? d2m6Step
+	         : globals ().mapname == Str::engine ("d2m8")  ? changelevelStep
+	         : globals ().mapname == Str::engine ("udob6") ? closedExitStep
+	         : globals ().mapname == Str::engine ("d1end") ? messageStep
+	         : ck.scene == 33                              ? targetsStep
+	         : ck.scene == 34                              ? d1m9Step
+	                                                       : endStep;
+	next (0.0f);
+}
+
+void VR_CopperKeysTest_Frame ()
+{
+	QG_VIEW& g = globals ();
+	const Ent p = ofClass ("player");
+	if (ck.step == 0 || p == g.world)
+		return;
+	if (ck.left != 0 && g.time + 5.0f < ck.at)
+	{
+		// (the next level, whose time starts over)
+		ck.left = 0;
+		ck.at = g.time + 1.0f;
+		begin ();
+	}
+	if (g.time >= ck.at)
+		ck.map (p);
+}
+} // namespace qc
+
+#endif // QVR_TESTS

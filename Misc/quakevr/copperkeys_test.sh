@@ -1,0 +1,53 @@
+#!/bin/bash
+# copperkeys_test.sh <agent> [game...] -- what maps built for Copper ask of our monsters, items, keys and weapons, and of
+# Copper's Shub-Niggurath and exits (vr_pickup_test 33 and up, vr_copperkeys_test.cpp), each in a map that needs it:
+# Dwell's, Underdark Overbright's, Ancient, and e1m1 (not a Copper map: nothing changed there). Five games side by side.
+# Needs Dwell v2.2 in the test base and the two packages copper_custom_setup.py installs. Ends "copperkeys: N passed, M failed".
+AGENT=${1:?agent}
+shift
+source "$(dirname "$0")/qvrtest.sh"
+OUT="$TREE/scratch/copperkeys"; mkdir -p "$OUT"
+LANE0=${QVR_LANE:-7}
+ONLY=" $* "
+games=()
+one() { # <game> <lane> <campaign or -> <map>:<test>...
+    [ "$ONLY" != "  " ] && [[ "$ONLY" != *" $1 "* ]] && return
+    local name=$1 lane=$((LANE0 * 10 + $2)) s="developer 0;sv_random_seed 7;skill 1;coop 0;deathmatch 0;maxplayers 1" c i=0
+    # (a scene ends with ck_next: the alias of the next one. A script's own wait would hold the scenes' level changes back.
+    # quakevr/*.cfg is git-ignored; the engine's wait is one frame, and only run.sh expands a script's waitN)
+    local cfg=$TREE/quakevr/copperkeys_$name.cfg
+    echo 'alias w10 "wait;wait;wait;wait;wait;wait;wait;wait;wait;wait"' > "$cfg"
+    echo 'alias wait60 "w10;w10;w10;w10;w10;w10"' >> "$cfg"
+    if [ "$3" != - ]; then
+        s="$s;vr_campaign_native $3;wait60;skill 1"
+    else
+        python -I "$TREE/Misc/quakevr/copper_custom_setup.py" "$KIT/bases/$AGENT/qbase.lane$lane" > "$OUT/$name.setup.log" 2>&1
+    fi
+    shift 3
+    games+=("$name:$#")
+    for c in "$@"; do
+        # (Underdark Overbright's end by a level change from its udob1: `map end` is id's)
+        local map="map ${c%:*}"; [ "${c%:*}" = end ] && map="map udob1;wait60;changelevel end"
+        i=$((i + 1))
+        echo "alias ck$i \"$map;wait60;echo copperkeys: map ${c%:*};vr_ruleset_info;god;notarget;alias ck_next ck$((i + 1));vr_pickup_test ${c#*:}\"" >> "$cfg"
+    done
+    echo "alias ck$((i + 1)) \"echo copperkeys: done\"" >> "$cfg"
+    QVR_LANE=$lane bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-nomapindex -noaddons" -Timeout 240 -QuitOn "^copperkeys: done" \
+        -Script "$s;exec copperkeys_$name.cfg;ck1" \
+        -Filter "^copperkeys|Ruleset:|ENGINE CRASH|Host_Error|SV_Error|exit=" > "$OUT/$name.log" 2>&1 &
+}
+one targets 1 - ancient:33 udob6:36
+one stock 2 - e1m1:33
+one shub 3 dwell d1m9:34 d2m6:34
+one exits 4 dwell d2m8:36 d1end:36
+one ending 5 - end:35
+wait
+for g in "${games[@]}"; do
+    log=$OUT/${g%:*}.log
+    grep -aE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log" | sed "s/^/  ${g%:*}: /"
+    n=$(grep -ac "^copperkeys: scene over" "$log")
+    bad=$(grep -acE "FAIL|ENGINE CRASH|_Error|TIMEOUT" "$log")
+    ok=$(grep -aoE "^copperkeys: [0-9]+ passed" "$log" | awk '{ s += $2 } END { print s + 0 }')
+    check $([ "$n" = "${g#*:}" ] && [ "$bad" = 0 ] && echo 1 || echo 0) "${g%:*}: $n of ${g#*:} scenes, $ok checks passed"
+done
+verdict; exit $fail

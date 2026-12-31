@@ -283,6 +283,10 @@ void VR_FgAimTest_Frame ();
 // (vr_itemrespawn_test.cpp: vr_pickup_test 32; C++ only, no table line)
 void VR_ItemRespawnTest_Start (game::Ent);
 void VR_ItemRespawnTest_Frame ();
+// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 38; the last two C++ only, no table line)
+void VR_CK_Count (game::Ent self);
+void VR_CopperKeysTest_Start (game::Ent, float);
+void VR_CopperKeysTest_Frame ();
 float VR_Forcegrab_Flicked (game::Ent self, float, game::Ent);
 void VR_Forcegrab_Restore (game::Ent);
 float VR_Forcegrab_FlatFree (game::Ent self, float);
@@ -2820,6 +2824,7 @@ float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
 void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
 int VR_CU_PostHits (); // (its count: the systems test)
+void VR_CU_Intermission (float, float, game::Str); // (C++ only, no table line)
 void CU_WorldSpawn (game::Ent self);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();

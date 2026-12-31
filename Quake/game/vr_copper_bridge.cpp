@@ -80,6 +80,17 @@ int VR_CU_PostHits ()
 	return cuPostHits.value ();
 }
 
+// Copper's intermission is our player's (client.cpp's IntermissionThink leaves it): its stage, until when a press does
+// nothing, and the map it leads to.
+void VR_CU_Intermission (float stage, float until, game::Str nextMap)
+{
+	QCPP_VM ();
+	G->cu_intermission = stage; // (Copper's screen shake asks it)
+	G->intermission_running = stage;
+	G->intermission_exittime = until;
+	G->nextmap = nextMap;
+}
+
 // vr_copper_bridge.qc:46
 void CU_WorldSpawn (Ent self)
 {
