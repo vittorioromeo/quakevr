@@ -964,6 +964,10 @@ void startTest()
 void window_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
+    if (!ZA_STRCMP(sub, "toggle"))
+    {
+        sub = win.open ? "close" : "open";
+    }
     if (!ZA_STRCMP(sub, "open"))
     {
         openWindow();
@@ -975,17 +979,6 @@ void window_f()
     else if (!ZA_STRCMP(sub, "test"))
     {
         startTest();
-    }
-    else if (!ZA_STRCMP(sub, "toggle"))
-    {
-        if (win.open)
-        {
-            closeWindowByPlayer();
-        }
-        else
-        {
-            openWindow();
-        }
     }
     else
     {

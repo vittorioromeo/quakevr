@@ -2374,6 +2374,10 @@ void startTest()
 void window_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
+    if (!ZA_STRCMP(sub, "toggle"))
+    {
+        sub = win.open ? "close" : "open";
+    }
     if (!ZA_STRCMP(sub, "open"))
     {
         openWindow();
@@ -2401,17 +2405,6 @@ void window_f()
     else if (!ZA_STRCMP(sub, "strip"))
     {
         startStrip(Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "motion")); // (reloadstudio6: `strip motion`, in motion)
-    }
-    else if (!ZA_STRCMP(sub, "toggle"))
-    {
-        if (win.open)
-        {
-            closeWindow();
-        }
-        else
-        {
-            openWindow();
-        }
     }
     else
     {
