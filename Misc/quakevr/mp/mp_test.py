@@ -1966,10 +1966,13 @@ def split_lifecycle(s):
     a.start()
     a.cmd("disconnect; name ABCDEFGHIJKLMNO; maxplayers 2; listen 1; coop 1; deathmatch 0; map e1m1")
     a.wait(r"mp_event: .*joined map=e1m1", 120)
-    for command in ("vr_netmove_selftest", "vr_netsnap_selftest"):
+    for command, verdict in (("vr_netmove_selftest", "vr_netmove_selftest"),
+                             ("vr_netsnap_selftest", "vr_netsnap_selftest"),
+                             ("vr_net_reliable_test cleanup", "weapon_cleanup"),
+                             ("vr_rigseq_status test", "rigseq_owner")):
         start = a.mark()
         a.cmd(command)
-        _, result = a.wait(command + r": \d+ passed, \d+ failed", 10, start)
+        _, result = a.wait(verdict + r": \d+ passed, \d+ failed", 10, start)
         s.check(command, ", 0 failed" in result, result)
     a.cmd("seat_fill 3")
     report = split_joined(a, 2)
