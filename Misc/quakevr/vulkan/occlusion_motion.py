@@ -62,7 +62,7 @@ def hall(reference):
         return f"vr_mock_camera 0 1.65 3 0 {yaw}"
 
     # r_perf_off does NOT bypass VR_AliasShown's frustum test. A nonmatching
-    # drawn-moves filter disables that path via R_AliasTransformAheadOn, even
+    # drawn-moves filter disables that path via R_AliasTransformsUnlogged, even
     # in the buggy build. Do not have a watch active during any gear probe.
     # Hide hands and held parts only. Leave the unposed wrist gadget and hip
     # holsters in the list, with enough bricks to enter the early cull.

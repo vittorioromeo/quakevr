@@ -40,8 +40,7 @@ struct r_view_s;    // (r_passes.h)
 #define QVR_SSBO_BINDING_BARRELMASK 15
 #define QVR_SSBO_BINDING_HUMMASK    4
 
-// johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's; aliaspool2: vr_aliasprep.cpp
-// keeps the ones run ahead)
+// johnfitz's struct for passing lerp information to drawing functions (was r_alias.c's)
 typedef struct
 {
     short  pose1;
@@ -401,21 +400,8 @@ extern "C"
     void VR_AnimSmoothKeepClear(void);
     int  VR_AnimSmoothKeep(int channel, int first, int count);
     int  VR_AnimSmoothReplay(int channel, int kept, int count, int newbatch);
-    // aliaspool (vr_aliasprep.cpp, vr_alias_jobs): R_DrawAliasModels' list run ahead on the job pool (Begin), the model
-    // being set up now (Select: its index, -1 none), done (End); a batch's instance rows into vr_alias_rows_hash
-    void VR_AliasPrepBegin(entity_t** ents, int count);
-    void VR_AliasPrepSelect(int index);
-    void VR_AliasPrepEnd(void);
     int  VR_DrawnLerpWatching(void); // vr_drawnlerp_watch needs samples of hidden models too
-    // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
-    // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
-    // VR_AliasTransformChecked) with the one worked out on the main thread
-    int VR_AliasTransformTake(const entity_t* e, const entity_t** after, const lerpdata_t** lerpdata, const float** matrix);
-    void VR_AliasTransformChecked(int same);
-    // (r_alias.c) the run-ahead's transform step, on a job thread (st: a copy of id's state; false: not for this one);
-    // whether it may run this list (main thread)
-    qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
-    qboolean R_AliasTransformAheadOn(void);
+    // A batch's instance rows into vr_alias_rows_hash (vr_aliasprep.cpp).
     // (`posed`: a posed batch's entities, their bones hashed too; the batch's swing rows always)
     void VR_AliasRowsHash(const void*            rows,
                           int                    stride,

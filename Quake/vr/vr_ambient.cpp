@@ -28,7 +28,6 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
-#include "vr_aliasprep.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_mem.hpp"
 #include "vr_evict.hpp"
@@ -2061,8 +2060,7 @@ float           gridCacheCell       = 0.f; // (another spacing: the entries' cel
 
 // The entity's light from the grid this frame; null when the grid is off or has nothing for it (the old way, then).
 void gridCacheWorldCheck();
-void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck);
-bool gridTakeAhead(const entity_t* e, GridCached& c);
+void gridAdvance(const entity_t* e, GridCached& c);
 
 [[nodiscard]] const GridCached* gridLight(const entity_t* e)
 {
@@ -2078,10 +2076,7 @@ bool gridTakeAhead(const entity_t* e, GridCached& c);
     {
         return entry->valid ? entry : nullptr;
     }
-    if (!gridTakeAhead(e, *entry))
-    {
-        gridAdvance(e, *entry, true);
-    }
+    gridAdvance(e, *entry);
 
     const za::SizeT before = gridCache.size();
     evictStale(gridCache, 2048, 100, host_framecount, gridEviction);
@@ -2092,7 +2087,7 @@ bool gridTakeAhead(const entity_t* e, GridCached& c);
     return entry->valid ? entry : nullptr;
 }
 
-// The entries made for another world (or grid spacing) dropped: gridLight's, and gridPrepBegin's before the pool.
+// The entries made for another world (or grid spacing) dropped.
 void gridCacheWorldCheck()
 {
     if (cl.worldmodel != gridCacheWorld || worldGeneration() != gridCacheGeneration || grid.cell != gridCacheCell)
@@ -2107,9 +2102,8 @@ void gridCacheWorldCheck()
 }
 
 // gridLight's step for one entity: its entry `c` (not this frame's yet) read for this frame. Reads only `e`, the view,
-// the grid, the world and the frame's light styles; writes only `c` (run ahead on the job pool: aliasprep, `mayCheck`
-// false: r_perf_off 4096's check counts as it goes, so it runs here only).
-void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
+// the grid, the world and the frame's light styles; writes only `c`.
+void gridAdvance(const entity_t* e, GridCached& c)
 {
     {
         const bool      view = e == &cl.viewent || VR_IsViewEntity(e);
@@ -2124,7 +2118,7 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
                            c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                              lighting::lightContrast() + lighting::capKey() * 65536.f;
         c.frame          = host_framecount;
-        const bool       check  = mayCheck && again && (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
+        const bool       check  = again && (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
         const GridCached before = check ? c : GridCached{};
         if (again && !check)
         {
@@ -2217,71 +2211,6 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
             }
         }
     }
-}
-
-// aliaspool (vr_alias_jobs): an entity's grid reading run ahead on the job pool from its entry then (startFrame: that
-// entry's frame), from where it reads (at, anchor: gridPoint's); taken when gridLight is called for it unchanged
-struct GridAhead
-{
-    bool       ok{false};
-    int        startFrame{-1};
-    glm::vec3  at{0.f}, anchor{0.f};
-    GridCached state;
-};
-struct GridAheadScratch
-{
-    za::Vector<GridAhead> ahead; // by the R_DrawAliasModels list's order (aliasprep's slots)
-    auto                  members()
-    {
-        return qvr::mem::list(ahead);
-    }
-};
-mem::Scratch<GridAheadScratch> gridAheadScratch{
-    "light grid ahead"}; // seat-shared: one R_DrawAliasModels list at a time (main thread)
-
-// Where e reads the grid from (gridPoint's at and anchor, before the open point)
-void gridFrom(const entity_t* e, glm::vec3& at, glm::vec3& anchor)
-{
-    float origin[3];
-    VR_AliasLightOrigin(e, origin);
-    at     = glm::vec3{origin[0], origin[1], origin[2]};
-    anchor = geom::vec(r_refdef.vieworg);
-}
-
-bool gridTakeAhead(const entity_t* e, GridCached& c)
-{
-    za::Vector<GridAhead>& ahead = gridAheadScratch.ahead;
-    const int              slot  = aliasprep::slotOf(e);
-    if (slot < 0 || static_cast<za::SizeT>(slot) >= ahead.size())
-    {
-        return false;
-    }
-    GridAhead& a = ahead[static_cast<za::SizeT>(slot)];
-    glm::vec3  at, anchor;
-    gridFrom(e, at, anchor);
-    if (!a.ok || a.startFrame != c.frame || at != a.at || anchor != a.anchor)
-    {
-        return false;
-    }
-    a.ok = false;
-    if (aliasprep::checking())
-    {
-        gridAdvance(e, c, true);
-        const GridCached& k = a.state;
-        aliasprep::checked(aliasprep::Part::Grid,
-                           c.frame == k.frame && c.valid == k.valid && c.point == k.point && c.seenAt == k.seenAt &&
-                               c.cell == k.cell && c.seen == k.seen && c.settings == k.settings &&
-                               ZA_MEMCMP(&c.read, &k.read, sizeof(GridRead)) == 0 &&
-                               ZA_MEMCMP(&c.cube, &k.cube, sizeof(Cube)) == 0 && c.fadeLevel == k.fadeLevel &&
-                               ZA_MEMCMP(&c.fadeCube, &k.fadeCube, sizeof(Cube)) == 0 && c.drawnLevel == k.drawnLevel &&
-                               ZA_MEMCMP(&c.drawnCube, &k.drawnCube, sizeof(Cube)) == 0 && c.openOk == k.openOk &&
-                               c.rawAt == k.rawAt && c.rawAnchor == k.rawAnchor && c.openAt == k.openAt &&
-                               c.readFrame == k.readFrame && c.readKey == k.readKey);
-        return true;
-    }
-    c = a.state;
-    aliasprep::taken(aliasprep::Part::Grid);
-    return true;
 }
 
 // Show Light Probes (vr_model_light_grid_show): each probe within GRID_SHOW_REACH of `at` as a cross, the colour white
@@ -2725,41 +2654,6 @@ void gridWalk_f()
 unsigned long long ambient::lightKey(const qmodel_t* world)
 {
     return lightKeyOf(world);
-}
-
-bool ambient::gridPrepBegin(za::SizeT count)
-{
-    za::Vector<GridAhead>& ahead = gridAheadScratch.ahead;
-    ahead.clear();
-    if (vr_model_light_grid.value == 0.f || !cl.worldmodel || !cl.worldmodel->lightdata || !gridReady() ||
-        (r_perf_mask & 4096))
-    {
-        return false; // (off; or r_perf_off 4096's check, which counts as it goes)
-    }
-    gridCacheWorldCheck(); // (what gridLight does first, on the main thread)
-    (void)gridReadKey();   // (taken once a frame)
-    ahead.resize(count);
-    return true;
-}
-
-void ambient::gridPrepEntity(za::SizeT slot, const entity_t* e)
-{
-    GridAhead& a = gridAheadScratch.ahead[slot];
-    a.ok         = false;
-    if (!e || !e->model || (e->model->flags & MOD_FBRIGHTHACK))
-    {
-        return;
-    }
-    const auto found = gridCache.find(e); // (read only: the main thread waits at the join)
-    a.state          = found != gridCache.end() ? found->second : GridCached{};
-    a.startFrame     = a.state.frame;
-    if (a.startFrame == host_framecount)
-    {
-        return;
-    }
-    gridFrom(e, a.at, a.anchor);
-    gridAdvance(e, a.state, false);
-    a.ok = true;
 }
 
 namespace
