@@ -84,9 +84,14 @@ struct Capture
 mem::Device<Capture> capture;
 } // namespace
 
+bool refused()
+{
+    return COM_CheckParm("-nomic") != 0;
+}
+
 SDL_AudioDeviceID openCapture(const char* device, const SDL_AudioSpec* want, SDL_AudioSpec* have, int allowedChanges)
 {
-    if (COM_CheckParm("-nomic"))
+    if (refused())
     {
         SDL_SetError("-nomic");
         return 0;
