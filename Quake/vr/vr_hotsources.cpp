@@ -19,6 +19,7 @@
 #include "render.h"
 
 #include "vr_mem.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_walltorch.hpp"
 
@@ -68,7 +69,7 @@ void add(const qmodel_t*  model,
          Track&           track,
          const double     now)
 {
-    const Kind kind = kindOf(name);
+    const Kind kind = model ? modelmeta::get(model).hotKind : kindOf(name); // (kept: asked of all in sight each frame)
     if (kind == Kind::None || (kind == Kind::Torch && (frame < 1 || frame > TORCH_LIT_MOST)))
     {
         return;
