@@ -4,7 +4,7 @@
 
 #if VORBIS_HAVE_STB
 /* QVR: stb_vorbis reads the stream's part of its file itself (a pak's
- * entry, a rerelease's file in place) through FS_* (vr/vr_stb_vorbis.c) */
+ * entry, a rerelease's file in place) through FS_* (vr/stb_vorbis.c) */
 static qboolean S_VORBIS_OpenStb (snd_stream_t *stream, vorbis_stream_t *vs)
 {
 	stb_vorbis_info info;

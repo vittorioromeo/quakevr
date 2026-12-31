@@ -1,8 +1,10 @@
-// vr_stb_vorbis.c -- stb_vorbis (external/stb_vorbis, unmodified) reading its track through the engine's FS_*
+// stb_vorbis.c -- stb_vorbis (external/stb_vorbis, unmodified) reading its track through the engine's FS_*
 // (common.h), which stop at the file's end inside its PAK: with stdio's own calls it ran on into whatever lies behind
 // the track. snd_vorbis.c takes its declarations with the same FILE.
+// The file's name is the vendored one's: the Quest's profile (Android/quakevr.profdata) keeps a static function under the
+// name of the file it is compiled in, and the decoder's are all static.
 
-// (every header stb_vorbis.c includes, before its file calls are mapped)
+// (the headers stb_vorbis.c includes, before its file calls are mapped; its malloc.h and alloca.h name none of them)
 #include <assert.h>
 #include <limits.h>
 #include <math.h>
