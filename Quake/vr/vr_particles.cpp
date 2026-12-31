@@ -2875,10 +2875,11 @@ struct FirstEye
 {
     glm::mat4 viewProjection;
     glm::vec3 at, forward;
+    int       seat;
 };
 [[nodiscard]] FirstEye firstEye(const r_view_t& v)
 {
-    FirstEye e{{}, geom::vec(v.origin[0]), geom::vec(v.axes[0])};
+    FirstEye e{{}, geom::vec(v.origin[0]), geom::vec(v.axes[0]), v.seat};
     static_assert(sizeof(e.viewProjection) == sizeof(v.viewproj[0]));
     ZA_MEMCPY(&e.viewProjection[0][0], v.viewproj[0], sizeof(v.viewproj[0]));
     return e;
@@ -2918,21 +2919,28 @@ struct FirstEye
     return area / screen;
 }
 
-// Whether this frame's particles are drawn at half size (vr_particle_halfres): decided in its first view, for every
-// view (the eyes alike), when they would cover enough of it to pay for blending them in (and clearing their
-// target): from a view and a half of them, until under one.
-bool halfRes      = false;
-int  halfResFrame = -1;
+// A choice made once a frame for all of a seat's own views, in the first of them (gather: a view through a gate, drawn
+// before them, and a still take no part). The last frame's stays for the next one's threshold.
+struct FrameChoice
+{
+    bool on{false};
+    int  frame{-1};
+};
+FrameChoice halfRes[MAX_SPLITSEATS], reverseOrder[MAX_SPLITSEATS]; // seat-shared: one a seat, by the view's
 
+// Whether this frame's particles are drawn at half size (vr_particle_halfres): for every view (the eyes alike), when
+// they would cover enough of the first one to pay for blending them in (and clearing their target): from a view and a
+// half of them, until under one.
 [[nodiscard]] bool halfResThisFrame(const gfx::ParticleSplit& split, const FirstEye& eye)
 {
-    if (halfResFrame != host_framecount)
+    FrameChoice& c = halfRes[eye.seat];
+    if (c.frame != host_framecount)
     {
-        halfResFrame          = host_framecount;
-        const float threshold = halfRes ? 1.f : 1.5f;
-        halfRes = vr_particle_halfres_force.value != 0.f || largeCover(split, eye, threshold) >= threshold;
+        c.frame               = host_framecount;
+        const float threshold = c.on ? 1.f : 1.5f;
+        c.on = vr_particle_halfres_force.value != 0.f || largeCover(split, eye, threshold) >= threshold;
     }
-    return halfRes;
+    return c.on;
 }
 
 // How many times over this frame's particles cover the view: each one's square (its middle's, not its streak) where
@@ -2971,31 +2979,28 @@ int  halfResFrame = -1;
     return area / (width * height);
 }
 
-// Whether this frame's particles are composited in reverse order, skipping what is hidden (vr_particle_saturate):
-// decided in its first view, for every view, when all of them would cover enough of it to pay for the target's clear,
-// the opaque marks and the blend into the scene: from vr_particle_saturate_cover views of them, until under two thirds
-// of that (0: always).
-bool reverseOrder      = false;
-int  reverseOrderFrame = -1;
-
+// Whether this frame's particles are composited in reverse order, skipping what is hidden (vr_particle_saturate): for
+// every view, when all of them would cover enough of the first one to pay for the target's clear, the opaque marks and
+// the blend into the scene: from vr_particle_saturate_cover views of them, until under two thirds of that (0: always).
 [[nodiscard]] bool reverseOrderThisFrame(const gfx::ParticleSplit& split, const FirstEye& eye)
 {
     if (vr_particle_saturate.value == 0.f)
     {
         return false;
     }
-    if (reverseOrderFrame != host_framecount)
+    FrameChoice& c = reverseOrder[eye.seat];
+    if (c.frame != host_framecount)
     {
-        reverseOrderFrame     = host_framecount;
+        c.frame               = host_framecount;
         const float from      = za::max(0.f, vr_particle_saturate_cover.value);
-        const float threshold = reverseOrder ? from * (2.f / 3.f) : from;
-        reverseOrder          = threshold <= 0.f || screenCover(split, eye, threshold) >= threshold;
+        const float threshold = c.on ? from * (2.f / 3.f) : from;
+        c.on                  = threshold <= 0.f || screenCover(split, eye, threshold) >= threshold;
     }
-    return reverseOrder;
+    return c.on;
 }
 
-// vr_frame_log: this frame's particles in its first view (`framelog:` lines): live, drawn, how many within half a metre
-// of the eye, how many times over they cover the view (and the large ones), and how they are drawn.
+// vr_frame_log: this frame's particles in its first own view (`framelog:` lines): live, drawn, how many within half a
+// metre of the eye, how many times over they cover the view (and the large ones), and how they are drawn.
 int loggedFrame = -1;
 
 void logFrame(const gfx::ParticleSplit& split, const FirstEye& eye, bool half)
@@ -3114,12 +3119,14 @@ void gather(r_view_t& v)
                                               static_cast<float>(v.area.w),
                                               static_cast<float>(v.area.h)};
     const bool allowHalf = d.retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
-    if (d.inView)
+    // A view through a gate and a still have a camera and a size of their own, not the eyes': they neither make nor
+    // take the frame's choices, and draw their particles at full size, each blended in turn.
+    if (d.inView && v.kind != R_VIEW_PORTAL && v.kind != R_VIEW_STILL)
     {
         const FirstEye eye = firstEye(v);
         // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
         // archive/ROUND22.md "Half resolution in the densest frames".)
-        d.half = allowHalf && !v.direct && halfResThisFrame(d.split, eye) && distances;
+        d.half = distances && allowHalf && halfResThisFrame(d.split, eye);
         // The large ones at half size, the small ones (if there is such a thing) in reverse order over them.
         d.under = !v.direct && v.samples <= 1 && (!d.half || d.split.largePixels > 0.f) &&
                   reverseOrderThisFrame(d.split, eye);
