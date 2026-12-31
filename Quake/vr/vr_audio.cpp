@@ -469,8 +469,8 @@ void Mixer::start(int index, const sfxcache_t* sc, double pos)
     v.pos    = za::max(0.0, pos);
     v.first  = true;
     v.lp[0] = v.lp[1] = 0.f;
-    v.nearGi = v.nearGc = 1.f;
-    v.directWasOn       = false;
+    v.nearGain[0] = v.nearGain[1] = 1.f;
+    v.directWasOn                 = false;
     v.lastOutL = v.lastOutR = 0.f;
     for (int b = 0; b < 3; b++)
     {
@@ -558,9 +558,8 @@ void Mixer::prepare(Voice& v, const Listener& l, const Features& f) const
             v.air[b] = v.in.direct.air[b];
         }
     }
-    if (v.first)
+    if (v.first) // (processEars's too, which ends it)
     {
-        v.first   = false;
         v.gain    = v.gainTarget;
         v.doppler = v.dopplerTarget;
         za::copy(v.eqTarget, v.eqTarget + 3, v.eq);
@@ -800,8 +799,10 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         const float fc = za::max(1500.f, 20000.f * (1.f - 0.85f * amount));
         a              = 1.f - za::exp(-2.f * 3.14159265f * fc / static_cast<float>(sampleRate));
     }
-    const float gi0 = v.first ? gi : v.nearGi;
-    const float gc0 = v.first ? gc : v.nearGc;
+    // (each ear from its own last gain: the near one may have been the far one)
+    const float gi0 = v.first ? gi : v.nearGain[1 - contra];
+    const float gc0 = v.first ? gc : v.nearGain[contra];
+    v.first         = false;
     for (int b = 0; b < blocks; b++)
     {
         float* src = v.send.data() + b * n; // (the direct sound: the reverb's input too)
@@ -843,6 +844,7 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         // The near field: the nearer ear slightly louder, the farther one quieter and duller (the head's shadow),
         // ramped across block 0 to avoid clicks when proximity or angle changes.
         const bool ramp = b == 0 && (gi0 != gi || gc0 != gc);
+        const float nearLast = nearEar[n - 1]; // (before its gain: what the shadow's filter goes on from if it turns away)
         if (nearOn || ramp)
         {
             float       lp  = v.lp[contra];
@@ -862,14 +864,14 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         {
             v.lp[contra] = farEar[n - 1];
         }
-        v.lp[1 - contra] = nearEar[n - 1];
+        v.lp[1 - contra] = nearLast;
 
         za::copy(v.l.data(), v.l.data() + n, v.outL.data() + b * n);
         za::copy(v.r.data(), v.r.data() + n, v.outR.data() + b * n);
         lap(timed, v.lapStart, v.cpu, 3);
     }
-    v.nearGi = gi;
-    v.nearGc = gc;
+    v.nearGain[1 - contra] = gi;
+    v.nearGain[contra]     = gc;
     // Not-numbers (it never should make them): the voice is dropped from this call and its effects reset (render), or
     // they would stay in the HRTF's convolution and crackle on and on.
     float        check[4]{};
