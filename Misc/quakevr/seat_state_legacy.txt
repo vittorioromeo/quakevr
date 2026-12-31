@@ -3390,7 +3390,6 @@ Quake/vr/vr_sightalign.cpp|savedTo 1
 Quake/vr/vr_sightalign.cpp|st 1
 Quake/vr/vr_sightalign.cpp|undoList 1
 Quake/vr/vr_sightalign.cpp|versionCounter 1
-Quake/vr/vr_sightalign.cpp|waitDebugFrames 1
 Quake/vr/vr_sights.cpp|appliedHue 1
 Quake/vr/vr_sights.cpp|appliedSaturation 1
 Quake/vr/vr_sights.cpp|appliedShift 1

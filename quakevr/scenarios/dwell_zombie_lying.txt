@@ -1,0 +1,9 @@
+# dwell_zombie_lying: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (needs Dwell installed). Dwell's
+# d1m7: one of its zombies that lie on the floor until they notice you.
+title A zombie lying on the floor in Dwell's d1m7
+campaign dwell
+map d1m7
+start -738 1568 -1784 180
+god
+notarget
+give "Shotgun" main

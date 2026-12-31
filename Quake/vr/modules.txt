@@ -142,7 +142,7 @@ server authoritative game/vr_bayonet game/vr_bayonet3_test game/vr_bayothrow_tes
 server authoritative game/vr_blade_test game/vr_bladedrop_test game/vr_bladeprop_test game/vr_blades_test
 server authoritative game/vr_botgrab_test game/vr_botnav_test game/vr_bots_test game/vr_bulletorigin_test
 server authoritative game/vr_burning game/vr_burning_test game/vr_burnmark_test game/vr_carry game/vr_chainsaw
-server authoritative game/vr_cheats game/vr_copper_bridge game/vr_copper_defs game/vr_corpsegun_test
+server authoritative game/vr_cheats game/vr_copper_bridge game/vr_copper_defs game/vr_copperkeys_test game/vr_corpsegun_test
 server authoritative game/vr_crates game/vr_crates_test game/vr_crouch_test game/vr_crowbar game/vr_crucified
 server authoritative game/vr_crucified_test game/vr_crush game/vr_crush_test game/vr_cvars
 server authoritative game/vr_dagger_test game/vr_deadanim game/vr_deadleap_test game/vr_deathdoll

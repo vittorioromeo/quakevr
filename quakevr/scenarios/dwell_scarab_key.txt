@@ -1,0 +1,8 @@
+# dwell_scarab_key: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (needs Dwell installed). Dwell's
+# d1m4: its silver key, a scarab, in reach.
+title Dwell's silver scarab key
+campaign dwell
+map d1m4
+start -1632 1772 -104 90
+god
+notarget

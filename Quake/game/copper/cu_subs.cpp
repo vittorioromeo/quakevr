@@ -51,7 +51,9 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
 	QCPP_FN (cu_RemoveTarget);
 	// iw -- don't change kill count when removing a dead monster
-	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO))
+	// (QVR: by its health too: ours die without a deadflag)
+	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO) &&
+	    cu_victim->health > 0.0f)
 	{
 		qc::cu_addmonster (self, -1.0f);
 	}
@@ -67,6 +69,11 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 		bi::remove (E (cu_victim)->cu_trigger_field);
 	}
 	qc::sound (cu_victim, qk::CHAN_VOICE, QS ("misc/null.wav"), 1.0f, 1.0f);
+	// QVR: a spawner of our monsters (VR_SF_SpawnerUse): the one waiting to come goes with it
+	if (cu_victim->vr_spawner_next)
+	{
+		bi::remove (cu_victim->vr_spawner_next);
+	}
 	bi::remove (cu_victim);
 }
 

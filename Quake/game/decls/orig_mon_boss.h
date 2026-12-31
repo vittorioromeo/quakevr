@@ -14,4 +14,5 @@ void monster_boss (game::Ent self);
 void lightning_fire ();
 void lightning_use ();
 void event_lightning (game::Ent self);
+void boss_shocked (game::Ent self); // (C++ only: after the table's range)
 } // namespace qc

@@ -650,9 +650,18 @@ void monster_zombie ()
 		}
 		else
 		{
-			if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWN_LYING))
+			// (Copper's flag for a lying one is 4)
+			const bool copper = qc::CU_Rules () != 0.0f;
+			const int lying = copper ? 4 : qc::VR_OtherFlags () ? 0 : (int)qk::SPAWN_LYING;
+			if ((int)E (G->self)->spawnflags & lying)
 			{
-				game::self ().set (&qfields::solid, qk::SOLID_NOT);
+				// (Copper's can be shot where it lies, but one that comes when triggered may do so under a player's feet)
+				const bool body = copper && !qc::VR_SF_Has (G->self, qk::VR_SF_MON_DELAYED);
+				game::self ().set (&qfields::solid, body ? qk::SOLID_SLIDEBOX : qk::SOLID_NOT);
+				if (copper)
+				{
+					game::self ().set (&qfields::frame, 172.0f); // (its first moment, before its first frame function)
+				}
 				game::self ().set (&qfields::th_stand, game::Fn (fnum::zombie_sleep));
 				game::self ().set (&qfields::th_run, game::Fn (fnum::zombie_wake));
 				game::self ().set (&qfields::th_walk, game::Fn (fnum::zombie_wake));

@@ -5,6 +5,7 @@
 #include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
+#include "decls/vr.h"
 #include "gview/copper/cu_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -25,6 +26,12 @@ void cu_ItemFall (Ent self)
 	QCPP_FN (cu_ItemFall);
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ITEM)))
 	{
+		return;
+	}
+	if (QCPP_SNOT (self->cu_type))
+	{
+		// (QVR: one of ours; cu_StartItem gives Copper's their type)
+		qc::VR_CU_ItemFall (self);
 		return;
 	}
 	float t0 = self->flags;

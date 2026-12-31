@@ -409,7 +409,8 @@ void cu_target_kill_remove (Ent cu_t)
 		qc::cu_RemoveTarget (game::self (), cu_t);
 		return;
 	}
-	if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) && (E (cu_t)->deadflag == qk::DEAD_NO))
+	// (QVR: by its health too: ours die without a deadflag)
+	if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) && (E (cu_t)->deadflag == qk::DEAD_NO) && cu_t->health > 0.0f)
 	{
 		qc::cu_T_Damage (cu_t, G->cu_activator, G->self, E (cu_t)->health + 20.0f, qk::cu_DMGTYPE_SCRIPT);
 		return;

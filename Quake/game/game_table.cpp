@@ -2234,6 +2234,12 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_PickupTest_Drop", game::entry<qc::VR_PickupTest_Drop>), // (vr_gun_drops_test)
 	{"VR_GunPrep_Count", &game::entry<qc::VR_GunPrep_Count>}, // (Setup's preparation: vr_prepare_server.cpp prepareGuns)
 	{"VR_GunPrep_Model", &game::entry<qc::VR_GunPrep_Model>},
+	QVR_TEST_FN("VR_CK_Count", game::entrySelf<qc::VR_CK_Count>), // (copperkeys: a test counter's use)
+	{"VR_SF_MonsterAppear", &game::entrySelf<qc::VR_SF_MonsterAppear>},
+	{"VR_SF_SpawnerKeys", &game::entrySelf<qc::VR_SF_SpawnerKeys>}, // (copperkeys: the engine's VR_Rules_SpawnerKeys calls it)
+	{"VR_SF_SpawnerUse", &game::entrySelf<qc::VR_SF_SpawnerUse>},
+	{"VR_CU_ItemAppear", &game::entrySelf<qc::VR_CU_ItemAppear>},
+	{"VR_CU_ItemUse", &game::entrySelf<qc::VR_CU_ItemUse>},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

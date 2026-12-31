@@ -1077,6 +1077,21 @@ void cu_trigger_push (Ent self)
 	}
 }
 
+// QVR: the monsters with no attack from afar, by kind (Copper's own flag themselves, ours don't)
+static bool meleeOnly (Ent monster)
+{
+	constexpr const char* kinds[] =
+	    {"monster_demon1", "monster_dog", "monster_fish", "monster_knight", "monster_tarbaby", "monster_kamikaze"};
+	for (const char* kind : kinds)
+	{
+		if (monster->classname == game::Str::engine (kind))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 // copper/cu_triggers.qc:1156
 void cu_trigger_monsterjump_touch (Ent self)
 {
@@ -1113,8 +1128,7 @@ void cu_trigger_monsterjump_touch (Ent self)
 		{
 			return;
 		}
-		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MJUMP_MELEES) &&
-		    !(float)((int)E (G->other)->cu_customflags & (int)qk::cu_CFL_MELEEONLY))
+		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MJUMP_MELEES) && !meleeOnly (G->other))
 		{
 			return;
 		}

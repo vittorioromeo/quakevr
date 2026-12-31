@@ -4,9 +4,13 @@
 #include "game_consts.h"
 #include "vr/vr_server_counter.hpp"
 #include "decls/vr.h"
+#include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
+#include "decls/honey.h"
+#include "decls/items.h"
 #include "decls/vr_stealth.h"
+#include "decls/vr_util.h"
 #include "gview/vr_copper_bridge.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -44,6 +48,164 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 	return 1.0f;
 }
 
+// how many players there are: a `count` of -4
+float VR_CU_Players ()
+{
+	QCPP_VM ();
+	float players = 0.0f;
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+	{
+		players = players + 1.0f;
+	}
+	return players;
+}
+
+// ---- Copper's items (cu_items.cpp), for ours in its maps: hidden until something triggers them, hanging where the map put
+// them (spawnflag 4, a rune's 16), back after `wait` as often as `count` says (0: always; -4: once for each player), and
+// what a trigger does to one that has been there.
+
+static bool copperFloats (Ent item)
+{
+	const int flag = item->classname == QS ("item_sigil") ? 16 : (int)qk::cu_ITEM_SUSPENDED;
+	return ((int)item->spawnflags & flag) != 0;
+}
+
+bool VR_CU_ItemFloats (Ent self)
+{
+	QCPP_VM ();
+	return qc::CU_Rules () != 0.0f && copperFloats (self);
+}
+
+// Dropped to the floor (PlaceItem) it found none. Copper's boxes are wider than ours, a weapon's and its biosuit's reach
+// less far down, and it drops the whole box where ours (VR_DropToFloor) looks along five lines, so a map may have put it on
+// a ledge ours slips off, on a clip brush the lines go through, or with ours in the floor: with Copper's box, swept as a
+// solid's. A key or a rune stays in the level whatever comes. False: it goes (Copper's would, too).
+bool VR_CU_ItemDrops (Ent self, float wasZ)
+{
+	QCPP_VM ();
+	if (!qc::CU_Rules ())
+	{
+		return false;
+	}
+	const glm::vec3 lo = self->mins;
+	const glm::vec3 hi = self->maxs;
+	const bool corner = lo.x == 0.0f;
+	const float down = self->classname == QS ("item_artifact_envirosuit") ? -8.0f : lo.z > -8.0f ? 0.0f : lo.z;
+	const float solid = self->solid;
+	bi::setsize (self,
+	             corner ? glm::vec3 (0.0f, 0.0f, down) : glm::vec3 (-16.0f, -16.0f, down),
+	             corner ? glm::vec3 (32.0f, 32.0f, 56.0f) : glm::vec3 (16.0f, 16.0f, down + 56.0f));
+	const game::SelfScope scope (self);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
+	const bool found = bi::droptofloor () != 0.0f;
+	self.set (&qfields::solid, solid);
+	bi::setsize (self, lo, hi);
+	glm::vec3 place = self->origin;
+	if (found)
+	{
+		place.z = place.z + down - lo.z;
+	}
+	else if (self->classname == QS ("item_key1") || self->classname == QS ("item_key2") ||
+	         self->classname == QS ("item_sigil"))
+	{
+		place.z = wasZ;
+	}
+	else
+	{
+		return false;
+	}
+	bi::setorigin (self, place);
+	return true;
+}
+
+// Whether something in the map triggers it: it is hidden until then. (`use` "SUB_regen", an old trick of maps: there from
+// the start, brought back by a trigger.)
+bool VR_CU_ItemWaits (Ent self)
+{
+	QCPP_VM ();
+	return qc::CU_Rules () != 0.0f && self->use != game::Fn (fnum::SUB_regen) && qc::cu_SUB_VerifyTriggerable (self) != 0.0f;
+}
+
+// a hidden item's trigger
+void VR_CU_ItemAppear (Ent self)
+{
+	QCPP_FN (VR_CU_ItemAppear);
+	if (self->solid != qk::SOLID_NOT)
+	{
+		return;
+	}
+	qc::item_spawn (self);
+	self.set (&qfields::use, game::Fn (self->wait != 0.0f ? fnum::VR_CU_ItemUse : fnum::VR_CU_ItemAppear));
+	qc::cu_ItemPiff (self);
+	qc::SpawnAmmoBoxWeapons (self);
+}
+
+// the trigger of one that has been there: it no longer comes back by itself, or it is back at once
+void VR_CU_ItemUse (Ent self)
+{
+	QCPP_FN (VR_CU_ItemUse);
+	if (self->wait > 0.0f)
+	{
+		self.set (&qfields::wait, 0.0f);
+		if (self->think2 == game::Fn (fnum::SUB_regen))
+		{
+			self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
+		}
+		return;
+	}
+	if (self->solid == qk::SOLID_NOT)
+	{
+		qc::SUB_regen (self);
+	}
+}
+
+// taken (itemTouch): when it comes back
+void VR_CU_ItemTaken (Ent item)
+{
+	QCPP_VM ();
+	if (item->wait > 0.0f)
+	{
+		item.set (&qfields::think2, game::Fn (fnum::SUB_regen));
+		item.set (&qfields::nextthink2, G->time + item->wait);
+	}
+	else if (item->wait < 0.0f || item->use == game::Fn (fnum::VR_CU_ItemAppear))
+	{
+		item.set (&qfields::use, game::Fn (fnum::VR_CU_ItemUse));
+	}
+	else if (item->use == game::Fn (fnum::VR_CU_ItemUse))
+	{
+		item.set (&qfields::use, game::Fn (fnum::SUB_Null));
+	}
+	if (item->count == -4.0f)
+	{
+		item.set (&qfields::count, qc::VR_CU_Players ());
+	}
+	if (item->count > 0.0f)
+	{
+		item.set (&qfields::count, item->count - 1.0f);
+		if (item->count == 0.0f)
+		{
+			item.set (&qfields::use, game::Fn (fnum::SUB_Null));
+			item.set (&qfields::think2, game::Fn (fnum::SUB_Null));
+		}
+	}
+}
+
+// Copper's target_drop: a hanging item falls (one in a hand does when it is let go)
+void VR_CU_ItemFall (Ent item)
+{
+	QCPP_VM ();
+	item.set (&qfields::spawnflags, (float)((int)item->spawnflags & ~(int)qk::cu_ITEM_SUSPENDED));
+	item.set (&qfields::vr_wear_floats, 0.0f);
+	if (item->carry_player)
+	{
+		return;
+	}
+	item.set (&qfields::flags, (float)((int)item->flags & ~(int)qk::FL_ONGROUND));
+	item.set (&qfields::movetype, qk::MOVETYPE_TOSS);
+	item.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 1.0f));
+}
+
 // vr_copper_bridge.qc:36
 float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
@@ -78,6 +240,52 @@ void VR_CU_PostHit (Ent targ, Ent inflictor, Ent attacker, float take)
 int VR_CU_PostHits ()
 {
 	return cuPostHits.value ();
+}
+
+// Copper's intermission is our player's (client.cpp's IntermissionThink leaves it): its stage, until when a press does
+// nothing, and the map it leads to.
+void VR_CU_Intermission (float stage, float until, game::Str nextMap)
+{
+	QCPP_VM ();
+	G->cu_intermission = stage; // (Copper's screen shake asks it)
+	G->intermission_running = stage;
+	G->intermission_exittime = until;
+	G->nextmap = nextMap;
+}
+
+// Our entities fire Copper's, which read its activator (SUB_UseTargets; the other way: cu_SUB_UseNextTarget)
+void VR_CU_ShareActivator ()
+{
+	QCPP_VM ();
+	if (qc::CU_Rules () != 0.0f)
+	{
+		G->cu_activator = G->activator;
+	}
+}
+
+// In a Copper map an entity fires its target2, target3 and target4 too. Dwell's two bosses fire theirs themselves, one at
+// the end of each phase (dw_bosses.cpp).
+bool VR_CU_MoreTargets (Ent e)
+{
+	return qc::CU_Rules () && e->dw_mon != qk::DW_MON_D1BOSS && e->dw_mon != qk::DW_MON_D2BOSS &&
+	       (QCPP_SNE (e->cu_target2, game::Str {}) || QCPP_SNE (e->cu_target3, game::Str {}) ||
+	        QCPP_SNE (e->cu_target4, game::Str {}));
+}
+
+// Who a dead monster's targets are fired by in a Copper map (cu_monster_death_use): the player who killed it, or, killed by
+// another monster or the map, the one it fought before, or the nearest: what it wakes comes for a player.
+Ent VR_CU_PlayerBehind (Ent monster)
+{
+	QCPP_VM ();
+	if (QCPP_SEQ (E (monster->enemy)->classname, QS ("player")))
+	{
+		return monster->enemy;
+	}
+	if (QCPP_SEQ (E (monster->oldenemy)->classname, QS ("player")))
+	{
+		return monster->oldenemy;
+	}
+	return qc::cu_get_closest_client (monster);
 }
 
 // vr_copper_bridge.qc:46
