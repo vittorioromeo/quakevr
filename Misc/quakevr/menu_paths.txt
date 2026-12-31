@@ -160,6 +160,13 @@ vr_mp_respawn_ammo|0|Co-op Settings|Respawn Ammunition|Options > Co-op Settings 
 vr_mp_ammo_delay|0|Co-op Settings|Ammo Respawn Time|Options > Co-op Settings > Ammo Respawn Time
 vr_mp_respawn_health|0|Co-op Settings|Respawn Health Packs|Options > Co-op Settings > Respawn Health Packs
 vr_mp_health_delay|0|Co-op Settings|Health Respawn Time|Options > Co-op Settings > Health Respawn Time
+vr_mp_respawn_armor|0|Co-op Settings|Respawn Armor|Options > Co-op Settings > Respawn Armor
+vr_mp_armor_delay|0|Co-op Settings|Armor Respawn Time|Options > Co-op Settings > Armor Respawn Time
+vr_mp_respawn_mega|0|Co-op Settings|Respawn Megahealth|Options > Co-op Settings > Respawn Megahealth
+vr_mp_respawn_quad|0|Co-op Settings|Respawn Quad Damage|Options > Co-op Settings > Respawn Quad Damage
+vr_mp_respawn_pent|0|Co-op Settings|Respawn Pentagram|Options > Co-op Settings > Respawn Pentagram
+vr_mp_respawn_powerups|0|Co-op Settings|Respawn Other Power-ups|Options > Co-op Settings > Respawn Other Power-ups
+vr_mp_powerup_delay|0|Co-op Settings|Power-up Respawn Time|Options > Co-op Settings > Power-up Respawn Time
 vr_mp_keep_weapons|0|Co-op Settings|Keep Weapons|Options > Co-op Settings > Keep Weapons
 vr_mp_keep_ammo|0|Co-op Settings|Keep Ammunition|Options > Co-op Settings > Keep Ammunition
 vr_mp_min_ammo|0|Co-op Settings|Minimum Ammunition|Options > Co-op Settings > Minimum Ammunition

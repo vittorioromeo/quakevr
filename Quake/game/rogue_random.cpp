@@ -159,6 +159,7 @@ void random_regen (Ent self)
 {
 	QCPP_FN (random_regen);
 	qc::random_pick_type (self);
+	self.set (&qfields::mdl, self->model); // (what SUB_regen shows: the new kind's)
 	qc::SUB_regen (self);
 }
 } // namespace qc
