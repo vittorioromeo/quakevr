@@ -57,11 +57,9 @@ namespace qvr::bullettime
 namespace
 {
 
-struct BullettimeState
+struct BulletTimeTransient
 {
-    bool   active      = false;
     float  level       = 1.f;  // the meter, 0 .. 1
-    float  cooldown    = 0.f;  // real seconds left before the meter fills and it can start again
     float  look        = 0.f;  // the look's ease, 0 .. 1
     double triggeredAt = -1.0; // realtime of the last tap or stick press that counted (vr_bullettime_trigger_cooldown)
     float  tapPeak     = 0.f;  // the screen tap: the peak speed (m/s) into the screen, over it; 0: none
@@ -88,6 +86,7 @@ struct BullettimeState
     double    earnedAt   = -1e9;  // realtime the meter last grew by damage dealt (the gadget's frame lights)
     double    emptyNoticeAt = -1e9; // realtime the gadget last said the meter is empty (emptyNotice)
 };
+using BullettimeState = player::State<BulletTimeState, BulletTimeTransient>;
 BullettimeState state;
 
 // Earned bullet time pressed with too little in the meter (the author's note vrtesthall_2026-10-23_01-47-31): the wrist
@@ -1113,26 +1112,21 @@ Look look()
     return l;
 }
 
-void saveControls(savefx::Writer& w)
+BulletTimeState BulletTimeState::capture()
 {
-    w.u8(state.active);
-    w.f32(state.cooldown);
+    return state.persistent();
 }
 
-void restoreControls(savefx::Reader& r)
+void BulletTimeState::apply() const
 {
-    if (!svstatus::local().singlePlayer())
+    if (!svstatus::local().singlePlayer() || cooldown < 0.f || cooldown >= 1e7f)
         return;
-    const auto  active   = r.u8();
-    const float cooldown = r.f32();
-    if (!r.ok || active > 1 || !(cooldown >= 0.f && cooldown < 1e7f))
-        return;
-    state         = BullettimeState{};
-    state.written = -1.f;
+    state              = BullettimeState{};
+    state.persistent() = *this;
+    state.written      = -1.f;
     readMeter(); // spent belongs to the loaded player edict
-    state.active   = active && inGame() && state.level > 0.f;
-    state.look     = state.active ? 1.f : 0.f;
-    state.cooldown = cooldown;
+    state.active = active && inGame() && state.level > 0.f;
+    state.look   = state.active ? 1.f : 0.f;
 }
 
 } // namespace qvr::bullettime

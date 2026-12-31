@@ -371,7 +371,7 @@ SwayProbe swayProbe; // seat-shared: a test's probe (flatsway), filled and print
 
 // The keys beyond E and V, and the crouch one of them holds. Its own struct, apart from FlatState's pose fields: the
 // mode's keys and its pose are worked on apart (FLATPLAY.md).
-struct FlatKeys
+struct FlatKeysTransient
 {
     bool   keyCtrl{false}; // a crouch key (vr_flat_key_crouch: C, Left Ctrl; Right Ctrl is Left's key code), last frame
     bool   keyLighter{};
@@ -388,13 +388,9 @@ struct FlatKeys
     bool   keyProne{false};  // X (vr_flat_key_prone), last frame
     bool jumpSwallow{false}; // the jump press that stood him up (vr_flat_prone_jump_stands): no jump until the key is let go
     bool crouchWas{false}; // the crouch held (Left Ctrl or +flatcrouch), last frame: a press while lying down gets up to it
-    bool  prone{false};      // lying down asked for (vr_flat_key_prone, vr_prone_toggle): a toggle
-    bool  riseWanted{false}; // asked to get up (the prone key, the crouch) where no crouched box fits: up once one does
-    float proneRatio{0.f};   // lying down's share now: 0 up .. 1 down, eased over vr_prone_body_time (crouchShape)
-    float proneLin{0.f};     // its ease's even progress
+    float proneRatio{0.f}; // lying down's share now: 0 up .. 1 down, eased over vr_prone_body_time (crouchShape)
 
     float  ratio{0.f};     // the crouch's share now: 0 standing .. 1 crouched, eased at vr_flat_crouch_time each way
-    float  lin{0.f};       // the ease's even progress, which `ratio` is through crouchShape
     double lastTime{-1e9}; // the frame the ease was last stepped at (the ease steps once a frame)
     float  lastDt{0.f};    // that step's seconds (vr_flat_crouch_trace's allowance)
 
@@ -404,6 +400,7 @@ struct FlatKeys
     int swaps{0};    // Q: impulse 48 sent (QC swaps what the hands hold)
     int times{0};    // Z: bullet time asked to start or stop
 };
+using FlatKeys = player::State<ProneState, FlatKeysTransient>;
 
 
 // The crouch's ease (vr_flat_crouch_smooth): the share at even progress x, and back. 1: smoothstep, its steepest 1.5
@@ -8078,27 +8075,23 @@ void traceCrouchGun(const glm::vec3& at, const glm::vec3& forward)
                flatsight::stanceShare(HAND_MAIN));
 }
 
-void saveControls(savefx::Writer& w)
+ProneState ProneState::capture()
 {
-    const auto& k = keyState();
-    w.u8(k.prone);
-    w.u8(k.riseWanted);
-    w.f32(k.proneLin);
-    w.f32(k.lin);
+    return keyState().persistent();
 }
 
-void restoreControls(savefx::Reader& r)
+void ProneState::apply() const
 {
-    const auto  prone = r.u8(), rise = r.u8();
-    const float down = r.f32(), crouch = r.f32();
-    if (!r.ok || prone > 1 || rise > prone || !(down >= 0 && down <= 1 && crouch >= 0 && crouch <= 1))
+    if (riseWanted > prone || proneLin < 0 || proneLin > 1 || lin < 0 || lin > 1)
         return;
-    auto& k      = keyState();
-    k.prone      = prone && vr_prone.value != 0.f;
-    k.riseWanted = rise && k.prone;
-    k.proneLin   = vr_prone.value != 0.f ? down : 0.f;
+    auto& k        = keyState();
+    k.persistent() = *this;
+    if (vr_prone.value == 0.f)
+    {
+        k.prone = k.riseWanted = false;
+        k.proneLin             = 0.f;
+    }
     k.proneRatio = crouchShape(k.proneLin);
-    k.lin        = crouch;
     k.ratio      = crouchShape(k.lin);
 }
 

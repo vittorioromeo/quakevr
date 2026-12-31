@@ -40,7 +40,8 @@
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 
 #include "vr_flashlight.hpp"
-#include "vr_savefx.hpp"
+#include "vr_player_fields.hpp"
+#include "vr_player_state.hpp"
 #include "cvars/vr_cvars_misc_e.hpp"
 #include "vr_lighter.hpp"
 #include "vr_flatplay.hpp"
@@ -463,7 +464,7 @@ constexpr int keyLamp     = -0x0F1A53;
 constexpr int soundEntity = -0x0F1A54; // its clicks' (heard from the lamp, not the head)
 constexpr int keyOthers   = -0x0F1B00; // the other players' torches' (drawOther: three a player, down from here)
 
-enum class Mode
+enum class Mode : za::U8
 {
     Mounted,
     Held,
@@ -485,11 +486,17 @@ struct GunSpot
     float out{0.f};
 };
 
-struct FlashlightState
+struct LampPersistent
 {
-    bool on{false};
-    Mode mode{Mode::Mounted};
-    int  holder{-1};
+    bool               on{};
+    Mode               mode{Mode::Mounted};
+    int                holder{-1}, gunHand{-1}, gunSlot{-1};
+    float              headSide{-1.f};
+    za::Array<bool, 2> overhead{};
+    int                releasedBy{-1};
+};
+struct LampTransient
+{
     Pose pose; // as last placed
     bool placed{false};
     // The body it was placed with (setupView): the play space's pivot (the player's box and the lean) and turn. A press
@@ -501,21 +508,17 @@ struct FlashlightState
     magholster::Flight flight;
 
     // On a gun: the hand holding it and its model (the same gun with its other ammo keeps it), and where on it.
-    int             gunHand{-1};
     const qmodel_t* gunModel{nullptr};
-    int             gunSlot{-1}; // stable across maps; model pointers are not
     bool            restorePending{false};
     GunSpot         gunSpot;
     bool            nearGun{false}; // held within reach of the other hand's gun (B/Y clips it on)
 
     // On the head (round 21): which temple, -1 left or 1 right; held within reach of one (B/Y clips it on there).
-    float headSide{-1.f};
     bool  nearHead{false};
     float nearHeadSide{-1.f};
 
     // Round 21: each hand's grip, flipped with its B/Y while held away from a gun: the low grip (false: the beam out of
     // the thumb's side) or the overhead one (true: out of the little finger's side). Set as it is taken (chooseGrip).
-    bool   overhead[2]{};
     double flipAt[2]{-10.0, -10.0}; // vr_gametime each hand's last flip began (its spin: flipTime)
     // The wrist flick (flickFlip): each hand's forward and up on the body at the last frame (flickTime, realtime; <0:
     // none), whether a flick may count (re-armed once the wrist turns slower than half vr_flashlight_flick_speed), and
@@ -585,9 +588,9 @@ struct FlashlightState
     double clipAt{-10.0};
     bool   clipPending{false};
     float clipLeftCm{0.f}, clipLeftDeg{0.f}; // how far the drawn torch still was from its place at the last view (probe)
-    int    releasedBy{-1};
     double releasedAt{-10.0};
 };
+using FlashlightState = player::State<LampPersistent, LampTransient>;
 
 
 // The visible beam (vr_flashlight_beam): an open cone of light in the air from the lens, and a
@@ -3728,8 +3731,9 @@ void saveState(bool levelChange)
 
 namespace
 {
-void unpackLamp(FlashlightState& lamp, unsigned packed)
+LampPersistent unpackLamp(unsigned packed)
 {
+    LampPersistent lamp;
     const unsigned mode = (packed >> 1) & 7;
     lamp.on             = (packed & 1) != 0;
     lamp.mode           = mode <= unsigned(Mode::OnHead) ? Mode(mode) : Mode::Mounted;
@@ -3739,6 +3743,12 @@ void unpackLamp(FlashlightState& lamp, unsigned packed)
     lamp.overhead[0]    = (packed & 512) != 0;
     lamp.overhead[1]    = (packed & 1024) != 0;
     lamp.gunSlot        = int((packed >> 11) & 255) - 1;
+    return lamp;
+}
+
+void applyLamp(FlashlightState& lamp, const LampPersistent& saved)
+{
+    lamp.persistent() = saved;
     // Flatscreen play (-flatscreenmode) excepted: F switches the torch there (vr_flatplay.cpp reads the key and sends
     // the engine's own vr_flashlight_toggle), and a save keeps his choice. A level change puts it out in every mode
     // (saveState(true), 2026-12-17). A new game has nothing saved yet: out, and F lights it (2026-11-13).
@@ -3752,7 +3762,7 @@ void unpackLamp(FlashlightState& lamp, unsigned packed)
     lamp.placed                                       = false;
     lamp.clipPending                                  = false;
     lamp.clipAt = lamp.flipAt[0] = lamp.flipAt[1] = -10.0;
-    Con_DPrintf("flashlight: restored state %u (mode %u, on %d)\n", packed, unsigned(lamp.mode), lamp.on);
+    Con_DPrintf("flashlight: restored state %u (mode %u, on %d)\n", packLamp(lamp), unsigned(lamp.mode), lamp.on);
 }
 
 } // namespace
@@ -3762,48 +3772,59 @@ void restoreState()
     const auto ctx = seat::currentCtx({});
     unsigned   packed{};
     if (solo::session().read(ctx.index(), solo::Gear::Lamp, packed))
-        unpackLamp(seatLamp(ctx.mutableSeat()).st, packed);
+        applyLamp(seatLamp(ctx.mutableSeat()).st, unpackLamp(packed));
 }
 
 void savePlayer(savefx::Writer& w)
 {
-    const auto& lamp = st();
-    w.u8(2);
-    w.u32(packLamp(lamp));
-    w.u8(lamp.mode == Mode::Returning);
-    if (lamp.mode == Mode::Returning)
-    {
-        w.u8(static_cast<za::U8>(lamp.releasedBy + 1));
+    const auto& lamp  = st();
+    auto        saved = lamp.persistent();
+    w.u8(3);
+    player::fields(w, saved);
+    if (saved.mode == Mode::Returning)
         lamp.flight.save(w);
-    }
 }
 
 void restorePlayer(savefx::Reader& r)
 {
-    const auto version = r.u8();
-    if (version != 1 && version != 2)
+    const auto     version = r.u8();
+    LampPersistent saved;
+    if (version == 3)
+        player::fields(r, saved);
+    else if (version == 1 || version == 2)
+    {
+        // Version 1 stored only flight. Version 2 used the solo transition bits.
+        const unsigned packed = version == 2 ? r.u32() : packLamp(st());
+        const auto     mode   = (packed >> 1) & 7;
+        if (mode > unsigned(Mode::OnHead) || mode == unsigned(Mode::Returning) || ((packed >> 4) & 3) == 3 ||
+            ((packed >> 6) & 3) == 3)
+            return;
+        saved = unpackLamp(packed);
+        if (version == 1 || r.u8())
+        {
+            saved.mode       = Mode::Returning;
+            saved.releasedBy = r.u8() - 1;
+        }
+    }
+    else
         return;
-    // Version 1 was flight only. The switch and mount came from the player field.
-    const unsigned     packed = version == 2 ? r.u32() : packLamp(st());
-    const unsigned     mode   = (packed >> 1) & 7;
-    const unsigned     holder = (packed >> 4) & 3, gun = (packed >> 6) & 3;
-    const bool         loose = version == 1 || r.u8() != 0;
-    const int          hand  = loose ? r.u8() - 1 : -1;
+    const bool         loose = saved.mode == Mode::Returning;
     magholster::Flight flight;
-    if (!r.ok || mode > unsigned(Mode::OnHead) || mode == unsigned(Mode::Returning) ||
-        (mode == unsigned(Mode::Held) && (holder < 1 || holder > 2)) ||
-        (mode == unsigned(Mode::OnGun) && (gun < 1 || gun > 2)) || (loose && (hand > 1 || !flight.restore(r))))
+    if (!r.ok || saved.mode > Mode::OnHead || saved.holder < -1 || saved.holder > 1 || saved.gunHand < -1 ||
+        saved.gunHand > 1 || saved.gunSlot < -1 || saved.gunSlot > 254 || saved.releasedBy < -1 || saved.releasedBy > 1 ||
+        (saved.headSide != 1.f && saved.headSide != -1.f) || (saved.mode == Mode::Held && saved.holder < 0) ||
+        (saved.mode == Mode::OnGun && saved.gunHand < 0) || (loose && !flight.restore(r)) || r.p != r.end)
         return;
+    if (loose && headMode())
+        saved.mode = Mode::Mounted;
     auto& lamp = st();
-    unpackLamp(lamp, packed);
+    applyLamp(lamp, saved);
     lamp.world          = cl.worldmodel;
     lamp.viewGeneration = worldGeneration();
     lamp.restorePending = false;
     if (loose && !headMode())
     {
-        lamp.mode       = Mode::Returning;
         lamp.flight     = flight;
-        lamp.releasedBy = hand;
         lamp.releasedAt = flight.released;
     }
 }

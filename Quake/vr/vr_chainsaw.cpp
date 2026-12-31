@@ -195,7 +195,7 @@ struct CordDraw
     int            sides{0};
     int            builtFrame{-1};
 };
-struct Saw
+struct SawTransient
 {
     Handle        handles[2]; // the chainsaw's, the drill's (one in each hand: both used in a frame)
     ChainsawState st;
@@ -203,8 +203,8 @@ struct Saw
     Hang          hang;
     coil::Cord    cord;
     CordDraw      cordDraw;
-    bool          pulledHere{};
 };
+using Saw = player::State<SawCordState, SawTransient>;
 // Managed because the session hint survives the seat's client reset.
 seat::PerSeat<Saw, seat::Lifetime::Managed, seat::Replication::Local> saws;
 Saw&                                                                  currentSaw()
@@ -849,16 +849,17 @@ void fit_f()
 
 } // namespace
 
-void saveControls(savefx::Writer& w)
+SawCordState SawCordState::capture()
 {
-    w.u8(pulledOnce());
+    auto saved       = currentSaw().persistent();
+    saved.pulledHere = pulledOnce();
+    return saved;
 }
 
-void restoreControls(savefx::Reader& r)
+void SawCordState::apply() const
 {
-    const auto pulled = r.u8();
-    if (r.ok && pulled <= 1)
-        setPulled(pulled != 0);
+    currentSaw().persistent() = *this;
+    setPulled(pulledHere);
 }
 
 void init()

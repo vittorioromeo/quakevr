@@ -8,6 +8,7 @@
 // press after one is ignored for vr_gadget_button_cooldown.
 
 #pragma once
+#include "vr_player_controls.hpp"
 
 #include <glm/vec3.hpp>
 
@@ -19,9 +20,8 @@ struct State;
 namespace qvr::gearlights
 {
 
-struct State
+struct LightsTransient
 {
-    float  on{1.f};
     bool   pressing    = false; // the fingertip in the hit volume (a press is its arrival; it re-arms well out of it)
     double pressedAt   = -1.0;  // realtime of the last press that counted (vr_gadget_button_cooldown)
     float  level       = -1.f;  // the lights' eased level, 0 (dimmed) .. 1 (on); -1: not yet (starts where the cvar is)
@@ -30,6 +30,7 @@ struct State
     double quickAt     = -1.0;  // realtime of the last of them
     float  lightBefore = 1.f;   // vr_gear_lights before the first of them
 };
+using State = player::State<GearLightsState, LightsTransient>;
 [[nodiscard]] bool   usesArchivedSwitch();
 [[nodiscard]] State& lights(); // part of this seat's view
 

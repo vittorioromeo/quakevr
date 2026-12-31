@@ -552,19 +552,18 @@ glm::vec3 pressingFingertip(const hands::State& s, int hand)
     return fingertip(s, hand);
 }
 
-void saveControls(savefx::Writer& w)
+GearLightsState GearLightsState::capture()
 {
-    w.u8(target() != 0.f);
+    auto saved = lights().persistent();
+    saved.on   = target() != 0.f;
+    return saved;
 }
 
-void restoreControls(savefx::Reader& r)
+void GearLightsState::apply() const
 {
-    const auto on = r.u8();
-    if (r.ok && on <= 1)
-    {
-        lights() = State{};
-        setLights(static_cast<float>(on));
-    }
+    lights()              = State{};
+    lights().persistent() = *this;
+    setLights(on ? 1.f : 0.f);
 }
 
 } // namespace qvr::gearlights

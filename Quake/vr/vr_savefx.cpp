@@ -30,6 +30,7 @@
 #include "vr_api_core.h"
 #include "vr_flatplay.hpp"
 #include "vr_player_controls.hpp"
+#include "vr_player_fields.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 
@@ -607,9 +608,43 @@ void testFrame_()
     }
 }
 
+// A new persistent member needs no field list. The runtime half can
+// contain non-serializable resources and must survive the round trip.
+void checkPlayerFields()
+{
+    struct Persistent
+    {
+        bool                 on{};
+        flatplay::ProneState stance;
+        int                  count{};
+    };
+    struct Transient
+    {
+        const char* label{};
+    };
+    player::State<Persistent, Transient> from{}, to{};
+    from.on              = true;
+    from.stance.proneLin = 0.5f;
+    from.count           = 0x1234;
+    to.label             = TEST_NAME;
+    za::Vector<za::U8> bytes;
+    Writer             w{bytes};
+    player::fields(w, from.persistent());
+    Reader r{bytes.data(), bytes.data() + bytes.size(), true};
+    player::fields(r, to.persistent());
+    check(r.ok && r.p == r.end && to.on && to.stance.proneLin == 0.5f && to.count == 0x1234 && to.label == TEST_NAME,
+          "nested player values restored without touching transient state");
+    check(bytes.size() == 15 && bytes[11] == 0x34 && bytes[12] == 0x12, "player fields use the stable unpadded layout");
+    bytes[0] = 2;
+    r        = {bytes.data(), bytes.data() + bytes.size(), true};
+    player::fields(r, to.persistent());
+    check(!r.ok, "invalid player boolean rejected");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
-    test            = Test{};
+    test = Test{};
+    checkPlayerFields();
     const char* map = Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3";
     q_strlcpy(test.map, map, sizeof(test.map));
     Con_Printf("%s: %s: burn, cut and tear; save; %s; load: the same; an older build's save: fresh\n",
@@ -661,6 +696,58 @@ Reader take(const Section s, const char* map, float& shift)
 
 namespace
 {
+struct Control
+{
+    enum Mode
+    {
+        Flat,
+        Headset,
+        Both
+    };
+    Section tag;
+    Mode    mode;
+    void (&save)(Writer&);
+    void (&restore)(Reader&);
+
+    bool applies(bool flat) const
+    {
+        return mode == Both || mode == (flat ? Flat : Headset);
+    }
+};
+
+template <class T>
+void saveControl(Writer& w)
+{
+    T saved = T::capture();
+    player::fields(w, saved);
+}
+
+template <class T>
+void restoreControl(Reader& r)
+{
+    T saved{};
+    player::fields(r, saved);
+    if (r.ok && r.p == r.end)
+        saved.apply();
+}
+
+template <class T>
+constexpr Control control(Section tag, Control::Mode mode)
+{
+    return {tag, mode, saveControl<T>, restoreControl<T>};
+}
+
+constexpr Control controls[]{
+    control<flatplay::ProneState>(Section::Prone, Control::Flat),
+    control<flatmove::LeanState>(Section::Lean, Control::Flat),
+    control<flatsight::AimState>(Section::Aim, Control::Flat),
+    control<seated::CrouchState>(Section::Crouch, Control::Headset),
+    control<bullettime::BulletTimeState>(Section::BulletTime, Control::Both),
+    control<gearlights::GearLightsState>(Section::GearLights, Control::Both),
+    control<input::SprintState>(Section::Sprint, Control::Both),
+    control<chainsaw::SawCordState>(Section::SawCord, Control::Both),
+};
+
 // Keep stable numeric IDs independent of table order. Both registration types
 // require codec references, so declaring a tag without its owner or either
 // direction of the codec fails the build.
