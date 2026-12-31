@@ -40,6 +40,7 @@
 
 #include "vr_local_sink.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_jobs.hpp" // (geomodperf2: the light laid out on the pool)
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -1148,11 +1149,11 @@ bool ready(int id)
     return !e || e->slot < 0 || !drawing() || e->uploaded == e->revision;
 }
 
-void startHiddenLayouts()
+void startHiddenLayouts(double until)
 {
     if (drawing())
     {
-        uploads.get()->startHiddenLayouts();
+        uploads.get()->startHiddenLayouts(until);
     }
 }
 
@@ -1587,13 +1588,18 @@ void swapBegin(Swap& s)
     }
 }
 
-bool swapPrepare(Swap& s, double budgetMs)
+bool swapPrepare(Swap& s, double budgetMs, double until)
 {
     if (s.ids.empty() || s.serial != editSerial())
     {
         return true; // (the plain way at the commit)
     }
     const double t0 = Sys_DoubleTime();
+    budgetMs        = carve::remaining(budgetMs, until, t0);
+    if (s.made.size() > carve::smallBatch)
+    {
+        until = 0.0;
+    }
     while (s.next < s.made.size())
     {
         if (s.ids[s.next])
@@ -1612,7 +1618,7 @@ bool swapPrepare(Swap& s, double budgetMs)
         aheadStart(s); // (carvefast4: its groups' models merged on the pool from here)
         if (budgetMs < 1e9)
         {
-            startHiddenLayouts();
+            startHiddenLayouts(until);
         }
     }
     bool done = true;
@@ -1626,7 +1632,7 @@ bool swapPrepare(Swap& s, double budgetMs)
     if (done)
     {
         // (carvefast4: ... and its groups merged: a frame more at most in practice, the merge began frames ago)
-        return now || !s.ahead || !s.ahead->job.valid() || s.ahead->job.ready();
+        return now || !s.ahead || !s.ahead->job.valid() || carve::ready(s.ahead->job, until);
     }
     if (now)
     {

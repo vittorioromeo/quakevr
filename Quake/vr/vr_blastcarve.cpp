@@ -10,6 +10,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "common.h"
+#include "host.h"
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"
@@ -26,10 +27,13 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveislands.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_carve_budget.hpp"
+#include "vr_profile.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
@@ -103,7 +107,7 @@ struct MergeWork
     za::Vector<carveislands::Found::Note> islandNotes; // (every island found: `developer`'s lines at the commit)
 };
 
-// A crater's steps, one per frame (geomodperf3: the heavy parts on the job pool, the frames going on; the
+// A crater's steps (geomodperf3: the heavy parts on the job pool, the frames going on; the
 // brushes made a budget a frame, hidden until all are, then shown at once: vr_geomod.hpp advance).
 enum class Step : int
 {
@@ -126,6 +130,7 @@ struct Request
 struct Pending : Request
 {
     Step               step{Step::Stage};
+    bool               small{true}; // set before the merge worker starts
     char               rubbleTexture[16]{};
     MergeWork          merge;
     deform::CutWork    cut;
@@ -969,7 +974,7 @@ int settleCommit(const deform::Carve&                  s,
 // geomodquest: the swap's brushes prepared over the frames (a budget a frame: vr_geomod_blast_ms; a save's flush: now);
 // false: again next frame.
 template <typename Set>
-bool swapReady(brushes::Swap& swap, bool& set, Set&& setUp)
+bool swapReady(brushes::Swap& swap, bool& set, double until, Set&& setUp)
 {
     if (!set)
     {
@@ -983,7 +988,7 @@ bool swapReady(brushes::Swap& swap, bool& set, Set&& setUp)
         }
     }
     const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
-    return brushes::swapPrepare(swap, budget);
+    return brushes::swapPrepare(swap, budget, until);
 }
 
 } // namespace
@@ -1032,13 +1037,13 @@ namespace
 }
 
 // Whether the step's pool work is done (flush: waited for) and the light's stopped (lightStopped).
-[[nodiscard]] bool poolDone(Pending& job)
+[[nodiscard]] bool poolDone(Pending& job, double until)
 {
     if (!job.job.valid())
     {
         return lightStopped();
     }
-    if (!state.flush && (!job.job.ready() || !lightStopped()))
+    if (!state.flush && (!carve::ready(job.job, until) || !lightStopped()))
     {
         return false;
     }
@@ -1049,12 +1054,13 @@ namespace
 
 // The world pieces within the crater's reach to merge where they can be (in memory on the pool, then made, so the map
 // never holds more): gathered here, solved on the pool.
-void startMerge(Pending& job)
+void startMerge(Pending& job, int pieces)
 {
     QVR_CARVE_PERF(Merge);
     glm::dvec3 lo{}, hi{};
     deform::shapeBounds(job.p.shape, lo, hi);
     mergeGather(lo - 16.0, hi + 16.0, job.merge);
+    job.small    = pieces <= carve::smallBatch && job.merge.near.size() <= carve::smallBatch;
     MergeWork* w = &job.merge;
     job.job      = jobs::async([w]
     {
@@ -1100,7 +1106,7 @@ void noteMs(double& stat, double ms)
 }
 
 // One step of the queue's first crater; true when it is done (carved, or refused).
-bool step(Pending& job)
+bool step(Pending& job, double until)
 {
     const double t0   = Sys_DoubleTime();
     const auto   took = [t0] { return (Sys_DoubleTime() - t0) * 1000.0; };
@@ -1136,7 +1142,7 @@ bool step(Pending& job)
             {
                 QVR_CARVE_PERF(Promote);
                 const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
-                if (!geomod::advance(budget, ps, ok))
+                if (!geomod::advance(budget, ps, ok, until))
                 {
                     noteMs(state.stats.promoteMs, took());
                     return false;
@@ -1150,19 +1156,19 @@ bool step(Pending& job)
             }
             state.stats.pieces = ps.pieces;
             state.stats.promoted += ps.pieces;
-            startMerge(job);
+            startMerge(job, ps.pieces);
             job.step = Step::Merge;
             return false;
         }
         case Step::Merge:
         {
-            if (!poolDone(job))
+            if (!poolDone(job, until))
             {
                 return false;
             }
             {
                 QVR_CARVE_PERF(Merge);
-                if (!swapReady(job.merge.swap, job.merge.swapSet, [&] { return mergeSwap(job.merge), true; }))
+                if (!swapReady(job.merge.swap, job.merge.swapSet, until, [&] { return mergeSwap(job.merge), true; }))
                 {
                     noteMs(state.stats.mergeMs, took());
                     return false;
@@ -1176,7 +1182,7 @@ bool step(Pending& job)
         }
         case Step::Cut:
         {
-            if (!poolDone(job))
+            if (!poolDone(job, 0.0))
             {
                 return false;
             }
@@ -1189,6 +1195,7 @@ bool step(Pending& job)
                 // and the pieces made at once)
                 if (!swapReady(job.cut.swap,
                                job.cut.swapSet,
+                               until,
                                [&]
                 {
                     refused = !settleSwap(job.p.shape, job.p.facets, job.cut, job.merge);
@@ -1561,8 +1568,16 @@ void serverFrame()
         return;
     }
     ++state.frame;
+    // Let small blasts use spare time this frame. Charge earlier work (including uploads and any
+    // previous server ticks) against one millisecond at most. Keep tight budgets on the staged path.
+    double slice = za::min(1.0, static_cast<double>(za::min(vr_geomod_blast_ms.value, vr_brush_upload_ms.value)));
+    carveperf::Frame frame;
+    if (carveperf::frame(0, frame) && frame.serial == profile::nextFrameSerial())
+    {
+        slice -= frame.totalMs;
+    }
+    const double deadline = !state.flush && !isDedicated && slice >= 0.3 ? Sys_DoubleTime() + slice * 0.001 : 0.0;
     // Once rubble is out, the next crater can start its promotion job while this frame renders.
-    // Only overlap Rubble -> Stage, never two edits or a second preparation budget in one tick.
     while (!state.queue.empty())
     {
         brushes::holdRebakes(true);
@@ -1571,9 +1586,19 @@ void serverFrame()
             state.active                         = za::makeUnique<Pending>();
             static_cast<Request&>(*state.active) = ZA_MOVE(state.queue[state.head]);
         }
-        const bool rubble = state.active->step == Step::Rubble;
-        if (!step(*state.active))
+        const Step   before = state.active->step;
+        const bool   rubble = before == Step::Rubble;
+        const double until  = state.active->rubble && state.active->small ? deadline : 0.0;
+        if (!step(*state.active, until))
         {
+            // Only follow a transition to a new, small job. Never retry a stalled step. Give the
+            // cut and settle worker the rest of the frame, and leave rubble for after the hole.
+            if (state.active->small && state.active->step != before &&
+                (state.active->step == Step::Promote || state.active->step == Step::Merge) &&
+                until > Sys_DoubleTime() + 0.00006)
+            {
+                continue;
+            }
             return;
         }
         state.active = {};

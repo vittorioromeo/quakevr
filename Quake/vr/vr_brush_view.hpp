@@ -63,7 +63,7 @@ struct Uploads
     void (*removed)(brushes::detail::Entry&);
     void (*writeSlots)(bool all, bool settle);
     void (*writeNow)(const za::Vector<brushes::detail::Entry*>& list);
-    void (*startHiddenLayouts)();
+    void (*startHiddenLayouts)(double until);
 };
 void            attach(const Uploads& uploads);
 void            registerUploads(const SurfaceView& surfaces);

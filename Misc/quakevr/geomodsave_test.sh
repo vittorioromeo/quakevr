@@ -13,6 +13,7 @@
 #               SOLID_BSP with no model, a Host_Error);
 #   notice      the Quest's crash: a map loaded behind the "Loading..." notice (vr_loading_notice 2: also on the mock),
 #               three rockets fired before the player is in (its spawn_tdeath's force_retouch): no Host_Error, all carved.
+#   scorch      a rocket's mark survives a quick promotion, cut and save/load on e1m1.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -29,14 +30,20 @@ mid() { # mid <n> <k> <what> [tag]: queued, k frames, saved and loaded
 	S="$S;load qvr_geomodsave;wait15;$T saveload $1 $2 $4"
 	ids+=("$id"); whats+=("$3")
 }
-for k in 0 1 2 3 4 5 6; do mid 1 $k "frame $k"; done
+for k in 0 1 2; do mid 1 $k "frame $k"; done
+# Keep the later saves mid-carve even on machines that can finish a rocket in a few ticks.
+S="$S;vr_geomod_blast_ms 0.2"
+for k in 3 4 5 6; do mid 1 $k "frame $k"; done
 S="$S;vr_geomod_blast_ms 0"
 mid 1 2 "frame 2, a promote over frames" slow; mid 1 4 "frame 4, a promote over frames" slow
 mid 3 3 "three queued"
 S="$S;$FRESH;$T savego 1;wait2;$T savehidden" # (vr_geomod_blast_ms still 0: a promote over frames)
 S="$S;vr_geomod_blast_ms 1;map vrstart;wait15;impulse 9;vr_loading_notice 2;map vrstart;god;notarget;impulse 9"
-S="$S;$T perf triple prejoin;$T perfcheck notice 100;vr_loading_notice 1;echo geomodx: notice done;toggleconsole;quit"
-log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^deform|^geomod:|Host_Error" \
+S="$S;$T perf triple prejoin;$T perfcheck notice 100;vr_loading_notice 1"
+S="$S;sv_random_seed 7;vr_particle_seed 7;vr_map_seed 7;vr_blastmat 1;vr_geomod_lights 0"
+S="$S;$FRESH;impulse 9;$T find;$T view 0;wait30;$T blastat 0;wait240;$SL;vr_permdecal_info"
+S="$S;echo geomodx: notice done;toggleconsole;quit"
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^deform|^geomod:|^permdecals:|Host_Error" \
 	-QuitOn "geomodx: notice done|^Host_Error:" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodx: save\|FAIL\|^deform\|^geomod:"
 expect_verdict "$log" "geomodx_savegold1" "one blast carved over its frames"
@@ -50,6 +57,8 @@ for i in "${!ids[@]}"; do
 done
 expect_verdict "$log" "geomodx_savehidden" "a crater's hidden pieces not solid"
 expect_verdict "$log" "geomodx_perf_notice" "blasts before the player is in, behind the loading notice: all carved"
+expect_verdict "$log" "geomodx_blastat" "rocket into the original wall"
+check $(grep -q "^permdecals: 1 stamps kept (0 on brush models)" <<<"$log" && echo 1 || echo 0) "wall scorch restored after the cut"
 check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 verdict
 exit $fail

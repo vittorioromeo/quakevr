@@ -104,7 +104,7 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
 // discard, the collision, the PVS openings, the record): true, `ok` whether it carved, `st` filled. Then the same
 // pieces as promote's, with the same ids when no other brush is made meanwhile. One at a time (a stage drops the last).
 bool               stage(const glm::dvec3& lo, const glm::dvec3& hi);
-bool               advance(double budgetMs, PromoteStats& st, bool& ok);
+bool               advance(double budgetMs, PromoteStats& st, bool& ok, double until = 0.0);
 [[nodiscard]] bool staging();
 // A staged promote dropped (its job joined; `removePieces`: its hidden pieces removed, else left to the world's reset).
 void cancelStaged(bool removePieces = false);

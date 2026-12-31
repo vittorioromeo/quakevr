@@ -4,6 +4,7 @@
 #include "vr_brushbake.hpp"
 #include "vr_worldrelight.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_geomod.hpp"
 #include "vr_permdecals.hpp"
 #include "vr_jobs.hpp"
@@ -410,7 +411,7 @@ void forEachLive(F&& f)
 
 // The server creates a crater's pieces after this frame's writeSlots. Give the pool the rest of the frame
 // to lay them out. Leave an existing batch alone and let writeSlots retry any work still due next frame.
-void postHiddenLayouts()
+void postHiddenLayouts(double until)
 {
     if (layJob.job.valid())
     {
@@ -428,6 +429,25 @@ void postHiddenLayouts()
     if (!later.empty())
     {
         postLayouts(later);
+        if (later.size() <= carve::smallBatch && until > Sys_DoubleTime() && carve::ready(layJob.job, until) &&
+            takeLayouts(false))
+        {
+            // Only our freshly posted hidden slots. Leave anything that did not fit dirty for writeSlots.
+            R_LightPagesHold();
+            for (Entry* e : later)
+            {
+                if (Sys_DoubleTime() >= until)
+                {
+                    break;
+                }
+                if (e->dirty && !needsLight(*e))
+                {
+                    e->dirty = false;
+                    upload(e->slot, e);
+                }
+            }
+            R_LightPagesRelease();
+        }
     }
 }
 

@@ -36,6 +36,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_brushes_internal.hpp" // (geomodsquares: Winding, clipWinding: a face's area shared with a world surface)
 #include "vr_carveperf.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
@@ -1856,7 +1857,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     return true;
 }
 
-bool advance(double budgetMs, PromoteStats& st, bool& ok)
+bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
 {
     Staged& g = staged;
     ok        = false;
@@ -1866,7 +1867,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     }
     if (g.job.valid())
     {
-        if (budgetMs < 1e9 && !g.job.ready())
+        if (budgetMs < 1e9 && !carve::ready(g.job, g.met.size() <= carve::smallBatch ? until : 0.0))
         {
             return false; // (the pool still on it: the next frame)
         }
@@ -1884,7 +1885,12 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
         g.each.clear();
         g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
     }
-    const double            t0 = Sys_DoubleTime();
+    const double t0 = Sys_DoubleTime();
+    if (g.met.size() > carve::smallBatch)
+    {
+        until = 0.0;
+    }
+    budgetMs = carve::remaining(budgetMs, until, t0);
     const progs::ServerVm   vm; // (the brushes' entities spawn in the server's VM)
     const brushes::GameEdit edit;
     bool                    createdAny = false;
@@ -1923,7 +1929,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     }
     if (createdAny && budgetMs < 1e9)
     {
-        brushes::startHiddenLayouts();
+        brushes::startHiddenLayouts(until);
     }
     // Don't pile GroupBatch/brushes::show + syncHull onto the same tick if creating the final pieces already used the
     // frame budget, and don't block the main thread waiting on the background postCarved hull job.

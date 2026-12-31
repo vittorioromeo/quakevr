@@ -1100,7 +1100,7 @@ struct DecalClip
 
 // Does the footprint reach any world face? Also record the runtime brush it reaches
 // (0 for none, -1 for several). Skip sky, liquids and fences.
-[[nodiscard]] bool clipToWorld(Decal& d)
+[[nodiscard]] bool clipToWorld(Decal& d, bool blast)
 {
     const glm::vec3 n     = d.normal;
     const float     depth = d.depth;
@@ -1170,6 +1170,10 @@ struct DecalClip
             corners += footprint.clip();
         }
     }
+    // A fast blast can promote the wall before its explosion effect arrives. Keep the scorch on the
+    // original world face in that case. Binding it to a temporary piece loses it when the cut swaps
+    // that piece out. Marks on interior faces, moving pieces and player-built boxes still follow them.
+    const bool worldBlast = blast && corners > 0;
     // The boxes made in the game (vr_brushes.cpp): their faces in the footprint's box, as the world's.
     brushes::facesIn(lo,
                      hi,
@@ -1189,6 +1193,14 @@ struct DecalClip
         corners += footprint.clip();
         if (corners > before)
         {
+            if (worldBlast)
+            {
+                const brushes::Brush* b = brushes::find(id);
+                if (b && geomod::isWorldPiece(b->group) && !geomod::isEntityPiece(b->group))
+                {
+                    return;
+                }
+            }
             d.brush = d.brush == 0 || d.brush == id ? id : -1;
         }
     });
@@ -1437,7 +1449,8 @@ bool add(DecalsKind         kind,
          const glm::vec3&   normal,
          float              size,
          const MarkOptions& o     = {},
-         const glm::vec4&   carve = glm::vec4{0.f})
+         const glm::vec4&   carve = glm::vec4{0.f},
+         bool               blast = false)
 {
     QVR_PROFILE("decal add");
     const int max = static_cast<int>(vr_decal_max.value);
@@ -1510,7 +1523,7 @@ bool add(DecalsKind         kind,
     {
         return addOnEntity(ent, d);
     }
-    const bool onWorld = clipToWorld(d);
+    const bool onWorld = clipToWorld(d, blast);
     // With the permanent layer on, its part on the brush models (doors, lifts) baked when it shows (at once,
     // or after its delay), in their own space: the live marks are the static world's.
     int onModels = 0;
@@ -1653,12 +1666,18 @@ bool impactMark(Impact what, const glm::vec3& where, const glm::vec3& normal)
         const float size = s.kind == Scorch       ? random(44.f, 60.f)
                            : what == Impact::Blow ? random(6.f, 8.f)
                                                   : random(5.5f, 7.5f);
-        return add(s.kind, where, normal, size);
+        return add(s.kind, where, normal, size, {}, glm::vec4{0.f}, what == Impact::Blast);
     }
     const float grows = s.damage ? za::clamp(za::sqrt(za::max(s.damage->value, 0.f) / s.shipped), 0.6f, 1.8f) : 1.f;
     const float wide  = za::clamp(vr_decal_carve_size.value, 0.5f, 2.f);
     const float size  = (s.size + random(-s.jitter, s.jitter)) * grows * wide;
-    return add(s.kind, where, normal, size, {}, glm::vec4{s.depth * grows, s.radius, s.rim, s.core + 2.f * s.shape});
+    return add(s.kind,
+               where,
+               normal,
+               size,
+               {},
+               glm::vec4{s.depth * grows, s.radius, s.rim, s.core + 2.f * s.shape},
+               what == Impact::Blast);
 }
 
 // Where `what` at `org` (going along `dir`, may be zero) marks the world: a hit's on the surface nearest it, a blast's

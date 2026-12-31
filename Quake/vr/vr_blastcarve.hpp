@@ -11,9 +11,9 @@
 // test; saved games and multiplayer clients get the pieces themselves). Fewer facets for small blasts: fewer pieces.
 //
 // The work is spread over frames: a blast is queued (T_RadiusDamage carves nothing while the game walks its entities),
-// the next server frame promotes the world round it (vr_geomod's promote), the one after cuts the crater
-// (deform::carveWorld's two steps), throws the rubble (vr_rubble.hpp: chunks of the carved face's texture, dust) and
-// is done. A carve is all or none: with fewer than vr_geomod_blast_reserve brush slots free, or the map's carved boxes
+// the server promotes the world around it, merges the pieces and cuts the crater. Small jobs can advance in the same
+// tick. Rubble follows the cut on the next tick (vr_rubble.hpp: chunks of the carved face's texture, dust).
+// A carve is all or none: with fewer than vr_geomod_blast_reserve brush slots free, or the map's carved boxes
 // all used, the blast carves nothing (the old craters stay: never undone to make room).
 #pragma once
 
@@ -98,7 +98,7 @@ int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fac
 [[nodiscard]] Plan sphere(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
 Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
 
-// Once a server frame (VR_ServerFrameEnd): advance one step. After rubble, start the next queued promotion.
+// Once a server frame (VR_ServerFrameEnd): advance the active crater. After rubble, start the next queued promotion.
 void serverFrame();
 // Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();

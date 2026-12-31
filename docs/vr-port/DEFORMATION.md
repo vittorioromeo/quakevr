@@ -429,6 +429,55 @@ frames earlier. The first 480-frame screenshot pair differed near the impact. Wi
 and map seeds fixed at 7, TAA off and 900 frames to settle, both the normal and lightmap views matched
 byte for byte in two runs per build.
 
+### Two-frame path for small impacts (2026-12-31)
+
+The server can now promote and merge small blasts on the impact tick. The cut and settle worker then
+runs while the frame renders. On the following tick the server can take a completed layout, upload
+the hidden slots and publish the cut. The ordinary readiness checks still gate each commit. Rubble
+follows on the next tick. A busy pool, large job or exhausted budget can still add frames.
+
+The extra work shares a deadline of 1 ms or the smaller of `vr_geomod_blast_ms` and
+`vr_brush_upload_ms`, less carve time already recorded this host frame. Below 0.3 ms of headroom,
+on a dedicated server, during a save flush and for drill bores the ordinary staging rules apply.
+We only poll small batches (up to 16 items) and yield for at most the smaller of 0.3 ms,
+`vr_brush_sync_ms` and the remaining time per job. The cut solver always gets the rest of the tick.
+This is a soft scheduling budget. An upload or atomic commit already started may finish past it.
+
+Same Release mock and submission timer as above, six runs per build in three ABBA blocks against
+`4fedbfb2d7`. Medians in milliseconds, counting the impact tick as frame one.
+
+| Workload | First hole before / after | Mean per impact | Last hole | Frames to last hole | Carve p99 |
+|---|---:|---:|---:|---:|---:|
+| e1m1, one rocket | 15.06 / 5.18 | 15.06 / 5.18 | 15.06 / 5.18 | 7 / 2 | 0.367 / 0.896 |
+| e1m1, ten rockets | 23.94 / 14.14 | 123.24 / 76.21 | 229.92 / 155.15 | 63.5 / 36 | 0.453 / 0.989 |
+| vrstart, three rockets | 31.06 / 29.92 | 71.71 / 70.54 | 117.46 / 115.96 | 24 / 23 | 1.031 / 1.085 |
+
+Four of six single impacts took two frames, one took three and one took four. The extra polling
+raised median total single-hit carve time from 1.03 to 1.61 ms and median worst whole-frame CPU
+from 2.57 to 3.16 ms. Burst outliers varied. The highest whole-frame CPU reading across the six
+ten-rocket runs rose from 17.22 to 25.77 ms. Carve work peaked at 1.00 ms in those optimized runs.
+
+Two additional ABBA blocks recorded individual frames with `vr_geomod_perf 400` after each case.
+Each build ran 12 fresh single hits and eight of each burst. Nine optimized singles took two frames
+and three took three. Whole-frame CPU p99 across all carve frames was 6.07 / 6.11 ms. Six of 2,805
+baseline and three of 2,535 optimized frames exceeded 11.1 ms. The latter three recorded only
+0.04–0.06 ms of carve work in lighting. The slowest optimized frame with a promotion, merge or cut
+took 7.07 ms. These measurements cover the local PC mock and exclude headset presentation.
+
+The two-frame result depends on the wall. In three additional runs per build using the
+`geomodperf_test.sh` cases without the submission timer, a single e1m1 rocket went from seven
+server ticks to two every time. A single vrstart rocket still took seven ticks on both builds.
+
+All timed rocket geometry hashes matched. Saved brush and carve records matched byte for byte in all
+three cases and the 40-sphere drill sweep. The model grid, world light and brush light hashes
+matched and a full rebake changed zero of 325 brushes. A separate lightmap capture of
+`blastat 0` showed the crater at screenshot 7 instead of 11. Faster promotion initially caused
+the scorch to disappear when a temporary piece was replaced. Explosion marks overlapping the
+original wall now stay on it through the swap. With seeds fixed as above, normal and lightmap
+screenshots matched byte for byte, including the lightmap view after a reload. The mid-save test
+checks the saved scorch, keeps the first three saves at full speed and uses a 0.2 ms preparation
+budget for frames 3–6 to keep a carve pending.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

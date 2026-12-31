@@ -162,8 +162,8 @@ void show(int id);
 // geomodquest: whether brush `id`'s slot holds its model (a hidden one's light is laid out on the job pool and its slot
 // written over the frames: shown only once ready, so never drawn from nothing); true when nothing is drawn here.
 [[nodiscard]] bool ready(int id);
-// Start the hidden pieces' layouts while this frame renders. Only writeSlots can publish them.
-void startHiddenLayouts();
+// Start the hidden pieces' layouts. Small batches can upload before the tick's deadline.
+void startHiddenLayouts(double until);
 // Publish the cut's draw commands before rendering if all its slots are already uploaded.
 void publishReadyGroups();
 // Every brush's light and slot made now (the pool's layouts waited for): a save's flush, a wait that went on too long.
@@ -241,7 +241,7 @@ struct Swap
 // Its ids worked out (remove and made set); nothing prepared yet.
 void swapBegin(Swap& s);
 // Prepares within `budgetMs` (1e9 or more: all now); true when every made brush is ready to be made.
-bool swapPrepare(Swap& s, double budgetMs);
+bool swapPrepare(Swap& s, double budgetMs, double until);
 // The removes and creates made (prepared or not: without a swapBegin, the plain way); how many brushes were made.
 int swapCommit(Swap& s);
 // What it prepared let go (a swap given up).
