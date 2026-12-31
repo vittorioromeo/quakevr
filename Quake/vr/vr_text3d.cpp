@@ -2439,7 +2439,7 @@ void liveStep()
     }
     if (++t.frames > liveGiveUp)
     {
-        liveFinish("timed out (no board, ammo screen or hologram image drawn, or they never stopped being drawn)");
+        liveFinish("timed out (no board, ammo screen or gadget image drawn, or they never stopped being drawn)");
         return;
     }
     const LiveCounts now  = liveCounts();

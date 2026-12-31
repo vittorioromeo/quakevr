@@ -75,6 +75,7 @@ void init();
 // surface's font (a strip made by restyleStrip: the menu's; the boards', tips', ammo screens', hologram's images) keys
 // on it as well as on its text, and is made again on the next frame.
 [[nodiscard]] int generation(Surface s);
+[[nodiscard]] int generation(); // of the surface whose text is being drawn (Use)
 
 // Anything restyled (not Classic without outline or shadow). Off: every picture is drawn as Quake's.
 [[nodiscard]] bool active();
