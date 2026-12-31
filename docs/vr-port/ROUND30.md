@@ -673,7 +673,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Why**: `xrReleaseSwapchainImage` and `xrEndFrame` need the frame's submits, so the main thread waited there until the recording thread had made
   them. On a tiler (the Quest, `-vkmobile`) the recording thread makes both calls now, right after the submit (`qvk_queue_later`, vk_thread.c).
 - **The order**: `OpenXrBackend::collectFrame` waits for them and uses their results (a lost session, the stall watch, the timings): first in
-  `beginFrame`, `acquireImage` and `stop`. The runtime sees the same calls in the same order, never two at once. Profile zone: "xr end wait".
+  `beginFrame`, `acquireImage`, `haptic` and `stop`. The runtime sees the same calls in the same order, never two at once. Profile zone: "xr end wait".
 - **As before**: the PC, `-vknothread`, and a session's traced frames up to its first with the eyes (a crash there names its call).
 - **Tests**: `Misc/quakevr/xr_late_end_test.sh` runs the real backend on the fake runtime, which now checks the calls' order (`bad begin`, `bad end`,
   `bad overlap`), counts the frames that another thread ended and can be slow (`FAKEXR_END_MS`).

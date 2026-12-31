@@ -611,6 +611,7 @@ void OpenXrBackend::haptic(int hand, float seconds, float frequency, float ampli
     XrHapticActionInfo info{XR_TYPE_HAPTIC_ACTION_INFO};
     info.action        = hapticAction;
     info.subactionPath = handPaths[handSide(hand)];
+    collectFrame(); // (nothing out while a frame is made; after its end the recording thread may still be in xrEndFrame)
     xrApplyHapticFeedback(session, &info, reinterpret_cast<const XrHapticBaseHeader*>(&vibration));
 }
 
