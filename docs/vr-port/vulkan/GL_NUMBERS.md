@@ -1,7 +1,7 @@
 # OpenGL's numbers, to hold Vulkan's against
 
-The bar (DESIGN.md section 10): no scenario slower at p50 or p99 by more than 5% and 0.05 ms. Milliseconds, medians of the launches.
-Two numbers compare only if they come from the same scene of the same tool: QUEST_OPTIMISATIONS.md's (hub 11.0, gib fight 14.2,
+The bar (../archive/vulkan/DESIGN_LOG.md section 10): no scenario slower at p50 or p99 by more than 5% and 0.05 ms. Milliseconds, medians of the launches.
+Two numbers compare only if they come from the same scene of the same tool: ../archive/QUEST_OPTIMISATIONS_LOG.md's (hub 11.0, gib fight 14.2,
 ad_magna 15.8) are of live scenes in an older `next` (just after beta 7; "gib fight (6 grunts more"), and not these.
 
 ## Quest 3, 2026-12-25

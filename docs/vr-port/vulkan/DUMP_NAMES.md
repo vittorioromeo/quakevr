@@ -1,6 +1,6 @@
 # vr_dump: the names, and the bytes both sides write
 
-`vr_dump` writes an image's or a buffer's raw bytes, so that a piece of the port can be compared with OpenGL where a picture says too little (DESIGN.md, "The reference"). The reference tree (`agent/vkref`, `Quake/vr/vr_ref_dump.cpp`) has it for GL;
+`vr_dump` writes an image's or a buffer's raw bytes, so that a piece of the port can be compared with OpenGL where a picture says too little (../archive/vulkan/DESIGN_LOG.md, "The reference"). The reference tree (`agent/vkref`, `Quake/vr/vr_ref_dump.cpp`) has it for GL;
 piece B3 writes the same command for Vulkan (`qvk_read`, `qvk_read_buffer`). A name is the GL label there and the `name` of the `qvk_image` or `qvk_buffer` here: **whoever makes one keeps the name of this list**, letter for letter.
 
 ## The command

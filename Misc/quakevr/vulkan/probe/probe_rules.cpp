@@ -2675,7 +2675,7 @@ void testBlits(const Kit& kit)
         const char* what;
     };
 
-    // MAP_GL_API.md section 11 and DESIGN.md's qvk_scale, qvk_mips.
+    // archive/vulkan/MAP_GL_API.md section 11 and DESIGN.md's qvk_scale, qvk_mips.
     constexpr VkFormat rgb10  = VK_FORMAT_A2B10G10R10_UNORM_PACK32;
     constexpr VkFormat rgba8  = VK_FORMAT_R8G8B8A8_UNORM;
     constexpr VkFormat half4  = VK_FORMAT_R16G16B16A16_SFLOAT;
@@ -4162,7 +4162,7 @@ struct FormatUse
     uint32_t             samples = 1; // drawn into with as many
 };
 
-/// MAP_GL_API.md 5.1 and 9.
+/// archive/vulkan/MAP_GL_API.md 5.1 and 9.
 constexpr std::array formatUses{
     FormatUse{VK_FORMAT_R8G8B8A8_UNORM, "textures, canvases, lightmaps; upscaler", smooth | blended | stored | scaled, 4},
     FormatUse{VK_FORMAT_R8G8B8A8_SRGB, "the runtime's images", readBySampler | drawnInto},

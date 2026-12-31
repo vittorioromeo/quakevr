@@ -58,8 +58,8 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
   shadowed light takes six square faces in a 3×2 block (a spot light, such as the flashlight, one tile round its cone),
   each with a 4-texel border (the face projection is widened to match), so filtering never reads the next face. The
   block goes in its light's `gpulight_t.shadow` (origin and size); the world and model shaders read it in the clustered
-  light loop they already have. Everything is once per frame, shared by both eyes (`VR_RenderShadowMaps`, in
-  `R_SetupView` guarded by the host frame).
+  light loop they already have. Everything is once per frame, shared by both eyes (`VR_ShadowMaps_Frame`,
+  a frame hook of `Quake/r_passes.h`, guarded by the host frame).
 - **Shadowed dynamic lights** (`vr_shadow_dlights`):
   - The chosen lights are those with the largest `radius / distance` (how large what they light looks), with a 30%
     bonus for lights already chosen (hysteresis), which also keep their shadow at least a second.
@@ -113,7 +113,7 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
 
 | Cvar | Default | |
 |---|---|---|
-| `vr_graphics_preset` | (not saved) | 0 Off (Quake), 1 Low, 2 Medium, 3 High, 4 Ultra, 5 My Settings: sets the others |
+| `vr_graphics_preset` | (not saved) | 0 Off (Quake), 1 Low, 2 Medium, 3 High, 4 Ultra, 5 My Settings, 6 Standalone: sets the others |
 | `vr_shadow_dlights` | 8 | dynamic lights casting shadows (0 off) |
 | `vr_shadow_dlight_size` | 1024 | their largest face, texels |
 | `vr_shadow_precision` | 1 | texels per unit of radius close by (a tunable) |
@@ -160,16 +160,16 @@ the light counts with your headset's frame timing.
 ## Engine side
 
 - the shaders (`Quake/shaders/lighting/`, `world/`, `alias/`):
-  - `SHADOW_FUNCTIONS` (lookups, filtering, bias, map-light shadow) and `ALIAS_FRAMEDATA_BUFFER`;
+  - `lighting/shadows.glsl` (lookups, filtering, bias, map-light shadow) and `common/framedata.glsl` (the frame data);
   - the world light loop;
   - the alias vertex outputs (normal, cluster coordinates) and fragment lighting;
   - `Light` gets `shadow` and `shadow2`, and the frame data `ShadowBias`, `DlightAngle`, `ShadowFlags`.
 - `glquake.h`: the same in `gpulight_t` and `gpuframedata_t` (its padding).
-- `gl_rmain.c`: `VR_RenderShadowMaps` before `R_PushDlights`.
+- `gl_rmain.c`: `VR_ShadowView` (the atlases a view reads) before `R_PushDlights`.
 - `gl_rlight.c`: `VR_DlightShadow` for each light and `VR_PushMapLights` after them.
 - `r_alias.c`: `VR_ModelDlightsPerPixel` skips the flat add, and map-light entries are skipped there; a spot light's
   flat add is times its cone (`VR_SpotCone`).
-- Spot lights: `Light.spot` / `gpulight_t.spot`, `SpotCone` and `SpotShadowAt` in `SHADOW_FUNCTIONS`, the cone's
+- Spot lights: `Light.spot` / `gpulight_t.spot`, `SpotCone` and `SpotShadowAt` in `lighting/shadows.glsl`, the cone's
   bounding sphere in the light clustering compute shader (see "The chest flashlight").
 - `Quake/vr/vr_lighting.cpp`: all the rest. It is renderer-specific (`vk/qvk.h`).
 
@@ -183,7 +183,7 @@ benchmark about 7700 draw calls a frame for the shadows alone.
 and the vertex shader picks it (`gl_ViewportIndex`, on a device that has it: Vulkan 1.2's `shaderOutputViewportIndex`;
 `-vkmobile` tests without):
 
-- **World and brush casters** (`drawLayered` in `vr_lighting.cpp`): one `glMultiDrawElementsIndirect` a light, a
+- **World and brush casters** (`drawLayered` in `vr_lighting.cpp`): one indirect draw (`qvk_draw`) a light, a
   command for the world and one per door, lift or item box; a command's instances are the light's visible faces (an
   instanced attribute, `draw << 3 | face`, reached through the command's base instance). The matrices (the face's
   view-projection times the brush's model, multiplied on the CPU as before) and clip planes are an SSBO (binding 7).
@@ -314,8 +314,8 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
   brightness 0.35, relative to its own (a dark texture up to twice as deep, a bright one down to 0.75); an authored
   `<image>_norm` beside a replacement image is used as it is, and a `<image>_bump` height map instead of the texture.
   The surface's frame is a cotangent frame from the derivatives of the position and texture coordinates (exact on the
-  world's flat faces, the same in both eyes, no vertex data). World calls carry the map's bindless handle (or unit 3),
-  alias skins use unit 2. Made maps are at most 256² and 2 texels a world unit (a QRP 512² texture on a 64-unit wall
+  world's flat faces, the same in both eyes, no vertex data). World calls and alias instances name the map by its
+  texture number. Made maps are at most 256² and 2 texels a world unit (a QRP 512² texture on a 64-unit wall
   gets 128²: its finer grain looked like noise as bumps), stored RG8 (the shader makes z). New maps get them as they
   load (the setting applies next map; model skins already loaded keep what they have).
   - **On the baked light too** (round 11, `vr_normalmap_baked`, 0..2, "Bumps in Map Light"; the author saw walls flat
@@ -438,7 +438,7 @@ flash) light a surface almost straight on, where a tilt of θ only dims it by 1 
   8-bit skin as under a full-colour replacement. They are marked `NORMALMAP_FILE`; the alias instance's `AO.z` carries
   the map's strength (`VR_ModelNormalMapScale`): a made map's `vr_normalmap_strength`, an authored one's
   `vr_normalmap_authored` (1: as authored; Graphics > "Authored Model Bumps"), and authored maps are not halved on
-  held weapons and hands (`VR_ModelBumps`). `BumpedNormalK` is `BumpedNormal` with the strength passed in, and
+  held weapons and hands (`VR_ModelBumps`). `BumpedNormalK` takes the strength as an argument, and
   (round 21, "Baked normal maps") a frame whose two axes are each of unit length, as a baker's tangent frame has them:
   the world's keeps them scaled together (the longer one unit), which on a 512 x 178 skin made a slope along its long
   side a third as steep. Quake VR's own models ship baked maps (`Misc/quakevr/bake_normals.py`), written in exactly
@@ -489,7 +489,7 @@ Now it is lit as games light torches, with no traces:
 
 **In the renderer** (any dynamic light can be a spot): `gpulight_t` / GLSL `Light` gained `spot` (xyz the direction
 over `cos inner - cos outer`, w `cos inner` over the same; zero for a point light, so every other light is exactly as
-before). `LightShadow` in `SHADOW_FUNCTIONS` returns the cone times the shadow, so the world's (both falloffs) and the
+before). `LightShadow` in `lighting/shadows.glsl` returns the cone times the shadow, so the world's (both falloffs) and the
 models' light loops apply it with no other change: one `inversesqrt`, a dot product and a smoothstep per light. A spot
 with a shadow has `shadow2.x`, the tangent of its tile's half angle; `SpotShadowAt` projects onto its one tile (its right
 and up from the direction by a fixed rule, `spotFrame` on the CPU) with the same filter (`ShadowFilter`, taken out of
@@ -512,7 +512,7 @@ brightness (`vr_flashlight_brightness`), the cone's edge, and how the visible be
 The beam is visible in the air (`vr_flashlight_beam`, a tunable, its strength; `vr_flashlight_beams`: whose): two open
 cones from the lens, the spot light's outer 22 degrees and its inner 10-degree core, 16 sides by 10 rings (closer
 together near the lens), out to where the beam lands (at most 10 m; one trace, eased over about an eighth of a second,
-so it does not jump at an edge), added onto each eye's scene after the translucent pass (`VR_DrawSceneTranslucent`),
+so it does not jump at an edge), added onto each eye's scene after the translucent pass (`VR_SceneEffects_Draw`),
 depth-tested, writing no depth. Each ring's glow thins as the light spreads (1 / (1 + d / 0.5 m)) and fades out over the
 last third; each eye shades every point by the square of the cosine between its view ray and the cone's surface (seen
 face-on the surface stands for a long way through the lit air, edge-on for none), so it reads as a soft volume with no
@@ -536,12 +536,12 @@ The first profile put bloom at about 80% of the world's GPU time (0.047 ms an ey
 eleven passes an eye: the bright pass, two halvings, a separable 9-tap blur on each of three levels, and an
 add at the full size that also read 16 texels a pixel for vr_bloom_adapt. Now (`vr_bloom.cpp`), in the way
 of Call of Duty: Advanced Warfare (Jimenez, SIGGRAPH 2014) and dual filtering (Bjorge, SIGGRAPH 2015): the
-bright pass to a quarter, three halvings of five bilinear taps down to a thirty-second, and three
+bright pass to a quarter, two halvings of five bilinear taps down to a sixteenth, and two
 doublings back up to the quarter, each a 3 x 3 tent of the level below plus its own level by its weight
-(0.5, 0.8, 1, 0.4 from the quarter down); how much of the view glows is one texel, made once an eye from the
-smallest level. The glow is added in Ironwail's post-processing (GL_PostProcess, `VR_PostProcessBloom`: four
-taps), so no pass runs at the full size; the window's mirror draws the eye with its glow the same way.
-Measured: 0.03 ms an eye at 1024 x 1024 (mostly the fixed cost of the passes), about a quarter of the
+(0.5, 0.8, 1.4 from the quarter down); how much of the view glows is one texel, made once an eye from the
+smallest level. The glow is added in Ironwail's post-processing (`R_PostProcess`: one bilinear
+tap), so no pass runs at the full size; the window's mirror draws the eye with its glow the same way.
+Measured with a third halving and four taps: 0.03 ms an eye at 1024 x 1024 (mostly the fixed cost of the passes), about a quarter of the
 texture reads per pixel, so the saving grows with the headset's larger eyes. The look is the same, with
 slightly tighter halos. The glow now also lies over the HUD panel, as it's added after it.
 
@@ -551,7 +551,7 @@ The author found the bumps flat ("something more advanced than bump mapping that
 impression of the geometry becoming more 3D"): parallax occlusion mapping (POM; relief mapping), on the world and
 brush models (`vr_parallax`, Graphics > Surfaces: Parallax, Parallax Depth, Parallax Distance; needs Bump Maps).
 
-- **Heights** (`gl_texmgr.c`, `TexMgr_ShadingToHeights`): made with the normal map, from the same luminance ("darker
+- **Heights** (`vr_normalmaps.cpp`, `TexMgr_ShadingToHeights`): made with the normal map, from the same luminance ("darker
   is deeper"), blurred a little (1 2 1 across and down, twice when finer than a texel a unit: about a unit either
   side, so grain doesn't make spikes), then stretched to the texture's own range (2% of its texels at the bottom, 2%
   at the top; a range of at least 0.2, so an almost flat texture stays shallow): 1 the surface, 0 the deepest. They
@@ -669,7 +669,7 @@ lightmap is (the same coordinates: `lmuv`), in the frame the shader can rebuild:
 face's plane*, y the normal crossed with it, z the normal. Each luxel's styles' directions are turned back into world
 space and added, each weighted by its light there (styles 0, flickering and switched lights share one direction: the
 shader could weigh them by the styles' current values, but a switched-off lamp's direction would then come and go).
-Alpha 255 where a face has directions, 0 elsewhere (the shader keeps the guess there). Bound on unit 9 (`LuxTex`) with
+Alpha 255 where a face has directions, 0 elsewhere (the shader keeps the guess there). Bound (`QVK_VI_LIGHTDIRS`) with
 the lightmap for the world and brush models (`r_world.c`); `ShadowFlags` 128 tells the shader a map has one and
 `vr_deluxemap` is on (`vr_lighting.cpp`).
 

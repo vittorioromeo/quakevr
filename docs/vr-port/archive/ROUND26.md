@@ -841,7 +841,7 @@ His items 3, 5, 12 (2026-11-25).
 - agent/split merged origin/next (212 commits; 18 conflicting files, 69 hunks). Every hunk kept next's side, written
   through the seats' accessors. Next's new per-player state lives in structs that are already each seat's, so no new
   `seat::Part` was needed. 11 new globals are marked `seat-shared` (probes, the one map's data, server-side slots).
-- How to try it, and the details: SPLITSCREEN.md section 25 (launcher `qvr-kit/scratch/play_splitscreen.ps1`,
+- How to try it, and the details: SPLITSCREEN_LOG.md section 25 (launcher `qvr-kit/scratch/play_splitscreen.ps1`,
   Multiplayer > Splitscreen).
 - Tests: split_join_test.sh, seat_play/seat_menu/seat_render_test.sh, plus flatplay/flatgrabthrow/weaponwheel/flatkeybind
   (results in section 25). Not merged into next: agent/split is a feature branch.
@@ -852,7 +852,7 @@ His items 3, 5, 12 (2026-11-25).
 - New `seat::Part`s: `AttachKnown` (which weapon has which attachment, as each seat's client was told) and `AttachDrawn`
   (each seat's drawn bayonet, which the two-handed grip reads). next's two-fisted blow flag and four per-hand drawing
   states in vr_view_hands.cpp moved into existing seat parts. 29 new globals are marked `seat-shared`.
-- How to try it, and the details: SPLITSCREEN.md section 26.
+- How to try it, and the details: SPLITSCREEN_LOG.md section 26.
 - Tests: split_join 113/0, seat_play 63/0, seat_menu 62/0, seat_render 255/0, attach 6/6 runs, flatgrabthrow 53/0,
   flatplay 31/0, flatreload 54/0, flatmelee6 9/0. Two failures are next's own: flatxhair_melee 21/1 (`flip24`) and
   flatthrow 51/3, because flatthrow_check.py's "landed ... stuck" regex predates flatxhair2's ` at <origin>`. Not
@@ -2711,7 +2711,7 @@ Four bugs from his flat splitscreen test, all client state shared between seats:
 high refresh rates (each seat now restores its own model swaps; each swap restores the last one first); the nail
 pistol's slide by hand and the weapon draw eases (`Part::NailSlide`, `Part::DrawBlend`): one seat's shot animated the
 other's gun, and a gun in different hands was drawn at the other player. Tests: seat_render_test.sh gains the `anim`
-and `guns` runs at 144 frames a second. Details, how to try it and what's left: SPLITSCREEN.md section 27.
+and `guns` runs at 144 frames a second. Details, how to try it and what's left: SPLITSCREEN_LOG.md section 27.
 
 ## beta6: 1.2.0-beta6 stopped before building: two release-test regressions fixed (branch agent/beta6, 2026-11-27)
 
@@ -2926,7 +2926,7 @@ The hands' shot effects and poses were one set for every seat: a shot in one sea
 seat's gun in the same hand, and seat 2's hands' weights never moved (its frame had the same clock as seat 1's). Ten new
 `seat::Part`s: HandPose, GunFx, WeaponFx, Weight, WeightEase, AutoPump, AdCrossbow, AdSpins, AdMotor, GunSfx. The
 monsters already saw each seat's torch (each seat's client sends its own beam); seat_render's `guns` run now checks
-that on the server, and checks each seat's kick and heat. Next merged (4 conflicts). Details: SPLITSCREEN.md section 28.
+that on the server, and checks each seat's kick and heat. Next merged (4 conflicts). Details: SPLITSCREEN_LOG.md section 28.
 
 ## questfovmusic: Quest Foveation High (Top) and a vertical shift; the expansions' own soundtracks on the Quest (branch agent/questfovmusic, 2026-11-27)
 
@@ -4573,7 +4573,7 @@ Brief: find what ends LRZ in the opaque entity pass (qlrz2: not found), and cach
 - Headset: beta6 (1.2.0-beta6, progs 45a721f8) and his 31 autosaves and 3 saves put back after (checksums match).
 ## mplows: the MP review's remaining lows (branch agent/mplows, 2026-11-27)
 
-The last lows of the 2026-11-20 review (MP_PLAN.md "Review fixes"; the notes `mprev_A.md`/`mprev_C.md` were recovered
+The last lows of the 2026-11-20 review (MP_PLAN_LOG.md "Review fixes"; the notes `mprev_A.md`/`mprev_C.md` were recovered
 from the reviewers' transcripts). No wire change (QVR_NET_VERSION untouched).
 
 - A6 (room service): a REGISTER at a cap (the table's or the IP's) runs `expire()` (O(rooms)) at most once a second
@@ -4760,11 +4760,11 @@ with each button labelled by its binding, drag to swap, click for a list of ever
 - **Files**: vr_bindsetup.cpp/.hpp (per-seat screen `seat::Part::BindSetup`, `openInSeat`, `seatDraw`, `seatKey`,
   `cursorKey`), vr_seatmenu.cpp (the row, `vr_seat_bind_test`), vr_seat.cpp (`seat_bind`, `seat_unbindall`,
   `Key_SeatWriteBindings`, `bindsEdited`), keys.c (writes them), vr_bindpanel.cpp (per-seat rows and image, pad rows),
-  in_sdl.c (`IN_GetGamepadSdlType`: the current seat's pad). Merge details and what became per-seat: SPLITSCREEN.md
+  in_sdl.c (`IN_GetGamepadSdlType`: the current seat's pad). Merge details and what became per-seat: SPLITSCREEN_LOG.md
   section 29. The TODO in vr_bindsetup.hpp and BACKLOG section 3's line are gone.
 - **Tests**: new `Misc/quakevr/seat_bind_test.sh` (test 'vr_seat_bind_test', two runs: edit + restart) 14/0, vr_bindsetup_test 12/0, seat_menu_test.sh 62/0, split_join_test.sh 113/0; then after merging next twice more (bindpanel2, flat procedural reload, iwextract): seat_bind 14/0, seat_play
   63/0 (the seat's loopback key for next's rejoin records), seat_menu 62/0, split_join 113/0, seat_render 368/0,
-  weaponwheel 26/0, bindpanel 18/0. SPLITSCREEN.md section 29.
+  weaponwheel 26/0, bindpanel 18/0. SPLITSCREEN_LOG.md section 29.
 ## armourstyle: the armour skins muted and grittier, the types still told apart (branch agent/armourstyle, 2026-11-28)
 
 His words (2026-11-28): an image generator's "after" of the armoured grunts that "fit the artstyle better and look less
@@ -5975,7 +5975,7 @@ body cache, the pad's holster cursor, and a seat 2-4's own gamepad buttons for t
 <button>`, saved; its Controller Bindings screen no longer changes Player 1's pad). Fixed: seats 2-4 never ran the
 procedural reload's or the J key's trip (`flatplay::seatFrame`). Shared on purpose: reloads.txt and the Reload Studio's
 window, the menu's pad cursor (seat 1's menus), attachment offsets, elites' looks, the mixer. Left: split11's pad layout
-labels (join screen) still show the old d-pad holster menu. Details, how to try it: SPLITSCREEN.md section 30.
+labels (join screen) still show the old d-pad holster menu. Details, how to try it: SPLITSCREEN_LOG.md section 30.
 Tests: new `Misc/quakevr/seat_split21_test.sh` 6/0 (two seats reloading at once, seat 2's grenade, seat 2's visor boot);
 seat_bind_test.sh 14/0, seat_play_test.sh 63/0, split_join_test.sh 113/0, seat_menu_test.sh 62/0, seat_render_test.sh
 367/1 (the anim ragdoll's 15 of 16 frames: split20's known one-off).
@@ -6402,7 +6402,7 @@ Bindings screen froze the game on its first frame: the `vr_menu_pad_test` hang; 
 Tests: flatpad_test.sh 4/0, seat_bind 14/0, seat_menu 62/0, seat_play 63/0, seat_padlabels 4/0, seat_split21 6/0,
 split_join 113/0, flatholster 61/0, flatpunchfloor 6/0, weaponwheel 26/0, flatholsterbob 14/0, aglod_test 18/0,
 seat_render 367/1 (the anim ragdoll in both seats 13-14 of 16 frames: recurring, open). How to try it and what a merge
-into next needs: SPLITSCREEN.md section 31.
+into next needs: SPLITSCREEN_LOG.md section 31.
 ## qcconv: the QuakeC <-> C boundary measured, the fight's opcode mix, combined instructions; builtins called straight from the loop (branch agent/qcconv, 2026-11-28)
 
 - **Scope** (his update): QuakeC is to be converted to C++ (qc2cpp); the measurements are written up for that design,
@@ -6547,7 +6547,7 @@ seat accessors, vr_view's `prlItemFrame` kept by seat, vr_nav's `cls` field rena
 server/VM/test state marked seat-shared. Tests after both: seat_render_test.sh 369/0 x5, seat_play 63/0, seat_split21
 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join 113/0, flatpad 4/0, flatprocreload base 67/0,
 flatsight 12/0, flatreload 54/0; reloadstudio_pose 9/5 (reloadstudio2's open grasp cases); flatkeys 35/1 (next's stale
-"flatplay: 3: swap hands" grep vs the "3 YBUTTON_ALT" default). SPLITSCREEN.md section 32.
+"flatplay: 3: swap hands" grep vs the "3 YBUTTON_ALT" default). SPLITSCREEN_LOG.md section 32.
 ## Ragfire: the downed gun hand's wrist aims the gun (branch agent/ragfire2, 2026-11-28)
 
 His words: "Can you make that fix?" (steer the hand bone, then the shot's turn back to ~10 degrees). Full notes and the
@@ -6912,7 +6912,7 @@ and neck to face him; every armed humanoid. Full notes and table: `RAGFIRE.md` s
   per 6 s down are the change.
 ## qc2cpp: our QuakeC compiled to C++ and built into the engine, proven identical (branch agent/qc2cpp, 2026-11-28)
 
-QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/QC_TO_CPP.md section 5). FTEQCC's C++ backend
+QuakeC stays the source (the switch waits for splitscreen: docs/vr-port/archive/QC_TO_CPP_LOG.md section 5). FTEQCC's C++ backend
 (`-cppout <dir>`, Tools/fteqcc/qcc_cpp.c + cpp.patch, the repo's fteqcc64.exe rebuilt: progs.dat byte-identical with
 and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` per QuakeC file, `qc_funcs.h`,
 `qc_table.cpp` with the progs hash and the function and field tables, `qc_sources.txt`). `QVR_QC_CPP=1 bash build.sh
@@ -6931,12 +6931,12 @@ and without the flag) writes the compiled QuakeC as C++ (one `qc_<qcfile>.cpp` p
   interpreter runs too, `--control`): e1m1, combat_48, hip1m1 (69 woken, skill 2), arena_wave6, bots_dm4, saveload
   equal before and after merging origin/next, except saveload in C++ after the merge: 1 run of 3 equal, the other
   two differ only in stl_light after the load (the client's light reading, clientlight; same profile total; the
-  interpreter against itself 3 of 3 equal): open, suspected client reconnect timing (QC_TO_CPP.md section 4). The run_baseline suite in C++ against 0 was not run (budget):
+  interpreter against itself 3 of 3 equal): open, suspected client reconnect timing (QC_TO_CPP_LOG.md section 4). The run_baseline suite in C++ against 0 was not run (budget):
   next step, e.g. `QVR_QC_CPP_RUN=1 python <kit>/scratch/refactor/run_baseline.py <tree> --groups agrunt,console,scripts
   --jobs 2` and the same with 0.
 - Speed (PC, no LTO, low-impact runs beside his game; before next's combined instructions): QuakeC's time a frame with
   builtins, 0/1 interleaved: hip1m1 fight 2.00 -> 1.76 ms (x1.13), combat_48 2.13 -> 1.86 ms (x1.15). Quest not
-  measured. The readable pass (QC_TO_CPP.md section 5) is where more comes from.
+  measured. The readable pass (QC_TO_CPP_LOG.md section 5) is where more comes from.
 
 ## split23: splitscreen: next merged again (0f94b5bd2) for his test round (branch agent/split, 2026-11-28)
 
@@ -6955,10 +6955,10 @@ through gs()/ps()/lk()/st(); flatholster's new test lines too; `carriedNames`, `
 seat_render 369/0 x2, seat_play 63/0, seat_split21 6/0, seat_bind 14/0, seat_menu 62/0, seat_padlabels 4/0, split_join
 113/0, flatpad 4/0, flatholster 73/0, flatholsterbob 19/0, flatreloadpath 37/0, flatprocreload base 67/0, flatsight
 12/0, flatkeys 37/0; vr_agrunt_test 238 8/0. vr_agrunt_test 234 4/1 (elite3's dim check: no marker share recorded,
-x-1.00): the same on origin/next 02eb66c35 built alone, so next's, not this branch's. SPLITSCREEN.md section 33.
+x-1.00): the same on origin/next 02eb66c35 built alone, so next's, not this branch's. SPLITSCREEN_LOG.md section 33.
 ## qc2cpp3: the C++ QuakeC proven over saveload and the suite, timed against the fused VM, built for the Quest (branch agent/qc2cpp3, 2026-11-28)
 
-Follows "qc2cpp" (docs/vr-port/QC_TO_CPP.md section 4 holds the state).
+Follows "qc2cpp" (docs/vr-port/archive/QC_TO_CPP_LOG.md section 4 holds the state).
 - **saveload / stl_light:** the client's own light reading (stealth.lightAt, sent in the VR move for `clientlight`)
   was taken 0.1 s after the previous one, so the first reading after a load (on whichever frame the signon ends) set
   the phase of every later one. Traced per reading (cl.time, server time, render frame, value) in 26 runs, 13 per mode,
@@ -7121,7 +7121,7 @@ itself waits for splitscreen (agent/split). Nothing converted here.
   byte-identical, the same progs hash (912655a8). Builtin calls now name the builtin in their comment (with -O3 the
   progs' function table has no names for builtins; the compiler's own name is used). fteqcc64.exe rebuilt (README:
   the new SHA-256).
-- **The plan:** docs/vr-port/QC_TO_CPP.md section 6: freeze and re-prove; the readable pass in the generator (control
+- **The plan:** docs/vr-port/archive/QC_TO_CPP_LOG.md section 6: freeze and re-prove; the readable pass in the generator (control
   flow, temps, locals and parameters, typed access, counting, types; each re-proven); the built-in progs image
   (PR_LoadProgs from generated data: saves, MP and name lookups unchanged); the source switch (QC/, progs.src,
   progs.dat and the QuakeC build steps leave; Quake/game/); QC-only tools and tests; packaging; cleanup passes in
@@ -7198,7 +7198,7 @@ every non-pass rerun on origin/next e37b5571f built in this tree: equal there (r
 reload_pouchgren 11/4, np_1 30/9, scenario_check 0/1, arena_5 490/1, agrunt_20/71/92/202, agrunt_231 timeout) or flaky
 there too (ragdoll_stagger, ragdoll_ragtest, arena_11). Found on the way: arena_11's command has no sv_random_seed (a
 humanoid sometimes dies before the check, ~20-50%); the first reload run took 1573 s instead of ~70 s (run_batch.sh's
-agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN.md section 34.
+agentlocks stat error while a build held the tree: harness, not code). SPLITSCREEN_LOG.md section 34.
 
 
 ## Splitscreen: the other players' wounds and rope climb in every seat (branch agent/splitsync, 2026-11-29)
@@ -7212,7 +7212,7 @@ climb in steps): his copy's move onto the server's holds is eased over 0.15 s (v
 `ropeShiftEase`), network and seats alike. Item 1 (armour left standing after a dismembering kill) was not reproduced:
 gibbed alive, corpse gibbed, killed and beheaded armoured grunts all leave no plates (or keep them on the dead body)
 in both seats and single player's path. Test: `Misc/quakevr/seat_sync_test.sh` (wounds 8/0, armour 10/0, rope 2/0).
-SPLITSCREEN.md section 39.
+SPLITSCREEN_LOG.md section 39.
 ## pouchfix: the reload suites' ammo-pouch failures were stale expectations of ammomags; arena_11 seeded (branch agent/pouchfix, 2026-11-29)
 
 Found by split24: on next reload 111/5, reload_front 31/3, reload_pouchgren 11/4, np_1 30/9. **Bisected** (built and run
@@ -7256,10 +7256,10 @@ Tests updated, the game unchanged:
   (`cl.qvr_playerpos*`), sv_main.c, gl_screen.c, vr_client.cpp, vr_main.cpp, vr_server.cpp, menu rows, Debug > Network's
   Player Markers Report, scenario `mp_coop_markers`.
 - **Tests:** coopmarkers_test.sh flat 26/0, vr 18/0; seat_render_test.sh 369/0 (now `-noudp`); tunables_test 13/0.
-  SPLITSCREEN.md section 37.
+  SPLITSCREEN_LOG.md section 37.
 ## Splitscreen: teleporters, heights, pouches and lines per seat (branch agent/splitview, 2026-11-29)
 
-His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN.md section 36 has the causes). Teleporters: the view through a
+His splitscreen round's items 2, 5, 6 and 12 (SPLITSCREEN_LOG.md section 36 has the causes). Teleporters: the view through a
 gate is drawn at its targets' origin and read there (vr_stereo.cpp renderPortal, vr_water.cpp PortalUV), its targets at
 the scene targets' size: every seat's tile shows it (seat 2's was smeared stripes). Heights: each seat sends its own
 calibration (vr_mpavatar.cpp: the "last sent" state was seat-shared, seat 2's never went up). Pouches: a local game's
@@ -7301,7 +7301,7 @@ expensive.
 
 ## splitmenu: splitscreen players' own messages, menu input, menu look and character (branch agent/splitmenu, 2026-11-29)
 
-His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN.md section 38 has the details and "How to try it").
+His items 4, 7, 8 and 11 of 2026-11-28 (SPLITSCREEN_LOG.md section 38 has the details and "How to try it").
 
 - **4, pickup messages in every tile**: cause: one console, its notify lines (and the flat visor's log, which reads them)
   shown in every tile whoever's client printed them. Fix: each line remembers its seats (console.c `con_seats`): a
@@ -7494,7 +7494,7 @@ real bug?" A real bug, two of them; not his config (it sets no grab cvar: his re
 
 ## splitopts: splitscreen players use the game's own menus; per-player preferences by one flag (branch agent/splitopts, 2026-11-29)
 
-His splitscreen items 2 and 5 (and 7) of 2026-11-29; details in SPLITSCREEN.md section 41.
+His splitscreen items 2 and 5 (and 7) of 2026-11-29; details in SPLITSCREEN_LOG.md section 41.
 
 - The bespoke seat menu is gone: the seat that opens the menu owns it (its tile, its pad, its preferences current);
   window/machine rows greyed for seats 2-4; Quit leaves the seat; one menu at a time.
@@ -7668,7 +7668,7 @@ the Rig Studio, and its Main grip (`vr_agrunt_grips "4 * 0 ..."`); his rig2anim 
 ## qcprep: tonight's QuakeC -> C++ conversion prepared, nothing converted (branch agent/qcprep, 2026-11-29)
 
 His words (2026-11-29): a complete QuakeC removal and C++ conversion overnight; prepare as much as possible while he
-keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP.md section 7 "Tonight's runbook" has every command.
+keeps iterating on the QuakeC. QC/ untouched. QC_TO_CPP_LOG.md section 7 "Tonight's runbook" has every command.
 - **Driver** `Misc/quakevr/qc_convert/qc_convert.py <agent> gen|build|compare|smoke|suite <chunk>|verdict|fast`:
   FTEQCC -cppout with the vcxproj's flags (raw copy in build/qccpp_raw), the readable passes, the test registry, the
   QVR_QC_CPP=1 build, qc_cpp_compare, a 41-case smoke subset and the run_baseline chunks in both modes, compared case
@@ -8433,7 +8433,7 @@ Follows questspikes5 (worn plates without undersides, `vr_agarmor_worn_faces` 1 
 ## qcconv3: the C++ game code the default build; the built-in progs image stripped, no progs.dat read or shipped (branch agent/qcconv3, 2026-11-29)
 
 His decision (brief): the QuakeC VM is removed entirely at the end. This step: the C++ the default everywhere it can be
-built today, the interpreter build still selectable, the removal planned (QC_TO_CPP.md section 9). QC/ and the generator
+built today, the interpreter build still selectable, the removal planned (QC_TO_CPP_LOG.md section 9). QC/ and the generator
 untouched (qcconv2 owns qcc_cpp.c/qc_passes.py).
 - **Default build**: vcxproj `QvrQcCpp` 1 unless `/p:QvrQcCpp=0` or `QVR_QC_CPP=0` (the kit's builds are C++ builds
   now); `vr_qc_cpp` and `vr_qc_builtin_progs` default 1 in it. Android: `QVR_QC_CPP` on unless 0 (build_native.sh,
@@ -8906,7 +8906,7 @@ Deleted 165 obsolete remote branches and 420 local ones (merged into next, or ta
 
 ## splitfix3: the same wounds in every tile, the parry jiggle, Show Hit Zones in flatscreen (branch agent/splitfix3, 2026-11-30)
 
-His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSCREEN.md section 42.
+His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSCREEN_LOG.md section 42.
 - **Wounds don't match between seats**: a local player's copy in another tile had a mask of its own, painted on the copy's
   pose and capsules in the pool's chunky one-sided mask, while his own seat painted his own body (fine, one a side).
   Every seat now draws a local player's copy with his own seat's masks (vr_wounds.cpp `sharedMasks`, `aliasMask`), and
@@ -8922,7 +8922,7 @@ His words (kit fb1127n/words_1130d.md items 1, 2, 6). C++ only. Details: SPLITSC
   legs of the copy); the draws agree now.
 ## splitmenu2: splitscreen players' menu cursor and A; the hue on the HUD page; colours from the hue; each seat its own hue (branch agent/splitmenu2, 2026-11-30)
 
-His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN.md section 42 has the details and "How to try it").
+His items 3, 4 and 5 of 2026-11-30 (SPLITSCREEN_LOG.md section 42 has the details and "How to try it").
 
 - **3, cursor and A in a seat 2-4's menu**: cause: the menu is drawn in the seat's tile, its pad's cursor was laid out
   and mapped through the whole window (rows and shortcut buttons never under it; A clicked elsewhere). Fix: the menus'
@@ -9809,7 +9809,7 @@ page's Flat Keys button and for any screen opened from the game (menu_keys).
 
 ## qcswitch: the game code is C++ source (Quake/game); QuakeC, FTEQCC and the QuakeC build steps gone (branch agent/qcswitch, 2026-11-29)
 
-Conversion step 3 (QC_TO_CPP.md sections 6-10; his decision: the VM goes entirely, the next step). The C++ was
+Conversion step 3 (QC_TO_CPP_LOG.md sections 6-10; his decision: the VM goes entirely, the next step). The C++ was
 generated one last time from QC (origin/next 058e419e7, then again at bbc88b192 for weaponfix's QuakeC change) and
 committed as source: `Quake/game/<path>.cpp` per former `QC/<path>.qc` (708 files), `game_rt.h` (was qccpp_rt.h),
 `game_funcs.h`/`game_globals.h`/`game_fields.h`, `game_table.cpp`, `game_image.cpp` (the built-in progs image,
@@ -10350,7 +10350,7 @@ needs his ears on a real microphone (the target and rates are Discord-like guess
   frozen fights did not exist on the headset. `QVR_ANDROID_TESTS=1 Android/release_apk.sh build` keeps them
   (build_native.sh `-DQVR_NO_TESTS=OFF`, still release key + ThinLTO + QVR_RELEASE); check_apk notes it instead of
   failing the flavour and live-tuning checks. Never published.
-- **Baseline** (QUEST_OPTIMISATIONS.md "The C++ game build on the Quest"): hip1m1's 69-monster fight busy 8.83 / p90
+- **Baseline** (QUEST_OPTIMISATIONS_LOG.md "The C++ game build on the Quest"): hip1m1's 69-monster fight busy 8.83 / p90
   10.41 ms, late 0.35%, QuakeC 2.55-2.89 ms; e1m1 busy 6.15; demo1 walk 3.03; all hold 72 Hz at his config, GPU 5.7-6.6
   at scale 1.0. **ad_sepulcher with every monster woken runs at 15 fps** (busy 63 ms: server 50, QuakeC 21, Box3D 7.8,
   alias 3.3): the next batch's target.
@@ -10438,7 +10438,7 @@ His item 5 (words_1130p.md): on Options, "recoil" left out Display and Graphics 
 - **GPU scope bug**: vr_profile.cpp `gpuScopeMs`: a span over 1 s or with an unwritten begin counts as none (tree, top
   GPU, the perf recorder's phases). Root cause on the tiler (timestamps either side of the eye's render pass start) not
   confirmed on the headset yet.
-- **Headset** (QUEST_OPTIMISATIONS.md "The server frame in ad_sepulcher"): ad_sepulcher all woken busy 48.95 -> 40.35
+- **Headset** (QUEST_OPTIMISATIONS_LOG.md "The server frame in ad_sepulcher"): ad_sepulcher all woken busy 48.95 -> 40.35
   ms (server 36.0 -> 29.0, QuakeC 16.3 -> 11.1); the sweep alone -1.6 busy / -1.0 server; hip1m1 69 woken 9.29 -> 9.14,
   no regression. Beta6 put back (`install -r`), his 461 saves/configs md5-equal; the 4 new files moved to
   /data/local/tmp/q5_parked2/. No prox_close, no setting changed.
@@ -10722,7 +10722,7 @@ job" step 2): the alias models' per-instance set-up as a parallel prepass before
 posed boxes, VR_AliasInstance's rows: `Mod_Extradata`'s LRU, the eye and depth caches' counters, R_LightPoint's globals,
 the retro and metadata caches); the skinned props' begin/end per armed humanoid (`rig2::rigFor`/`bonesOf` caches,
 `keep`, `drawLive`); the AO candidates (`addAlias`'s hooks). On the PC each is 0.05-0.15 ms; on the Quest the ledger
-(QUEST_OPTIMISATIONS.md 6d) has the alias set-up at 13% and the armed relink at 8% of the main thread.
+(QUEST_OPTIMISATIONS_LOG.md 6d) has the alias set-up at 13% and the armed relink at 8% of the main thread.
 
 **Quest A/B plan (for questopt):** armed_mix16 and combat_48 with `vr_agarms_jobs_order 0` / `1` interleaved, 3 each,
 the perf recorder's main-thread busy and `relink: armed arms`; also `vr_jobs_threads` 3 / 4 / 5 (the default takes
@@ -10800,7 +10800,7 @@ window's end must be equal.
   .vr_ar_type or .vr_pp_type not 0 (two new "not 0" fields of the edict index, vr_edictindex.cpp) and those last sent a
   state, in edict order (stateOf is 0 when both are 0): 67 entities a frame instead of 4,568; PC 0.15 -> 0.03 ms.
 - **`sv_perf_off`** bits (world.c): 8 ropes' index, 16 Monster Health's, 64 armour's visit list (32 unused: below).
-- **Headset** (QUEST_OPTIMISATIONS.md "The walks of every edict in ad_sepulcher"): the three together busy 40.38 ->
+- **Headset** (QUEST_OPTIMISATIONS_LOG.md "The walks of every edict in ad_sepulcher"): the three together busy 40.38 ->
   36.16 ms, server 26.37 -> 21.58; hip1m1 69 woken 8.85 -> 8.92 (noise), server 4.48 -> 4.39. Beta6 put back
   (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored); the 3 new files moved to
   /data/local/tmp/q5_parked3/. No prox_close, no setting changed.
@@ -10830,7 +10830,7 @@ window's end must be equal.
   `vr_edictindex_stats`, which now also prints the awake edicts by movetype). Not in the Debug menu (a developer check
   of the index, like the old vr_edictindex_verify).
 - **`sv_perf_off`**: 32 the walk in SV_Physics, 128 the walks in the send and Box3D.
-- **Headset** (QUEST_OPTIMISATIONS.md "SV_Physics's idle edicts"): ad_sepulcher busy 35.91 -> 32.47 (launch 1),
+- **Headset** (QUEST_OPTIMISATIONS_LOG.md "SV_Physics's idle edicts"): ad_sepulcher busy 35.91 -> 32.47 (launch 1),
   36.80 -> 35.45 (launch 2); server 21.71 -> 18.91 / 23.05 -> 21.70; the awake edicts alone -2.1 / -1.7 busy; hip1m1
   9.00 -> 8.98 (no regression). Beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves restored);
   the 4 new files moved to /data/local/tmp/q5_parked4/. No prox_close, no setting changed.
@@ -10932,7 +10932,7 @@ automation and effort, tool updates, pitfalls).
 - **Same results**: vr_bench_statehash identical with sv_perf_off 0 and 256 (ad_sepulcher all woken, hip1m1 fight;
   Freeze Monsters on 150 frames then off in ad_sepulcher); physcheck 0 wrong. Tests: mp beastmp 19/0, ropes 9/0,
   rules 16/0, lagcomp 17/0, coopbots 13/0.
-- **Headset** (QUEST_OPTIMISATIONS.md "Thinkers asleep until due"): server -0.2 to -1.4 ms in all three ad_sepulcher
+- **Headset** (QUEST_OPTIMISATIONS_LOG.md "Thinkers asleep until due"): server -0.2 to -1.4 ms in all three ad_sepulcher
   launches; busy within noise (-0.97, -0.35, +0.72).
 - **Tried and dropped**: tosses resting on the world asleep until moved (SV_LinkEdict, .flags/.origin stores woke
   them): same results, but nothing to gain: ad_sepulcher's 176 resting tosses are Box3D crates (.vr_rigid, Box3D's
@@ -11005,7 +11005,7 @@ automation and effort, tool updates, pitfalls).
 - **Same results**: vr_nav_hash (mesh flags and every agent's path) and vr_bench_statehash identical at three points
   with sv_perf_off 0 / 512 / 1536 (ad_sepulcher all woken, hip1m1 fight). Tests: arenapath (vr_arena_test 36) 16/0,
   teleporters pass, posepromote, agrunt 1/12/83 pass, mp beastmp 19/0, ropes 9/0, rules 16/0, lagcomp 17/0, coopbots 13/0.
-- **Headset** (QUEST_OPTIMISATIONS.md "Mover refresh and pose keys"): within noise. Busy -0.61, +1.56, +0.90 ms
+- **Headset** (QUEST_OPTIMISATIONS_LOG.md "Mover refresh and pose keys"): within noise. Busy -0.61, +1.56, +0.90 ms
   (on minus off) in the three ad_sepulcher launches, server +0.47, +1.05, +0.07; hip1m1 -0.08. Kept: exact, less PC work,
   a 1.2 -> 0.6 ms PC refresh spike. Beta6 put back (`install -r`), his 461 saves/configs md5-equal (8 autosaves
   restored); the 5 new files moved to /data/local/tmp/q5_parked6/. No prox_close, no setting changed.
@@ -11033,7 +11033,7 @@ automation and effort, tool updates, pitfalls).
 - **Where the client frame goes** (Quest, ad_sepulcher all woken, ms a frame): eye L 8.1 (view entities 1.5, R_PushDlights
   1.2, alias models 3.1, blob shadows 0.5, VR particles 0.4), eye R 2.3 (alias 1.2), client read 0.8, sound 0.9, xr submit 0.6.
   `vr_profile_detail 3` (new; `vr_profile_render`, r_alias.c `R_ALIAS_STEP`) times each alias model's steps (transform, cull,
-  light point and finish, VR instance, swings, motion, flush): the flushes are the biggest (QUEST_OPTIMISATIONS.md "Dynamic
+  light point and finish, VR instance, swings, motion, flush): the flushes are the biggest (QUEST_OPTIMISATIONS_LOG.md "Dynamic
   lightmap uploads and blob shadows' floor lines"). The dynamic lightmap's build has its own scopes (world, brush, restore
   upload, gl upload). PC Quest emulation: `-ExtraArgs "-glescompat -glesclipcontrol"` + `vr_quest_preset 0`.
 - **Dynamic lightmap uploads** (vr_dlightmap.cpp `uploadMerged`, Quest preset's vr_gl_world_dlmap): the written blocks sent
@@ -11308,7 +11308,7 @@ with enough force? Also make them spawnable via the toolgun."
   4 bodies, 0 differ); with it, the two ways 17.6 / 27.2 (a busier machine).
 - **Checks**: vr_agarmor_bridge_check 123 passed, 0 failed; PC paused ad_sepulcher frames 0 vs 786432 within the 0-vs-0
   noise floor.
-- Quest (QUEST_OPTIMISATIONS.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
+- Quest (QUEST_OPTIMISATIONS_LOG.md "Leather made cheaper; questopt5-10's bits on the Quest", 3 launches each, first eye):
   the leather's "box bones" 0.24 -> 0.19 ms against 524288 (~0.28 -> 0.19 against origin/next); questopt5-10's light
   direction 0.36-0.46 -> 0.15-0.19 ms; its kept posed box and armour matrices nothing measurable (ad_sepulcher's
   armoured bodies animate every frame; e1m1's resting ragdolls cost ~0.02 ms either way). Headset back on beta6, his
@@ -11547,7 +11547,7 @@ spawn (nothing happens, no console error)."
 - **Settings**: `r_alias_pool` 1 (0: own buffers; a change uploads the loaded models again), `r_alias_pool_info` (Debug
   menu "Model Mesh Pools Info"); A/B bits `r_perf_off` 1048576 (pooled, drawn by offsets, attributes each batch) and
   2097152 (each model's pose range bound).
-- **Quest** (QUEST_OPTIMISATIONS.md "Alias mesh pools", 3 launches x 8 blocks): R_FlushAliasInstances 14.94 -> 13.26
+- **Quest** (QUEST_OPTIMISATIONS_LOG.md "Alias mesh pools", 3 launches x 8 blocks): R_FlushAliasInstances 14.94 -> 13.26
   us a batch (-11%, ~0.2 ms a frame over ~130 batches), draw step 11.49 -> 10.60 us; nearly all of it the shared buffer
   object, base vertex and the whole-pool binding ~0.25 us more.
 - **Same pictures** (PC paused ad_sepulcher all woken, `r_alias_pool 1` vs 0): `-glescompat` 716 pixels by at most 4 vs
@@ -11781,7 +11781,7 @@ His words (2026-12-01, with his cba_report.ps1 run):
 
 - **Measure** (`r_perf_off 4194304`, r_alias.c `aliastexmeasureview`): no alias texture bound after a view's first
   batch (units 0-2, the skin mask, the glove paint, the wound masks, the cube map, the retro table): the pictures wrong,
-  the binds' cost off. Quest, ad_sepulcher all woken, 3 launches x 6 blocks (QUEST_OPTIMISATIONS.md "Alias batches'
+  the binds' cost off. Quest, ad_sepulcher all woken, 3 launches x 6 blocks (QUEST_OPTIMISATIONS_LOG.md "Alias batches'
   texture binds"): draw step 10.65 -> 8.37 us a batch, flush 13.26 -> 10.46 us (~0.3 ms a frame at ~125 batches). The
   textures are ~20% of a batch, not most of it: questopt5-12's premise did not hold.
 - **Tried, not kept**: gl_texmgr.c's bind cache over 16 units (units 4-15 were bound again every batch): 10.86 us vs
@@ -12024,7 +12024,7 @@ His words (2026-12-01): "Is there a way to tweak position/rotation offsets of th
 
 ## questopt5-14: whole-frame profile on the Quest; ad_magna's GPU is the world shader's decal walk (branch agent/questopt5-14, 2026-11-30)
 
-- **Profile** (QUEST_OPTIMISATIONS.md "Whole frame again"): measurement APK of origin/next dfed20874, 8 launches. hip1m1
+- **Profile** (QUEST_OPTIMISATIONS_LOG.md "Whole frame again"): measurement APK of origin/next dfed20874, 8 launches. hip1m1
   69 woken holds 72 Hz (busy 8.2, GPU 5.5, 0% late). ad_sepulcher all woken: 39-46 ms busy, CPU-bound; the server runs
   3.14 ticks a host frame there (~9.4 ms a tick: QuakeC 3.5, Box3D 2.0, SV_Physics' own ~1.4, send 0.65), so a tick's
   ms is ~3 ms of frame. ad_magna all woken (374 monsters): CPU 12.7, GPU 20.3 at scale 0.55, GPU-bound (78% late).
@@ -12133,7 +12133,7 @@ specifically, and ensure that these subsection headers are horizonally centered 
   crater widened by the parallax's shift); everything not the world's own faces (the boxes made in the game) walks.
 - **CPU**: each mark's faces are found once (a BSP walk with its box along its axes; `Decal::reach`, kept with the
   ring's slot buffers) and the bits made from them at each grid (`worldReachBuild`, from buildWorld).
-- **Quest** (QUEST_OPTIMISATIONS.md "The live marks' walk only on the faces a mark reaches"): ad_magna all woken
+- **Quest** (QUEST_OPTIMISATIONS_LOG.md "The live marks' walk only on the faces a mark reaches"): ad_magna all woken
   1.5 ms GPU saved (1.1-1.8, 4 launches); ad_sepulcher CPU-bound, its GPU A/B noise (median +1.5). "decal reach" 0.09
   ms a frame.
 - **Measure bits** (`r_perf_off`, off by default): 33554432 every face walks (as before), 67108864 none (marks gone).
@@ -12236,7 +12236,7 @@ outwards to the right. The kick should compensate for that."
   11-48 marks). Kept in history (a7b68a287, 63f0bc5d4), reverted (ce9081f57); a comment at QVR_WORLD_VS_DECALREACH.
 - **Box3D threads**: vr_box3d_threads_bodies 64 / 128 vs 300 in ad_sepulcher all woken, 3 launches: the step a tick
   1.62 / 1.40 / 1.48 ms, busy noise-dominated: 300 stays. Threading is deterministic (same PC state hash at 300 and 64).
-- Ledger: QUEST_OPTIMISATIONS.md "A mark box per reached face; Box3D's threads below 300 awake bodies".
+- Ledger: QUEST_OPTIMISATIONS_LOG.md "A mark box per reached face; Box3D's threads below 300 awake bodies".
 - Headset: beta6 reinstalled (install -r), his 461 saves/configs restored and md5-equal, the launches' 5 new files
   moved to /data/local/tmp/q5_parked16/, then the lock released.
 - Tests: decal_stack_test fails the same on origin/next 6d46bf8c3 (949 lighter px, identical numbers): not this branch;
@@ -12279,7 +12279,7 @@ occluded, etc.)." And: "One more small thing: crosshair should be hidden when th
   for body contact; edictindex::nonzeroOrKept for the loops that clear what they last sent. Same edicts, same order.
   `sv_perf_off 4096` puts the walks back. PC: 0.85-0.92 -> 0.24-0.33 ms a tick.
 - Quest (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy 35.9 -> 31.1 ms a frame (median; -2.9 to -6.0), the
-  server 23.7 -> 18.9. Ledger: QUEST_OPTIMISATIONS.md "The server frame end's loops through the edict index".
+  server 23.7 -> 18.9. Ledger: QUEST_OPTIMISATIONS_LOG.md "The server frame end's loops through the edict index".
 - The 2.5-4 ticks a frame: an amplification that converges (a tick ~8.5 ms < 13.9), not a runaway. host_fixedtick_max
   2 measured: frames 4-6 ms shorter, the game about real time here; 1: 65-72% speed. Not changed (gameplay timing);
   a Quest default of 2-3 is a decision for him.
@@ -12623,7 +12623,7 @@ flat texts now read "It runs down: damaging enemies recharges it." (vrtutorial_g
   one (fieldStored). `sv_perf_off 8192`: the walk (A/B). ~22 visits a tick instead of 4,815.
 - PC: no change in the frame end's rig sequences scope (0.09-0.10 ms either way: the walk was not its cost). Quest
   (3 launches, ABBA x 2 each, ad_sepulcher all woken): busy -1.3 ms a frame median, within noise (+0.1 to -4.5).
-  Ledger: QUEST_OPTIMISATIONS.md "Rig sequences through the edict index".
+  Ledger: QUEST_OPTIMISATIONS_LOG.md "Rig sequences through the edict index".
 - Profiled the MOVETYPE_NONE thinks (vr_qcprofile): VR_AG_PropThink 0.65-0.72 ms a frame = agpose 0.31, agstruck 0.10
   (its findradiusmoving 0.08), ThinkLod 0.08. agstruck from the movers' lists is not exact as it stands (a shot made
   this frame, a velocity set before the move); Box3D sync's kind/stale checks not attempted. host_fixedtick_max not
@@ -12956,7 +12956,7 @@ vr_menuui.cpp pointerFrame (so menus, world panels, keyboard, panel grabs): the 
   and write sets and the props' relinks). Left in QUEST_OPTIMISATIONS.md.
 - His decision 2026-12-01: `host_fixedtick_max` defaults to 2 on the Quest (host.c, __ANDROID__), 8 on the PC.
   Headset, ad_sepulcher all woken: busy -2.5 ms, p90 -5 to -9 ms, but the game at x0.77 real speed (worst block x0.62)
-  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS.md (questopt5-19).
+  against x0.92 at 8: a visible slow motion in this worst case. Ledger: QUEST_OPTIMISATIONS_LOG.md (questopt5-19).
 - Save restore fixed (scratch/q5/q5_saves.py): `restore` read the last verify's diff.txt; run before a verify (the post
   scripts did) it put back a stale list, so the launches' AD start autosaves needed a second pass. Now `restore` stops
   the app (waits for its process to go), works out the differences itself, puts them back and verifies: this session's
@@ -13450,7 +13450,7 @@ worthwhile that we could apply to PCVR or PC flatscreen without sacrificing qual
   frame ran 3 ticks: it never engages), the world models' pre-pass off (+0.53 ms GPU at 3072 eyes: slower), D24 eye
   depth (-0.18 ms, noise, and the near plane's loss), the program binary cache (warm start the same: the driver caches),
   plus pcopt's earlier no-gain items (ES forms, dlmap, sub-image, invalidation). Full table with numbers:
-  QUEST_OPTIMISATIONS.md "Quest optimisations on the PC, checked again (pcfromquest)".
+  QUEST_OPTIMISATIONS_LOG.md "Quest optimisations on the PC, checked again (pcfromquest)".
 - No code or defaults changed; docs only. Scripts in `scratch/` (pcq_ab.sh, pcq_sum.py, pcq_progcache.sh), not
   committed.
 
@@ -13737,7 +13737,7 @@ installer self-test (dlss) 1/1. Details, numbers and open points: TEMPORAL.md 9b
 
 One headset launch a scene (hip1m1 69 woken, ad_sepulcher and ad_magna all woken, ad_tears, the e1m1 gib fight,
 vrtutorial, vrstart): CPU scopes, GPU by leave-outs at a pinned 0.7, frames late, the dynres scale. Table and readings:
-QUEST_OPTIMISATIONS.md "Scenario survey on beta7". GPU: the world shader is the top item everywhere; CPU: ad_sepulcher's
+QUEST_OPTIMISATIONS_LOG.md "Scenario survey on beta7". GPU: the world shader is the top item everywhere; CPU: ad_sepulcher's
 server, alias submission in every scene, and (new) the spatial audio mix at 4.2-5.2 ms a frame in ad_tears. No code
 changed. Co-op with 2 players not measured (seat_join refused in the launch cfg). Scripts: scratch/q6x/ (not committed).
 Next: the audio mix in open maps, the world shader in fights and lit hubs, alias CPU, then the cold-start compile.
@@ -13844,7 +13844,7 @@ sound: with Quake's 11 kHz sound (sndspeed 11025, the default) the reverb is low
 - Tests: `vr_snd_test reverbhalf` (also under `reverb` and `all`): energy in three windows within 1.5 dB and RT60 within
   20% of the full rate's (measured 0.6 dB, 4%); it writes reverb_half_{on,off}_{small,hall}.wav to listen to.
   `vr_snd_test all` 41/0, vr_snd_mixcheck_test 4/0. PC runs need `-Sound` and `SDL_AUDIODRIVER=dummy` (no device).
-- Quest (QUEST_OPTIMISATIONS.md, "The room's reverb at half the mix's rate"): reverb_conv 1.78 -> 0.88 ms a call, the
+- Quest (QUEST_OPTIMISATIONS_LOG.md, "The room's reverb at half the mix's rate"): reverb_conv 1.78 -> 0.88 ms a call, the
   mix 4.8 -> 3.9 ms; PC 44 -> 15-22 ms a second of sound.
 - Not done (budget): the world shader's light loop (step 2 of the brief); the reverb's remaining wait on busy pool
   threads (above). Seen: Steam Audio's reflection simulation takes 362 ms a run on PC in ad_tears (388k triangles),
@@ -14140,7 +14140,7 @@ Android build_native.sh (1356/1356). game_idiom_hash not run: every game object 
 files' assert calls). Scripts (scratch, not committed): census of the first runtime header per TU, interleaved A/B.
 ## Quest round 3: the world's GPU split, the room's simulation capped, co-op measured (branch agent/questopt6c, 2026-12-01)
 
-Tables and readings: QUEST_OPTIMISATIONS.md "The world's GPU is its geometry; the room's simulation capped; co-op measured".
+Tables and readings: QUEST_OPTIMISATIONS_LOG.md "The world's GPU is its geometry; the room's simulation capped; co-op measured".
 
 - **The room's simulation (Steam Audio's reflections, a pool task: ~300 ms a run on the Quest 3 in ad_tears, every
   0.25 s: a worker always busy, the mix's reverb waiting for workers).** vr_audiosim.cpp `Simulation::update`: the next
@@ -14278,7 +14278,7 @@ correctly work in those situations, or only enable the dazzle pose when the huma
   ran single-pass (tests wait on it).
 - Test: `Misc/quakevr/stereo_single_es_test.sh` (5 checks: ES profile, Quest preset, paused fight, both eyes identical to
   two-pass, every twin builds). selfchecks and stereo_targets pass.
-- Measured on the headset (QUEST_OPTIMISATIONS.md "Single-pass stereo on the Quest"): -0.7 ms GPU and -1.2 ms CPU in
+- Measured on the headset (QUEST_OPTIMISATIONS_LOG.md "Single-pass stereo on the Quest"): -0.7 ms GPU and -1.2 ms CPU in
   ad_magna, +2 ms GPU in the hub and +1.4 in ad_tears against the shipped direct, foveated path; a black silhouette in
   the hub's left eye on the device only. Left off. Next: multiview straight into an array swapchain with its foveation.
 ## kickmelee2: a kick's body hit is a punch's melee hit; the kick tests made stable (branch agent/kickmelee2, 2026-12-01)
@@ -14349,7 +14349,7 @@ once in the multiview framebuffer (`vr_stereo_single_passes` +4: questopt6d's pe
 `vr_backend_openxr_frame.cpp` (array swapchain, `imageArrayIndex`, one acquire/release a frame), `vr_backend.hpp`
 (`eyeImageLayers`), `vr_stereo.cpp` (`directImage` layered: layer framebuffers, a two-layer depth texture, the multiview
 framebuffer; the image acquired before the pass), `vr_stereo_single.cpp` (`setDirect`). Measured and decided in
-QUEST_OPTIMISATIONS.md "Single-pass stereo straight into a two-layer swapchain": wins in ad_magna/ad_tears (-0.7/-1.0 ms
+QUEST_OPTIMISATIONS_LOG.md "Single-pass stereo straight into a two-layer swapchain": wins in ad_magna/ad_tears (-0.7/-1.0 ms
 GPU, -1.4/-1.3 ms CPU), loses in the hub; the Adreno's left-eye silhouettes remain (narrowed to the pass's world/brush
 draws), so `vr_stereo_single` stays off. Tests: stereo_single_es_test 5/0, stereo_targets 12/0, selfchecks 5/0 (PC).
 ## kickmelee3: kick loose ends: the wall kick's dent check, the disarm test's two-weapon grunts, a 0-damage jump-kick hit (branch agent/kickmelee3, 2026-12-01)
@@ -14440,7 +14440,7 @@ and never drawn from are now dropped (single-pass eyes no longer dispatch stale 
 - `stereo_single_es_test.sh`: a hub case with vr_mock_fov quest3 (three two-pass shots, then single-pass; still pixels
   compared, the left eye's own fifth exactly; `Misc/quakevr/stereo_single_still.py`).
 - Also: decls/ad_mon_bossidchthon.h and orig_mon_boss.h include game_types_fwd.h (the Android build failed on game::Ent).
-- Measured and decided in QUEST_OPTIMISATIONS.md "Single-pass stereo: the left eye's silhouettes fixed; re-measured":
+- Measured and decided in QUEST_OPTIMISATIONS_LOG.md "Single-pass stereo: the left eye's silhouettes fixed; re-measured":
   still off (a small GPU loss everywhere, +2 ms in the hub; CPU -1.0 to -1.3 ms). Open: the two-layer image is not
   foveated on the device (single-pass is sharper away from the centre; lead: its unfoveated depth texture).
 - Tests: stereo_single_es_test 9/0, stereo_targets 12/0, selfchecks 5/0 (PC); release APK built (check_apk 30/0).
@@ -24262,7 +24262,7 @@ dust drifting in them, highly tweakable and cheap.
 - Scenes: ambshafts_sky_e1m4, ambshafts_torch_e1m4, ambshafts_beam_e1m3.
 - Follow-up (coordinator): the two programs are gl_shaders.c's (glprogs.amb_shafts, glprogs.amb_motes: GL_CreateProgram,
   their multiview twins built and checked, on the frame data's ViewProj/EyePos/SceneViewport); vr_multiview_check 105/0
-  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO.md
+  (104 twins). They still draw per eye: the translucent pass (particles, water, sky, haze) is not ported (STEREO_LOG.md
   "Order": ported passes must come before the unported ones), and a shaft drawn in the multiview pass would be under the
   sky and the water; they move with the translucent pass. The thin bright lines in e1m4 were slit openings (sky over a
   wall's top, 19 units across, 300 long): a thin column whose two long sides add up face-on. Now an opening's narrower
@@ -25254,7 +25254,7 @@ Follows ambfx's open item (the particle system had no per-particle flicker).
 - **Open**: the rate and depth were chosen from still shots: his VR check (checklist line) should set them.
 ## shaftsmv: light shafts and motes stay per eye; why multiview can't draw them with the same look (agent/shaftsmv, 2026-12-05)
 Asked: draw the light shafts (and their motes) once for both eyes with multiview, identical look, per eye as the fallback.
-Not done: no code change. The frame has one multiview pass, at its start (STEREO.md "Targets", "Order"): it draws only the
+Not done: no code change. The frame has one multiview pass, at its start (STEREO_LOG.md "Targets", "Order"): it draws only the
 opaque world, brush and alias models; then each eye runs its whole `V_RenderView` (grass, moss, opaque particles, sky,
 water, alpha entities, OIT, heat haze, `VR_DrawSceneTranslucent`, the view model) and its post-process (`R_WarpScaleView`,
 bloom, the eye's image) before the other eye starts (vr_stereo.cpp eye loop). The shafts (premultiplied, no depth write)
@@ -25264,7 +25264,7 @@ and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_par
   water and OIT blend over instead of under, the haze distorts them. Not the same look, and the sky shafts would vanish
   exactly where they show most.
 - The shafts' soft edges read `water::opaqueSceneDistances()`: each eye's own copy of its scene, made in the eye's pass
-  (STEREO.md: "the liquids' scene distances ... liquids not ported"); it does not exist yet at the multiview pass.
+  (STEREO_LOG.md: "the liquids' scene distances ... liquids not ported"); it does not exist yet at the multiview pass.
 - A late multiview draw (both eyes' scenes up to that point, then the shafts once, then each eye's rest) means splitting
   `V_RenderView` / `R_RenderScene` in two and keeping every eye's state between the halves (temporal jitter, foveation,
   the direct image's acquire, the alias eye cache, clusters, fog, OIT, targets): the per-view loop the seatviews job
@@ -25274,7 +25274,7 @@ and the motes (blended, no depth write) sit in `VR_DrawSceneTranslucent` (vr_par
   work is fill (blended fragments), the same with multiview; the saving is one eye's submission, ~0.002 ms CPU a frame.
   No new measurement: his game ran (low-impact runs give no timings); the multiview twins of `amb_shafts` / `amb_motes`
   already build (vr_multiview_check), so the programs are ready if a late multiview stage ever comes.
-Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO.md
+Worth revisiting only with a late multiview stage for the whole translucent pass (particles, sky, water first: STEREO_LOG.md
 "Order"); the shafts would join it as one more ported draw.
 ## revspinflat: the flat revolver spin no longer swings the free hand through the view (branch agent/revspinflat, 2026-12-05)
 
@@ -27803,7 +27803,7 @@ two-handed front hold instead of the magazine; reload 93/23 and reload_magcollid
 ## startupcache: the GL program binary cache on for the PC (branch agent/startupcache, 2026-12-06)
 
 The 1.2.0 to-do's start-up item (Intel: ~100 s of shader compiles at every start). The program cache (`vr_program_cache`,
-vr_diskcache.cpp; QUEST_OPTIMISATIONS.md C4d) was Android-only by default; it is now on for the PC too.
+vr_diskcache.cpp; QUEST_OPTIMISATIONS_LOG.md C4d) was Android-only by default; it is now on for the PC too.
 - **Behaviour**: `vr_program_cache 1` (the default, archived as before, so every config gets it): on everywhere, except on
   the PC under `-glescompat` (the Quest's shaders tried on the PC: gles_render and the async tests as before) and in GL
   safe mode (the most careful start: a binary that crashed the driver is never given back again; a crashed start leads
@@ -27840,7 +27840,7 @@ vr_diskcache.cpp; QUEST_OPTIMISATIONS.md C4d) was Android-only by default; it is
 - **Expected elsewhere**: Intel's Windows GL driver keeps nothing between starts (the reported ~100 s every start): the
   first start stays ~100 s, every later start should take the warm path, roughly a second or two of program loads (the
   Quest's own: 51 s cold to 0.13 s warm); after an update, only changed shaders compile. AMD: an earlier note
-  (QUEST_OPTIMISATIONS.md, the async set's "PC tests") says AMD compiles retrievable programs more slowly, so an AMD
+  (QUEST_OPTIMISATIONS_LOG.md, the async set's "PC tests") says AMD compiles retrievable programs more slowly, so an AMD
   player may pay a few seconds once per new shader set, then the warm path (not measured: no AMD here). This PC: RTX
   4090, driver 621.01.
 - **Option 2 (world shaders compiled when first needed): written up, not done.** The mechanism exists: `gl_shaders_lazy`
@@ -28760,7 +28760,7 @@ His decision: make single-pass work and the default if it is a gain. Full write-
   single-pass blocks interleaved): single-pass costs **+2.8..3.0 ms GPU in the hub** (misses 72 Hz there at 0.7) and
   **+1.4..1.6 in e1m1** with no CPU saving; it gains in **ad_sepulcher** (-0.5 GPU, -0.4..-0.9 CPU); fight48 is noise
   (its CPU lower in all 3). PC (bench, ThinLTO, exclusive): combat_48 +1.6 ms CPU and +1.6 GPU (the pass's alias models
-  2.79 ms GPU vs 0.99 two-pass: a regression since STEREO.md's October run), idle maps level. **No default changed.**
+  2.79 ms GPU vs 0.99 two-pass: a regression since STEREO_LOG.md's October run), idle maps level. **No default changed.**
 - **Why**: the two-layer image is not foveated (its depth is a texture: multiview takes no renderbuffer) and the passes
   not ported (sky, water, particles, text, translucency, view entities, the in-tile grade) run per eye in two more render
   passes that load the layer back on the tiler.

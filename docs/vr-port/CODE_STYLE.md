@@ -10,13 +10,13 @@ Our first-party C/C++ is clang-formatted and clang-tidy-checked (his ask, 2026-1
 clang-tidy checks to our first-party code", from Zancle's configurations). The tools are Visual Studio's own LLVM
 (`VC/Tools/Llvm/x64/bin`, found as the toolchain finds clang-cl: `qvr_paths.find_llvm`, `QVR_LLVM_DIR` to override).
 
-- **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, the 24 split headers
-  (`Quake/q_*.h`, `client_seat.h`, ...; not the generated `q_glapi.h`), `Tools/qvr_checks`, and the game code
+- **Scope**: `Misc/quakevr/clang_scope.txt`, one list both checks read: `Quake/vr/vr_*`, the headers split out of
+  Ironwail's (`Quake/q_*.h`, `client_seat.h`, ...), `Tools/qvr_checks`, and the game code
   `Quake/game` (format only, not tidy: a `-tidy` line) with its own `Quake/game/.clang-format` (tabs, `f (x)`, no column
   alignment, comments kept whole); a tool reading game code parses tokens, not spacing (`Misc/quakevr/game_src.py`:
   `tight`, `logical_lines`), since clang-format moves spaces and line breaks. Out: Ironwail's own files
   and every hook in them, `Quake/vr/iw/*.c`,
-  `Quake/vr/external`, `Quake/thirdparty`, generated files (`Quake/vr/cvars`, `Quake/vr/tunables`, the generated
+  `Quake/vr/external`, `Quake/thirdparty`, the game code's `decls` and tables, generated files (the generated
   `vr_*.inc` data: their generator's output is the truth). A new generated file goes into the list as a `-` line.
 - **Configs**: `.clang-format` and `.clang-tidy` at the root, Zancle's with our changes marked `QVR:` (the first
   reformat changed whitespace and comments only: no include sorting, qualifier moves, semicolon removal, digit
@@ -41,11 +41,11 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
 ## Includes and the build's speed
 
 - Every file includes what it uses. The build forces the precompiled header `vr_pch.hpp` (glm, the common Zancle
-  headers, `vr_engine.hpp`) into each `Quake/vr` .cpp, so a missing include still compiles there:
+  headers) into each `Quake/vr` .cpp, so a missing include still compiles there:
   `Misc/quakevr/check_nopch.sh` builds without it (incrementally after its first run) and fails on one. Only headers
   that rarely change go into `vr_pch.hpp`: a change to it rebuilds every VR file.
 - Include what you use, no umbrella headers (includes-1). quakedef.h has only SDL's core headers (stdinc, assert,
-  atomic, version, opengl) and no windows.h. A file that calls SDL includes the SDL headers it uses (`SDL_timer.h`,
+  atomic, version) and no windows.h. A file that calls SDL includes the SDL headers it uses (`SDL_timer.h`,
   `SDL_video.h`, ...; `q_sdl.h`, all of SDL, only in the platform layers), never `SDL.h` for one function (it brings
   `<intrin.h>` on Windows: ~0.3 s a file). A file that uses the Windows API includes `q_windows.h` (lean, NOMINMAX),
   not `<windows.h>`, or declares the few functions it calls (as `vr_ao.cpp` does). New code includes the focused
@@ -62,8 +62,8 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
   by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all), their type and
   functions only `vr_tunables_api.hpp`, the data tables' named values
   `vr_monstervalues.hpp` / `vr_weaponvalues.hpp`, `cvars::Override/Snapshot/forEach` `vr_cvars_util.hpp`, the
-  settings' registration and config writer `vr_config.hpp`. The engine hooks: `vr_api.h` / `vr_api_render.h`, included
-  by the files that call or define a hook (no longer by quakedef.h or vr_engine.hpp, so not by every file).
+  settings' registration and config writer `vr_config.hpp`. The engine hooks: their area's `vr_api_<area>.h`, included
+  by the files that call or define one (not by quakedef.h or vr_engine.hpp, so not by every file).
 - A file that includes `<windows.h>` defines `WIN32_LEAN_AND_MEAN` and `NOMINMAX` before it (and includes the extra
   Windows headers it needs, e.g. `<shellapi.h>`, `<mmsystem.h>`).
 - A shared header doesn't include a heavy header (windows.h, phonon.h, OpenXR, box3d) for one inline function: the
@@ -105,8 +105,8 @@ C++ standard library: Zancle's types compile faster and run faster in Debug. Use
   through the engine's `Sys_*` calls (UTF-8 paths).
 - What Zancle lacks: `vr_zancle.hpp` (namespace `qza`: `stableAt` and `sortedByKey`, for the maps; still lacking at
   Zancle e5abd2cc), each a proposal for Zancle. Add a missing piece there (marked `ZANCLE-TODO`) rather than reach for `std::`. `std::` stays only where
-  Zancle has no such thing and a stand-in would not do (an ordered map with stable nodes, `std::map` in
-  `vr_motion_review.cpp`): each such place says `// ZANCLE-TODO: <what's missing>` (the list: archive/ROUND21.md, "Zancle
+  Zancle has no such thing and a stand-in would not do:
+  each such place says `// ZANCLE-TODO: <what's missing>` (the list: archive/ROUND21.md, "Zancle
   migration", "Zancle follow-ups" and the Zancle updates). The vendored Zancle has no local changes: update it with
   `Misc/quakevr/zancle_vendor.py` (`external/zancle/README.md`).
 - **No exceptions.** The engine's C++ and Zancle are built without them (clang-cl without `/EH`, `-fno-exceptions`):
@@ -195,7 +195,7 @@ state instead:
    `rope.cpp`'s `RopeDraw`; what a function remembers from one call to the next: the last
    print's time, a "registered" flag, a debug trace's open `FILE*`, an easing's last value): a named variable or struct
    at file scope in the anonymous namespace, next to the function (or the system's other state), with a comment saying
-   who uses it and from which thread (`avatar.cpp`'s `ArmEase`, `view.cpp`'s `GrappleDebug`,
+   who uses it and from which thread (`avatar.cpp`'s `ArmEase`,
    `main.cpp`'s `UnpacedSwap`). A member of the class when the function is a member (`MockBackend::shake`). What
    moves on once a frame keeps no frame number: it takes a `WorldStep` or a `SeatStep` (vr_framestep.hpp;
    ARCHITECTURE_GUARDS.md 3.2; `qvr_checks canonical` counts the tests of `host_framecount` left). A debug
@@ -239,7 +239,7 @@ uneven items (solves, bakes) take chunk 1 and the longest first when their cost 
 last frame's time per item), so the caller does not wait out one long item a helper took last. (4) Prove it: a hash of
 the outputs equal with `vr_jobs_parallel 0` and 1 (or the system's own switch), over a seeded scenario; keep the
 switch as a cvar in the Debug menu. Inside the body: no console, no profiler scope, no cvar writes, no allocation from
-the zone or hunk, no QuakeC, no GL; `QVR_TRACY_SCOPE` is fine (Tracy is thread-safe). (5) Items whose hooks write as
+the zone or hunk, no QuakeC, no drawing; `QVR_TRACY_SCOPE` is fine (Tracy is thread-safe). (5) Items whose hooks write as
 they go (a spring stepped, a kick resolved, a cache filled on a miss) go back to the caller: the body returns "serial"
 for them and the caller runs them in the list's order with the pooled items' results, so the output and every side
 effect keep their order (`vr_ao.cpp` build, threadpool2: armour, reacting, brain and flame models, your body; the first
@@ -277,20 +277,20 @@ checks each read of those names in the VR module's C++ (`S_MixCheckAt`): one on 
 ends the game with the crash report naming its file and line (`vr_snd_mixcheck_test` proves the check; `fatal` makes
 it end the game on purpose). A channel kept by pointer is not checked, nor Ironwail's own C (it joins by hand).
 
-## GL objects
+## GPU objects
 
-GL names are plain ids (`gfx::Texture`, `gfx::RenderTarget`: no destructor), made and deleted by their system's functions
-(its reset, `VR_ClientShutdown`), never by a static's destructor after the context is gone. What is sized by the eyes is
+Textures and images are plain handles (`gfx::Texture`, `gfx::RenderTarget`: no destructor), made and deleted by their
+system's functions (its reset, `VR_ClientShutdown`), never by a static's destructor after the device is gone. What is sized by the eyes is
 freed when VR stops (`stereo::releaseTargets`, from `stopBackend`: `vr_enabled 0`, the session lost, a restart), and made
-again when the eyes are next drawn: a new eye-sized target gets its line there. `vid_restart` keeps the GL
-context (only the engine's framebuffers are made again), so the VR module's GL objects live on.
+again when the eyes are next drawn: a new eye-sized target gets its line there. `vid_restart` keeps the
+device (only the window's targets are made again), so the VR module's GPU objects live on.
 
 ## A view's two sizes: allocated and drawn
 
 Under dynamic resolution (`vr_dynres`, vr_dynres.hpp) the eyes' targets are allocated once at its ceiling and a frame
 draws their bottom left part, smaller at a lower bucket. So a view (an eye, the spectator camera, a view through a gate)
 has two sizes, `stereo::ViewSize` (vr_stereo.hpp): **allocated** (`allocatedWidth/Height`: the textures'
-size; what the engine's `vid.width`/`vid.height` hold while the view is drawn, as its framebuffers are made and read at
+size; what the engine's `vid.width`/`vid.height` hold while the view is drawn, as its targets are made and read at
 it) and **drawn** (`drawnWidth/Height`: the part drawn; the engine's `glwidth`/`glheight` and `r_refdef.vrect`, the
 viewports). They are equal but for that, and for the window's flat view's render-scale corner (`vr_flat_render_scale`), which the engine already
 draws so.
@@ -299,7 +299,7 @@ draws so.
   part of it: not made again when the drawn size changes.
 - A pass that reads a view's texture by a uv over the view (0..1) scales it by drawn / allocated and keeps its taps on
   the drawn part's texels, where clamp-to-edge kept them when the part was the whole texture: `QvrViewUV`
-  (vr_viewuv_glsl.h, its map made on the CPU by `stereo::viewUvMap`: the post-process's `SceneMap` and `BloomMap`, the mirror's), a `Drawn` uniform of the texels'
+  (`Quake/shaders/common/view_uv.glsl`, its map made on the CPU by `stereo::viewUvMap`: the post-process's `SceneMap` and `BloomMap`, the mirror's), a `Drawn` uniform of the texels'
   centres (the glow's chain, the half-size particles), the scene's viewport (`SceneViewport` in the frame data: the
   liquids' refraction and distances), `ViewSize` (TAA), or the drawn part's edge copied outward (`upscale::resample`,
   for the vendors' filters). Written so that with the two sizes equal it is the same uv and the same taps: the images
@@ -317,7 +317,7 @@ could be drawn in the multiview pass, even when it is not ported to it yet (deci
 - **Per-view values come from the shared per-view block.** A shader reads the view-projection, the eye's position and
   anything else that differs per eye from the view's block by `QVR_VIEW` (`Quake/shaders/prelude.glsl`: `gl_ViewIndex`, 0 in
   a pass of one view); per-eye screen data is indexed by the view the same way (the light clusters). Never a per-eye CPU
-  value baked into a draw (a setting taken from `r_refdef` / `vr_eye` for this eye, a matrix in a per-draw buffer): it
+  value baked into a draw (a setting taken from `r_refdef` for this eye, a matrix in a per-draw buffer): it
   would be eye 0's for both eyes in the pass. A new per-view value goes into the block.
 - **A new program is a line in `Quake/shaders/programs.txt`.** Its texts are files of `Quake/shaders/`, compiled to SPIR-V
   with the game (`Misc/quakevr/vulkan/pack.py`, which checks its interface too). One form serves one view and both. The
@@ -353,9 +353,9 @@ scratch vector across nested/reentrant calls or workers. `vr_alloc_test` checks 
 
 ## Game code (Quake/game)
 
-The game code is C++ since the source switch (2026-11-29, docs/vr-port/QC_TO_CPP.md): one `.cpp` per former QuakeC file
-under `Quake/game/` (`ad/`, `copper/`, `dwell/`... as QC/ had them), each statement with the QuakeC line it came from
-as a comment above it, on the VM's memory (globals `G->name`, fields `E(e)->name`, `game_rt.h`'s macros). An edit is
+The game code is C++ converted from QuakeC (docs/vr-port/QC_TO_CPP.md): one `.cpp` per former QuakeC file
+under `Quake/game/` (`ad/`, `copper/`, `dwell/`...), on the VM's memory (globals `G->name`, fields `e->name`; how to
+write it: GAME_CPP_IDIOMS.md). An edit is
 a C++ edit; QuakeC and FTEQCC are gone (`git log -- QC` has the history; tag-free: the last QuakeC is the parent of
 the switch's commits). Rules while the code still has the converted shape:
 - Keep its float semantics: the files build with `-ffp-contract=off` (no FMA) and off MSVC `-fno-strict-aliasing`;
@@ -388,13 +388,13 @@ the switch's commits). Rules while the code still has the converted shape:
     the build. `python Misc/quakevr/game_gview.py` swaps a new file's game_globals.h for it. Only a
     file that needs the whole layout names `qglobals` (game_defs.cpp); `game::glob<QG_VIEW> ()` is the view as a
     reference.
-  - a string the code makes: `PR_SetEngineString ("text")` (a static string), or an `initstrings` value of a global.
+  - a string the code makes: `QS ("text")` (a static string), or an `initstrings` value of a global.
   - a frame function (QuakeC's `void() army_run2 = [$run2, army_run3] {ai_run(15);};`) is no function of its own but a
     row of its file's `frames_<file>[]` table: `{fnum::army_run2, 74, fnum::army_run3, [] (Ent) { qc::ai_run (15.0f); }},`
     (a longer action: `static void army_run2_act (Ent self)` above the table, named in the row). Its number comes from a
     line of game_table.cpp that covers consecutive rows of the table: `QCPP_FRAMES (<file>, army_run1, 8),` (new ones: a
     line at the end; the build stops at a row no line covers). A table's rows are in the order of their numbers.
-    Called at once with `game::playFrame (G->army_run2)`. The build regenerates vr_mdl_frames.inc from the game code.
+    Called at once with `game::playFrame (Fn (fnum::army_run2))`. The build makes vr_mdl_frames.inc from the game code.
     Run `python Misc/quakevr/game_frames.py --check --out <build>/gameviews/vr` to verify the generated table.
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
@@ -511,16 +511,17 @@ One implementation each; new code uses these, a local copy is a review finding. 
 ### Geometry and math (`Quake/vr/vr_geom.hpp`, namespace `qvr::geom`)
 
 - `geom::vec(const float*)` and `geom::store(vec3, float*)`: Quake `vec3_t` to/from `glm::vec3` (a file may write
-  `using geom::vec;` to keep the short name). Not yet merged: the `setVec(float*, vec3)` spellings (climb, foegrab, portals).
+  `using geom::vec;` to keep the short name). Not yet merged: the `setVec(float*, vec3)` spellings (climb, portals).
 - `geom::pi`, `geom::deg` (float pi; degrees to radians), `geom::up` (+z).
 - `geom::safeNormalize(v, fallback = up, eps = 1e-5f)`: pass the site's eps when it differs.
 - `geom::wrap180(a)` (round form, no loop: the old `while` wraps hung on inf/NaN), `geom::yawDelta(to, from)`,
   `geom::yawOf(dir)`.
 - `geom::smooth01(t)`, `geom::smoothstep(e0, e1, x, minWidth)`, `geom::approachExp(now, target, dt, tau)`.
-- `geom::closestOnSegment(p, a, b, &t, eps)`, `geom::segmentDistance(p, a, b, &t, eps)`, `geom::closestOnTriangle`.
+- `geom::closestOnSegment(p, a, b, &t, eps)`, `geom::segmentDistance(p, a, b, &t, eps)`, `geom::closestOnTriangle`
+  (these and `safeNormalize`: vr_geom_closest.hpp).
 - `geom::quakeFromTracking(v)`: tracking space to Quake axes.
 - Angles to axes and back: `held::axesFromAngles` / `held::anglesFromAxes` (vr_held.hpp); the rest of the angle helpers
-  are in `hands::`.
+  are in `hands::` (vr_hand_angles.hpp).
 - A matrix from a float[16]: `glm::make_mat4` (no local `toMat4`). Angle between two vectors: `still::degreesBetween`.
 
 ### Engine access (refactor A2)
@@ -531,15 +532,16 @@ constants, and then its body calls the canonical one).
 | need | helper | where |
 |---|---|---|
 | the server's VM current for a scope | `progs::ServerVm vm;` (RAII) | vr_progs.hpp |
-| the local player | `progs::localPlayer()` (null when not hosting / client 0 not in game) | vr_progs.hpp |
-| the first player slot (edict 1) | `progs::playerEdict()` (null only when not hosting; client 0 may not be in yet) | vr_progs.hpp |
+| a local seat's player | `progs::loopbackPlayer(seat)` (null when that seat is not in the game: never another player) | vr_progs.hpp |
+| the player a console command is about | `progs::placementPlayer(Cmd_LocalSeat())` (its seat's; a dedicated server's: the first connected) | vr_progs.hpp |
+| a player by its server slot | `progs::playerBySlot(slot)` (may not be in the game yet) | vr_progs.hpp |
 | a server edict by number | `progs::edictAt(num)` (null: out of range, free, not hosting) | vr_progs.hpp |
 | edict loops, nearest one | `progs::forEachEdict(first, fn)`, `progs::nearestBy(first, limit, distance, &best)` | vr_progs.hpp |
 | calling QC | `progs::callQc(fn, a, b, c)`, `qcFloat`, `qcText(dst, size, fn, a)`, `qcVec(fn, a, fallback)`; by name with `progs::findFunction` (or bind it in `Bindings`) | vr_progs.hpp |
 | builtin vector parms / returns | `progs::vecParm(OFS_PARMn)`, `returnVec(v)`, `setVecParm(ofs, v)`, `returnedVec()` | vr_progs.hpp |
 | entity fields | `progs::fields().name` (add the field to vr_fields.inc; no `ED_FindFieldOffset("...")` for a fixed name) | vr_fields.inc |
 | a hand's fields | `progs::handFields(hand).pos / rot / held / muzzle / shotRot / loadPortPos / loadPortAxis / loadPortFace / throwVel / avel` (`hand` nonzero: the main hand) | vr_progs.hpp |
-| point contents, liquids | `worldtrace::contents(p)` (server), `clientContents(p)`, `clientLiquidContents(p), serverLiquidContents(p)`, `isLiquid(c, currents)`; each site keeps its own rule of what is liquid | vr_trace_client.hpp / vr_trace_server.hpp |
+| point contents, liquids | `worldtrace::contents(p)` (server), `clientContents(p)`, `clientLiquidContents(p), serverLiquidContents(p)`, `isLiquid(c)`; each site keeps its own rule of what is liquid | vr_trace_client.hpp / vr_trace_server.hpp / vr_trace_common.hpp |
 | a server line trace | `worldtrace::serverLine(a, b)` (passes the world) / `serverLine(a, b, pass, type)` | vr_trace_server.hpp |
 | a controller buzz | `haptics::pulse(hand, seconds, amplitude, hz = 160)` (vr_disablehaptics and the hand's bounds inside) | vr_backend.hpp |
 | a cvar set for a scope | `cvars::Override o{cvar, value};` (RAII) | vr_cvars_util.hpp |
@@ -548,12 +550,11 @@ constants, and then its body calls the canonical one).
 | a VR cvar's value | `vr_x.value` directly, never `Cvar_VariableValue("vr_x")` (by name only for names typed or made at run time) | vr_cvars.hpp |
 | a client entity's number | `client::entityNumber(e, limit)` (-1: null, the world, not one of cl_entities) | vr_client.hpp |
 
-The player's edict: never `EDICT_NUM(1)` or `svs.clients[0].edict`. `localPlayer()` when the code needs client 0
-in the game (its guard: `sv.active && svs.clients[0].active`): HUD, motion, climbing, traces from the hands.
-`playerEdict()` when the server running is enough (its guard: `sv.active`; svs.maxclients is always at least 1):
-console commands, tests and diagnostics, server-frame code, QC calls with the player as `self`. Single player only:
-`svs.maxclients == 1 ? progs::playerEdict() : nullptr`. Neither depends on the current VM. Sites guarded by something
-else (a test's state, `svs.maxclients` alone, nothing: the caller's) were left as they were (ROUND23, "player edict").
+The player's edict: never `EDICT_NUM(1)` or `svs.clients[0].edict`. `loopbackPlayer(seat)` for what a seat of this
+machine does or sees: HUD, motion, climbing, traces from the hands. `placementPlayer(Cmd_LocalSeat())` in console
+commands. `playerBySlot(slot)` only for a save's layout, solo rules (`svs.maxclients == 1`) and scripted fixtures.
+None depends on the current VM. Not with a number written in: the action's actor or the caller's seat (qvr_checks
+canonical's `fixed-player`).
 
 ### Small libraries (refactor A3)
 
@@ -571,13 +572,12 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 | a UI click / cue sound by kind (the path table) | `menuui::uiSound(UiSound::Move/Select/Adjust/Deny/Talk/Pickup)` | `vr_menuui.hpp` |
 | a web page from a menu (the browser; a fixed address; never opened in a test run), and what the link says after | `menuui::openLink(url, opened)`, `menuui::linkOpenedText()` | `vr_menuui.hpp` |
 | the canvas's colour with its alpha scaled, for fainter text | `menupaint::pushFaded(alpha)` | `vr_menupaint.hpp` |
-| linking a GL program (info log, label, shader cleanup); a bound-FBO completeness check | `gfx::linkProgram`, `gfx::boundFramebufferComplete` | `vr_glutil.hpp` |
 
 ### Kits (refactor B2)
 
 | need | helper | where |
 |---|---|---|
-| an offscreen texture + framebuffer made for a size (colour or depth, with mipmaps or not, completeness checked, labelled, counted by name for vr_memstats): every one, the canvases, screens and boards `gfx::begin2D` draws into too | `gfx::RenderTarget` (`ensure(w, h, RenderTargetFormat{...}, name)`, `destroy()`) | `vr_glutil.hpp` |
+| an offscreen image made for a size (colour or depth, with mipmaps or not, labelled, counted by name for vr_memstats): every one, the canvases, screens and boards `gfx::begin2D` draws into too | `gfx::RenderTarget` (`ensure(w, h, RenderTargetFormat{...}, name)`, `destroy()`), drawn into with `gfx::beginTarget` | `vr_glutil.hpp` |
 | an in-world tool panel's push buttons: a button's middle, a hand pressing it, the button under a hand | `toolpanel::Frame`, `Grid`, `buttonCentre`, `pressedBy`, `buttonUnder` | `vr_toolpanel.hpp` |
 | a bounded undo stack (oldest dropped); a tool's feedback line (panel + console) | `toolpanel::pushUndo(stack, max, item)`, `toolpanel::say(line, until, tool, text, seconds)` | `vr_toolpanel.hpp` |
 | a panel image's 2D text and boxes (Quake's font, gold/white, shrunk to fit) | `toolpanel::Rect`, `fill`, `text`, `textFit` | `vr_toolpanel.hpp` |
@@ -592,7 +592,7 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 
 ### Game code (refactor A4)
 
-Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then, C++ in `Quake/game` now).
+Use these instead of a local copy.
 
 - All the players: `for (Ent p = VR_Player (); p; p = VR_NextPlayer (p))` (vr_util.cpp). One player is the one it
   is about (the activator, the owner, the enemy, the nearest), never the first: right alone, wrong in coop and split
@@ -620,8 +620,6 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then,
   qvr::vr_x)`; one with no variable (a data file's) `bi::setting ("name")`. Never `bi::cvar ("...")` (qvr_checks canonical's game-cvar-by-name: only the allowlisted sites, names built at run time, tests' cvar
   tables put back by name and the imported mods' own). A `bi::setting` name that is no setting prints `which is no
   setting` and fails the game test that read it (VR_Test_Verdict).
-- A per-hand field of a pair: `VR_HAND_FIELD(e, xHand, loadportpos, offloadportpos)` (vr_util.qc), not a hand-written
-  `xHand == cVR_MainHand ? e.loadportpos : e.offloadportpos`.
 - Tables, not if-chains (refactor B1): a weapon's numbers, model, name, ammo and pickup classname are its row of
   `VR_WEAPONS` (`Quake/game/vr_weaponutil.cpp`, game_defs.cpp; one row a weapon id, in id order: a new weapon is a new row; the
   `WeaponIdTo*` functions read their column); the arena perks' name, text, card model and colour are `VR_ARK_PERKS`
@@ -630,8 +628,6 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then,
   `MGH_SQUADS` / `MGH_WAVES` (vr_mg_horde.cpp); AD's weapon upgrades `AD_UPGRADES` (vr_ad_bridge.cpp).
   A struct array with an initializer (`MG_poses`, these) is the form; a value a setting or a function decides stays a
   line of code before the table read.
-- Builtins: a `= #0` prototype is bound by name; `qvr_checks builtins` (run by the kit's build.sh) fails the
-  build when one names no engine builtin, or a `vrBuiltins` entry has no prototype.
 
 ## Body actions are per player (flatanimsync, 2026-12-01)
 

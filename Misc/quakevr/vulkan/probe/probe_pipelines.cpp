@@ -397,7 +397,7 @@ private:
         return created(start, result, pipeline);
     }
 
-    /// The targets of the pass a program draws in (MAP_FRAME.md section 2, the converted game's choices).
+    /// The targets of the pass a program draws in (archive/vulkan/MAP_FRAME.md section 2, the converted game's choices).
     struct Targets
     {
         std::vector<VkFormat> colours;

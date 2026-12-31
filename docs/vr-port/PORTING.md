@@ -6,7 +6,7 @@ Zancle and glm) plus a set of engine hooks. This page says what a port to anothe
 the target in mind) has to provide, what carries over as is, and what must be written again. The boundary and the hooks
 still hold; **the sizes and the effort do not**: the module was about 14,000 lines then and over 200,000 in 2026-10,
 with many more draws of its own (`vr_gfx_gl.cpp` about 400 lines then, 3500 in 2026-12). For what the renderer would
-take today see [VULKAN_MIGRATION.md](VULKAN_MIGRATION.md).
+take today see [VULKAN_MIGRATION.md](archive/VULKAN_MIGRATION.md).
 
 ## The boundary
 

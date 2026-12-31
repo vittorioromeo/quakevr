@@ -6,9 +6,9 @@ play over the internet yet. Please report what you find (Advanced Settings > Hea
 
 This is the players' guide. Splitscreen (up to 4 players on one PC) has its own document,
 [SPLITSCREEN.md](SPLITSCREEN.md). How it is built (what runs on the server and on each client) is in
-[archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is [MP_PLAN.md](MP_PLAN.md). For developers: any change to
-what is sent raises the network version, which is free ([CODE_STYLE.md](CODE_STYLE.md), "No compatibility with older
-builds").
+[MP_PLAN.md](MP_PLAN.md), with an older audit in [archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is
+[archive/MP_PLAN_LOG.md](archive/MP_PLAN_LOG.md). For developers: any change to what is sent raises the network version,
+which is free ([CODE_STYLE.md](CODE_STYLE.md), "No compatibility with older builds").
 
 ## The short version
 

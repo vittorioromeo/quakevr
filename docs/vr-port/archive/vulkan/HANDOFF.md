@@ -1,7 +1,7 @@
 # Quake VR UNLEASHED: Vulkan migration handoff
 
 **Historical snapshot from 00:50 on 27 December.** This predates the integration of the outstanding changes on next and the overnight optimization work.
-See [SPEED.md](SPEED.md) for measurements and test details. The branch state, remaining work and instructions below describe the earlier session.
+See [SPEED.md](../../vulkan/SPEED.md) for measurements and test details. The branch state, remaining work and instructions below describe the earlier session.
 
 Written 2026-12-27, 00:50. **Start in `C:/OHWorkspace/qvr-agents/vulkan` on `agent/vulkan`.** The user asked for all work to stop and for this
 handoff, to save usage. Nothing is running: no game, build, headset job or worker. The headset's lock is free and its clock pin is cleared.
@@ -106,7 +106,7 @@ unmeasured: turned brush props add their indices again for each light (466-554, 
    on the Quest against `-vknothread`.
 7. A fair OpenGL against Vulkan comparison on the Quest at a pinned clock (`quest_ab.py`). The earlier one ran at changing clocks.
 8. The Quest's memory: 12 to 28 % above OpenGL.
-9. `NO_RETRO`'s rest: `quest_walls.py` is named in `vr_glsafe.cpp` but doesn't exist; `vr_gl_mediump` is still in the tunables, `menu_paths.txt`, DESIGN.md:706 and MAP_SHADERS.md:51-76, though
+9. `NO_RETRO`'s rest: `quest_walls.py` is named in `vr_glsafe.cpp` but doesn't exist; `vr_gl_mediump` is still in the tunables, `menu_paths.txt`, DESIGN.md:707 and MAP_SHADERS.md:51-76, though
    settings bit 6 is NO_RETRO now.
 10. H1's rest: `temporal_check.py`, `eyes.py`, `portal_check.py`, desktop gate pictures, `decals_check.py`, HDR and Reflex, the Linux window check (it misses a `vr_triangles` pipeline), 28 warm-list
     lines that name no program on the Quest.

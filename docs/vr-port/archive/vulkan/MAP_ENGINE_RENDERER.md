@@ -86,7 +86,7 @@ Views a frame: 1 flat; 2 in VR; in single-pass stereo the multiview pass (`R_Ren
 `R_SetupView` at 20) and then each eye's remainder; up to 4 splitscreen seats (`MAX_SPLITSEATS`, client_seat.h:38) and a desk seat;
 portal and picture views on top. **Each runs steps 1 to 6 again on the same GPU buffers.**
 
-Draw calls: `docs/vr-port/VULKAN_MIGRATION.md` gives a mean of 303 a frame from older captures and a GPU-bound PC. Not measured again here.
+Draw calls: `docs/vr-port/archive/VULKAN_MIGRATION.md` gives a mean of 303 a frame from older captures and a GPU-bound PC. Not measured again here.
 
 ## 3. State
 
@@ -667,7 +667,7 @@ Sum of the table: about **8,400 lines** with the shader manager (6,900 without),
 ## 18. Not read, not measured
 
 - Not read: iw/r_alias_posedbox.c, iw/gl_fog_check.c, iw/gl_rlight_holdspoint.c, iw/gl_draw_fillquad.c and _texrect.c (30 lines each, 2 wrapped calls each); r_part.c:44-640 and gl_fog.c:1-200 (CPU by the scan: no GL call); gl_screen.c:1-1700;
-  bodies of gl_model.c, gl_model_*.c, menu.c, console.c, sbar.c (scanned for GL calls only). Of the documents, only parts: CODE_STYLE.md:310-339, the headings of QUEST_OPTIMISATIONS.md, VULKAN_MIGRATION.md;
+  bodies of gl_model.c, gl_model_*.c, menu.c, console.c, sbar.c (scanned for GL calls only). Of the documents, only parts: CODE_STYLE.md:310-339, the headings of QUEST_OPTIMISATIONS.md, ../VULKAN_MIGRATION.md;
   STEREO.md, ARCHITECTURE.md, LINUX.md and TESTING.md were not read.
 - By hand, not by a compiler: gpuframedata_t 2944 B, aliasinstance_t 640 B, bmodel instance 176 B, the 352 program slots.
 - Not measured: draws, dispatches, flushes and uploads a frame; the ring's real use (`dev_stats.gpu_upload` has it); no build, test or game was run.

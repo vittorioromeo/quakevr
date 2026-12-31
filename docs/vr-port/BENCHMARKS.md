@@ -42,8 +42,8 @@ bash kit/bench.sh list [<group>]
 - `--settings <cfg>`: a graphics profile exec'd before the map (copied into the game folder as
   `qvrbench_settings.cfg`), e.g. the author's own settings or a `vr_graphics_preset`. Without it the agent's baseline
   config is used. Every run's JSON records the settings that change the frame's cost (`profile::settingCvars`).
-- Results: `kit/benchresults/<label>/` (`<agent>_<date>_<time>` by default): `manifest.txt` (tree, commit, exe and
-  progs hashes, options), `<scenario>/r<k>.json` (one per run), `r<k>.log` (the run's bench lines and errors),
+- Results: `kit/benchresults/<label>/` (`<agent>_<date>_<time>` by default): `manifest.txt` (tree, commit, exe
+  hash, options), `<scenario>/r<k>.json` (one per run), `r<k>.log` (the run's bench lines and errors),
   `script.cfg` (exactly what ran), `summary.md` and `summary.csv` (medians over the repeats; `summary.md` ends with
   the window parts' worst frames and the map loads by phase: `qvrbench.py loads <dir>` prints those alone). `--validate`
   also writes a screenshot per scenario and `sheet.png`, a contact sheet of them all.
@@ -94,7 +94,7 @@ shows in the numbers (its timer queries every `vr_profile_gpu` frames).
 
 The game's clock is fixed (`vr_fixed_frames 1`, `vr_fixed_frames_rate` = `--hz`): every frame advances the same game
 time, so a scenario's simulation is the same however fast the frames come (paced, unpaced, a slower machine).
-`vr_bench_seed 7` restarts the server's random numbers (QuakeC's `random()`: their own stream, `sv_random_seed`) and the
+`vr_bench_seed 7` restarts the server's random numbers (the game code's `random()`: their own stream, `sv_random_seed`) and the
 C library's (the client's effects) before the map and again before the set-up; `vr_particle_seed 7` the particles'. The
 set-ups use the test commands' fixed positions (relative to the player's spawn or a `setpos`), and the effects' random
 positions come from Python's `random.Random(7)`/`(11)` when the script is written. `qvrbench.py validate` checks that
@@ -124,7 +124,7 @@ The table explains most of them; `python Misc/quakevr/bench/qvrbench.py list` pr
 | `teleporter_ai_24` | teleporters/combat | start | Monsters' one-hop portal perception and fire across the gate (the perf suite's portal_enemies). |
 | `teleporter_loop_r0`..`r3` | teleporters/recursion (r2: core) | vrteleporters | Gates within gates: the loop's west gate 40 units out filling the view (it shows itself and T's north gate) at `vr_portals_recursion` 0-3: each level's views by difference. |
 | `combat_48` | combat/core | vrfiringrange | Grunts, ogres, knights and scrags against a god-mode player: AI, traces, missiles, gore, decals, sounds. |
-| `ai_crowd_64` | combat/server | vrfiringrange | The server's side alone: 64 awake monsters chasing and shooting (r_drawentities 0, looking up): AI, movetogoal, traces, QuakeC; the rendering left out. |
+| `ai_crowd_64` | combat/server | vrfiringrange | The server's side alone: 64 awake monsters chasing and shooting (r_drawentities 0, looking up): AI, movetogoal, traces, game code; the rendering left out. |
 | `ai_crowd_64_quakeai` | combat/control | vrfiringrange | ai_crowd_64 with `vr_ai_enhanced 0` (Quake's AI: no stealth senses, noise, investigation): the enhanced AI's cost by difference. |
 | `combat_48_spectator` | combat/features | vrfiringrange | combat_48 with vr_window_view 2 (the recording camera drawn every frame): the spectator view's cost. |
 | `combat_48_bullettime` | combat/features | vrfiringrange | combat_48 with bullet time running all through: the time scale, the slowed sounds and the colour pass. |
@@ -273,7 +273,7 @@ the stages. `qvrbench.py loads <dir>` (and `summary.md`) gathers the stages into
 |---|---|
 | `command` | `map:` the map package's folders mounted, the campaign's game folders (a switch rebuilds them), the old server shut down; the rest to the spawn |
 | `bsp` | `server: world model (BSP)`: the BSP read, its world textures loaded and uploaded (with their external maps) |
-| `qc_spawn` | `server: entities spawned`: the QuakeC spawn functions, the models and sounds they precache (alias models loaded, their skins and normal maps) |
+| `qc_spawn` | `server: entities spawned`: the game code's spawn functions, the models and sounds they precache (alias models loaded, their skins and normal maps) |
 | `physics_init` | `server: 2 frames`: the first two server frames (Box3D's world, the ledges, the ragdoll rigs) |
 | `server_other` | clear memory, progs, submodels, baseline and serverinfo, the VR after-load work |
 | `models`, `sounds` | the client's precache (mostly already loaded by the server) |

@@ -1,5 +1,8 @@
 # Arcane Dimensions (AD): analysis and plan for native Quake VR support
 
+How this was built, with dates and measurements, is in [archive/ARCANE_DIMENSIONS_LOG.md](archive/ARCANE_DIMENSIONS_LOG.md).
+A section or phase that is named here and is not on this page is there.
+
 Status: Phase 0 (analysis + plan) done 2026-10-11; Phase 1a built (section 14): AD's QuakeC imported, namespaced and
 compiled in. **Phase 1b built** (section 15): AD's campaign (developer launch) plays its 38 maps under AD's rules, 0
 missing spawn functions, no errors headless; Vittorio's decisions in section 12. Branch `agent/arcane`. **The rules'
@@ -10,7 +13,7 @@ VR's hooks, and AD's monster models have ragdoll rigs, head zones and get-ups. A
 Target, from Vittorio's request:
 
 - When AD is installed, all of its enemies, entities and weapons are available in every campaign and custom map,
-  inside the merged QuakeC (the "giant QuakeC aggregation", MG3.md decision 5, EXPANSIONS.md).
+  inside the merged QuakeC (the "giant QuakeC aggregation", MG3.md decision 5, archive/EXPANSIONS.md).
 - AD-specific rules that would change other campaigns are gated in QC, as for the other expansions.
 - Conflicting entities get different names and are resolved when the map loads.
 - Maps made for AD are detected when they load and switch on AD's flags and ruleset.
@@ -21,9 +24,7 @@ Sources (read-only, never committed): `ad_v1_80p1final.zip`. Quaddicted calls it
 `7ad993da6c760c446ca31fad71e9f5b6c9eee99b6354f161aa746b572fe70a7d`, which matches Quaddicted's published hash and was
 verified after download. It is 320,914,417 bytes. The QuakeC source ships inside the release
 (`pak0.pak`/`pak2.pak`: `my_progs/`, 147 files; pak2 holds the patch-1 copy). There is no separate source archive for
-1.80. Analysis scripts and raw tables are in the worktree's `scratch/an/` (not committed): `bspents.py`, `idents.py`,
-`mons.py`, `keys.py`, `permap.py`, `detect.py`, `detect_fp.py`, `overlap.py`, `qd_progs.py`. The probe runs are in
-`scratch/ad_probe.sh` and `scratch/ad_count.py`.
+1.80. The analysis was made with one-off scripts, which were not kept: the counts and tables here are their results.
 
 ---
 
@@ -58,7 +59,7 @@ born-robotic.net (a European mirror listed on simonoc.com). The 1.70 map sources
 The zip is 306 MB and extracts to about 810 MB. Model limits are fine for Ironwail: the largest MDL has 1,376 vertices
 and 2,048 triangles. Every model is MDL v6 and every sprite is SPR v1: there are no IQM, MD3 or SPR32 files.
 
-**AD files that collide with official or Quake VR files** (`overlap.py`). AD replaces 72 official files:
+**AD files that collide with official or Quake VR files**. AD replaces 72 official files:
 
 - 23 `gfx/*.lmp` (menu art);
 - 23 `progs/*.mdl` (v_/g_ weapons, h_ heads, `player.mdl`, `flame*.mdl`);
@@ -107,14 +108,14 @@ AD's systems by file:
 | Player | `client*.qc` | Debuffs (poison, burning, bleeding), jump boots, ladders, grapple hook (`client_ghook.qc`, 1.3k), map variables (packed into `parm11..16`), cameras/cinematics, evil mode, intermission cycling, info/inventory prints. |
 | Weapons/items | `weapons.qc`, `items.qc` (4.3k), `items_progspn.qc` | Shadow Axe, Widowmaker, Plasma Gun, projectile shotguns with casings, item respawn system, custom keys, backpacks, new artifacts. A second item word `.moditems`, carried in `parm10`. |
 | World logic | `func*.qc`, `triggers.qc` (3.5k), `targets.qc`, `misc*.qc`, `traps*.qc`, `lights.qc`, `sounds.qc`, `hiprot.qc` | Extended id entities plus 120 new ones. |
-| Fog/sky | `globalfog.qc` | Fog and skyfog sent as **stuffcmd** text (`fog d r g b`, `r_skyfog`) and `sky` for `trigger_skybox`. Our engine filters stuffed commands (EXPANSIONS.md: MG fog uses `svc_fog`). |
+| Fog/sky | `globalfog.qc` | Fog and skyfog sent as **stuffcmd** text (`fog d r g b`, `r_skyfog`) and `sky` for `trigger_skybox`. Our engine filters stuffed commands (archive/EXPANSIONS.md: MG fog uses `svc_fog`). |
 | CSQC | `csqc_*.qc` | The HUD only. Never used in VR (Map Library already refuses `csprogs.dat`). |
 
 ---
 
 ## 3. Inventory
 
-Placement counts are summed over AD's 38 playable maps (`pak1`). The full table is `scratch/an/ad_spawnables.txt`:
+Placement counts are summed over AD's 38 playable maps (`pak1`). The full table had
 335 spawnables, made of the 309 FGD classes and the classnames the maps use.
 
 ### 3.1 AD-only classnames (226; no Quake VR spawn function today, so no name conflict)
@@ -134,13 +135,12 @@ Placement counts are summed over AD's 38 playable maps (`pak1`). The full table 
 | `info_` (5) | target 119, skullwiz_destination 14, teleportinstant_dest 8, player_startdev 4, camera_destination 0 |
 | other | fx_drip 77, mapobject_custom 0 |
 
-Health and model per monster: `scratch/an/monsters.txt`. Most AD spawns go through `chaosmode.qc` wrappers, so the
-static parse doesn't see their health.
+Most AD spawns go through `chaosmode.qc` wrappers, so the static parse didn't see their health.
 
 ### 3.2 Shared classnames (109): AD defines a spawn function Quake VR already has
 
-The semantics change in an AD map for nearly all of them, through extra keys, spawnflags or estate. Measured with
-`keys.py`: AD-only keys on these classnames across AD's maps.
+The semantics change in an AD map for nearly all of them, through extra keys, spawnflags or estate. Measured:
+AD-only keys on these classnames across AD's maps.
 
 | Classname(s) | Ours from | What AD adds (placements) | Conflict class |
 |---|---|---|---|
@@ -156,7 +156,7 @@ The semantics change in an AD map for nearly all of them, through extra keys, sp
 | `monster_eel` (12) | Rogue | AD: plasma-spitting eel | **name clash** |
 | `monster_mummy` (5) | Rogue | AD: a zombie variant | **name clash** |
 | `func_bob` (68), `misc_model` (425), `trigger_fog` (131), `trigger_heal` (19) | MG1/MG3 (`vr_mg_*`) | AD's own keys and semantics | **name clash** with MG |
-| `func_breakable` (1,810) | MG3 (`vr_mg3_shub_zombie.qc`) | AD's breakable system | **name clash** |
+| `func_breakable` (1,810) | MG3 (`vr_mg3_shub_zombie.cpp`) | AD's breakable system | **name clash** |
 | `func_rotate_*`, `rotate_object`, `info_rotate`, `path_rotate`, `func_movewall`, `func_pushable` | Hipnotic | AD's copy of Hipnotic rotation (`hiprot.qc`) | near-identical; ours can serve |
 | `misc_explobox(2)`, `misc_fireball`, `trap_spikeshooter`, `air_bubbles`, `ambient_*` (vanilla), `info_*`, `worldspawn` | id | delay, float, damage, sounds, liquid checks; worldspawn has 40+ AD keys (section 6) | logic |
 
@@ -174,7 +174,7 @@ The semantics change in an AD map for nearly all of them, through extra keys, sp
 | `checkextension` | DP/FTE point particles, `DP_GFX_FOG`, rain/snow, rotating bmodels, FTE skin contents (ladders), `FRIK_FILE`, `FTE_STRINGS`, `DP_QC_SPRINTF`, `addstat` (CSQC) | Ironwail/QSS subset; no effectinfo particles, no rain/snow TE, no CSQC | The bridge sets AD's `engine`/`ext_*` globals itself: `ENG_FITZ` in P1, so AD takes its sprite-particle fallback. P4: our particle system plays AD's effects (see section 8). |
 | `cvar_string` | none | missing | none |
 | External bmodels | `precache_model("maps/ad_brk/*.bsp")` | yes | none |
-| `owned/` in-place reads | AD assets whose names collide (`progs/v_plasma.mdl`, AD's `player.mdl`/`h_*` heads/`v_*` weapons) | `VR_OwnedFile` (`vr_gamedir.cpp:1446`) supports Dopa/MG1/MG3 | add `ad` as a discovered folder (campaign entry 6) |
+| `owned/` in-place reads | AD assets whose names collide (`progs/v_plasma.mdl`, AD's `player.mdl`/`h_*` heads/`v_*` weapons) | `VR_OwnedFile` (`vr_campaign_files.cpp`) supports Dopa/MG1/MG3 | add `ad` as a discovered folder (campaign entry 6) |
 | Spawn parms | AD: `parm1..10` inventory, `parm11..16` map variables | VR owns `parm1..50`, MG3 `51..56` | AD state in `parm57..72` (verify the engine's extended parm capacity) |
 
 **The probe of 2026-10-11** ran our current build with AD's paks mounted below quakevr
@@ -189,8 +189,7 @@ VR's progs today. The only thing missing is the entities that have no spawn func
 | `ad_sepulcher` (8,775 map ents) | 6.5 s | 2,416 | 2,986 (3,178), 1,703 of them `misc_gtkmodel` | 5.4 / 2.7 ms |
 | `start` | (resolved to id1's start: AD's `start.bsp` is shadowed) | 257 | 0 | |
 
-Per map (static: BSP version, MB, entities, missing, AD monsters missing / all monsters): `scratch/an/permap.md`.
-Ranges: test maps 13-129 missing; the biggest maps 3,178 (`ad_sepulcher`), 1,065 (`ad_tears`) and 697 (`ad_magna`).
+Missing per map (static). Ranges: test maps 13-129 missing; the biggest maps 3,178 (`ad_sepulcher`), 1,065 (`ad_tears`) and 697 (`ad_magna`).
 Earlier Map Library measures agree (archive/ROUND21.md: 112-523 per installed AD package).
 
 ---
@@ -201,10 +200,10 @@ Earlier Map Library measures agree (archive/ROUND21.md: 112-523 per installed AD
 
 | Switch | Set by | Read by QC as | Effect |
 |---|---|---|---|
-| **AD data** | Engine discovery of an `ad` folder: the installer's, or one in any owned Quake root, validated by pak hashes (1.80p1 `pak2.pak`) | `VR_Pack_AD()` (like `VR_Pack_Hipnotic`) | AD-only entities spawn in any map (toolgun, custom maps). Removed when the data is absent: no stubs, no aliases (EXPANSIONS.md:25). |
+| **AD data** | Engine discovery of an `ad` folder: the installer's, or one in any owned Quake root, validated by pak hashes (1.80p1 `pak2.pak`) | `VR_Pack_AD()` (like `VR_Pack_Hipnotic`) | AD-only entities spawn in any map (toolgun, custom maps). Removed when the data is absent: no stubs, no aliases (archive/EXPANSIONS.md:25). |
 | **AD rules** (per map) | Engine, **before spawn**: the map is in the AD campaign (`-game ad`, AD's `start`/`ad_*` maps, a Map Library package `madeFor()=="ad"`), or its entity lump carries **at least 2 AD signals** (AD-only classnames from 5.4's table, AD worldspawn keys from section 6) | `AD_Rules()` (a read-only `vr_ad_rules` cvar, published like `vr_campaign`) | AD's semantics for shared classnames, AD spawnflags and keys, AD player rules (debuffs, ladders, jump boots, item respawn, projectile shotguns...). Off everywhere else. |
 
-The AD campaign is entry **6** in `vr_gamedir.cpp`'s campaign table:
+The AD campaign is entry **6** in `vr_campaign_registry.cpp`'s campaign table:
 `{"ad", "Arcane Dimensions", "start", 6, nativeReady=false, adResources, ...}`. The installer mirror is
 `ExpansionDetector.cs`. Being a campaign gives AD what the others have:
 
@@ -215,7 +214,7 @@ The AD campaign is entry **6** in `vr_gamedir.cpp`'s campaign table:
 
 Custom maps made for AD (about 90 Quaddicted packages, section 7) get AD *rules* without being the AD *campaign*.
 
-Detection was checked with `detect.py` and `detect_fp.py`:
+Detection was checked:
 
 - **All 38 AD maps** carry 6 or more AD-only classnames.
 - **0 of 107 official maps** (id1, Hipnotic, Rogue) carry 2 or more signals, once `item_weapon` is excluded. It is a
@@ -272,7 +271,7 @@ Dimensions" group; AD's own `ad_1_8.fgd` key docs are the source.
 | `T_Damage` with ammo resistance (`resist_shells/nails/rockets/cells`), debuffs, `th_pain(inflictor, attacker, dmg)` | AD's `ad_T_Damage` becomes a thin adapter to **our** `T_Damage` (VR positional damage, wounds, knockdowns), applying AD's resistance when the target has AD fields. Our `th_pain` calls `ad_th_pain` through a shim for AD monsters. |
 | Player state: `.moditems`, upgrades, debuffs, jump boots, ladders, grapple, map variables, 7 spawn locations | Mapped onto our player. Upgrades are weapon variants (section 8). Ladders use our VR climbing. AD's grapple is our `WID_GRAPPLE`. Map variables move to `parm57..72`. |
 | `engine`/`ext_*` globals, `configflag`, `temp1`/`scratch*` cvars | The bridge sets them (`ENG_FITZ`, sprites off or reduced). Settings become VR menu options in an "Arcane Dimensions" page, not cvars AD writes. No `cvar_set` on player cvars. |
-| stuffcmd `fog`, `r_skyfog`, `sky`, `bf`, `v_cshift` | MG fog (`vr_fog.qc`) for fog, a sky message for `trigger_skybox`, our bonus flash/cshift helpers |
+| stuffcmd `fog`, `r_skyfog`, `sky`, `bf`, `v_cshift` | MG fog (`vr_fog.cpp`) for fog, a sky message for `trigger_skybox`, our bonus flash/cshift helpers |
 | AD gibs, blood, explosions, particles | Our gib/decal/debris/explosion systems (EXPLOSION_AND_FIRE_EFFECTS.md). AD's material gibs map to ours. |
 | AD's `monster_start` (classtype/classgroup/bbox) | Our `walkmonster_start`/`flymonster_start`/`swimmonster_start` plus a per-archetype VR registration (MG3 Phase D: hit zones, decap head, ragdoll seeds, hulls, parry, knockdown, grapple, gibs, dummy) |
 | Chaos mode / evil mode | Off (decision 6: an optional P4 task) |
@@ -363,7 +362,7 @@ That is 38 BSPs, 9 of them BSP2. Runes for the secret `ad_end`: D in ad_crucial,
   Tower, Explore Jam 3, Fortress of the Arcane Conduit, Tower of Minak, Trials of Koohoo (2026), and the Func/Xmas/
   Halloween jams.
 - **15 carry their own `progs.dat`**, mostly jams with modified AD progs plus old AD versions. 8 carry `.pak` files.
-- The Map Library already labels them "Made for Arcane Dimensions" (`madeFor`, `vr_mapinstall.cpp:1996`). It refuses
+- The Map Library already labels them "Made for Arcane Dimensions" (`madeFor`, `vr_package_registry.cpp`). It refuses
   packages carrying progs and drops the `ad` folder. With AD support, those maps get AD rules through detection. The
   progs-carrying jams stay refused until AD support lands (decision 8: they should then work).
 
@@ -410,7 +409,7 @@ That is 38 BSPs, 9 of them BSP2. Runes for the secret `ad_end`: D in ad_crucial,
 - **Humanoid melee** (dknight, dguard, dsergeant, dfury, zombiek, hogre/ham/mac, minotaur, golem, drole): hit zones,
   decap heads, parry windows (swords and hammers), knockdowns, limbs where the model allows.
 - **Ranged soldiers** (army variants, defender, eliminator, pyro, fumigator, centurion on hover board, jim, seeker):
-  enemy-gun drops (our `vr_enemyguns.qc` pattern: AD's soldier rocket and plasma guns as droppable guns is a natural
+  enemy-gun drops (our `vr_enemyguns.cpp` pattern: AD's soldier rocket and plasma guns as droppable guns is a natural
   extension).
 - **Flyers** (gargoyle, gaunt, lostsoul, wraith, skullwiz teleporting, nour): foe-grab and grapple rules, hulls.
 - **Small** (spider, voreling, swampling, scorpion, boil): grab, throw and stomp, ceiling starts, boils as proximity
@@ -489,7 +488,7 @@ confirmation), not "native in progress".
 | Phase | Goal | Tasks | Effort |
 |---|---|---|---|
 | **P0** (this) | Analysis, plan, probe | This document | done |
-| **P1a** foundation | AD code compiled into our progs with **no behaviour change** anywhere | Engine: campaign entry 6 `ad` (discovery, hash validation, mount below id1, `VR_SkipSearchPath` rules, `owned/ad/`), `vr_ad_rules` + pre-spawn entity-lump detection + save field, `ad__` spawn-prefix hook in `ED_LoadFromFile`, parm capacity for 57..72. QC: `ad_import.py` + patches, progs.src/FGD/precedence checks green, globals/fields/edict budget measured and recorded, `AD_Rules()`/`VR_Pack_AD()`. Checker `Misc/quakevr/check_ad_entities.py` (per-map missing classnames and keys, as `check_mg3_entities.py`). | done (the QC side; the engine side was built in P1b) |
+| **P1a** foundation | AD code compiled into our progs with **no behaviour change** anywhere | Engine: campaign entry 6 `ad` (discovery, hash validation, mount below id1, `VR_SkipSearchPath` rules, `owned/ad/`), `vr_ad_rules` + pre-spawn entity-lump detection + save field, `ad__` spawn-prefix hook in `ED_LoadFromFile`, parm capacity for 57..72. QC: `ad_import.py` + patches, progs.src/FGD/precedence checks green, globals/fields/edict budget measured and recorded, `AD_Rules()`/`VR_Pack_AD()`. A checker of missing classnames and keys per map, as `check_mg3_entities.py` (not written). | done (the QC side; the engine side was built in P1b) |
 | **P1b** AD maps play | Every AD map loads with 0 missing spawn functions and is playable start to end under AD rules | Bridge (5.3): damage, player hooks, parms/map variables, fog/sky/cshift, items to our pickups, vanilla-weapon placement logic, AD-key adapter for vanilla monsters, spawnflag gating, ladders (AD push first), books (centerprint first). AD monsters run on AD's AI with minimal VR registration (hulls, gibs, damage). Headless acceptance per map (load, entity census, scripted kill/secret/exit chain through the `start` hub and the rune gate), save/load. Installer component (default off). | built (section 15, with decisions 15, 19, 22, 23, 25 and 31; the remainder in 15.6) |
 | **P2** AD content everywhere | AD monsters, items and entities spawn in any campaign and custom map when AD data is present | Default ruleset, gating audit (nothing changes in id1/Hipnotic/Rogue/MG maps; the regression suites prove it), toolgun/spawn menus, Debug menu pages (AD rules toggle, spawn any AD monster), FGD group, VR registration of the monsters by archetype in usage order (hit zones, decap, ragdoll seeds, parry, knockdown, foe-grab/grapple, dummy) | 12-20 |
 | **P3** weapons usable in VR | Shadow Axe, Widowmaker, Plasma Gun, AD grapple mapping, projectile shotguns, artifacts, custom keys | Weapon variants/new WID, damage tables, metadata (grip, sights) from AD's models read in place, holsters, reload rules for the Widowmaker, artifact indicators, jump boots, ladders on VR climbing, book panel | 8-12 |
@@ -517,11 +516,11 @@ committed to.
 | Task | Files | Approach | Effort |
 |---|---|---|---|
 | **Rigs, dismemberment and animations per AD model** (13; built: section 17) | `Quake/vr/vr_ragdoll.cpp` (a seed table per AD model: pelvis, chest, head, limbs), `vr_hitmodel.cpp` (head and limb zones), `Quake/game/vr_ad_monsters.cpp` (new: per-archetype registration, the MG3 Phase D pattern: hulls, decap head model, gib table, get-up frames picked from AD's pain/death frames), `Quake/game/vr_limbs.cpp` (the rigged-head rule already covers any rigged monster) | The rig is derived from the model at first use, so each AD model needs only its seed points and joint limits. A test map per archetype (the bestiary-test pattern: `vr_mg3_bestiary_test.cpp`) kills each monster with a blade, a bullet and a blast and checks ragdoll, limb and head counts. Usage order (decision 11). | about 0.5 agent-day per model family; 30 families: 12-18 |
-| **Artifacts and custom pickups everywhere** (16; built: 16.1, 16.2) | `Quake/game/vr_ad_items.cpp` (new), our HUD/wrist indicators (`Quake/vr/vr_gadget.cpp`, `vr_flathud.cpp`, the engine's powerup icons), `Quake/game/items.cpp` (one `// AD support` call where a pickup is shared) | AD's `item_artifact_*` spawn as AD's entities (AD's own touch), with our player's timers in AD's `.ad_*` fields ticked by the bridge (`VR_AD_PlayerPostThink`) in every map when the data is present; their effects hooked where ours fire (Sharp Shooter: our spread; Nail Piercer: our nails' touch; Blast Belt: our `T_RadiusDamage`; Lava Shield/Air Tank: our water damage). Backpacks and custom keys only in AD levels if they override ours. | 4-6 |
-| **Ammo resistance in our weapons** (18; built: 16.4) | `Quake/game/combat.cpp` (`T_Damage`: one `// AD support` call), `Quake/game/vr_ad_bridge.cpp` | Our weapons tag the damage's ammo type (`vr_damage_ammo`: shells, nails, rockets, cells, melee) where they fire; the bridge scales it by the target's `ad_resist_*` (AD's own `ad_Resist_Damage`), in AD levels or against AD monsters, and plays AD's resist tell. Melee: shells' resistance off (AD's axe ignores it), grenades and rockets the rockets' one. | 2-3 |
+| **Artifacts and custom pickups everywhere** (16; built: 16.1, 16.2) | `Quake/game/vr_ad_items.cpp` (new), our HUD/wrist indicators (`Quake/vr/vr_gadget.cpp`, `vr_flathud.cpp`, the engine's powerup icons), `Quake/game/items.cpp` (one `// AD support` call where a pickup is shared) | AD's `item_artifact_*` spawn as AD's entities (AD's own touch), with our player's timers in AD's `.ad_*` fields ticked by the bridge (`AD_PlayerPostThink`) in every map when the data is present; their effects hooked where ours fire (Sharp Shooter: our spread; Nail Piercer: our nails' touch; Blast Belt: our `T_RadiusDamage`; Lava Shield/Air Tank: our water damage). Backpacks and custom keys only in AD levels if they override ours. | 4-6 |
+| **Ammo resistance in our weapons** (18; built: 16.4) | `Quake/game/combat.cpp` (`T_Damage`: one `// AD support` call), `Quake/game/vr_ad_bridge.cpp` | The damage's inflictor gives its ammo type (`AD_AmmoOf`: shells, nails, rockets, cells, melee); the bridge scales it by the target's `ad_resist_*` (AD's own `ad_Resist_Damage`), in AD levels or against AD monsters, and plays AD's resist tell. Melee: shells' resistance off (AD's axe ignores it), grenades and rockets the rockets' one. | 2-3 |
 | **Crouch in AD** (20; built: 16.9) | the crouch (`Quake/game/vr_crouch_test.cpp` its test), AD's `ad_ai_*` height checks through the bridge | AD aims at `enemy.origin + view_ofs` and checks melee height (+-64): our crouch moves `view_ofs`; check AD's aim and melee read it (tests: a crouched player under AD's soldier and knight), and take AD's height-aware melee for our monsters everywhere if it plays better (an option). | 2-3 |
-| **Spawnflags rewrite** (19; built, first step: 16.8) | `Quake/game/vr_spawnflags.cpp` (new), every `spawnflags &` test of the shared monsters (`Quake/game/monsters.cpp`, `orig_mon_*.qc`) and of the MG/Rogue/Hipnotic gates | One table per ruleset (id, Hipnotic, Rogue, MG, AD, VR) mapping authored bits to named meanings, read once at spawn into separate saved fields (`MG_deferred`'s pattern), so no code tests raw bits of another ruleset. Backwards compatible: the same meaning for every existing map (the campaign A/B spawn-dump regression proves it). | 4-6 |
-| **Chaos mode** (17; TODO: 16.13) | AD's `ad_chaosmode.qc` through the bridge | After P2: AD's randomiser over our and AD's monsters, its restart dance replaced by our save hooks. | 3-5 |
+| **Spawnflags rewrite** (19; built, first step: 16.8) | `Quake/game/vr_spawnflags.cpp` (new), every `spawnflags &` test of the shared monsters (`Quake/game/monsters.cpp`, `orig_mon_*.cpp`) and of the MG/Rogue/Hipnotic gates | One table per ruleset (id, Hipnotic, Rogue, MG, AD, VR) mapping authored bits to named meanings, read once at spawn into separate saved fields (`MG_deferred`'s pattern), so no code tests raw bits of another ruleset. Backwards compatible: the same meaning for every existing map (the campaign A/B spawn-dump regression proves it). | 4-6 |
+| **Chaos mode** (17; TODO: 16.13) | AD's `Quake/game/ad/ad_chaosmode.cpp` through the bridge | After P2: AD's randomiser over our and AD's monsters, its restart dance replaced by our save hooks. | 3-5 |
 | **Global AD projectile/pellet option** (21) | `Quake/game/vr_ad_bridge.cpp`, our monsters' missile launches | A cvar applying AD's skill-scaled projectile speeds and pellet shotguns to every monster (pending his answer). | 1-2 |
 
 **Follow-up tasks from the decisions of 2026-10-11 (22-31), not in P1b:**
@@ -647,9 +646,9 @@ from Ironwail. Anything in shared engine or QC code carries a clear `// AD suppo
 ## 13. Prototype notes (P0 probe, 2026-10-11)
 
 - What was done:
-  - `scratch/ad/ad` holds the extracted release, linked into the agent's kit game folder as `qbase/ad`.
+  - The extracted release was linked into the agent's kit game folder as `qbase/ad`.
   - The current build ran with `-game hipnotic -game rogue -game ad -game quakevr` on `ad_s1m1`, `ad_e1m1`,
-    `ad_tears`, `ad_sepulcher` and `start` (`scratch/ad_probe.sh`).
+    `ad_tears`, `ad_sepulcher` and `start`.
 - **No engine errors and no crashes.** BSP2, AD's skies and fog keys loaded. The four AD maps ran 300 frames with
   their AD entities absent.
 - Our `trigger_multiple` printed OBJECT ERRORs on AD's flag 1 (`ad_s1m1`: 4), and `trigger_changelevel` printed one in
@@ -657,324 +656,6 @@ from Ironwail. Anything in shared engine or QC code carries a clear `// AD suppo
 - `start` resolved to id1's start (AD's is shadowed), as the campaign isolation would also do. Playing AD's hub needs
   the campaign entry.
 - Timings are mock-headless and not exclusive: for orientation only (section 4).
-
----
-
-## 14. Phase 1a (built 2026-10-11): AD's QuakeC in the progs, inert
-
-**What exists.**
-
-- `ad_import.py` generated `QC/ad/` (139 files plus `ad_builtins.qc`, about 106k lines) and the AD block at the end of
-  `QC/progs.src` from the official release (its `pak0.pak`, `pak2.pak` and `ad_1_8.fgd` SHA-256 pinned). `QC/ad` was
-  converted to `Quake/game/ad/` with the rest of the game (2026-11-29): the C++ is the source, and a change is made
-  there. The scripts are in the history (5.2).
-  - `QC/ad/AD_IMPORT.txt` (there too) lists what was kept, renamed, dropped and patched.
-  - Every AD frame function's number was checked against AD's own `progs.dat`: 7,311 of 7,311 equal.
-- `Quake/game/vr_ad_bridge.cpp` holds the two switches, `VR_Pack_AD()` and `AD_Rules()`. Both return FALSE until P1b.
-- CREDITS.md credits AD's QC (GPL-2.0-or-later).
-
-**The renaming, as built.** Every identifier AD defines becomes `ad_<name>`, including:
-
-- spawn functions (`ad_monster_gaunt`, `ad_func_door`);
-- engine entry points (`ad_StartFrame`, `ad_PlayerPreThink`, ...);
-- constants.
-
-Kept as written:
-
-- QC keywords, compiler intrinsics, and `x`/`y`/`z`;
-- the engine's system globals and fields;
-- the 76 builtins Quake VR declares with the same signature (frikbot's `sound`/`stuffcmd`/`WriteByte` wrappers
-  included);
-- 43 map-key fields Quake VR already has with the same type (`target`, `wait`, `delay`, `alpha`, `angles`...).
-
-Builtins:
-
-- **By name (`#0`), in `ad_builtins.qc`:** 11 DP/FTE extension builtins (`pointparticles`, `particleeffectnum`,
-  `addstat`, `te_particlerain`...). The engine binds all 11 now (Quake/pr_cmds.c, "AD support"; ROUND23 "AD's 10
-  unbound builtins"): `te_particlerain`/`te_particlesnow` are documented no-ops, `particleeffectnum` knows only DP's
-  names for the classic temp entities. AD calls the particle, stat and surface ones only on its extension path
-  (`VR_AD_Extensions`, FALSE). `developer 1` names any `#0` builtin left unbound (PR_WarnUnboundBuiltins).
-- **By number:** AD's own names for standard builtins (`walkmove_builtin` #32, `centerprint_msg*` #73) and different
-  signatures (`ad_strcat` #115, which takes up to 8 strings; ours declares 2).
-
-**Change from the plan (5.2): map keys.**
-
-- The plan was to keep AD's map-key fields that Quake VR lacks as bare names. As built, all 242 of them are renamed:
-  `ad_exactskin`, `ad_spawndelay`, `ad_estate`, ...
-- Three of them clash in type: `color` (AD vector, ours float) and `target2`/`target3` (AD string, ours entity).
-- Why: P1a adds no field a map can fill, so no map changes.
-- **P1b work:** the engine fills `ad_<key>` from a map's `<key>` when a key has no field, or always when AD rules are
-  on (this settles `color`, `target2` and `target3`).
-
-**Mechanical fixes.**
-
-- Global arrays sized by a named constant get the number, because our fteqcc flags (autoproto) reject a constant
-  there.
-- `autocvar(name, ...)` keeps its cvar name.
-- An array initializer's semicolon is kept.
-- AD's CRLF becomes LF.
-- One `progs.src` entry per file. fteqcc numbers `$frame` macros per entry; folded into one `#include` list, 7,130 of
-  7,311 frame numbers shifted.
-- Warnings F302 (possibly uninitialised local) and F322 (`if (string)` tests null, as in AD's own compile) are off
-  from `ad_builtins.qc` on. That is why AD stays last in progs.src.
-
-**Precedence patches.** There are 12 reviewed patches, in `PATCHES` in the script. They are the expressions
-`qvr_checks qc_precedence` flags, parenthesised the way fteqcc's QC priorities read them, so the behaviour stays AD's as
-shipped:
-
-- `x & FLAG == 0` is `(x & FLAG) == 0`;
-- `!a && b` is `!(a && b)`;
-- `a && b || c && d` is `((a && b) || c) && d`.
-
-Several are latent AD bugs, marked "AD as shipped": the spider/swampling/voreling ceiling test, the gargoyle/gaunt
-perch test, the mammoth's walk-frame light, the books' screen tint, `ClientDeBuff`'s bleed/poison test, and the
-lightning-effect target check. **P1b decision:** keep AD's behaviour, or fix the intent?
-
-The flagged functions' instructions were compared before and after the patches. They are identical, except the `!`
-cases, which compile to `NE_F`+`IF` instead of `NOT_F`+`IFNOT`, which is equivalent.
-
-**Budget (measured).**
-
-| | Before | With AD | Limit / note |
-|---|---:|---:|---|
-| globals | 26,746 | 42,279 | 65,535: 64.5% used, 23,256 left |
-| entity fields (slots) | 1,934 | 2,815 | +881 slots: +3.4 KB for each edict in use; `max_edicts` 16,384 reserves 176 MB, was 121 MB |
-| statements | 224,782 | 400,597 | |
-| functions | 7,526 | 17,271 | |
-| strings | 345 KB | 596 KB | |
-| progs.dat | 2.63 MB | 4.79 MB | |
-| progs load (each map) | 6.8-7.0 ms | 12.3-12.7 ms | `VR_TimeMark` "server: progs" |
-| a save (e1m1) | 229,968 B | 240,541 B | +4.6%: AD's saved globals. A save made before loads with the new progs. |
-
-**No behaviour change: how it was checked.**
-
-1. **Instructions.** All 7,284 Quake VR functions compile to the same instructions as before. This is a name-based
-   comparison of the two builds' `qc.asm` (globals, fields and immediates by name or value; line and temp numbers
-   ignored). The only functions added outside AD are `VR_Pack_AD` and `AD_Rules`. The progs' tables are not a byte
-   prefix of the old ones: fteqcc lays globals out differently. Nothing depends on offsets: the system section and the
-   CRC (5927) are unchanged, and the engine finds Quake VR's fields by name.
-2. **Campaign A/B.** Each campaign ran the same script with the old and the new progs (`-nomapindex -noaddons`): e1m1,
-   start, hip1m1, r1m1, Dopa e5m1, MG1 mge1m1 and MG3 map1. The script loads the map, takes an `edicts` dump, wakes
-   every monster (`vr_test_monsters 2`), lets them fight the god-mode player for 600 frames, kills them all (3), then
-   dumps again.
-   - No errors in either build.
-   - The same monster totals in every map (live/awake/waiting): 23, 0, 58, 46, 37 + 7 waiting, 90 + 20 waiting, and
-     75 + 13 waiting.
-   - The same spawned entities (classname, model, targets, flags). The only differences are the transient weapon
-     instances also seen between two runs of the same build: these runs are not frame-deterministic.
-3. **Benchmarks.** `bench.sh --fast --reps 3`, exclusive: `ai_crowd_64`, `combat_48` and `idle_e1m1` show no change
-   past 5%. The largest were combat_48's p99 at +1.2% and ai_crowd_64's CPU at -2.2%: noise.
-
-**Not done in P1a (P1b's list, section 11; done in P1b, section 15, but the reduced setup outside AD maps: P2).**
-
-- The engine side: campaign entry 6, AD data discovery, the `ad_` spawn hook, the `ad_<key>` key fallback,
-  `vr_ad_rules` with detection before spawn.
-- The bridge proper: damage, player, fog, items.
-- Running any AD code. AD's `ad_worldspawn` setup (precaches, light-style and pendulum arrays) must run first in AD
-  maps; outside them, AD entities need a reduced setup.
-
----
-
-## 15. Phase 1b (built 2026-10-11): AD maps play
-
-### 15.1 What exists
-
-**Engine** (`Quake/vr/vr_ad.cpp`; the shared files' calls are marked "AD support"):
-
-- **Campaign 6, `ad` "Arcane Dimensions"** (`vr_gamedir.cpp`), found like the other native campaigns (an `ad` folder in
-  a base dir or an owned root). Developer launch only for now: `vr_campaign_native ad`, or Debug > Tests > Arcane
-  Dimensions: Play (Developer); Official Campaigns lists it dimmed ("native in progress"). Single player only.
-  The installer's expansion table has the row (`ExpansionDetector.cs`, not ready), as its self-test requires.
-- **Latest release only** (decision 10): `pak2.pak` (patch 1) must be there with its pinned size and the SHA-256 of
-  its header and directory (cheap at start-up). Another version is refused with a console line naming
-  `ad_v1_80p1final.zip` (status 3: `vr_ad_status 3`, "another version" in `vr_campaign_status`).
-- **AD supplies only its own files.** Mounted while AD is the campaign (above Quake's and the packs', under quakevr), its
-  folder skips the 82 files an official pak also has (`vr_ad_data.inc`, written by `Misc/quakevr/ad_data.py`
-  from the paks' names: AD's menu art, weapon models, heads, `player.mdl`, 23 sounds, `progs.dat`), its own
-  `quake.rc` (impulse binds, `max_edicts`) and `csprogs.dat`. AD's `start.bsp` is its hub.
-- **`vr_ad_rules`** (ROM; QC `AD_Rules()`), set before each spawn, a saved game's too: the AD campaign, or a map whose
-  entity text carries 2+ AD signals (AD-only classnames, AD's worldspawn keys) while AD's data is mounted.
-  `vr_ad_mounted` says whether AD's files are on the search path.
-- **Spawn ownership** (`ED_LoadFromFile`): in an AD map, `ad_<classname>` spawns AD's entities and AD's version of
-  the shared world logic; Quake VR's stays for the classes in 15.2.
-- **Map keys**: a key Quake VR has no field (of that type) for fills AD's `ad_<key>` (`ED_ParseEdict`; this settles
-  `color`, `target2`, `target3`). AD's `water_alpha` worldspawn key is read as `wateralpha` (`gl_rmisc.c`).
-- **Spawn parms 57..72** carry AD's level state (the engine's extended parms now go to 72).
-- `vr_ad_info` prints the data, the rules (and why) and the spawn counts.
-
-**QC**: `Quake/game/vr_ad_defs.cpp` (the switches and the bridge's declarations, early) and `Quake/game/vr_ad_bridge.cpp` (after AD's
-files). `ad_import.py` applied 8 reviewed bridge patches to AD's code (listed in `QC/ad/AD_IMPORT.txt`); every
-`VR_AD_` name is kept by the renaming.
-
-| Area | In an AD map |
-|---|---|
-| World | AD's world setup after ours (`ad_worldspawn`: precaches, body queue, light-style/pendulum/map-variable arrays, gravity and fall rules, the particle chain), AD's frame (`ad_StartFrame`). AD's engine detection answers Fitz (sprite particles, no CSQC). |
-| Fog | AD's fog controller by `svc_fog` (MG's `VR_Fog_Set`); AD's stuffed fog and sky-fog commands are not sent. |
-| Damage | Quake VR's `T_Damage` for the player and our monsters, also when AD's code deals it (`VR_AD_DamageOurs`; AD's NOARMOR kept); AD's `T_Damage` for AD's entities, also when ours deals it (`AD_Damage`: our damage multipliers, sneak attacks, the motion log, melee bloodlust), with our hit hooks on AD's monsters (`VR_AD_Hit`: damage numbers, gore, small gibs, wounds) (decision 14). |
-| Player | What AD's code reads of a player (class, entity state, AD's powerups and debuffs reset); AD's spawn points (`info_player_start2` by an exit's `startspawn2`, the hub's returns) and the spawn point's targets; ladders (`trigger_ladder`: VR grips actual rungs; keyboard climbing only without tracked hands); AD's fall rules (decision 15: the map's fall speeds and damage); AD's debuffs (poison, burning, bleeding) ticked; AD's megahealth rot (decision 15: one rot whatever the megahealths). |
-| Levels | AD's state in parm57..72 (map variables, upgrades); the worldspawn inventory keys (`reset_health`, `max_health`, `ammo_*`, `currentammo`, `armortype`/`armorvalue`) at a level's start; the hub keeps the inventory (AD resets it only when all runes are found); exits: no map key = this map, `ad_tears`' exits go to the hub (AD's own hack), STARTOFF until triggered, AD's on-exit rules (debuffs and AD powerups end, `mapvar_update`, `startspawn2`, RESETINV). |
-| Our monsters | AD's delayed spawn (64) and angry spawn (128), no spawn effect (32), `nomonstercount`, `deathtarget`; AD's path_corners move them as ours. The id/Hipnotic/Rogue/Honey spawnflag meanings are off (`VR_OtherFlags`, as in MG's maps; decision 19). |
-| Items | Ours, with AD's STARTOFF (64: appears when triggered) and respawn (decision 25: RESPAWN 16, `respawn_time` default 30 s, `respawn_trig`, `respawn_count`). |
-| Shotguns | AD's projectile pellets (decisions 2, 22): `vr_ad_projectiles` 0 Auto (AD's in AD maps, hitscan elsewhere), 1 Vanilla, 2 AD's wherever its data is mounted; a map's `no_sgprojectile` keeps AD's hitscan. Yours from the muzzle along the gun at AD's spread times `vr_ad_pellet_spread`, AD's speed x1.3 (backlog1122d: every shell projectile, yours and monsters', `VR_AD_SHELL_FASTER`) times `vr_ad_pellet_speed`, the Weapon Damage pellet times `vr_ad_pellet_damage`; our grunts' at AD's monster speed; our hell knights', scrags', ogres' and zombies' projectiles at AD's speeds by skill. AD's monsters always fire AD's. Options > Combat > Arcane Dimensions. |
-| AD's weapons | A first version (decision 23): the upgrades are the player's, as in AD (carried in parm63). Shadow Axe: the axe hits 35 for 20. Widowmaker: the super shotgun fires 21 pellets for 3 shells (a third from the reserve) and reloads at the hip (the simple reload). Plasma Gun: the lightning gun fires AD's plasma bolts (0.2 s, a cell; misfires under water). Their pickups (`weapon_upgrade_axe/ssg/lg`, `weapon_hammer`, `weapon_plasmagun`) are Quake VR's weapon pickups with AD's models; Quake VR's models in the hands. AD's grapple pickup gives nothing (Quake VR's hook is equipment). AD's own weapon pickup code never runs on a player (it would overwrite the hands' weapon id). |
-| Cinematic cameras | AD's own system, unchanged: the player is moved to the camera's view, held (no damage, not solid) and put back when it ends; "not breaking play" (15.3). The VR presentation (decision 7) is its own task (15.6). |
-
-**Settings and test aids**: Options > Combat > Arcane Dimensions (Projectile Rules, Pellet Spread, Speed, Damage);
-Debug > Tests: Arcane Dimensions: Play (Developer), Play a Cinematic Camera (`vr_ad_test 1`), Cinematic Report
-(`vr_ad_test 2`), Widowmaker Pickup Ahead (`vr_ad_test 5`), Upgrades Report (`vr_ad_test 6`), Status (`vr_ad_info`);
-`vr_ad_test 3`/`4` fire the Widowmaker and the Plasma Gun (console). Whole-Map Monsters (`vr_test_monsters`) wakes AD's monsters by AD's AI and
-brings in AD's delayed ones.
-
-### 15.2 Acceptance (headless mock, fast mode, skill 1)
-
-**Every AD map** (38: `start`, `start_test`, the 23 `ad_*` maps, 2 DM maps, 12 test maps) through
-`scratch/ad_maps.sh` (the AD campaign, the map, `vr_ad_info`, every monster woken against the god-mode player for 600
-frames, the waiting ones brought in, woken again, all killed, 300 frames more):
-
-| Map | Entities by AD's code | Shared classnames by Quake VR's | Edicts after spawn | Monsters (live + waiting) | Missing spawn functions | Object errors | Errors |
-|---|---:|---:|---:|---:|---:|---:|---|
-| ad_ac | 1766 | 278 | 1349 | 115 + 45 | 0 | 0 | 0 |
-| ad_akalakha | 851 | 105 | 1012 | 73 + 24 | 0 | 0 | 0 |
-| ad_azad | 1403 | 205 | 1442 | 108 + 49 | 0 | 0 | 0 |
-| ad_chapters | 759 | 35 | 631 | 6 + 0 | 0 | 0 | 0 |
-| ad_crucial | 1461 | 238 | 1571 | 185 + 21 | 0 | 0 | 0 |
-| ad_dm1 | 641 | 130 | 776 | 91 + 18 | 0 | 0 | 0 |
-| ad_dm5 | 1063 | 149 | 860 | 65 + 37 | 0 | 0 | 0 |
-| ad_e1m1 | 934 | 60 | 568 | 40 + 8 | 0 | 0 | 0 |
-| ad_e2m2 | 1326 | 139 | 1085 | 69 + 0 | 0 | 0 | 0 |
-| ad_e2m7 | 530 | 76 | 713 | 80 + 4 | 0 | 0 | 0 |
-| ad_end | 336 | 42 | 454 | 40 + 4 | 0 | 0 | 0 |
-| ad_grendel | 1860 | 275 | 1790 | 115 + 81 | 0 | 0 | 0 |
-| ad_lavatomb | 797 | 271 | 1092 | 154 + 47 | 0 | 0 | 0 |
-| ad_magna | 3695 | 421 | 3301 | 236 + 75 | 0 | 0 | 0 |
-| ad_metmon | 1519 | 141 | 1074 | 62 + 22 | 0 | 0 | 0 |
-| ad_mountain | 1738 | 189 | 1744 | 72 + 41 | 0 | 0 | 0 |
-| ad_necrokeep | 2569 | 245 | 2435 | 170 + 21 | 0 | 0 | 0 |
-| ad_obd | 1755 | 295 | 1333 | 159 + 74 | 0 | 0 | 0 |
-| ad_s1m1 | 469 | 65 | 404 | 23 + 0 | 0 | 0 | 0 |
-| ad_scastle | 1145 | 174 | 891 | 84 + 26 | 0 | 0 | 0 |
-| ad_sepulcher | 8063 | 461 | 3897 | 231 + 82 | 0 | 0 | 0 |
-| ad_swampy | 2954 | 525 | 2793 | 334 + 84 | 0 | 0 | 0 |
-| ad_tears | 2981 | 788 | 3550 | 323 + 431 | 0 | 0 | 0 |
-| ad_test1 | 695 | 93 | 825 | 46 + 4 | 0 | 0 | 0 |
-| ad_test10 | 255 | 37 | 225 | 17 + 18 | 0 | 0 | 0 |
-| ad_test11 | 110 | 45 | 314 | 0 + 0 | 0 | 0 | 0 |
-| ad_test2 | 216 | 13 | 205 | 29 + 0 | 0 | 0 | 0 |
-| ad_test3 | 550 | 85 | 696 | 70 + 2 | 0 | 0 | 0 |
-| ad_test4 | 69 | 27 | 100 | 12 + 0 | 0 | 0 | 0 |
-| ad_test5 | 241 | 24 | 220 | 8 + 2 | 0 | 0 | 0 |
-| ad_test6 | 866 | 138 | 895 | 110 + 10 | 0 | 0 | 0 |
-| ad_test7 | 571 | 28 | 451 | 29 + 0 | 0 | 0 | 0 |
-| ad_test8 | 84 | 14 | 113 | 14 + 0 | 0 | 0 | 0 |
-| ad_test9 | 126 | 19 | 149 | 10 + 4 | 0 | 0 | 0 |
-| ad_tfuma | 1770 | 209 | 1724 | 172 + 49 | 0 | 0 | 0 |
-| ad_zendar | 1716 | 249 | 1317 | 116 + 38 | 0 | 0 | 0 |
-| start | 861 | 67 | 782 | 6 + 0 | 0 | 0 | 0 |
-| start_test | 227 | 19 | 271 | 0 + 0 | 0 | 0 | 0 |
-
-(The table is the last full run; after it, the vanilla monsters' projectile speeds and two test aids were added, and
-`ad_e1m1`, `ad_s1m1`, `start`, Quake's `e1m1` and `hip1m1` ran again: no errors.)
-
-- **0 missing spawn functions** on every map (P0's probe: 13-3,178 a map), no object errors, no QC or engine error.
-- The first full run found one engine-side error in AD's big fights (`ad_tears`, `ad_magna`, `ad_metmon`: a client
-  `Host_Error`, the message stream one byte off): Quake VR's beam temp entities carry a beam id byte after the entity
-  (`VR_ParseBeamEntity`), AD's 17 beam writes did not. `ad_import.py` added it (a mechanical rule, counted in
-  `AD_IMPORT.txt`), and the server's broadcast boundaries (`vr_server.cpp tempEntityLength`) count that byte for
-  every beam: they put a boundary one byte early for Quake VR's own beams too, which a full datagram could cut there.
-- **Weapons** (`vr_ad_test 3/4` on `ad_e1m1`): the Widowmaker fires 22 projectiles (21 pellets and AD's tracer), its
-  two barrels and a reserve shell; with Projectile Rules Vanilla it fires hitscan (no projectile) for the same 3
-  shells. The Plasma Gun fires one bolt for a cell of its magazine. The Shadow Axe's blow is x1.75. AD's pellets are
-  off in `e1m1` (Auto).
-- **Saves** (`scratch/ad_saves.sh`, decision 31): an AD save (`ad_e1m1`) loaded from a Quake session (`e1m1`) switches
-  to the AD campaign, AD's rules on, 40 + 8 waiting monsters as saved; a Quake save loaded from an AD session (its hub)
-  switches back to Quake, AD's rules off, 23 monsters, no error either way.
-- **Version check**: an AD folder without patch 1's `pak2.pak` (a higher-priority base dir) is refused:
-  "VR: Arcane Dimensions in ... is not the latest release (it has no pak2.pak (patch 1): AD 1.80 or older)...";
-  `vr_campaign_native ad` refuses to start it; `vr_ad_status 3`.
-- **Cinematic camera** (`vr_ad_test 1/2` on `ad_tears`, camera `camera_start`): the player is moved to the camera
-  (not solid, no damage, no movement) and, the sequence over (within 900 frames, on its own timers), put back where he stood,
-  walking, solid and damageable again. Not breaking play; drawn as a teleport and a fixed view in VR for now.
-- **Regression**: P1a's A/B script (`scratch/ab_campaigns.sh`: e1m1, start, hip1m1, r1m1, Dopa e5m1, MG1 mge1m1, MG3 map1;
-  wake, fight 600 frames, kill all) with P1a's build and P1b's: no errors in either; the same monster totals
-  (23, 0, 58, 46, 37 + 7 waiting, 90 + 20 waiting, 75 + 13 waiting); the spawned entities differ only by the transient
-  thrown weapons, fireballs and path-following targets that two runs of the same build also differ by (a second P1b
-  run of rogue and Dopa showed the same kind of differences).
-- **Budget**: globals 42,390 (64.7% of 65,535; P1a 42,279), entity field slots 2,825 (P1a 2,815), statements 402,379,
-  progs.dat 4.81 MB.
-
-### 15.3 Choices made in P1b (conservative; Vittorio confirms or changes)
-
-- **The AD campaign is not "ready"** (`nativeReady` false): playable by the developer launch and the Debug page, listed
-  dimmed in Official Campaigns, single player only, until Vittorio's VR playtest accepts it (then one flag here and
-  in the installer's table, with decision 3's installer default).
-- **AD's upgrades are the player's** (AD's own model), not per weapon: Quake VR's weapon flags have no free bit that
-  survives a level change (bits 8 and up are the grapple's tag, stripped at every level), and a new weapon id would
-  touch some 25 files for each weapon. Per-weapon AD guns (their own models, sights, the Widowmaker's three barrels)
-  are P3.
-- **The Widowmaker reloads at the hip** (decision 23's simple reload) even with Immersive reloading's break-open super
-  shotgun; its third shell comes from the reserve.
-- **Vanilla items keep Quake VR's pickups** in AD maps (VR hands, holsters, magazines), with AD's STARTOFF and respawn
-  keys; AD's other item keys (`no_item_offset`, FLOAT 32, NOEFFECTS 128, `item_tossvel`, coop rules) are not read.
-- **The exits are Quake VR's** (our intermission, autosaves, campaign rules) with AD's keys; AD's intermission
-  cameras are not used.
-- **AD's stuffed commands stay filtered** (screen tints of debuffs, books and powerups; `r_skyfog`; the skybox change;
-  `bf` flashes): only fog is routed (`svc_fog`). *Since decision 32 the tints are ported (16.14); `bf` is a plain
-  client command and plays; `r_skyfog` and the skybox change remain.* *(2026-12-22: on a server in another process a
-  player's game takes only the commands listed in `vr_servertext.cpp`: a new `stuffcmd` needs its line there.)*
-- **The vanilla monsters' projectiles follow the Projectile Rules** (decision 22): AD's speeds by skill for the hell
-  knight's spikes, the scrag's, the ogre's grenades and the zombie's flesh, AD's pellets for the grunt's shotgun (in AD
-  maps by Auto). The others (enforcer lasers, vore balls, shambler lightning) have no AD skill scaling.
-
-### 15.4 Files
-
-Engine: `Quake/vr/vr_ad.cpp/.hpp`, `vr_ad_data.inc` (generated), `vr_pack_ad.inc`; AD support lines in `pr_edict.c`,
-`gl_rmisc.c`, `vr_gamedir.cpp`, `vr_progs.cpp/.hpp`, `vr_main.cpp`, `vr_api.h`, `vr_engine.hpp`, `vr_cvars.inc`,
-`vr_menu.cpp`, `vr_server.cpp`. QC: `vr_ad_defs.qc`, `vr_ad_bridge.qc`, AD support lines in `world.qc`, `client.qc`,
-`combat.qc`, `weapons.qc`, `items.qc`, `subs.qc`, `monsters.qc`, `vr_reload.qc`, `vr_monsters_test.qc`, `defs.qc`
-(parm57..72), and the 76 `VR_OtherFlags` gates. Importer: `ad_import.py` (8 bridge patches, the beam
-rule, the engine's list of AD's files, `ad_data.py` now). Installer: `ExpansionDetector.cs` (the row).
-
-### 15.5 AD's shipped bugs met (decision 12: one by one, Vittorio decides)
-
-None is fixed silently: AD's code runs as shipped. Where the bridge reimplements AD's logic it follows AD, except
-where noted (bug 7). **Decided (33):** keep 1-3, 6 and 8; fix 7; 4 and 5 fixed with the tints ported (16.14: the
-importer's two patches now read as AD meant them).
-
-| # | Where | What AD does | Effect in Quake VR | Proposal |
-|---|---|---|---|---|
-| 1 | `monsters.qc` (spider, swampling, voreling ceiling start) | `a && b \|\| c && d \|\| e && f` read by QC's priorities as `((((a && b) \|\| c) && d) \|\| e) && f` | None: the three flags are the same bit (4), so it means what AD meant | **Keep** (P1a's parenthesised patch is behaviour-neutral) |
-| 2 | `monsters.qc` (gargoyle, gaunt perch) | the same pattern | None: both flags are 4 | **Keep** |
-| 3 | `mon_bossmammoth.qc` (walk-frame light) | `(4..8 \|\| >= 11) && <= 15` | None: the same frames as `4..8 \|\| 11..15` | **Keep** |
-| 4 | `misc_textbook.qc` (the book's screen tint reset) | `!(cshift_upd && no artifacts)` for `!cshift_upd && no artifacts` | None in Quake VR: AD's tints are stuffed `v_cshift` commands, which our engine filters | **Fixed** (16.14): the background only while no debuff colour and no powerup shows |
-| 5 | `client_debuff.qc` (burning's screen colour priority) | `!(bleeding && !poisoned)` for `!bleeding && !poisoned` | None in Quake VR: the colour is a stuffed command (filtered) | **Fixed** (16.14): burning's colour gives way to bleeding and poison |
-| 6 | `misc.qc` (misc lightning effect) | `(L1 \|\| L2 \|\| L3) && !movetarget` for `L1 \|\| L2 \|\| (L3 && !movetarget)` | A lightning effect of type 1 or 2 with a moving target does not fire | **Keep** (AD's maps were made and tested with it) |
-| 7 | `triggers.qc` `trigger_changelevel_fire` | `if (startspawn2 < 1 && startspawn2 > 7) startspawn2 = 0;` never true | A key outside 1..7 would set the spawn bits from its low 3 bits (8 spawns at the default start, 9 at spawn 1) | **Fix** (the bridge's exit (`AD_ChangelevelTouch`) already takes only 1..7, as AD meant; no AD map uses another value) |
-| 8 | `items.qc` `T_Heal` | compares with `other.max_health`, not the target's | Inherited from id's `T_Heal` (ours has it too); only AD's own health pickups call AD's | **Keep** (id's behaviour everywhere) |
-
-### 15.6 What is left
-
-**P1b's own remainder** (small; before the AD campaign is called ready):
-
-- Vittorio's VR playtest of the hub and a few maps through: the exits and the hub's returns (`startspawn2`), ladders,
-  books, the cinematic cameras, AD's pellets and the three upgrades (their pickups need a hand: untested headless).
-- ~~The worldspawn keys `give_weapons`, `take_weapons` and `no_axestart` on Quake VR's hands and holsters~~ (done
-  2026-10-12: archive/ROUND22.md, "Arcane Dimensions: soldiers' own guns, upgrades per weapon, the gadget's AD page, P1b's loose
-  ends").
-- AD's item keys not read on our items (15.3); AD's custom keys (`item_keyx`) and artifacts are P2 (decision 16).
-- ~~AD's screen effects sent as stuffed commands (`r_skyfog`, `trigger_skybox`'s sky change)~~: svc_skybox and
-  STAT_QVR_ADSKYFOG (done 2026-10-12, as above). The tints are done (16.14).
-- The installer component (decisions 3 and 4) and a vrstart hub lectern for AD.
-- Map Library packages made for AD: AD's data mounted for them (the rules' detection already works once it is).
-
-**Its own task: the cinematic cameras' VR presentation** (decision 7): today AD's own system teleports the player to
-the camera and back. Default: fade out, play the camera's view (its moves and its angle smoothing) with the head free,
-fade back; option: a "window in the world" panel showing the camera, customisable (size, distance). Files:
-`Quake/game/vr_ad_bridge.cpp` (hooking AD's camera controller's start, next-camera and end), the engine's view (a camera
-viewpoint the head is relative to, `vr_view.cpp`), a menu page. About 2-3 agent-days.
-
-**The follow-up tasks** of decisions 13-31: section 11. AD content outside AD maps (P2) starts by mounting AD's data
-in every campaign when it is installed (its 82 shadowed files already skipped), then `AD_Rules()`-free paths for AD's
-own entities (a reduced world setup on first use). (Both built for the rules' follow-ups: section 16.)
 
 ---
 
@@ -987,7 +668,7 @@ carries "AD support". `ad_import.py` had 9 more reviewed bridge patches (17 in a
 
 ### 16.1 AD's data and content in every map
 
-- **Mounted in every campaign** while the latest release is installed (`vr_gamedir.cpp`): AD's folder goes under the
+- **Mounted in every campaign** while the latest release is installed (`vr_campaign_files.cpp`): AD's folder goes under the
   active campaign's (whose files win) and over the packs'. Outside AD's campaign it supplies only its models,
   sprites and sounds (`progs/`, `sound/`), its HUD icons (`gfx/ad*`) and its brush models (`maps/<folder>/`): never its
   maps, skies, textures, effect files or menu art (`qvr::ad::skipOutside`), and never the 82 files an official pak has.
@@ -999,7 +680,7 @@ carries "AD support". `ad_import.py` had 9 more reviewed bridge patches (17 in a
   `_cross`, `_trinity`), the custom pickups that override none of ours (`item_keyx`, `item_custom`) and the ladders
   (`trigger_ladder`) spawn as AD's entities (AD's spawn and touch; a hand's touch too: QC `VR_AD_BackpackRestore`) in
   any map; the health vials and gems (`item_healthvial`, `item_healthgem`) are Quake VR's health boxes with AD's look
-  (QC `vr_ad_items.qc`: force-grabbable, taken at a holster, Quake VR's heal; archive/ROUND22.md "AD health vials"): from
+  (`vr_ad_items.cpp`: force-grabbable, taken at a holster, Quake VR's heal; archive/ROUND22.md "AD health vials"): from
   the map, the toolgun's or `vr_physics_spawn`'s spawn (`box3d::spawnClass` resolves AD's names as `ED_LoadFromFile`).
   The first one of a map runs AD's reduced world setup (QC `VR_AD_WorldOnDemand`: AD's defaults for the globals its
   items, ladders and debuffs read, a few sounds; nothing of AD's world itself: its gravity, fog, particles and light
@@ -1013,7 +694,7 @@ carries "AD support". `ad_import.py` had 9 more reviewed bridge patches (17 in a
 
 ### 16.2 The artifacts (decision 16)
 
-AD's touch sets AD's fields on our player; their effects are ours, hooked where ours act (`vr_ad_items.qc`):
+AD's touch sets AD's fields on our player; their effects are ours, hooked where ours act (`Quake/game/vr_ad_items.cpp`):
 
 | Artifact | Effect in Quake VR | Hook |
 |---|---|---|
@@ -1091,19 +772,19 @@ at once (the health capacity). Measured (`vr_ad_test 22`, e1m1): off 100/100, me
 `Quake/game/vr_spawnflags.cpp`. A spawnflag bit means what the ruleset its map (or its entity) was made for says:
 
 - **Rulesets:** Quake's (id1, with Hipnotic's, Rogue's and Honey's own meanings on their own classnames: the bits as
-  ever), Machine Games' (its campaigns) and Arcane Dimensions' (AD's rules). `VR_SF_MapRuleset()` is the map's;
+  ever), Machine Games' (its campaigns) and Arcane Dimensions' (AD's rules). `VR_Ruleset()` is the map's;
   `VR_SF_Ruleset(e)` an entity's: AD's own entities (AD's code runs them) are AD's in any map, the rest the map's.
 - **Shared meanings** (AMBUSH 1 on monsters, the skill and deathmatch bits the engine reads) are read as they are.
 - **Quake-family meanings** (Rogue's statues, Hipnotic's trigger spawns, id's variants...) are read only in Quake's
-  ruleset: the existing raw tests are gated by `VR_OtherFlags()` (76 gates, unchanged; now `VR_SF_MapRuleset() !=
-  VR_SF_ID`).
+  ruleset: the existing raw tests are gated by `VR_OtherFlags()` (76 gates, unchanged; now `VR_Ruleset() !=
+  VR_RULES_ID`).
 - **Every other ruleset's meanings are named** (`VR_SF_MON_DELAYED`, `_MON_ANGRY`, `_MON_NOSPAWNFX`, `_STARTOFF`,
   `_ITEM_RESPAWN`, `_EXIT_RESETINV`) and read by `VR_SF_Has(e, name)` from that ruleset's table (`VR_SF_Bit`): a name a
   ruleset has no flag for is never set there. AD's flags on our monsters, items and exits are read so (the bridge's
   raw tests migrated), only in AD maps.
 - **Backwards compatible:** Quake's, the packs' and MG's maps read exactly the bits they did (their tables add
   nothing; the A/B census, 16.10). **Conflicts minimised:** no shared code tests another ruleset's raw bit. A new
-  ruleset (Quoth, Copper) is a table and a map rule in this file.
+  ruleset is a table in this file (Copper's is there) and a map rule in `Quake/vr/vr_rules.cpp`.
 - **Later (not done, mechanical):** MG's own flag reads into the table; the 76 gates as named Quake-family meanings.
 
 Measured (`vr_ad_test 26`): e1m1 ruleset 0, our monster's 64|128|32 and item's 16|64 read as nothing; mge1m1 1,
@@ -1115,7 +796,7 @@ AD's monsters are height-aware: they look for their enemy at its eyes (`origin +
 `visblocked_wide`), lob at its height (Z-aware arcs) and melee only within 64 units of its height. Our crouch lowers the
 player's real head and his box (the engine's crouched hull) but keeps his origin and `view_ofs` (22) as a standing
 player's. So monsters' sight now looks for a crouched VR player at his real eyes: AD's (two reviewed patches,
-`VR_AD_ViewOfs`) and, in every mode, ours (`ai.qc VR_SightOfs`, `vr_crouch_sight` 1, Movement > Player Hitbox >
+`VR_AD_ViewOfs`) and, in every mode, ours (`ai.cpp VR_SightOfs`, `vr_crouch_sight` 1, Movement > Player Hitbox >
 Crouching: Monsters See Your Eyes): behind cover lower than he stands he is out of sight. Never higher than a
 standing player's, and standing nothing changes. AD's aim at his origin (24 over the feet) and its melee height check
 already fit the crouched box (36 high); our monsters' bullets aim at what shows of him (`VR_Crate_ShotAim`). Measured
@@ -1123,21 +804,20 @@ already fit the crouched box (36 high); our monsters' bullets aim at what shows 
 
 ### 16.10 Acceptance (headless mock, fast mode, skill 1)
 
-- Artifacts and debuffs in e1m1 (`scratch/t_art.sh`): `vr_physics_spawn` of the Jump Boots and a health vial spawn
+- Artifacts and debuffs in e1m1: `vr_physics_spawn` of the Jump Boots and a health vial spawn
   (AD's entities outside AD's rules: 3 counted by `vr_ad_info`, the custom key without its model removed as AD's),
   the backpack does not (AD levels only); every artifact's effect as 16.2 (Sharp 0.01 x 0.01 and 0.04 x 0.04; Blast
   Belt 0 health and 0 armour lost, pushed 194 u/s, without it 25 lost; Lava Shield; air 30 s; boots 360 then none);
   the HUD bits 31, timer 30, our Quad bit not given; the Nail Piercer's nail through one grunt into the next (30 -> 23
   and 24); AD's burning: our fire lit for AD's 8-9 s, 8 health lost at AD's rate, AD's counters untouched; poison 2
   (the Air Tank halving 4-5), 3 lost; bleeding 64 -> 16 with 48 to come back; a custom key: its HUD bit and skin.
-- Ammo resistance (`t_res.sh`), ladders (`t_ladder.sh`, `t_ladder2.sh`), Evil (`t_evil.sh`), spawnflags (`t_sf.sh`),
-  crouched sight: the numbers above.
-- Regression (P1b's A/B script, `scratch/ab_mine.sh`, against P1b's own run): e1m1, start, hip1m1, r1m1, Dopa e5m1,
+- Ammo resistance, ladders, Evil, spawnflags, crouched sight: the numbers above.
+- Regression (P1b's A/B script, against P1b's own run): e1m1, start, hip1m1, r1m1, Dopa e5m1,
   MG1 mge1m1, MG3 map1 with AD's data mounted in each: no errors; the same monster totals (23, 0, 58, 46, 37 + 7
   waiting, 90 + 20 waiting, 75 + 13 waiting); the spawned entities differ only by the transient thrown weapons and
-  weapon records, a fireball and r1m1's two ogres' random boss flag (25% on Normal: `orig_mon_ogre.qc`), as two runs
+  weapon records, a fireball and r1m1's two ogres' random boss flag (25% on Normal: `orig_mon_ogre.cpp`), as two runs
   of one build do.
-- AD maps (`scratch/ad_maps_mine.sh`, 15.2's run): start, ad_e1m1, ad_tears, ad_swampy: 0 missing spawn functions, 0
+- AD maps (15.2's run): start, ad_e1m1, ad_tears, ad_swampy: 0 missing spawn functions, 0
   object errors, 0 errors; monsters as P1b's (6, 40 + 8, 323 + 431, 334 + 84 waiting).
 
 ### 16.11 Choices made (conservative; Vittorio confirms or changes)
@@ -1157,14 +837,14 @@ already fit the crouched box (36 high); our monsters' bullets aim at what shows 
 
 ### 16.12 Files
 
-Engine: `Quake/vr/vr_ad.cpp/.hpp` (`everywhereClasses`, `VR_AD_SpawnsOutside`, `skipOutside`), AD support lines in
-`vr_gamedir.cpp` (the mount, `VR_SkipSearchPath`, `VR_ShouldMountCampaignDirectory`), `pr_edict.c` (spawn and keys
-outside AD's rules), `vr_box3d.cpp` (`spawnClass`), `vr_climb.cpp` (`ladderHold`), `vr_gadget.cpp` (the AD row),
-`vr_server.cpp`, `vr_protocol.hpp`, `vr_fields.inc`, `vr_api.h`, `vr_cvars.inc` (`vr_ad_everywhere`, `vr_ad_evil`,
-`vr_climb_ladders`, `vr_crouch_sight`), `vr_menu.cpp` (the rows, Debug > Tests > Arcane Dimensions' new tests). QC:
-`vr_ad_items.qc`, `vr_ad_player.qc`, `vr_ad_test.qc`, `vr_spawnflags.qc` (new); AD support lines in `vr_ad_defs.qc`,
-`vr_ad_bridge.qc`, `client.qc`, `combat.qc`, `weapons.qc`, `vr_burning.qc`, `vr_ammoutil.qc`, `ai.qc`. Importer:
-`ad_import.py` (9 more bridge patches).
+Engine: `Quake/vr/vr_ad.cpp/.hpp` (`everywhereClasses`, `VR_AD_SpawnsOutside`), `vr_ad_files.cpp` (`skipOutside`),
+AD support lines in `vr_campaign_files.cpp` (the mount, `VR_SkipSearchPath`, `VR_ShouldMountCampaignDirectory`),
+`pr_edict.c` and `vr_rules.cpp` (spawn and keys outside AD's rules), `vr_box3d_api.cpp` (`spawnClass`), `vr_climb.cpp`
+(`ladderHold`), `vr_gadget.cpp` (the AD row), `vr_server.cpp`, `vr_protocol.hpp`, `vr_fields.inc`, `vr_api_progs.h`,
+`vr_cvars.inc` (`vr_ad_everywhere`, `vr_ad_evil`, `vr_climb_ladders`, `vr_crouch_sight`), `vr_menu_rows.inc` (the rows),
+`vr_menu_debug_tests.inc` (Debug > Tests > Arcane Dimensions). Game code (`Quake/game`): `vr_ad_items.cpp`,
+`vr_ad_player.cpp`, `vr_ad_test.cpp`, `vr_spawnflags.cpp`; AD support lines in `vr_ad_defs.cpp`, `vr_ad_bridge.cpp`,
+`client.cpp`, `combat.cpp`, `weapons.cpp`, `vr_burning.cpp`, `vr_ammoutil.cpp`, `ai.cpp`.
 
 ### 16.13 TODO
 
@@ -1189,7 +869,7 @@ Branch `agent/arcane` (`feature/arcane`).
 background, up to 192 while reading; the cinematic camera's fades to and from black, 255) calls `VR_AD_Tint`
 (`Quake/game/vr_ad_player.cpp`; six reviewed importer patches) instead: the player's `.vr_ad_tint` (colour) and `.vr_ad_tintden`
 (density, plus 256 for a camera's fade), sent as `STAT_QVR_ADTINT`/`ADTINTDEN` and drawn by `VR_AD_TintBlend`
-(`Quake/vr/vr_ad.cpp`, one "AD support" call in `view.c V_CalcBlend`) as one more colour shift over Quake's. In VR:
+(`Quake/vr/vr_ad_client.cpp`, one "AD support" call in `view.c V_CalcBlend`) as one more colour shift over Quake's. In VR:
 eased (a 0.1 s time constant: AD's 10 Hz steps become a smooth ramp, no pop in the headset; a camera's fade still
 darkens at once, hiding its cut), times **Options > Combat > Arcane Dimensions: Screen Tints** (`vr_ad_tints`, 1;
 0 none; the camera's fades are not scaled, they are comfort fades) and Graphics' `gl_cshiftpercent`; none during the
@@ -1209,16 +889,16 @@ Outside AD maps `AD_Resist` first precaches what AD's world would have (`AD_Resi
 0.4 ms once a map, found at once after that. Cost otherwise: none (one call per resisted hit).
 
 **Upgrades (38).** Still the player's (15.3). Every question now goes through `AD_WeaponUpgraded(player, weapon record,
-bit)` (`Quake/game/vr_ad_bridge.cpp`; `AD_HandUpgraded` for a hand's weapon), answering from the player's bit; `AD_AxeScale`,
-`AD_WidowmakerPellets` and `AD_PlasmaGun` take the hand. Per weapon is a BACKLOG.md TODO (what changes is listed there).
+bit)` (`Quake/game/vr_ad_bridge.cpp`; `AD_HandUpgraded` for a hand's weapon), answering from the player's bit; `AD_AxeScale`
+and `AD_PlasmaGun` take the hand, `AD_Widowmaker` the weapon's record. Per weapon is a BACKLOG.md TODO (what changes is listed there).
 
-**Measured (headless, fast mode, skill 1).** `scratch/t_tint.sh`: ad_e1m1, poison: the stat `0 200 0` 73, then 66,
+**Measured (headless, fast mode, skill 1).** ad_e1m1, poison: the stat `0 200 0` 73, then 66,
 59...; drawn 2.9 -> 49.9 -> 60.5 (eased), the blend's alpha 0.24; Screen Tints 0.5: 0.099; 0: 0.000 (the tint still
 asked for); bleeding: AD's red hit flash (`200 0 0` 146) then `50 35 0`, eased across; after the debuffs end: 0; e1m1,
-poison: the same green (debuffs everywhere). `t_tint2.sh`: ad_tears' first camera with Screen Tints 0: a fade, 247
+poison: the same green (debuffs everywhere). ad_tears' first camera with Screen Tints 0: a fade, 247
 drawn 251 at once, down to 0 over about 2 s. Resist tells in e1m1 (`vr_ad_test 21` twice, `developer 1`): the four
 models precached late once (0.4 ms), no error; the readings unchanged (shot 13, nail/blow/rocket/bolt 10; AD's 5,
-ours 10). Regression (`ab_campaigns.sh tint`): e1m1, start, hip1m1, r1m1, Dopa, MG1, MG3: no errors, P1a's monster
+ours 10). Regression: e1m1, start, hip1m1, r1m1, Dopa, MG1, MG3: no errors, P1a's monster
 totals (23, 0, 58, 46, 37 + 7, 90 + 20, 75 + 13 waiting).
 
 **Choices (conservative).** Screen Tints default 1 (AD's own strength: milder than Quake's damage flash, which reaches
@@ -1244,10 +924,10 @@ cvar (its nearest Quake VR class's) and its knockdown (`VR_Knockdown_SetupRevers
 the chance its nearest class's; AD's zombies get up as AD's own, `VR_Knockdown_SetupOwn` from paine13). The fields and
 declarations are early (`Quake/game/vr_ad_mondefs.cpp`).
 
-**Engine**: `Quake/vr/vr_ad_rigs.inc` (each model's seed table and row, included twice by `vr_ragdoll.cpp`'s seed
+**Engine**: `Quake/vr/vr_ad_rigs.inc` (each model's seed table and row, included twice by `vr_ragdoll_rigs.cpp`'s seed
 tables), `vr_ad_modelids.inc` (their model ids, included by `vr_modelmetadata.inc`; `nameSlots` 512), and
 `vr_ad_monsters.cpp` (`ad::vrClass`: an AD class's Ragdoll Settings and armour's sinking are its nearest Quake VR
-class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for the retro textures
+class's: `vr_ragdoll_settings.cpp`, `ownFloat` in `vr_box3d_step.cpp`). `mon_` models are monsters for the retro textures
 (`vr_modelmetadata.cpp`).
 
 **AD's damage path and Quake VR's hooks** (decision 14), as built and checked:
@@ -1269,21 +949,22 @@ class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for t
 | Blood pool, stealth (a body noticed), shock, parry unsway, AI gate | `VR_AD_Dying` / `VR_AD_Died` | (code path) |
 | Highlight log (kills, headshots, melee) | `VR_Highlight_Kill` in `VR_AD_Dying` (the blow's inflictor from `VR_AD_KdSave`), `VR_Highlight_Killed` in `VR_AD_Died` | (code path) |
 | Shoves, grabs, throws, precise melee hits | generic (any monster: box, mass from its size, its model as drawn) | (headset) |
-| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `Quake/game/vr_ad_stealth.cpp` | `adbugs_tests stealth` (2026-10-15) |
+| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`Quake/game/ad/`); `Quake/game/vr_ad_stealth.cpp` | (headless, 2026-10-15) |
 
-Not wired (left as AD's): AD's own floor-body gibbing by touch (`monster_flrbody_gib`) is replaced by ours for the
+Not wired (left as AD's): AD's own floor-body gibbing by touch (`ad_monster_flrbody_gib`) is replaced by ours for the
 registered monsters; the training dummy's AD types; hull widths (AD's bounding boxes are kept: `vr_mhull_*` not
 applied); "big ones" highlight bonus by AD class; enemy shoves by AD's soldiers.
 
-**Importer patches** (`ad_import.py` `MON_PATCHES`, after the bridge's): `monster_start`
+**Calls in AD's own code** (`Quake/game/ad/`, once importer patches: 5.2): `monster_start`
 (`VR_AD_MonsterSetup`), `T_Damage` (`VR_AD_KdSave` before the damage, `VR_AD_PainDown` before the pain), `Killed`
 (`VR_AD_Dying` / `VR_AD_Died` around the death function), `monster_death_postcheck` (`VR_AD_BodySolid`).
 
-**Shared lines** (each marked AD support): `weapons.qc` (PositionalHead), `vr_decap.qc` (head model; `VR_Decap_IsZombie`
-for the zombie thresholds; an AD zombie's death by beheading), `vr_limbs.qc` (zombies), `combat.qc` (corpse parts,
-parries, parry stagger), `vr_melee.qc` (bash stagger), `vr_knockdown.qc` (AD's run), `vr_crates.qc` (armour),
-`vr_ad_bridge.qc` (`AD_Run`: corpses), `buttons.qc` and `weapons.qc` (the debug spawner's 200..), `world.qc` (the test
-frame); engine: `vr_box3d.cpp`, `vr_ragdoll.cpp`, `vr_modelmetadata.cpp/.inc`, `vr_menu.cpp`, `vr_cvars.inc`.
+**Shared lines** (each marked AD support): `weapons.cpp` (PositionalHead), `vr_decap.cpp` (head model; `VR_Decap_IsZombie`
+for the zombie thresholds; an AD zombie's death by beheading), `vr_limbs.cpp` (zombies), `combat.cpp` (corpse parts,
+parries, parry stagger), `vr_melee_bash.cpp` (bash stagger), `vr_knockdown.cpp` (AD's run), `vr_crates.cpp` (armour),
+`vr_ad_bridge.cpp` (`AD_Run`: corpses), `buttons.cpp` (the debug spawner's 200..), `vr_testutil.cpp` (the test
+frame); engine: `vr_box3d_step.cpp`, `vr_ragdoll_rigs.cpp`, `vr_ragdoll_settings.cpp`,
+`vr_modelmetadata.cpp/.inc`, `vr_menu_ad_monsters.inc`, `vr_cvars.inc`.
 
 ### 17.2 Per model (usage order)
 
@@ -1372,7 +1053,7 @@ soldiers' drops are their own single-use guns, looking and feeling different, sh
 an equivalent (archive/ROUND22.md, "AD soldiers' guns: their own again, our shots inside"). Each gun's own model, sound, rate,
 rounds and single use are kept; what it shares:
 
-| Gun (`vr_ad_enemyguns.qc`) | Shared with ours | Still AD's |
+| Gun (`vr_ad_enemyguns.cpp`) | Shared with ours | Still AD's |
 |---|---|---|
 | Rocket soldier's launcher | our rocket (`VR_FireRocketMissile`: model, speed, hit, blast, muzzle clearance) | model, fire sound |
 | Grenade soldier's launcher | our grenade (`VR_FireGrenadeMissile`: model, size, bounce, fuse, blast, clearance, catch) | model |
@@ -1391,7 +1072,7 @@ AD draws and runs it, with no design chosen here:
   fumigator's spray (the player's sprayer, or a fumigator's in infighting) puffs green smoke until the poison ends.
 - **The plasma rifles' bolts** (the soldiers', eliminators', centurions'): AD's model, with our electric trail (faint
   smoke, arcs, sparks: `vr_adgun_bolt_fx`), muzzle and hit crackle, and the lightning's electrocution on what they
-  strike, alive or dead (vr_shock.qc); they move as missiles so that they strike bodies.
+  strike, alive or dead (`vr_shock.cpp`); they move as missiles so that they strike bodies.
 - **Bleeding**: AD's bleed debuff, its tint only.
 - **AD's monster projectiles**: about a hundred AD projectile models (`ad_MODEL_PROJ_*`: plasma, the gargoyles' and
   gaunts' balls, the bog lord's, Nour's, the swamplings', snowballs, ice shards, spider and scorpion spit, the
@@ -1413,7 +1094,7 @@ BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
   built for the soldier family; archive/ROUND22.md "Infected drops, Freddie gibbed, Deflector"). It has no single gun to copy:
   the yellow skin fires a flame wall plus 1-3 drunk rockets, the blue (PLASMA spawnflag) 3 plasma bolts plus rockets;
   AD gibs it as an inert `w_enforcergun.mdl`. To do: pick the attack(s) and one gun or one per skin, then a new WID and
-  a ninth burst-rifle variant (`vr_adgunart.cpp`), weapon offsets, a `VR_ADGun_Fire` branch and `ForClass` entry, its
+  a ninth burst-rifle variant (`vr_adgunart.cpp`), weapon offsets, a `VR_ADGun_Attack` branch and `ForClass` entry, its
   gun hidden in its death frames and its rig re-measured without it, the gib cleared on a drop, a toolgun row and a
   test.
 

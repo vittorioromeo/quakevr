@@ -218,12 +218,12 @@ Measured by `probe_shaderforms`, which read the converted OpenGL shaders and lef
 
 ### 5.3 spirv-opt
 
-`python -B scratch/probe/tools/pipe_crash_bisect.py` runs prefixes of `-O`'s passes over 'alias depth', vertex stage: from pass 16 on, `ssa-rewrite`, NVIDIA's compiler crashes; spirv-val finds nothing. On the Quest `-O` saves 11 to 14 % of
+Tried with prefixes of `-O`'s passes over 'alias depth', vertex stage: from pass 16 on, `ssa-rewrite`, NVIDIA's compiler crashes; spirv-val finds nothing. On the Quest `-O` saves 11 to 14 % of
 the compile time and no GPU time [1].
 
 ### 5.4 Varyings
 
-`python -B scratch/probe/tools/check_varyings.py`; the layer's words: VUID-RuntimeSpirv-Location-06272, on the Quest only. Location * 4 + component must stay below 108. 102 worlds, models and waters of the Quest's set reach past that, up to 120, and none has more than 52:
+The layer's words: VUID-RuntimeSpirv-Location-06272, on the Quest only. Location * 4 + component must stay below 108. 102 worlds, models and waters of the Quest's set reach past that, up to 120, and none has more than 52:
 floats must share locations (`component =`), and the pack tool should refuse what reaches further. The driver takes them all the same, so without the layer nobody hears of it. Until it is fixed `pipelines` reports NOT OK there under the layer.
 
 ## 6. `probe_rules`, `probe_hello`, `probe_mixed`: right or wrong
@@ -345,7 +345,7 @@ An eye a pass, against one pass of the same form and level:
 - Quest 3, 1.1 against 1.3: hello 44 of 44 checks and faults, mixed 86 of 86, rules 255 of 257 (these three under the layer), passes 159 of 170. What is missing needs dynamic rendering, the viewport's index from the vertex shader, or the extension that hides samples. `passes`' GPU times agree within 0.5 %.
   Pipelines: 326 of 326 made, 25.9 s cold, 0.08 s from our file. Under the layer: no errors but the known one of 5.4. PC and lavapipe the same.
 - The Quest 3 updated its system during the work; its Vulkan driver stayed the same (810c66ce, 1.3.295).
-- The Quest Pro's `maxFragmentInputComponents` is 112 as well (read from its driver, note 4 in mail/B5.md). What to run there first: section 7, since its runtime may offer other extensions, then the lines above.
+- The Quest Pro's `maxFragmentInputComponents` is 112 as well (read from its driver, note 4 in ../archive/vulkan/mail/B5.md). What to run there first: section 7, since its runtime may offer other extensions, then the lines above.
 
 ## 9. Unknown
 

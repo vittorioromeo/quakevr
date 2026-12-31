@@ -1,6 +1,6 @@
 # Shaders: from the game's GLSL to SPIR-V
 
-Mapped 2026-12-25 on `agent/vulkan`. Paths are under `Quake/`; `iw/` is `vr/iw/`. Targets: [CAPS.md](CAPS.md); decisions: [DECISIONS.md](DECISIONS.md).
+Mapped 2026-12-25 on `agent/vulkan`. Paths are under `Quake/`; `iw/` is `vr/iw/`. Targets: [CAPS.md](../../vulkan/CAPS.md); decisions: [DECISIONS.md](../../vulkan/DECISIONS.md).
 
 **Result.** Every shader text the driver got in 11 dumped configurations (2462 texts, 1325 programs) goes to SPIR-V by one script,
 `Misc/quakevr/vulkan/glsl_to_vk.py`: 1100 distinct stages, **1100 compile, 1100 pass `spirv-val`** (Vulkan 1.1 and 1.3), no hand edit.
@@ -51,7 +51,7 @@ vr_spacewarp.cpp:174, vr_temporal.cpp:549, vr_upscale.cpp:253. Dear ImGui compil
 - **The Quest's shaders run at medium precision although `vr_gl_mediump` is 0.** Its bit 29 is also set by `vr_gl_alias_nofb`, default 1 (vr_glsafe.cpp:804, :821), and `QVR_MP` asks only for the
   bit (iw/gl_shaders_strings.c:18). No config of the runs sets either, yet `QVR_MP mediump` is in 227 of 296, 527 of 594 and 617 of 686 stages of the three ES sets, and in no PC set (their mask drops the bit).
   Measurements that compared `vr_gl_mediump` 0 and 1 on the Quest with nofb at 1 compared the same shaders. **Mended on `next` on 2026-12-25**: medium precision has bit 6 of its own (`VR_GL_LITE_MEDIUMP_BIT`) and is on
-  by default, because it measured faster (QUEST_OPTIMISATIONS.md, "Medium precision"). The Vulkan pack requests medium precision on Quest at build time. The old runtime switch is gone and Vulkan uses bit 6 for `NO_RETRO`.
+  by default, because it measured faster (../QUEST_OPTIMISATIONS_LOG.md, "Medium precision"). The Vulkan pack requests medium precision on Quest at build time. The old runtime switch is gone and Vulkan uses bit 6 for `NO_RETRO`.
 
 ### 1.3 The variants' axes
 
@@ -175,7 +175,7 @@ Depth needs nothing: `glClipControl(GL_LOWER_LEFT, GL_ZERO_TO_ONE)` (gl_vidsdl.c
 
 ### 5.2 Clip planes: found by reading, not by any tool
 
-GL applies `gl_ClipDistance[N]` only while plane N is enabled (the Quest's GL ES driver doesn't: it cuts by every one written, [PROBES.md](PROBES.md), 6). **Vulkan applies every one the shader writes.** All 8 world families always write plane 2, meant only for the solid
+GL applies `gl_ClipDistance[N]` only while plane N is enabled (the Quest's GL ES driver doesn't: it cuts by every one written, [PROBES.md](../../vulkan/PROBES.md), 6). **Vulkan applies every one the shader writes.** All 8 world families always write plane 2, meant only for the solid
 split (iw/r_world_solidsplit.c:100-108). Converted word for word, the world would lose its walls: 6 families write `gl_Position.w - (Parallax3.y - 1.0)` (all nearer than the parallax's reach
 cut, when vr_lighting.cpp:3473 sets one), and `world pdo` and `world depth pdo` write `Parallax3.y + 1.0 - gl_Position.w` (with no reach set, all farther than 1 unit cut).
 The first version of the script had this fault and passed validation. Now all 259 writes in 132 vertex stages go through a specialization constant
@@ -273,7 +273,7 @@ Samplers and images by unit, with all owners: `scratch/shaderdump/live.txt`.
 | all, `-O` | not run | 48.44 | 28.13 | 17.57 |
 
 About 12 ms a stage without the optimiser, ~115 with; the largest (a `world decal retro` fragment, 0.28 MB of SPIR-V) 98 ms and 507 ms. This is only GLSL to SPIR-V: the driver's own pipeline compile comes after it and
-is in [PROBES.md](PROBES.md), 5.1: the Quest's 326 programs 24 s on its 4 threads, 0.08 s from a cache file. For scale, the GL driver took 7.6 to 14.4 s for the 119-program start set without its cache.
+is in [PROBES.md](../../vulkan/PROBES.md), 5.1: the Quest's 326 programs 24 s on its 4 threads, 0.08 s from a cache file. For scale, the GL driver took 7.6 to 14.4 s for the 119-program start set without its cache.
 
 | SPIR-V | Stages | Plain MB | `-O` MB | `-O`, deflated MB |
 |---|---|---|---|---|

@@ -4,8 +4,8 @@
 //
 // What it settles beside that:
 //   facing      which VkFrontFace is the game's glFrontFace(GL_CW), with a viewport that goes down and one that goes up
-//               (docs/vr-port/vulkan/MAP_GAPS.md 1.3)
-//   validation  that this layer's synchronisation validation reports a missing barrier (MAP_TESTS.md 6.1), between
+//               (docs/vr-port/archive/vulkan/MAP_GAPS.md 1.3)
+//   validation  that this layer's synchronisation validation reports a missing barrier (archive/vulkan/MAP_TESTS.md 6.1), between
 //               commands and between submissions, and through which ways of reaching a buffer or an image; and what
 //               GPU-assisted validation adds (run_probe.py --gpu-assisted)
 //   timestamps  which stage a GPU timestamp must name to be written after a dispatch

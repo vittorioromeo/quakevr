@@ -332,7 +332,7 @@ map's `loadouts hash`.
 
 ## Multiview twins
 
-Multiview twins (STEREO.md, "Multiview-ready: the check"): `vr_multiview_check` builds every graphics program's
+Multiview twins (STEREO_LOG.md, "Multiview-ready: the check"): `vr_multiview_check` builds every graphics program's
 single-pass stereo twin and ends on `vr_multiview_check: N passed, M failed` (a FAIL line for each twin that does not
 build and is not on its allow-list). `selfchecks_test.sh` runs it last, its run ending on that verdict; alone:
 `run.sh <agent> -Script "map e1m1;wait30;vr_multiview_check;toggleconsole;quit" -Filter "^vr_multiview_check" -QuitOn

@@ -1,14 +1,14 @@
 # Vulkan migration (living document)
 
-Status: **decided on 2026-12-25, the port runs** on `agent/vulkan`. What is decided: [vulkan/DECISIONS.md](vulkan/DECISIONS.md); how it is
-built, piece by piece: [vulkan/DESIGN.md](vulkan/DESIGN.md); what is done: [vulkan/PROGRESS.md](vulkan/PROGRESS.md). The page below is the
+Status: **decided on 2026-12-25, the port runs** on `agent/vulkan`. What is decided: [vulkan/DECISIONS.md](../vulkan/DECISIONS.md); how it is
+built, piece by piece: [../vulkan/DESIGN.md](../vulkan/DESIGN.md); what is done: [vulkan/PROGRESS.md](vulkan/PROGRESS.md). The page below is the
 history of the question, written 2026-10-18; its line counts and call counts are from that day, and where it disagrees with those three, they
 are right.
 
 **What changed since:** the standalone Quest port shipped on OpenGL ES 3.2
-([QUEST_OPTIMISATIONS.md](QUEST_OPTIMISATIONS.md), Android/README.md), so standalone no longer needs Vulkan; it stays
+([QUEST_OPTIMISATIONS.md](../QUEST_OPTIMISATIONS.md), Android/README.md), so standalone no longer needs Vulkan; it stays
 the fallback should the GLES driver or its foveation limit us. Linux has an EGL binding besides GLX, and players have
-run it on real headsets ([LINUX.md](LINUX.md)).
+run it on real headsets ([LINUX.md](../LINUX.md)).
 
 Legend: **[V]** verified (source named: a file in this repo, a measurement in our docs, or a log), **[I]** inferred or
 from memory (the coordinator's earlier answers, or the brief for this page; not re-checked), **[?]** unknown.

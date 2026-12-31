@@ -220,7 +220,7 @@ the game.
 - **The files:** `quakevr/permanent/<game>/<map>.ent` (`<game>` the folder the map comes from, as relit/ names it:
   `VR_MapGameFolder`: id1, hipnotic, rogue, a map package's). Each block is a map entity's keys with its number,
   `"_permanent" "<n>"` (a leading underscore: the map parser skips it); `// next <n>` keeps the numbers from being
-  reused. They are committed: the Windows package ships every tracked file under `quakevr/` (package-quakevr.ps1's
+  reused. They are committed: the Windows package ships the tracked files under `quakevr/` (package-quakevr.ps1's
   allowlist) and the Quest installer pushes the package's `quakevr/` (QuestFiles.cs; only tools/ and xr_layers/ are
   PC-only), so nothing else lists them. `vr_toolgun_permanent_dir` (debug) is the folder (the test's:
   `permanent_test`, git-ignored).

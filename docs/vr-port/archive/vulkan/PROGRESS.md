@@ -1,6 +1,6 @@
 # Vulkan port: what is done
 
-One line a landed piece, newest last. The pieces: [DESIGN.md](DESIGN.md), section 11.
+One line a landed piece, newest last. The pieces: [DESIGN_LOG.md](DESIGN_LOG.md), section 11.
 
 | When | Piece | Commit | What |
 |---|---|---|---|

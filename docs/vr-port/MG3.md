@@ -7,7 +7,7 @@ Quake VR gameplay** (VR hands, weapons, melee, holsters, magazines, transition/s
 Campaign id **5** (`vr_campaign`/`vr_campaign_schema`), `nativeReady` in `Quake/vr/vr_gamedir.cpp`'s campaign table
 (true since the acceptance in section 5).
 
-Sources (read-only): official `quakec_mg3` (65 `.qc`, snapshot `634eefa`, SHA256 in EXPANSIONS.md) and the owned Steam
+Sources (read-only): official `quakec_mg3` (65 `.qc`, snapshot `634eefa`, SHA256 in archive/EXPANSIONS.md) and the owned Steam
 `rerelease/mg3/pak0.pak` (entity lumps scanned read-only; no asset copied). Licence/header rules: OFFICIAL_QC_SOURCE.md
 (keep the GPL headers of adapted files, record the source in CREDITS.md). Precedents: Dopa (ready, solo), MG1 hub/runes
 (`Quake/game/vr_mg_hub.cpp`), MG1 Horde (`Quake/game/vr_mg_horde.cpp`), shared world/ trigger/activation shipments
@@ -210,7 +210,7 @@ No engine work is required for MG3 lights; the MG1 `dynamiclight` no-op remains 
 - **Comfort**: boss and draught teleports, silent teleports (31 in secret6), screen-shakes (already vibration),
   lowering ceilings in boss2.
 - **Bloody Nightmare** changes behaviour of many stock monsters: high regression surface; keep every branch gated.
-- Earlier unattributed rapid-transition crash/stall findings (EXPANSIONS.md) still apply to campaign switching.
+- Earlier unattributed rapid-transition crash/stall findings (archive/EXPANSIONS.md) still apply to campaign switching.
 
 ## 4. Decisions
 
@@ -231,8 +231,8 @@ Code comments cite the task numbers. Their text and acceptance tests are in [arc
   sacrifices, slime; M3-21 lava man; M3-22 Super Shambler; M3-23 stock monsters' changes; M3-24 and M3-25 Chthon's
   finale; M3-26 and M3-27 Shub's finale.
 - **Acceptance:** M3-28 performance (budgets in BENCHMARKS.md "Dawn of the Machine" and PERF_DECISIONS.md 8-11); M3-29
-  the route sweep, `Misc/quakevr/mg3_route_test.sh` (EXPANSIONS.md, "Dawn of the Machine route sweep"); M3-30 ready for
-  single player (EXPANSIONS.md, "Readiness"). The author's own VR checks happen while playing.
+  the route sweep, `Misc/quakevr/mg3_route_test.sh` (archive/EXPANSIONS.md, "Dawn of the Machine route sweep"); M3-30 ready for
+  single player (archive/EXPANSIONS.md, "Readiness"). The author's own VR checks happen while playing.
 
 ## Decisions (Vittorio, 2026-10-06)
 

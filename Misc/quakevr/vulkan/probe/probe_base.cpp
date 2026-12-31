@@ -658,7 +658,7 @@ constexpr FeatureRow featureRows[] = {
     PROBE_EXT(extAcceleration, accelerationStructure, accelerationStructure),
     PROBE_EXT(extAcceleration, accelerationStructure, descriptorBindingAccelerationStructureUpdateAfterBind),
     PROBE_EXT(extRayQuery, rayQuery, rayQuery),
-    // The design may fill empty texture slots with real 1x1 images instead (MAP_GAPS.md 1.1), so not by itself.
+    // The design may fill empty texture slots with real 1x1 images instead (archive/vulkan/MAP_GAPS.md 1.1), so not by itself.
     PROBE_EXT_ASK(extRobustness2, robustness2, nullDescriptor),
     PROBE_EXT_ASK(extRobustness2, robustness2, robustBufferAccess2),
     PROBE_EXT_ASK(extRobustness2, robustness2, robustImageAccess2),

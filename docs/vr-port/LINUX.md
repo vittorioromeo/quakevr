@@ -35,7 +35,9 @@ in `build-debug/`, unoptimised with the asserts on. Without the presets (CMake b
   message when the compiler is gcc (`-DQVR_ALLOW_GCC=ON` tries it anyway).
 - The game code is C++ in `Quake/game/` (no FTEQCC, no `progs.dat`: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md)). The
   CMake build compiles `Quake/game/**/*.cpp` on every
-  platform (`Quake/vr/vr.cmake`: `QVR_GAME_SRC`); `-DQVR_NO_TESTS=ON` is the release flavour (no test functions).
+  platform (`Quake/vr/vr.cmake`: `QVR_GAME_SRC`); `-DQVR_NO_TESTS=ON` is the game code's release flavour (no test functions).
+- The presets make development builds (`-dev` in the version). `-DQVR_RELEASE=ON` with `-DQVR_NO_TESTS=ON` makes a release
+  build, as the Flatpak and the tarball are: no `-dev`, no live tuning, and a renderer error doesn't end the game.
 - The build number shows `build 0 (unknown)` when git can't read the checkout (a Windows worktree seen from WSL).
 
 ## Run
@@ -68,7 +70,7 @@ From the repository, with your Quake folder first and the repository (its `quake
 
 ## Flatpak
 
-The portable Linux build: the Flatpak `io.github.vittorioromeo.QuakeVR` (the Release engine built with clang,
+The portable Linux build: the Flatpak `io.github.vittorioromeo.QuakeVR` (a release build of the engine with clang,
 the `quakevr` game folder, the OpenXR loader 1.1.65) on the freedesktop runtime 25.08. Nothing of id's,
 Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake in place.
 
@@ -79,14 +81,16 @@ Arcane Dimensions' or the expansions' is in it: it reads the player's own Quake 
   published. The same SDK's glslc makes the shader pack, inside the build: nothing is fetched for it. Then the job runs the Vulkan core's self-tests on
   lavapipe in that SDK (`Misc/linux/vk_selftest.sh`; without the validation layer, which the SDK hasn't).
 - **Files** (`Misc/linux/flatpak/`): the manifest `io.github.vittorioromeo.QuakeVR.yml` (modules: the OpenXR
-  loader and Quake VR), `build.sh` (in the sandbox: the CMake build in the release flavour, then the install; the game
-  folder is what git would track under `quakevr/`, less `.gitignore` and `motions/`, as `Windows/package-quakevr.ps1`
-  has it), `quakevr.sh` (the launcher, also the tarball's), the desktop entry, the AppStream metadata and the icon (the
-  installer's logo). The build number: CI writes `.qvr-buildinfo` ("<commit count> <hash>"), which `qvr_buildinfo.cmake`
-  reads when the copy has no `.git`; a local build says `build 0 (unknown)`.
+  loader and Quake VR), `build.sh` (in the sandbox: the CMake release build, `QVR_RELEASE` and `QVR_NO_TESTS`, then the
+  install; the game folder is what git would track under `quakevr/`, less what `Misc/release/not_shipped.txt` names, as
+  `Windows/package-quakevr.ps1` has it), `quakevr.sh` (the launcher, also the tarball's), the desktop entry, the AppStream
+  metadata and the icon (the installer's logo). The version's commit and the build number: `.qvr-buildinfo`
+  ("<commit count> <hash> <commit date> <hash, 8 digits>"), which `qvr_buildinfo.cmake` reads when the copy has no
+  `.git`. CI writes it; `build.sh` stops without it.
 - **Building it locally** (flatpak-builder 1.4; it installs the runtime, the SDK and
-  `org.freedesktop.Sdk.Extension.llvm22` from Flathub):
+  `org.freedesktop.Sdk.Extension.llvm22` from Flathub), from the checkout's root. The first line is for each new commit:
 
+      echo "$(git rev-list --count HEAD) $(git rev-parse --short=7 HEAD) $(git log -1 --date=format:%Y-%m-%d --format='%cd %h' --abbrev=8)" > .qvr-buildinfo
       flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo build-dir \
           Misc/linux/flatpak/io.github.vittorioromeo.QuakeVR.yml
       flatpak build-bundle repo QuakeVR.flatpak io.github.vittorioromeo.QuakeVR
@@ -186,7 +190,7 @@ directory the action leaves (`flatpak_app/files`, the Flatpak's `/app`) and keep
 - **glibc floor: 2.38** (Ubuntu 24.04, Debian 13, Fedora 39 or newer; libstdc++ GLIBCXX_3.4.32, gcc 13). It comes from
   building on the 25.08 SDK: C23's `__isoc23_strtol` family (glibc 2.38 headers in C++) and libm's new `fmod`. The one
   2.42 symbol, `__inet_pton_chk` (glibc's fortified `inet_pton`, which clang doesn't fold), is avoided in
-  `host_cmd.c` by calling `inet_pton` through a pointer. An older floor (Ubuntu 22.04's 2.35) needs a build on an older
+  `Quake/vr/iw/host_cmd_downloadfence.c` by calling `inet_pton` through a pointer. An older floor (Ubuntu 22.04's 2.35) needs a build on an older
   system: the AppImage plan's `ubuntu-22.04` job below.
 - **The launcher** is the Flatpak's (`Misc/linux/flatpak/quakevr.sh`, one script): beside `ironwail` it runs as the
   tarball's, `LD_LIBRARY_PATH=<its folder> ./ironwail -basedir <Quake> -basedir <its folder> -game quakevr "$@"`, with
@@ -197,8 +201,7 @@ directory the action leaves (`flatpak_app/files`, the Flatpak's `/app`) and keep
   `flatpak override` for each Steam library the sandbox can't see).
 - **The OpenXR runtime** is always the system's: the loader's ordinary search, `XR_RUNTIME_JSON`; no `XDG_CONFIG_DIRS`
   change. The game writes into the tarball's `quakevr/`.
-- **Tests**: `quakevr_sh_test [launcher] [work dir]` (the Quake search on fake homes, every
-  layout; a stub engine for the command line; prints `quakevr_sh_test: N passed, M failed`). The tarball was made from a
+- **Tests**: no script tests the launcher; `--dry-run` shows what it finds. The tarball was made from a
   local offline `flatpak-builder` build in WSL, unpacked in a clean folder and run with a fake Steam library
   (2026-11-27, archive/ROUND26.md "linuxtar").
 
@@ -277,7 +280,7 @@ and the OpenXR loader, checked headless in WSL (a SteamVR manifest whose library
     player's `xrclient_ironwail.txt` (PID=2? duplicate helpers? `CVulkanVRRenderer`?) with their GPU, SteamVR version
     and desktop.
   - (The same player's Windows build under Proton, 29 October: "unsupported graphics binding type: 1000023000", the
-    Win32 GL binding: Proton is no way for this GL game to SteamVR on Linux.)
+    Win32 GL binding of an OpenGL build. The Vulkan build under Proton is not tried.)
 - **Other runtimes for a SteamVR headset**: WiVRn streams to the standalone headsets its client runs on, Monado drives
   the headsets it has drivers for ("Run" above); xrizer is the other way round (OpenVR games on an OpenXR runtime),
   not needed for this game, which speaks OpenXR.
@@ -291,7 +294,7 @@ Asked for in #82. Feasible; not built here because it needs a tool CI doesn't fe
   libraries (Monado, WiVRn from distribution packages), the host's processes (SteamVR's detection), `/dev/shm` and
   `/tmp` as any native program. The OpenXR runtime discovery is the loader's ordinary one (`XR_RUNTIME_JSON`,
   `~/.config/openxr`, `/etc/xdg/openxr`, `/etc/openxr`): nothing to configure.
-- **What it bundles**: `ironwail` (Release, clang, the ThinLTO build), `libopenxr_loader.so.1` (1.1.65, built from
+- **What it bundles**: `ironwail` (the Flatpak's release build, clang), `libopenxr_loader.so.1` (1.1.65, built from
   source as the Flatpak's module), `libSDL2` (or sdl2-compat) and what `ldd` shows beyond the AppImage exclude list;
   never `libGL`, `libEGL`, `libvulkan`, `libX11`, glibc (the host's driver stack). The `quakevr` game folder as
   the Flatpak's `build.sh` assembles them. `AppRun`: the Flatpak's `quakevr.sh` with the paths
@@ -299,7 +302,7 @@ Asked for in #82. Feasible; not built here because it needs a tool CI doesn't fe
 - **Compatibility**: build on the oldest glibc to support (Ubuntu 22.04's 2.35, or the Steam Runtime 3 "sniper"
   container's 2.31), clang from apt.llvm.org there (gcc can't build vendored Zancle).
 - **CI**: a second job in `flatpak.yml` (or `appimage.yml`), `ubuntu-22.04`: apt (`clang`, `cmake`, `ninja-build`,
-  `libsdl2-dev`, `libx11-dev`), the OpenXR loader from the same pinned source as the Flatpak
+  `python3`, `glslang-tools`, `libsdl2-dev`, `libx11-dev`), the OpenXR loader from the same pinned source as the Flatpak
   manifest, `Misc/linux/flatpak/build.sh`'s steps with `/app` as an AppDir prefix, then `appimagetool` (pinned) into
   `QuakeVR-<branch>-<hash>-x86_64.AppImage`, uploaded as the run's artifact like the Flatpak. About a day's work with
   one CI iteration loop; no signing, no update information (zsync) at first.
@@ -317,7 +320,7 @@ Asked for in #82. Feasible; not built here because it needs a tool CI doesn't fe
 | OpenXR loader messages | the loader writes its errors to stderr (all its messages to stdout with `XR_LOADER_DEBUG`): caught while it loads a runtime, into `qvr_openxr.txt` ("OpenXR loader output (...)" lines), a failed `xrCreateInstance`'s errors to the console. `vr_xr_debug 1` sets `XR_LOADER_DEBUG=all`. |
 | Runtime crash guard (`vr_xr_guard`) | none: a crash inside the runtime is a crash report (no structured exceptions). |
 | mimalloc | the process heap as on Windows; its own `operator new/delete` renamed away (`vr.cmake`) so `vr_alloccount.cpp`'s count. |
-| QC profiler ticks (`pr_exec.c`) | `__rdtsc` from `x86intrin.h`; the monotonic clock on ARM. |
+| Profiler ticks (`vr_svtickprof.cpp`, `vr_findradius.cpp`) | the TSC through clang's builtin, AArch64's virtual counter, else the monotonic clock. |
 
 Still Windows only (stubbed off on Linux, from before this port): the Doom module (`qvr_doom.dll`), GPU and VRAM stats
 (NVML, PDH: `vr_gpustats.cpp`), the high-resolution frame sleep (`vr_sleep.cpp`: a plain sleep), OBS's process

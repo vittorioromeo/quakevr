@@ -2124,7 +2124,7 @@ C2-C7, the install list for his approval). Branch `agent/quest`, not shipped by 
 - **`-glescompat`** (`QVR_GLES_COMPAT=1` for bench.sh): bindless, multi-bind, clip control, layered casters and NV
   foveation off; `VR_GLESCompat()` for C2's gates; `vr_gles_report` lists the live switches and the pending rows.
 - `Misc/quakevr/bench/quest_budget.cfg` (Quest-like settings for budget runs), `Misc/quakevr/gles_audit.py` (the
-  audit's counts). Budget runs (QUEST_OPTIMISATIONS.md section 6): the Quest-like settings halve the eyes' GPU time on the PC;
+  audit's counts). Budget runs (QUEST_OPTIMISATIONS_LOG.md section 6): the Quest-like settings halve the eyes' GPU time on the PC;
   the GLES profile adds 15-60% back (layered casters, bindless, clip control off), to split in C2.
 - Not done: anything that needs an install (NDK, SDK, loader): C3 onwards.
 ## mp1: multiplayer audit, plan and test harness (agent/mp, 2026-11-14; never shipped by the coordinator)
@@ -2206,7 +2206,7 @@ matched unanchored, `-QuitOn` on it (the run ends there, the log flushed every f
 
 ## mpN (B2): protocol hygiene, culled poses, player avatars (agent/mp, 2026-11-14; never shipped by the coordinator)
 
-MP_PLAN.md, "B2 results", has the details and numbers. In short:
+MP_PLAN_LOG.md, "B2 results", has the details and numbers. In short:
 
 - Reliable messages go out in 1200 B chunks, 16 in flight (`net_dgrm.c`), not one datagram of up to 64 KB; peers
   unchanged either way. The connect request carries Quake VR's network version (`QVR_NET_VERSION` 2): a VR server
@@ -2228,7 +2228,7 @@ MP_PLAN.md, "B2 results", has the details and numbers. In short:
 - An unchanged avatar is sent every `vr_net_avatar_keyframe` (8) frames only (Debug > Reports > Network: Avatar
   Keyframe). `QVR_NET_VERSION` 3.
 - `mp_avatar`: A's closed off hand's curls at B equal the server's, both hands drawn at B where A drew them; the weapon
-  checks skip (no weapon reaches the test client's hand yet: MP_PLAN.md, B2b open items). `mp_test.py suite` passes.
+  checks skip (no weapon reaches the test client's hand yet: MP_PLAN_LOG.md, B2b open items). `mp_test.py suite` passes.
 
 ## mpN (B2c): a weapon in the harness's hand, the avatar calibration (agent/mp, 2026-11-14; never shipped by the coordinator)
 
@@ -2245,7 +2245,7 @@ MP_PLAN.md, "B2 results", has the details and numbers. In short:
   (the remote body and B6's cosmetics will). `QVR_NET_VERSION` 4.
 - `mp_avatarcal` (new, in the suite): each has the other's calibration exactly, the server both; A's glove change
   reaches B; B leaves: A forgets his; B joins again: each has the other's.
-- Melee sub-tick samples: not done (MP_PLAN.md, B2c open items: the melee tracker already reads speeds over the poses'
+- Melee sub-tick samples: not done (MP_PLAN_LOG.md, B2c open items: the melee tracker already reads speeds over the poses'
   own clock; the samples change its cadence, a melee-tuning change, so with B5's melee between players).
 ## Performance campaign for 1.1 (2026-11-14, branch `agent/profile`)
 
@@ -2308,12 +2308,12 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
   0) without changing what the desktop compiles to; ES-only image formats (`VR_GLESImageFormat`); NIS off on ES.
   ES forms of glGetBufferSubData, glClearTexImage, glDrawBuffer, glClearDepth/glDepthRange, glPolygonMode
   (`gfx::readBuffer`, `gfx::clearTexture`, `gfx::drawNoColour`, the float forms, `VR_GLPolygonMode`). No PC default
-  or behaviour changes without the flag. Details and open items: QUEST_OPTIMISATIONS.md section 5b.
+  or behaviour changes without the flag. Details and open items: QUEST_OPTIMISATIONS_LOG.md section 5b.
 - **PC fix (own commit):** the particles' `Support[16]` overlapped the fragment shader's `Taper`/`InkAlpha` uniform
   locations (20, 21): a link error on a strict linker; now 40-55.
 - **Tests:** `QVR_GLES_COMPAT=1`: scenario_check 129/0 (0 shader errors), load_models_test 4/0; the water mesh read
   back the same both ways (hash 0b34a576). PC: scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0.
-- **Next:** C2b (QUEST_OPTIMISATIONS.md's last line): the 9 rows `vr_gles_report` still lists, ES runs of the render tests,
+- **Next:** C2b (QUEST_OPTIMISATIONS_LOG.md's last line): the 9 rows `vr_gles_report` still lists, ES runs of the render tests,
   no-child-process mode, the `QVR_FAKE_ANDROID` skeleton.
 ## mpsp: two single-player-relevant fixes from agent/mp
 
@@ -2328,13 +2328,13 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
   becomes a `glDrawElementsIndirect` loop there (`VR_GLESInstallForms`); texture views, the LOD bias parameter, the
   statistics debug commands and the sRGB switch read are off under it. `-glesclipcontrol` (`QVR_GLES_CLIP_CONTROL=1`)
   keeps `EXT_clip_control` under `-glescompat`. Debug > Startup: OpenGL ES Report, ES Texture Read-Back Test
-  (`vr_gles_readback_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS.md section 5c.
+  (`vr_gles_readback_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS_LOG.md section 5c.
 - **Found:** without clip control (plain `-glescompat`) the shadows, reflections and portals are off, so the GLES
-  bench column of QUEST_OPTIMISATIONS.md section 6 ran without them (corrected there).
+  bench column of QUEST_OPTIMISATIONS_LOG.md section 6 ran without them (corrected there).
 - **Tests:** `vr_gles_readback_test` PC 4243/0, ES + clip control 4243/0 (4199 textures, 42 envmap levels, 2 atlases,
   bit for bit), plain ES 4199/0; ES + clip control: scenario_check 129/0, load_models_test 4/0; PC: scenario_check
   129/0, load_models_test 4/0, vr_simd_test 58880/0; dev and ThinLTO builds 0 warnings.
-- **Next:** C2c (QUEST_OPTIMISATIONS.md's last line).
+- **Next:** C2c (QUEST_OPTIMISATIONS_LOG.md's last line).
 ## mpN (B2d): other players' bodies, posed by your own body's code (agent/mp, 2026-11-14; never shipped by the coordinator)
 
 - Another player's body is drawn in his player model's place, posed by `vr_avatar.cpp`'s pose() itself
@@ -2346,7 +2346,7 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
 - Tests: `mp_test.py body` 11/0 (B's copy within 1.05 units of A's own body, its wrists on A's hands, A's Height raised:
   B's copy x1.260 for x1.261), the MP suite 7/7, scenario_check PASS, load_models_test 4/0, vr_run_check 11/1 (as B2c).
 - Open: his pauldrons and gloves (B6), his measured arms (B3), his swimming, lying down and climbing (B5). Details in
-  MP_PLAN.md, "B2d results".
+  MP_PLAN_LOG.md, "B2d results".
 
 ## mpN (B3): per-player preferences and fists (agent/mp, 2026-11-14; never shipped by the coordinator)
 
@@ -2358,7 +2358,7 @@ the window's zones, worst frames and GPU passes; map loads by stage. Everything 
   `QVR_NET_VERSION` 6. Single player unchanged.
 - Tests: `mp_test.py prefs` 10/0, `grab` 9/0 (the take-back is a note so far: 2 runs of 4), the MP suite 8/9 (mp_avatar
   14/1 once, 17/0 again), scenario_check PASS, load_models_test 4/0, vr_run_check 12/0. Details and open items in
-  MP_PLAN.md, "B3 results".
+  MP_PLAN_LOG.md, "B3 results".
 ## profile2: the perf campaign's second pass (agent/profile2, 2026-11-14)
 
 Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his call"). Behaviour and visuals unchanged.
@@ -2386,18 +2386,18 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   an unwinder stack, logcat), its Android calls in one `os` namespace with PC stand-ins; off on the PC unless
   `-fakeandroid` (`QVR_FAKE_ANDROID=1`). `VR_ChildProcesses()`: none on Android or with `-nochildprocesses`; the
   relighting and the motion review's Re-evaluate refuse with a message. Debug > Startup: Android Layer Test
-  (`vr_android_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS.md section 5d.
+  (`vr_android_test`). PC defaults and behaviour unchanged. Details: QUEST_OPTIMISATIONS_LOG.md section 5d.
 - **Merge fix:** origin/next's envmap averages read through a pixel pack buffer with `glGetTexImage`; under
   `-glescompat` they now read each texture through `VR_GLGetTexImage` into memory (the PC path unchanged).
 - **Tests:** gles_render 8/0 (eye 0.0005 of the pixels moved, mean 1.03 per channel; envmap identical; 3599 textures
   the same bits; 0 shader errors), taaparticles under ES 2/0, vr_android_test 14/0 under `-fakeandroid`; PC:
   scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0; dev and ThinLTO builds 0 warnings.
-- **Next:** C3 (QUEST_OPTIMISATIONS.md's last line): needs his approval of the installs.
+- **Next:** C3 (QUEST_OPTIMISATIONS_LOG.md's last line): needs his approval of the installs.
 
 ## Quest C2d: the ES profile's cost split and cut, the Quest preset's draft (branch agent/quest, 2026-11-14)
 
 - **What:** `-gleskeep <list>` (`QVR_GLES_KEEP`, under `-glescompat` only) keeps a switch's PC form (bindless,
-  multibind, layer, clip, glsl, foveation, views) for a bench run each; `VR_GLESForm()`. The split (QUEST_OPTIMISATIONS.md
+  multibind, layer, clip, glsl, foveation, views) for a bench run each; `VR_GLESForm()`. The split (QUEST_OPTIMISATIONS_LOG.md
   6b): NVIDIA's foveation off was most of the ES profile's +32..+88% (the Quest has its own FFR), and the layered
   shadow casters off the rest (combined: shadow pass 0.09 -> 2.0 ms). ES GLSL, precisions, image formats, multi-bind:
   nothing measurable; bindless: up to -0.37 ms. With the fix below and the foveation counted, the ES profile costs 0
@@ -2410,7 +2410,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   72 Hz / 90 Hz / Quest 2 72 Hz (scale 0.9 / 0.75 / 0.65 with dynamic resolution, no upscale or TAA, MSAA 2x at 72,
   one shadowed light, 2048 atlas, bloom off at 90, particle, decal, ragdoll, gib and limb caps). Refuses outside
   `-glescompat`/Android. Bench cfgs `Misc/quakevr/bench/quest_preset_*.cfg`. The expected Quest budget
-  (QUEST_OPTIMISATIONS.md 6c): quiet play fits the Quest 3 at 72 and 90 Hz; the bench's stress fights are over on GPU and CPU.
+  (QUEST_OPTIMISATIONS_LOG.md 6c): quiet play fits the Quest 3 at 72 and 90 Hz; the bench's stress fights are over on GPU and CPU.
 - **Tests:** gles_render 8/0, scenario_check 129/0, load_models_test 4/0, vr_simd_test 58880/0, vr_gles_report 0
   shader errors; dev and ThinLTO builds 0 warnings.
 
@@ -2423,8 +2423,8 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   `gles_render_test` gained the comparison (12 checks): identical image with and without the extension.
 - **`vr_profile_dump` draws column:** each scope's draw calls a frame. Idle e1m1 under ES + the Quest preset: 118 of
   an eye's 150 draws are the world's bound path (one indirect draw a texture batch; 2 with bindless). Texture arrays
-  for the world are the next no-install phase (QUEST_OPTIMISATIONS.md 6d), not done here.
-- **CPU split** (QUEST_OPTIMISATIONS.md 6d): a 48-monster fight under the Quest preset, 4.41 ms main thread: QuakeC 1.80, of it
+  for the world are the next no-install phase (QUEST_OPTIMISATIONS_LOG.md 6d), not done here.
+- **CPU split** (QUEST_OPTIMISATIONS_LOG.md 6d): a 48-monster fight under the Quest preset, 4.41 ms main thread: QuakeC 1.80, of it
   the armed humanoids' weapon props 1.18 (`VR_AGP_Pose` 0.77); the client's armed-arms relink 0.36; all alias
   instance set-up 0.59. Idle e1m1: the props 0.82 of QC's 1.19 ms (posed every frame, asleep or not). No cut made:
   the candidates change behaviour of a key feature (his call: poses of unseen holders, a Quest cap on armed
@@ -2441,7 +2441,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   goes up a move later; grip-to-hold dropped it): `grip_then_give` waits for the server's grip.
 - Debug aids, `vr_debug_carry 2` with `developer 1`: the grip's edges with their times, why a hand on a thrown weapon
   does not take it, the grab probe's thing's place, speed and ground.
-- Open (MP_PLAN.md, B3c): a weapon let go of from a still, open hand rests on the palm's Box3D body and the closing fist
+- Open (MP_PLAN_LOG.md, B3c): a weapon let go of from a still, open hand rests on the palm's Box3D body and the closing fist
   does not retake it (no "lying" slack, 3-5 cm off); single player shares the code.
 
 ## mpN (B3c, part 1): palm grab slack, body calibration up (agent/mp, 2026-11-14; never shipped by the coordinator)
@@ -2455,7 +2455,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   tweaks and his shoulders' place, rise and swing (`bodycal::Arms`; `QVR_NET_VERSION` 7); his body on your screen is
   posed with them, not the default body's. `mp_body` checks his copy's shoulders against his own with his arms
   calibrated.
-- Next (MP_PLAN.md, B3d): the rest of the rig per player, client-side traces, `mp_teleport`.
+- Next (MP_PLAN_LOG.md, B3d): the rest of the rig per player, client-side traces, `mp_teleport`.
 
 ## mpN (B3d, part 1): client-side traces, a remote client's teleport, the palm frame up (agent/mp, 2026-11-14; never shipped by the coordinator)
 
@@ -2468,7 +2468,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   and ragdoll limbs fitted by his own measured hand; the crawl's hand bottom by his own fist. `QVR_NET_VERSION` 8.
 - **A released teleport could be lost** (single player too): a later move in the same server frame overwrote the
   one asking for it (a headset faster than the 72 Hz tick sends two moves in some frames). Now kept (`vr_server.cpp`).
-- Next (MP_PLAN.md, B3e): the drawn weapon's pose per player (weaponhotspot and its builtins, the weapon hull, the 2H
+- Next (MP_PLAN_LOG.md, B3e): the drawn weapon's pose per player (weaponhotspot and its builtins, the weapon hull, the 2H
   carry's reach), `mp_grab` grown.
 
 ## mpN (B3e, part 1): the held weapon's drawn pose up per player (agent/mp, 2026-11-14; never shipped by the coordinator)
@@ -2482,7 +2482,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 - `mp_held` 13/0 (hotspots within 0.03 units of B's drawn ones; the hand-off by B's own two-handed hold); the MP suite
   11/11; single player: revgrip 24/0, embed 24 22/0, scenario_check, load_models_test, vr_run_check all pass.
 - `vr_mp_drawn` (Debug > Reports > Network: Held Weapons).
-- Next (MP_PLAN.md, B3f): the grip fit's hand rig, weapongrabspot and the reverse grip's choice, the magnetic holsters per
+- Next (MP_PLAN_LOG.md, B3f): the grip fit's hand rig, weapongrabspot and the reverse grip's choice, the magnetic holsters per
   player; `mp_grab` grown.
 - Cherry-picked 4793722c6 (agent/mp): vr_server.cpp rewrites a player's `.vrbits0` previous bits at the end of every server frame, not only when a move arrives (a frame without a move showed QC last frame's grip press/let-go again; a doubled let-go pushed a re-grip into the 0.125 s bounce window); bots keep the bits their QC sets.
 
@@ -2512,7 +2512,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 - `mp_campaign` 17/0 (e1m1 to e1m3, a save, its load, a respawn), `mp_campaign_listen` 11/0; `mp_grab` 9 of 9 and
   `mp_ground` 4 of 4 (the retaking hand placed again every report; the sword waited for at rest, `vr_mp_drawn` `nspeed=`).
 - Single player: load_models 4/0, vr_run_check 12/0, scenario_check PASS. Next: B4b (coop autosaves, the exit and
-  intermission, a real death, slots by name, map download). Details: MP_PLAN.md, "B4 results, part 1".
+  intermission, a real death, slots by name, map download). Details: MP_PLAN_LOG.md, "B4 results, part 1".
 
 ## shadowsort (cherry-pick of agent/quest 163dc0001)
 - Shadow casters in the face-at-a-time path (vr_shadow_layered 0) drawn sorted by model and skin so instanced batching works: combined bench 1806 draws/1.16 ms -> 1025/0.11 ms (vr_shadow_layered 0 bench: combined GPU -13.7%, p99 frame -18.8%; lights_32 frame p50 -14.9%); vr_shadow_layered_check 0 texels differ with vr_shadow_layered 0 and 1; scenario_check 129/0, load_models_test 4/0.
@@ -2558,7 +2558,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   noise (8 core scenarios, ThinLTO; two repeats where it looked moved); a twin compiled in play (1.8 s frame) fixed by
   compiling them at the arrays' making.
 - **Tests**: `gles_render_test` 18 checks (6 new: the arrays drawn, off draws none, identical to a draw a texture).
-- Details, open items: QUEST_OPTIMISATIONS.md section 6e.
+- Details, open items: QUEST_OPTIMISATIONS_LOG.md section 6e.
 ## mpN (B4b): coop autosaves, the exit and intermission, a real death and respawn (agent/mp, 2026-11-14; never shipped by the coordinator)
 - A coop game autosaves as each level starts (`sv_autosave`, `vr_autosave_level_start`; dedicated servers too): once every
   player is in and alive and none in danger (each player's `Host_AutosaveUnsafe`, `vr_autosave_safe_maxdelay` as in single
@@ -2569,7 +2569,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   killed and respawned by his trigger with his level-start inventory). Flaky fixes: `mp_ground`'s sword retaken at its
   handle (`vr_mock_hand_to <hand> spot -1`), `mp_teleport`'s aim turned left and right (a wall ahead of one spawn spot).
 - Suite 15/15; single player: load_models 4/0, vr_run_check 12/0, scenario_check PASS; dev and Release builds 0 warnings.
-  Next: B4c (slots by name, coop saves listed for the host, map download). Details: MP_PLAN.md, "B4b results".
+  Next: B4c (slots by name, coop saves listed for the host, map download). Details: MP_PLAN_LOG.md, "B4b results".
 
 ## mpN (B4c): map download through the Map Library, slots by name, coop autosaves listed (agent/mp, 2026-11-14; never shipped by the coordinator)
 - Joining a server whose map is a Map Library package: the server names it (`QVR_SVC_PACKAGE`, its sha256, before the
@@ -2581,7 +2581,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   Load Autosave lists coop autosaves ("Coop, N players"); Continue still passes over them.
 - `mp_download` 8/0 (new), `mp_campaign_listen` 14/0 (C joins first into his own slot), `mp_flow` 16/0. Single player:
   scenario_check PASS (129), load_models 4/0, vr_run_check 12/0. Next: B5 (interactions between players). Details:
-  MP_PLAN.md, "B4c results".
+  MP_PLAN_LOG.md, "B4c results".
 ## uafsweep: dangling pointers after the hunk/cache removal; crowd_ad_40's p99 (agent/uafsweep, 2026-11-14)
 
 - **`-memguard` / `QVR_MEMGUARD=1`** (zone.c, vr_alloccount.cpp `VR_PageGuardAlloc/Free`; a debugging aid, off by
@@ -2621,7 +2621,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   `norg=` (where the weapon nearest a hand lies), a force grab arriving uncaught says why (developer 1).
 - `mp_pickup` 9/0, `mp_forcegrab` 9/0 (new); the suite 17 of 18 (`mp_ground`'s shotgun retake missed once, 15/0
   alone). Single player: scenario_check PASS (129), load_models 4/0, vr_run_check
-  12/0. Next: B5b (melee, parries, shoves between players; moves synced). Details: MP_PLAN.md, "B5 results, part 1".
+  12/0. Next: B5b (melee, parries, shoves between players; moves synced). Details: MP_PLAN_LOG.md, "B5 results, part 1".
 
 ## mpN (B5b): melee between players, moves synced (agent/mp, 2026-11-14; never shipped by the coordinator)
 - A player's punch on another already landed; now (coop or deathmatch only) the other's guard or crossed arms parry it
@@ -2631,7 +2631,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   other players' bodies lie down, swim tilted and leave the ground as they do (`updateBodyPitch` from the Subject).
 - `mp_melee` 17/0, `mp_moves` 17/0 (new); the suite 20 of 20. Single player: scenario_check PASS (129; `bench_crowd_ad`
   failed once, passed on the rerun), load_models 4/0, vr_run_check 12/0. Next: B5c (climbing, swimming in water, the
-  blade's directional parry, palm shove, sub-tick melee). Details: MP_PLAN.md, "B5b results".
+  blade's directional parry, palm shove, sub-tick melee). Details: MP_PLAN_LOG.md, "B5b results".
 
 ## questN: Quest C2g, the eye's sub-image; the PC's translucent decal program hitch (agent/quest, 2026-11-14)
 
@@ -2642,7 +2642,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
   ad_tears, ad_crucial, ad_necrokeep (19 AD maps have translucent brush models). Now made in the load's last frame when
   the map has one (`decals::prepareTranslucent`); none in play after it (`scratch/questN_hitch.sh`). developer 1 prints
   "GL program made in play: <name>, <ms>" for any program made after the signon.
-- **C2g** (QUEST_OPTIMISATIONS.md 6f): the tone curve, grade, bloom's composite and dither were already one pass; the extra
+- **C2g** (QUEST_OPTIMISATIONS_LOG.md 6f): the tone curve, grade, bloom's composite and dither were already one pass; the extra
   full-screen pass under the Quest preset was the bilinear resample into the runtime's image. `vr_eye_subimage` (Auto:
   the ES profile only) post-processes the eye straight into the image's lower left part and the layer shows that part
   (OpenXR `subImage.imageRect`): the resample is gone, the part identical to the old resample target
@@ -2650,7 +2650,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 
 ## questN: Quest C3, the Android build (agent/quest, 2026-11-14)
 
-- **The build** (`Android/README.md`, QUEST_OPTIMISATIONS.md 6g): the NDK's toolchain (27.2, clang 18) with the top-level
+- **The build** (`Android/README.md`, QUEST_OPTIMISATIONS_LOG.md 6g): the NDK's toolchain (27.2, clang 18) with the top-level
   CMakeLists.txt (`Android/android.cmake`: `libquakevr.so` + SDL2 2.30.9 from source, GLES 3.2, `-ffp-contract=off`
   everywhere: 0 FMA instructions in the library), `Android/build_native.sh`, `Android/package_apk.sh` (the APK from the
   SDK's build tools, no Gradle plugin download: 20.2 MB, signed with a debug key, verified), the Gradle project (not
@@ -2665,7 +2665,7 @@ Details and numbers in [PERF_1_1.md](PERF_1_1.md) ("Second pass", "Needs his cal
 
 ## questN: Quest C4a, OpenXR on Android compiled and packaged (agent/quest, 2026-11-14)
 
-- **What** (QUEST_OPTIMISATIONS.md 6h): Khronos' Android loader (1.1.53 AAR, `QVR_OPENXR_ANDROID_DIR`) linked and packaged;
+- **What** (QUEST_OPTIMISATIONS_LOG.md 6h): Khronos' Android loader (1.1.53 AAR, `QVR_OPENXR_ANDROID_DIR`) linked and packaged;
   `xrInitializeLoaderKHR` with SDL's JavaVM and activity, `XR_KHR_android_create_instance`, `XR_KHR_opengl_es_enable`
   (SDL's EGL display/config/context, vr_xr_linuxgl.cpp EGL-only on Android), ES swapchain images; the Quest's runtime
   extensions (`vr_backend_openxr_quest.cpp`: refresh rate, CPU/GPU levels, fixed foveation; cvars `vr_xr_refresh_rate`,
@@ -2740,7 +2740,7 @@ Cherry-picked bd2277d6c (translucent brush models' retro decal program made in t
 - `mp_climb` 11/0 (new, vrclimb: hang, let go, mantle, each way), `mp_moves` 19/0 (swims in e1m4's deep water: the
   copy tilted), `mp_melee` 21/0 (an open palm's shove). Single player: scenario_check PASS (129), load_models 4/0,
   vr_run_check 12/0. Next: B5d (a blade's directional parry between players, melee sub-tick samples). Details:
-  MP_PLAN.md, "B5c results".
+  MP_PLAN_LOG.md, "B5c results".
 - climb_plays.py's ledge hold (1.638 m, 0.69 m at setpos 78 176 24) reads "no hold" at today's default scale (31.7
   units a metre: the hand inside the ledge); vr_climb_try's hold there is 98 176 49. Its plays may predate a scale change.
 ## relaudit: the 1.1 release-readiness audit and a lean checklist (branch agent/relaudit, 2026-11-14)
@@ -2766,7 +2766,7 @@ Cherry-picked 6b8e74432: VR_CrtHeapLoadHold now defined without mimalloc (QVR_MI
 
 ## questN: Quest C4b, the headset's first boot (agent/quest, 2026-11-14)
 
-- **What** (QUEST_OPTIMISATIONS.md 6i): both APKs on his Quest 3 over adb (unworn: woken every 5 s), his paks and the quakevr
+- **What** (QUEST_OPTIMISATIONS_LOG.md 6i): both APKs on his Quest 3 over adb (unworn: woken every 5 s), his paks and the quakevr
   folder (4054 files, 382 MB; Android/README.md's recipe: a tar stream, chmod). The flat APK reaches e1m1 with sound; the
   VR APK's OpenXR session runs (ES binding, swapchains, states through sleep/wake), the four vr_xr_* cvars apply
   (refresh 90, foveation 2 seen in VrApi), the runtime label now reads "the system's runtime".
@@ -2787,7 +2787,7 @@ Cherry-picked 6b8e74432: VR_CrtHeapLoadHold now defined without mimalloc (QVR_MI
   upright across its way, it does; at 30 ms jitter the same blow, 33-37 moves merged); `mp_test.py blade` runs that part.
   `vr_mp_status` gives `merged=`. Melee sub-tick samples not needed (MP_PLAN.md, Decisions). Single player: scenario_check
   PASS (132), load_models 4/0, vr_run_check 12/0; builds 0 warnings. `vr_agrunt_test 78` is 28/19 on the branch before
-  this phase too (not looked into). Next: B6. Details: MP_PLAN.md, "B5d results".
+  this phase too (not looked into). Next: B6. Details: MP_PLAN_LOG.md, "B5d results".
 
 ## mpN (B6, part 1): server rules and other players' look (agent/mp, 2026-11-14; never shipped by the coordinator)
 - Every balance setting is a server rule (1853: the balance pages' settings found through Search's index, the gameplay
@@ -2798,7 +2798,7 @@ Cherry-picked 6b8e74432: VR_CrtHeapLoadHold now defined without mimalloc (QVR_MI
   colour added): `view::lookOf`, one code path for yours and his. `QVR_NET_VERSION` 15.
 - `mp_rules` 14/0, `mp_cosmetics` 9/0 (new); the suite 22 of 23 (`mp_ground`'s flake, then 15/0 twice). Single player:
   scenario_check PASS (147), load_models 4/0, vr_run_check 12/0. Next: B6b (holsters, seated, flat body height,
-  pauldrons and plates seen by others). Details: MP_PLAN.md, "B6 results, part 1".
+  pauldrons and plates seen by others). Details: MP_PLAN_LOG.md, "B6 results, part 1".
 
 ## mpN (B6b): holsters, seated, flat height, pauldrons and the magazine hull seen by others (agent/mp, 2026-11-14; never shipped by the coordinator)
 - Another player's holstered weapons are drawn where his client drew them (the move's `VrDrawnHolsters`, relayed in the
@@ -2809,7 +2809,7 @@ Cherry-picked 6b8e74432: VR_CrtHeapLoadHold now defined without mimalloc (QVR_MI
 - A remote player's Box3D weapon hull includes his gun's seated magazine (`vr_heldpose` flagMag). `QVR_NET_VERSION` 16.
 - `mp_cosmetics` 14/0 (grown), `mp_flatbody` 6/0 (new); the suite 23 of 24 (`mp_flow`'s autosave list once, then 16/0).
   Single player: scenario_check PASS (147), load_models 4/0, vr_run_check 12/0. Next: B6c (the armour plates on other
-  players' bodies). Details: MP_PLAN.md, "B6b results".
+  players' bodies). Details: MP_PLAN_LOG.md, "B6b results".
 ## Reset This Page and changes on the weapon and prop pages (branch agent/pagereset, 2026-11-15)
 
 His 11-15 note: he changed the shotgun's two-handed hotspot by accident and had no way back. Every page with settings
@@ -2872,7 +2872,7 @@ then unkillable though it walked to him and punched. **Not reproduced**; a regre
   impulses), so neither the bug nor a fix is there.
 ## palmgrab: closing a hand on a gun resting on or against it (branch agent/palmgrab, 2026-11-15)
 
-His design (2026-11-15; MP_PLAN B3c, agent/mp's 0a203126f, whose 12 cm `vr_weapon_palm_grab_slack` is NOT taken): a
+His design (2026-11-15; MP_PLAN_LOG B3c, agent/mp's 0a203126f, whose 12 cm `vr_weapon_palm_grab_slack` is NOT taken): a
 hand closing on a gun that rests on or leans against that hand's Box3D body (the open hand; a gun on the open palm sits
 3-5 cm over the fist that closes under it) takes it, with no reach beyond the fist's anywhere:
 - The fist reaches it (the same test as before: `held::grabTouch` with `vr_weapon_grab_slack`, the handle's
@@ -2994,7 +2994,7 @@ well-timed parries."
 
 ## Quest C4c: the black world on the headset, first part (branch `agent/quest`, 2026-11-14)
 
-QUEST_OPTIMISATIONS.md section 6j has the detail. On the Quest 3 over adb, with the headset unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6j has the detail. On the Quest 3 over adb, with the headset unworn:
 - **OpenGL ES errors that Adreno reports (`-gldebug`) and a desktop driver under `-glescompat` accepts, fixed:** TexMgr
   uploads from `GL_RGB`/`GL_RG8` internal formats are now RGBA8 under the ES profile, so every texture uploads; the
   light-cluster and palette-LUT image textures are now immutable (`glTexStorage3D`); eyeshots read back as RGBA; the
@@ -3019,7 +3019,7 @@ QUEST_OPTIMISATIONS.md section 6j has the detail. On the Quest 3 over adb, with 
   each player's).
 - `mp_cosmetics` 20/0 (grown, with two images of A's view of B), `mp_rules` 14/0 (grown); the suite 23 of 25, the two
   then pass alone. Single player: plates_model_test 9/0, scenario_check 145 run 0 failed, load_models 4/0, vr_run_check
-  12/0. Next: B7 (snapshots). Details: MP_PLAN.md, "B6c results".
+  12/0. Next: B7 (snapshots). Details: MP_PLAN_LOG.md, "B6c results".
 ## The detailed ranger head on the body (worktree `takeslight`, branch `agent/rangerhead`, 2026-11-14)
 
 His ask (2026-11-15): Dawn of the Machine's ranger corpses (its `start` map) have a nicer, more detailed head: use it
@@ -3122,7 +3122,7 @@ front, side, back; nothing of it in your own view when looking down or leaning.
 
 ## Quest C4c continued: the black eye scene bisected (branch `agent/quest`, 2026-11-14)
 
-QUEST_OPTIMISATIONS.md section 6j ("The bisection") has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS_LOG.md section 6j ("The bisection") has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **New probes (Debug > Startup):** `vr_gl_probe 2` paints the eye blue after its clear (no depth test), `3` paints red
   after the scene where the depth still holds the clear value, `4`/`5` draw the world's own vertices and indices in
   green through the frame UBO's ViewProj (5: the first instance's SSBO matrix too), `6` to `8` add the world's clip
@@ -3144,7 +3144,7 @@ QUEST_OPTIMISATIONS.md section 6j ("The bisection") has the numbers. On the Ques
 - Other players' heads, hands, held and holstered weapons are drawn between the last two messages in step with their
   bodies (`vr_mp_avatar_lerp` 1, Debug > Reports > Network: Smooth Player Hands): hands no longer a message behind on
   a turn (`mp_loss`: offset roughness 0.28 against 14 off).
-- Tests: `mp_loss` (new), `mp_bandwidth`'s up check, `mp_bytes:` per scenario, `vr_netmove_selftest` 5/0; MP_PLAN.md
+- Tests: `mp_loss` (new), `mp_bandwidth`'s up check, `mp_bytes:` per scenario, `vr_netmove_selftest` 5/0; MP_PLAN_LOG.md
   "B7 results, part 1". Next: B7b (snapshots down, the entities' interpolation buffer).
 - In VR (two machines): a remote player's hands as he turns (smooth, on his body), the Smooth Player Hands row off
   for comparison.
@@ -3165,7 +3165,7 @@ QUEST_OPTIMISATIONS.md section 6j ("The bisection") has the numbers. On the Ques
 - Single player, the listen host's own client and demos of them: unchanged (no snapshot, no buffer). A demo recorded
   on a remote server mid-game asks for a whole snapshot to start from.
 - Tests: `mp_loss`'s jump checks, `mp_bandwidth` under 10 KB/s and the server's deltas, `vr_netsnap_selftest` 5/0;
-  MP_PLAN.md "B7b results".
+  MP_PLAN_LOG.md "B7b results".
 - In VR (two machines): another player walking and turning (smooth, no stop-and-jump), his hands on his body; the
   Interpolation Buffer row off for comparison.
 
@@ -3182,7 +3182,7 @@ QUEST_OPTIMISATIONS.md section 6j ("The bisection") has the numbers. On the Ques
   (`hull::clientPlayerTrace`), and draws himself there, between his last two moves; a correction eases in over 0.1 s;
   a lift he stands on is drawn at its newest place. `vr_net_predict` 1 (Network: Predict Own Walk; Prediction Report).
 - `mp_predict` (B 150 ms each way): his own move shows 2 ticks after his press (19 ms; without: 23 ticks, 328 ms);
-  walking on e1m1's floor, ramp and steps every correction 0.000 units over 325 states. MP_PLAN.md "B8 results".
+  walking on e1m1's floor, ramp and steps every correction 0.000 units over 325 states. MP_PLAN_LOG.md "B8 results".
 - Single player and a listen host's own client: unchanged (clc_move; sv_phys.c's path untouched).
 - Not predicted yet (drawn as they come, a round trip late): the jump (QuakeC's), swimming, crouched and lying boxes,
   climbing, the grapple; lag compensation is B8b.
@@ -3283,7 +3283,7 @@ self-driven across the load by saved globals): `vr_scenario waterdrips`, once pl
 
 ## Quest C4d: the black world fixed; the program binary cache (branch `agent/quest`, 2026-11-14)
 
-QUEST_OPTIMISATIONS.md section 6k has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS_LOG.md section 6k has the numbers. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **Cause:** Adreno (0837.0.9) reads a struct copied whole out of a buffer wrong (`Instance instance =
   instance_data[i];`): the copy's matrix drops every vertex, in every world and model program. Found with
   `-glesdefine` (macros in the ES header switching the shaders' `QVR_PROBE_*` cuts: a constant fragment colour, the
@@ -3305,7 +3305,7 @@ QUEST_OPTIMISATIONS.md section 6k has the numbers. On the Quest 3 over adb, the 
   Compensation): a remote client's MOVE_HITMODEL tracelines (his shots) meet the players and monsters where his screen
   showed them; each move carries `viewBack` (QVR_NET_VERSION 20). Melee and the grapple are not compensated yet.
 - Tests: `mp_test.py lagcomp` (12/12 hits judged where B saw A, 4/12 where the server has him), `vr_netsnap_selftest` 6/0.
-  Details: MP_PLAN.md, "B8b results, part 1".
+  Details: MP_PLAN_LOG.md, "B8b results, part 1".
 ## rangerhead2: the detailed head's wounds where struck; his head place as defaults; the recoil test's 2H time (agent/rangerhead2, 2026-11-15)
 
 - **Why the detailed head's wounds were in the wrong spots:** three causes. (1) Its texture coordinates were his own skin's
@@ -3349,7 +3349,7 @@ QUEST_OPTIMISATIONS.md section 6k has the numbers. On the Quest 3 over adb, the 
 
 ## Quest C4e: from 2 FPS to ~39 on the Quest 3 (branch `agent/quest`, 2026-11-14)
 
-QUEST_OPTIMISATIONS.md section 6l has the numbers. e1m1's start over adb, the headset unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6l has the numbers. e1m1's start over adb, the headset unworn:
 - **CPU (370 ms in "models"):** ES has no `GL_ARB_buffer_storage`, so `GL_Upload` was a `glBufferSubData` into a
   buffer in use, which Adreno copies whole. `GL_EXT_buffer_storage` (Android) now gives the persistent mapped frame
   buffers: under 1 ms.
@@ -3374,7 +3374,7 @@ QUEST_OPTIMISATIONS.md section 6l has the numbers. e1m1's start over adb, the he
   Single player and the listen host's own client: `lagcompbegin` returns 0. Not compensated: the grapple's hook and
   missiles (they fly in the server's world), the directional parry's deferred blows (VR_DRP_Blow), tackles.
 - Tests: `mp_test.py loss` 6 of 6 runs 0 jumps (was 2 of 6 failing); `mp_test.py lagcomp` 11/0 (new: 12/12 test
-  punches land where B saw A at 150 ms each way, 5/12 where the server has him); `mp_melee` 29/0. Details: MP_PLAN.md,
+  punches land where B saw A at 150 ms each way, 5/12 where the server has him); `mp_melee` 29/0. Details: MP_PLAN_LOG.md,
   "B8c results, part 1".
 
 ## mpN (B8d, part 1): the jump, the crouched box and a lift rider predicted (agent/mp, 2026-11-15; never shipped by the coordinator)
@@ -3391,7 +3391,7 @@ QUEST_OPTIMISATIONS.md section 6l has the numbers. e1m1's start over adb, the he
 - `QVR_NET_VERSION` 21. `vr_mp_watch 2` traces each move on both sides (`mp_predict_sv`, `mp_predict_m`).
 - Tests: `mp_test.py predict` 20/0 four runs (grown: his own jump shows 1-2 moves after his press; jumping in place and
   across the start's step, a crouched walk and a ride on e1m1's lift: every correction and the drawn offset under
-  0.04 units); the MP suite 26 of 27 (`mp_predict`'s probe race, fixed). Details: MP_PLAN.md, "B8d results, part 1".
+  0.04 units); the MP suite 26 of 27 (`mp_predict`'s probe race, fixed). Details: MP_PLAN_LOG.md, "B8d results, part 1".
 ## stuckgrunts: Enemy Count's copies placed with the box they stand with (agent/stuckgrunts, 2026-11-15)
 
 - Found by presetlate: Classic + 3x Enemy Count on e1m1 left two grunt copies in solid. Reproduced headless every time
@@ -3460,7 +3460,7 @@ His report: after quickload the dripping came back but the wet glint did not. Th
 
 ## Quest C4f: the squares are the bloom; sRGB written raw on ES (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6m has the runs. On the Quest 3 over adb, the headset unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6m has the runs. On the Quest 3 over adb, the headset unworn:
 - **Squares / flicker / black views:** the coloured and black squares over the eyes come from the bloom chain after any
   change of the eyes' size (render scale, dynamic resolution); `vr_bloom 0` clears them in the same launch. Cause inside
   `vr_bloom.cpp` not found (not the scene targets' contents, not NaNs in the bright pass, not retro). `vr_quest_preset 0`
@@ -3477,7 +3477,7 @@ SV_WaterMove with the VR stick scales, glide and cap; QC WaterMove's drag and th
 `.vr_movejump`); the hands' strokes stay the server's, once a frame. The state carries the movers near him in motion
 (velocity, time to their stop): his replay meets a lift where it will be and rides it. `mp_predict` 21/1: swimming on
 e1m4 0.000 over 216 states; on the rising lift 0.025 (his place on it); one 12.7-unit correction in the drop onto it
-(open, B8f). `QVR_NET_VERSION` 22. Single player untouched (the fields are 0 there). Details: MP_PLAN.md "B8e results".
+(open, B8f). `QVR_NET_VERSION` 22. Single player untouched (the fields are 0 there). Details: MP_PLAN_LOG.md "B8e results".
 ## gibthrow: the hand stays on a gib pulled off the blade; thrown blades settle point first (branch agent/gibthrow, 2026-11-15)
 
 His notes (vrtesthall_2026-11-15_00-03-02, _00-03-51): pulled off the sword with the hand that held it, the gib was drawn off
@@ -3600,7 +3600,7 @@ after (0.013-0.023). Quake's jump out of the water (QC CheckWaterJump's WaterJum
 move for a remote client (`.vr_movewaterjump`, set in PlayerPreThink; the hands' climb out, vr_water_jump 0, stays the
 server's): on the start map's pool his corrections 0.000 (59.5 units before). `QVR_NET_VERSION` 23. `mp_test.py
 predict --part lift|waterjump|swim [--repeat N] [--watch 2]` runs one segment alone, traced. Single player and the
-listen host's own client untouched (the fields are 0 there). Details: MP_PLAN.md "B8f results".
+listen host's own client untouched (the fields are 0 there). Details: MP_PLAN_LOG.md "B8f results".
 - **`vr_agrunt_test 48` (the axe grunt standing case: dist min 210, never within 64), a game fix.** Not the trail: the
   axe grunt saw you (trail 0, never a marker as its goal). 0.25 s into its case it was hit by a laser still in flight
   from the previous case's Laser Rifle grunt, which the test had removed meanwhile; grunts infight with grunts, so
@@ -3683,7 +3683,7 @@ research notes and the behaviour. Settings (archived): `vr_flat_tp` 0, `_back` 5
   `fx_gfx_mask` rewritten. Scene `mrl_vents`; load_models_test 4/4. Blender before/after: kit `scratch/mrlvents_shots/`.
 ## Quest C4g: the stretched world and opaque water were `centroid`; the lite ES world (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6n has the runs. On the Quest 3 over adb, the headset unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6n has the runs. On the Quest 3 over adb, the headset unworn:
 - **World and brush models stretched and crawling, water opaque:** not float precision (the ES header was already
   highp). Adreno interpolates the world shader's other inputs wrong once its `centroid` lightmap coordinates are read:
   the texture coordinates came out as noise. The ES text now drops `centroid` (`vr_glsafe.cpp` `dropCentroid`;
@@ -3702,20 +3702,20 @@ the arms' crawl runs in each move: VR_AfterCrawlMove's stick want and crawl step
 The crawl's own speed is part of the predicted state; the hands' pulls stay the server's, once a frame after the moves
 (`physics::crawlHands`), corrected in his replay as the swim's strokes. `mp_predict --part crawl`: corrections 0.000 over
 356-360 states in 5 takes (before, no lying frame was predicted). `QVR_NET_VERSION` 24; `vr_mp_watch 3` traces every
-correction over 0.05. Climbing, the grapple's pull and the hands' climb out of the water are B8h (MP_PLAN.md "B8g
+correction over 0.05. Climbing, the grapple's pull and the hands' climb out of the water are B8h (MP_PLAN_LOG.md "B8g
 results").
 
 ## mpN B9 (agent/mp): one code path for single player and multiplayer
 
 origin/next merged (clean). The whole branch reviewed for single player / multiplayer / own / remote branches: the
-list with verdicts is MP_PLAN.md "B9 review" (14 groups: keep the transport, latency, rules and save ones; unify the
+list with verdicts is MP_PLAN_LOG.md "B9 review" (14 groups: keep the transport, latency, rules and save ones; unify the
 rest). Unified now: the server reads every player's fists, palm frames and grip fit rigs (`held::fistOf`,
 `grip::handFrameOf`, `gripfit::fit`) and per-player preferences (`clientprefs::value`/`forQc`, `PF_cvar_hget`) from his
 slot, the host's own included: the host's client puts its own hands into its slot as it measures them
 (`clientprefs::ownSlot`, `publishOwn`) instead of the readers asking "player 1 of a non-dedicated server?" and "more
 than one client?" (9 such branches gone), and no longer sends its own rig to itself. Tests: MP suite 27/27; then
 `prefs`, `grab --listen`, `held --listen`, `rules` pass; scenario_check 156/0, load_models_test 4/0,
-crate_grip_test 10/0 twice (9/1 once, not reproduced). Left (MP_PLAN B11a-c): heldpose's own-player view asks, vr_pmove
+crate_grip_test 10/0 twice (9/1 once, not reproduced). Left (MP_PLAN_LOG B11a-c): heldpose's own-player view asks, vr_pmove
 for the host's own player, one avatar routine for any player entity.
 ## flipgrip2: the flip's pivot is the fist; the reversed two-handed hold mirrored (agent/flipgrip2, 2026-11-15)
 
@@ -3774,7 +3774,7 @@ MRL (slot 14, v_multi2.mdl) now holds no offset keys of its own: it inherits the
 
 ## Quest C4h: the frame outside the world's shading; the avatar's 10 ms (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6o has the runs. On the Quest 3 over adb, the headset unworn, e1m1's start:
+QUEST_OPTIMISATIONS_LOG.md section 6o has the runs. On the Quest 3 over adb, the headset unworn, e1m1's start:
 - **The window's mirror** was still drawn on Android although the immersive app shows no window: 3.4 ms of GPU a
   frame. `VR_NoWindow` now turns the window's view off (no mirror, no window HUD or canvas over it).
 - **The "11 ms in the right eye's scene setup"** of most launches was the avatar's fragment shading: the unworn
@@ -3789,7 +3789,7 @@ QUEST_OPTIMISATIONS.md section 6o has the runs. On the Quest 3 over adb, the hea
 
 ## Quest C4i: the world's dead features, opaque models, a fight measured; the compositor's picture (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6p has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6p has the runs. On the Quest 3 over adb, unworn:
 - **`adb shell screencap`** reads the compositor's final picture (both eyes, what the headset shows): `scratch/c4i_cap.sh`.
 - **Opaque models without `discard`** (`vr_gl_alias_opaque`, -1: the ES profile only): a tiler rejects their hidden
   pixels before shading them.
@@ -3809,7 +3809,7 @@ QUEST_OPTIMISATIONS.md section 6p has the runs. On the Quest 3 over adb, unworn:
   15 cm. Cvars vr_disarm_player 1, _pull 1.5, _reach 8, _slip 15 (Armed Grunts page). No tug, one path for every player.
 - mp_test.py disarm (17/0 dedicated, 17/0 --listen): gentle pull slips (0.18 m/s), yank takes (2.48 m/s), toss to A
   taken, B's holsters as A draws them (every slot given, one drawn, after death), a shell from A's pouch taken by B.
-- Open: a carried round let go at a remote player's own pouch is not refunded (metric ammo_into_b_reserve); MP_PLAN B10.
+- Open: a carried round let go at a remote player's own pouch is not refunded (metric ammo_into_b_reserve); MP_PLAN_LOG B10.
 - Checks: mp_test.py suite 27 of 28 (mp_ground 14/1, its known 'None' grip flake, then 15/0 alone; mp_disarm 17/0),
   scenario_check 137/0, load_models_test 4/0, ReleaseLTO build 0 warnings. vr_run_check not run (runs untouched).
 ## throwfix: thrown blades really come round point first; a thrown gib skewered in the air (agent/throwfix, 2026-11-15)
@@ -3894,7 +3894,7 @@ the same exact rules" as enemies; an option, on by default, single player and mu
   A->B (from the floor, into B's reserve by exactly A's loss) and a shell B->A (a listen host's own player).
 - Checks: vr_pd_test 10/0, mp_disarm 27/0 dedicated and --listen; mp_test.py suite 26 of 28
   (mp_ground 14/1, mp_pickup 8/1: known grip flakes, then 15/0 and 9/0 alone), scenario_check 138/0, load_models_test
-  4/0, vr_run_check 15/0 (runenemies 17/0), Release ThinLTO build 0 warnings. Next: B8h (MP_PLAN).
+  4/0, vr_run_check 15/0 (runenemies 17/0), Release ThinLTO build 0 warnings. Next: B8h (MP_PLAN_LOG).
 
 ## mpN B8h part 1: rounds used by B; the mantle predicted (agent/mp, 2026-11-15)
 
@@ -3930,7 +3930,7 @@ the same exact rules" as enemies; an option, on by default, single player and mu
 
 ## Quest C4j: the lite world's flat walls (retro textures), its default 2, r_oit 0, the models' lite form (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6q has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6q has the runs. On the Quest 3 over adb, unworn:
 - **`vr_gl_world_lite 2`'s flat walls**: compiling out retro textures (`RetroBegin`) made Adreno read every world texture
   at its smallest mip (found by `-glesdefine` bisection and probes on `screencap` captures). Lite 2 no longer compiles
   retro textures out; captured textured; **its default is now 2** (ES only).
@@ -3943,7 +3943,7 @@ QUEST_OPTIMISATIONS.md section 6q has the runs. On the Quest 3 over adb, unworn:
 
 ## Quest C4k: the models' plain form, the fight split, the lite world's derivative bug narrowed (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6r has the runs. On the Quest 3 over adb, unworn:
+QUEST_OPTIMISATIONS_LOG.md section 6r has the runs. On the Quest 3 over adb, unworn:
 - **`vr_gl_alias_plain`** (-1: ES only; `vr_gl_alias_plain_mask` 255): an opaque batch whose instances turn none of
   skin tone/gloves/nails, glows, wounds, dents, stumps, normal map, morph, rim light on is drawn by a program without
   their code (`VR_AliasPlainNeeds` per instance, OR-ed per batch). Frozen fight GPU 19.9 -> 17.9 ms (0.9 fixed);
@@ -3960,7 +3960,7 @@ QUEST_OPTIMISATIONS.md section 6r has the runs. On the Quest 3 over adb, unworn:
 
 ## Quest C4l: the lights' loop's cost is its shadow code; the lights' lite form (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn, until its battery ran out at 11:05:
+QUEST_OPTIMISATIONS_LOG.md section 6s has the runs. On the Quest 3 over adb, unworn, until its battery ran out at 11:05:
 - **The world's lights' loop** (frozen fight, GPU ms): ~22 with it, 16.1 compiled out, 14.5 as a plain point-light
   loop, 17.4 without shadow code; its lights themselves ~1. The cost is the shadow code's presence: the portal lights'
   path -3.7 ms, the spot shadows -3.2, a second copy of the shadow filter -2.5; the map lights' shadows, DarkPlaces'
@@ -3981,7 +3981,7 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
   estimate's window: each drop was a 10 m/s throw down that bounced and slid out of his reach. Single player's drop of a
   still hand: 0 m/s. Fix: `let_go_still` (THROW_SETTLE_S, as mp_pickup), the shotgun's ground spot waited for at its grip
   hotspot. 5/5 runs 15/0.
-- **The hang predicted** (MP_PLAN "B8i results"): `pmove::hangStep`/`moveBody` (vr_pmove.cpp) are vr_climb.cpp's hang step,
+- **The hang predicted** (MP_PLAN_LOG "B8i results"): `pmove::hangStep`/`moveBody` (vr_pmove.cpp) are vr_climb.cpp's hang step,
   one function for single player's frame, the server's moves and the client's replay; the state carries the holds, owed and
   slipping (`QVR_NET_VERSION` 26). `mp_predictclimb --part hang`: 249 hanging states, corrections 0.000. A hold's take and
   the mantle's start (the server's searches) are counted apart (`trans_n`/`trans_max`; the mantle's start ~43 units).
@@ -3990,7 +3990,7 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
 
 ## mpN B8j part 1: the mantle's start predicted (agent/mp, 2026-11-15)
 
-- **The hang's mantle test runs after each hang step** (MP_PLAN "B8j results"): vr_climb.cpp's tryMantle and its room
+- **The hang's mantle test runs after each hang step** (MP_PLAN_LOG "B8j results"): vr_climb.cpp's tryMantle and its room
   search (findMantleLevel, findMantleSloped) moved to vr_pmove.cpp (`pmove::hangMantle`, `pmove::findMantle`, over the
   Body's traces), one function for single player's hanging frame, a remote client's moves on the server and his replay.
   The no-room search's cache is on the steps' clock and travels in the state with the ledge map's depths at five spots
@@ -4005,7 +4005,7 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
 
 ## mpN B8j part 2: a hold taken in the air predicted (agent/mp, 2026-11-15)
 
-- **The take runs in each move** (MP_PLAN "B8j results, part 2"): one function (`takeTry`, vr_climb.cpp) for single
+- **The take runs in each move** (MP_PLAN_LOG "B8j results, part 2"): one function (`takeTry`, vr_climb.cpp) for single
   player's frame and a remote client's moves on the server (`climb::moveTake`, VR_PredictPhysics) and in his replay
   (`climb::replayTake`): the press memory on the moves' clock, the take's rules (the server's once a frame, in the
   state: `bitTake`), findHold over a `Seeker` (the server's player, or the replay's world alone); the ledge maps are
@@ -4019,7 +4019,7 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
 
 ## mpN B8j part 3: the hands' climb out of the water predicted (agent/mp, 2026-11-15)
 
-- **One function for the climb out by hand** (MP_PLAN "B8j results, part 3"): QC VR_WaterClimb_HandPull moved into
+- **One function for the climb out by hand** (MP_PLAN_LOG "B8j results, part 3"): QC VR_WaterClimb_HandPull moved into
   vr_pmove.cpp (`pmove::waterClimbTry`, over Quake's WaterJumpTry along the hand's way). Single player's frame calls it
   through QC's new builtin `waterclimb(hands)` (CheckWaterJump: the gripping, empty hands); a remote client's moves run
   it after each move's drag on the server and in his replay (`.vr_movewaterclimb`: on, the empty hands; the state
@@ -4029,12 +4029,12 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
   climbs him out at the same move; every correction 0.000 over 499 states; on the top where the server has him. 9/0.
 - Single player: the same climb (start map's pool, the mock's hand: top 33.2 over the feet, rising at 251).
 - Results: suite 28 of 29 (mp_climb 10/1, A's mantle, then 11/0 alone), mp_predictclimb 23/0, scenario_check 138/0,
-  load_models_test 4/0, vr_run_check 12/0, Release (ThinLTO) 0 warnings. Not done: the grapple's pull (next: B8j part 4, planned in MP_PLAN), mp_predict's lift-landing
+  load_models_test 4/0, vr_run_check 12/0, Release (ThinLTO) 0 warnings. Not done: the grapple's pull (next: B8j part 4, planned in MP_PLAN_LOG), mp_predict's lift-landing
   flake, B11a.
 
 ## mpN B8j part 4: the grapple's pull predicted (agent/mp, 2026-11-15)
 
-- **One function for the rope's hold and reel** (MP_PLAN "B8j results, part 4"): QC VR_Grapple_Wind and
+- **One function for the rope's hold and reel** (MP_PLAN_LOG "B8j results, part 4"): QC VR_Grapple_Wind and
   VR_Grapple_HoldPlayer (a hook in the world) moved into vr_pmove.cpp (`pmove::grappleStep`). Single player's
   VR_Grapple_ServiceAnchor calls it once a frame through QC's new builtin `grapplehold`; a remote client's moves run
   it after each move's jump on each move's B/Y, on the server and in his replay (`.vr_movegrapple`: the hook; the
@@ -4063,7 +4063,7 @@ QUEST_OPTIMISATIONS.md section 6s has the runs. On the Quest 3 over adb, unworn,
 - For the final 1.1: re-read PATCH_NOTES_1.1.md against what lands after the RC (add lines, drop the RC sentence).
 ## Quest C4m: probes in one launch; the lights' lite form off; NORETRO unsafe (branch `agent/quest`, 2026-11-15)
 
-QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU timer queries, the fight frozen).
+QUEST_OPTIMISATIONS_LOG.md section 6t has the runs (Quest 3 over adb, unworn; GPU timer queries, the fight frozen).
 - **`vr_gles_define`** (new, empty; ES only, Debug's tunables): `-glesdefine`'s shader probes in a session, the shaders
   made again when it changes. A/Bs now run in one launch, each variant between baselines (+-0.1 ms; separate launches
   differ by up to 3 ms, which is what C4l's probe gains were).
@@ -4080,7 +4080,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
 - origin/next merged (patch notes, release docs). The water climb left to QuakeC (`predictclimb --part waterclimb
   --permove-skip 1`) climbs now; the test fails only as an unpredicted climb should (6/3): closed. mp_predict's lift
   landing 1.354: `predict --part lift` 9/0 alone, not reproduced (still an occasional flake of the whole scenario).
-- **One path for the server's held-weapon readers** (MP_PLAN "B11a results"): `heldpose::publishOwn` (vr_heldpose.cpp)
+- **One path for the server's held-weapon readers** (MP_PLAN_LOG "B11a results"): `heldpose::publishOwn` (vr_heldpose.cpp)
   runs before each server frame (new `VR_ServerFrameBegin`, host.c) and puts the host's own drawn weapon poses, ground
   spots and holster presses into its slot, as a remote player's messages put his. The slot carries the view's world
   places (`Hand::placed`: hotspots, the carried weapon, the reverse grip's hand turn and vr_revgrip), so single player
@@ -4110,7 +4110,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
   sv_phys.c's double `host_frametime`), lift 274 identical then 0.001 velocity, crawl 380/380 identical, magholster
   time+walk 772/772 identical (magholster lines too), swimming a frame sooner entering water then the same velocities,
   Quake's water jump out 3 frames sooner (each move's water level against the last frame's) and one 0.017-lower
-  landing not explained. MP_PLAN "B11b results, part 1".
+  landing not explained. MP_PLAN_LOG "B11b results, part 1".
 - B11a's magholster numbering: unseeded runs vary on one exe (24/26/27); seeded 24 always, both paths: closed.
 - With the default flipped to 1 for a build: prop_climb_test 12/12, mantle_height_test PASS, crawl_test 18/0.
 - Default 0: MP suite 28 of 29 (mp_climb 10/1, A's mantle, then 11/0 alone twice), scenario_check 138/0,
@@ -4129,7 +4129,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
 - `pmtrace_all.sh` (+ a scripted `walk` scenario): walk/jump/crouch 463, lift 330, swim 345, water jump out 181,
   crawl 380 frames: all identical with vr_pmove_own 1 against 0. The 0.017 landing was the early jump out's: closed.
 - Monsters through the module: not done, not clean (sv_move.c's discrete steps; only the fall's SV_FlyMove would be
-  shared). vr_pmove_own stays 0; MP_PLAN "For him (B11b)" says exactly what 1 changes (the hands' strokes and crawl
+  shared). vr_pmove_own stays 0; MP_PLAN_LOG "For him (B11b)" says exactly what 1 changes (the hands' strokes and crawl
   pulls one frame later; nothing traced).
 
 ## mpN B11c part 1: one body routine for every player; the own-player accessor (agent/mp, 2026-11-15)
@@ -4143,7 +4143,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
   leaving flip go up (`vr_heldpose` v3): his flip grip and his reversed weapon's drop work as the host's do.
 - Single player identical (seeded body numbers equal, strips within run noise; revgrip 24/0, flipgrip 39/0, magholster's
   147 holsterpos reads equal to the old ones). MP suite 29/31 (both flakes pass alone), scenario_check 138/0,
-  load_models_test 4/0, vr_run_check 12/0, Release build 0 warnings. Left: the hands and weapons (MP_PLAN, B11c part 2).
+  load_models_test 4/0, vr_run_check 12/0, Release build 0 warnings. Left: the hands and weapons (MP_PLAN_LOG, B11c part 2).
 
 ## mpN B11c part 2: single player walks through vr_pmove; any player's hands and weapons through one routine (agent/mp, 2026-11-15)
 
@@ -4157,7 +4157,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
   hands` reports them. Single player identical (seeded numbers equal, eyeshot 0 pixels apart; revgrip 24/0, flipgrip
   39/0, magholster unchanged, handroll 17/0, flathands 76/0, screenhands 4/0).
 - MP suite 29/30 (mp_climb's setup flake, 11/0 alone), scenario_check 138/0, load_models_test 4/0, vr_run_check 12/0,
-  Release build 0 warnings. Details: MP_PLAN "B11c results, part 2".
+  Release build 0 warnings. Details: MP_PLAN_LOG "B11c results, part 2".
 
 ## MP B12: the armed humanoids' poses in the snapshot, a rate (agent/mp, 2026-11-15)
 
@@ -4169,7 +4169,7 @@ QUEST_OPTIMISATIONS.md section 6t has the runs (Quest 3 over adb, unworn; GPU ti
 - Fixed (multiplayer only): a client's keepalive during a long map load no longer sends while a reliable chunk is in
   flight (it crashed a lagged client in the chunked resend).
 - Tests: `mp_test.py armed` (new, 16/0), the MP suite 27 of 30 with each failure passing alone (one the crash fixed);
-  scenario_check 138/0, load_models_test 4/0, vr_run_check 12/0, Release build 0 warnings. Details: MP_PLAN "B12 results".
+  scenario_check 138/0, load_models_test 4/0, vr_run_check 12/0, Release build 0 warnings. Details: MP_PLAN_LOG "B12 results".
 
 ## throwfix2: the dagger settles point first; thrown blades never gib; no floating blade (agent/throwfix2, 2026-11-15)
 
@@ -4269,7 +4269,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   queries) and OpenXR times (display periods missed) and its events (shader compiles and binary-cache programs,
   texture/model/sound loads, runtime lightmaps, map loads, saves, decal bakes, navmesh job waits, QuakeC and Box3D,
   `VR_TimeAdd` work) to a CSV; `Misc/quakevr/quest/perf_report.py` ranks the hitches by cause and the passes by cost.
-  Details: QUEST_OPTIMISATIONS.md 6u. The PC unchanged with it off (a flag's test a frame).
+  Details: QUEST_OPTIMISATIONS_LOG.md 6u. The PC unchanged with it off (a flag's test a frame).
 - Scripted sessions on the unworn headset (fights, an autosave, a changelevel, demo1): the struggle is the GPU's
   sustained cost (e1m1's fight 21 ms p50, demo1 22 ms, against 13.9), then fight CPU spikes and one ~400 ms frame a
   map in an eye's CPU; mid-game shader compiles 1 (0.3 ms), uploads small. `vr_gl_foveation` still no effect: its
@@ -4279,7 +4279,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
 - **Snapshot entity entries by their fields** (`vr_netsnap.cpp`, op 3, `QVR_NET_VERSION` 32): NetQuake's update split
   at its fields, the changed ones sent as zigzagged changes modulo their size, origins and angles optionally against
   their trend (the base's own base, kept by both sides); sent only when the server's own decoding gives the update back
-  exactly. `mp_armed` combat: 6.0-7.3 B a changed entry (byte by byte 10.5). Details: MP_PLAN.md, "B12b results".
+  exactly. `mp_armed` combat: 6.0-7.3 B a changed entry (byte by byte 10.5). Details: MP_PLAN_LOG.md, "B12b results".
 - **Reliable resends** (`net_dgrm.c`): timeout twice the measured round trip + 50 ms (0.15 s to NetQuake's 1 s,
   backing off), a fast resend at two acks of later chunks. `mp_retransmit` (new): 0.51 s and 0.22 s at 100 ms each way.
   `vr_net_reliable_test <entity> <bytes>` (server). Single player and the loopback unchanged.
@@ -4295,7 +4295,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   gibs and explosion chunks to a remote client by priority within it; his client interpolates across the waits (a
   place only from a changed record). `mp_armed` combat 29-33 KB/s with storms (was up to 47).
 - **Rate starvation fixed**: under `vr_net_rate` the highest priority may borrow from the bucket (a near humanoid's
-  large pose never went). `vr_net_classes` (server): entity bytes by classname. Details: MP_PLAN.md, "B12c results".
+  large pose never went). `vr_net_classes` (server): entity bytes by classname. Details: MP_PLAN_LOG.md, "B12c results".
 
 ## Voice chat in multiplayer (agent/mp, B10v)
 
@@ -4306,7 +4306,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   (`vr_voicechat_player_volume`, `vr_voicechat_mute`, `vr_voicechat_players`); `((o))` over a talking player.
 - **Server**: each client's voice within `vr_net_voice_bytes` (8000 B/s, at most half his `vr_net_rate`).
 - **Libraries**: Opus 1.6.1 and RNNoise 0.2 vendored from their official releases (Quake/vr/external, CREDITS.md,
-  `licenses/` in the package). Single player runs none of it. Details and numbers: MP_PLAN.md, "B10v results".
+  `licenses/` in the package). Single player runs none of it. Details and numbers: MP_PLAN_LOG.md, "B10v results".
 ## btnfix (agent/btnfix)
 
 - Cherry-picked 502d2e13c (agent/mp): command buttons (buttonEffect 3) are pressed only by a player or what he threw; `vr_systems_test 17` passes (needs `developer 1`, map vrtesthall). Other buttons are not buttonEffect 3, unaffected.
@@ -4325,7 +4325,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   budget in 4% of frames (not moved to jobs). The GPU spikes are big dynamic lights: ~+5 ms of world shading each at 0.65.
 - Quest preset: `vr_dynres_min` 0.55 / 0.5 / 0.5 (was 0.65 / 0.6 / 0.55): live-fight frames over 1.5 periods 7-17% ->
   5-7%; the scripted session's e1m2 period p95 27.3 -> 19.8 ms, e1m1 GPU p50 21.3 -> 19.6. The PC unchanged (the preset
-  is ES/Android only). Details: QUEST_OPTIMISATIONS.md 6v.
+  is ES/Android only). Details: QUEST_OPTIMISATIONS_LOG.md 6v.
 ## trailertitles (agent/trailertitles)
 
 - `Misc/trailer/titles/`: the QVR Feature Title Fusion macro (Pirata One title, Cinzel subtitle, grimy red rule, soft
@@ -4348,7 +4348,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   into the swapchain images, no post-process (-1 ms); the runtime's foveation showed no effect through it.
 - PC: gles_render_test 21/0 (a first run lost the arrays check's images, -1 means; 21/0 again), scenario_check 141/0,
   load_models_test 4/0, dev and LTO builds 0 warnings. Details:
-  QUEST_OPTIMISATIONS.md 6w.
+  QUEST_OPTIMISATIONS_LOG.md 6w.
 
 ## MP B13: the join through reordering (selective acks); deathmatch with bots (agent/mp, 2026-11-16)
 
@@ -4359,7 +4359,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   sender resends only the chunks not acked. Non-Quake VR peers keep a one-chunk window; the accept reply carries the
   server's network version (`QVR_NET_VERSION` 34). A stale unreliable datagram no longer ends the frame's read.
   `mp_retransmit` stages the stall deterministically (the old code: never delivered); `mp_voice_lossy` now joins under
-  its loss. Multiplayer only (the loopback is another driver). Details: MP_PLAN.md, "B13 results".
+  its loss. Multiplayer only (the loopback is another driver). Details: MP_PLAN_LOG.md, "B13 results".
 - **Deathmatch with bots** (`mp_dm`, new): dm4, two FrikBot bots (impulse 100), a real death respawned by the trigger,
   the fraglimit's intermission at both clients with the same scoreboard: it all worked unchanged. New client watch
   lines `mp_frags`, `mp_event: intermission= / died / respawned` (`vr_mptest.cpp`).
@@ -4374,7 +4374,7 @@ His flat-screen notes (2026-11-16) and the coordinator's disarm-sound item.
   human and a bot with their sounds. Deathmatch's item rules needed no fix.
 - **Dedicated server**: the client's cvars its QC reads (`r_wateralpha`, `v_i*_level`) are registered at their defaults
   (they were unknown handles, and every QC test on a dedicated server failed on them).
-- Details and what is left (bots' bodies, FrikBot through vr_pmove, parry with bots): MP_PLAN.md, "B11 part 2 results".
+- Details and what is left (bots' bodies, FrikBot through vr_pmove, parry with bots): MP_PLAN_LOG.md, "B11 part 2 results".
 ## vr1116c: the alternate-ammo models get the ammo screen housing (agent/vr1116c, 2026-11-16)
 
 His notes (vrfiringrange_2026-11-16_00-26..00-29): the plasma Thunderbolt (`v_light_plasma.mdl`), the lava nailgun
@@ -4615,8 +4615,8 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
 - **Every Quest save failed** ("a freed engine string"): `SaveData_KnownString` took arm64's malloc tag in the pointer's
   top byte (Android's heap tagging) for a corrupt pointer. The top byte is now ignored on arm64; x64 unchanged.
   Not yet checked on the headset (offline): `scratch/c4s_check.sh` checks the save and foveation once it is back.
-- PC: dev build 0 warnings, gles_render_test, scenario_check, load_models_test (QUEST_OPTIMISATIONS.md 6x); the Android APK
-  builds. Details: QUEST_OPTIMISATIONS.md 6x.
+- PC: dev build 0 warnings, gles_render_test, scenario_check, load_models_test (QUEST_OPTIMISATIONS_LOG.md 6x); the Android APK
+  builds. Details: QUEST_OPTIMISATIONS_LOG.md 6x.
 
 ## Quest C4s: the Quest's saves work; foveation no longer crashes; e1m3 was the demo (branch `agent/quest`, 2026-11-16)
 
@@ -4626,7 +4626,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   14.7 / 11.1 -> 14.1 / 10.1, demo1 23.6 / 22.0 -> 19.4 / 18.1; GPU hitches' time over budget 36 s -> 13 s.
 - e1m3's 22 ms was `playdemo`'s flat render (no eye passes, nothing submitted to the runtime). e1m3 played holds 72 Hz
   at 0.55 in all 8 places measured (GPU 4.7-11.0 ms). The left eye's extra GPU in fights is not steady (0.3-2.6 ms
-  between parts, none frozen, not decals or particles): not pursued. No code change. Details: QUEST_OPTIMISATIONS.md 6y.
+  between parts, none frozen, not decals or particles): not pursued. No code change. Details: QUEST_OPTIMISATIONS_LOG.md 6y.
 
 ## Quest C4t: the world without the lights' loop where none reaches it; demos in the headset (branch `agent/quest`, 2026-11-16)
 
@@ -4639,7 +4639,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   16.9 -> 15.1 ms, GPU 15.1 -> 12.4.
 - **Demos (PC too)**: id's demos drew only the flat view in the headset (`hands::update` needed `PRFL_QUAKEVR`); now
   drawn in the eyes. demo1's eye GPU (~21 ms, world 3) is open.
-- PC: dev build 0 warnings, gles_render_test 21/0. Details: QUEST_OPTIMISATIONS.md 6z.
+- PC: dev build 0 warnings, gles_render_test 21/0. Details: QUEST_OPTIMISATIONS_LOG.md 6z.
 ## MP B11 part 3, part 1: bots' hands apart; the grab on a bot's gun (agent/mp, 2026-11-16)
 
 - **Bots' hands apart** (FrikBot `bot_setvrfields`): the main hand on the bot's right, the off hand on its left (both
@@ -4647,7 +4647,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   13/0.
 - **`vr_dm_test 1`** grows the grab: a running bot's gun is too fast to take hold of; a still one's is held and pulled
   away into the human's hand. 22/0; `mp_dm` 12/0 (its frag credit check now counts a frag up from a bot's suicides).
-- Bots' bodies (their avatars, drawn as a player's) are the next step: MP_PLAN.md, "B11 part 3 results, part 1".
+- Bots' bodies (their avatars, drawn as a player's) are the next step: MP_PLAN_LOG.md, "B11 part 3 results, part 1".
 
 ## MP B11 part 3, part 2: bots' bodies (agent/mp, 2026-11-16)
 
@@ -4658,7 +4658,7 @@ The 1.1 readiness audit's baseline regressions. Both were the tests, not the gam
   the draw from a holster...) is left out for a bot (`view_detail::otherSubject`); your own hands run as before.
 - `mp_dm` grown: a bot's hands drawn about 5 units from its controllers, its gun in its main hand, its body posed. 14/0.
 - In VR: a deathmatch with bots (`impulse 100`): their hands, guns and bodies; your own hands unchanged.
-- Details: MP_PLAN.md, "B11 part 3 results, part 2".
+- Details: MP_PLAN_LOG.md, "B11 part 3 results, part 2".
 ## titlespeed: trailer titles faster in Resolve, Draft toggle, --bake (agent/titlespeed, 2026-11-16)
 
 His note: the titles look great, previewing them in DaVinci takes forever.
@@ -4707,7 +4707,7 @@ His note: the titles look great, previewing them in DaVinci takes forever.
 - The world-unlit test (`vr_gl_world_unlit`) now ignores a light whose sphere reaches no leaf of the view's PVS (no
   gain at e1m2's start: its torches are in the PVS and the unworn controllers' small lights touch the floor).
 - New debug command `vr_dlights_list` (Debug > Profiling): the live dynamic lights with key, radius and distance.
-- PC: scenario_check PASS, load_models_test 4/0, flat timedemo demo1 runs. Details: QUEST_OPTIMISATIONS.md 6za.
+- PC: scenario_check PASS, load_models_test 4/0, flat timedemo demo1 runs. Details: QUEST_OPTIMISATIONS_LOG.md 6za.
 ## MP B11 part 3, part 3: bots walk as players do; a bot's swing parried (agent/mp, 2026-11-16)
 
 - **Bots walk through the players' movement code** (`vr_pmove_bots`, default 1; Debug > Reports): FrikBot's stick is
@@ -4719,7 +4719,7 @@ His note: the titles look great, previewing them in DaVinci takes forever.
 - **Bots' bodies at their real height** (they were drawn smaller than humans).
 - Disarm rows named as on next: "You Can Be Disarmed", "You Can Be Disarmed by Players".
 - In VR: a deathmatch with bots (`impulse 100`): bots run, jump and take stairs as before; give one a melee weapon
-  (or wait for one out of ammo) and hold yours upright across its swing. Details: MP_PLAN.md, "B11 part 3 results,
+  (or wait for one out of ammo) and hold yours upright across its swing. Details: MP_PLAN_LOG.md, "B11 part 3 results,
   part 3".
 ## Flat-screen hip fire through teleporters (agent/flatportalaim, 2026-11-16)
 
@@ -4877,7 +4877,7 @@ His timing notes (extra scope):
   lights' loop: ~0.34 ms more at e1m2's start, and most of e1m1's walk unlit. Debug > Profiling has both settings.
 - e1m1's frozen fight: 9 monsters cost ~2.7 ms of GPU and 71 draws at 0.55; the models' plain form saves 3.1 ms.
 - The perf recorder has a `split` column. PC: scenario_check PASS, load_models_test 4/0, gles_render_test 21/0.
-  Details: QUEST_OPTIMISATIONS.md 6zb.
+  Details: QUEST_OPTIMISATIONS_LOG.md 6zb.
 
 ## Quest C4w: the monsters' draws batched, the world models' pre-pass off on the Quest, the split's empty lit draws (branch `agent/quest`, 2026-11-16)
 
@@ -4893,7 +4893,7 @@ His timing notes (extra scope):
 - `vr_gl_passes` also lists the frame's alias batches. `vr_rig_lights_world` left at 1 (his call).
 - Headset, e1m1's frozen fight lifted into the unworn headset's downward view (0.55): GPU 4.81 -> 4.00 ms, draws 219 ->
   149 (the models' share 2.2 -> 1.4 ms); e1m2's start 192 -> 180 draws. PC eyes 0.000% over 8 for each switch.
-- PC: dev build 0 warnings; gles_render_test 21/0; load_models_test 4/0; scenario_check PASS (138 run; a first run failed bench_crowd_ad's placement once, the rerun passed). Details: QUEST_OPTIMISATIONS.md 6zc.
+- PC: dev build 0 warnings; gles_render_test 21/0; load_models_test 4/0; scenario_check PASS (138 run; a first run failed bench_crowd_ad's placement once, the rerun passed). Details: QUEST_OPTIMISATIONS_LOG.md 6zc.
 
 ## Quest C4x: the gore form of the models' shader; the live fight measured (branch `agent/quest`, 2026-11-16)
 
@@ -4907,7 +4907,7 @@ His timing notes (extra scope):
 - The frozen, lifted fight of C4w was not the session's: the live fight costs the models ~8.5 ms of GPU at the floor
   scale (blood: the whole shader; near monsters filling the view). Scripted session: e1m1 period / GPU 16.1 / 14.5 ->
   14.3 / 10.7 ms (its unlit share moved with the unworn controllers), e1m2 14.0 / 9.6, the demo unchanged.
-- PC: dev build 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS.md 6zd.
+- PC: dev build 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS_LOG.md 6zd.
 
 ## Quest C4y: the live fight split; the skin form; the models' vertex light measured and left off (branch `agent/quest`, 2026-11-16)
 
@@ -4920,7 +4920,7 @@ His timing notes (extra scope):
   The live fight drifts too much to bisect; `scratch/c4y_frozen.sh` freezes it once the monsters are close (stable to
   0.1 ms). A program remake alone moves a frozen scene by up to 0.6 ms: switches that rebuild shaders need consistent rounds.
 - SpaceWarp: `XR_FB_space_warp` is offered by the runtime; feasible (motion and depth swapchains, a motion pass), not done.
-- PC: dev and LTO builds 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS.md 6ze.
+- PC: dev and LTO builds 0 warnings; gles_render_test 21/0; scenario_check PASS; load_models_test 4/0. Details: QUEST_OPTIMISATIONS_LOG.md 6ze.
 ## MP B10v part 2: the Voice Chat page, a Push-to-Talk key (agent/mp, 2026-11-16)
 
 - **VR Settings > HUD, Haptics and Sound > Voice Chat** (`vr_menu_voicechat.inc`; also from Debug > Reports, whose Voice
@@ -4931,7 +4931,7 @@ His timing notes (extra scope):
 - `vr_menu_press "<page> > <row> / <button>"` presses a button row's button.
 - Merge of next: a headset's slide (vr_slide) walks through SV_AirMove while held or sliding (vr_pmove_own had skipped
   it); flat ladders on the moves' climb. Tests: `mp_test.py voice` 22/0, vrslide_test 1/0, flatladder 2/0, flatslide
-  26/0. Details: MP_PLAN.md, "B10v part 2 results".
+  26/0. Details: MP_PLAN_LOG.md, "B10v part 2 results".
 
 ## MP B14 part 1: a headset's slide predicted, the moves' determinism, the thread audit (agent/mp, 2026-11-16)
 
@@ -4946,7 +4946,7 @@ His timing notes (extra scope):
 - **Determinism check**: `vr_mp_predict_report` compares his moves' results with the server's bit for bit (`exact_n`,
   `exact_miss`, `exact_max`, hashes `hash_sv`/`hash_cl`; frames that held a move to the server's clock skipped).
 - Tests: `mp_test.py predictslide` (new) 13/0, `predict` 29/0; vrslide_test 15/0, flatslide_test 26/0. Details and the
-  thread audit: MP_PLAN.md, "B14 results, part 1".
+  thread audit: MP_PLAN_LOG.md, "B14 results, part 1".
 
 ## MP B14b: a lockstep server, the world's hashes equal across runs (agent/mp, 2026-11-16)
 
@@ -4958,7 +4958,7 @@ His timing notes (extra scope):
   was the load's wall-clock time: the melee history went apart by an ulp).
 - **New commands**: `vr_nav_hash` (navmesh and monsters' paths), `vr_mp_lockstep_status`, `vr_mp_predict_tracelog`.
 - Test: `mp_test.py lockstep` (in the suite): physics, edict and navmesh/path hashes equal across two runs at three
-  steps, with walking, strafing and a rottweiler hunting. Details: MP_PLAN.md, "B14b results".
+  steps, with walking, strafing and a rottweiler hunting. Details: MP_PLAN_LOG.md, "B14b results".
 ## introfix: the titles under a proxy, the intro's cost (agent/introfix, 2026-11-16)
 
 His report: previewing the QVR Intro Title lags and never shows the whole picture (Smart cache, Timeline Proxy
@@ -5087,7 +5087,7 @@ Resolution Half/Quarter, proxies on); a full render works but takes over a minut
   - Dev and Release (ThinLTO) builds: 0 warnings.
 - **In VR:** a deathmatch with bots (`impulse 100`, "You Can Be Disarmed by Players" on). Get close to a bot with an
   empty off hand and it punches. Hold a gun still in front of one and it reaches for it and pulls it away. Drop a gun
-  near a bot and it takes it by hand. Details: MP_PLAN.md, "B11 part 4 results".
+  near a bot and it takes it by hand. Details: MP_PLAN_LOG.md, "B11 part 4 results".
 
 ## MP B13: the server browser, the net HUD, 16 players soaked (agent/mp, 2026-11-16)
 
@@ -5106,7 +5106,7 @@ Resolution Half/Quarter, proxies on); a full render works but takes over a minut
 - **In VR:** Join Game > Server browser on two PCs (one hosting): its LAN server listed with a ping; favourite it,
   join, leave, see it as recent. `vr_net_hud 2` while joined. A 16-player deathmatch (`impulse 100` x14) on dm3.
 - **Open (B13b):** the server runs 16 players at ~0.75 of real time on a dev build (Box3D's gibs and dropped weapons,
-  QuakeC's gib and prop touches); B's link 40-65 KB/s. Details and the NAT traversal design: MP_PLAN.md, "B13 results".
+  QuakeC's gib and prop touches); B's link 40-65 KB/s. Details and the NAT traversal design: MP_PLAN_LOG.md, "B13 results".
 ## titlevariants: the trailer's feature-title variants baked (agent/titlevariants, 2026-11-16)
 
 His request: bake all 27 title wordings (9 sections x 3) to pick from.
@@ -5132,7 +5132,7 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
   loopback client unchanged. **`vr_net_rate` 80000** by default (40000 starved dm4's lag compensation).
 - **mp_soak** (16 players, dm3): the server 0.38 -> 0.99 of real time, Box3D 130 -> ~2 ms a frame, QuakeC 50 -> 4 ms,
   living telefrags ~100-200 -> 0, B's link 37 -> 24 KB/s; pace, link, caps, culling and telefrags are checks (14/0).
-  `mp_dm` grew `vr_dm_test 7` (the caps) and 8 (the respawn beside). Details: MP_PLAN.md, "B13b results".
+  `mp_dm` grew `vr_dm_test 7` (the caps) and 8 (the respawn beside). Details: MP_PLAN_LOG.md, "B13b results".
 - **In VR:** host dm3 with 14 bots: smooth, few gibs and guns lying about, no spawn telefrags; join it from another PC
   with `vr_net_hud 2` (~25 KB/s).
 - **Open (B13c):** the lag compensation under a rate cap (rewind at the places sent), a 36 Hz send rate, an LTO soak.
@@ -5149,7 +5149,7 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
 - **Exclusive ThinLTO soak** (16 players): 14/0 at 72 and 36 Hz, 0.99 of real time.
 - **Flakes**: mp_avatar's was the test (now waits for B's drawn weapon); mp_disarm's toss: the hand can push a lying
   weapon 1.5 cm short of the grab (open); mp_dm's `vr_dm_test 3` still B14d's. **mp_flow fails alone**: the newest coop
-  autosave not listed (`inspectAutosave`; not B13c's code) -- open. Details: MP_PLAN.md, "B13c results".
+  autosave not listed (`inspectAutosave`; not B13c's code) -- open. Details: MP_PLAN_LOG.md, "B13c results".
 - **In VR:** with a friend over the internet, hit a strafing player (shots and melee land where you saw him); as host
   try Debug > Network: Send Rate 36 with `vr_net_hud 2` on the client (bytes down, smoothness of the others).
 
@@ -5162,7 +5162,7 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
   lying gun away untaken (entity 1's alone before). SP unchanged (`vr_pickup_test 17` 5/0).
 - **Flakes:** mp_dm `vr_dm_test 3` (the bot's off-hand punch read as its parried sword's blow), mp_ground (reverse grip
   cosine compared once agreed), mp_browser (least ping of three searches), mp_disarm (A always entity 2; handle retake).
-- MP suite (dev) 39 of 40 clean: mp_flow 16/0, mp_disarm 35/0, mp_dm 22/0, mp_ground 15/0, mp_browser 10/0 in it; mp_armed failed a rate-cap check under `vr_net_rate 6000` (a snapshot in every datagram: 318 of 360), alone 18/0 then 17/1 on another of its rate checks (nearest poses 1.30x the farthest's, wanted 1.35): its real-time rate checks under a busy PC, not B13d's code -- open. SP: scenario_check PASS (138/0), load_models 4/0, vr_run_check 12/0, autosavenow 4/0, vr_pickup_test 17 5/0. Dev and ThinLTO builds 0 warnings. Details: MP_PLAN.md, "B13d results".
+- MP suite (dev) 39 of 40 clean: mp_flow 16/0, mp_disarm 35/0, mp_dm 22/0, mp_ground 15/0, mp_browser 10/0 in it; mp_armed failed a rate-cap check under `vr_net_rate 6000` (a snapshot in every datagram: 318 of 360), alone 18/0 then 17/1 on another of its rate checks (nearest poses 1.30x the farthest's, wanted 1.35): its real-time rate checks under a busy PC, not B13d's code -- open. SP: scenario_check PASS (138/0), load_models 4/0, vr_run_check 12/0, autosavenow 4/0, vr_pickup_test 17 5/0. Dev and ThinLTO builds 0 warnings. Details: MP_PLAN_LOG.md, "B13d results".
 - **In VR:** with a friend as the second player on a dedicated server, push a dropped shotgun along the floor with your
   closing hand: it is taken.
 ## promote1116: his ticked items retired, his tuning promoted for 1.1 (agent/promote1116, 2026-11-16)
@@ -5229,11 +5229,11 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
 
 - `origin/next` (1.1.0) merged into `agent/quest` without conflicts; the VR APK rebuilt (0 warnings, `check_apk.sh` 18/0,
   20.8 MB). A self-contained package for a Linux laptop: the APK, the game folder as one tar (395 MB, no id data) and a
-  README with the adb commands (install, paks, data, launch, logcat, crash files). Details: QUEST_OPTIMISATIONS.md 6zf.
+  README with the adb commands (install, paks, data, launch, logcat, crash files). Details: QUEST_OPTIMISATIONS_LOG.md 6zf.
 - PC: dev build 0 warnings (QC 0); gles_render_test 21/0; scenario_check PASS (136 run, 0 failed); load_models_test 4/0.
 ## MP B15: in and out of a coop game in progress (agent/mp, 2026-11-17)
 
-- **The choice:** MP_PLAN's last "next phase" (B11 part 2) was already done. What a first public beta meets first and no
+- **The choice:** MP_PLAN_LOG's last "next phase" (B11 part 2) was already done. What a first public beta meets first and no
   test covered: players coming and going mid-game. NetQuake's coop gives a returning player a fresh start (shotgun, 25
   shells) and leaves a crashed game's slot as a ghost for 300 s while he joins as another player.
 - **A leaver's things kept** (`vr_mp_rejoin_keep` 1, Debug > Network: Keep a Leaver's Things; vr_coopsave.cpp): a player
@@ -5245,7 +5245,7 @@ His request: bake all 27 title wordings (9 sections x 3) to pick from.
 - **A late joiner's world** checked (`vr_mp_world`, a client report): the same entities, precaches, statics and light
   styles as a player there from the start; no change was needed.
 - `mp_rejoin` 15/0 (in the suite too). MP suite 39 of 41 clean (mp_armed's rate flake, mp_climb's mantle flake: known).
-  Details, the open shells item and what a public beta still needs: MP_PLAN.md, "B15 results".
+  Details, the open shells item and what a public beta still needs: MP_PLAN_LOG.md, "B15 results".
 - **In VR:** with a friend on a dedicated coop server, quit your game mid-level and join again with the same name: your
   weapons and ammo are back. Kill your game from the task manager and restart it: you get your own player back at once.
 
@@ -5336,7 +5336,7 @@ His decision (2026-11-17, after the kit's `work\ericw\FINDINGS.md`): ship a fork
 - **server.cfg** has a harness test (mp_dedicated, in a run's own second -basedir).
 - Checks: MP suite 50, 50, 52 of 52 (mp_armed's old rate-priority flake twice: also with the fill off; mp_disarm's
   placement, mp_lockstep_throw once); mp_fuzz 14/0 every run; `predict --part lift` 10 of 10. SP: scenario_check PASS
-  (136/0), load_models 4/0, vr_run_check 12/0, autosavenow 4/0; dev and ThinLTO builds 0 warnings. MP_PLAN.md, "B18".
+  (136/0), load_models 4/0, vr_run_check 12/0, autosavenow 4/0; dev and ThinLTO builds 0 warnings. MP_PLAN_LOG.md, "B18".
 - **In VR:** nothing new to feel; gibs in a big multiplayer fight may update a little less often.
 
 ## MP B19: the server-side move buffer; broken packets; the suite's flakes (agent/mp, 2026-11-17)
@@ -5358,7 +5358,7 @@ His decision (2026-11-17, after the kit's `work\ericw\FINDINGS.md`): ship a fork
   hands' throw history held the joining frames' samples: a lockstep client clears it at its first move); mp_predictclimb
   (a climb's transition flag lost when two states came in one frame: kept until a replay takes it, vr_predict.cpp).
 - Checks: MP suite 3 runs of 3 clean (52 each); mp_fuzz 14/0 in 5 runs alone; SP: scenario_check PASS (136/0),
-  load_models 4/0, vr_run_check 12/0, autosavenow 4/0; dev and ThinLTO builds 0 warnings. MP_PLAN.md, "B19".
+  load_models 4/0, vr_run_check 12/0, autosavenow 4/0; dev and ThinLTO builds 0 warnings. MP_PLAN_LOG.md, "B19".
 - **In VR:** nothing new to feel in single player; in multiplayer, riding lifts and doors as a remote player should
   show no small jolt when you land on a moving one.
 
@@ -5375,8 +5375,8 @@ His decision (2026-11-17, after the kit's `work\ericw\FINDINGS.md`): ship a fork
   corrections under 0.03 (were 9-33 units).
 - **A 20-minute soak with 16 players** (mp_test.py `soak --soak-minutes N`): pace, edicts, Box3D bodies, bandwidth
   and the move buffer flat for 20 minutes, none of B's 86,680 moves lost; the clients' heaps flat, the dedicated
-  server's grew 150 MB in steps (open: a leak or Box3D's pools at the fights' peak; MP_PLAN.md, "B20").
-- **Tests:** `mp_jitter` (new, in the suite); `predict --part` takes `--jitter`/`--loss`. Checks: MP_PLAN.md, "B20".
+  server's grew 150 MB in steps (open: a leak or Box3D's pools at the fights' peak; MP_PLAN_LOG.md, "B20").
+- **Tests:** `mp_jitter` (new, in the suite); `predict --part` takes `--jitter`/`--loss`. Checks: MP_PLAN_LOG.md, "B20".
 - **In VR:** nothing new in single player; in multiplayer over Wi-Fi or a busy link, others' movement should be
   steadier and lifts should not jolt under you.
 
@@ -5396,7 +5396,7 @@ His decision (2026-11-17, after the kit's `work\ericw\FINDINGS.md`): ship a fork
   512 arrays for every count up to the longest a mesh contact ever had, kept until the world goes; quadratic). The
   longest measured: 6 in the arena, 8 on dm3 with 16 players: a guard (Box3D README).
 - **The server's heap** over 40 minutes (`mp_test.py soak --soak-minutes 40 --soak-change 30`): steps of ~55 MB
-  that a map change mostly does not give back, and not Box3D's (8.8 MB at most): MP_PLAN B21, next phase B22.
+  that a map change mostly does not give back, and not Box3D's (8.8 MB at most): MP_PLAN_LOG B21, next phase B22.
 - Shipping: the SP part is commit 8cee842ae; on next's base `agent/b21-box3dmem` (24b7ce728): scenario_check 136/0,
   load_models 4/0, vr_run_check 12/0, ThinLTO 0 warnings.
 
@@ -5575,14 +5575,14 @@ hardware here; diagnosis and plan in LINUX.md, "SteamVR" and "AppImage (plan, no
 - **The room-code pages, seen before trying**: `menu_hostgame` and `menu_joingame [CODE]` (new console commands) open
   Multiplayer's Host Game and Join Game pages; `mp_test.py roomui` screenshots both flatscreen with a local service.
 - mp_armed's occasional combat check now judges the bytes (the encoder sends each update the smaller way).
-- **For him**: nothing changes in single player. Look at the two room-code screenshots (MP_PLAN B24), then deploy the
+- **For him**: nothing changes in single player. Look at the two room-code screenshots (MP_PLAN_LOG B24), then deploy the
   room service and try a code between two real routers.
 
 ## MP B25: the MP suite under load; a hitched player no longer kicked by a same-name join (agent/mp, 2026-11-17)
 
 - **Why the suite failed with other work running** (B24: 0 clean of 6, each scenario passing alone): the games ran
   below normal priority (every build and kit test came first: real-time games starved), the harness waited on
-  wall-clock or phase in a few places, and one real MP bug. Per scenario: MP_PLAN B25.
+  wall-clock or phase in a few places, and one real MP bug. Per scenario: MP_PLAN_LOG B25.
 - **The bug (MP only, no SP effect)**: the B15 "back from a crash" rule closed a live player's connection when another
   game from his address joined by the same name while he was silent over 3 s (a hitch). The connect request now
   carries the game's key, `vr_mp_clientkey` (new, archived, made up at the first connect), and the rule needs it.
@@ -5661,7 +5661,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questsync: the Quest's slow frames after the first launch (branch agent/quest, 2026-11-17)
 
 - His Quest 3: the first launch after the 1.1.0 package smooth, later ones 19/72 with CPU and GPU mostly idle; a launch
-  with `+exec default.cfg +vr_quest_preset 0` smooth: a value in his saved config (QUEST_OPTIMISATIONS.md 6zg; which one: open).
+  with `+exec default.cfg +vr_quest_preset 0` smooth: a value in his saved config (QUEST_OPTIMISATIONS_LOG.md 6zg; which one: open).
 - New: `vr_gl_sync_count N` / `vr_gl_sync_report` (GL calls that make the CPU wait, per frame; PC ES path 1.00, the
   frame fence, with any settings: not a GL sync); `vr_quest_check` at each Android start (the differing Quest rows
   logged; MSAA and bloom set back, `vr_quest_guard`); the program cache's miss reason in the start-up trace; the
@@ -5670,7 +5670,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questN: the safe-mode loop and the shader recompiles (branch agent/quest, 2026-11-17)
 
 - His adb findings: the 19 fps was automatic GL safe mode after a start stopped during a long shader compile; the dots
-  were full recompiles per shader-set change (QUEST_OPTIMISATIONS.md 6zh).
+  were full recompiles per shader-set change (QUEST_OPTIMISATIONS_LOG.md 6zh).
 - Automatic safe mode now needs a crash (the handler writes `== crashed` to gl_startup.log) or a death within 20 s of
   the shaders; a start stopped in a compile, after a slow one or after living on is not counted, and the log says so.
   Under OpenGL ES safe mode keeps persistent mapped buffers. `vr_glsafe_judge_test` (Debug > Tests) 10/0.
@@ -5686,7 +5686,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 ## questshaders: the game boots with a progress panel while the shaders compile (branch agent/quest, 2026-11-18)
 
 - Why so long: ~145 programs a set, 15.8 MB of GLSL (über-shaders, ~109 KB each); Adreno ~0.35-0.5 s a program; the
-  program cache makes later starts fast (QUEST_OPTIMISATIONS.md 6zi).
+  program cache makes later starts fast (QUEST_OPTIMISATIONS_LOG.md 6zi).
 - Under the ES profile (the Quest, `-glescompat`) the set is queued (`GL_CreateShadersAsync`) and made frame by frame
   (`GL_ShadersPump`: 8 ms of submits, the driver's parallel compile polled with `GL_COMPLETION_STATUS_KHR`, never
   waited for; one at a time without it). Meanwhile each frame shows the loading panel (`vr/vr_shaderload.cpp`: "Compiling
@@ -5708,7 +5708,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
   for each placement and retries (not enough: still open).
 - **Runs** (full suite): 3 consecutive clean plain runs once; under `--load 16` 2 consecutive at most. Failing: mp_disarm's
   magazine (4 of 18), one mp_fuzz client crash (0xC0000005 after corrupt packets down), one mp_predictslide move, one
-  mp_lagcomp run with the machine over-busy. MP_PLAN B25b has the per-run tallies; B26 takes the crash first.
+  mp_lagcomp run with the machine over-busy. MP_PLAN_LOG B25b has the per-run tallies; B26 takes the crash first.
 - **Checks**: dev and ThinLTO 0 warnings; scenario_check 136/0, load_models 4/0, vr_run_check 12/0.
 - **In VR**: single player unchanged. Coop: a friend joining no longer kills the player standing at a start.
 
@@ -5743,7 +5743,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 - **Unfinished**: `mp_fuzz --part injectup` (hostile client commands up); its bytes are not parsed yet (B28). Found:
   NetQuake lets a coop guest kick others and ban addresses (B28: refuse, a server setting to allow).
 - **Checks**: dev 0 warnings; reload_test 116/0, front 34/0, magcollide 11/0, pouch 29/0, scenario_check 136/0,
-  load_models 4/0, vr_run_check 12/0; the MP acceptance in MP_PLAN.md's B27 results.
+  load_models 4/0, vr_run_check 12/0; the MP acceptance in MP_PLAN_LOG.md's B27 results.
 - **In VR**: single player: load a magazine or a shell from the pouch: the gun should not shift as the round nears the
   well or port, and a round seen in the well seats. MP: the same for a remote player.
 
@@ -5759,7 +5759,7 @@ His Quest 3 report: after an install and a new data push, minutes of Meta's thre
 - **Harness**: mp_proxy injects after unreliable datagrams only (B27's bytes up followed acks: never read); the suite's
   mp_fuzz sends 138 hostile commands up (server and A untouched; 98 drops, each with a reason); new scenario mp_guests.
 - **Checks**: dev and ThinLTO 0 warnings; scenario_check 136/0, load_models 4/0, vr_run_check 12/0; the MP acceptance
-  in MP_PLAN.md's B28 results (left running).
+  in MP_PLAN_LOG.md's B28 results (left running).
 - **In VR**: host a coop game with a friend: his `kick` and `pause` are refused with a message, yours work; Debug >
   Network: Guests May Kick and Pause lets his pause go.
 ## The audit's safe items from agent/quest and agent/mp brought to next, reviewed (branch agent/extract1118, 2026-11-18)
@@ -5860,7 +5860,7 @@ Each extracted item kept once, as next reviewed it, the Quest-only parts on top:
   (mp_test.py `LEVEL_GUARD`, square to an overhead blow); tests 4-6 run with `vr_bot_dual_wield 0` (an empty off
   hand; a bot's own second gun put away, not dropped). mp_dm 25/0, new mp_coopbots 13/0 (the bot back on e1m2 with
   its super nailgun), mp_lockstep_dm 23/0. MP acceptance (B28's owed one too): 3 clean plain and 3 clean `--load 16`
-  suites (MP_PLAN.md, "Bots phase 1 results"). SP: scenario_check 136/0, load_models 4/0, vr_run_check 12/0, the
+  suites (MP_PLAN_LOG.md, "Bots phase 1 results"). SP: scenario_check 136/0, load_models 4/0, vr_run_check 12/0, the
   flat tests clean but flatswing's knight trials (7-8 of 11 land, 9 wanted: the knight off its spot; not this
   phase's code, which is bot only).
 - **In VR**: a deathmatch with bots: give one a sword (it swings overhead; hold your weapon level across to parry);
@@ -5967,7 +5967,7 @@ Each extracted item kept once, as next reviewed it, the Quest-only parts on top:
 - flatswing's knight table is the same on agent/mp and origin/next (5/0 both, 10 of 11 land): not an MP change.
 - mp_dm: vr_dm_test 5 clears other loose guns and backpacks within 160 units of the bot before laying its nailgun;
   tests 2/3 hold the bots' flat guards down (`VR_DMT_HoldGuards`); `respawn_if_dead` before the grip step. 26/0 x3.
-- Details, the suite runs and what blocks the merge: MP_PLAN.md, "mpready results" and "Ready for next?".
+- Details, the suite runs and what blocks the merge: MP_PLAN_LOG.md, "mpready results" and "Ready for next?".
 
 ## mpguard: mp_guard's held speed, the suite's failures (agent/mp, 2026-11-20)
 
@@ -5981,7 +5981,7 @@ Each extracted item kept once, as next reviewed it, the Quest-only parts on top:
 - Test fixes: mp_predictslide allows a move the server never had (its lost count); mp_dm test 9 turns the pair until
   the swinger's place is free (`VR_DMT_PairFree`); mp_voice's two talkers measured over 250 frames, its mute counted
   once the in-flight frames are in.
-- Details and the runs: MP_PLAN.md, "mpguard results".
+- Details and the runs: MP_PLAN_LOG.md, "mpguard results".
 ## Dwell P1b, part one (copper1b, 2026-11-19)
 
 Campaign 7 `dwell` (a dwell or dwellv2p2 folder, v2.2 by its progs.dat; experimental like AD), the COPPER ruleset
@@ -6135,7 +6135,7 @@ dwell_vrmodels_test.sh 13/0, scenario_check.sh PASS (137 scenes), dwell_maps.sh 
 
 ## mpfix half 1 (2026-11-20): the agent/mp review's transport and avatar/voice findings
 
-The review before agent/mp merges into next (areas A and C; details in MP_PLAN.md "Review fixes"). Network version
+The review before agent/mp merges into next (areas A and C; details in MP_PLAN_LOG.md "Review fixes"). Network version
 40: a connect request gets a slot only with the server's cookie for its address (CCREP_CHALLENGE; a forged request
 costs one 9-byte reply, no slot, no serverinfo), a new client keeps one reliable chunk in flight until it acks and is
 dropped after 15 s without one; ghost connections are marked closing, never freed under their slot (no two slots on
@@ -6149,7 +6149,7 @@ an accepted socket that never acks gets one chunk sequence and is dropped at 15 
 record with slot 200.
 ## mpfix2: the agent/mp review's B and D findings fixed (2026-11-20, agent/mpfix2)
 
-The second half of the fixes before agent/mp goes into next (the table: MP_PLAN.md, "Review fixes, half 2").
+The second half of the fixes before agent/mp goes into next (the table: MP_PLAN_LOG.md, "Review fixes, half 2").
 - The predict record (QVR_SVC_PREDICT) is written into its own buffer and goes only whole and only when it fits: its
   fixed 700-byte reserve was below its largest size, and an overflow ended the server. The datagram's sizebuf now has
   `allowoverflow` set (false) instead of stack garbage.
@@ -6459,7 +6459,7 @@ lag compensation, D QC, menus, harness) merged together and with origin/next. Ch
 8af21793d under the same machine load, interleaved: the head fails 2 scenarios in 1 of 4 suite runs (a load burst in
 mp_lagcomp's view-time check; one mp_coopbots give-up, 9 of 10 overall), 0 in the other three; the base fails 5 in
 every run. SP: scenario_check 137/0, flatplay 31/0, flatparry 43/0, flathands 76/0, flatmelee 12/0. Verdict and the
-table: MP_PLAN.md, "Ready for next".
+table: MP_PLAN_LOG.md, "Ready for next".
 ## Dwell's weapons' ammo screen housings, the Lance's grip (dwellgun, 2026-11-20, `agent/dwellgun`)
 
 DWELL.md 9.6 ("Ammo screen housings") has the detail. Looked first (kit `scratch/dwellgun_shots/`: `before_*` the
@@ -6491,7 +6491,7 @@ holsters were right. Now:
 
 - Boots on the Quest 3 (adb, unworn): one shader set per start from the program cache (~1 s), e1m1 in 5-7 s, no app
   errors in logcat; both eyes correct with next's dynamic resolution (0.65 drawn inside 0.90 targets), foveation and
-  `vr_xr_direct`. Details, numbers and the per-map table: QUEST_OPTIMISATIONS.md 6zk.
+  `vr_xr_direct`. Details, numbers and the per-map table: QUEST_OPTIMISATIONS_LOG.md 6zk.
 - Fixed: `vr_quest_check` (and the first run's `vr_quest_preset 0`) now runs after the configs and before the command
   line's +commands (`cmd_before_stuffcmds`, cmd.c; it ran after a +exec'd file's waits). Foveation's focal point and
   fall-off follow the part dynamic resolution draws (vr_stereo.cpp `foveateEye`). PC unaffected (Android only / QCOM).
@@ -6586,7 +6586,7 @@ check, 14 phases with estimates (33-44 worker-days left) and the questions each 
   or marked `// seat-shared: <why>`; today's 4,128 in `Misc/quakevr/seat_state_allowlist.txt`, shrinking per phase
   (`--tighten`); `--accept` for its first writing and a merge's judged newcomers.
 - `vr_seat_test` (no map): two seats' buttons and impulse stay apart, the release is per seat, scopes nest: 16 of 16.
-- No behaviour change at one seat: the same regression set before and after (SPLITSCREEN.md section 8).
+- No behaviour change at one seat: the same regression set before and after (SPLITSCREEN_LOG.md section 8).
 ## wpnsync: other players' guns and torches drawn as they are (multiplayer, 2026-11-21)
 
 His notes: the revolver's cylinder open or shut was not seen by the others; nor were player flashlights. Audit and
@@ -6628,7 +6628,7 @@ detail: MP_PLAN.md, "Held weapons' state and player lights".
 - **A dead player's body** (his ragdoll, or its death animation on a client of another server) is drawn as his own
   body: his build's model, skin tone, gloves, jointed hands, posed from the doll's rig (`mpavatar::addDolls`,
   `avatar::DollPose`, `solveDoll`), for every viewer including himself and in single player; before, id's ranger.
-  `mp_deathbody` 20/0. Details: MP_PLAN.md, "The slide pose and the dead body as others see them".
+  `mp_deathbody` 20/0. Details: MP_PLAN_LOG.md, "The slide pose and the dead body as others see them".
 - Reports: `vr_mp_avatars` prints `mp_doll:` lines and the bodies' `sliding=`.
 ## navfollow: a debug autopilot after another player by the navmesh (navfollow, 2026-11-20, `agent/navfollow`)
 
@@ -6830,7 +6830,7 @@ Details in DWELL.md 9.8. Each note's cause and fix:
 ## split2: splitscreen phase 2, keys, bindings and devices per seat (split2, 2026-11-21, `agent/split`)
 
 His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; controllers join as seats 2-4.
-SPLITSCREEN.md section 9 has the design; in short (seats numbered from 0 as in the code):
+SPLITSCREEN_LOG.md section 9 has the design; in short (seats numbered from 0 as in the code):
 
 - `seatkeys_t` (keys.h), a seat's `keys`: the keys held and the bindings (Ironwail's `keydown[]`, `keybindings[]`),
   the `+gyroaction` and `+altmodifier` buttons, the mouse's motion. `Key_Seat()` / `Key_SeatOf(i)`; ~80 readers moved
@@ -6981,7 +6981,7 @@ His voice notes of 2026-11-21 (vrfiringrange 00-23-29, e1m1 01-04-14 and others)
   `speed_toggle_click`, `vr_slide_legs`, `foveation_auto`, `revolver_swing` (and `vr_slide`'s title).
 ## split3: splitscreen phase 3, the view and the HUD per seat (split3, 2026-11-21, `agent/split`)
 
-SPLITSCREEN.md section 10 has the design; in short (seats numbered from 0 as in the code):
+SPLITSCREEN_LOG.md section 10 has the design; in short (seats numbered from 0 as in the code):
 
 - `seatview_t` (client.h), a seat's `view`: view.c's punch, the hit's kick, `v_blend`, the `v_cshift` contents tint
   (`cshift_empty`), the gun's and the stair step's smoothing statics, the seat's window area (`rect`) and its 3D view's
@@ -7185,7 +7185,7 @@ His words (2026-11-21): an extra wrist gadget page for the multiplayer scoreboar
 
 ## split4a: splitscreen phase 4a, flat play's state per seat (split4a, 2026-11-21, `agent/split`)
 
-SPLITSCREEN.md section 11 has the details; in short (seats numbered from 0 as in the code):
+SPLITSCREEN_LOG.md section 11 has the details; in short (seats numbered from 0 as in the code):
 
 - Flat play's per-player state is the seat's parts (`seat::part<T>`, phase 3's pattern; read through each file's
   accessors, the current seat's): vr_flatplay's `SeatFlat` (`FlatState`: the hands' pose, punches, shove, parry guard,
@@ -7380,7 +7380,7 @@ add the navmesh where it is smarter: a player spotted nearby, goals by need. Des
 
 ## split4b: splitscreen phase 4b, the hands per seat (split4b, 2026-11-21, `agent/split`)
 
-SPLITSCREEN.md section 12 has the details; in short (seats numbered from 0 as in the code):
+SPLITSCREEN_LOG.md section 12 has the details; in short (seats numbered from 0 as in the code):
 
 - The client-side hands are the seat's parts (`seat::part<T>`, read through each file's accessor, the current seat's;
   14 new `seat::Part`s): the rig (`hands::current()`'s state, the play space's turn, the walk and the lean), what the
@@ -7454,7 +7454,7 @@ SPLITSCREEN.md section 12 has the details; in short (seats numbered from 0 as in
   chainsaw's vertex counts; the holstered axe found lying), not syncfix5's.
 ## split5: splitscreen phase 5, the client and its netcode per seat (split5, 2026-11-21, `agent/split`)
 
-SPLITSCREEN.md section 13 has the details; in short (seats numbered from 0 as in the code):
+SPLITSCREEN_LOG.md section 13 has the details; in short (seats numbered from 0 as in the code):
 
 - **The seat's client** (`clientseat_t`, client.h; `Seat::net`, `seat::netOf`): `cls`, `cl` and the client world's
   tables (static and temporary entities, light styles, dynamic lights, beams, visible entities, `cl_entities`,
@@ -7471,7 +7471,7 @@ SPLITSCREEN.md section 13 has the details; in short (seats numbered from 0 as in
   world and its own buffer, seat 1's writes leave seat 0's alone, prediction and interpolation per seat).
 - `seat_state` allowlist 3,697 -> 3,591. Merging next: the pump strokes, barrel heats, slides and wounds of other
   players marked shared (phase 7).
-- **His answers** (2026-11-21) to the open questions are in SPLITSCREEN.md section 7: layouts customizable, the default
+- **His answers** (2026-11-21) to the open questions are in SPLITSCREEN_LOG.md section 7: layouts customizable, the default
   from the monitor's aspect; menus and pause options (coop's default: the menu pauses, seat 1 alone the full menu);
   autosave only; drop-in/out; a default controller layout with aim assist off by default; a VR host with flat seats,
   last. The branch merges into next once the join screen works and he has tried it. Effort left: 20-29 worker-days.
@@ -7516,7 +7516,7 @@ SelectSpawnPoint ... Host_Spawn_f".
 - **Corpses still the ranger** (found, not fixed: out of budget): every dead body is drawn as its owner's avatar
   (mpslide) only while he is dead; once he respawns, his body still lying is drawn as `player.mdl#rag` (one drawn copy
   per player: `addDolls` skips a body whose owner's living copy is drawn). Measured on a VR and a flat listen host with
-  a bot. The fix (doll slots) and the avatar's own ragdoll rig (vrbody.rig2) are planned in MP_PLAN.md, "Still the
+  a bot. The fix (doll slots) and the avatar's own ragdoll rig (vrbody.rig2) are planned in MP_PLAN_LOG.md, "Still the
   ranger after a respawn".
 - Checks: Dev and ThinLTO builds 0 warnings; mp_test suite --only mp_coop,mp_pickup,mp_rejoin,mp_dm: 12/0, 10/0,
   19/0, 27/0 (netsafe 14/0); dwell_maps.sh 28/0, dwgate 10/0. Not run: the whole mp suite, scenario_check (budget).
@@ -7538,7 +7538,7 @@ SelectSpawnPoint ... Host_Spawn_f".
   `avatar::forgetOther`); the ninth and farther are the ranger. The posed body's state (`avatar::poseOther`'s
   `others[]`, now `avatar::otherKeys` long) is keyed by the slot; calibration, look and armour by the owner; a doll has
   no torch, its power-up lights none. `mp_doll` lines carry `slot=`. `mp_deathbody` 23/0: after B respawns, A (the
-  host: doll slot 17) and B (a client: his own slot) still draw B's old body as B's build. MP_PLAN.md, "Still the
+  host: doll slot 17) and B (a client: his own slot) still draw B's old body as B's build. MP_PLAN_LOG.md, "Still the
   ranger after a respawn".
 - **The avatar's own ragdoll rig**: left as the plan in MP_PLAN.md (not built).
 ## reliefs: Dwell's and Quoth's reliefs made on the player's PC by Setup (DWELL.md 9.9, option A)
@@ -7581,7 +7581,7 @@ Branch `agent/reliefs`. His choice of 2026-11-21: PBRify's CC0 models as ONNX, r
   `com.meta.permission.FOCUSED_BODY_TRACKING` and the optional `com.oculus.software.body_tracking` feature;
   `vr_bodytrack_xr.cpp` asks for the grant on its own thread (Android only) before making the tracker. The headset
   (unworn) now makes the full-body tracker. PC unchanged.
-- The world's GPU cost and the culling audit: QUEST_OPTIMISATIONS.md 6zl (PVS, frustum, backface and the visibility mask work;
+- The world's GPU cost and the culling audit: QUEST_OPTIMISATIONS_LOG.md 6zl (PVS, frustum, backface and the visibility mask work;
   PBR costs nothing measurable; dynamic resolution sat at its floor in 86% of his e1m1 frames; the recorder's
   world_brush is the eye's whole main pass on a tiler).
 
@@ -7590,14 +7590,14 @@ Branch `agent/reliefs`. His choice of 2026-11-21: PBRify's CC0 models as ONNX, r
 - His 17:24 session by stretch (his console log dates the switches, cumulative): body off is the clearest gain (the
   spawn view's main pass -1.0 ms; GPU over budget 15% -> 6% over the stretch); the lights on the walls cost ~1.5-2 ms
   where they reach; the rig's lights alone nothing. Body tracking: the tracker was made while worn; the log can't tell
-  whether the elbows were tracked. QUEST_OPTIMISATIONS.md 6zm.
+  whether the elbows were tracked. QUEST_OPTIMISATIONS_LOG.md 6zm.
 - `vr_gl_world_dlmap` (default 0; Debug > Profiling and Memory, `vr_gl_world_dlmap_info`): the ES profile's dynamic
   lights added into the lightmap on the CPU once a frame and the world drawn without the lights' loop
   (`vr/vr_dlightmap.cpp`, hooked in `VR_WorldLightsCheck`). PC unchanged. Not yet measured on the headset (it was in the
   dark), not in the Quest preset.
 ## avatardoll: a dead player's ragdoll is his avatar's own body (avatardoll, 2026-11-21, `agent/avatardoll`)
 
-His words: "Yes [build it]. The ragdoll should match the player's customisation, size, etc." (MP_PLAN.md, "Still the
+His words: "Yes [build it]. The ragdoll should match the player's customisation, size, etc." (MP_PLAN_LOG.md, "Still the
 ranger after a respawn": the plan, and "Built (avatardoll)": the design as built.)
 
 - **What it is.** The body QC vr_deathdoll.qc makes is no longer `progs/player.mdl`: `VR_DeathDoll_Avatar` asks the
@@ -8056,7 +8056,7 @@ softlock in kellbase1 at (-8, -959.8, 664.1).
   tiler's timers measure the whole binned pass). PC: 0.07 ms a pass, the eyes on/off within 0.02 ms.
 - **Inside its shader** (pitch 70, 0.7, `vr_gles_define` early-return probes): texture 0.6, look (skin tone, wounds,
   dents) 0.15, **light ~4 ms** (per-pixel dynamic lights on models 1.85 with his `vr_dlight_models 1`: the rig's two
-  lights reach every body pixel; the own light's ambient and bumps 0.9), tail 0.85. Details: QUEST_OPTIMISATIONS.md 6zo.
+  lights reach every body pixel; the own light's ambient and bumps 0.9), tail 0.85. Details: QUEST_OPTIMISATIONS_LOG.md 6zo.
 - **`vr_debug_head_pose`** (new, 0; Debug > Profiling and Memory > Pose the Head, with `vr_debug_head_pitch` 0 and
   `vr_debug_hands_front` 0; OpenXR only): the rendered head set level at the pitch, 1.65 m high, the hands in front at
   the waist; the layers keep the runtime's poses. An unworn headset draws a worn view (`scratch/c5d_ab.sh`).
@@ -8071,7 +8071,7 @@ softlock in kellbase1 at (-8, -959.8, 664.1).
   vertex light), only with no dynamic occlusion and no shadowed lights. The look holds (PC `-glescompat` 0.5% of
   pixels over 8 levels; Quest eyeshots at pitch 35 and 70 alike).
 - **Slower on the Quest 3** (posed head, 0.7, span): pitch 35 8.09 -> 11.24 ms (body off 7.35), pitch 70 13.31 -> 16.80
-  (off 6.68): the vertex shader's loop over every light, per bin. So 0, a probe. QUEST_OPTIMISATIONS.md 6zp has the next road
+  (off 6.68): the vertex shader's loop over every light, per bin. So 0, a probe. QUEST_OPTIMISATIONS_LOG.md 6zp has the next road
   (the dynamic lights compiled out of the body's form, Quake's flat add on the CPU).
 - The perf trace's forms list names it ("body"); the batches' form is printed by `vr_gl_passes`.
 
@@ -8354,7 +8354,7 @@ hitscan's always did.
   view, and each of its pixels runs the models' whole shader (~3-4 ns a pixel on the Quest 3, the world ~1-2; its light
   ~4 of ~5 ms at pitch 70). Already in place, so not the cause: drawn before the world (`vr_alias_player_first`) with a
   depth pre-pass (no overdraw inside it); fixed foveation does not reach it (`vr_xr_foveation` 0 and guarded, and the
-  runtime foveates only the swapchain images, not our scene targets). QUEST_OPTIMISATIONS.md 6zq.
+  runtime foveates only the swapchain images, not our scene targets). QUEST_OPTIMISATIONS_LOG.md 6zq.
 - **`vr_gl_alias_body 2`** (Debug > Tunables > "Body Lighting (Quest)" > "Quake's Way"; ES only; default 0 until timed):
   the body's dynamic lights added to its light on the CPU once a frame (`r_alias.c` `R_AliasLightFinishBody`, each as
   the per-pixel loop gives its origin: `VR_DlightFlatLit`), its form with only the ambient cube at its vertices
@@ -8859,7 +8859,7 @@ ROPES.md "Multiplayer", "Tests", "Known limits".
 
 ## split6: splitscreen phase 6, the loopback grown to 4, the seat loop, server slots (split6, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 14 (seats 2-4 join a running coop or deathmatch game by `seat_join <pad>` or the
+What it does: SPLITSCREEN_LOG.md section 14 (seats 2-4 join a running coop or deathmatch game by `seat_join <pad>` or the
 Debug menu's Network page, take free server slots as network players do, play headless until phase 7, leave and come
 back by name; while more than one seat plays only the level-start coop autosave saves).
 
@@ -8919,7 +8919,7 @@ shove, climb...) and propose a key or leave it VR-only."
 
 ## split7: splitscreen phase 7 part 1, each seat drawn in its tile (split7, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 15 (in flatscreen play every seat in play drawn in its tile, laid out by
+What it does: SPLITSCREEN_LOG.md section 15 (in flatscreen play every seat in play drawn in its tile, laid out by
 `scr_splitlayout`, default 0 from the window's aspect; each seat's view, view model, hands and classic HUD from its own
 client world; one seat drawn exactly as before).
 
@@ -8938,7 +8938,7 @@ client world; one seat drawn exactly as before).
   (above). Dev and ThinLTO 0 warnings, QC 0 warnings.
 - **Not run this round** (budget): the other flat suites and the rest of the MP suite (their code is untouched with one
   seat: the one-seat frame takes the same calls).
-- **Left of phase 7** (3-4 days, SPLITSCREEN.md section 15): each seat's own particles and effects, the drawn body and
+- **Left of phase 7** (3-4 days, SPLITSCREEN_LOG.md section 15): each seat's own particles and effects, the drawn body and
   climbing's pins per seat, other players' copies posed once per frame, the visor per seat, shadow and portal caches per
   view checked.
 - In VR (the author): nothing changes (a headset draws seat 1 alone). Flatscreen with seats (`seat_mockpad 0 1;
@@ -9029,7 +9029,7 @@ client world; one seat drawn exactly as before).
 
 ## split7b: splitscreen phase 7 part 2, each seat's body, pins and effects (split7b, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 16. Items 1-2 of the brief's 4 done; 3 (sounds per seat listener) and 4 (the visor
+What it does: SPLITSCREEN_LOG.md section 16. Items 1-2 of the brief's 4 done; 3 (sounds per seat listener) and 4 (the visor
 per seat, flat TAA per tile) left for a part 3 (budget).
 
 - **The drawn body per seat**: vr_avatar's posed-body globals are the current seat's; `seat::makeCurrent` calls
@@ -9052,7 +9052,7 @@ per seat, flat TAA per tile) left for a part 3 (budget).
   failed; MP chunk on `qbase.8`: netsafe 14/0, coop 12/0, campaign_listen 18/0, flow 17/0, dm 27/0, adspose 12/0, and
   adspose three more times 12/0 each (part 1's 6/1 "A never put at" not seen again in 4 runs). Dev and ThinLTO 0
   warnings, QC 0 warnings.
-- **Left of phase 7**: SPLITSCREEN.md section 16's list (the other ~20 Quake VR effect spawners not fed once yet; sounds
+- **Left of phase 7**: SPLITSCREEN_LOG.md section 16's list (the other ~20 Quake VR effect spawners not fed once yet; sounds
   per seat listener; the visor per seat and flat TAA per tile; the shadow and portal caches with several views; the
   torch lights per seat on a map with torches by the start).
 - In VR (the author): nothing changes (one seat). Flatscreen with seats (`seat_mockpad 0 1; seat_join 0` in a coop
@@ -9083,7 +9083,7 @@ All three were the tests, not the game; no player-facing change.
 
 ## split7c: splitscreen phase 7 part 3, sounds per seat, the effects' spawners, the visor per tile (split7c, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 17. Phase 7 is done; its leftovers are phase 8 (re-scoped: the listeners came
+What it does: SPLITSCREEN_LOG.md section 17. Phase 7 is done; its leftovers are phase 8 (re-scoped: the listeners came
 into this part).
 
 - **Sounds per seat listener** (snd_dma.c): seats in tiles, each drawn seat's eye a listener (`CL_SeatListeners`); a
@@ -9108,7 +9108,7 @@ into this part).
 
 ## split8: splitscreen phase 8, the shared memories fed once, muffling per seat, shadows per seat's pass (split8, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 18 (the phase table and the effort left updated: next phase 9, the menus per
+What it does: SPLITSCREEN_LOG.md section 18 (the phase table and the effort left updated: next phase 9, the menus per
 seat; phase 10's join screen is the one he tries before the merge into next).
 
 - **A repeat known as its parse begins** (`CL_SeatFxBegin` looks ahead for an event another drawn seat fed this frame;
@@ -9178,7 +9178,7 @@ seat; phase 10's join screen is the one he tries before the merge into next).
 
 ## split9: splitscreen phase 9, menus and console per seat (split9, 2026-11-22, `agent/split`)
 
-What it does: SPLITSCREEN.md section 19 (the phase table and the effort left updated: next phase 10, the join screen
+What it does: SPLITSCREEN_LOG.md section 19 (the phase table and the effort left updated: next phase 10, the join screen
 he tries before the merge into next). His answer followed: by default only seat 1 opens the full menu and the menu
 pauses coop; both customizable.
 
@@ -9288,7 +9288,7 @@ ROPES.md "Tests", "Known limits". His words: chains work well, minor adjustments
 - **Tests**: `Misc/quakevr/split_join_test.sh` (new; `vr_split_join_test <2-4> <coop|dm>`): 2 coop 19/0, 3 dm 20/0,
   4 coop 21/0, 4 dm 21/0 (pictures `qvr-kit/scratch/split10_<n><mode>.png`: the screen, then the tiles).
   vr_seat_test 70/0, seat_play_test.sh 55/0, seat_render_test.sh 156/0, seat_menu_test.sh 62/0; scenario_check 195 run,
-  0 failed; all 52 flat suites (below). How to try it: SPLITSCREEN.md section 20.
+  0 failed; all 52 flat suites (below). How to try it: SPLITSCREEN_LOG.md section 20.
 - **The test baseline**: the tree now runs from `Misc/quakevr/test_baseline.cfg` (copied to `quakevr/ironwail.cfg` and
   `.baseline`). Of split9's 11 failing flat suites, 10 still fail on the branch and the same, to the unit, on plain
   origin/next (93ad80d48, built and run in this tree): flat_fling, flatads 6/1, flateject 16/1, flatfix 15/4, flatfx 8/2,
@@ -9735,7 +9735,7 @@ His notes vrropes_2026-11-22_15-43-18, 15-43-56, 15-45-10, 15-48-30 ("Climbing r
 
 ## pcopt: the Quest optimisations tried on PC; close-up blood in Standalone (branch agent/questmerge, 2026-11-22)
 
-**The A/B** (QUEST_OPTIMISATIONS.md "PC results" has the table): the ES-only program forms got a PC switch,
+**The A/B** (QUEST_OPTIMISATIONS_LOG.md "PC results" has the table): the ES-only program forms got a PC switch,
 **`vr_gl_pc_forms`** (tunable, 0; Debug > Tunables "Quest Shader Forms on PC"; bits 1 models' plain/gore/skin forms,
 2 plain lights' loop, 4 unlit world and its split by surface (the split from the next map), 8 lite world). Under the ES
 profile nothing changes (`VR_GLLiteForms` gives every part; `VR_GLESWorldLite` masks the PC's bits; the unlit world's
@@ -9823,7 +9823,7 @@ model changes.
   drop, force grab, flashlight, punch, the left hand on LT) where seat 1's copied bindings leave a button free or as the
   VR controllers'; `flatplay::seatFrame` steps each controller seat's flat keys (only seat 1's ran); the look stick moves
   the holster menu's cursor. Keyboard-only still: leans, lie down, shove, quick grenade, bullet time, next ammo, gear
-  lights, push-to-talk, fly camera, toolgun keys (SPLITSCREEN.md section 21 has the list).
+  lights, push-to-talk, fly camera, toolgun keys (SPLITSCREEN_LOG.md section 21 has the list).
 - **Hot-join from a pad**: a pad that left drives no seat; a free pad's Start or A joins a running local game directly
   (no menu, the press opens nothing); no key repeat for pads no seat polls (a held Start's repeat opened the seat menu
   as the join screen shut); join screen: Y/Tab shows the layout, help lines for drop-in.
@@ -9833,7 +9833,7 @@ model changes.
   the bug; with the three fixes reverted the three new checks fail), seat_menu_test.sh 62/0 (its and seat_play's "pad
   back to seat 1" now "drives no seat"); smoke e1m1 VR mock and flat. Pictures `qvr-kit/scratch/split11_join_<n><mode>.png`,
   `split11_render_<n>seats.png` (normal, then every flash on).
-- In VR (the author): nothing changes. Flatscreen with a controller: SPLITSCREEN.md section 21, "How to try it".
+- In VR (the author): nothing changes. Flatscreen with a controller: SPLITSCREEN_LOG.md section 21, "How to try it".
 ## buildaudit: build-speed audit; process starts are the cost (agent/buildaudit, 2026-11-22)
 
 Full write-up: `BUILD_SPEED.md` (measurements, top TUs and headers, what landed, what's proposed).
@@ -10185,7 +10185,7 @@ Runs on origin/next 2de8233f1 (Release no-LTO, the shipped-defaults baseline). M
   probes, stereo/foveation, Android; the seat files moved to Zancle). seat_render_test 200/0 right after.
 - Fixed: the level-exit crash (every seat's client world cleared with the hunk), seat 1's doubled sighted mouse (r_refdef
   each seat's), ragdolls/rigged enemies per seat (swap lists), obituaries (fallback line, broadcasts once to the local
-  seats), mock pads over a plugged-in controller. Details and how to try: SPLITSCREEN.md section 22.
+  seats), mock pads over a plugged-in controller. Details and how to try: SPLITSCREEN_LOG.md section 22.
 - Not fixed: items 1-2 of his try (seat 1's hands seen at seat 2's hands; seat 2's ghost gun and alternating ammo
   screen). Likely the same family (a shared per-entity or per-frame record of the hands / held weapon / ammo screen,
   written by each seat's pass): `vr_view_internal.hpp`'s `inline Entities entities` and `rigHands` (one set of view
@@ -10313,7 +10313,7 @@ Runs on origin/next 27fce84a7 (Release no-LTO, the shipped-defaults baseline). M
 - Fixed split12's items 1-2: the view's drawn state (view entities, rigged hands, eases, once-a-frame guards, 39
   variables) moved into `SeatView`, each seat's (`seat::Part::View`; a scripted rename to accessors,
   scratch/split13_seatview.py); queued 3D texts drawn in their own seat's pass. Root cause: each seat's move sent its
-  hands from the one shared set, so both sent seat 2's. Details: SPLITSCREEN.md section 23.
+  hands from the one shared set, so both sent seat 2's. Details: SPLITSCREEN_LOG.md section 23.
 - Tests: seat_render_test.sh 255/0 (2, 3, 4 seats, torches; Step::Hands new: own hands/gun once, no foreign or ghost,
   ammo screen on its gun same text 8/8 frames, avatar hands 1-6 units from the other seat's own vs ~100 with the bug).
   Not run with the fix reverted (the refactor is not a one-line revert). The anim/ragdoll test is written but not
@@ -10861,7 +10861,7 @@ His ask: could the debug-type APK cost performance; a release build for the next
 
 Follows "questgore". Headset over USB (his OK), asleep with the home shell in front before each launch; this branch's
 APK signed with the quest tree's debug key (`adb install -r`, never an uninstall) and its test progs.dat; at the end
-beta2's re-signed APK and the shipped progs.dat (md5 8a409520...) put back. QUEST_OPTIMISATIONS.md "Quest gib fight"
+beta2's re-signed APK and the shipped progs.dat (md5 8a409520...) put back. QUEST_OPTIMISATIONS_LOG.md "Quest gib fight"
 has the table.
 - **The costs** (GPU ms, both eyes, 0.65 fixed): base 15.8 (21% of frames late); the world ~8 (`r_drawworld 0`: 7.8),
   your own rig ~2.5 (body, hands, held guns, gear hidden: 13.3), the gore ~1.9 (gibs, heads, limbs: 13.9), dropped
@@ -10933,7 +10933,7 @@ to cap; the lighting cost was elsewhere:
   `QVR_PROBE_OLDPOW`, `OLDDECAL`, `PERMONE` (the permanent layer's single read; not measured), `MPNOWORLD`, `MPNOALIAS`.
 - **Headset** (Quest 3, frozen e1m1 gib fight, 0.65 fixed, seeds, 240-frame parts interleaved, 3 launches; GPU median):
   his config (retro off) 13.3-14.1 ms; retro on with the twin 28.9, with the old lit program 39.1 (-10.2); pow and
-  decal loads -0.1 (retro off) / -0.8 (retro on); mediump 17.2 vs 14.1. Table: QUEST_OPTIMISATIONS.md "Quest gib fight".
+  decal loads -0.1 (retro off) / -0.8 (retro on); mediump 17.2 vs 14.1. Table: QUEST_OPTIMISATIONS_LOG.md "Quest gib fight".
   No headset pictures: the game's eyeshots folder can't be read over adb (permission denied); the twin is the unlit
   world's own look (the dynamic lights from the light texture), the pow and the loads exact.
 - PC: `-glescompat` Standalone gib fight draws "world unlit decal retro", 0 shader errors (mediump 0 and 1).
@@ -11077,7 +11077,7 @@ Follows "questperf" and the shader review (its model items 2 and 5). Built and c
 `vr_standalone_preset 0`), then on the Quest 3 over USB (his OK; one block, 4 launches, home shell in front before
 each; this branch's APK with the quest tree's key and test progs.dat; beta2's re-signed APK and the shipped progs.dat,
 md5 8a409520..., put back). All headset parts with `vr_retro 0; vr_retrolight 0` (qworld's new Standalone baseline)
-and fixed seeds. QUEST_OPTIMISATIONS.md "Quest gib fight" has the rows.
+and fixed seeds. QUEST_OPTIMISATIONS_LOG.md "Quest gib fight" has the rows.
 - **Fight floor** (`vr_dynres_min_fight`, default 0, Standalone Q3 72 Hz 0.55, the other two 0;
   `vr_dynres_fight_frames` 36; VR Settings > Graphics, Advanced: Dynamic Lowest in Fights): dynres keeps
   `vr_dynres_min` (0.65) until the eyes have been over the budget at that floor for 36 frames (a frame under takes 4
@@ -11273,7 +11273,7 @@ Follows "flatwheel"'s noticed item (the nailgun put into a holster by the wheel 
 ## qcpu: where a big fight's CPU goes; findradiusmoving's sort cut (agent/qcpu, 2026-11-23)
 
 Profiling of qcombined's CPU-bound scenes (48 monsters on vrfiringrange, the live e1m1 fight) on PC VR mock, PC flat
-and the Quest 3; table and top 10s in QUEST_OPTIMISATIONS.md "CPU in fights".
+and the Quest 3; table and top 10s in QUEST_OPTIMISATIONS_LOG.md "CPU in fights".
 - **Where it goes:** QuakeC is the biggest single cost (PC 1.2-1.7 ms; on the Quest most of SV_Physics' 8.6-10.5),
   two thirds of it the armed humanoids' weapon props every frame (VR_AG_PropThink: the pose 0.59 ms, the shot and throw
   scans 0.30, the parry 0.16 on PC). Then alias set-up (PC 1.07, Quest 4.0), the view entities, the armed arms' relink
@@ -11364,7 +11364,7 @@ His decision 2026-11-23 (follows "weaponfx" item 9's open point): the bolt start
 Follows questperf, qworld, qtune, qfov. Measuring only (no code). `next` at 7df6f7ec8's APK (the quest tree's debug key,
 `install -r`) and test progs, the preset as a new player gets it (`resetcfg; vr_standalone_preset 0`); one headset block
 13:58-14:23, 5 launches, then beta2's re-signed APK and the shipped progs.dat (md5 8a409520...) put back. Table and
-details: QUEST_OPTIMISATIONS.md "Standalone status, 2026-11-23".
+details: QUEST_OPTIMISATIONS_LOG.md "Standalone status, 2026-11-23".
 - **Hold 72 Hz:** e2m2 with all 48 monsters awake (dynres 0.65-0.9, 0.2% missed) and the hub (11.4 ms, but only at
   the 0.55 fight floor: the floor opens there without a fight).
 - **Miss, GPU:** the frozen close-up gib fight: 0.65 fixed 17.9 ms (35% missed); dynres as shipped sits at 0.55, 14.8
@@ -12628,7 +12628,7 @@ the saved config keeps it, Right-handed clears it. Installer manifest (help text
   `WeaponWheel` (drawn in each seat's pass), `ClimbRope` (the let-go pass); twohand's blade fingers/down into `TwoHand`;
   view_hands' blade blend and rope grasp key into `ViewHands`; new `keydown`/`keybindings`/`in_jump` reads go through the
   seat (button swap, message tokens, throw key). Headset/game-folder/scratch state marked seat-shared; next's renderer,
-  diagnostic and test globals accepted into the allowlist. Details: SPLITSCREEN.md section 24.
+  diagnostic and test globals accepted into the allowlist. Details: SPLITSCREEN_LOG.md section 24.
 - Tests: seat_render_test.sh 255/0, seat_play_test.sh 63/0, vr_seat_test 70/0, split_join_test.sh 113/0 (all as
   split13), flat smoke on e1m1 clean, mp_coop 12/0, checklist_tests_check 90/0, checklist_fold_check 33/0,
   scenario_check 179/181 (the 2 Quoth kellbase scenes: the kit base has no kellbase1.bsp; not the merge's).
