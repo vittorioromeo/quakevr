@@ -390,6 +390,45 @@ channel values in a small area, so use the settled hashes for repeatable compari
 `vr_brush_light check` comparison against the surrounding world still reports 80 visibly different points
 on vrstart and zero on e1m1, the same on both builds.
 
+### Rocket impact to the first frame with the cut (2026-12-31)
+
+The local server creates hidden pieces after the frame's regular brush upload. Post their light layouts
+as soon as the batch is made, so the next upload can use them. If a job is still running, the normal
+upload path picks up the remaining work. Both the upload and brush creation budgets stay in effect.
+
+Gather the cut and its neighbours at the same brush revision, then run the cut and merge in sequence
+on the pool. The commit still checks for intervening edits. After the cut, publish group draw commands
+in the same frame if every affected slot is current. Pending uploads still use the regular path. Once
+rubble has been thrown, start the next queued promotion in that tick. Saves still flush in order.
+
+Compared with the destruction code at `65931841ff`, Windows Release without LTO, drawn mock, 256-pixel
+eyes, fixed frames, six runs per build in three ABBA blocks. Use the rocket lighting procedure above with
+`perf rocket` on a fresh e1m1 first, then `ten` and `triple`. Each shot starts at the blast's enqueue time.
+The standard `perfcheck` timer ends at cut commit. For this comparison a temporary timer on both builds
+continued to `VR_HostFrameEnd` after the cut and after the dirty brush groups had their commands written.
+That took one extra frame for all 84 baseline cuts and zero for all 84 optimized cuts. This measures the
+local render submission path. Headset presentation, network latency and rocket flight time are excluded.
+
+Medians in milliseconds. The burst mean includes queueing for each wall. Frame counts include the impact
+tick and the extra draw frame when needed. The last column measures CPU work within individual carve frames.
+
+| Workload | First hole before / after | Mean per impact | Last hole | Frames to last hole | Carve p99 |
+|---|---:|---:|---:|---:|---:|
+| e1m1, one rocket | 29.39 / 16.34 | 29.39 / 16.34 | 29.39 / 16.34 | 12 / 7 | 0.400 / 0.370 |
+| e1m1, ten rockets | 44.49 / 25.74 | 209.08 / 131.14 | 365.51 / 240.08 | 106 / 63 | 0.548 / 0.472 |
+| vrstart, three rockets | 54.17 / 32.76 | 115.49 / 74.09 | 181.68 / 121.21 | 38 / 24 | 1.058 / 0.998 |
+
+All timed runs produced the same geometry per case. The single rocket made ten brushes with hash
+`5c0cb4b8c208fbb1`. Both bursts matched the earlier counts and hashes. Separate saves matched every
+`// qvrb` and `// qvrgeo` line byte for byte for all three cases and the 40-sphere drill sweep.
+The three rocket cases also matched on brush lighting and directions, world samples and model light grids.
+Rebaking all 325 brushes changed zero lights.
+
+Separate frame captures of `vr_geomodx_test blastat 0` from `view 0` on e1m1 showed the crater five
+frames earlier. The first 480-frame screenshot pair differed near the impact. With the server, particle
+and map seeds fixed at 7, TAA off and 900 frames to settle, both the normal and lightmap views matched
+byte for byte in two runs per build.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

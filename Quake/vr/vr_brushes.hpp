@@ -162,6 +162,10 @@ void show(int id);
 // geomodquest: whether brush `id`'s slot holds its model (a hidden one's light is laid out on the job pool and its slot
 // written over the frames: shown only once ready, so never drawn from nothing); true when nothing is drawn here.
 [[nodiscard]] bool ready(int id);
+// Start the hidden pieces' layouts while this frame renders. Only writeSlots can publish them.
+void startHiddenLayouts();
+// Publish the cut's draw commands before rendering if all its slots are already uploaded.
+void publishReadyGroups();
 // Every brush's light and slot made now (the pool's layouts waited for): a save's flush, a wait that went on too long.
 void settle();
 // ... only these brushes' (geomodcutpool: a crater's pieces waited for too long; the others' left to the frames).

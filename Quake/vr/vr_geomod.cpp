@@ -1921,6 +1921,10 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             return false;
         }
     }
+    if (createdAny && budgetMs < 1e9)
+    {
+        brushes::startHiddenLayouts();
+    }
     // Don't pile GroupBatch/brushes::show + syncHull onto the same tick if creating the final pieces already used the
     // frame budget, and don't block the main thread waiting on the background postCarved hull job.
     if (budgetMs < 1e9 && ((createdAny && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs) || !hull::carvedReady()))

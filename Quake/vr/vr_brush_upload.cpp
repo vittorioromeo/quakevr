@@ -408,6 +408,29 @@ void forEachLive(F&& f)
     return !e.hidden && !e.staged;
 }
 
+// The server creates a crater's pieces after this frame's writeSlots. Give the pool the rest of the frame
+// to lay them out. Leave an existing batch alone and let writeSlots retry any work still due next frame.
+void postHiddenLayouts()
+{
+    if (layJob.job.valid())
+    {
+        return;
+    }
+    QVR_CARVE_PERF(Light);
+    za::Vector<Entry*> later;
+    forEachLive([&](Entry& e)
+    {
+        if (!shown(e) && e.dirty && e.layKey == 0 && needsLight(e) && !layFromWorld(e))
+        {
+            later.pushBack(&e);
+        }
+    });
+    if (!later.empty())
+    {
+        postLayouts(later);
+    }
+}
+
 // The slots of the brushes made or changed written (brushes::updateView; `settle`: all of them now, the pool's layouts
 // waited for). A shown brush is never drawn from nothing: its light laid out at once (on the pool, waited for) and its
 // slot written this frame. One not shown yet (a crater's hidden pieces, a swap's staged ones) has its light laid out
@@ -1413,7 +1436,8 @@ void registerUploads(const SurfaceView& surfaces)
             installed,
             [](detail::Entry& e) { upload(e.slot, &e); },
             writeSlots,
-            writeNow});
+            writeNow,
+            postHiddenLayouts});
     Cmd_AddCommand("vr_brush_light", light_f);
     Cmd_AddCommand("vr_brush_lights", lights_f);
     Cmd_AddCommand("vr_brush_rebake", rebake_f);

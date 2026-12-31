@@ -222,11 +222,34 @@ int available()
 {
     return reserveHere() ? R_RuntimeBrushReserve()->slots : -1;
 }
-void submitGroups()
+void submitGroups(bool readyOnly = false)
 {
     // Write dirty groups in the same frame as the corresponding slots.
     if (!prepareGroups() || !reserveHere())
         return;
+    // A cut usually installs staged pieces whose slots are already written. A stale swap or an
+    // unrelated edit may still need uploads. Keep the old commands in that case until writeSlots.
+    if (readyOnly)
+    {
+        if (gpu.uploadAll)
+        {
+            return;
+        }
+        for (const auto& g : liveBrushes.groups)
+        {
+            if (g && g->cmdDirty)
+            {
+                for (const int id : g->parts)
+                {
+                    const Entry* e = entryOf(id);
+                    if (!e || e->slot < 0 || e->uploaded != e->revision)
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+    }
     for (auto& g : liveBrushes.groups)
     {
         if (g && g->cmdDirty)
@@ -345,7 +368,7 @@ Slots registerSlots()
     Cmd_AddCommand("vr_brush_grow", grow_f);
     Cmd_AddCommand("vr_lightmap_check", R_LightmapCheck_f);
     Cmd_AddCommand("vr_brush_regions", R_WorldIndexRegions_f);
-    return {maxSlots, available, grow, stats, bindGroupDraw, freeRun};
+    return {maxSlots, available, grow, stats, bindGroupDraw, freeRun, [] { submitGroups(true); }};
 }
 } // namespace qvr::brushview
 extern "C" int VR_RuntimeBrushSlots(void)

@@ -1148,6 +1148,22 @@ bool ready(int id)
     return !e || e->slot < 0 || !drawing() || e->uploaded == e->revision;
 }
 
+void startHiddenLayouts()
+{
+    if (drawing())
+    {
+        uploads.get()->startHiddenLayouts();
+    }
+}
+
+void publishReadyGroups()
+{
+    if (const auto* view = uploads.get())
+    {
+        view->slots.publishReadyGroups();
+    }
+}
+
 void settle()
 {
     if (!drawing())
@@ -1594,6 +1610,10 @@ bool swapPrepare(Swap& s, double budgetMs)
     {
         s.aheadTried = true;
         aheadStart(s); // (carvefast4: its groups' models merged on the pool from here)
+        if (budgetMs < 1e9)
+        {
+            startHiddenLayouts();
+        }
     }
     bool done = true;
     for (const za::U32 key : s.keys)

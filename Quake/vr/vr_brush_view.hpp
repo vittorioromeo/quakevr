@@ -38,6 +38,7 @@ struct Slots
     void (*stats)(brushes::ReserveStats&);
     void (*bind)(brushes::detail::Group&);
     void (*retire)(brushes::detail::Group&);
+    void (*publishReadyGroups)();
 };
 Slots registerSlots();
 struct SurfaceView
@@ -62,6 +63,7 @@ struct Uploads
     void (*removed)(brushes::detail::Entry&);
     void (*writeSlots)(bool all, bool settle);
     void (*writeNow)(const za::Vector<brushes::detail::Entry*>& list);
+    void (*startHiddenLayouts)();
 };
 void            attach(const Uploads& uploads);
 void            registerUploads(const SurfaceView& surfaces);

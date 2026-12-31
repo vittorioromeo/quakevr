@@ -98,7 +98,7 @@ int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fac
 [[nodiscard]] Plan sphere(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
 Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
 
-// Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
+// Once a server frame (VR_ServerFrameEnd): advance one step. After rubble, start the next queued promotion.
 void serverFrame();
 // Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();
@@ -107,7 +107,7 @@ void flush();
 void shutdown();
 // Craters queued, not done yet (the perf test waits on none).
 [[nodiscard]] int pending();
-// The first queued crater's step (0 Stage .. 5 Settle: vr_blastcarve.cpp's Step); -1: none queued (the save test's).
+// The first queued crater's step (0 Stage .. 4 Rubble: vr_blastcarve.cpp's Step); -1: none queued (the save test's).
 [[nodiscard]] int pendingStep();
 
 struct Stats

@@ -103,7 +103,7 @@ struct MergeWork
     za::Vector<carveislands::Found::Note> islandNotes; // (every island found: `developer`'s lines at the commit)
 };
 
-// A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
+// A crater's steps, one per frame (geomodperf3: the heavy parts on the job pool, the frames going on; the
 // brushes made a budget a frame, hidden until all are, then shown at once: vr_geomod.hpp advance).
 enum class Step : int
 {
@@ -125,13 +125,10 @@ struct Request
 // Only the active job needs scratch storage and a stable address for its worker.
 struct Pending : Request
 {
-    Step            step{Step::Stage};
-    char            rubbleTexture[16]{};
-    MergeWork       merge;
-    deform::CutWork cut;
-    // carvefast6, the cut's step: 0 the pieces round the cut not gathered yet, 1 gathered (the cut's solve under way),
-    // 2 their merge with the cut's pieces started (the pool's, after the cut's solve)
-    int                settle{0};
+    Step               step{Step::Stage};
+    char               rubbleTexture[16]{};
+    MergeWork          merge;
+    deform::CutWork    cut;
     jobs::Future<void> job; // the pool's part of the step under way (it holds pointers into this: never moved)
 };
 
@@ -1076,13 +1073,23 @@ void startCut(Pending& job)
         pickTexture(job.p, job.rubbleTexture);
     }
     deform::cutGather(job.p.shape, job.cut);
-    deform::CutWork*                      w      = &job.cut;
-    const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
-    job.settle                                   = 0;
-    job.job                                      = jobs::async([w, facets]
+    // Both gathers read the same brush revision. Run the dependent solves in order on one worker
+    // without waiting for the next server tick between them. settleSwap still checks both revisions.
     {
-        const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
-        deform::cutSolve(*facets, *w); // (carvefast6: its pieces' models built once they are merged: settleSolve)
+        QVR_CARVE_PERF(Merge);
+        settleGather(job.p.shape, job.cut, job.merge);
+    }
+    deform::CutWork*                      w      = &job.cut;
+    MergeWork*                            m      = &job.merge;
+    const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
+    job.job                                      = jobs::async([w, m, facets]
+    {
+        {
+            const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
+            deform::cutSolve(*facets, *w);
+        }
+        const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
+        settleSolve(*facets, *w, *m);
     });
 }
 
@@ -1169,32 +1176,6 @@ bool step(Pending& job)
         }
         case Step::Cut:
         {
-            if (job.settle < 2)
-            {
-                // carvefast6: while the pool solves the cut, the pieces round it are gathered (a frame after the cut's
-                // own gather: not in the merge's commit frame); once the cut is solved, their merge with its pieces
-                // starts.
-                if (job.settle == 0)
-                {
-                    QVR_CARVE_PERF(Merge);
-                    settleGather(job.p.shape, job.cut, job.merge);
-                    job.settle = 1;
-                }
-                if (!state.flush && !job.job.ready())
-                {
-                    return false;
-                }
-                job.job.wait();
-                const deform::CutWork*                c      = &job.cut;
-                MergeWork*                            m      = &job.merge;
-                const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
-                job.job                                      = jobs::async([c, m, facets]
-                {
-                    const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
-                    settleSolve(*facets, *c, *m);
-                });
-                job.settle                                   = 2;
-            }
             if (!poolDone(job))
             {
                 return false;
@@ -1226,7 +1207,6 @@ bool step(Pending& job)
                     cut = settleCommit(job.p.shape, job.p.facets, job.cut, job.merge, made, fewer);
                 }
             }
-            job.settle = 0;
             noteMs(state.stats.cutMs, took());
             if (made < 0)
             {
@@ -1236,6 +1216,11 @@ bool step(Pending& job)
             if (cut == 0)
             {
                 return true; // nothing breakable reached (bedrock only)
+            }
+            if (!state.flush)
+            {
+                QVR_CARVE_PERF(Upload);
+                brushes::publishReadyGroups();
             }
             ++state.stats.carved;
             state.stats.pieces += made - cut;
@@ -1576,14 +1561,21 @@ void serverFrame()
         return;
     }
     ++state.frame;
-    brushes::holdRebakes(true); // (carvefast: the brushes near it baked again once, at its end)
-    if (!state.active)
+    // Once rubble is out, the next crater can start its promotion job while this frame renders.
+    // Only overlap Rubble -> Stage, never two edits or a second preparation budget in one tick.
+    while (!state.queue.empty())
     {
-        state.active                         = za::makeUnique<Pending>();
-        static_cast<Request&>(*state.active) = ZA_MOVE(state.queue[state.head]);
-    }
-    if (step(*state.active))
-    {
+        brushes::holdRebakes(true);
+        if (!state.active)
+        {
+            state.active                         = za::makeUnique<Pending>();
+            static_cast<Request&>(*state.active) = ZA_MOVE(state.queue[state.head]);
+        }
+        const bool rubble = state.active->step == Step::Rubble;
+        if (!step(*state.active))
+        {
+            return;
+        }
         state.active = {};
         if (++state.head == state.queue.size())
         {
@@ -1596,6 +1588,10 @@ void serverFrame()
             state.head = 0;
         }
         brushes::holdRebakes(false);
+        if (!rubble || state.flush)
+        {
+            return;
+        }
     }
 }
 
