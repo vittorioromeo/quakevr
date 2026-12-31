@@ -79,7 +79,7 @@ static int		aliasnear; // QVR: the batch's VR_AliasNearEye flags (1 depth clamp,
 enum { ALIASBREAK_NONE, ALIASBREAK_FULL, ALIASBREAK_MODEL, ALIASBREAK_SKIN, ALIASBREAK_COLORS, ALIASBREAK_MIRROR,
 	ALIASBREAK_POSED, ALIASBREAK_PREPASS, ALIASBREAK_FORM, ALIASBREAK_NEAR, ALIASBREAK_PORTAL };
 static int aliasbatchbreak; // seat-shared: the batch being drawn's ALIASBREAK_* (one pass at a time)
-qboolean		r_alias_opaque_pass; // QVR: R_DrawEntitiesOnList's opaque pass is drawing (vr_debug_alias_first; questperf2) // seat-shared: a debug probe's pass flag
+qboolean		r_alias_opaque_pass; // QVR: R_DrawEntitiesOnList's opaque pass is drawing (vr_debug_alias_lrz; questperf2) // seat-shared: a debug probe's pass flag
 static int		aliasneeds; // QVR: the per-model features the batch's instances turn on (VR_AliasPlainNeeds: glprogs.alias_plain)
 // QVR: a shadow map's casters drawn once into all the light's faces they reach (R_DrawAliasModelsDepthLayered): the
 // faces of the entity being added (bit f: face f, its viewport f), NULL one face at a time (R_DrawAliasModelsDepth)
@@ -636,7 +636,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	int				formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 7 lean; ALIASVAR_* << 3)
 	int				draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int				lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
-	int				dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
+	int				dbglrz; // QVR: vr_debug_alias_lrz's bits (questperf2)
 	// QVR END
 
 	// QVR BEGIN: the pass that is open
@@ -672,27 +672,10 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	// QVR END
 	anim = R_AliasSkinAnim ();
 
-	// QVR BEGIN: questperf2's bisect of the opaque pass's batches (vr_debug_alias_first/_count/_probe_at, vr_debug_alias_lrz)
+	// QVR BEGIN: questperf2's probe of the opaque pass's batches (vr_debug_alias_lrz)
 	dbglrz = 0;
-	probeafter = 0;
 	if (r_alias_opaque_pass && !aliasdepth && !aliasxray && !showtris && ENTALPHA_OPAQUE (ibuf.ent->alpha))
-	{
-		if (!VR_DebugAliasBatchDrawn (&probeafter))
-		{
-			ibuf.count = 0;
-			if (probeafter)
-				VR_LrzProbe (8);
-			return;
-		}
 		dbglrz = VR_DebugAliasLrz ();
-		i = VR_DebugArmourBatch (ibuf.ent); // QVR (questspikes5): the armour's cost by kind (vr_debug_armour)
-		if (i < 0)
-		{
-			ibuf.count = 0;
-			return;
-		}
-		dbglrz |= i;
-	}
 	// QVR END
 
 	if (vr_profile_render == 2) // QVR (questopt5-8, vr_profile_detail 4): the batch's steps (R_FLUSH_STEP)
@@ -742,8 +725,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 					}
 		variant |= fb ? 0 : ALIASVAR_NOFB;
 		shaded.program = R_AliasForm (ibuf.ent, mode, poseverttype, variant, &settings, &formid);
-		if ((dbglrz & 128) && R_AliasFormsOn ()) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
-			shaded.program = QVK_ALIAS_MIN_AT (mode, poseverttype);
 	}
 	// QVR: the opaque ones write their motion vectors (vr/vr_temporal.cpp); without them their code is compiled out
 	if (!translucent && !aliasdepth && !aliasxray && !showtris && !(dbglrz & (4 | 32)) && v && v->motion.id && v->set.block[QVK_VB_TEMPORAL].size)
@@ -891,7 +872,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	qvk_constants (settings);
 	a.state = shaded;
 	R_AliasDrawSurfs (&a, mainhdr, translucent ? ALIASSKINS_ALL : ALIASSKINS_SOLID, !depthonly, showtris, anim);
-	if (dbglrz & 64) // QVR (questspikes5, vr_debug_armour 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
+	if (dbglrz & 64) // QVR (questspikes5, vr_debug_alias_lrz 64): drawn again, every pixel failing the depth test: its geometry's cost again, unshaded
 	{
 		if (shaded.flags & QVK_MOTION)
 		{
@@ -930,8 +911,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 	// QVR END
 	ibuf.count = 0;
-	if (probeafter) // QVR (questperf2)
-		VR_LrzProbe (8);
 }
 
 /*

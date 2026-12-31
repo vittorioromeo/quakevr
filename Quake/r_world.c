@@ -411,7 +411,6 @@ typedef struct bmodel_batch_s {
 	uint8_t		list;
 	bool		uncarved;		// this batch cannot reach any carved box
 	bool		solid;			// BL_OPAQUE: not a fence (vr_world_fragments counts these)
-	bool		noshade;		// only in the pre-pass (vr_debug_group_draw)
 	int			meshcmds;		// indirect commands sharing one wave mesh material, or 0 for ordinary draws
 	int			first, count;	// its calls
 	int			firstcmd;		// mesh: the first of meshcmds
@@ -445,7 +444,6 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	// what R_AddBModelPassCalls leaves out:
 	int						relief;		// 0 nothing, 1 what has no parallax relief, 2 what has it (R_PlanSolid)
 	int						part;		// 0 all, 1 unlit or unmarked, 2 lit or marked, 3 marked with hole tests
-	int						stage;		// VR_GroupDrawSkip's: 1 the depth pre-pass, 2 the shading
 	bool					prepass;	// the opaque solids' depth first
 	bool					split;		// drawn split by the relief
 	// on the GPU:
@@ -870,9 +868,6 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 		for (; i < to && ents[i]->model == model && !ents[i]->frame == !frame && bmodel_portal_counts[i] && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)
 			numinst += bmodel_portal_counts[i];
 
-		// QVR: vr_debug_group_draw
-		if (!isworld && VR_GroupDrawSkip (e, bplan.stage))
-			continue;
 		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
 		// its part of a split (bplan.part): by a mark on it, else by the lights
 		if (bplan.part && !isworld)
@@ -1096,41 +1091,10 @@ static void R_PlanTranslucent (int from, int to, bool sorted)
 	}
 }
 
-/*
-=============
-R_PlanGroupsPrepass -- QVR
-
-vr_debug_group_draw, and always on Android: the carved world's groups are left out of the depth pre-pass and not of the
-shading (or the other way round). The two then have different calls: a pre-pass of its own.
-=============
-*/
-static bool R_GroupsDiffer (int count)
-{
-	int i;
-	for (i = 0; i < count; i++)
-		if (bplan.ents[i] != &cl_entities[0] && !VR_GroupDrawSkip (bplan.ents[i], 1) != !VR_GroupDrawSkip (bplan.ents[i], 2))
-			return true;
-	return false;
-}
-
 static void R_PlanOpaque (int count)
 {
-	bplan.stage = 2;
 	bplan.prepass = !qvk_device ()->tiler || r_framedata.parallax2[3] > 0.f;
-	if (bplan.prepass && R_GroupsDiffer (count))
-	{
-		int i;
-		bplan.stage = 1;
-		R_PlanSolid (count);
-		for (i = 0; i < bplan.numbatches; i++)
-			bplan.batches[i].noshade = true;
-		bplan.stage = 2;
-		bplan.prepass = false;
-		R_PlanSolid (count);
-		bplan.prepass = true;
-	}
-	else
-		R_PlanSolid (count);
+	R_PlanSolid (count);
 	R_PlanFences (count);
 }
 
@@ -1335,7 +1299,7 @@ static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list,
 	{
 		const bmodel_batch_t *b = &bplan.batches[i];
 		qvk_state state = b->state;
-		if (b->list != list || b->solid != solid || b->noshade)
+		if (b->list != list || b->solid != solid)
 			continue;
 		// The pre-pass has its depth: a program that can discard and writes depth is tested late, and shades hidden pixels again
 		// (up to a quarter more in Arcane Dimensions). Not so for the parallax's own depths, which are deeper than the pre-pass's.

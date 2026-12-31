@@ -1515,6 +1515,13 @@ constexpr const char* retiredCvars[] = {
     // 2026-12-31 (the Vulkan review): the models' set-up on the job threads, measured slower on the Quest and no faster on
     // the PC
     "vr_alias_jobs",
+    // ... and the draw probes of finished rounds
+    "vr_debug_lrz_probe",
+    "vr_debug_alias_first",
+    "vr_debug_alias_count",
+    "vr_debug_alias_probe_at",
+    "vr_debug_armour",
+    "vr_debug_group_draw",
     // 2026-12-27 (onereload): vr_reload_mode is the flat screen's setting too (VR_RetiredCvar keeps an Off for version 235)
     "vr_flat_reload",
     // Removed with the old renderer. These lines can still occur in a saved config.

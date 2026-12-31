@@ -3522,7 +3522,6 @@ Quake/vr/vr_stereo.cpp|directNoted 1
 Quake/vr/vr_stereo.cpp|eyeshotCount 1
 Quake/vr/vr_stereo.cpp|firstEye 1
 Quake/vr/vr_stereo.cpp|flatFloatDepth 1
-Quake/vr/vr_stereo.cpp|lrzProbeQuads 1
 Quake/vr/vr_stereo.cpp|previewState 1
 Quake/vr/vr_stereo.cpp|renderingEye 1
 Quake/vr/vr_stereo.cpp|resampling 1
@@ -5017,7 +5016,6 @@ reviewed:Quake/vr/vr_reloadstudio.cpp|sp 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|win 1
 reviewed:Quake/vr/vr_reloadsys.cpp|pathText 1
 reviewed:Quake/vr/vr_reloadsys.cpp|table 1
-reviewed:Quake/vr/vr_render.cpp|debugAliasBatch 1
 reviewed:Quake/vr/vr_restocktest.cpp|test 1
 reviewed:Quake/vr/vr_revspin.cpp|observed 1
 reviewed:Quake/vr/vr_revspin.cpp|test 1

@@ -141,7 +141,6 @@ then the rest, by program (R_AliasSortByProgram)
 void R_AliasNear_Draw (qvk_cmd *c, const r_view_t *v)
 {
 	(void) v;
-	VR_DebugAliasBatchesBegin ();
 	if (!aliasrest.numfirst)
 		return;
 	r_alias_opaque_pass = true;

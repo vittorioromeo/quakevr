@@ -1014,19 +1014,6 @@ za::Vector<Item> pageDebugProfiling()
         command("List the Frame's Render Passes", "vr_gl_passes 1")
             .help("vr_gl_passes 1: the next frame's render passes in the console, in order, each with the draws made "
                   "into it and the profiler's scope at its begin, and its alias batches (r_passlist: each pass's targets)."),
-        command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
-            .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
-                  "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
-                  "green one behind it that a tiler's early depth rejection kills whole (ovrgpuprofiler -t: LRZ Pixels "
-                  "Killed). It covers the middle of the view while on."),
-        command("LRZ Probe: Behind the Scene", "vr_debug_lrz_probe -5")
-            .help("vr_debug_lrz_probe -n: at point n one quad far behind the scene (the picture kept): killed where the "
-                  "scene's own draws wrote the low-resolution depth."),
-        command("LRZ Probe: After the World", "vr_debug_lrz_probe 7")
-            .help("vr_debug_lrz_probe 7 / 8: the quads after the world and brush models, or after opaque model batch "
-                  "vr_debug_alias_probe_at (vr_debug_alias_first and _count draw only "
-                  "some batches; vr_debug_alias_lrz changes their state: questperf2)."),
-        command("LRZ Probe: Off", "vr_debug_lrz_probe 0").help("vr_debug_lrz_probe 0: no probe quads."),
         command("Hide Gibs, Heads and Limbs", "vr_debug_hide_models \"gib,h_,#limb\"")
             .help("vr_debug_hide_models <parts>: alias models whose name holds any of the comma-separated parts are not "
                   "drawn in the eyes (gib, h_ and #limb: the gore). A cost found by leaving things out (the Quest's GPU "
@@ -1238,7 +1225,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
         row(opt::vr_debug_head_height),
-        row(opt::vr_debug_armour),
         command("Monsters Up Close", "vr_debug_closeup 28 -24 28 10 34 -6 26 -6")
             .help("vr_debug_closeup: the four live monsters nearest you put along your view's forward, 26 to 34 units "
                   "ahead (questspikes4's up-close scene: three grunts and an ogre, Head Pitch 35, Head Height 1.0)."),

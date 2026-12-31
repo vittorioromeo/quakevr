@@ -7343,10 +7343,6 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
 |2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
-|2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
-|2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
-|2|Debug - Profiling and Memory|LRZ Probe: After the World|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the World
-|2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
 vr_profile_overlay|2|Debug - Profiling and Memory|Profiler Panel|Advanced Settings > Debug > Profiling and Memory > Profiler Panel
@@ -7437,7 +7433,6 @@ vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Sett
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced Settings > Debug > Profiling and Memory > Head Pitch
 vr_debug_head_height|2|Debug - Profiling and Memory|Head Height|Advanced Settings > Debug > Profiling and Memory > Head Height
-vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced Settings > Debug > Profiling and Memory > Armour's Cost (Mask)
 |2|Debug - Profiling and Memory|Monsters Up Close|Advanced Settings > Debug > Profiling and Memory > Monsters Up Close
 |2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced Settings > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
