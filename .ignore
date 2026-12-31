@@ -1,0 +1,6 @@
+/docs/vr-port/archive/
+/Quake/vr/external/*
+!/Quake/vr/external/zancle/
+!/Quake/vr/external/box3d/
+/Quake/thirdparty/
+/quakevr/maps/
