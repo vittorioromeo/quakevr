@@ -7,7 +7,7 @@
 #include "vk_core.h"
 
 #define PIECE_BYTES (8u << 20) // of a large write: so the staging memory is flushed in between
-#define CHUNK_BYTES (8u << 20)
+#define CHUNK_BYTES (vk_caps.tiler ? 2u << 20 : 8u << 20) // of the frame's memory: there are six at least, three frames of two kinds
 #define RING_ALIGN	256u
 #define EMPTY_BYTES 256u
 
@@ -37,6 +37,7 @@ static vk_slots	  buffers = {.bytes = sizeof (buffer_t)};
 static qvk_buffer empty;
 static ring_t	  rings[VK_FRAMES][2]; // [1]: the GPU's
 static int		  ringframe;		   // the one that is being recorded
+uint32_t		  vk_ring_most[2];
 
 static buffer_t *Slot (qvk_buffer b, const char *what)
 {
@@ -286,7 +287,7 @@ void *qvk_ptr (qvk_range r)
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// The frame's memory: chunks of 8 MB, more of them when they are full, so nothing that was handed out ever moves.
+// The frame's memory: chunks of 8 MB (a tiler's: 2), more of them when they are full, so nothing that was handed out ever moves.
 
 qvk_buffer vk_chunk_create (const char *name, uint32_t size, vk_memkind kind)
 {
@@ -316,7 +317,7 @@ static qvk_range Ring (uint32_t size, bool gpu)
 				Sys_Error ("qvk_upload: out of memory");
 		}
 		c = &ring->chunks[ring->count++];
-		c->size = q_max (need, CHUNK_BYTES);
+		c->size = q_max ((need + CHUNK_BYTES - 1) / CHUNK_BYTES, 1u) * CHUNK_BYTES; // (whole ones: a piece that grows from frame to frame fits again)
 		c->pos = 0;
 		c->buf = vk_chunk_create (gpu ? "the frame's GPU memory" : "the frame's memory", c->size, gpu ? VKM_GPU : VKM_UPLOAD);
 	}
@@ -358,9 +359,16 @@ void vk_ring_end (void)
 {
 	int k, i;
 	for (k = 0; k < 2; k++)
+	{
+		uint32_t used = 0;
 		for (i = 0; i < rings[ringframe][k].count; i++)
 			if (rings[ringframe][k].chunks[i].pos) // whoever kept a range over the frame's end holds a stale one now
+			{
+				used += rings[ringframe][k].chunks[i].pos;
 				vk_slot_renew (&buffers, &rings[ringframe][k].chunks[i].buf.id);
+			}
+		vk_ring_most[k] = q_max (vk_ring_most[k], used);
+	}
 }
 
 void vk_ring_open (int frame)
