@@ -844,10 +844,11 @@ void procBegin(State& s, const Parts& p, const DeathInfo& di, double now)
         const float collapse = (0.3f + 0.9f * (1.f - h)) * za::clamp(vr_ragdoll_active_proc_collapse.value, 0.2f, 3.f) *
                                g.duration;
         const float D        = stepsTime + collapse;
-        // (Dying on the move (beginDeath's stumble): his own motion carried on with the blow's.)
+        // (Dying on the move (beginDeath's stumble): his own motion carried on with the blow's in the steps he takes. A
+        // blow that leaves him none (a blast's, a heavy one's, the world's) stops him: he goes its way, as if he had
+        // stood.)
         const glm::vec3 walked = d.stumble ? level(d.walk) : glm::vec3{0.f};
         const glm::vec3 carry  = walked + d.blowDir * (0.6f + 0.8f * za::min(k, 1.5f));
-        steps                  = glm::length(walked) > 1e-3f ? za::max(steps, 1) : steps;
         const glm::vec3 way    = glm::length(carry) > 1e-4f ? glm::normalize(carry) : d.blowDir;
         // (deaths2, his words 2026-12-04: "a few steps taken in the direction opposite to the hit ... trying basically
         // to keep balance": a stagger's balance steps (the shove's), his arms flailing, then his legs give. Farther and

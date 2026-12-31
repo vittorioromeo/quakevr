@@ -500,3 +500,12 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   backpack is no prop of its own. One who lost a leg isn't turned onto his front to crawl: an ogre was thrown his own length by it.
 - **To judge**: an ogre who lost a leg may lie propped on an arm until his strength ends some 6 s after the cut, then drop flat (4 of 12).
 - **Test**: `ragdoll/rest_test.sh` (suite: `ragdoll_rest_<monster>`): 0 of 164 bodies still driven after 12.5 s; 95 before.
+## physfive, 2: a blast throws a monster killed on the run (agent/physfive, 2026-12-31)
+
+- **The player**: killed as it ran at you, a monster hit by a rocket or a point-blank super shotgun is thrown away from the blow, as a standing one
+  is. Before, it took one more step and fell about where it was hit, or nearer to you.
+- **Measured**, a grunt at 200 units/s, 2 s later: 174 to 188 units back (rocket), 129 to 149 (super shotgun). A plain shotgun blast still lets it
+  stumble on.
+- **The world's blow** leaves no step either: a knight who falls to his death while running slides on for 48 to 92 units, once 175 (26 to 55
+  before). An ogre hardly differs; in lava and water there is little to see.
+- **Tests**: `vr_ragdoll_act death_ssg_run`, `death_rocket_run` (Debug > Tests > Ragdoll Behaviours).

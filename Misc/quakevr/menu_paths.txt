@@ -12674,6 +12674,8 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Point-Blank Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Shotgun
 |2|Ragdoll Behaviour Tests|Point-Blank Super Shotgun|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Point-Blank Super Shotgun
 |2|Ragdoll Behaviour Tests|Rocket|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket
+|2|Ragdoll Behaviour Tests|Super Shotgun on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Super Shotgun on the Run
+|2|Ragdoll Behaviour Tests|Rocket on the Run|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Rocket on the Run
 |2|Ragdoll Behaviour Tests|Grenade|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grenade
 |2|Ragdoll Behaviour Tests|Melee Blow|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Melee Blow
 |2|Ragdoll Behaviour Tests|Falling from a Height|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Falling from a Height
