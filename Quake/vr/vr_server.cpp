@@ -867,11 +867,12 @@ bool soundLoops_(int num)
 // client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server); `heardcheck
 // <label> [most] [least] [name]`: of those (with `name` in their sample's) that are heard now (a loop held while the
 // world stands plays on, silent: vr_soundmix.cpp); `placecheck <label> [most] [least] [name]`: of those, the ones
-// within 80 units of the entity that plays them, as this client sees it now. `vr_snd_loops load <label> <players>
-// <taps> [send]`: the reliable bytes of that many players each pressing and letting go a looping weapon's trigger
-// <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`: kept, every client reads
-// them: a remote client must end with no loop, mp_test.py doorloop), PASS when they fit the frame's reliable buffer and
-// a client's message.
+// within 80 units of the entity that plays them, as this client sees it now. `vr_snd_loops playing <name>`: how many
+// sounds with `name` in their sample's this client plays on entities, loops or not. `vr_snd_loops load <label>
+// <players> <taps> [send]`: the reliable bytes of that many players each pressing and letting go a looping weapon's
+// trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`: kept, every client
+// reads them: a remote client must end with no loop, mp_test.py doorloop), PASS when they fit the frame's reliable
+// buffer and a client's message.
 void soundLoops_f()
 {
     SoundLoops&       s    = soundLoops;
@@ -883,7 +884,7 @@ void soundLoops_f()
         return;
     }
     if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck") || !ZA_STRCMP(what, "heardcheck") ||
-        !ZA_STRCMP(what, "placecheck"))
+        !ZA_STRCMP(what, "placecheck") || !ZA_STRCMP(what, "playing"))
     {
         if (const auto* local = clientworld::local())
             local->reportLoops(s.tally);

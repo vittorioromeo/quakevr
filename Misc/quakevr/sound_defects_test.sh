@@ -69,8 +69,8 @@ EOF
     mv "$pak" "$OUT/last.pak"
 }
 run_flat() {
-    game flat 6 "vr_test_mic_level 0;map e1m1;wait60;god;notarget;vr_smoke_blow_check;vr_debug_physsound 1;vr_test_spawn 102;impulse 241;wait90;vr_physics_fling misc_explobox 300 180;wait14;vr_test_remove misc_explobox;wait20;vr_test_mic_level -1;vr_voicechat_test_tone 0;menu_vr title Voice Chat;wait10;vr_voicechat_mic_test 1;wait200" \
-        -ExtraArgs "-flatscreenmode -nomapindex -noaddons -nomic" -Filter "$LOG|smoke_blow_check|Voice chat|scrape|vr_test_remove|vr_physics_fling"
+    game flat 6 "vr_test_mic_level 0;map e1m1;wait60;god;notarget;vr_smoke_blow_check;vr_debug_physsound 1;vr_test_spawn 107;impulse 241;wait90;vr_physics_fling vr_crate 200 180;wait14;vr_snd_loops playing scrape_wood;vr_test_remove vr_crate;wait5;vr_snd_loops playing scrape_wood;vr_test_mic_level -1;vr_voicechat_test_tone 0;menu_vr title Voice Chat;wait10;vr_voicechat_mic_test 1;wait200" \
+        -ExtraArgs "-flatscreenmode -nomapindex -noaddons -nomic" -Filter "$LOG|smoke_blow_check|Voice chat|scrape"
 }
 for g in mix level offline voice menu flat; do wanted $g && run_$g & done
 wait
@@ -78,8 +78,9 @@ wait
 yes() { "$@" && echo 1 || echo 0; }
 has() { grep -aqE "$2" "$OUT/$1.log"; } # <game> <pattern>
 # The mixes posted and painted and the joins of one part of `mix`, and its verdict: posted, one paint a mix (5 % and a few
-# more: the main thread paints when the lead is short), and joined only once the screen is drawn: by the music's update, or
-# S_Update's own file. Anything else that joins it on more than one frame in twenty makes the frame wait (the drill did).
+# more: the main thread paints when the lead is short), and joined only once the screen is drawn: by the music's update or
+# the weather's sounds before it. Anything else that joins it on more than one frame in twenty makes the frame wait (the
+# drill did).
 mixes() { # <play|menu>
     python -I - "$OUT/mix.log" "$1" <<'EOF'
 import re, sys
@@ -91,7 +92,7 @@ if not stats:
     sys.exit()
 posted, paints = int(stats[1]), int(stats[2])
 sites = re.findall(r"joined at (\S+?):\d+: (\d+)", part[0])
-early = sorted(((int(n), file) for file, n in sites if not re.search(r"(bgmusic|snd_dma\w*)\.c$", file)), reverse=True)
+early = sorted(((int(n), file) for file, n in sites if not re.search(r"(^|[\\/])(bgmusic\.c|vr_(rain|wind|thunder)sound\.cpp)$", file)), reverse=True)
 good = posted >= 100 and paints <= posted * 1.05 + 5 and all(n <= posted * 0.05 for n, file in early)
 print(int(good), "%d mixes posted, %d paints, joined early by %s" % (posted, paints, ", ".join("%s %d" % (f, n) for n, f in early) or "nothing"))
 EOF
@@ -139,7 +140,9 @@ fi
 if wanted flat; then
     check $(yes has flat "vr_smoke_blow_check: 2 passed, 0 failed") "flat: a smoking gun in flat play asks for no microphone"
     check $(yes has flat "Voice chat: no microphone \(-nomic\)") "flat: -nomic opens none"
-    check $(yes has flat "scrape stops.*freed") "flat: a removed prop's scrape is stopped"
+    read -r before after <<<"$(sed -n 's/^vr_snd_loops: this client plays \([0-9]*\) sounds.*/\1/p' "$OUT/flat.log" | tr '\n' ' ')"
+    check $([ "${before:-0}" -gt 0 ] && [ "$after" = 0 ] && echo 1 || echo 0) \
+        "flat: a removed prop's scrape is stopped (its sounds playing: ${before:-?} before, ${after:-?} after)"
     ended flat
 fi
 verdict; exit $fail

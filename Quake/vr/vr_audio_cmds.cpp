@@ -96,8 +96,20 @@ int clientLoops(za::String& list, bool heard, const char* named, bool placed)
 void reportLoops(testkit::Tally& tally)
 {
     const char* what = Cmd_Argv(1);
-    za::String  heard;
-    const bool  placed = !ZA_STRCMP(what, "placecheck");
+    if (!ZA_STRCMP(what, "playing"))
+    {
+        const char* const named = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        int               n     = 0;
+        S_MixJoin();
+        for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+        {
+            n += snd_channels[i].sfx && strstr(snd_channels[i].sfx->name, named);
+        }
+        Con_Printf("vr_snd_loops: this client plays %d sounds named %s\n", n, named);
+        return;
+    }
+    za::String heard;
+    const bool placed = !ZA_STRCMP(what, "placecheck");
     const int playing = clientLoops(heard, placed || !ZA_STRCMP(what, "heardcheck"), Cmd_Argc() > 5 ? Cmd_Argv(5) : "", placed);
     if (!ZA_STRCMP(what, "client"))
     {
