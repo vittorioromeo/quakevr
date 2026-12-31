@@ -89,7 +89,9 @@ inline const Cause causes[] = {
     {"grenade", "Grenade", How::Splash, 110.f, "grenade", -1, -1, 0.05f, "A grenade bursting at his feet (110 splash): thrown up."},
     {"melee", "Melee (club)", How::Melee, 20.f, nullptr, -1, -1, -1.f, "A club's blow (20): blunt."},
     {"headshot", "Headshot", How::Shot, 24.f, nullptr, 1, -1, 0.92f, "A shot in the head: an almost pure collapse."},
+#ifndef QVR_NO_TESTS // (its cut is VR_TestCut_Frame's, a test function)
     {"limbcut", "Limb cut", How::Cut, 0.f, nullptr, -1, -1, -1.f, "A sword's cut (the Cut picked): the dismemberment."},
+#endif
     {"fall", "Fall from height", How::World, 10.f, nullptr, 0, PlaceHigh, -1.f, "Killed 280 units up: he falls dead (the air flail)."},
     {"burn", "Burn", How::Burn, 0.f, nullptr, -1, -1, -1.f, "Set alight: the flames' ticks kill him."},
     {"poison", "Poison", How::Poison, 2.f, "vr_poison", 0, -1, -1.f, "Bloodless ticks (2 every 0.4 s), no throw."},
