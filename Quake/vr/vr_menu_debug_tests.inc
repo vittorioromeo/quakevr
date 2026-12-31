@@ -559,6 +559,11 @@ za::Vector<Item> pageDebugTests()
         command("Dropped Guns' Shapes Test", "vr_gun_drops_test")
             .help("vr_gun_drops_test (a shotgun in a hand): every weapon the map can give dropped ahead of you, then the "
                   "shotgun's size changed: no gun's shape is cut or read in play. Console verdict."),
+        command("Bodies Thrown at Thin Doors Test", "vr_box3d_door_test")
+            .help("vr_box3d_door_test (map vrfiringrange): two crates ride a platform that starts, stops and jumps from under "
+                  "them; then a dead grunt is thrown at slabs 4, 8 and 16 units thick, at up to 1200 units a second: no "
+                  "part of it gets beyond them. On any other map: at its closed doors without openings. Console "
+                  "verdict."),
         command("Clear the Piles", "vr_physics_clearpiles")
             .help("vr_physics_clearpiles: every prop these put there taken away, and every broken crate's pieces."),
         command("Physics Step Time", "vr_physics_steptime")

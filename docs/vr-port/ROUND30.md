@@ -534,3 +534,16 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   by at most 0.14 units, mass the same.
 - **Cost**: the first map without files prepares 34 guns; the main thread waited 50 ms for them at that load (5 before).
 - **Test**: `gun_drops_test.sh` (`vr_gun_drops_test`): 32 of 37 checks fail on the old code, none now.
+## physfive, 5: thrown bodies stop at closed doors (agent/physfive, 2026-12-31)
+
+- **The player**: a body thrown fast at a closed door, a grating or a slab of wall stays on this side. Before, an arm, a leg or more could end up
+  behind it, the thinner the door the more often.
+- **Why**: Box3D sweeps a fast body against static bodies only, and every brush entity was a kinematic one. Now it is static while it rests,
+  kinematic from the tick it moves, static again after 0.25 s (`follow`, `setMoverType`, `vr_box3d_props.cpp`): before Box3D puts to sleep what
+  rests on it (0.5 s).
+- **Riders**: what touches it wakes in the tick it starts; the change of type is no new touch (`World::stillTouching`: without it a grenade lying
+  on a lift bounced as the lift started).
+- **Measured**: a dead grunt at 300 to 1200 units/s, slabs 4, 8, 16 thick: parts beyond after 7, 5, 1 of 12 throws before, none now; closed doors
+  of e1m1, e1m3, e2m2, e4m1: 16 of 284 before, 0 of 288 now.
+- **Still so**: a moving door is not swept. A monster killed right in front of a thin door can become a ragdoll with a part already in it.
+- **Test**: `Misc/quakevr/box3d_door_test.sh` (`vr_box3d_door_test`; on another map: at its closed doors without openings).

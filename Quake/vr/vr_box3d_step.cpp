@@ -584,10 +584,12 @@ void beforeStep(float dt)
         s.arrival = vel;
 
         // Fast (a throw: more than a third of its thickness a step), its continuous collision takes in the other props
-        // too: Box3D's is only against the world and kinematic bodies otherwise, and a box thrown at 15 m/s crosses a
-        // stacked box in a step. (A fifth before: most of a toppling pile's boxes were bullets, a third of its step.)
+        // and the kinematic bodies (monsters, moving doors) too: Box3D's is only against static bodies otherwise (the
+        // world, the brush entities at rest: follow), and a box thrown at 15 m/s crosses a stacked box in a step. (A
+        // fifth before: most of a toppling pile's boxes were bullets, a third of its step.)
         // (Gore and debris never with Standalone's vr_box3d_gib_bullets 0: one through another is not seen, and a
-        // burst's dozens of fast gibs were the step's bullets; the world and kinematic bodies still stop them.)
+        // burst's dozens of fast gibs were the step's bullets; the static bodies still stop them. A moving door stops
+        // only bullets so: a fast gib, or a ragdoll's part, can cross a thin one while it opens or shuts.)
         const bool fast = (!s.gib || vr_box3d_gib_bullets.value != 0.f) &&
                           glm::length(vel) / world->m2u * dt > 0.35f * b3Body_GetMinExtent(s.body);
         if (fast != s.bullet)
@@ -1515,7 +1517,11 @@ void touches(za::Vector<za::Pair<int, int>>& out)
         const Kind other = kindAt(b);
         if (kindAt(a) == Kind::Prop && (other == Kind::Mover || other == Kind::Actor))
         {
-            out.emplaceBack(a, b);
+            const za::Vector<za::Pair<int, int>>& before = world->stillTouching;
+            if (za::find(before.begin(), before.end(), za::Pair<int, int>{a, b}) == before.end())
+            {
+                out.emplaceBack(a, b);
+            }
         }
         // A projectile prop (QC VR_Proj_Mark: a live grenade) meeting a ragdoll touches its body: a living monster
         // knocked down (an active ragdoll) is struck as standing (a grenade goes off on it), a corpse is bounced off.
@@ -2195,6 +2201,9 @@ extern "C" void VR_PhysicsFrameEnd(void)
         gunDropsTestFrame();    // (vr_gun_drops_test under way: its next gun)
         waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
         floatTestFrame();       // (vr_box3d_float_test under way: its stacks, its crate in the air)
+#ifndef QVR_NO_TESTS
+        doorTestFrame(); // (vr_box3d_door_test under way: its platform, its throws)
+#endif
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
     }
@@ -2295,6 +2304,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         }
         notePress(dt / static_cast<float>(pieces)); // (the hands held back by the props they press: the next frame's)
     }
+    world->stillTouching.clear();
     world->climbPulls.clear(); // (this frame's: climbPull)
     carryRagdolls();           // (through teleporters)
     carryCorpses();

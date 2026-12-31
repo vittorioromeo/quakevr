@@ -44,9 +44,10 @@
 //
 // - The world: a static triangle mesh of the map's faces (the world model's, as drawn: sky and liquid faces left
 //   out; clip brushes have no faces and point traces ignore them too, as the old solver's corners did).
-// - Brush entities (doors, plats, trains, buttons, walls, rotating brushes: SOLID_BSP) are kinematic bodies made of
-//   their model's solid leaves (hull 0: each a convex hull), driven each frame from their origin and angles with
-//   the velocity that gets them there, so what rests on them rides them.
+// - Brush entities (doors, plats, trains, buttons, walls, rotating brushes: SOLID_BSP) are bodies made of their
+//   model's solid leaves (hull 0: each a convex hull): kinematic while they move, driven each frame from their origin
+//   and angles with the velocity that gets them there, so what rests on them rides them; static while they rest, so
+//   nothing fast crosses them.
 // - Monsters and other solid boxes (SOLID_BBOX, SOLID_SLIDEBOX with a size) are kinematic boxes, Quake's; players
 //   (vr_box3d_player_push) kinematic capsules of their body's width. Kinematic bodies push props one way.
 // - Props (.vr_rigid toss and bounce entities: thrown weapons, ammo and health boxes, backpacks, armour, gibs,

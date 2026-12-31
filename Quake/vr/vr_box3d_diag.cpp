@@ -943,6 +943,7 @@ void startup()
     Cmd_AddCommand("vr_physics_mtbench", mtbench_f);
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_ragdrive_test", driveCheck_f);
+    Cmd_AddCommand("vr_box3d_door_test", doorTest_f);
 #endif
     Cmd_AddCommand("vr_physics_blast", blast_f);
     Cmd_AddCommand("vr_physics_sink", sink_f);

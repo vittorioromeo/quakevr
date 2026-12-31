@@ -830,6 +830,63 @@ void wakeUntried(b3BodyId body)
 
 namespace
 {
+// s: a brush entity's kinematic body still this long is made static. Less than the 0.5 s Box3D waits to put bodies to
+// sleep: what rests on it is awake then, so nothing asleep is woken for it.
+constexpr float moverStillToStatic = 0.25f;
+
+// A brush entity's body made static or kinematic. Box3D makes its contacts again in the next step (what reads them
+// before it, beforeStep, sees none that tick): the props touching it are noted (World::stillTouching), so that QC sees
+// no new touch. It wakes nothing for a body that changes type: what touches one that starts is woken here, in the
+// same frame.
+void setMoverType(int num, const Slot& s, b3BodyType type)
+{
+    za::Vector<b3ContactData>& contacts = scratch.moverContacts;
+    contacts.resize(static_cast<za::SizeT>(b3Body_GetContactCapacity(s.body)));
+    const int count = b3Body_GetContactData(s.body, contacts.data(), static_cast<int>(contacts.size()));
+    contacts.resize(static_cast<za::SizeT>(za::max(count, 0)));
+    for (const b3ContactData& c : contacts)
+    {
+        const b3ShapeId other = numOf(c.shapeIdA) == num ? c.shapeIdB : c.shapeIdA;
+        world->stillTouching.emplaceBack(numOf(other), num);
+        if (type == b3_kinematicBody)
+        {
+            b3Body_SetAwake(b3Shape_GetBody(other), true);
+        }
+    }
+    b3Body_SetType(s.body, type);
+}
+
+// What sleeps where a brush entity came up in the middle of a game, woken: Box3D wakes nothing for a static body.
+void wakeAround(b3BodyId mover)
+{
+    za::Vector<b3BodyId>& sleepers = scratch.sleepers;
+    za::Vector<b3ShapeId> shapes(static_cast<za::SizeT>(b3Body_GetShapeCount(mover)));
+    b3QueryFilter         filter = b3DefaultQueryFilter();
+    filter.maskBits              = catProp | catCorpse | catGun;
+    sleepers.clear(); // (woken after the queries)
+    b3Body_GetShapes(mover, shapes.data(), static_cast<int>(shapes.size()));
+    for (const b3ShapeId shape : shapes)
+    {
+        b3World_OverlapAABB(world->id,
+                            b3Shape_GetAABB(shape),
+                            filter,
+                            [](b3ShapeId other, void* context)
+        {
+            const b3BodyId body = b3Shape_GetBody(other);
+            if (b3Body_GetType(body) == b3_dynamicBody && !b3Body_IsAwake(body))
+            {
+                static_cast<za::Vector<b3BodyId>*>(context)->pushBack(body);
+            }
+            return true;
+        },
+                            &sleepers);
+    }
+    for (const b3BodyId body : sleepers)
+    {
+        b3Body_SetAwake(body, true);
+    }
+}
+
 // The props made asleep (a map's, a saved game's, one put at rest) that hang in the air (hangs): woken, they fall and
 // settle. Once each, when every body waiting to be made is (what they rest on may be one of them).
 void wakeUnsupported()
@@ -1004,6 +1061,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.origin      = vec(ent->v.origin);
     s.angles      = vec(ent->v.angles);
     s.born        = qcvm->time;
+    s.still       = 0.f;
     if (kind == Kind::Prop)
     {
         world->made.pushBack(num); // (noteThrows)
@@ -1022,7 +1080,9 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     def.userData  = userOf(num);
     def.position  = world->toM(s.origin);
     def.rotation  = rotationOf(ent, s);
-    def.type      = kind == Kind::Prop || (kind == Kind::Corpse && s.corpseDynamic) ? b3_dynamicBody : b3_kinematicBody;
+    def.type      = kind == Kind::Prop || (kind == Kind::Corpse && s.corpseDynamic) ? b3_dynamicBody
+                    : kind == Kind::Mover ? b3_staticBody // (until it moves: follow)
+                                          : b3_kinematicBody;
     if (kind == Kind::Corpse && s.corpseDynamic)
     {
         // Lying as it lies (asleep until something meets it), upright: it slides and turns about its yaw (a box: not
@@ -1115,6 +1175,10 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
             else
             {
                 world->moverParts.erase(num);
+            }
+            if (!group && world->steps > 0)
+            {
+                wakeAround(s.body); // (a carve wakes those near its groups itself)
             }
             break;
         }
@@ -1217,13 +1281,36 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
 }
 
 // A kinematic body follows its entity: the velocity that gets it where the entity is by the end of the step (what
-// rests on it rides it), or there at once for a jump (a teleport, a respawn).
+// rests on it rides it), or there at once for a jump (a teleport, a respawn). A brush entity's is static until it moves
+// and again once still for a moment: Box3D sweeps a fast body against static bodies only (a bullet against the others
+// too), so a kinematic door, grating or piece of a wall let through what crosses it within a step.
 void follow(edict_t* ent, Slot& s, float dt)
 {
     // (A carried prop: held back with its hand, pressed into a prop with nowhere to go: notePress.)
     const glm::vec3 origin = vec(ent->v.origin) + (s.kind == Kind::Held ? heldPress(NUM_FOR_EDICT(ent)) : glm::vec3{0.f});
     const glm::vec3 angles = vec(ent->v.angles);
     const bool      moved  = origin != s.origin || angles != s.angles || s.spins;
+    if (s.kind == Kind::Mover)
+    {
+        const bool still = b3Body_GetType(s.body) == b3_staticBody;
+        s.still          = moved ? 0.f : s.still + dt;
+        if (moved)
+        {
+            if (still)
+            {
+                setMoverType(NUM_FOR_EDICT(ent), s, b3_kinematicBody);
+            }
+        }
+        else if (still)
+        {
+            return;
+        }
+        else if (s.still >= moverStillToStatic)
+        {
+            setMoverType(NUM_FOR_EDICT(ent), s, b3_staticBody);
+            return;
+        }
+    }
     if (!moved && !b3Body_IsAwake(s.body))
     {
         return;
@@ -1232,6 +1319,10 @@ void follow(edict_t* ent, Slot& s, float dt)
     const float  distance = glm::distance(origin, s.origin);
     if (distance > 64.f)
     {
+        if (s.kind == Kind::Mover)
+        {
+            wakeUntried(s.body); // (what was made asleep on it, before it is gone)
+        }
         b3Body_SetTransform(s.body, world->toM(origin), rot);
         b3Body_SetLinearVelocity(s.body, b3Vec3_zero);
         b3Body_SetAngularVelocity(s.body, b3Vec3_zero);

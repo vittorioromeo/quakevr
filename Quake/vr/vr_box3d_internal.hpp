@@ -108,12 +108,14 @@ struct PropHullKeyHash
 // The sync's buffers (the server's frame: the main thread; Box3D steps with one worker, the caller's).
 struct Box3dScratch
 {
-    za::Vector<glm::vec3>     propVerts;    // a prop's drawn vertices, its hull made (propHull)
-    za::Vector<glm::vec3>     actorVerts;   // an actor's (actorHull)
-    za::Vector<glm::vec3>     corners;      // a body's shapes' corners (floorDepth)
-    za::Vector<int>           untried;      // the props to wake (wakeUntried)
-    za::Vector<za::U8>        carried;      // by edict: carried by a player (syncEntities)
-    za::Vector<b3ContactData> pushContacts; // a pushed prop's touching contacts, all of them (limitPushes)
+    za::Vector<glm::vec3>     propVerts;     // a prop's drawn vertices, its hull made (propHull)
+    za::Vector<glm::vec3>     actorVerts;    // an actor's (actorHull)
+    za::Vector<glm::vec3>     corners;       // a body's shapes' corners (floorDepth)
+    za::Vector<int>           untried;       // the props to wake (wakeUntried)
+    za::Vector<b3BodyId>      sleepers;      // the bodies to wake (wakeAround)
+    za::Vector<b3ContactData> moverContacts; // a brush entity's touching contacts (setMoverType)
+    za::Vector<za::U8>        carried;       // by edict: carried by a player (syncEntities)
+    za::Vector<b3ContactData> pushContacts;  // a pushed prop's touching contacts, all of them (limitPushes)
     za::Vector<glm::vec4> palmPatch; // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
     za::Vector<glm::vec4> fistPatch; // and its closed hand's spheres (held::fist), the same
     za::Vector<glm::vec3> magVerts;  // a gun's seated magazine's drawn vertices (magazineHull)
@@ -129,6 +131,8 @@ struct Box3dScratch
                               actorVerts,
                               corners,
                               untried,
+                              sleepers,
+                              moverContacts,
                               carried,
                               pushContacts,
                               palmPatch,
@@ -177,7 +181,7 @@ enum class Kind : za::U8
     None,
     Prop,    // a rigid body: dynamic
     Held,    // a prop carried in a hand (or two): kinematic, following it
-    Mover,   // a brush entity: kinematic
+    Mover,   // a brush entity: kinematic while it moves, static while it rests (follow)
     Actor,   // a monster or another solid box: kinematic
     Player,  // a player's body: a kinematic capsule
     Fixture, // a pickup that is not a rigid body (hanging in the air, on a rack): kinematic, its drawn hull
@@ -258,7 +262,7 @@ struct Slot // what one edict is in the world (by its number)
     glm::vec3           mins{0.f}, maxs{0.f}; // actors: Quake's box; props: the drawn box
     float               radius{0.f};          // players: the capsule's
 
-    // The entity as last written (props) or seen (kinematic ones): QC's changes are the differences.
+    // The entity as last written (props) or seen (the others): QC's changes are the differences.
     glm::vec3 origin{0.f}, angles{0.f}, velocity{0.f}, spin{0.f};
     glm::vec3 arrival{0.f}; // props: the velocity this frame's step began with (0 asleep): what a touch after it sees
     float     gravityScale{1.f};
@@ -291,8 +295,9 @@ struct Slot // what one edict is in the world (by its number)
     int   attach{0};              // props: the gun's attachment its body was made with (fittedAttachment; 0 none)
     float open{0.f}; // props, held props: the degrees its parts were posed open in its body (held::propOpen; propguns)
     physsound::Material sound{physsound::Material::None}; // what its knocks and scrapes sound like (vr_physsound.cpp)
-    double              born{0.0}; // the server's time its body was made (a prop: thrown, let go of, launched)
-    int pushedStep{-100};          // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
+    double              born{0.0};  // the server's time its body was made (a prop: thrown, let go of, launched)
+    float               still{0.f}; // movers: s since it last moved (follow)
+    int pushedStep{-100};           // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
     // Props near the hands (noteBraces, before each step): the normals (into it) of what it rests against that won't
     // give (the level, a door, a prop braced so), for preSolve: a hand's body pressing it the other way doesn't push.
     za::Array<glm::vec3, 4> braces{};
@@ -854,6 +859,9 @@ struct World
     double                carveStart{0.0}; // when the job was started (Sys_DoubleTime: the swap's latency)
     b3BodyId anchor{b3_nullBodyId}; // a static body without shapes at the origin: body A of the motion lock joints
     za::Vector<za::Pair<int, int>> impacts; // the step's touches (kept: no allocation a frame)
+    // The props touching a brush entity whose body changed type this frame (prop, mover): Box3D makes their contacts
+    // again, which is no new touch (touches).
+    za::Vector<za::Pair<int, int>> stillTouching;
     za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
     za::Vector<Shock>  falls;  // knocked-down monsters' ragdolls hitting the level this frame (the hardest, vertically)
     za::Vector<Impact> ragImpacts; // ragdolls' parts striking the level this frame (the hardest each: callRagImpacts)
@@ -2017,17 +2025,21 @@ void                    gunShapesTestFrame();   // (its next phase, each server 
 void                    gunDropsTest_f();       // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
 void                    gunDropsTestFrame();    // (its next gun, each server frame)
 [[nodiscard]] bool      hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth);
-void                    waterTest_f();         // vr_box3d_water_test (vr_box3d_watertest.cpp)
-void                    waterTestFrame();      // (its next phase, each server frame)
-void                    floatTest_f();         // vr_box3d_float_test (vr_box3d_floattest.cpp)
-void                    floatTestFrame();      // (its next phase, each server frame)
-void                    unsupported_f();       // vr_physics_unsupported (vr_box3d_floattest.cpp)
-void                    ledgeStompFrame();     // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
-void                    ledgeBreakTest_f();    // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
-void                    ledgeBreakTestFrame(); // (its next step, each server frame)
-[[nodiscard]] bool      wanted();
-[[nodiscard]] b3BodyId  toolJointBody(int num);
-void                    syncToolJoints();
+void                    waterTest_f();    // vr_box3d_water_test (vr_box3d_watertest.cpp)
+void                    waterTestFrame(); // (its next phase, each server frame)
+void                    floatTest_f();    // vr_box3d_float_test (vr_box3d_floattest.cpp)
+void                    floatTestFrame(); // (its next phase, each server frame)
+void                    unsupported_f();  // vr_physics_unsupported (vr_box3d_floattest.cpp)
+#ifndef QVR_NO_TESTS
+void doorTest_f();    // vr_box3d_door_test (vr_box3d_doortest.cpp)
+void doorTestFrame(); // (its next phase, each server frame)
+#endif
+void                   ledgeStompFrame();     // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
+void                   ledgeBreakTest_f();    // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
+void                   ledgeBreakTestFrame(); // (its next step, each server frame)
+[[nodiscard]] bool     wanted();
+[[nodiscard]] b3BodyId toolJointBody(int num);
+void                   syncToolJoints();
 void syncPropRopes(); // (vr_box3d.cpp: the fuelled guns' tanks held to their guns, the flails' heads to their handles)
 // AD support: the death sergeant's flail's heads (vr_box3d_flail.cpp): made and led before the step, their hits after
 // each step, dealt (QC VR_Flail_Hit) after the frame's.
