@@ -174,8 +174,7 @@ bool evalBridge(const Shell& s,
                 bool         lowerWorn,
                 glm::vec3*   outP,
                 glm::vec3*   outN,
-                BridgeDiag*  diag,
-                bool         everyPass)
+                BridgeDiag*  diag)
 {
     const Bridge& br = s.bridges[j];
     if (!br.ok || br.rings < 2 || br.rings > bridgeMostRings)
@@ -368,13 +367,13 @@ bool evalBridge(const Shell& s,
     }
     float push[bridgeMostRings][bridgeCols]{}, pushedBefore[bridgeMostRings][bridgeCols]{};
     // questopt5-11: each corner's direction and its reach before its push found once (the passes change only the
-    // pushes); r_perf_off 524288: found again in each lay, as before
+    // pushes)
     glm::vec2  dirOf[bridgeMostRings][bridgeCols];
     float      baseOf[bridgeMostRings][bridgeCols];
     bool       laid = false;
     const auto lay  = [&]
     {
-        if (laid && !everyPass)
+        if (laid)
         {
             for (int i = 0; i < rg.n; i++)
             {
@@ -416,7 +415,7 @@ bool evalBridge(const Shell& s,
     int   passNow = -1;
     // questopt5-11: each skin sample's place in the leather's cross-section and its crease share, found once: the
     // passes change only the corners (lay), not the curve, the rings' turns or the bones (the same sums, the same
-    // results); r_perf_off 524288: found again in each pass, as before
+    // results)
     struct Sample
     {
         int       seg{-1}; // (-1: skipped: not posed, or on the curve)
@@ -481,21 +480,14 @@ bool evalBridge(const Shell& s,
         o.ru              = ru;
         o.xy              = xy;
     };
-    if (!everyPass)
+    for (int k = 0; k < br.numUnder; k++)
     {
-        for (int k = 0; k < br.numUnder; k++)
-        {
-            sampleAt(k, sampleOf[k]);
-        }
+        sampleAt(k, sampleOf[k]);
     }
     const auto measure = [&](bool pushing, BridgeDiag* d)
     {
         for (int k = 0; k < br.numUnder; k++)
         {
-            if (everyPass)
-            {
-                sampleAt(k, sampleOf[k]);
-            }
             const Sample& sm = sampleOf[k];
             if (sm.seg < 0)
             {
@@ -703,7 +695,7 @@ void bridgeRest(Shell& s)
     }
 }
 
-int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out, int& joints, bool everyPass)
+int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out, int& joints)
 {
     joints = 0;
     for (int j = 0; j < NumJoints; j++)
@@ -717,8 +709,7 @@ int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, f
         float*     o         = out + br.first * 12;
         const bool upperWorn = ((pieces >> br.upper) & 1) != 0, lowerWorn = ((pieces >> br.lower) & 1) != 0;
         glm::vec3  P[bridgeMostRings * ringVerts], N[bridgeMostRings * ringVerts];
-        if (!bones || (!upperWorn && !lowerWorn) ||
-            !evalBridge(s, j, bones, have, upperWorn, lowerWorn, P, N, nullptr, everyPass))
+        if (!bones || (!upperWorn && !lowerWorn) || !evalBridge(s, j, bones, have, upperWorn, lowerWorn, P, N, nullptr))
         {
             ZA_MEMSET(o, 0, sizeof(float) * 12u * static_cast<za::SizeT>(n)); // (not drawn: collapsed)
             continue;

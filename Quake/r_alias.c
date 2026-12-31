@@ -523,12 +523,11 @@ R_AliasFinishShared -- QVR (eyerepeat)
 Whether e's finished light (R_AliasLightFinishBody) is the same in both eyes, so that the second takes the first's
 (vr_alias_eye_cache): the dynamic lights added per pixel by the shader (the eye's own list of them not read), not your
 body's flat form, not a view entity (the bare hands take your body's light as last drawn: VR_AliasLightModifier).
-r_perf_off 134217728: finished again in each eye, as before.
 =================
 */
 static qboolean R_AliasFinishShared (entity_t *e)
 {
-	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e) && !(r_perf_mask & 134217728);
+	return !aliasbodyflat && VR_ModelDlightsPerPixel () && !VR_IsViewEntity (e);
 }
 
 void R_SetupAliasLighting (entity_t	*e)
@@ -724,8 +723,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	shaded.planes = 2; // QVR: each instance keeps its half of the teleporter
 	settings = R_AliasSettings ();
 	formid = 1;
-	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && VR_AliasOpaqueForm (ibuf.ent)
-		&& !(r_perf_mask & 128)) // QVR (questopt5-8, r_perf_off 128: the forms off, every batch the full program: the programs' switches' CPU cost)
+	if (!translucent && !alphatest && !aliasdepth && !aliasxray && !showtris && VR_AliasOpaqueForm (ibuf.ent))
 	// QVR END
 	{
 		// QVR BEGIN: no discard: hidden pixels rejected before shading on a tiler (vr_gl_alias_opaque); the forms' variants

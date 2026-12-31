@@ -34,7 +34,7 @@ questopt5-10: a posed model's box in its own space (before its model matrix: the
 kept across frames by the matrices' pose serial (VR_AliasBonePosesSerial: a ragdoll's, its armour's; the same serial,
 the same matrices) and the bone boxes' (their model's, as made: gen). A still ragdoll or its armour's box is then a
 lookup and one box through its model matrix, not every bone's (an armour piece's 128, its joints' leather's hundreds).
-r_perf_off 8192: made anew each time; 32768: kept and also made anew, compared (r_alias_posed_box_info prints them).
+r_alias_posed_box_info counts them.
 */
 #define ALIASPOSEDKEPT	1024	// (a power of two)
 typedef struct {
@@ -47,7 +47,7 @@ typedef struct {
 static aliasposedkept_t	aliasposedkept[ALIASPOSEDKEPT]; // seat-shared: by what the box is of (any seat's the same)
 #define ALIASPOSEDNAMES	12
 static struct {
-	int kept, made, unkeyed, checked, differ;
+	int kept, made, unkeyed;
 	const qmodel_t *model[ALIASPOSEDNAMES];	// by model (the first few): kept, made, of those with no serial
 	int nkept[ALIASPOSEDNAMES], nmade[ALIASPOSEDNAMES], nunkeyed[ALIASPOSEDNAMES], bones[ALIASPOSEDNAMES];
 } aliasposedstats; // seat-shared: a debug tally, since the last r_alias_posed_box_info
@@ -200,15 +200,14 @@ static aliasposedkept_t *R_AliasPosedKeptSlot (const aliashdr_t *hdr, unsigned s
 =================
 R_AliasPosedBoxInfo_f -- QVR (questopt5-10)
 
-r_alias_posed_box_info: the posed boxes since the last time: kept (by pose serial), made, made with no serial, and with
-r_perf_off 32768 the kept ones made again and compared (those that differ should be 0).
+r_alias_posed_box_info: the posed boxes since the last time: kept (by pose serial), made, made with no serial.
 =================
 */
 void R_AliasPosedBoxInfo_f (void)
 {
 	int i;
-	Con_Printf ("posed boxes: %d kept, %d made (%d with no pose serial); %d kept ones checked, %d differ\n",
-		aliasposedstats.kept, aliasposedstats.made, aliasposedstats.unkeyed, aliasposedstats.checked, aliasposedstats.differ);
+	Con_Printf ("posed boxes: %d kept, %d made (%d with no pose serial)\n",
+		aliasposedstats.kept, aliasposedstats.made, aliasposedstats.unkeyed);
 	for (i = 0; i < ALIASPOSEDNAMES && aliasposedstats.model[i]; i++)
 		Con_Printf ("  %s (%d bones): %d kept, %d made (%d with no serial)\n", aliasposedstats.model[i]->name,
 			aliasposedstats.bones[i], aliasposedstats.nkept[i], aliasposedstats.nmade[i], aliasposedstats.nunkeyed[i]);
@@ -237,14 +236,13 @@ static void R_AliasBoxThrough4 (const float m[16], const vec3_t lo, const vec3_t
 // e's world box as posed (model_matrix: its vertices' to the world); false: none (not posed, or not known)
 // (cached: the shadow pass's entry for e, set up by an earlier light: its box taken while of the same bone matrices)
 // (questopt5-9: eyestate 1 the first eye's, kept in `eye` for the second, or taken from the frame's shadow pass when it
-// was of the same bones and transform; 2 the second eye's, taken from the first's when of the same bones; r_perf_off
-// 512: made anew in each eye)
+// was of the same bones and transform; 2 the second eye's, taken from the first's when of the same bones)
 static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model_matrix[16], vec3_t mins, vec3_t maxs,
 	aliasdepthentry_t *cached, qboolean cachehit, aliaseyeentry_t *eye, int eyestate)
 {
 	const float *bones = NULL, *box;
 	vec3_t lo, hi;
-	int numbones, i, perf = r_perf_mask;
+	int numbones, i;
 	unsigned serial = 0, gen = 0;
 	aliasposedkept_t *kept = NULL;
 	const aliasdepthentry_t *shadow;
@@ -252,36 +250,26 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 		cached->boxbones = cachehit ? cached->boxbones : NULL;
 	if (hdr->poseverttype != PV_IQM)
 		return false;
-	if (!(perf & 8192)) // questopt5-10: kept by its pose serial (R_AliasPosedKeptSlot)
+	// questopt5-10: kept by its pose serial (R_AliasPosedKeptSlot)
+	R_ALIAS_SUB ("box serial", numbones = aliasdepth ? VR_AliasShadowBonePosesSerial (e, NULL, &serial) : VR_AliasBonePosesSerial (e, NULL, &serial));
+	if (serial && numbones >= hdr->numbones && (box = R_AliasBoneBoxes (hdr, &gen)))
 	{
-		R_ALIAS_SUB ("box serial", numbones = aliasdepth ? VR_AliasShadowBonePosesSerial (e, NULL, &serial) : VR_AliasBonePosesSerial (e, NULL, &serial));
-		if (serial && numbones >= hdr->numbones && (box = R_AliasBoneBoxes (hdr, &gen)))
+		kept = R_AliasPosedKeptSlot (hdr, serial);
+		if (kept->hdr == hdr && kept->gen == gen && kept->serial == serial && kept->numbones == numbones)
 		{
-			kept = R_AliasPosedKeptSlot (hdr, serial);
-			if (kept->hdr == hdr && kept->gen == gen && kept->serial == serial && kept->numbones == numbones)
+			R_AliasPosedTally (e->model, hdr->numbones, 0);
+			// Same pass, entity, model and frame (R_AliasDepthSlot), same pose and bind box.
+			// Ask for the light's serial every time: a head or plate can change with the light.
+			if (cached && cachehit && cached->boxserial == serial && cached->boxgen == gen && cached->boxcount == numbones)
 			{
-				R_AliasPosedTally (e->model, hdr->numbones, 0);
-				// Same pass, entity, model and frame (R_AliasDepthSlot), same pose and bind box.
-				// Ask for the light's serial every time: a head or plate can change with the light.
-				if (cached && cachehit && cached->boxserial == serial && cached->boxgen == gen &&
-					cached->boxcount == numbones && !(perf & 32768))
-				{
-					cached->boxbones = NULL; // as on the serial hit through the transform below
-					VectorCopy (cached->boxmins, mins);
-					VectorCopy (cached->boxmaxs, maxs);
-					return true;
-				}
-				if (perf & 32768)
-				{
-					numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones);
-					aliasposedstats.checked++;
-					if (!bones || !R_AliasBonesBox (box, bones, hdr->numbones, lo, hi) || !VectorCompare (lo, kept->lo) || !VectorCompare (hi, kept->hi))
-						aliasposedstats.differ++;
-				}
-				VectorCopy (kept->lo, lo);
-				VectorCopy (kept->hi, hi);
-				goto through;
+				cached->boxbones = NULL; // as on the serial hit through the transform below
+				VectorCopy (cached->boxmins, mins);
+				VectorCopy (cached->boxmaxs, maxs);
+				return true;
 			}
+			VectorCopy (kept->lo, lo);
+			VectorCopy (kept->hi, hi);
+			goto through;
 		}
 	}
 	R_ALIAS_SUB ("box bones", numbones = aliasdepth ? VR_AliasShadowBonePoses (e, &bones) : VR_AliasBonePoses (e, &bones));
@@ -291,8 +279,6 @@ static qboolean R_AliasPosedBox (entity_t *e, aliashdr_t *hdr, const float model
 		VectorCopy (cached->boxmaxs, maxs);
 		return true;
 	}
-	if (r_perf_mask & 512)
-		eyestate = 0;
 	if (eyestate == 2 && bones && eye->boxbones == bones)
 	{
 		VectorCopy (eye->boxmins, mins);

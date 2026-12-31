@@ -373,10 +373,6 @@ za::Vector<Item> pageDebugViews()
                   "leather's end rings on the plates' rows (and with one part worn alone), the skin between kept under it "
                   "(the console; ends on 'agarmor bridge check: N passed, M failed'). vr_agarmor_bridge_stats prints "
                   "its cost per frame since last asked."),
-        command("Time the Elbow and Knee Leather", "vr_agarmor_bridge_bench")
-            .help("vr_agarmor_bridge_bench [n]: the leather of each armoured body drawn now made n times (200) the fast "
-                  "way and the old way (r_perf_off 524288): the time a body each way, and how many bodies' matrices "
-                  "differ between the two (should be 0), in the console."),
         command("Check the Armour's Fit", "vr_agarmor_check")
             .help("vr_agarmor_check [model] [random poses]: the armour shells made twice (alike), closed, then measured on "
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
@@ -1265,7 +1261,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Posed Box And Light Direction Info", "r_alias_posed_box_info; vr_model_light_dir_info")
             .help("r_alias_posed_box_info, vr_model_light_dir_info: since the last time, the ragdolls' and armour's boxes "
                   "kept while their bones held still against those made, and the models' light directions kept while "
-                  "they and the doors held still against those traced (r_perf_off 32768 / 65536: the kept ones made "
+                  "they and the doors held still against those traced (r_perf_off 131072: the kept directions traced "
                   "again and compared: those that differ should be 0), in the console."),
         command("Model Mesh Pools Info", "r_alias_pool_info")
             .help("r_alias_pool_info: the shared buffers that hold the models' vertices and indices (r_alias_pool 1, so that "

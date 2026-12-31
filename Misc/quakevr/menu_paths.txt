@@ -7139,7 +7139,6 @@ vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
 |2|Debug - Views|Check the Elbow and Knee Leather|Advanced Settings > Debug > Views > Check the Elbow and Knee Leather
-|2|Debug - Views|Time the Elbow and Knee Leather|Advanced Settings > Debug > Views > Time the Elbow and Knee Leather
 |2|Debug - Views|Check the Armour's Fit|Advanced Settings > Debug > Views > Check the Armour's Fit
 |2|Debug - Views|Print the Authored Rig's Drawing|Advanced Settings > Debug > Views > Print the Authored Rig's Drawing
 |2|Debug - Views|Print Blade Shape|Advanced Settings > Debug > Views > Print Blade Shape

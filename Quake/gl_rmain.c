@@ -115,7 +115,16 @@ cvar_t	r_lightmap = {"r_lightmap","0",CVAR_NONE};
 cvar_t	r_wateralpha = {"r_wateralpha","1",CVAR_ARCHIVE};
 cvar_t	r_litwater = {"r_litwater","1",CVAR_NONE};
 cvar_t	r_dynamic = {"r_dynamic","1",CVAR_ARCHIVE};
-cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE}; // QVR (questopt5-7): the renderer's speed-ups off by bit, for A/B (1 blob shadows' floor cache, 2 the dynamic lightmap's merged uploads, 4 the alias cull stats always counted, 8 the dynamic lightmap's blocks sent even when the texture holds them; questopt5-8: 128 the alias forms off (every opaque batch the full program: a measure), 256 the opaque world models not put in order of program; questopt5-9: 512 a posed model's box made anew in each eye, 1024 the light grid read anew each frame, 2048 the dynamic lightmap's uploads merged up to 4096 texels not written, not 1024, 4096 the light grid's reads kept also read anew and compared: vr_model_light_grid_info; questopt5-10: 8192 a posed model's box not kept by its pose serial, 16384 the ragdolls drawn found by a walk of their list, 32768 the posed boxes kept also made anew and compared: r_alias_posed_box_info, 65536 the models' light directions traced again where they were sampled, 131072 those kept also traced and compared: vr_model_light_dir_info, 262144 the armour's matrices made each time, not kept by their pose serial; questopt5-11: 524288 the joints' leather made as before: its skin samples and corners found again in each push pass; questopt5-12: 1048576 an alias batch for each skin; questopt5-15: 33554432 every world face walks the live decals, not only those a mark reaches, 67108864 none walks (a measure: the marks gone); eyerepeat: 134217728 the second eye finishes the models' light and makes the view entities' instance data again, 268435456 every phase timed on the GPU each frame, not 1 in 8; occlusion: 4194304 the models behind walls drawn; marksplit: 536870912 the unlit world's unmarked faces drawn with the marks' code too)
+// QVR BEGIN: r_perf_off turns the renderer's speed-ups off by bit, for the tests that compare (a release has none of it). Add them:
+// 1: the blob shadows' floor cache (stereo_single_es_test.sh)
+// 131072: the models' kept light directions are also traced again and compared: vr_model_light_dir_info (modellight_test.sh)
+// 1048576: an alias batch for each skin (vulkan/models_check.py)
+// 4194304: the models behind walls drawn (vulkan/occlusion_check.py, vulkan/occlusion_motion.py)
+// 8388608: the baked marks not drawn (marksplit_test.sh)
+// 16777216: the live marks not drawn (marksplit_test.sh)
+// 536870912: the unlit world's unmarked faces drawn with the marks' code too (marksplit_test.sh)
+cvar_t	r_perf_off = {"r_perf_off","0",CVAR_NONE};
+// QVR END
 cvar_t	r_novis = {"r_novis","0",CVAR_ARCHIVE};
 #if defined(USE_SIMD)
 cvar_t	r_simd = {"r_simd","1",CVAR_ARCHIVE};

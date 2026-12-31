@@ -2000,8 +2000,6 @@ ankerl::unordered_dense::map<const entity_t*, GridCached> gridCache;
 // move every frame.)
 unsigned gridReadKeyValue = 0u; // seat-shared: the frame's light styles, one world
 int      gridReadKeyFrame = -1; // seat-shared: the host frame it was taken in
-int      gridAgainChecked = 0;  // seat-shared: r_perf_off 4096's reads compared (vr_model_light_grid_info prints them)
-int      gridAgainBad     = 0;  // seat-shared: and those that differed
 
 [[nodiscard]] unsigned gridReadKey()
 {
@@ -2044,11 +2042,11 @@ float           gridCacheCell       = 0.f; // (another spacing: the entries' cel
         anchor = at + glm::vec3{0.f, 0.f, 8.f};
         at.z += (e->model->mins[2] + e->model->maxs[2]) * 0.5f;
     }
-    if (!keep) // (questopt5-9: an entity's kept, the world's leaves the same while its cache is: r_perf_off 1024 anew)
+    if (!keep) // (questopt5-9: an entity's kept, the world's leaves the same while its cache is)
     {
         return openPoint(at, anchor);
     }
-    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor || (r_perf_mask & 1024))
+    if (!keep->openOk || at != keep->rawAt || anchor != keep->rawAnchor)
     {
         keep->rawAt     = at;
         keep->rawAnchor = anchor;
@@ -2110,17 +2108,15 @@ void gridAdvance(const entity_t* e, GridCached& c)
         const glm::vec3 p    = gridPoint(e, view, &c);
         // questopt5-9: read at the same point the frame before, its light styles and knobs as they were: the same
         // spot, corners seen (that frame's test of them stands) and read, so no step and nothing to keep; only the
-        // fades below go on (r_perf_off 1024: read anew)
+        // fades below go on
         const int      lastFrame = c.frame;
         const unsigned readKey   = gridReadKey();
         const bool again = c.valid && c.readFrame == lastFrame && lastFrame == host_framecount - 1 && p == c.point &&
-                           readKey == c.readKey && !(r_perf_mask & 1024) &&
+                           readKey == c.readKey &&
                            c.settings == lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                              lighting::lightContrast() + lighting::capKey() * 65536.f;
         c.frame          = host_framecount;
-        const bool       check  = again && (r_perf_mask & 4096); // (r_perf_off 4096: read anew, compared)
-        const GridCached before = check ? c : GridCached{};
-        if (again && !check)
+        if (again)
         {
             c.readFrame = host_framecount;
         }
@@ -2185,19 +2181,6 @@ void gridAdvance(const entity_t* e, GridCached& c)
                 c.readKey   = readKey;
             }
         } // (read anew)
-        if (check)
-        {
-            gridAgainChecked++;
-            const bool same = c.point == before.point && c.seenAt == before.seenAt && c.cell == before.cell &&
-                              c.seen == before.seen && c.settings == before.settings &&
-                              ZA_MEMCMP(&c.read, &before.read, sizeof(GridRead)) == 0 &&
-                              ZA_MEMCMP(&c.cube, &before.cube, sizeof(Cube)) == 0 && c.fadeLevel == before.fadeLevel &&
-                              ZA_MEMCMP(&c.fadeCube, &before.fadeCube, sizeof(Cube)) == 0;
-            if (!same && gridAgainBad++ < 8)
-            {
-                Con_Printf("light grid check: %s read again differs\n", e->model->name);
-            }
-        }
         // (None in sight, the point in a wall's corner: the light it last had, or the old way if it has none.)
         if (c.valid)
         {
@@ -2337,9 +2320,6 @@ void gridShowModelProbes(const entity_t* e)
 // vr_model_light_grid_info: what the map's grid holds; the light read at the view.
 void gridInfo_f()
 {
-    // questopt5-9 (r_perf_off 4096): the models' reads at the same point as the frame before, read anew and compared
-    Con_Printf("model light grid check: %d reads again compared, %d differ\n", gridAgainChecked, gridAgainBad);
-    gridAgainChecked = gridAgainBad = 0;
     if (!cl.worldmodel || !gridReady())
     {
         Con_Printf("model light grid: none (no lit world)\n");

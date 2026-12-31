@@ -710,10 +710,10 @@ extern "C" int VR_IsViewEntity(const entity_t* e)
 
 // eyerepeat: whether the second eye may take e's instance data from the first (vr_alias_eye_cache): every model but
 // your jointed hands, whose light with bare forearms is your body's as last drawn (the first eye draws them before the
-// body, the second after: view::bareShade). r_perf_off 134217728: no view entity's, as before.
+// body, the second after: view::bareShade).
 extern "C" int VR_AliasEyeShareable(const entity_t* e)
 {
-    return !view::find(e) || (!view::isJointedHand(e) && !(r_perf_mask & 134217728));
+    return !view::find(e) || !view::isJointedHand(e);
 }
 
 extern "C" int VR_ViewEntityGroup(const entity_t* e)

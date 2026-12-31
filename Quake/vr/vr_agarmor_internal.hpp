@@ -341,12 +341,11 @@ bool                evalBridge(const Shell& s,
                                bool         lowerWorn,
                                glm::vec3*   outP,
                                glm::vec3*   outN,
-                               BridgeDiag*  diag,
-                               bool         everyPass = false);
+                               BridgeDiag*  diag);
 [[nodiscard]] float polygonReach(const glm::vec2* corner, const glm::vec2& dir, int& edge, float& along);
 // Every bridge vertex's bone (a matrix each, 12 floats) for the pieces worn: a joint with neither part worn, or leather
 // off, collapsed. Returns the count (s.bridgeVerts).
-int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out, int& joints, bool everyPass);
+int solveBridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out, int& joints);
 int bridgeBones(const Shell& s, int pieces, const float* bones, int have, float* out);
 // "<model>#bridge": the bridge model of a shell (its skins vragarmor.mdl's `skins`).
 bool makeBridgeModel(qmodel_t* mod, const Shell& s, const aliashdr_t* skins);

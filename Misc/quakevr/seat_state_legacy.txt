@@ -1632,7 +1632,6 @@ Quake/vr/vr_dlightmap.cpp|@cl_numvisedicts 1
 Quake/vr/vr_dlightmap.cpp|@cl_visedicts 1
 Quake/vr/vr_dlightmap.cpp|@loop:for(inte=0;e<cl_numvisedicts&&!lights.empty();e++) 1
 Quake/vr/vr_dlightmap.cpp|atlasValid 1
-Quake/vr/vr_dlightmap.cpp|bands 1
 Quake/vr/vr_dlightmap.cpp|batching 1
 Quake/vr/vr_dlightmap.cpp|builtFrame 1
 Quake/vr/vr_dlightmap.cpp|dlHeight 1
@@ -4249,7 +4248,6 @@ reviewed:Quake/vr/iw/snd_dma_seats.c|snd_seatright 1
 reviewed:Quake/vr/iw/snd_dma_seats.c|snd_seatwater 1
 reviewed:Quake/vr/iw/snd_mix_seatlevels.c|seatlevels 1
 reviewed:Quake/vr/iw/snd_mix_seatwater.c|seatwet 1
-reviewed:Quake/vr/vr_agarmor.cpp|bridgeBench 1
 reviewed:Quake/vr/vr_agarmor.cpp|seatDrawn 1
 reviewed:Quake/vr/vr_agarmor.cpp|strays 1
 reviewed:Quake/vr/vr_agarms.cpp|oldWaysBits 1
@@ -4286,8 +4284,6 @@ reviewed:Quake/vr/vr_amb_webs.cpp|carvedWebs 1
 reviewed:Quake/vr/vr_amb_webs.cpp|scratch 1
 reviewed:Quake/vr/vr_amb_webs.cpp|st 1
 reviewed:Quake/vr/vr_amb_webs.cpp|test 1
-reviewed:Quake/vr/vr_ambient.cpp|gridAgainBad 1
-reviewed:Quake/vr/vr_ambient.cpp|gridAgainChecked 1
 reviewed:Quake/vr/vr_ambient.cpp|gridBuildNoCache 1
 reviewed:Quake/vr/vr_ambient.cpp|gridReadKeyFrame 1
 reviewed:Quake/vr/vr_ambient.cpp|gridReadKeyValue 1
@@ -4465,8 +4461,6 @@ reviewed:Quake/vr/vr_decals.cpp|worldReachBuffer 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachFaces 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachGen 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachModel 1
-reviewed:Quake/vr/vr_decals.cpp|worldReachOn 1
-reviewed:Quake/vr/vr_decals.cpp|worldReachPerf 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachStamp 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachVerts 1
 reviewed:Quake/vr/vr_deform.cpp|lastCarve 1
@@ -4474,7 +4468,6 @@ reviewed:Quake/vr/vr_deskaudio.cpp|state 1
 reviewed:Quake/vr/vr_dlightmap.cpp|atlasFresh 1
 reviewed:Quake/vr/vr_dlightmap.cpp|builtStep 1
 reviewed:Quake/vr/vr_dlightmap.cpp|builtValid 1
-reviewed:Quake/vr/vr_dlightmap.cpp|merging 1
 reviewed:Quake/vr/vr_dlightmap.cpp|probeTally 1
 reviewed:Quake/vr/vr_dlightmap.cpp|reachStats 1
 reviewed:Quake/vr/vr_dlightmap.cpp|reuseStats 1
