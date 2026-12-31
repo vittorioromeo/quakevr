@@ -32,6 +32,8 @@ namespace surf
 [[nodiscard]] bool turf(const texture_s* tx);
 // Its plane's normal, out of the solid (SURF_PLANEBACK flipped).
 [[nodiscard]] glm::vec3 outwardNormal(const msurface_s* s);
+// Corner i in face order, for 0 <= i < numedges.
+[[nodiscard]] glm::vec3 corner(const qmodel_s* model, const msurface_s* s, int i);
 // Its polygon's corners, in order.
 void polygon(const qmodel_s* model, const msurface_s* s, za::Vector<glm::vec3>& out);
 // The colour (0..1) of its texture's texel at `pos` (the 8-bit miptex through the palette); false if none.

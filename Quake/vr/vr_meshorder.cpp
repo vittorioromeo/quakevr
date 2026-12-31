@@ -12,9 +12,11 @@
 
 #include "vr_api_render.h"
 
+#include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 namespace qvr::meshorder
 {
@@ -23,10 +25,9 @@ namespace
 constexpr int cacheSize = 16; // (vertices: fewer than any GPU's: an order good for a small cache is good for a larger)
 
 // The vertices transformed drawing `indices` in order: those not among the last cacheSize transformed.
-[[nodiscard]] int misses(const unsigned short* indices, int count, int vertices)
+[[nodiscard]] int misses(const unsigned short* indices, int count, za::Span<int> at)
 {
-    za::Vector<int> at; // when each was transformed last
-    at.assign(static_cast<za::SizeT>(vertices), -cacheSize - 1);
+    za::fill(at, -cacheSize - 1);
     int made = 0;
     for (int i = 0; i < count; i++)
     {
@@ -129,8 +130,8 @@ extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
         fan = next;
     }
 
-    if (out.size() == static_cast<za::SizeT>(count) &&
-        misses(out.data(), count, vertices) < misses(indices, count, vertices))
+    // Each simulation resets the vertex timestamps, so both can reuse the reorder's buffer.
+    if (out.size() == static_cast<za::SizeT>(count) && misses(out.data(), count, at) < misses(indices, count, at))
     {
         for (int i = 0; i < count; i++)
         {

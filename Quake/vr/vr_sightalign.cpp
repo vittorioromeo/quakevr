@@ -722,11 +722,10 @@ glm::vec4 lastDev{0.f}; // the last window's largest moves (eye, hand: units; ha
     st.window.tolerance(2, stillDegrees);
     st.window.tolerance(3, settled);
     st.window.tolerance(4, settled);
-    za::Vector<glm::vec3>    m;
-    const bool               ok = st.window.still(now, stillSeconds, m);
-    const za::Vector<float>& d  = st.window.deviations();
-    lastDev                     = glm::vec4{d[0], d[1], d[2], za::fmax(d[3], d[4])};
-    if (!ok)
+    const auto  m = st.window.still(now, stillSeconds);
+    const auto& d = st.window.deviations();
+    lastDev       = glm::vec4{d[0], d[1], d[2], za::fmax(d[3], d[4])};
+    if (m.empty())
     {
         return false;
     }

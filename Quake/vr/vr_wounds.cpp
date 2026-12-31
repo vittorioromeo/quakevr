@@ -262,8 +262,15 @@ struct LaterPaint
     glm::vec3   at{0.f};
 };
 
+struct Surface
+{
+    za::Vector<glm::vec3> tris; // three corners each
+    glm::vec3             lo{0.f}, hi{0.f};
+};
+
 struct WoundScratch
 {
+    Surface    surface; // wound() consumes one target at a time, alongside its splats
     SplatList  splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     SplatList  blown;  // a blow's spatter put on the side of what struck (facingBlow)
     PaintQueue pending, drawing;
@@ -1239,12 +1246,6 @@ struct WoundSize
 // Where a blow meets a model: its triangles as drawn (vr_modelcollide.cpp; Quake's alias models), wound clockwise
 // seen from outside.
 
-struct Surface
-{
-    za::Vector<glm::vec3> tris; // three corners each
-    glm::vec3             lo{0.f}, hi{0.f};
-};
-
 [[nodiscard]] glm::vec3 outward(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c)
 {
     const glm::vec3 n = glm::cross(b - a, c - a);
@@ -1695,7 +1696,7 @@ void wound(const Target& t, const Event& ev)
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
-    Surface    surf;
+    Surface&   surf    = woundsScratch.surface;
     const bool jointed = t.view || t.copy; // (a player's body and hands, yours or another's copy: no triangles here)
     // Project the same strike onto the same animation frame for all local views.
     // Keep ownership, dents, lifetime and the paint destination local to each copy.
