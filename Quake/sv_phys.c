@@ -1375,7 +1375,11 @@ void SV_Physics_Toss (edict_t *ent)
 	VectorScale (ent->v.velocity, host_frametime, move);
 	trace = SV_PushEntity (ent, move);
 	if (trace.fraction == 1)
+	{
+		if (!ent->free && ent->v.movetype == MOVETYPE_FLYMISSILE)
+			VR_MissileFlight (ent); // QVR: prepare a possible crater while the rocket is flying
 		return;
+	}
 	if (ent->free)
 		return;
 

@@ -170,6 +170,7 @@ extern "C"
     void VR_OnMakeStatic(edict_t* ent); // PF_makestatic, before the entity is freed (a static torch or flame: vr_debris.cpp)
     int VR_TossKeepsGround(struct edict_s* ent); // SV_Physics_Toss, when on the ground: nonzero to stay
     int VR_RigidToss(struct edict_s* ent); // SV_Physics_Toss, after thinking: nonzero if it moved the entity (.vr_rigid)
+    void VR_MissileFlight(struct edict_s* ent); // Hint for local crater preparation after an unobstructed move.
     void VR_PortalToss(struct edict_s* ent); // SV_Physics_Toss, before the move: through a teleporter (vr_portals.cpp)
     void VR_PortalMonsterCross(
         struct edict_s* ent); // SV_Physics_Step, after its think: a monster through a paired teleporter (vr_portals.cpp)

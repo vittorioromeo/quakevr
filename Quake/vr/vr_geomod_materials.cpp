@@ -169,7 +169,12 @@ void loadInsides()
 
 const char* insideTexture(const char* wall)
 {
-    if (!wall || !wall[0] || vr_geomod_insides.value == 0.f)
+    return insideTexture(wall, vr_geomod_insides.value != 0.f);
+}
+
+const char* insideTexture(const char* wall, bool enabled)
+{
+    if (!wall || !wall[0] || !enabled)
     {
         return wall;
     }
