@@ -61,6 +61,7 @@
 #include "vr_hands.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_input.hpp"
+#include "vr_player_controls.hpp"
 #include "vr_client.hpp"
 #include "vr_doom.hpp"
 #include "vr_main.hpp"
@@ -3473,6 +3474,27 @@ void roomscaleJump(const hands::State& s)
         jumping = rising;
         Cbuf_AddText(rising ? "+jump\n" : "-jump\n");
     }
+}
+
+// A tap while standing arms the next move. Once moving, an idle
+// timeout disarms it. Never replay a speed key or a stick gesture.
+void saveControls(savefx::Writer& w)
+{
+    const SprintToggle& t = sprintToggle();
+    w.u8(t.on);
+    w.u8(t.moved);
+    w.f32(t.stillSince < 0 ? -1.f : static_cast<float>(za::clamp(realtime - t.stillSince, 0., sprintToggleIdleSeconds)));
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto  on = r.u8(), moved = r.u8();
+    const float idle = r.f32();
+    if (!r.ok || on > 1 || moved > on ||
+        !(idle == -1.f || (moved && idle >= 0 && idle <= static_cast<float>(sprintToggleIdleSeconds))))
+        return;
+    if (vr_sprint_toggle.value != 0.f)
+        sprintToggle() = {on != 0, moved != 0, idle < 0 ? -1. : realtime - idle};
 }
 
 namespace

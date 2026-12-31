@@ -366,7 +366,7 @@ bool update(za::Vector<int>& changed)
     {
         return false;
     }
-    if (geomod::staging())
+    if (geomod::staging() || geomod::previewRunning())
     {
         return false; // (a carve's pieces made on the pool, which may read the lights: the next frame)
     }

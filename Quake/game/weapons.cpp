@@ -1218,14 +1218,6 @@ void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	}
 }
 
-// weapons.qc:1061
-void LightningParticles (glm::vec3 vStart, glm::vec3 vEnd)
-{
-	QCPP_FN (LightningParticles);
-	bi::particle2 (vStart, qk::VEC_ORIGIN, qvr::protocol::boltSource, 1.0f);
-	bi::particle2 (vEnd, qk::VEC_ORIGIN, qvr::protocol::boltStrike, 1.0f);
-}
-
 // weapons.qc:1072
 void HIP_LightningThink ()
 {
@@ -2194,13 +2186,6 @@ void spawn_touchblood (Ent self, float damage)
 		float t90 = qc::VR_Hit_ShotKind (self, self->owner, 1.0f);
 		qc::VR_ImpactFx (m, t90, G->other, self->origin, vel, damage * bleed);
 	}
-}
-
-// weapons.qc:1942
-void SpawnChunk (glm::vec3 org, glm::vec3 vel)
-{
-	QCPP_FN (SpawnChunk);
-	bi::particle (org, vel * 0.0199999996f, 0.0f, 10.0f);
 }
 
 // weapons.qc:1962

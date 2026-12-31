@@ -104,9 +104,18 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
 // discard, the collision, the PVS openings, the record): true, `ok` whether it carved, `st` filled. Then the same
 // pieces as promote's, with the same ids when no other brush is made meanwhile. One at a time (a stage drops the last).
 struct Preview;
-bool               stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview = nullptr);
-void               joinStage(Preview* retiring = nullptr);
+bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview = nullptr);
+// Its job waited for, its result kept; whether a preview's job still runs. The renderer asks too, so both go through
+// the server's registered operations (geomodnet::WorldOps): client code never links to the server's module.
+void               joinStage();
 [[nodiscard]] bool previewRunning();
+// ... the server's own, those operations. `retiring`: a preview about to go, no longer the job's.
+void               joinStaged(Preview* retiring = nullptr);
+[[nodiscard]] bool stagedPreviewRunning();
+// Local rocket in flight. These jobs make no visible edits. Accept only on an exact impact.
+bool               predictPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview& preview);
+bool               acceptPromotion(Preview& preview);
+void               discardPrediction();
 bool               advance(double budgetMs, PromoteStats& st, bool& ok, double until = 0.0);
 [[nodiscard]] bool staging();
 // A staged promote dropped (its job joined; `removePieces`: its hidden pieces removed, else left to the world's reset).
@@ -200,6 +209,7 @@ inline constexpr const char* insideNames[insideCount] =
 inline constexpr int builtinTextureMax = 2 + insideCount; // the bedrock, the core, the insides
 // `wall` itself when no rule gives another (or it is null or empty). Pure: any thread (the carves' pool).
 [[nodiscard]] const char* insideTexture(const char* wall);
+[[nodiscard]] const char* insideTexture(const char* wall, bool enabled); // worker uses the gathered setting
 
 // Read once before server spawn or when loading a remote replica, before publishing any carve work.
 void               loadMaterials();

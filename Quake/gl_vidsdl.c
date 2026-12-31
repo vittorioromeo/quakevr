@@ -131,7 +131,7 @@ cvar_t		vid_fsaa = {"vid_fsaa", "0", CVAR_ARCHIVE}; // QuakeSpasm
 cvar_t		vid_fsaamode = {"vid_fsaamode", "0", CVAR_ARCHIVE};
 cvar_t		vid_desktopfullscreen = {"vid_desktopfullscreen", "0", CVAR_ARCHIVE}; // QuakeSpasm
 cvar_t		vid_borderless = {"vid_borderless", "0", CVAR_ARCHIVE}; // QuakeSpasm
-static cvar_t	vid_alwaysontop = {"vid_alwaysontop", "0", CVAR_ARCHIVE};
+static cvar_t	vid_alwaysontop = {"vid_alwaysontop", "0", CVAR_ARCHIVE}; // QVR: the window above the taskbar while focused
 //johnfitz
 cvar_t		vid_saveresize = {"vid_saveresize", "0", CVAR_ARCHIVE};
 
@@ -1250,7 +1250,7 @@ void	VID_Init (void)
 	Cvar_RegisterVariable (&vid_fsaamode);
 	Cvar_RegisterVariable (&vid_desktopfullscreen); //QuakeSpasm
 	Cvar_RegisterVariable (&vid_borderless); //QuakeSpasm
-	Cvar_RegisterVariable (&vid_alwaysontop);
+	Cvar_RegisterVariable (&vid_alwaysontop); // QVR: above the taskbar while focused
 	Cvar_SetCallback (&vid_alwaysontop, VID_AlwaysOnTop_f);
 	Cvar_RegisterVariable (&vid_saveresize);
 	Cvar_SetCallback (&vid_fullscreen, VID_Changed_f);

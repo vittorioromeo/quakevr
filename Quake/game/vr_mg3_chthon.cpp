@@ -1072,18 +1072,6 @@ static constexpr game::Frame frames_vr_mg3_chthon[] = {
 	{fnum::boss_final_shockb9, 92, fnum::boss_final_shockb10}, // $shockb3
 	{fnum::boss_final_shockb10, 93, fnum::boss_final_missile1, [] (Ent) { qc::boss_final_upgrade (); }}, // $shockb4
 
-	// vr_mg3_chthon.qc:289
-	{fnum::boss_final_shockc1, 96, fnum::boss_final_shockc2}, // $shockc1
-	{fnum::boss_final_shockc2, 97, fnum::boss_final_shockc3, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc2
-	{fnum::boss_final_shockc3, 98, fnum::boss_final_shockc4}, // $shockc3
-	{fnum::boss_final_shockc4, 99, fnum::boss_final_shockc5}, // $shockc4
-	{fnum::boss_final_shockc5, 100, fnum::boss_final_shockc6, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc5
-	{fnum::boss_final_shockc6, 101, fnum::boss_final_shockc7}, // $shockc6
-	{fnum::boss_final_shockc7, 102, fnum::boss_final_shockc8}, // $shockc7
-	{fnum::boss_final_shockc8, 103, fnum::boss_final_shockc9, [] (Ent self) { qc::MG3_PainLightning (self, glm::vec3 (0.0f, 0.0f, 100.0f)); }}, // $shockc8
-	{fnum::boss_final_shockc9, 104, fnum::boss_final_shockc10}, // $shockc9
-	{fnum::boss_final_shockc10, 105, fnum::boss_final_death1}, // $shockc10
-
 	// vr_mg3_chthon.qc:302
 	{fnum::boss_final_death1, 48, fnum::boss_final_death2, boss_final_death1_act}, // $death1
 	{fnum::boss_final_death2, 49, fnum::boss_final_death3}, // $death2

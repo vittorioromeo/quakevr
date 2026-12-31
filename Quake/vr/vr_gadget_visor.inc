@@ -719,6 +719,7 @@ void visorRenderPanel(int p, const VisorInput& in, const Palette& pal, const Rea
         visorOf().signatures[p] = signature;
         visorOf().drawnInto[p]  = t.tex;
         visorOf().versions[p]++;
+        imageDraws++;
         gfx::begin2D(t, w, h);
         contents();
         gfx::end2D();

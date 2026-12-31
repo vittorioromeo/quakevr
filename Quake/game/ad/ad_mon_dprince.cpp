@@ -102,36 +102,6 @@ static void ad_dprince_char_a8_act (Ent)
 	qc::ad_ai_melee ();
 }
 
-// ad/ad_mon_dprince.qc:251
-static void ad_dprince_char_b1_act (Ent)
-{
-	// void() ad_dprince_char_b1 =[ $char_b1, ad_dprince_char_b2 ] {
-	qc::ad_CheckContinueCharge ();
-	qc::ad_ai_charge (game::self (), 23.0f);
-	qc::ad_ai_melee ();
-	qc::ad_dprince_sword_sound (game::self ());
-}
-
-// ad/ad_mon_dprince.qc:253
-static void ad_dprince_char_b2_act (Ent)
-{
-	QCPP_VM ();
-	// void() ad_dprince_char_b2 =[ $char_b2, ad_dprince_char_b3 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(17); ad_ai_melee();};
-	qc::ad_monster_footstep (game::self (), 0.0f);
-	qc::ad_ai_charge (game::self (), 17.0f);
-	qc::ad_ai_melee ();
-}
-
-// ad/ad_mon_dprince.qc:256
-static void ad_dprince_char_b5_act (Ent)
-{
-	QCPP_VM ();
-	// void() ad_dprince_char_b5 =[ $char_b5, ad_dprince_char_b6 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(18); ad_ai_melee();};
-	qc::ad_monster_footstep (game::self (), 0.0f);
-	qc::ad_ai_charge (game::self (), 18.0f);
-	qc::ad_ai_melee ();
-}
-
 // ad/ad_mon_dprince.qc:268
 static void ad_dprince_slice5_act (Ent)
 {
@@ -758,14 +728,6 @@ static constexpr game::Frame frames_ad_mon_dprince[] = {
 	{fnum::ad_dprince_char_a10, 203, fnum::ad_dprince_char_a11, [] (Ent self) { qc::ad_ai_charge (self, 20.0f); qc::ad_ai_melee (); }}, // $char_a10
 	{fnum::ad_dprince_char_a11, 204, fnum::ad_dprince_char_a12, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_charge (self, 18.0f); }}, // $char_a11
 	{fnum::ad_dprince_char_a12, 205, fnum::ad_dprince_run1, [] (Ent self) { qc::ad_ai_charge (self, 16.0f); }}, // $char_a12
-
-	// ad/ad_mon_dprince.qc:251
-	{fnum::ad_dprince_char_b1, 206, fnum::ad_dprince_char_b2, ad_dprince_char_b1_act}, // $char_b1
-	{fnum::ad_dprince_char_b2, 207, fnum::ad_dprince_char_b3, ad_dprince_char_b2_act}, // $char_b2
-	{fnum::ad_dprince_char_b3, 208, fnum::ad_dprince_char_b4, [] (Ent self) { qc::ad_ai_charge (self, 12.0f); qc::ad_ai_melee (); }}, // $char_b3
-	{fnum::ad_dprince_char_b4, 209, fnum::ad_dprince_char_b5, [] (Ent self) { qc::ad_ai_charge (self, 22.0f); qc::ad_ai_melee (); }}, // $char_b4
-	{fnum::ad_dprince_char_b5, 210, fnum::ad_dprince_char_b6, ad_dprince_char_b5_act}, // $char_b5
-	{fnum::ad_dprince_char_b6, 211, fnum::ad_dprince_char_b1, [] (Ent self) { qc::ad_ai_charge (self, 8.0f); qc::ad_ai_melee (); }}, // $char_b6
 
 	// ad/ad_mon_dprince.qc:264
 	{fnum::ad_dprince_slice1, 113, fnum::ad_dprince_slice2, [] (Ent self) { qc::ad_ai_charge (self, 9.0f); }}, // $slice2

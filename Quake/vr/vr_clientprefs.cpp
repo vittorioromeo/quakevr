@@ -45,9 +45,8 @@ namespace
 {
 struct ClientprefsState
 {
-    static constexpr int seatInlineBytes = 4800 + sizeof(LegFit); // previous wire frames and partial rig updates
+    static constexpr int seatInlineBytes = 4800; // previous wire frames and partial rig updates
     // Client: what went up last.
-    LegFit legs;
     float  lastSent[prefCount]{};
     bool   sent{false};
     double nextSend{0.0};
@@ -61,6 +60,7 @@ struct ClientprefsState
     double nextFrameSend{0.0};
 };
 seat::PerSeat<ClientprefsState, seat::Lifetime::Client, seat::Replication::Local> outgoing{"outgoing preferences"};
+seat::PerSeat<LegFit, seat::Lifetime::Client, seat::Replication::Local>           outgoingLegs{"outgoing leg hulls"};
 SeatCtx                                                                           sendingSeat()
 {
     return seat::currentCtx({});
@@ -212,8 +212,8 @@ void mpPrefs_f()
                    static_cast<int>(held::fist(1).size()),
                    fistSum(held::fist(0)),
                    fistSum(held::fist(1)));
-        if (state.legs.revision)
-            Con_Printf(" legrev=%d legsum=%d", state.legs.revision, legSum(state.legs.shape));
+        if (const auto& legs = outgoingLegs.get(ctx); legs.revision)
+            Con_Printf(" legrev=%d legsum=%d", legs.revision, legSum(legs.shape));
         for (int h = 0; h < 2; h++)
         {
             const grip::HandFrame    f = grip::handFrame(h, h == 0, true);
@@ -248,7 +248,7 @@ static bool readyToSend()
 
 void sendLegs(const SeatCtx& ctx, VrLegs& legs)
 {
-    auto& sent = outgoing.get(ctx).legs;
+    auto& sent = outgoingLegs.get(ctx);
     if (sent.revision && !ZA_MEMCMP(sent.shape, legs.shape, sizeof(sent.shape)))
     {
         legs.revision = sent.revision;
@@ -330,9 +330,9 @@ void joined(int local, int slot)
     if (slot < 0 || slot >= MAX_SCOREBOARD || local < 0 || local >= seat::maxSeats)
         return;
     const seat::Scope scope{seat::at(local)};
-    outgoing.get(sendingSeat()).legs.revision = 0;
-    [[maybe_unused]] const bool measured      = heldpose::sendLocalOnJoin(slot);
-    const Receiver&             host          = localReceiver();
+    outgoingLegs.get(sendingSeat()).revision = 0;
+    [[maybe_unused]] const bool measured     = heldpose::sendLocalOnJoin(slot);
+    const Receiver&             host         = localReceiver();
     for (int hand = 0; hand < 2; ++hand)
     {
         host.fist(slot, hand, held::fist(hand));

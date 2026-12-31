@@ -12,7 +12,6 @@ void cu_ZombieFireGrenade (game::Ent, glm::vec3);
 void cu_zombie_missile ();
 float cu_zombie_forget (game::Fn, game::Fn);
 void cu_zombie_try_stand (game::Ent, game::Fn);
-void cu_zombie_knockdown (game::Ent);
 void cu_zombie_pain (game::Ent self, game::Ent, float);
 void cu_zombie_die (game::Ent self);
 void cu_zombie_return ();

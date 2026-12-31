@@ -172,6 +172,7 @@ void CL_ClearState (void)
 	memset (cl_dlights, 0, sizeof(cl_dlights));
 	memset (cl_lightstyle, 0, sizeof(cl_lightstyle));
 	memset (cl_temp_entities, 0, sizeof(cl_temp_entities));
+	cl_numpreviews = 0; // QVR: drop draw-only previews
 	memset (cl_beams, 0, sizeof(cl_beams));
 
 	//johnfitz -- cl_entities is now dynamically allocated
@@ -213,6 +214,7 @@ static void CL_ForgetSeatModels (void)
 	memset (cl_dlights, 0, sizeof(cl_dlights));
 	memset (cl_lightstyle, 0, sizeof(cl_lightstyle));
 	memset (cl_temp_entities, 0, sizeof(cl_temp_entities));
+	cl_numpreviews = 0; // QVR: drop draw-only previews
 	memset (cl_beams, 0, sizeof(cl_beams));
 	if (cl_entities)
 		for (i = 0; i < cl_max_edicts; i++)

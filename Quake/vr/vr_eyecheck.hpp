@@ -27,9 +27,20 @@ struct Ladder
     bool known    = false; // this map's answer is known
 };
 
+// What is read of an eye's finished image: copies made with the frame, there a few frames later.
+struct Strips
+{
+    static constexpr int count = 4; // spread over the height
+    static constexpr int rows  = 6; // of one
+
+    uint32_t tickets[count]{}; // qvk_read_later's
+    int      pixels = 0;       // of one
+};
+
 struct State
 {
     Ladder          ladder;
+    Strips          strips[2];   // the look under way (no tickets: none is)
     char            chip[256]{}; // the device | its driver
     const qmodel_s* world    = nullptr;
     double          nextLook = 0.0;
@@ -50,8 +61,11 @@ struct State
 // vr_xr_foveation as this run takes it (0 from Way::PlainImages on).
 [[nodiscard]] float foveation();
 
-// An eye's finished image (VR_RenderView: before release, at x, y, width x height of its layer; no pass of the eyes'
-// stream is open). On the Quest, a few looks after each map is up, then nothing until the next one.
+// An eye's finished image (VR_RenderView: before the submit that draws it, at x, y, width x height of its layer; no
+// pass of the eyes' stream is open). On the Quest, a few looks after each map is up, then nothing until the next one.
 void lookAt(int eye, qvk_image image, int layer, int x, int y, int width, int height, bool runtime);
+
+// VR_BeginFrame, before the backend's: a look whose copies are there is judged (it may change the way of drawing).
+void frame();
 
 } // namespace qvr::eyecheck

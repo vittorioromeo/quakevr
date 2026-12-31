@@ -7,6 +7,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include "strl_fn.h"
+#include "cmd.h"
 #include "common.h"
 #include "console.h"
 #include "render.h"
@@ -24,6 +25,7 @@
 #include "Zancle/Algorithm/MaxElement.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -43,11 +45,12 @@ using Light = modellight::MapLight;
 
 struct Cached
 {
-    glm::vec3 samplePos{0.f};
-    glm::vec4 target{0.f}; // the last computed direction
-    glm::vec4 dir{0.f};    // smoothed towards it
-    double    computedAt = -1.0;
-    int       frame      = -1;
+    glm::vec3            samplePos{0.f};
+    worldtrace::WorldKey world{};
+    glm::vec4            target{0.f}; // the last computed direction
+    glm::vec4            dir{0.f};    // smoothed towards it
+    double               computedAt = -1.0;
+    int                  frame      = -1;
 };
 
 const qmodel_t*                                       loadedWorld      = nullptr;
@@ -317,8 +320,9 @@ bool takeAhead(const entity_t* e, Cached& c, float amount, glm::vec4& result)
     {
         result = advance(e, c, amount, dirStats);
         aliasprep::checked(aliasprep::Part::LightDir,
-                           result == a.result && c.samplePos == a.state.samplePos && c.target == a.state.target &&
-                               c.dir == a.state.dir && c.computedAt == a.state.computedAt && c.frame == a.state.frame);
+                           result == a.result && c.samplePos == a.state.samplePos && c.world == a.state.world &&
+                               c.target == a.state.target && c.dir == a.state.dir &&
+                               c.computedAt == a.state.computedAt && c.frame == a.state.frame);
         return true;
     }
     c = a.state;
@@ -342,15 +346,18 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats)
     const glm::vec3 p = midHeight(e);
 
     // Recomputed when it moved, or a moment passed since and it moved less, staggered between entities; eased towards
-    // it so that it never pops. (questopt5-10: not when it stands where it was sampled: compute's lines are the world's
-    // alone, its lights those of the map's start, so it reads the same there: r_perf_off 65536 traced again as before,
-    // 131072 traced again and compared, vr_model_light_dir_info.)
+    // it so that it never pops. (questopt5-10: not when it stands where it was sampled and no carve changed the world
+    // since: compute's lines are the world's alone, its lights those of the map's start, so it reads the same there:
+    // r_perf_off 65536 traced again as before, 131072 traced again and compared, vr_model_light_dir_info. After a blast
+    // the models in view trace again over the next 0.3 to 0.5 s, each at its own time, one that comes into view later
+    // in its first frame.)
     const double stagger = static_cast<double>(reinterpret_cast<za::UIntPtrT>(e) % 97) * 0.002;
     const bool   fresh   = c.computedAt < 0.0;
     if (fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
     {
-        const int perf = r_perf_mask;
-        if (!fresh && p == c.samplePos && !(perf & 65536))
+        const int                  perf  = r_perf_mask;
+        const worldtrace::WorldKey world = worldtrace::worldKey();
+        if (!fresh && p == c.samplePos && world == c.world && !(perf & 65536))
         {
             stats.kept++;
             if (perf & 131072)
@@ -364,6 +371,7 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats)
             stats.computed++;
             c.target    = compute(p);
             c.samplePos = p;
+            c.world     = world;
         }
         c.computedAt = realtime;
     }
@@ -386,8 +394,25 @@ extern "C" void VR_AliasLightDir(const entity_t* e, float dir[4])
     dir[3] = d.w;
 }
 
+// vr_model_light_dir_info [text]: the counts since it was last asked, and the direction of each model drawn with that
+// text in its name.
 extern "C" void VR_ModelLightDirInfo_f(void)
 {
+    for (const auto& [e, c] : cache)
+    {
+        if (Cmd_Argc() > 1 && c.frame >= host_framecount - 2 && e->model && ZA_STRSTR(e->model->name, Cmd_Argv(1)))
+        {
+            Con_Printf("light direction of %s at %.0f %.0f %.0f: %.3f %.3f %.3f, %.3f\n",
+                       e->model->name,
+                       e->origin[0],
+                       e->origin[1],
+                       e->origin[2],
+                       c.dir.x,
+                       c.dir.y,
+                       c.dir.z,
+                       c.dir.w);
+        }
+    }
     Con_Printf("light directions: %d traced, %d kept (standing where sampled); %d kept ones checked, %d differ\n",
                dirStats.computed,
                dirStats.kept,

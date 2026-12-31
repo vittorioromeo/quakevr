@@ -1,4 +1,4 @@
-// vr_toolgun_pick.inc -- the toolgun's spawn and pick (the ghost, the look probe, armed armour) and remove.
+// vr_toolgun_pick.inc -- the toolgun's spawn and pick (armed armour) and remove.
 // Split from vr_toolgun.cpp (a move): included where it was, so it shares that file's (anonymous-namespace) state.
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -90,47 +90,12 @@
 void removeTarget(int num, bool quiet = false);
 void hostRemove(edict_t* player,
                 int      num,
-                bool     quiet = true); // (the host's own removal, through the one path: its tests, the ghost's probe)
+                bool     quiet = true); // (the host's own removal, through the one path: its tests)
 
 void hostedLadder(const glm::vec3& at, const glm::vec3& normal, float facing, glm::vec3& foot, float& yaw, bool& wall)
 {
     const progs::ServerVm vm;
     ladders::placeAt(at, normal, facing, foot, yaw, wall);
-}
-void hostedLook(int seat, const Selection& sel, const glm::vec3& origin, const glm::vec3& angles, GhostLook& look)
-{
-    const progs::ServerVm vm;
-    if (!probedChoice(sel))
-        return;
-    TOOLACT_HOST_ONLY("the ghost's probe: made and removed at once, on the host (sv.active), never seen");
-    const toolact::HostScope host{seat};
-    const progs::ToolSpawn   plain; // (the ghost the plain monster, as spawnChoice makes it)
-    edict_t*                 e = box3d::spawnClass(sel.classname,
-                                                   origin,
-                                                   angles,
-                                                   sel.setModel ? sel.model : nullptr,
-                                                   sel.key[0] ? sel.key : nullptr,
-                                                   sel.value,
-                                                   true,
-                                                   sel.weaponFlags);
-    if (!e)
-    {
-        return;
-    }
-    const char* model = PR_GetString(e->v.model);
-    if (model[0])
-    {
-        look.valid = true;
-        copyText(look.model, sizeof(look.model), model);
-        look.skin           = static_cast<int>(e->v.skin);
-        look.frame          = static_cast<int>(e->v.frame);
-        look.delta          = geom::vec(e->v.origin) - origin;
-        look.turn           = geom::vec(e->v.angles) - angles;
-        look.vr.scale       = fieldVec(e, fields().model_scale);
-        look.vr.scaleOrigin = fieldVec(e, fields().model_scale_origin);
-        look.vr.offset      = fieldVec(e, fields().model_offset);
-    }
-    hostRemove(toolact::actor(), NUM_FOR_EDICT(e));
 }
 
 // The toolgun's armour on the monster just spawned (QC VR_AgArmor_Toolgun: `armour` 0 none, the skill's roll stripped
@@ -599,7 +564,7 @@ qvr::toolact::Result qvr::toolact::serve::remove(const Action& a)
 namespace qvr::toolgun::local
 {
 
-// The host's own removal (its tests, the ghost's probe): through the one path, trusted.
+// The host's own removal (its tests): through the one path, trusted.
 void hostRemove(edict_t* player, int num, bool quiet)
 {
     toolact::Action a;

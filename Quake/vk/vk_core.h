@@ -110,6 +110,7 @@ qvk_buffer		vk_chunk_create (const char *name, uint32_t size, vk_memkind kind);
 void			vk_ring_end (void);
 void			vk_ring_open (int frame);
 void			vk_ring_trim (void);
+extern uint32_t vk_ring_most[2]; // bytes that a frame took at most since vr_vk_memory last asked: uploads, the GPU's
 void			vk_buffers_report (void (*line) (void *ctx, const char *name, qvk_image image, uint64_t bytes, uint32_t frame), void *ctx);
 
 // ---- vk_frame.c

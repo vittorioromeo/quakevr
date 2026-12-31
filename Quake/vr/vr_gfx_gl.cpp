@@ -29,6 +29,7 @@
 #include "vr_engine_draw.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_fontstyle.hpp"
 #include "vr_name_hash.hpp"
 #include "vr_particles.hpp"
 #include "vr_retro.hpp"
@@ -1507,6 +1508,8 @@ void text(float x, float y, float size, const char* str)
         sign(all, sizeof(all));
         // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
         sign(&char_texture, sizeof(char_texture)); // (the font: useBrightFont's, Menu > Fonts)
+        const int style = fontstyle::generation(); // (its atlas made again can get the same address back)
+        sign(&style, sizeof(style));
         sign(str, ZA_STRLEN(str) + 1);
         return;
     }

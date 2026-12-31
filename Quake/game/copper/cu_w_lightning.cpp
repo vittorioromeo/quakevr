@@ -145,38 +145,6 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	}
 }
 
-// copper/cu_w_lightning.qc:301
-void cu_W_FireLightning ()
-{
-	QCPP_FN (cu_W_FireLightning);
-	if (E (G->self)->ammo_cells < 1.0f)
-	{
-		qc::cu_W_SelectBestWeapon (game::self ());
-		return;
-	}
-	if (E (G->self)->waterlevel > 1.0f)
-	{
-		float cu_cells = E (G->self)->ammo_cells;
-		game::self ().set (&qfields::ammo_cells, 0.0f);
-		qc::cu_W_SetCurrentAmmo (game::self ());
-		qc::cu_T_RadiusDamage (G->self, G->self, 35.0f * cu_cells, G->world, qk::cu_DMGTYPE_EXPLOSION);
-		return;
-	}
-	if (E (G->self)->cu_width < G->time)
-	{
-		qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
-		game::self ().set (&qfields::cu_width, G->time + 0.600000024f);
-	}
-	QSETF (G->self, fld::punchangle_x, 793406, -2.0f);
-	float t0 = E (G->self)->ammo_cells - 1.0f;
-	game::self ().set (&qfields::ammo_cells, t0);
-	game::self ().set (&qfields::currentammo, t0);
-	glm::vec3 cu_org = (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_forward * 8.0f);
-	qc::cu_traceline2 (cu_org, cu_org + (G->v_forward * 720.0f), G->self, qk::cu_TRACE_NOMONSTERS);
-	qc::cu_ClearMultiDamage ();
-	qc::cu_LightningBeam (game::self (), cu_org, G->trace_endpos + (G->v_forward * 8.0f), G->self, 30.0f);
-	qc::cu_ApplyMultiDamage (qk::cu_DMGTYPE_LIGHTNING);
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

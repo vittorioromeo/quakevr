@@ -251,46 +251,6 @@ void ad_SUB_CalcMoveDone ()
 	}
 }
 
-// ad/ad_subs.qc:209
-void ad_SUB_MoveEntityDone ()
-{
-	QCPP_FN (ad_SUB_MoveEntityDone);
-	game::self ().set (&qfields::movetype, E (G->self)->ad_classmove);
-	qc::ad_SUB_CalcMoveDone ();
-}
-
-// ad/ad_subs.qc:243
-void ad_SUB_CalcAngleMove (Ent self, glm::vec3 ad_destangle, float ad_tspeed, game::Fn ad_func)
-{
-	QCPP_FN (ad_SUB_CalcAngleMove);
-	if (!QI (ad_tspeed))
-	{
-		bi::dprint (QS ("[SUB_CALC_ANGLE] No speed is defined!"));
-	}
-	glm::vec3 ad_destdelta = ad_destangle - self->angles;
-	float ad_len = qbi::vlen (ad_destdelta);
-	float ad_traveltime = ad_len / ad_tspeed;
-	self.set (&qfields::nextthink, self->ltime + ad_traveltime);
-	glm::vec3 v0 = ad_destdelta * (1.0f / ad_traveltime);
-	self.set (&qfields::avelocity, v0);
-	self.set (&qfields::ad_think1, ad_func);
-	self.set (&qfields::finalangle, ad_destangle);
-	self.set (&qfields::think, game::Fn (fnum::ad_SUB_CalcAngleMoveDone));
-}
-
-// ad/ad_subs.qc:273
-void ad_SUB_CalcAngleMoveDone ()
-{
-	QCPP_FN (ad_SUB_CalcAngleMoveDone);
-	game::self ().set (&qfields::angles, E (G->self)->finalangle);
-	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	game::self ().set (&qfields::nextthink, -1.0f);
-	if (E (G->self)->ad_think1)
-	{
-		QCALLD (E (G->self)->ad_think1);
-	}
-}
-
 // ad/ad_subs.qc:295
 void ad_DelayThink ()
 {

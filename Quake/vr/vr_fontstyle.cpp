@@ -1261,6 +1261,11 @@ int generation(Surface s)
     return surface(s).generation;
 }
 
+int generation()
+{
+    return generation(fontstyleState.current);
+}
+
 bool active()
 {
     return fontstyleState.ready && surface(Surface::Menu).style.active();

@@ -1770,12 +1770,12 @@ What changed:
 
 - **The climb out by hand is one function** (`pmove::waterClimbTry`, vr_pmove.cpp: QC VR_WaterClimb_HandPull moved
   there, over Quake's WaterJumpTry along the hand's way, `waterJumpAlong`): a hand of the frame's empty ones
-  (`Rules::climbHands`, QC `VR_WaterClimb_FreeHands`) gripping (`Input::grabs`), ground under it, pulled down at
+  (`Rules::climbHands`) gripping (`Input::grabs`), ground under it, pulled down at
   `waterClimbPull` (0.3 m/s; `Input::handVel`, the move's hand velocity) lifts him out, high enough to clear the top
   (`Rules::minsZ`). Single player's (and the listen host's own client's) frame calls it once through QC's new builtin
   `waterclimb(hands)` (CheckWaterJump: B9's one path); a remote client's moves run it after each move's drag, waist
-  deep, on the server and in his replay. The feel and the print are QuakeC's (`VR_WaterClimb_Climbed`, through the
-  Body hook `waterClimbed`).
+  deep, on the server and in his replay. The feel and the print went through the Body hook
+  `waterClimbed` (the game's two functions for it retired 2026-12-12, removed 2026-12-31).
 - PlayerPreThink sets `.vr_movewaterclimb` (bit 0 on, bits 1-2 the empty hands) for a client walked move by move with
   the hands' climb (vr_water_jump 0, climbing on, VR); CheckWaterJump leaves it to his moves. The state carries it (a
   byte after the bits) and `Rules::minsZ`. `QVR_NET_VERSION` 29. `vr_mp_predict_report`: `wclimb` (1 + the hands),

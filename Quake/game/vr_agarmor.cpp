@@ -377,8 +377,9 @@ void VR_AgArmor_Spawn (Ent e)
 	QCPP_FN (VR_AgArmor_Spawn);
 	if (E (e)->vr_ag_kind <= 5.0f)
 	{
-		// (its plates ahead of its first break; the level's load did the armed kinds)
-		qc::VR_AgArmor_PrecacheOf (E (e)->model);
+		// (its plates ahead of its first break; the level's load did the armed kinds. One waiting for its trigger has no
+		// model yet, only the one it takes when it comes)
+		qc::VR_AgArmor_PrecacheOf (E (e)->MG_deferred != 0.0f ? E (e)->MG_monster_model : E (e)->model);
 	}
 	// (VR_AM_GRUNT 0, VR_AM_ENFORCER 1, VR_AM_KNIGHT 2, VR_AM_DKNIGHT 3, VR_AM_DGUARD 4, VR_AM_DCROSSBOW 5: v
 	if (((E (e)->vr_ag_kind > 5.0f) || G->deathmatch) || G->vr_ar_hold_roll)

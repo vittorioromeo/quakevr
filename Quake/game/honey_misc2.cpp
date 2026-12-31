@@ -819,23 +819,6 @@ void trigger_backtohub (Ent self)
 	self.set (&qfields::touch, game::Fn (fnum::hublevel_touch));
 }
 
-// honey_misc2.qc:856
-float ghost_func (float t, float d)
-{
-	const FnFrame frame (fnum::ghost_func);
-	float at = qc::mod (t, d);
-	at = at / d;
-	float min_ = 0.0f;
-	float max_ = 1.0f;
-	if (at < 0.5f)
-	{
-		at = at * 2.0f;
-		return qc::tween_f (min_, max_, at);
-	}
-	at = (at - 0.5f) * 2.0f;
-	return qc::tween_f_sq (max_, min_, at);
-}
-
 // honey_misc2.qc:877
 void ghost_think (Ent self)
 {
@@ -851,38 +834,6 @@ void ghost_think (Ent self)
 		value2 = qc::sin_interpolate (((G->time + E (e)->delay) * E (e)->speed) * 12.0f);
 		Ent (e).set (&qfields::alpha, ((value2 + 1.0f) * 0.200000003f) + 0.200000003f);
 		QSETF (e, fld::velocity_z, 397073, value * 5.0f);
-		e = E (e)->oldenemy.ofs ();
-	} while ((e != G->world.ofs ()) && (e != starte));
-	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-}
-
-// honey_misc2.qc:899
-void ghost_think_OLD (Ent self)
-{
-	QCPP_FN (ghost_think_OLD);
-	float value, value2, dist, caunt, t0;
-	int starte, e;
-	e = self->owner.ofs ();
-	starte = e;
-	caunt = 0.0f;
-	do
-	{
-		frame.loop ();
-		value = qc::ghost_func (G->time + E (e)->delay, E (e)->speed);
-		value2 = qc::ghost_func (G->time + E (e)->delay, E (e)->speed * 0.5f);
-		Ent (e).set (&qfields::alpha, (value2 * 0.5f) + 0.300000012f);
-		dist = E (e)->origin.z - E (e)->oldorigin.z;
-		if (dist > 15.0f)
-		{
-			Ent (e).set (&qfields::dmg, -10.0f);
-		}
-		else if (dist < -15.0f)
-		{
-			Ent (e).set (&qfields::dmg, 10.0f);
-		}
-		t0 = ((value - 0.5f) * 50.0f) + E (e)->dmg;
-		QSETF (e, fld::velocity_z, 397121, t0);
-		caunt = caunt + 1.0f;
 		e = E (e)->oldenemy.ofs ();
 	} while ((e != G->world.ofs ()) && (e != starte));
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);

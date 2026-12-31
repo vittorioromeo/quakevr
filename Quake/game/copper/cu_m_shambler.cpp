@@ -322,17 +322,6 @@ static void cu_sham_magic10_act (Ent)
 	qc::cu_ai_attack_finished (game::self (), 1.0f + (2.0f * qbi::random ()));
 }
 
-// copper/cu_m_shambler.qc:328
-static void cu_sham_magic11_act (Ent)
-{
-	QCPP_VM ();
-	// void() cu_sham_magic11    =[      $magic11,      cu_sham_magic12   ]{ if (cu_skill >= 3) cu_CastLightning(); }
-	if (G->cu_skill >= 3.0f)
-	{
-		qc::cu_CastLightning ();
-	}
-}
-
 // copper/cu_m_shambler.qc:340
 void cu_sham_pain (Ent self, Ent, float cu_damage)
 {
@@ -614,7 +603,6 @@ static constexpr game::Frame frames_cu_m_shambler[] = {
 
 	// copper/cu_m_shambler.qc:323
 	{fnum::cu_sham_magic12, 76, fnum::cu_sham_run1}, // $magic12
-	{fnum::cu_sham_magic11, 75, fnum::cu_sham_magic12, cu_sham_magic11_act}, // $magic11
 
 	// copper/cu_m_shambler.qc:331
 	{fnum::cu_sham_pain1, 77, fnum::cu_sham_pain2}, // $pain1

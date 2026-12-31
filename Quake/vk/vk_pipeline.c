@@ -1281,9 +1281,9 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 	Warm (list, group, samples, false);
 }
 
-void qvk_pipelines_warm_half_motion (const char *list)
+void qvk_pipelines_warm_half_motion (const char *list, const char *group)
 {
-	Warm (list, vk_caps.tiler ? "quest" : "play", 1, true);
+	Warm (list, group, 1, true);
 }
 
 static void Destroy (uint64_t a, uint64_t b)

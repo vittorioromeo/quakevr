@@ -126,25 +126,6 @@ void SUB_CalcMoveDone ()
 	}
 }
 
-// subs.qc:143
-void SUB_CalcAngleMove (Ent self, glm::vec3 destangle, float tspeed, game::Fn func)
-{
-	QCPP_FN (SUB_CalcAngleMove);
-	if (!QI (tspeed))
-	{
-		bi::objerror (QS ("No speed is defined!"));
-	}
-	glm::vec3 destdelta = destangle - self->angles;
-	float len = qbi::vlen (destdelta);
-	float traveltime = len / tspeed;
-	self.set (&qfields::nextthink, self->ltime + traveltime);
-	glm::vec3 v0 = destdelta * (1.0f / traveltime);
-	self.set (&qfields::avelocity, v0);
-	self.set (&qfields::think1, func);
-	self.set (&qfields::finalangle, destangle);
-	self.set (&qfields::think, game::Fn (fnum::SUB_CalcAngleMoveDone));
-}
-
 // subs.qc:176
 void SUB_CalcAngleMoveDone ()
 {

@@ -27,6 +27,7 @@
 #include "host.h"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
+#include "vr_savefx.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
 #include "vr_magholster.hpp"
@@ -203,6 +204,81 @@ void reset()
     state() = State{};
     lighterfx::clear(seat::currentCtx());
 }
+
+// Keep the interaction, including a trip in either direction. Input edges,
+// hover and the tracked hand pose belong to the new frame. An open lighter
+// may have gone out, so opening, striking and burning are independent.
+void save(savefx::Writer& w)
+{
+    const auto& t = state();
+    if (t.hand < 0 && !t.loose && t.trip.hand < 0)
+        return;
+    w.u8(1);
+    w.u8(static_cast<za::U8>(t.hand + 1));
+    w.u8(t.open);
+    w.u8(t.fire);
+    w.u8(t.strike);
+    w.f32(t.lid);
+    w.f32(static_cast<float>(za::max(0., t.swapGrace - vr_gametime)));
+    w.u8(static_cast<za::U8>(t.trip.hand + 1));
+    if (t.trip.hand >= 0)
+    {
+        w.u8(t.trip.stow);
+        w.u8(t.trip.returning);
+        w.f32(t.trip.reach);
+        w.i32(t.trip.impulse);
+        w.i32(t.trip.wheelHand);
+        w.i32(t.trip.key);
+    }
+    w.u8(t.loose);
+    if (t.loose)
+        t.flight.save(w);
+}
+
+void restore(savefx::Reader& r)
+{
+    if (r.u8() != 1 || !enabled())
+        return;
+    State t{};
+    t.hand           = r.u8() - 1;
+    t.open           = r.u8() != 0;
+    t.fire           = r.u8() != 0;
+    t.strike         = r.u8() != 0;
+    t.lid            = r.f32();
+    const float wait = r.f32();
+    t.trip.hand      = r.u8() - 1;
+    if (t.trip.hand >= 0)
+    {
+        t.trip.stow      = r.u8() != 0;
+        t.trip.returning = r.u8() != 0;
+        t.trip.reach     = r.f32();
+        t.trip.impulse   = r.i32();
+        t.trip.wheelHand = r.i32();
+        t.trip.key       = r.i32();
+        t.trip.last      = vr_gametime;
+    }
+    t.loose = r.u8() != 0;
+    if (t.loose)
+    {
+        if (t.hand >= 0 || !t.flight.restore(r))
+            return;
+        t.at  = t.flight.at;
+        t.rot = t.flight.rot;
+    }
+    if (!r.ok || t.hand > 1 || t.trip.hand > 1 || t.trip.wheelHand < -1 || t.trip.wheelHand > 1 ||
+        !(t.lid >= 0 && t.lid <= 1 && t.trip.reach >= 0 && t.trip.reach <= 1 && wait >= 0 && wait <= 0.35f))
+        return;
+    if (!flatplay::active())
+    {
+        t.trip = {};
+        if (t.hand >= 0)
+            t.consumed[t.hand][1] = true;
+    }
+    t.last      = vr_gametime;
+    t.swapGrace = wait > 0 ? vr_gametime + wait : -1;
+    state()     = t;
+}
+
 bool busy(int h)
 {
     return h >= 0 && (held(h) || state().trip.hand == h);

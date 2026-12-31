@@ -601,24 +601,49 @@ int leatherDrawn()
     return armourSeat().numLeather;
 }
 
-int bonePoses(const entity_t* e, const float** matrices)
+namespace
 {
-    // (split20: the leather entity is in the seat whose relink added it: any seat's pass, shadows included, finds it)
+// The seat whose relink added `e`, null for no armour (split20: any seat's pass, shadows included, finds it).
+// `leather`: its place among the leather, -1 for a piece.
+const BeastArmourSeat* seatWith(const entity_t* e, int& leather)
+{
+    leather = -1;
     for (int i = 0; i < seat::maxSeats; i++)
     {
         const auto* bs = seat::partIfMade<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
-        if (!bs || bs->numLeather <= 0 || e < &bs->leatherEnts[0] || e >= &bs->leatherEnts[bs->numLeather])
+        if (bs && e >= bs->leatherEnts && e < bs->leatherEnts + bs->numLeather)
         {
-            continue;
+            leather = static_cast<int>(e - bs->leatherEnts);
+            return bs;
         }
-        const int k = static_cast<int>(e - &bs->leatherEnts[0]);
-        if (matrices)
+        if (bs && e >= bs->ents && e < bs->ents + bs->numEnts)
         {
-            *matrices = bs->leatherBones[k];
+            return bs;
         }
-        return bs->leatherBoneCount[k];
     }
-    return 0;
+    return nullptr;
+}
+} // namespace
+
+bool isArmour(const entity_t* e)
+{
+    int leather = -1;
+    return seatWith(e, leather) != nullptr;
+}
+
+int bonePoses(const entity_t* e, const float** matrices)
+{
+    int                    k  = -1;
+    const BeastArmourSeat* bs = seatWith(e, k);
+    if (!bs || k < 0)
+    {
+        return 0;
+    }
+    if (matrices)
+    {
+        *matrices = bs->leatherBones[k];
+    }
+    return bs->leatherBoneCount[k];
 }
 
 LookCheck lookCheck(int kind, int slot, int num)

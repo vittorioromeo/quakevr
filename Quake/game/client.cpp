@@ -2362,23 +2362,6 @@ float WaterJumpTry (Ent self, glm::vec3 xDir)
 	return 0.0f;
 }
 
-// client.qc:1990
-// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
-// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
-float VR_WaterClimb_FreeHands (Ent)
-{
-	QCPP_FN (VR_WaterClimb_FreeHands);
-	return 0.0f;
-}
-
-// client.qc:1997
-// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
-// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
-void VR_WaterClimb_Climbed (float, float, float)
-{
-	QCPP_FN (VR_WaterClimb_Climbed);
-}
-
 // client.qc:2006
 float VR_WaterJumpByHand (Ent self)
 {

@@ -647,6 +647,132 @@ carve records matched. Median total main-thread carve time was 140.25 / 142.51 m
 One optimized sweep recorded a 26.82 ms wait in a 37.15 ms frame. The other three
 peaked at 5.36 ms or less.
 
+### Overlapping rocket flight, crater work and uploads
+
+On a local single-player server, an unobstructed player rocket move gives
+`blastcarve::serverFrame` a chance to prepare one crater. It traces up to five
+ticks ahead, repeats the last move as a missile and estimates the stock 120
+damage hit. This is optional work under the existing frame budget. It needs
+an idle crater queue, a classified map, an empty brush shell, 12–192 source
+brushes and at most 1,024 nearby surfaces. The usual direct path limits apply.
+
+The worker can finish promotion, CSG, survivor models and initial lighting
+during flight. Its static brush list is private. No brush IDs, renderer slots,
+collision changes or saves depend on the prediction. At impact the server
+independently traces the real blast and builds its plane list. It checks every
+plane, crater dimensions, brush order and solidity, world and edit versions,
+protection, material and lighting inputs. A mismatch drops the work and uses
+the normal path. An unfinished worker is polled on live ticks. A map reset
+joins it before releasing its inputs.
+
+On a match, collision preparation runs alongside the hidden uploads and group
+job. The first upload pass leaves an estimated 4 µs per surviving brush for
+the atomic install. If time is short the uploads carry over and publication
+can happen next tick. Collision and drawing still change together. Point-blank
+hits, changed trajectories, occupied regions, tight budgets and multiplayer
+can still take the ordinary path.
+
+#### Flight timing on vrstart
+
+Windows Release, Vulkan mock, fixed ticks and 256-pixel eyes, against
+`3bcb196ffe`. Eight completed pairs alternated order using the same executable
+path. Each pass reloaded vrstart for each of the same 12 `blastat` targets.
+Wall 1 produced no crater in either build. The temporary timer ran from the
+real impact queue entry to the end of the frame with the hole published and
+draw commands ready. The impact frame counts as frame one. This measures
+engine latency, excluding headset presentation.
+
+| Wall | Final brushes | Median ms before / after | Frames before | Frames after |
+|---|---:|---:|---:|---:|
+| 2 | 87 | 13.38 / 11.97 | 2–3 | 1–2 |
+| 4 | 69 | 13.81 / 10.43 | 2–3 | 2 |
+| 5 | 39 | 16.85 / 9.09 | 3–4 | 1–2 |
+| 6 | 69 | 12.45 / 8.75 | 2–3 | 1–2 |
+| 7 | 79 | 15.71 / 10.94 | 2–4 | 2 |
+| 8 | 174 | 26.63 / 12.79 | 4 | 2 |
+
+Across all 11 hits per pass, 60/88 reached the draw check within two frames
+before and 88/88 after (six in one frame). Median latency fell from 12.98 to
+10.50 ms. On the six walls above, the median promotion job still took
+5.51 / 5.43 ms. Moving it earlier accounts for most of the improvement.
+All ordered server hashes and saved brush and carve records matched.
+
+Including flight preparation, p99 main-thread carving on active frames fell
+from 1.50 to 1.19 ms and p99 whole-frame CPU from 10.23 to 9.54 ms.
+Peak carving rose from 1.65 to 1.71 ms. One active frame exceeded 11.1 ms
+after the change (wall 3, 13.07 ms with 0.26 ms in carving), versus none
+before. Across all measured frames including later baking and physics, CPU
+p99 was 8.81 / 8.04 ms and 21/6,551 versus 11/6,498 exceeded 11.1 ms.
+The worst later carve was 3.18 / 3.25 ms.
+
+Four additional pairs matched brush counts and hashes for single shots and
+bursts. Median time to the last hole fell from 52.19 to 33.06 ms for three
+rockets on vrstart. On e1m1 it rose from 5.48 to 6.78 ms for a single rocket
+and 145.85 to 148.27 ms for ten. The two-frame result applies to the isolated
+vrstart wall sweep.
+
+The uninstrumented builds matched brush, world and light-grid checks. Rebaking
+351 brushes across the four workloads and another 174 on wall 8 changed none.
+With grass off, wall 8's fixed-camera normal and lightmap images differed by
+at most one channel level near the bottom of the frame. With grass on, an
+explosion fragment crossed two additional 8-unit grass cells in the faster
+run. The saved grass cuts differed there. With explosion debris disabled the
+saved effects matched. Publishing collision earlier can change the subsequent
+paths of moving objects even with identical final crater geometry.
+
+One instrumented pass crashed loading the next map in `R_FillSurfaceLightmap`
+after wall 5. The replacement pass and 32 further map loads on the clean build
+passed, including switches while rockets were in flight. See the investigation
+below. Separate mixed-map timing checks also showed intermittent spikes
+under load, including 44.89 ms in relighting after three rockets. Both builds
+passed the repeated mixed-map checks. The save regression passed all 43 checks
+on rerun, including the empty world before impact and a changed crater during
+flight. See `Misc/quakevr/geomodsave_test.sh`.
+
+### Follow-up on the vrstart reload crash
+
+The main thread faulted reading the first RGB sample on the seventh load,
+before firing the next rocket. The dump's atlas entry 48337 maps to BSP face
+48730. Its 3 × 4 samples at index 1570644 fit within the 1590864-sample map.
+
+The most likely cause is a hardware memory or CPU fault on the test PC, not
+game code. This is not proven, as the dump did not capture the face's memory.
+The evidence:
+
+- The address read was `0x41df2efe664`. The dump's heap pointers around it are
+  at `0x51d...`, and none are near `0x41d...`. That is bit 40 alone, 1 to 0.
+  The low 16 bits match the same sample's address in three other runs.
+- The loader had already range-checked this pointer in `Mod_LoadFaces`. The bad
+  value would have failed `first < 0` and become NULL, so it changed in the
+  fraction of a second between that check and the atlas fill.
+- Only the loader assigns this field for BSP faces. In 98 loads under a debugger
+  with a write watch on it, no other write appeared. The 40 guarded reloads
+  below kept the face array write-protected from load to the end of the atlas
+  fill, except while packing, and caught none either.
+- A navmesh thread crashed on the same PC on 2026-12-28 with bit 40 of a heap
+  pointer lost, in unrelated code. That dump is no longer available.
+
+Rebinding repairs this one pointer. It does not remove the cause, and the same
+fault elsewhere would still crash. If "light sample address changed" shows two
+addresses one bit apart, suspect the PC first. A memory test is still to be run.
+
+The failure did not recur in 116 loads across the instrumented build, the
+build before rocket prediction, destruction disabled, repeated wall 5 shots
+and map switches during flight. In 52 of those loads, checks of the RGB and
+direction offsets found no disagreement. No link to prediction was established.
+
+`Mod_BindSurfaceLighting` checks the BSP offset and all styles before forming
+either pointer. The atlas fill resolves each face against its owning model
+again and reports any changed address. A local fault injection on face 48730
+reached the old RGB read with an invalid source. Skipping that read alone
+still left the direction pass reading the same address. Rebinding restored
+both the RGB and direction atlases byte for byte (32 MiB total). The fix
+passed 40 guarded reloads and 24 further reloads on the final release build.
+All 12 wall cases retained their original geometry hashes and saved brush
+and carve records. `vr_worldrelight_test find`
+checks stale pointers, a truncated last style, an unlit face and a map without
+direction samples on a private test face.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

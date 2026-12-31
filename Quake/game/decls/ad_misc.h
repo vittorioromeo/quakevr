@@ -115,7 +115,6 @@ void ad_camera_tracking_finish (game::Ent self);
 void ad_camera_reset_buttons (game::Ent);
 float ad_camera_check_buttons (game::Ent);
 void ad_camera_check_skip (game::Ent);
-float ad_camera_check_anglezero (float, float);
 float ad_bezier_axis (float, float, float, float);
 glm::vec3 ad_bezier_curve (glm::vec3, glm::vec3, glm::vec3, float, float);
 void ad_misc_camera_bezier_debug (game::Ent self);

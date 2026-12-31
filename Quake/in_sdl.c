@@ -2177,14 +2177,14 @@ void IN_SendKeyEvents (void)
 		case SDL_WINDOWEVENT:
 			if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
 			{
-				VID_UpdateAlwaysOnTop ();
+				VID_UpdateAlwaysOnTop (); // QVR: focused, above the taskbar (vid_alwaysontop)
 				Sys_ActivateKeyFilter(true);
 				windowhasfocus = true;
 				S_UnblockSound();
 			}
 			else if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
 			{
-				VID_UpdateAlwaysOnTop ();
+				VID_UpdateAlwaysOnTop (); // QVR: no longer above the others
 				windowhasfocus = false;
 				if (!VR_HeadsetUp ()) // QVR: see above
 					S_BlockSound();

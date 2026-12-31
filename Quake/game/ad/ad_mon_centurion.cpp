@@ -369,27 +369,6 @@ static constexpr game::Frame frames_ad_mon_centurion[] = {
 	{fnum::ad_cent_painc7, 58, fnum::ad_cent_painc8}, // $painc7
 	{fnum::ad_cent_painc8, 59, fnum::ad_cent_run1}, // $painc8
 
-	// ad/ad_mon_centurion.qc:142
-	{fnum::ad_cent_paind1, 60, fnum::ad_cent_paind2}, // $paind1
-	{fnum::ad_cent_paind2, 61, fnum::ad_cent_paind3}, // $paind2
-	{fnum::ad_cent_paind3, 62, fnum::ad_cent_paind4}, // $paind3
-	{fnum::ad_cent_paind4, 63, fnum::ad_cent_paind5, [] (Ent self) { qc::ad_ai_painforward (self, 2.0f); }}, // $paind4
-	{fnum::ad_cent_paind5, 64, fnum::ad_cent_paind6, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind5
-	{fnum::ad_cent_paind6, 65, fnum::ad_cent_paind7}, // $paind6
-	{fnum::ad_cent_paind7, 66, fnum::ad_cent_paind8}, // $paind7
-	{fnum::ad_cent_paind8, 67, fnum::ad_cent_paind9}, // $paind8
-	{fnum::ad_cent_paind9, 68, fnum::ad_cent_paind10}, // $paind9
-	{fnum::ad_cent_paind10, 69, fnum::ad_cent_paind11}, // $paind10
-	{fnum::ad_cent_paind11, 70, fnum::ad_cent_paind12, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind11
-	{fnum::ad_cent_paind12, 71, fnum::ad_cent_paind13, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind12
-	{fnum::ad_cent_paind13, 72, fnum::ad_cent_paind14, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind13
-	{fnum::ad_cent_paind14, 73, fnum::ad_cent_paind15}, // $paind14
-	{fnum::ad_cent_paind15, 74, fnum::ad_cent_paind16}, // $paind15
-	{fnum::ad_cent_paind16, 75, fnum::ad_cent_paind17, [] (Ent self) { qc::ad_ai_pain (self, 1.0f); }}, // $paind16
-	{fnum::ad_cent_paind17, 76, fnum::ad_cent_paind18, [] (Ent self) { qc::ad_ai_pain (self, 1.0f); }}, // $paind17
-	{fnum::ad_cent_paind18, 77, fnum::ad_cent_paind19}, // $paind18
-	{fnum::ad_cent_paind19, 78, fnum::ad_cent_run1}, // $paind19
-
 	// ad/ad_mon_centurion.qc:204
 	{fnum::ad_cent_die1, 18, fnum::ad_cent_die2, [] (Ent self) { qc::ad_cent_crash (self); }}, // $death1
 	{fnum::ad_cent_die2, 19, fnum::ad_cent_die3, [] (Ent) { qc::ad_monster_check_gib (); qc::ad_cent_crash (game::self ()); }}, // $death2

@@ -14,6 +14,5 @@ void ad_dlord_spike_think (game::Ent);
 void ad_dlord_attackb (game::Ent);
 void ad_dlord_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dlord_die ();
-void ad_dlord_sword_sound (game::Ent self);
 void ad_monster_death_lord ();
 } // namespace qc

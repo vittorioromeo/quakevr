@@ -10,6 +10,7 @@
 #include "vr_svstatus.hpp"
 #include "vr_flatmove_hosted.hpp"
 #include "vr_flatmove.hpp"
+#include "vr_player_controls.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -4446,6 +4447,24 @@ float slideDrop()
 bool mantleTestRunning()
 {
     return mantleTestOn();
+}
+
+void saveControls(savefx::Writer& w)
+{
+    const Lean& l = seatView().lean;
+    w.u8(static_cast<za::U8>(1 + (vr_flat_lean_toggle.value != 0.f ? l.toggled : 0)));
+    w.f32(l.lin);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const int   side   = r.u8() - 1;
+    const float amount = r.f32();
+    if (!r.ok || side > 1 || !(amount >= -1 && amount <= 1))
+        return;
+    Lean& l   = seatView().lean;
+    l.toggled = vr_flat_lean_toggle.value != 0.f ? side : 0;
+    l.lin     = amount;
 }
 
 } // namespace qvr::flatmove

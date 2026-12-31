@@ -199,38 +199,6 @@ void cu_SUB_CalcMoveCurve (glm::vec3 cu_end, glm::vec3 cu_ctrl, float cu_segs, f
 	qc::cu_SUB_CalcMoveCurveSeg ();
 }
 
-// copper/cu_subs_move.qc:247
-void cu_SUB_CalcAngleMoveDone ()
-{
-	QCPP_FN (cu_SUB_CalcAngleMoveDone);
-	game::self ().set (&qfields::angles, E (G->self)->cu_dest2);
-	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	game::self ().set (&qfields::nextthink, -1.0f);
-	if (E (G->self)->cu_think1)
-	{
-		QCALLD (E (G->self)->cu_think1);
-	}
-}
-
-// copper/cu_subs_move.qc:267
-void cu_SUB_CalcAngleMove (Ent self, glm::vec3 cu_destangle, float cu_tspeed, game::Fn cu_func)
-{
-	QCPP_FN (cu_SUB_CalcAngleMove);
-	if (!QI (cu_tspeed))
-	{
-		bi::objerror (QS ("No speed is defined!"));
-	}
-	glm::vec3 cu_destdelta = cu_destangle - self->angles;
-	float cu_len = qbi::vlen (cu_destdelta);
-	float cu_traveltime = cu_len / cu_tspeed;
-	self.set (&qfields::nextthink, self->ltime + cu_traveltime);
-	glm::vec3 v0 = cu_destdelta * (1.0f / cu_traveltime);
-	self.set (&qfields::avelocity, v0);
-	self.set (&qfields::cu_think1, cu_func);
-	self.set (&qfields::cu_dest2, cu_destangle);
-	self.set (&qfields::think, game::Fn (fnum::cu_SUB_CalcAngleMoveDone));
-}
-
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

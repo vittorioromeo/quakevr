@@ -66,6 +66,9 @@ Quake/vr/vr_audio.cpp|audioSources jobs::Site Process-wide worker statistics for
 Quake/vr/vr_audio.cpp|audioLanes jobs::Site Process-wide worker statistics for audio lanes.
 Quake/vr/vr_audio.cpp|audioTaps jobs::Site Process-wide worker statistics for audio band-limit taps.
 Quake/vr/vr_blastcarve.cpp|settleSite jobs::Site Process-wide worker statistics for blast carve settled pieces' models.
+Quake/vr/vr_blastcarve.cpp|mergeShapes jobs::Site Process-wide worker statistics for the shapes a crater's merge compares.
+Quake/vr/vr_blastcarve.cpp|mergePairs jobs::Site Process-wide worker statistics for the pairs a crater's merge tries ahead.
+Quake/vr/vr_blastcarve.cpp|previewSite jobs::Site Process-wide worker statistics for a crater's models made ahead.
 Quake/vr/vr_box3d_carve.cpp|chunkSite jobs::Site Process-wide worker statistics for box3d level chunks.
 Quake/vr/vr_box3d_carve.cpp|carveSite jobs::Site Process-wide worker statistics for box3d carved chunks.
 Quake/vr/vr_box3d_mesh.cpp|meshSite jobs::Site Process-wide worker statistics for box3d world mesh.
@@ -745,6 +748,7 @@ Quake/vr/vr_box3d_doortest.cpp|doorTestState SharedWorld One self-test's crates 
 Quake/vr/vr_box3d_floattest.cpp|floatTestState SharedWorld One self-test's crates are entities of the server map's shared physics world.
 Quake/vr/vr_box3d_gundropstest.cpp|dropsTestState SharedWorld One self-test's dropped guns are entities of the server map's shared physics world.
 Quake/vr/vr_box3d_watertest.cpp|waterTestState SharedWorld One self-test's crates and grunts are entities of the server map's shared physics world.
+Quake/vr/vr_oneusescreen.cpp|images Device The One-Use ammo readouts' images, keyed by what they show and shared by every eye and seat; none drawn over in a frame that uses it.
 Quake/vr/vr_oneusescreen.cpp|bezels Cache Local painted bezel blocks keyed by digit count, independent of pose, lighting and seat.
 Quake/vr/vr_oneusescreen.cpp|scratch Scratch Reusable One-Use ammo screen queue and vertices, emptied each frame, released at map change.
 Quake/vr/vr_oneusescreen.cpp|shownBy ClientScene The hands' last One-Use screen readout for vr_oneuse_screen_test, common to all local views.

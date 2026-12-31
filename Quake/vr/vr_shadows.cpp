@@ -26,9 +26,9 @@
 #include "vr_profile.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
-#include "vr_brushes.hpp"
-#include "vr_geomod.hpp"
-#include "vr_geomod_net.hpp"
+#include "vr_agarmor.hpp"
+#include "vr_beastarmour.hpp"
+#include "vr_render.hpp"
 #include "vr_mem.hpp"
 #include "glquake.h"
 #include "r_passes.h"
@@ -62,19 +62,12 @@ seat::PerSeat<DiscBatch, seat::Lifetime::Managed, seat::Replication::Local> batc
 // same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushBoxes): the
 // same trace as worldtrace::world. ~200 lines a frame in ad_sepulcher, most of them under things that stand still
 // (candles, items, corpses). r_perf_off 1: every line traced anew.
-struct FloorWorld
-{
-    unsigned boxes{};
-    za::U32  pieces{};
-    bool     meetsPieces{};
-    bool     operator==(const FloorWorld&) const = default;
-};
 struct FloorLine
 {
-    FloorWorld world{};
-    glm::vec3  from{0.f};
-    float      down = 0.f;
-    trace_t    tr{};
+    worldtrace::WorldKey world{};
+    glm::vec3            from{0.f};
+    float                down = 0.f;
+    trace_t              tr{};
 };
 // Each group covers 64 successive boxes. Only a brush in both the X and Y
 // band can meet a vertical line. The outer bands extend to infinity.
@@ -85,7 +78,7 @@ struct BrushBands
 
 struct FloorLines
 {
-    FloorWorld                       world{};
+    worldtrace::WorldKey             world{};
     za::Vector<FloorLine>            slots;   // a slot per entity (by its address), blobSlots of them once used
     za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
     za::Vector<BrushBands>           bands;
@@ -107,7 +100,7 @@ int brushBand(float v)
 void indexBrushes(int visible)
 {
     // A crater can move the floor under a stationary model. Track both the holes and the replacement pieces.
-    floorLines.world  = {geomod::version(), brushes::worldPieceSerial(), geomodnet::worldTraceMeetsPieces()};
+    floorLines.world  = worldtrace::worldKey();
     const auto& boxes = floorLines.brushes;
     auto&       bands = floorLines.bands;
     bands.clear();
@@ -233,10 +226,17 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
         {
             continue;
         }
+        if (agarmor::sourceOf(e) || beastarmour::isArmour(e))
+        {
+            continue; // an armoured enemy's plates and leather: under its body's disc
+        }
 
-        const float     scale = VR_EntityScale(e);
-        const glm::vec3 mins{e->model->mins[0], e->model->mins[1], e->model->mins[2]};
-        const glm::vec3 maxs{e->model->maxs[0], e->model->maxs[1], e->model->maxs[2]};
+        // A body drawn on its rig is sized by its own model: the skinned copy's box is a safe one, 128 units wide.
+        const qmodel_t* source = render::sourceModel(e);
+        const qmodel_t& sized  = source ? *source : *e->model;
+        const float     scale  = VR_EntityScale(e);
+        const glm::vec3 mins{sized.mins[0], sized.mins[1], sized.mins[2]};
+        const glm::vec3 maxs{sized.maxs[0], sized.maxs[1], sized.maxs[2]};
         const float     width = za::max(maxs.x - mins.x, maxs.y - mins.y) * scale;
         if (width < 4.f)
         {

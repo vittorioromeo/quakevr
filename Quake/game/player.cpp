@@ -239,18 +239,6 @@ void setHandThinkWithArg (Ent self, float xHand, float xFrame, game::Fn xFn)
 	qc::setThinkWithArg (self, xHand, xFrame, xFn);
 }
 
-// player.qc:256
-void setHandThink (Ent self, float xHand, float xFrame, game::Fn xFn)
-{
-	QCPP_FN (setHandThink);
-	if (xHand == qk::cVR_OffHand)
-	{
-		qc::setThink2 (self, xFrame, xFn);
-		return;
-	}
-	qc::setThink (self, xFrame, xFn);
-}
-
 // player.qc:265
 void player_shot_pace (Ent self, float xHand)
 {

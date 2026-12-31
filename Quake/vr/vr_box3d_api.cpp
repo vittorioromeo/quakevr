@@ -27,6 +27,7 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
+#include <stdio.h>
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
 #include "vr_portals.hpp"
@@ -305,18 +306,91 @@ edict_t* spawnClass(const char*      classname,
     return runLiveSpawn(e, fn, probe) ? e : nullptr;
 }
 
-void setPinned(int num, bool pinned)
+void setPinned(int num, Pin pin)
 {
-    za::Vector<int>& list = toolRecords.pinned;
-    const bool       was  = toolPinned(num);
-    if (pinned && !was)
+    auto& list = toolRecords.pinned;
+    if (pin == Pin::Free)
     {
-        list.pushBack(num);
+        za::vectorEraseIf(list, [num](const ToolPin& p) { return p.num == num; });
+        return;
     }
-    else if (!pinned && was)
+    for (ToolPin& p : list)
     {
-        za::vectorEraseIf(list, [num](int n) { return n == num; });
+        if (p.num == num)
+        {
+            p.frozen = pin == Pin::Frozen;
+            return;
+        }
     }
+    list.pushBack(ToolPin{num, pin == Pin::Frozen});
+}
+
+// Keep local anchors and rest length even for a stretched rope. The body
+// and joint IDs belong to the old physics world. syncToolJoints rebuilds them.
+void appendSaveLines(za::String& out)
+{
+    for (const ToolPin& pin : toolRecords.pinned)
+        if (pin.frozen)
+            out += va("// qvrworld pin %d\n", pin.num);
+    for (const ToolJointRecord& j : toolRecords.joints)
+    {
+        out += va("// qvrworld joint %d %d %d %.9g", j.a, j.b, static_cast<int>(j.kind), j.length);
+        for (const auto& f : {j.frameA, j.frameB})
+        {
+            const glm::quat q = fromB3(f.q);
+            out += va(" %.9g %.9g %.9g %.9g %.9g %.9g %.9g", f.p.x, f.p.y, f.p.z, q.x, q.y, q.z, q.w);
+        }
+        out += "\n";
+    }
+}
+
+void restoreToolLine(const char* line)
+{
+    const auto live = [](int n) { return n > svs.maxclients && progs::edictAt(n) != nullptr; };
+    int        pin;
+    if (sscanf(line, "pin %d", &pin) == 1 && live(pin))
+    {
+        setPinned(pin, Pin::Frozen);
+        return;
+    }
+    ToolJointRecord j;
+    int             kind;
+    glm::quat       qa, qb;
+    auto&           a = j.frameA;
+    auto&           b = j.frameB;
+    if (sscanf(line,
+               "joint %d %d %d %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f",
+               &j.a,
+               &j.b,
+               &kind,
+               &j.length,
+               &a.p.x,
+               &a.p.y,
+               &a.p.z,
+               &qa.x,
+               &qa.y,
+               &qa.z,
+               &qa.w,
+               &b.p.x,
+               &b.p.y,
+               &b.p.z,
+               &qb.x,
+               &qb.y,
+               &qb.z,
+               &qb.w) != 18 ||
+        !live(j.a) || !live(j.b) || j.a == j.b || kind < 0 || kind >= static_cast<int>(ToolJoint::Count) ||
+        !(j.length > 0 && j.length < 1e6f))
+        return;
+    a.q = toB3(qa);
+    b.q = toB3(qb);
+    for (const auto& f : {a, b})
+    {
+        const float n = glm::length(fromB3(f.q));
+        if (!(n > 0.999f && n < 1.001f && glm::length(glmv(f.p)) < 1e6f))
+            return;
+    }
+    j.kind = static_cast<ToolJoint>(kind);
+    toolRecords.joints.pushBack(j);
 }
 
 bool isPinned(int num)
@@ -475,7 +549,7 @@ void toolForget(int num)
 {
     if (toolPinned(num))
     {
-        setPinned(num, false);
+        setPinned(num, Pin::Free);
     }
     if (!toolRecords.joints.empty())
     {

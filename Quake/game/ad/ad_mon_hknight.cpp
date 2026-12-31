@@ -81,29 +81,6 @@ static void ad_hknight_char_a10_act (Ent)
 	qc::ad_ai_melee ();
 }
 
-// ad/ad_mon_hknight.qc:159
-void ad_CheckContinueCharge ()
-{
-	QCPP_FN (ad_CheckContinueCharge);
-	if (G->time > E (G->self)->ad_attack_finished)
-	{
-		qc::ad_SUB_AttackFinished (game::self (), 3.0f);
-		QCALLD (E (G->self)->ad_th_run);
-		// done charging
-		return;
-	}
-}
-
-// ad/ad_mon_hknight.qc:171
-static void ad_hknight_char_b4_act (Ent)
-{
-	QCPP_VM ();
-	// void() ad_hknight_char_b4 =[ $char_b4, ad_hknight_char_b5 ] {ad_monster_footstep(ad_FALSE); ad_ai_charge(22); ad_ai_melee();};
-	qc::ad_monster_footstep (game::self (), 0.0f);
-	qc::ad_ai_charge (game::self (), 22.0f);
-	qc::ad_ai_melee ();
-}
-
 // ad/ad_mon_hknight.qc:182
 static void ad_hknight_slice7_act (Ent)
 {
@@ -174,32 +151,6 @@ void ad_hknight_shot (Ent self, float ad_offset)
 	glm::vec3 ad_dir = qbi::normalize (G->v_forward);
 	ad_dir.z = (0.0f - ad_dir.z) + ((qbi::random () - 0.5f) * 0.100000001f);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_HKN, self->ad_attack_speed);
-}
-
-// ad/ad_mon_hknight.qc:273
-static void ad_hknight_magica7_act (Ent self)
-{
-	QCPP_VM ();
-	// void() ad_hknight_magica7 =[ $magica7, ad_hknight_magica8 ] {
-	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magica7), qk::VR_AIM_WIDE) != 0.0f)
-	{
-		return;
-	}
-	qc::ad_hknight_shot (self, -2.0f);
-}
-
-// ad/ad_mon_hknight.qc:292
-static void ad_hknight_magicb7_act (Ent self)
-{
-	QCPP_VM ();
-	// void() ad_hknight_magicb7 =[ $magicb7, ad_hknight_magicb8 ] {
-	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_hknight_magicb7), qk::VR_AIM_WIDE) != 0.0f)
-	{
-		return;
-	}
-	qc::ad_hknight_shot (self, -2.0f);
 }
 
 // ad/ad_mon_hknight.qc:309
@@ -879,14 +830,6 @@ static constexpr game::Frame frames_ad_mon_hknight[] = {
 	{fnum::ad_hknight_char_a15, 77, fnum::ad_hknight_char_a16, [] (Ent self) { qc::ad_ai_charge (self, 21.0f); }}, // $char_a15
 	{fnum::ad_hknight_char_a16, 78, fnum::ad_hknight_run1, [] (Ent self) { qc::ad_ai_charge (self, 13.0f); }}, // $char_a16
 
-	// ad/ad_mon_hknight.qc:167
-	{fnum::ad_hknight_char_b1, 106, fnum::ad_hknight_char_b2, [] (Ent) { qc::ad_CheckContinueCharge (); qc::ad_ai_charge (game::self (), 23.0f); qc::ad_ai_melee (); }}, // $char_b1
-	{fnum::ad_hknight_char_b2, 107, fnum::ad_hknight_char_b3, [] (Ent self) { qc::ad_hknight_sword_sound (self); qc::ad_ai_charge (game::self (), 17.0f); qc::ad_ai_melee (); }}, // $char_b2
-	{fnum::ad_hknight_char_b3, 108, fnum::ad_hknight_char_b4, [] (Ent self) { qc::ad_ai_charge (self, 12.0f); qc::ad_ai_melee (); }}, // $char_b3
-	{fnum::ad_hknight_char_b4, 109, fnum::ad_hknight_char_b5, ad_hknight_char_b4_act}, // $char_b4
-	{fnum::ad_hknight_char_b5, 110, fnum::ad_hknight_char_b6, [] (Ent self) { qc::ad_ai_charge (self, 18.0f); qc::ad_ai_melee (); }}, // $char_b5
-	{fnum::ad_hknight_char_b6, 111, fnum::ad_hknight_char_b1, [] (Ent self) { qc::ad_ai_charge (self, 8.0f); qc::ad_ai_melee (); }}, // $char_b6
-
 	// ad/ad_mon_hknight.qc:176
 	{fnum::ad_hknight_slice1, 112, fnum::ad_hknight_slice2, [] (Ent self) { qc::ad_ai_charge (self, 9.0f); }}, // $slice1
 	{fnum::ad_hknight_slice2, 113, fnum::ad_hknight_slice3, [] (Ent self) { qc::ad_ai_charge (self, 6.0f); }}, // $slice2
@@ -935,37 +878,6 @@ static constexpr game::Frame frames_ad_mon_hknight[] = {
 	{fnum::ad_hknight_watk20, 152, fnum::ad_hknight_watk21, [] (Ent self) { qc::ad_ai_charge (self, 6.0f); }}, // $w_attack20
 	{fnum::ad_hknight_watk21, 153, fnum::ad_hknight_watk22, [] (Ent self) { qc::ad_ai_charge (self, 7.0f); }}, // $w_attack21
 	{fnum::ad_hknight_watk22, 154, fnum::ad_hknight_run1, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_charge (self, 3.0f); }}, // $w_attack22
-
-	// ad/ad_mon_hknight.qc:267
-	{fnum::ad_hknight_magica1, 79, fnum::ad_hknight_magica2, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica1
-	{fnum::ad_hknight_magica2, 80, fnum::ad_hknight_magica3, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica2
-	{fnum::ad_hknight_magica3, 81, fnum::ad_hknight_magica4, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica3
-	{fnum::ad_hknight_magica4, 82, fnum::ad_hknight_magica5, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica4
-	{fnum::ad_hknight_magica5, 83, fnum::ad_hknight_magica6, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica5
-	{fnum::ad_hknight_magica6, 84, fnum::ad_hknight_magica7, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica6
-	{fnum::ad_hknight_magica7, 85, fnum::ad_hknight_magica8, ad_hknight_magica7_act}, // $magica7
-	{fnum::ad_hknight_magica8, 86, fnum::ad_hknight_magica9, [] (Ent self) { qc::ad_hknight_shot (self, -1.0f); }}, // $magica8
-	{fnum::ad_hknight_magica9, 87, fnum::ad_hknight_magica10, [] (Ent self) { qc::ad_hknight_shot (self, 0.0f); }}, // $magica9
-	{fnum::ad_hknight_magica10, 88, fnum::ad_hknight_magica11, [] (Ent self) { qc::ad_hknight_shot (self, 1.0f); }}, // $magica10
-	{fnum::ad_hknight_magica11, 89, fnum::ad_hknight_magica12, [] (Ent self) { qc::ad_hknight_shot (self, 2.0f); }}, // $magica11
-	{fnum::ad_hknight_magica12, 90, fnum::ad_hknight_magica13, [] (Ent self) { qc::ad_hknight_shot (self, 3.0f); }}, // $magica12
-	{fnum::ad_hknight_magica13, 91, fnum::ad_hknight_magica14, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica13
-	{fnum::ad_hknight_magica14, 92, fnum::ad_hknight_run1, [] (Ent self) { qc::ad_ai_face (self); }}, // $magica14
-
-	// ad/ad_mon_hknight.qc:286
-	{fnum::ad_hknight_magicb1, 93, fnum::ad_hknight_magicb2, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb1
-	{fnum::ad_hknight_magicb2, 94, fnum::ad_hknight_magicb3, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb2
-	{fnum::ad_hknight_magicb3, 95, fnum::ad_hknight_magicb4, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb3
-	{fnum::ad_hknight_magicb4, 96, fnum::ad_hknight_magicb5, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb4
-	{fnum::ad_hknight_magicb5, 97, fnum::ad_hknight_magicb6, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb5
-	{fnum::ad_hknight_magicb6, 98, fnum::ad_hknight_magicb7, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb6
-	{fnum::ad_hknight_magicb7, 99, fnum::ad_hknight_magicb8, ad_hknight_magicb7_act}, // $magicb7
-	{fnum::ad_hknight_magicb8, 100, fnum::ad_hknight_magicb9, [] (Ent self) { qc::ad_hknight_shot (self, -1.0f); }}, // $magicb8
-	{fnum::ad_hknight_magicb9, 101, fnum::ad_hknight_magicb10, [] (Ent self) { qc::ad_hknight_shot (self, 0.0f); }}, // $magicb9
-	{fnum::ad_hknight_magicb10, 102, fnum::ad_hknight_magicb11, [] (Ent self) { qc::ad_hknight_shot (self, 1.0f); }}, // $magicb10
-	{fnum::ad_hknight_magicb11, 103, fnum::ad_hknight_magicb12, [] (Ent self) { qc::ad_hknight_shot (self, 2.0f); }}, // $magicb11
-	{fnum::ad_hknight_magicb12, 104, fnum::ad_hknight_magicb13, [] (Ent self) { qc::ad_hknight_shot (self, 3.0f); }}, // $magicb12
-	{fnum::ad_hknight_magicb13, 105, fnum::ad_hknight_run1, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicb13
 
 	// ad/ad_mon_hknight.qc:304
 	{fnum::ad_hknight_magicc1, 155, fnum::ad_hknight_magicc2, [] (Ent self) { qc::ad_ai_face (self); }}, // $magicc1

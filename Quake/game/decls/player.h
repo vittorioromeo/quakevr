@@ -17,7 +17,6 @@ void setThinkWithArg (game::Ent self, float, float, game::Fn);
 void setThink2 (game::Ent self, float, game::Fn);
 void setThink2WithArg (game::Ent self, float, float, game::Fn);
 void setHandThinkWithArg (game::Ent self, float, float, game::Fn);
-void setHandThink (game::Ent self, float, float, game::Fn);
 void player_shot_pace (game::Ent self, float);
 void player_shot1 (game::Ent self, float);
 void player_shot2 (game::Ent self, float);

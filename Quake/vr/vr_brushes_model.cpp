@@ -622,6 +622,7 @@ void buildSurfaces(const BrushBuild& bb, Built& out)
         {
             s.styles[i] = 255;
         }
+        s.lightofs   = -1;
         s.samples    = nullptr;
         s.luxsamples = nullptr;
         s.texinfo    = &out.texinfo[static_cast<za::SizeT>(k)];
