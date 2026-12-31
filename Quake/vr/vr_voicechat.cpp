@@ -1026,7 +1026,7 @@ void startOutput(Speaker& sp, int slot)
     sp.channel   = -1;
     sp.active    = true;
     sp.idleSince = -1.0;
-    if (!sp.sfx && !clockOnly)
+    if (!clockOnly && !ringOf(sp)) // (not made yet, or gone with the sounds' cache: a campaign switch, `flush`)
     {
         char name[32];
         q_snprintf(name, sizeof(name), "qvr_voicechat/%d", slot);
