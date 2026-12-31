@@ -614,3 +614,12 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   monster, 112 settings and 120 lines of `monsters.txt`, all -1 (the general value) since they were made. An old config's line is dropped quietly (`VR_RetiredCvar`).
 - **Kept**: every general `vr_ragdoll_*` setting, read directly now, and `vr_ragdoll_<class>_mass` (`classMass`, `vr_ragdoll_settings.cpp`; AD's monsters as their nearest).
 - **Proof**: 84 deaths with fixed seeds (grunt, knight, ogre, enforcer; shots, falls, fire, cuts, crawls) lie where they did, to the last digit.
+
+## physclean, 2: rigs can no longer share one set of studio poses (agent/physclean, 2026-12-31)
+
+- **The player**: nothing plays, looks or saves differently. Every rig already had its own poses, override tracks and sequences.
+- **Gone** (the author: "Remove it"): the `poses_from` line of a rig file and all that served it: the files looked up by another model's
+  name, edits passed on to the sharers, the Rig Studio's "poses shared with", `vr_rigdata_share_test`, `make_rig2.py`'s key. No rig had
+  the line since AD's crossbow knight got his own files on 3 December. An old rig file with the line still loads: it is skipped.
+- **Kept**: `rig2::peek` (the grip base, the monster mods and the reach use it) and `vr_adunshare_test` (the AD knights' keys and grips, another matter).
+- **Files**: `vr_rigdata.cpp`, `vr_rig2_files.cpp`, `vr_rigstudio.cpp`, `vr_rigstudio_ui.cpp`, RIGSTUDIO.md.
