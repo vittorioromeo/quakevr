@@ -892,7 +892,7 @@ constexpr za::StringView sourceEndings =
 int countLines(const fs::path& p, int limit)
 {
     std::error_code error;
-    if (fs::file_size(p, error) <= static_cast<std::uintmax_t>(limit))
+    if (fs::file_size(p, error) <= static_cast<za::SizeT>(limit))
     {
         return 0;
     }

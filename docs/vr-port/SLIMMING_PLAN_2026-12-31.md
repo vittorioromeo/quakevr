@@ -316,7 +316,7 @@ The physics review names some 3,700 to 4,200 more lines that belong with its own
 4. **Two rules for tests** (3.9), once the short form exists: no step counters in globals, no private check functions.
 5. **A comment says why, never when or for whom.** Checked on added lines only, so nobody trips over old ones.
 
-Points 2 and 3 belong in `C:/OHWorkspace/qvr-kit`, not in the repository. I have not touched either.
+Points 2 and 3 belong in the kit (`qvr-kit`), not in the repository. I have not touched either.
 
 ## 9 · Faults found on the way
 
