@@ -734,9 +734,27 @@ flight. See `Misc/quakevr/geomodsave_test.sh`.
 The main thread faulted reading the first RGB sample on the seventh load,
 before firing the next rocket. The dump's atlas entry 48337 maps to BSP face
 48730. Its 3 × 4 samples at index 1570644 fit within the 1590864-sample map.
-The address was consistent with a one-bit difference from the expected
-allocation. The dump did not capture the face's memory, so it cannot tell us
-how the address became invalid.
+
+The most likely cause is a hardware memory or CPU fault on the test PC, not
+game code. This is not proven, as the dump did not capture the face's memory.
+The evidence:
+
+- The address read was `0x41df2efe664`. The dump's heap pointers around it are
+  at `0x51d...`, and none are near `0x41d...`. That is bit 40 alone, 1 to 0.
+  The low 16 bits match the same sample's address in three other runs.
+- The loader had already range-checked this pointer in `Mod_LoadFaces`. The bad
+  value would have failed `first < 0` and become NULL, so it changed in the
+  fraction of a second between that check and the atlas fill.
+- Only the loader assigns this field for BSP faces. In 98 loads under a debugger
+  with a write watch on it, no other write appeared. The 40 guarded reloads
+  below kept the face array write-protected from load to the end of the atlas
+  fill, except while packing, and caught none either.
+- A navmesh thread crashed on the same PC on 2026-12-28 with bit 40 of a heap
+  pointer lost, in unrelated code. That dump is no longer available.
+
+Rebinding repairs this one pointer. It does not remove the cause, and the same
+fault elsewhere would still crash. If "light sample address changed" shows two
+addresses one bit apart, suspect the PC first. A memory test is still to be run.
 
 The failure did not recur in 116 loads across the instrumented build, the
 build before rocket prediction, destruction disabled, repeated wall 5 shots

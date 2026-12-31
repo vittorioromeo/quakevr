@@ -15,7 +15,6 @@ struct Queries
     void (*hostedAim)(int seat, Aim&, vec3_t start, vec3_t end, float range);
     bool (*hostedEntity)(int num, EntityRead&);
     bool (*hostedProp)(int num, PropRead&);
-    void (*hostedLook)(int seat, const Selection&, const glm::vec3&, const glm::vec3&, GhostLook&);
     void (*hostedLadder)(const glm::vec3&, const glm::vec3&, float, glm::vec3&, float&, bool&);
     void (*armedGhostRefresh)(const Selection&, ArmedGhost&);
 

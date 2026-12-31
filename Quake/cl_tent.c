@@ -364,6 +364,25 @@ void CL_ParseTEnt (void)
 CL_NewTempEntity
 =================
 */
+// QVR BEGIN: shared defaults for world and preview models
+static entity_t *CL_InitTempEntity (entity_t *ent)
+{
+	memset (ent, 0, sizeof(*ent));
+	ent->scale = ENTSCALE_DEFAULT;
+	ent->colormap = vid.colormap;
+	return ent;
+}
+
+// QVR: a separate per-seat queue, consumed only by R_SortEntities. A preview
+// cannot displace a real temporary entity or be discovered by world effects.
+entity_t *CL_NewPreviewEntity (void)
+{
+	if (cl_numpreviews == MAX_TEMP_ENTITIES)
+		return NULL;
+	return CL_InitTempEntity (&cl_previews[cl_numpreviews++]);
+}
+// QVR END
+
 entity_t *CL_NewTempEntity (void)
 {
 	entity_t	*ent;
@@ -375,14 +394,10 @@ entity_t *CL_NewTempEntity (void)
 		VR_LimitHit (QVR_LIMIT_TEMPENTS); // QVR: counted and warned (was silent: the entity not drawn)
 		return NULL;
 	} // QVR
-	ent = &cl_temp_entities[num_temp_entities];
-	memset (ent, 0, sizeof(*ent));
-	num_temp_entities++;
+	ent = CL_InitTempEntity (&cl_temp_entities[num_temp_entities++]);
 	cl_visedicts[cl_numvisedicts] = ent;
 	cl_numvisedicts++;
-	ent->scale = ENTSCALE_DEFAULT;
-	ent->colormap = vid.colormap;
-	return ent;
+	return ent; // QVR: CL_InitTempEntity sets scale and colormap
 }
 
 
@@ -405,6 +420,7 @@ void CL_UpdateTEnts (void)
 	vec3_t		bstart, bend; // QVR: the beam's ends as drawn this frame (the server's kept: VR_UpdateBeam moves these)
 
 	num_temp_entities = 0;
+	cl_numpreviews = 0; // QVR: rebuild previews each frame
 
 	srand ((int) (cl.time * 1000)); //johnfitz -- freeze beams when paused
 

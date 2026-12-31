@@ -1,6 +1,7 @@
 // vr_gearlights.cpp -- see vr_gearlights.hpp.
 
 #include "vr_gearlights.hpp"
+#include "vr_player_controls.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_bullettime.hpp"
@@ -551,6 +552,21 @@ void debugDraw(const hands::State& s)
 glm::vec3 pressingFingertip(const hands::State& s, int hand)
 {
     return fingertip(s, hand);
+}
+
+void saveControls(savefx::Writer& w)
+{
+    w.u8(target() != 0.f);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto on = r.u8();
+    if (r.ok && on <= 1)
+    {
+        state = State{};
+        Cvar_SetValueQuick(&vr_gear_lights, static_cast<float>(on));
+    }
 }
 
 } // namespace qvr::gearlights

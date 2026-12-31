@@ -3209,6 +3209,7 @@ extern "C" void VR_BeginFrame()
     }
     {
         QVR_TRACY_SCOPE(zoneInputAndGadgets, "frame setup: input and gadgets"); // (profiling builds only)
+        savefx::restoreControls();
         throwing::filterGrips(state->tracking); // the analog grip's release, before it becomes a key
         input::update(state->tracking.input);   // releases held keys when VR is off
         doom::frame();        // Doom on the wrist gadget (vr_doom): its clock, its keys, its sounds at the gadget

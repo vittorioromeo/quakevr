@@ -649,7 +649,10 @@ namespace
 }
 [[nodiscard]] bool toolPinned(int num)
 {
-    return za::find(toolRecords.pinned.begin(), toolRecords.pinned.end(), num) != toolRecords.pinned.end();
+    for (const ToolPin& pin : toolRecords.pinned)
+        if (pin.num == num)
+            return true;
+    return false;
 }
 
 namespace

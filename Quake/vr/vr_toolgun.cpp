@@ -1798,7 +1798,6 @@ void qvr::toolgun::registerCommands()
                     hostedAim,
                     hostedEntity,
                     hostedProp,
-                    hostedLook,
                     hostedLadder,
                     armedGhostRefresh,
                     toolact::wouldTrap,

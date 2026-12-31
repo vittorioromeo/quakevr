@@ -106,7 +106,7 @@ void frame(const hands::State& s);
 void tempEntities();
 
 // The ghost's networked scale and offsets (render::networkData), when `e` is the ghost drawn as an item will be once
-// placed (its probe's: a box shrunk, a pickup scaled); null otherwise.
+// placed (a box shrunk, a pickup scaled); null otherwise.
 [[nodiscard]] const client::EntityVr* ghostVr(const entity_t* e);
 
 // The tracked controller of `hand` in the world (as the menus' laser: vr_menuui.cpp pointerRay): its place and its

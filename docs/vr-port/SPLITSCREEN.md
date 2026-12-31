@@ -310,8 +310,12 @@ Extend `vr_move_fields.hpp` and the raw and delta visitors together. The aggrega
 count and the compiler checks visited addresses, including nested arrays. Field order, quantisation and
 meaning still require round trips and a compatibility decision. Run `move_fields_test.py` after generating
 the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
-VR and flat capture, hand occupancy, interpolation fields and a remote draw callback. Entity-backed
-props already have their own network identity. Keep them on that path.
+VR and flat capture, hand occupancy, interpolation fields, a remote draw callback and a persistence route.
+Each entry must supply a reset and one save/restore pair. Use the player field callbacks for gear already
+stored on the player edict, such as the flashlight. For local gear, assign a stable `savefx::Section` tag
+and serialize its durable state there. The single-player snapshot visits these entries automatically.
+Restore runs once the loaded player's hands are valid. Rebuild transient poses and input edges locally.
+Entity-backed props already have their own network identity and save fields. Keep them on that path.
 
 ### Build gate and migration
 

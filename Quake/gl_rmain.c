@@ -608,7 +608,7 @@ R_SortEntities
 */
 static void R_SortEntities (void)
 {
-	int i, j, pass;
+	int i, j, pass, drawcount; // QVR: includes draw-only previews
 	int bins[1 << (MODSORT_BITS/2)];
 	int typebins[mod_numtypes*2];
 	alphamode_t alphamode = R_GetEffectiveAlphaMode ();
@@ -630,12 +630,27 @@ static void R_SortEntities (void)
 	}
 	cl_numvisedicts = j;
 
+	// QVR BEGIN: use the spare tail as sort scratch only. Keep the public count
+	// unchanged for all world queries, including those during a view pass.
+	drawcount = cl_numvisedicts;
+	if (r_drawentities.value)
+	{
+		for (i = 0; i < cl_numpreviews && drawcount < MAX_VISEDICTS; i++)
+		{
+			entity_t *ent = &cl_previews[i];
+			if (ent->model && ent->alpha != ENTALPHA_ZERO && !VR_EntityModelStale (ent) &&
+				(ent->model->type != mod_brush || !R_CullModelForEntity (ent)))
+				cl_visedicts[drawcount++] = ent;
+		}
+	}
+	// QVR END
+
 	memset (typebins, 0, sizeof(typebins));
 	if (r_drawworld.value)
 		typebins[mod_brush * 2 + 0]++; // count worldspawn
 
 	// fill entity sort key array, initial order, and per-type counts
-	for (i = 0; i < cl_numvisedicts; i++)
+	for (i = 0; i < drawcount; i++) // QVR: include previews
 	{
 		entity_t *ent = cl_visedicts[i];
 		qboolean translucent = !ENTALPHA_OPAQUE (ent->alpha);
@@ -695,7 +710,7 @@ static void R_SortEntities (void)
 
 		// count number of entries in each bin
 		memset (bins, 0, sizeof(bins));
-		for (i = 0; i < cl_numvisedicts; i++)
+		for (i = 0; i < drawcount; i++) // QVR: include previews
 			bins[(visedict_keys[i] >> shift) & mask]++;
 
 		// turn bin counts into offsets
@@ -708,14 +723,14 @@ static void R_SortEntities (void)
 		}
 
 		// reorder
-		for (i = 0; i < cl_numvisedicts; i++)
+		for (i = 0; i < drawcount; i++) // QVR: include previews
 			dst[bins[(visedict_keys[src[i]] >> shift) & mask]++] = src[i];
 	}
 
 	// write sorted list
 	if (r_drawworld.value)
 		cl_sorted_visedicts[typebins[mod_brush * 2 + 0]++] = &cl_entities[0]; // add the world as the first brush entity
-	for (i = 0; i < cl_numvisedicts; i++)
+	for (i = 0; i < drawcount; i++) // QVR: include previews
 	{
 		entity_t *ent = cl_visedicts[visedict_order[0][i]];
 		qboolean translucent = !ENTALPHA_OPAQUE (ent->alpha);

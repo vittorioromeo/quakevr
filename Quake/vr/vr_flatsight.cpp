@@ -54,6 +54,7 @@
 // None of it runs outside flatscreen play: every entry point says so, and a headset run is untouched.
 
 #include "vr_flatsight.hpp"
+#include "vr_player_controls.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_climb.hpp"
@@ -4185,6 +4186,21 @@ float shoulderBend(const glm::vec3& from,
     }
     const float need = za::sqrt(k * k - e * e) * za::cos(0.5f * glm::pi<float>() * ahead / width);
     return b >= 0.f ? za::max(0.f, need - b) : need * geom::smooth01(1.f + b / k);
+}
+
+void saveControls(savefx::Writer& w)
+{
+    w.u8(vr_flat_aim_mode.value != 0.f && st().ads);
+}
+
+void restoreControls(savefx::Reader& r)
+{
+    const auto aim = r.u8();
+    if (r.ok && aim <= 1)
+    {
+        forget();
+        st().ads = aim && vr_flat_aim_mode.value != 0.f;
+    }
 }
 
 } // namespace qvr::flatsight

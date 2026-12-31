@@ -180,7 +180,15 @@ bool                 runLiveSpawn(edict_t* e, func_t fn, bool probe = false);
 // The toolgun's (vr_toolgun.cpp). A prop pinned is a kinematic body where its entity is (as a pickup hanging), until
 // unpinned: frozen, or moved by the physgun's beam (its entity moved, its body follows and pushes the others). Edict
 // numbers; forgotten when the entity goes (toolForget) or the server is new (reset).
-void               setPinned(int num, bool pinned);
+enum class Pin
+{
+    Free,
+    Drag,
+    Frozen
+};
+void               setPinned(int num, Pin pin);
+void               appendSaveLines(za::String& out);
+void               restoreToolLine(const char* line);
 [[nodiscard]] bool isPinned(int num);
 // Joints between two props' bodies (loose or pinned), kept across their bodies being made again: a weld, a ball and a
 // hinge (turning about `axis`) and a slider (along `axis`) at `atB`; a rope (no longer than now) and a spring (that
@@ -547,7 +555,7 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
 // Limb grabs (raggrab; vr_foegrab_ragdoll; vr_foegrab.cpp limbGrab): `ent`'s stagger (just begun by the QC's
 // VR_FoeGrab_RagGrab, standing) is a hand's hold's: its hands hold it with `force` N at `hertz` (a second hand's
 // too); held, it goes over at `lean` of its lean limit. False: not staggering.
-bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
+bool               ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
 [[nodiscard]] bool ragdollHovering(edict_t* ent);
 // Each frame a hand holds it: its stance follows the hold (`give`: Stagger::ledGive's, a body's mass over it N for each
 // m/s), its pin's force `pin` of its own (back as it is let go of), and it never recovers while held. False: not a limb
