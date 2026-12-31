@@ -22,10 +22,10 @@ static_assert(int{VR_SNDBENCH_PAINT} == int{Paint} && int{VR_SNDBENCH_QUAKE} == 
 namespace
 {
 
-constexpr const char* names[] =
-    {"listener", "brush",  "sim_update",  "paint",         "spatial",      "select",    "lock",
-     "voices",   "reverb", "reverb_conv", "reverb_decode", "antialias",    "quake",     "filters",
-     "shadow",   "limit",  "cpu_read",    "cpu_direct",    "cpu_binaural", "cpu_other", "allocs"};
+constexpr const char* names[] = {"listener",      "brush",      "sim_update",   "paint",     "spatial",
+                                 "select",        "lock",       "voices",       "reverb",    "reverb_conv",
+                                 "reverb_decode", "quake",      "filters",      "shadow",    "limit",
+                                 "cpu_read",      "cpu_direct", "cpu_binaural", "cpu_other", "allocs"};
 static_assert(sizeof names / sizeof names[0] == Count);
 
 // The bench's frames (vr_snd_bench: its own data, kept for its report till the next one).

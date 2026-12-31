@@ -222,7 +222,7 @@ row reads **Custom**.
 | Your own gore, your wounds | `vr_player_gore` * (1), `vr_body_blood` * (1.25), `vr_body_blood_marks` *, `vr_body_blood_floor` * |
 | Blood in water | `vr_water_blood` * (1) |
 | Corpses | `vr_corpse_dying` (1), the pools under corpses are `vr_gore_pools` |
-| Sound | `vr_gore_sound` (1), `_choke`, `_drips` |
+| Sound | `vr_gore_sound` (1), `_drips` |
 
 **Body and Flashlight**
 
@@ -259,8 +259,8 @@ row reads **Custom**.
 | **Crosshair** | Crosshair type, depth, size, alpha, hue, height offset |
 | **Menu** | Menu scale and distance, VR menu style, laser hue, row spacing, menu height, live preview, reopen where left |
 
-**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio: Options > HUD, Haptics and Sound): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
-reverb, sounds from your hands, Doppler, near field), the underwater muffle and the mix limiter.
+**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio: Options > HUD, Haptics and Sound): Steam Audio's spatial sound (HRTF, occlusion, room
+reverb, Doppler, near field), the underwater muffle and the mix limiter.
 
 **Tips** (Advanced Settings > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
 Again*.
@@ -393,8 +393,8 @@ Handed* on, nothing needs rebinding.
   default): click both sticks together, within a third of a second. *Hold Y* / *Hold B*: hold it for a moment in
   the game (its own action happens first). *Y*: Y is the menu button (no previous weapon, voice notes or reel on
   it). Each opens the menu, and closes it from any page; *Menu Button Only* turns them off.
-- **Useful extra commands to bind:** `+teleport` (with *Teleport* on), `vr_flashlight_toggle`, `+vr_note` (record a
-  voice note from any key).
+- **Useful extra commands to bind:** `+teleport` (with *Teleport* on), `vr_flashlight_toggle`, `+voicenote` (hold to
+  record a voice note, with *Voice Notes* on).
 - **Desktop keys** (flat-screen play and testing): `k`/`l` grab with the left/right hand, `o`/`i` flick-reload, `m`
   records a voice note (flat-screen play: `r` reloads, `n` changes ammo), and the mouse buttons fire the two hands.
 - The default bindings are in `quakevr\vr_bindings.cfg`. They are applied once, on top of any config you had

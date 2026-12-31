@@ -16,7 +16,7 @@
 namespace qvr::voice
 {
 
-void init(); // the settings' callbacks, the commands (vr_voice_test, vr_voice_export, vr_voice_hear, vr_voice_info)
+void init(); // the settings' callbacks, the commands (vr_voice_test, vr_voice_hear, vr_voice_info)
 
 [[nodiscard]] bool isVoice(const char* name); // one of the player's own voice sounds (voiceSounds), "player/pain1.wav"
 

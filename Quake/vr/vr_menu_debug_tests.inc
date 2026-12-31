@@ -580,10 +580,6 @@ za::Vector<Item> pageDebugTests()
             .help("vr_voice_test: the feminine voice's transform (Player Appearance > Voice) on a synthetic vowel (its "
                   "pitch moved by Voice Pitch within 2%, its length kept, no clipping, its formants raised) and on each "
                   "of the player's voice sounds, with the time each took."),
-        command("Export Voice Samples", "vr_voice_export voice_samples")
-            .help("vr_voice_export <dir>: five of the player's voice sounds before and after as WAV files, and two "
-                  "spectrograms (before above, after below), into voice_samples in the game folder. vr_voice_info: the "
-                  "sounds transformed as they loaded and the time it took."),
         command("Five Explosions at Once", "vr_snd_burst weapons/r_exp3.wav 5")
             .help("vr_snd_burst: five rocket explosions at once 2.5 m ahead of you (as explosive boxes blowing up together): "
                   "with the limiter on (Sound, Advanced: Mix Limiter) a loud bang, off a crackle; Record the Mix and "
@@ -600,9 +596,8 @@ za::Vector<Item> pageDebugTests()
             .help("vr_snd_play_dir: the same sound 45 degrees left: it should sound as far to the left as the other did to "
                   "the right."),
         command("A 22 kHz Sound Behind You", "vr_snd_play_dir vr/torch_out.wav 180")
-            .help("vr_snd_play_dir: the torch going out (a 22 kHz sound, with highs) behind your head. With Sound > "
-                  "Full-Band Sound on it should sound behind, and duller than ahead; off (Quake's 11 kHz low-pass) it "
-                  "loses the highs that tell (archive/ROUND21.md, \"Full-band sound\")."),
+            .help("vr_snd_play_dir: the torch going out (a 22 kHz sound, with highs) behind your head: it "
+                  "should sound behind, and duller than ahead (archive/ROUND21.md, \"Full-band sound\")."),
         command("A 22 kHz Sound Ahead", "vr_snd_play_dir vr/torch_out.wav 0")
             .help("vr_snd_play_dir: the same sound straight ahead, to compare."),
         header("Ahead of You"),

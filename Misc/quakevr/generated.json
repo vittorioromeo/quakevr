@@ -2003,14 +2003,6 @@
   "sha256": "7af8661ab78c6480d42ab78129ca7dc1749807cd9847b85e705b0e1a19e2f1f3",
   "by": "make_gadget_sounds.py"
  },
- "quakevr/sound/vr/gore/choke1.wav": {
-  "sha256": "a06fc0759a43ac40841e8c216ee5724499034dbafd8eaf3a6d0c8815b812371f",
-  "by": "make_gore_sounds.py"
- },
- "quakevr/sound/vr/gore/choke2.wav": {
-  "sha256": "5f595de3e0eac34b292fa0894115189f0adc53616528f312f20e229f33997d64",
-  "by": "make_gore_sounds.py"
- },
  "quakevr/sound/vr/gore/drip1.wav": {
   "sha256": "aea34a25d833e954ca8572a89eabaff9f202b6d49f83410f787cac1b92b128b7",
   "by": "make_gore_sounds.py"
@@ -2450,14 +2442,6 @@
  "scratch/al_out/vragarmor.mdl_8.png": {
   "sha256": "9542772a123bd9d929df9a7980023abd5fcca6ed87f798431d42934f89709c03",
   "by": "make_agarmor.py"
- },
- "scratch/gore_out/choke1.wav": {
-  "sha256": "02821837226cbc148d55c939b11656f0312efd6837af77cbca766d8f0e22c982",
-  "by": "make_gore_sounds.py"
- },
- "scratch/gore_out/choke2.wav": {
-  "sha256": "9cd72bdee29403d3a6f79e68c85f53281b10781c0ed3ea3e1b881e2006e91e96",
-  "by": "make_gore_sounds.py"
  },
  "scratch/gore_out/pour1.wav": {
   "sha256": "b051bda6bff470a42973363f7740b2fe65fca91a30f538361688ce0160444f3f",

@@ -24,7 +24,7 @@ Quake/vr/vr_disarmviz_server.cpp|frames SharedWorld QC disarm shapes belong to t
 Quake/vr/vr_disarmviz_server.cpp|poses PerConnection Hover and fist measurements clear on slot reuse.
 Quake/vr/vr_slide_server.cpp|players PerConnection Slide motion and input clear on slot reuse and server map reset.
 Quake/vr/vr_coopmarkers_server.cpp|schedules PerConnection Position send cadence belongs to the receiving connection and expires on slot reuse.
-Quake/vr/vr_goresound_server.cpp|voices SharedWorld Per-entity sound cooldowns and mute intervals expire with the server map.
+Quake/vr/vr_goresound_server.cpp|squelches SharedWorld Per-body squelch cooldowns expire with the server map.
 Quake/vr/vr_attach_server.cpp|broadcast SharedWorld Attachment change tracking belongs to one server map. Joining clients receive an independent snapshot.
 Quake/vr/vr_navfollow.cpp|routes SharedWorld Bot plans and outbound paths belong to this server world.
 Quake/vr/vr_navfollow.cpp|readers PerConnection Navigation requests clear on slot reuse and server map changes.

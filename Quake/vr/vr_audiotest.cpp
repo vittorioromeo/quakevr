@@ -5,7 +5,7 @@
 //
 //   circle     a noise circling the head at 2 m: left/right level and time differences, front/back brightness
 //   ild        a noise at -90..90 degrees by 5 (and +-30 up): the 2-8 kHz left/right balance alone and among 15
-//              voices, and at 0.25-5 kHz through Quake's 11 kHz lowpass, with the voices' anti-aliasing and without
+//              voices
 //   clicks     a tone turning round the head, each HRTF interpolation: steps at the frames' edges
 //   occlusion  a noise 5 m ahead, then behind a wall (a static one, then a brush model's instance moved in and out)
 //   reverb     a click in a small room and a big hall, each reverb quality: the simulated and the measured RT60
@@ -355,7 +355,6 @@ Features baseFeatures()
 {
     Features f;
     f.hrtf          = true;
-    f.bilinear      = vr_snd_hrtf_interp.value != 0.f;
     f.hrtfGain      = za::clamp(vr_snd_hrtf_gain.value, 0.f, 4.f);
     f.unitsPerMetre = units::perMetre;
     return f;

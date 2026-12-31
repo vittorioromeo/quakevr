@@ -468,9 +468,8 @@ QVR_CVAR(vr_debug_physsound, "0", CVAR_NONE)          // 1: each impact, scrape 
 // Spatial audio (vr_audio.cpp, Steam Audio; archive/ROUND21.md, "Spatial audio (Steam Audio)"). Without phonon.dll: Quake's panning.
 QVR_CVAR(vr_snd_spatial, "2", CVAR_ARCHIVE)           // (default 2 since 2026-11-30, his call: flat too) 0 Quake's mixer as it was; 1 the features below in VR; 2 also on the desktop (headphones)
 QVR_CVAR(vr_snd_hrtf, "1", CVAR_ARCHIVE)              // binaural (HRTF) from the head's pose; 0: Quake's left/right panning
-QVR_CVAR(vr_snd_hrtf_interp, "1", CVAR_ARCHIVE)       // the HRTF between its measured directions: 1 bilinear (smooth), 0 nearest (cheaper)
 QVR_CVAR(vr_snd_hrtf_gain, "2", CVAR_ARCHIVE)       // the binaural voices' volume against Quake's panned channels (1.25: as loud as its panning, all round; 1.5 the author's)
-QVR_CVAR(vr_snd_fullband, "1", CVAR_ARCHIVE)        // Quake's 11 kHz lowpass (sndspeed 11025) kept off: 1 the binaural voices (their HRTF's highs: ahead/behind, up/down), 2 every sound; each read from a band-limited copy of its sound (not Quake's held samples, whose images would be hiss); 0 on everything, as Quake
+QVR_CVAR(vr_snd_fullband, "1", CVAR_ARCHIVE)        // Quake's 11 kHz lowpass (sndspeed 11025) kept off: 1 the binaural voices (their HRTF's highs: ahead/behind, up/down), 2 every sound; each read from a band-limited copy of its sound (not Quake's held samples, whose images would be hiss)
 // how many of the loudest channels are rendered so (1-64); the rest are panned as ever. questvox (his approval
 // 2026-12-07, deepquest P11): 24 on the Quest standalone (and its Standalone preset), 32 on a PC: the mix's cost is the
 // voices playing (~155 us of a core per voice per 1000 samples there; 32 voices at its 2048-sample paints ~10 ms).
@@ -488,7 +487,6 @@ QVR_CVAR(vr_snd_frame, "256", CVAR_ARCHIVE)           // samples a voice renders
 QVR_CVAR(vr_snd_occlusion, "0.8", CVAR_ARCHIVE)       // walls and doors between a sound and the head make it quieter and duller: strength (0 off, 1 full)
 QVR_CVAR(vr_snd_occlusion_samples, "8", CVAR_ARCHIVE) // rays per sound: 1 on or off; more: partly hidden (a sphere's points)
 QVR_CVAR(vr_snd_occlusion_radius, "0.5", CVAR_ARCHIVE) // m, the sphere a sound comes from (partial occlusion)
-QVR_CVAR(vr_snd_air, "1", CVAR_ARCHIVE)               // far sounds lose their highs in the air
 QVR_CVAR(vr_snd_falloff, "0.75", CVAR_ARCHIVE)        // Quake's distance falloff, scaled (1 Quake's; 0.75 the author's, a bit further; 0.5: sounds carry twice as far; 0 none): every sound, spatial or not
 QVR_CVAR(vr_snd_reverb, "0.5", CVAR_ARCHIVE)          // the room's reverb, simulated from the map where the head is: wet mix (0 off)
 QVR_CVAR(vr_snd_reverb_own, "0.25", CVAR_ARCHIVE)     // your own gun's and hands' sounds (from the hand) in the room's reverb: a share of any other sound's (1 the same; 0.25: a shot's crack over the room's wash, not buried in it, as with a gun in your hand; ROUND26.md "muffled")
@@ -497,7 +495,7 @@ QVR_CVAR(vr_snd_reverb_interval, "0.25", CVAR_ARCHIVE) // s between the room's s
 QVR_CVAR(vr_snd_reverb_duty, "-1", CVAR_NONE)         // the room's simulation (a pool task: ~300 ms a run on the Quest 3 in ad_tears, every vr_snd_reverb_interval: a core always busy) kept to this share of a worker, the next run waiting its last run's time over it; -1: 0.25 on the standalone headset, 0 (no cap) on a PC (questopt6c)
 QVR_CVAR(vr_snd_reverb_still, "16", CVAR_NONE)        // units: the listener within this of the last simulation's place counts as standing still, and the room's simulation then runs every vr_snd_reverb_still_time (its response is in the world's frame: turning needs none); 0 off (questopt6c)
 QVR_CVAR(vr_snd_reverb_still_time, "2", CVAR_NONE)    // s between the room's simulations while the listener stands still (vr_snd_reverb_still; questopt6c)
-QVR_CVAR(vr_snd_reverb_half, "1", CVAR_NONE)          // the room's reverb simulated and convolved at half the mix's rate (22 kHz), its input and output resampled: about half its cost, the same sound, as it is low-passed to 5.5 kHz afterwards anyway (Quake's 11 kHz sound: sndspeed 11025); 0 at the full rate (questopt6-2)
+QVR_CVAR(vr_snd_reverb_half, "1", CVAR_NONE)          // the room's reverb simulated and convolved at half the mix's rate (22 kHz), its input and output resampled: about half its cost, without what it has above ~8 kHz (with Quake's 11 kHz sounds: sndspeed 11025); 0 at the full rate (questopt6-2)
 QVR_CVAR(vr_snd_pitch_jitter, "10", CVAR_ARCHIVE)     // percent: the most frequent sounds (blows, swings, squishes, knocks, casings, footsteps) each played up to this much higher or lower at random (0 off)
 // Punchier gunfire (vr_gunsfx.cpp; archive/ROUND23.md, "Punchier gunfire"; Sound > Gunfire).
 QVR_CVAR(vr_gunsfx, "1", CVAR_ARCHIVE)               // the gunfire's extras below (0: every gun as before)
@@ -509,8 +507,6 @@ QVR_CVAR(vr_gunsfx_dryfire, "1", CVAR_ARCHIVE)      // an empty gun's dry click:
 QVR_CVAR(vr_gunsfx_action, "1", CVAR_ARCHIVE)        // a gun's actions (breaking open, closing, a magazine in or out) heard from the action, not the muzzle
 QVR_CVAR(vr_debug_gunsfx, "0", CVAR_NONE)                   // console lines for each shot's layers, tail and room, each punch and dry click
 QVR_CVAR(vr_snd_hit_layer, "1", CVAR_ARCHIVE)        // the volume of a blunt blow's second layer, of what it hit (flesh, armour, wood, a wall; QC vr_crates.qc VR_Blunt_HitLayer; 0 none)
-QVR_CVAR(vr_snd_hands, "1", CVAR_ARCHIVE)             // your weapons' and hands' sounds (QC CHAN_HAND: a parry, a reload, a holster) from the hand, not the middle of the head
-QVR_CVAR(vr_snd_follow, "1", CVAR_ARCHIVE)            // sounds follow their thing as it moves (a rocket, a monster, a door)
 QVR_CVAR(vr_snd_doppler, "1", CVAR_ARCHIVE)           // the pitch of things coming and going: scale (0 off, 1 physical)
 QVR_CVAR(vr_snd_nearfield, "1.2", CVAR_ARCHIVE)         // a sound within a metre of the head: the nearer ear louder, the farther shadowed: strength (0 off)
 QVR_CVAR(vr_debug_snd, "0", CVAR_NONE)                // 1: the voices and the simulations' times each second; 2: also each voice
@@ -2899,11 +2895,10 @@ QVR_CVAR(vr_player_gore, "1", CVAR_ARCHIVE)            // on (each its own below
 QVR_CVAR(vr_player_gore_streams, "1", CVAR_ARCHIVE)    // ... a shot, a nail or a blade may open a blood stream from the wound (vr_gore_streams' look; vr_player_gore_stream_*)
 QVR_CVAR(vr_player_gore_drips, "1", CVAR_ARCHIVE)      // ... your wounds drip blood from where you were hit while you are hurt, as a wounded enemy's (vr_player_gore_drip_rate)
 QVR_CVAR(vr_player_gore_splash, "1", CVAR_ARCHIVE)     // ... a hit splashes drops of blood out of the wound (vr_player_gore_splash_amount)
-// Gore sounds (vr_goresound.cpp; archive/ROUND22.md, "Gore sounds"): stump spurts, streams splattering, chokes, tears, squelches,
+// Gore sounds (vr_goresound.cpp; archive/ROUND22.md, "Gore sounds"): stump spurts, streams splattering, tears, squelches,
 // wet steps, gibs slapping walls (sound/vr/gore/*.wav, make_gore_sounds.py). Silent with vr_gore 0.
 QVR_CVAR(vr_gore_sound, "1", CVAR_ARCHIVE)             // Gore Volume: their volume (0 none; up to 2), times each kind's (the tuning constants vr_gore_sound_vol_<kind>)
 QVR_CVAR(vr_gore_sound_debug, "0", CVAR_NONE)          // 1: each gore sound played or dropped (capped, rate-limited, too far, off), and why; each file loaded and its length (at a map load)
-QVR_CVAR(vr_gore_sound_choke, "0", CVAR_ARCHIVE)       // a beheaded or face-smashed monster's wet choke instead of its cry (0: never, its cries never muted)
 QVR_CVAR(vr_gore_sound_drips, "0.65", CVAR_ARCHIVE)          // the share of the blood drops heard (1: every drop; 0 none) (his 0.65, 1 before vr_cfg_version 182)
 // Bloody footprints and handprints (vr_bloodprints.cpp; archive/ROUND22.md, "Bloody footprints and handprints"): decals as the
 // blood's, permanent as theirs (vr_decals 0: none).

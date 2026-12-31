@@ -499,7 +499,6 @@ Quake/r_world.c|bplan 1
 Quake/r_world.c|r_cullserial 1
 Quake/r_world.c|r_lightsvis 1
 Quake/r_world.c|r_lightsvissize 1
-Quake/r_world.c|r_stereovis 1
 Quake/r_world.c|r_stereovissize 1
 Quake/r_world.c|r_world_solid_program 1
 Quake/sbar.c|sb_lines 1
@@ -1811,7 +1810,6 @@ Quake/vr/vr_flashlight.cpp|@cl_visedicts 1
 Quake/vr/vr_flashlight.cpp|@cls 2
 Quake/vr/vr_flashlight.cpp|@currentCtx 3
 Quake/vr/vr_flashlight.cpp|@loop:for(inti=0;i<cl_numvisedicts;i++) 1
-Quake/vr/vr_flashlight.cpp|@seat::at 1
 Quake/vr/vr_flashlight.cpp|armorGearSample 1
 Quake/vr/vr_flashlight.cpp|armorGearTally 1
 Quake/vr/vr_flashlight.cpp|gunSpots 1
@@ -2093,7 +2091,7 @@ Quake/vr/vr_goresound.cpp|@r_refdef 1
 Quake/vr/vr_goresound.cpp|rng 1
 Quake/vr/vr_goresound.cpp|sounds 1
 Quake/vr/vr_goresound.cpp|st 1
-Quake/vr/vr_goresound_server.cpp|@sv 19
+Quake/vr/vr_goresound_server.cpp|@sv 13
 Quake/vr/vr_gpustats.cpp|accum 1
 Quake/vr/vr_gpustats.cpp|mutex 1
 Quake/vr/vr_gpustats.cpp|processNames 1

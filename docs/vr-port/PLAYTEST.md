@@ -91,8 +91,8 @@ note's length show low in your view, and the hand buzzes as a note starts and en
 (more than about 30 cm) Y does what it always did; a note shorter than 0.8 s is taken for an accidental press
 and dropped. Each note is saved in `quakevr/notes/` with a screenshot and where you were (map,
 position, view, health, what each hand held). The microphone is the system's default (`vr_note_device` names another by
-part of its name, `vr_note_devices` lists them). `+vr_note` records from a bound key too, and on a flat screen hold
-**M**.
+part of its name, `vr_note_devices` lists them). On a flat screen hold **M** (`+voicenote`, any key you
+bind it to).
 
 Each note also keeps what the workers need to find what you meant and do it again ([VOICENOTES.md](VOICENOTES.md)):
 the checklist item you last had the menu's cursor on, what each hand held (weapon, clip, a prop, an enemy and where you

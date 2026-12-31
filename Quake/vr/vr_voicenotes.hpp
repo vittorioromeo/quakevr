@@ -3,11 +3,11 @@
 //
 // Raise the off hand to your mouth, like a radio, and hold its upper face button (Y on Quest
 // controllers) to talk; let go to save. With the hand elsewhere the button does what it is bound to.
-// "+vr_note" does the same from a bound key (the flat screen, a keyboard). "+voicenote" is the keyboard's
-// hold-to-record key (M by default, bound once where unbound: defaultKey; Key Setup): with Voice Notes on, in
-// a headset or on the flat screen (-flatscreenmode), the menu open or closed (Quake/keys.c Key_IsVoiceNote); the flat
-// screen shows "REC" at its top middle (after the note's screenshot) and "Voice note saved" after. Each note's
-// .txt begins with "mode: VR" or "mode: flat-screen". vr_note_test checks it all on a test tone (vr_test_note_tone).
+// "+voicenote" is the keyboard's hold-to-record key (M by default, bound once where unbound: defaultKey; Key Setup):
+// with Voice Notes on, in a headset or on the flat screen (-flatscreenmode), the menu open or closed (Quake/keys.c
+// Key_IsVoiceNote); the flat screen shows "REC" at its top middle (after the note's screenshot) and "Voice note saved"
+// after. Each note's .txt begins with "mode: VR" or "mode: flat-screen". vr_note_test checks it all on a test tone
+// (vr_test_note_tone).
 //
 // Each note is <game dir>/notes/<map>_<date>_<time>.wav (the microphone, 16-bit mono), a .txt
 // beside it with the moment's context (map, position, view, health, armour, ammo, what each hand
@@ -58,7 +58,7 @@ void shutdown();
 void finishWrites();
 
 // A menu note: the note icon on each row at developer level (vr_menu.cpp) records one, tagged with that screen and
-// entry. startMenuNote(title, lines) starts like +vr_note -- title is the note's one-line "page > entry" (the menu's
+// entry. startMenuNote(title, lines) starts like +voicenote -- title is the note's one-line "page > entry" (the menu's
 // status line shows it), lines its "menu:" context lines for the .txt -- but the menu's Enter, click or trigger stops
 // it (VR_Menu_Key), not the off hand's release; with Voice Notes off (vr_notes 0) it says so and records nothing.
 // recordingNow(): a note is up; menuNoteTarget(): a menu note's title while one records (null: no menu note).

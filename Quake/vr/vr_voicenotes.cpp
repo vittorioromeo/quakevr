@@ -859,11 +859,6 @@ void meterDebug()
     }
 }
 
-void noteDown_f()
-{
-    voicenotesStart(false);
-}
-
 void noteUp_f()
 {
     if (!byButton)
@@ -1144,8 +1139,6 @@ void noteTest_f()
 
 void init()
 {
-    Cmd_AddCommand("+vr_note", noteDown_f);
-    Cmd_AddCommand("-vr_note", noteUp_f);
     Cmd_AddCommand("+voicenote", voiceNoteDown_f);
     Cmd_AddCommand("-voicenote", noteUp_f);
     Cmd_AddCommand("vr_note_test", noteTest_f);

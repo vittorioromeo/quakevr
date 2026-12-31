@@ -3271,10 +3271,10 @@ za::Vector<Item> pageDebugTools()
             .help("vr_gore_sound_test tear 12 0.06: twelve limbs torn off round you in under a second: at most three at "
                   "once, the nearest (Gore Sounds log; vr_gore_sound_stats)."),
         command("Gore Sounds: Each Kind",
-                "vr_gore_sound_test spurt; vr_gore_sound_test pour; vr_gore_sound_test choke; "
+                "vr_gore_sound_test spurt; vr_gore_sound_test pour; "
                 "vr_gore_sound_test tear; vr_gore_sound_test squelch; vr_gore_sound_test step; vr_gore_sound_test slap; "
                 "vr_gore_sound_test splash")
-            .help("vr_gore_sound_test <kind>: one of each gore sound round you, all at once (the choke even with Chokes off)."),
+            .help("vr_gore_sound_test <kind>: one of each gore sound round you, all at once."),
         command("Gore Sounds: Counts", "vr_gore_sound_stats")
             .help("vr_gore_sound_stats: each gore sound kind played and dropped since the map began."),
         command("Blood Pool Under You", "vr_bloodprints_test pool")

@@ -108,9 +108,9 @@ extern "C"
     int VR_SndKeepStatics(void); // S_Update: nonzero: the static sounds of one sample not combined (each has its place)
     int VR_SndMixEnd(int painted,
                      int endtime); // S_Update_ (its paintedtime): the mix-ahead's end, rounded down to whole frames of the voices
-    void VR_SndPaint(portable_samplepair_t* buffer, int start, int end); // S_PaintChannels, each chunk: the voices' mix added
-    int VR_SndOwns(const channel_t* ch); // S_PaintChannels: nonzero for a channel a voice renders (Quake skips it)
-    int VR_VoicechatChannel(
+    void VR_SndPaint(int start, int end); // S_PaintChannels, each chunk: the voices' mix made (added by VR_SndBypass)
+    int  VR_SndOwns(const channel_t* ch); // S_PaintChannels: nonzero for a channel a voice renders (Quake skips it)
+    int  VR_VoicechatChannel(
         const channel_t* ch); // S_PaintChannels: 1 a voice chat speaker's sound (painted apart, round Quake's 11 kHz lowpass: voicemic2)
     void  VR_SndBus(portable_samplepair_t* buffer,
                     int count); // S_PaintChannels, the effects' sum: clipped (wider with vr_snd_limiter), then halved
@@ -151,10 +151,10 @@ extern "C"
                        // its 16-bit samples at `outrate` (VR_HeapMalloc'd), or NULL (as it is)
     const char* VR_SndDerived(const char* name, float* rate); // S_LoadSound, no file of `name`: the Quake sound it is
                                                               // made from, played at `rate` (slower: lower), or NULL
-    int VR_SndFullBand(void); // vr_snd_fullband: 0 Quake's 11 kHz lowpass on every sound, 1 not on the voices, 2 on
-                              // none (Quake's channels painted band-limited)
+    int VR_SndFullBand(void); // vr_snd_fullband: Quake's 11 kHz lowpass (1) on all but the voices, 2 on nothing
+                              // (Quake's channels painted band-limited)
     void VR_SndBypass(portable_samplepair_t* buffer, int count); // S_PaintChannels, after Quake's lowpass: the voices
-                                                                 // held out of it (vr_snd_fullband) added, halved as VR_SndBus
+                                                                 // held out of it added, halved as VR_SndBus
     void VR_SndAddVoices(
         portable_samplepair_t*       buffer,
         const portable_samplepair_t* voices,
@@ -206,8 +206,8 @@ extern "C"
     enum
     {
         VR_SNDBENCH_PAINT   = 3,
-        VR_SNDBENCH_QUAKE   = 12,
-        VR_SNDBENCH_FILTERS = 13
+        VR_SNDBENCH_QUAKE   = 11,
+        VR_SNDBENCH_FILTERS = 12
     };
 
     int VR_PortalReachMove(struct edict_s* player,

@@ -450,7 +450,7 @@ static void S_UnderwaterFilter (int endtime)
 
 // QVR BEGIN: the tests' lowpass and the game-time render's filters
 /*
-QVR: the 11 kHz lowpass on a buffer of the tests' (vr/vr_audiotest.cpp: the voices through it), with its own memories
+QVR: the 11 kHz lowpass on a buffer of the tests' (vr/vr_audiotest_mix.cpp: a sound's held samples through it), with its own memories
 (side 0 or 1; `reset`: cleared first).
 */
 void S_LowpassTest (int *data, int stride, int count, int side, int reset)
@@ -468,9 +468,10 @@ void S_LowpassTest (int *data, int stride, int count, int side, int reset)
 
 /*
 QVR: the game-time render's (vr/vr_audio.cpp, VR_SndShadow) lowpass and underwater filter: as the live mix's, with
-their own memories (its samples are another stream: the effects at their normal speed in the game's time).
+their own memories (its samples are another stream: the effects at their normal speed in the game's time); its `voices`,
+held out of the lowpass, added after it.
 */
-void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t *fullband, int count)
+void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t *voices, int count)
 {
 	static filter_t	shadow_l, shadow_r;
 	static float	accum[2];
@@ -481,13 +482,10 @@ void S_ShadowFilters (portable_samplepair_t *buffer, const portable_samplepair_t
 		S_LowpassFilter((int *)buffer,       2, count, &shadow_l);
 		S_LowpassFilter(((int *)buffer) + 1, 2, count, &shadow_r);
 	}
-	if (fullband) // the voices held out of the lowpass (vr_snd_fullband)
+	for (i = 0; i < count; i++)
 	{
-		for (i = 0; i < count; i++)
-		{
-			buffer[i].left += fullband[i].left;
-			buffer[i].right += fullband[i].right;
-		}
+		buffer[i].left += voices[i].left;
+		buffer[i].right += voices[i].right;
 	}
 	if (!underwater.intensity)
 	{
@@ -696,7 +694,7 @@ void S_PaintChannels (int endtime)
 		voices = 0;
 		S_SeatShares (end - paintedtime); // QVR: seatlocal: each seat's part of this stretch (its channels, before any ends in it)
 		if (!wet)
-			VR_SndPaint (paintbuffer, paintedtime, end); // QVR: spatial audio's voices (vr/vr_audio.cpp)
+			VR_SndPaint (paintedtime, end); // QVR: spatial audio's voices (vr/vr_audio.cpp)
 		if (!wet)
 			seatwet.accum[0] = seatwet.accum[1] = 0.f;
 		if (snd_deskmode) // QVR: mixedseats: the desk player's (the channels where they are, before the paint below)
@@ -711,7 +709,7 @@ void S_PaintChannels (int endtime)
 			if (pass == 1 && wet)
 			{
 				S_SeatWaterBus (end - paintedtime); // (the muffled channels kept apart, filtered)
-				VR_SndPaint (paintbuffer, paintedtime, end);
+				VR_SndPaint (paintedtime, end);
 			}
 			ch = snd_channels;
 			for (i = 0; i < total_channels; i++, ch++)
@@ -809,7 +807,7 @@ void S_PaintChannels (int endtime)
 			S_LowpassFilter((int *)paintbuffer,       2, end - paintedtime, &memory_l);
 			S_LowpassFilter(((int *)paintbuffer) + 1, 2, end - paintedtime, &memory_r);
 		}
-		VR_SndBypass (paintbuffer, end - paintedtime); // QVR: the voices held out of it (vr_snd_fullband)
+		VR_SndBypass (paintbuffer, end - paintedtime); // QVR: the voices held out of it
 		if (voices)
 			VR_SndAddVoices (paintbuffer, voicebuffer, end - paintedtime); // QVR: voice chat's, after it (voicemic2)
 

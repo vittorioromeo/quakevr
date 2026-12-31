@@ -34,18 +34,16 @@ struct Listener
 struct Features
 {
     bool  hrtf{true};
-    bool  bilinear{true}; // the HRTF's interpolation between its measured directions
     float hrtfGain{1.f};
     float occlusion{0.f}; // strength (0 off)
-    bool  air{false};
+    bool  air{false};     // far sounds lose their highs (the game: always; off for a test's plain voice)
     float reverb{0.f};    // wet mix (0 off)
     float reverbOwn{1.f}; // an attached voice's (the player's own, from his hand) send to the reverb: a share of
                           // any other's (vr_snd_reverb_own)
     float doppler{0.f};   // scale (0 off)
     float nearfield{0.f}; // strength (0 off)
     float unitsPerMetre{26.25f};
-    float rate{1.f};       // slow motion's playback rate (VR_SndRate: slower and lower; 1 normal)
-    bool  fullBand{false}; // the voices read their sounds band-limited (vr_snd_fullband; VR_SndFullRun)
+    float rate{1.f}; // slow motion's playback rate (VR_SndRate: slower and lower; 1 normal)
 };
 [[nodiscard]] Features featuresFromCvars();
 
@@ -86,8 +84,6 @@ private:
 };
 
 // Voices rendering mono sounds (Quake's sfxcache_t) to stereo, and the reverb, in Steam Audio's frames.
-class AntiAlias;
-
 class Mixer
 {
 public:
@@ -125,8 +121,8 @@ public:
 
     // The reverb's algorithm, as the simulation's (made again when it changes). `div` 2: the reverb at half the mix's
     // rate and frame (its simulation made at rate / 2 and frame / 2 too: reverbDivWanted), its input decimated and its
-    // output interpolated back (HalfBand): about half the convolution's cost, for a reverb low-passed to 5.5 kHz
-    // afterwards anyway (renderVoices' AntiAlias, Quake's 11 kHz sound). 1: at the mix's rate.
+    // output interpolated back (HalfBand): about half the convolution's cost, for a reverb without what it has above
+    // ~8 kHz. 1: at the mix's rate.
     void              setReverb(IPLReflectionEffectType type, int order, float duration, int div = 1);
     void              resetReverb();
     [[nodiscard]] int reverbDivisor() const
@@ -167,22 +163,12 @@ public:
     }
     void set(int v, const VoiceInput& in);
 
-    // `blocks` frames of every active voice, added to outL/outR (blocks x frameSize samples, paint buffer units).
-    // `reverb`: the room's (null: no reverb, its tail ringing out), added to roomL/R when given, else to outL/R.
-    // `blocks` frames of every voice added to outL/outR, and the reverb (when on) to roomL/roomR if given (else to
-    // outL/outR), `roomFilter` then applied to roomL/roomR (renderVoices' anti-aliasing). The voices go in two passes
-    // on the pool: their sounds read and filtered (the reverb's input), each on any thread; then the reverb's
-    // convolution (on the calling thread) and its decode (a block behind, on another) while the lanes do the voices'
-    // HRTF (vr_snd_bench: the reverb's convolution is the longest single part of the mix).
-    void render(int                              blocks,
-                const Listener&                  l,
-                const Features&                  f,
-                const IPLReflectionEffectParams* reverb,
-                float*                           outL,
-                float*                           outR,
-                float*                           roomL      = nullptr,
-                float*                           roomR      = nullptr,
-                AntiAlias*                       roomFilter = nullptr);
+    // `blocks` frames of every active voice and the room's `reverb` (null: none, its tail ringing out), added to
+    // outL/outR (blocks x frameSize samples, paint buffer units). The voices go in two passes on the pool: their sounds
+    // read and filtered (the reverb's input), each on any thread; then the reverb's convolution (on the calling thread)
+    // and its decode (a block behind, on another) while the lanes do the voices' HRTF (vr_snd_bench: the reverb's
+    // convolution is the longest single part of the mix).
+    void render(int blocks, const Listener& l, const Features& f, const IPLReflectionEffectParams* reverb, float* outL, float* outR);
 
     // vr_snd_bench (vr_audiobench.hpp): the last render's wall time in the voices and in the reverb (seconds), and the
     // voices' own time in each part (read, direct effect, binaural, the rest) summed over threads since the last take.
@@ -235,8 +221,8 @@ private:
     void processSource(Voice& v, int blocks, const Features& f);                 // read, gain, direct effect: v.send
     void processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrtf); // HRTF, near field: v.outL, v.outR
     void reverbConvolve(int blocks, const int* list, int active, const IPLReflectionEffectParams& params, float own);
-    void reverbDecode(int blocks, const Features& f, float* toL, float* toR, float* roomL, float* roomR, AntiAlias* roomFilter);
-    void read(Voice& v, float* out, float step0, float step1, bool fullBand);
+    void reverbDecode(int blocks, const Features& f); // into reverbOutL, reverbOutR
+    void read(Voice& v, float* out, float step0, float step1);
 
     const steamaudio::Api* sa{nullptr};
     int                    sampleRate{0};
@@ -272,7 +258,7 @@ private:
     za::Atomic<int>     reverbConvolved{0};            // blocks convolved this call (reverbConvolve to reverbDecode)
     double              reverbStarted{0.0};            // (vr_snd_bench)
     za::Vector<float>   reverbL, reverbR;
-    za::Vector<float>   reverbOutL, reverbOutR; // the call's reverb, when it goes to outL/outR (after the voices' sum)
+    za::Vector<float>   reverbOutL, reverbOutR; // the call's reverb (added to outL/outR after the voices' sum)
     IPLCoordinateSpace3 orientation{};
     // The reverb's convolution at a lower rate (setReverb's `div`): its frame, the input decimated into reverbLow, the
     // ambisonics interpolated back (reverbAmbiUp, a block) for the decode at the mix's rate (its HRTF's: Steam Audio
@@ -285,51 +271,14 @@ private:
     za::Vector<za::Vector<float>> reverbAmbiUp;
 };
 
-// The voices' anti-aliasing filter (antiAliasWanted). Quake's 11 kHz sound (sndspeed 11025, mixed at 44100) low-passes
-// the whole mix by keeping every fourth sample and filtering that (snd_mix.c, S_ApplyFilter), so whatever is above
-// 5.5 kHz folds down below it. Quake's own sounds (11 kHz, each sample held four times) come back as they were; the
-// voices' HRTF output doesn't: its highs, much louder in the nearer ear, fold into the lows and mids of that ear (a
-// sound at the side came out up to 12 dB more one-sided below 2 kHz than its HRTF, and the balance changed with where
-// the fourth samples fell). A linear-phase low-pass (flat to 5.2 kHz, -6 dB at 5.65, under -70 dB from 6.1 kHz;
-// 2.9 ms late) on the voices' mix before it joins Quake's takes out what would fold.
-class AntiAlias
-{
-public:
-    static constexpr int taps  = 257;
-    static constexpr int delay = (taps - 1) / 2; // samples
-
-    void reset();
-    // `n` samples of each side in place, as a stream (each call goes on from the last).
-    void apply(float* l, float* r, int n);
-
-private:
-    void applyOne(float* x, za::Vector<float>& history, int& quiet, int n);
-
-    za::Vector<float> kernel;       // (made at the first call)
-    za::Vector<float> histL, histR; // the last taps - 1 inputs
-    za::Vector<float> work;         // history and block
-    int quietL{taps}, quietR{taps}; // zeros in a row at the end of the input so far (taps - 1 or more: a silent
-                                    // block comes out silent, unfiltered)
-};
-
-// Whether Quake low-passes the mix to 11 kHz (sndspeed 11025 at 44100: snd_mix.c), and the voices are to be filtered
-// for it (not with vr_snd_fullband, which keeps the voices out of that lowpass).
-[[nodiscard]] bool antiAliasWanted();
-
-// The voices' render (Mixer::render) into mixL/mixR (blocks x frame samples, cleared first), filtered for Quake's
-// 11 kHz lowpass: with vr_snd_fullband 0, all of it anti-aliased, to go through that lowpass; else
-// the direct sound as it is and the reverb anti-aliased (revL/revR its room; as before: its own highs above 5.5 kHz,
-// even from Quake's 11 kHz sounds, are Steam Audio's parametric reverb's, up to -32 dB of it), to go round it.
+// The voices' render (Mixer::render) into mixL/mixR (blocks x frame samples, cleared first).
 void renderVoices(Mixer&                           m,
                   int                              blocks,
                   const Listener&                  l,
                   const Features&                  f,
                   const IPLReflectionEffectParams* reverb,
                   za::Vector<float>&               mixL,
-                  za::Vector<float>&               mixR,
-                  za::Vector<float>&               revL,
-                  za::Vector<float>&               revR,
-                  AntiAlias&                       aa);
+                  za::Vector<float>&               mixR);
 
 // Levels of a stereo signal, in dB (full scale 32768): all of it, each side, below 500 Hz and above 4 kHz.
 struct Levels

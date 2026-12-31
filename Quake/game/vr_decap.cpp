@@ -875,33 +875,6 @@ Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 x
 	return Ent (h);
 }
 
-// vr_decap.qc:680
-float VR_GoreSnd_Mouthed (Ent e)
-{
-	QCPP_FN (VR_GoreSnd_Mouthed);
-	int h = qc::VR_Decap_HeadModel (e).id ();
-	// (adhead: AD's helmeted knights' heads as the knight's: the Death Guard's, the Crossbow Knight's)
-	return QCPP_SEQ (h, QS ("progs/h_guard.mdl")) || QCPP_SEQ (h, QS ("progs/h_mega.mdl")) ||
-	       QCPP_SEQ (h, QS ("progs/h_knight.mdl")) || QCPP_SEQ (h, QS ("progs/h_hellkn.mdl")) ||
-	       QCPP_SEQ (h, QS ("progs/h_dguard.mdl")) || QCPP_SEQ (h, QS ("progs/h_dcrossbow.mdl")) ||
-	       QCPP_SEQ (h, QS ("progs/h_ogre.mdl"));
-}
-
-// vr_decap.qc:688
-void VR_GoreSnd_Choke (Ent e, glm::vec3 xAt, float xStrength)
-{
-	QCPP_FN (VR_GoreSnd_Choke);
-	float t0 = qc::VR_GoreSnd_Mouthed (e);
-	if (t0 != 0.0f)
-	{
-		bi::goresound (qk::QVR_GORESND_CHOKE, e, xAt, xStrength);
-	}
-	if (t0 && F (OFS_RETURN))
-	{
-		bi::dprint (bi::sprintf (QS ("goresound: %s chokes\n"), E (e)->classname.bits ()));
-	}
-}
-
 // vr_decap.qc:697
 void VR_GoreSnd_Tear (Ent e, glm::vec3 xAt)
 {
@@ -1019,10 +992,6 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 	bi::woundevent (e, neck - (side * 4.0f), side, qk::QVR_WOUND_MELEE, 50.0f, 0.0f);
 	bi::woundevent (e, neck + (side2 * 4.0f), side2 * -1.0f, qk::QVR_WOUND_MELEE, 50.0f, 0.0f);
 	bi::woundevent (e, neck - (side2 * 4.0f), side2, qk::QVR_WOUND_MELEE, 50.0f, 0.0f);
-	if (E (e)->vr_decap_died && ((G->time - E (e)->vr_decap_died) < 1.5f))
-	{
-		qc::VR_GoreSnd_Choke (e, neck, 1.0f);
-	}
 	if (!QI (pop))
 	{
 		qc::VR_GoreSnd_Tear (e, neck);
