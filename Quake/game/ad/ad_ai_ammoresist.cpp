@@ -133,33 +133,6 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 	              QS ("\n"));
 }
 
-// ad/ad_ai_ammoresist.qc:83
-void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
-{
-	QCPP_FN (ad_Resist_Axe);
-	if (!QI (qc::VR_AD_FeatureScope (bi::cvar (QS ("vr_ad_resistance")))))
-	{
-		return;
-	}
-	qc::sound (ad_targ, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
-	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	if (qbi::random () < 0.5f)
-	{
-		qc::WriteByte (to::everyoneLossy (), TE_SPIKE);
-	}
-	else
-	{
-		qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
-	}
-	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
-	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
-	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
-	if (qbi::random () < 0.5f)
-	{
-		qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
-	}
-}
-
 // ad/ad_ai_ammoresist.qc:100
 void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 {

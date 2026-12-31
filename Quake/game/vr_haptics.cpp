@@ -169,30 +169,6 @@ void VR_Haptic_GrabFoe (float xHand)
 	bi::haptic (xHand, 0.0f, 0.0799999982f, 120.0f, 0.600000024f);
 }
 
-// vr_haptics.qc:87
-void VR_Haptic_FoeTorn (float xHand)
-{
-	QCPP_FN (VR_Haptic_FoeTorn);
-	// void(float xHand) VR_Haptic_FoeTorn = { haptic(xHand, 0, 0.12, 60, 0.7); };    // torn from the hand
-	bi::haptic (xHand, 0.0f, 0.119999997f, 60.0f, 0.699999988f);
-}
-
-// vr_haptics.qc:88
-void VR_Haptic_FoeDown (float xHand)
-{
-	QCPP_FN (VR_Haptic_FoeDown);
-	// void(float xHand) VR_Haptic_FoeDown = { haptic(xHand, 0, 0.18, 90, 1); };      // thrown down
-	bi::haptic (xHand, 0.0f, 0.180000007f, 90.0f, 1.0f);
-}
-
-// vr_haptics.qc:89
-void VR_Haptic_FoeHolds (float xHand)
-{
-	QCPP_FN (VR_Haptic_FoeHolds);
-	// void(float xHand) VR_Haptic_FoeHolds = { haptic(xHand, 0, 0.1, 40, 0.5); };    // too strong: it holds its ground
-	bi::haptic (xHand, 0.0f, 0.100000001f, 40.0f, 0.5f);
-}
-
 // vr_haptics.qc:90
 void VR_Haptic_FoeBreakFree (float xHand)
 {

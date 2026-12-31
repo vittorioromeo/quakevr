@@ -3,8 +3,6 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
-#include "decls/copper_cu_player.h"
-#include "decls/frikbot.h"
 #include "decls/vr.h"
 #include "gview/copper/cu_weapons.h"
 #include "game_fields.h"
@@ -71,25 +69,6 @@ void cu_W_Precache ()
 	bi::precache_model (QS ("progs/v_nail2.mdl"));
 	bi::precache_model (QS ("progs/v_rock2.mdl"));
 	bi::precache_model (QS ("progs/v_light.mdl"));
-}
-
-// copper/cu_weapons.qc:67
-void cu_SuperDamageSound (Ent self)
-{
-	QCPP_FN (cu_SuperDamageSound);
-	if (!QI (qc::cu_has_quad (self)))
-	{
-		return;
-	}
-	if (self->cu_super_damage_finished < (G->time + 3.0f))
-	{
-		return;
-	}
-	if (self->cu_super_sound < G->time)
-	{
-		self.set (&qfields::cu_super_sound, G->time + 0.899999976f);
-		qc::sound (self, qk::cu_CHAN_POWERUP, QS ("items/damage3.wav"), 1.0f, qk::ATTN_NORM);
-	}
 }
 
 // copper/cu_weapons.qc:80
@@ -277,219 +256,6 @@ void cu_W_SelectBestWeapon (Ent self)
 	qc::cu_W_Select (self, qc::cu_W_BestWeapon (self));
 }
 
-// copper/cu_weapons.qc:170
-void cu_W_SelectBestShotgun (Ent self)
-{
-	QCPP_FN (cu_W_SelectBestShotgun);
-	// if (self.items & (cu_IT_SHOTGUN|cu_IT_SUPER_SHOTGUN))
-	if ((float)((int)self->items & (int)3.0f) != 0.0f)
-	{
-		if (!(!qc::cu_W_Select (self, qk::IT_SHOTGUN) && !qc::cu_W_Select (self, qk::IT_SUPER_SHOTGUN)))
-		{
-			return;
-		}
-		qc::sprint (self, QS ("not enough ammo.\n"));
-		return;
-	}
-	qc::sprint (self, QS ("no weapon.\n"));
-}
-
-// copper/cu_weapons.qc:183
-void cu_W_SelectBestNailgun (Ent self)
-{
-	QCPP_FN (cu_W_SelectBestNailgun);
-	// if (self.items & (cu_IT_NAILGUN|cu_IT_SUPER_NAILGUN))
-	if ((float)((int)self->items & (int)12.0f) != 0.0f)
-	{
-		if (!(!qc::cu_W_Select (self, qk::IT_NAILGUN) && !qc::cu_W_Select (self, qk::IT_SUPER_NAILGUN)))
-		{
-			return;
-		}
-		qc::sprint (self, QS ("not enough ammo.\n"));
-		return;
-	}
-	qc::sprint (self, QS ("no weapon.\n"));
-}
-
-// copper/cu_weapons.qc:202
-void cu_W_ChangeWeapon (Ent self)
-{
-	QCPP_FN (cu_W_ChangeWeapon);
-	[[maybe_unused]] float cu_it;
-	float cu_fl = F (77346); // (read before written on a path: the VM's slot)
-	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_PLUNGE) != 0.0f)
-	{
-		return;
-	}
-	cu_it = self->items;
-	float cu_am = 0.0f;
-	switch (qcpp_case (self->impulse))
-	{
-		case 1:
-			cu_fl = qk::IT_AXE;
-			break;
-		case 2:
-			cu_fl = qk::IT_SHOTGUN;
-			if (self->ammo_shells < 1.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 3:
-			cu_fl = qk::IT_SUPER_SHOTGUN;
-			if (self->ammo_shells < 2.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 4:
-			cu_fl = qk::IT_NAILGUN;
-			if (self->ammo_nails < 1.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 5:
-			cu_fl = qk::IT_SUPER_NAILGUN;
-			if (self->ammo_nails < 2.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 6:
-			cu_fl = qk::IT_GRENADE_LAUNCHER;
-			if (self->ammo_rockets < 1.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 7:
-			cu_fl = qk::IT_ROCKET_LAUNCHER;
-			if (self->ammo_rockets < 1.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-		case 8:
-			cu_fl = qk::IT_LIGHTNING;
-			if (self->ammo_cells < 1.0f)
-			{
-				cu_am = 1.0f;
-			}
-			break;
-	}
-	self.set (&qfields::impulse, 0.0f);
-	if (!QI ((float)((int)self->items & (int)cu_fl)))
-	{
-		qc::sprint (self, QS ("no weapon.\n"));
-		return;
-	}
-	if (cu_am != 0.0f)
-	{
-		qc::sprint (self, QS ("not enough ammo.\n"));
-		return;
-	}
-	qc::cu_W_Select (self, cu_fl);
-}
-
-// copper/cu_weapons.qc:283
-float cu_W_Next (float cu_w)
-{
-	QCPP_FN (cu_W_Next);
-	if (cu_w == qk::IT_AXE)
-	{
-		return qk::IT_SHOTGUN;
-	}
-	if (cu_w == qk::IT_LIGHTNING)
-	{
-		return qk::IT_AXE;
-	}
-	return cu_w * 2.0f;
-}
-
-// copper/cu_weapons.qc:290
-float cu_W_Prev (float cu_w)
-{
-	QCPP_FN (cu_W_Prev);
-	if (cu_w == qk::IT_SHOTGUN)
-	{
-		return qk::IT_AXE;
-	}
-	if (cu_w == qk::IT_AXE)
-	{
-		return qk::IT_LIGHTNING;
-	}
-	return cu_w / 2.0f;
-}
-
-// copper/cu_weapons.qc:298
-void cu_CycleWeaponCommand (Ent self)
-{
-	QCPP_FN (cu_CycleWeaponCommand);
-	float cu_weap;
-	int t0;
-	cu_weap = self->weapon;
-	self.set (&qfields::impulse, 0.0f);
-	if (!QI (cu_weap))
-	{
-		cu_weap = qc::cu_W_BestWeapon (self);
-	}
-	else
-	{
-	s792614:
-		frame.loop ();
-		cu_weap = qc::cu_W_Next (cu_weap);
-		t0 = QI ((float)((int)self->items & (int)cu_weap));
-		if (QF (t0) != 0.0f)
-		{
-			F (OFS_RETURN) = qc::cu_W_HasAmmo (self, cu_weap);
-		}
-		if (QF (t0) && F (OFS_RETURN))
-		{
-		}
-		else
-		{
-			if (cu_weap != self->weapon)
-				goto s792614;
-		}
-	}
-	qc::cu_W_Select (self, cu_weap);
-}
-
-// copper/cu_weapons.qc:313
-void cu_CycleWeaponReverseCommand (Ent self)
-{
-	QCPP_FN (cu_CycleWeaponReverseCommand);
-	float cu_weap;
-	int t0;
-	cu_weap = self->weapon;
-	self.set (&qfields::impulse, 0.0f);
-	if (!QI (cu_weap))
-	{
-		cu_weap = qc::cu_W_BestWeapon (self);
-	}
-	else
-	{
-	s792639:
-		frame.loop ();
-		cu_weap = qc::cu_W_Prev (cu_weap);
-		t0 = QI ((float)((int)self->items & (int)cu_weap));
-		if (QF (t0) != 0.0f)
-		{
-			F (OFS_RETURN) = qc::cu_W_HasAmmo (self, cu_weap);
-		}
-		if (QF (t0) && F (OFS_RETURN))
-		{
-		}
-		else
-		{
-			if (cu_weap != self->weapon)
-				goto s792639;
-		}
-	}
-	qc::cu_W_Select (self, cu_weap);
-}
-
 // copper/cu_weapons.qc:329
 void cu_W_SetIdleWeaponFrame (Ent self)
 {
@@ -578,16 +344,6 @@ void cu_W_ResetWeaponState (Ent self)
 	qc::cu_W_SetCurrentAmmo (self);
 }
 
-// copper/cu_weapons.qc:394
-void cu_W_SelectLastWeapon (Ent self)
-{
-	const FnFrame frame (fnum::cu_W_SelectLastWeapon);
-	if (self->cu_attack_state != 0.0f)
-	{
-		qc::cu_W_Select (self, self->cu_attack_state);
-	}
-}
-
 // copper/cu_weapons.qc:406
 float cu_W_Select (Ent self, float cu_weap)
 {
@@ -611,71 +367,6 @@ float cu_W_Select (Ent self, float cu_weap)
 	self.set (&qfields::weapon, cu_weap);
 	qc::cu_W_ResetWeaponState (self);
 	return 1.0f;
-}
-
-// copper/cu_weapons.qc:431
-void cu_W_Attack ()
-{
-	QCPP_FN (cu_W_Attack);
-	if (E (G->self)->weapon && !qc::cu_W_HasAmmo (game::self (), E (G->self)->weapon))
-	{
-		qc::cu_W_SelectBestWeapon (game::self ());
-		if (!E (G->self)->weapon || E (G->self)->weapon == qk::IT_AXE)
-		{
-			qc::sprint (G->self, QS ("not enough ammo.\n"));
-			return;
-		}
-		// if (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO))
-	}
-	if ((float)((int)E (G->self)->cu_customflags & (int)2112.0f) != 0.0f)
-	{
-		return;
-	}
-	// calculate forward angle for velocity
-	bi::makevectors (E (G->self)->v_angle);
-	if (E (G->self)->weapon == qk::IT_AXE)
-	{
-		qc::cu_player_axe (game::self ());
-		qc::cu_W_AxeSwing ();
-		return;
-	}
-	QSETF (G->self, fld::cu_show_hostile, 792848, G->time + 1.0f);
-	if (E (G->self)->weapon == qk::IT_SHOTGUN)
-	{
-		game::playFrame (game::Fn (fnum::cu_player_shot1));
-		qc::cu_W_FireShotgun ();
-		return;
-	}
-	if (E (G->self)->weapon == qk::IT_SUPER_SHOTGUN)
-	{
-		game::playFrame (game::Fn (fnum::cu_player_shot1));
-		qc::cu_W_FireSuperShotgun ();
-		return;
-	}
-	if (E (G->self)->weapon == qk::IT_NAILGUN || E (G->self)->weapon == qk::IT_SUPER_NAILGUN)
-	{
-		qc::cu_player_nail (game::self ());
-		qc::cu_W_FireSpikes (game::self ());
-		return;
-	}
-	if (E (G->self)->weapon == qk::IT_GRENADE_LAUNCHER)
-	{
-		game::playFrame (game::Fn (fnum::cu_player_rocket1));
-		qc::cu_W_FireGrenade (game::self ());
-		return;
-	}
-	if (E (G->self)->weapon == qk::IT_ROCKET_LAUNCHER)
-	{
-		game::playFrame (game::Fn (fnum::cu_player_rocket1));
-		qc::cu_W_FireRocket (game::self ());
-		return;
-	}
-	if (E (G->self)->weapon == qk::IT_LIGHTNING)
-	{
-		game::playFrame (game::Fn (fnum::cu_player_light1));
-		game::self ().set (&qfields::cu_attack_finished, G->time + 0.100000001f);
-		qc::sound (G->self, qk::CHAN_AUTO, QS ("weapons/lstart.wav"), 1.0f, qk::ATTN_NORM);
-	}
 }
 
 } // namespace qc

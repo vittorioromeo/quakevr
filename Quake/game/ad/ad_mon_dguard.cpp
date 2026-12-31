@@ -572,22 +572,6 @@ static constexpr game::Frame frames_ad_mon_dguard[] = {
 	{fnum::ad_dguard_dieC13, 239, fnum::ad_dguard_dieC14, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathC13
 	{fnum::ad_dguard_dieC14, 240, fnum::ad_dguard_dieC14, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathC14
 
-	// ad/ad_mon_dguard.qc:427
-	{fnum::ad_dguard_dieD1, 241, fnum::ad_dguard_dieD2}, // $deathD1
-	{fnum::ad_dguard_dieD2, 242, fnum::ad_dguard_dieD3, [] (Ent) { qc::ad_monster_check_gib (); }}, // $deathD2
-	{fnum::ad_dguard_dieD3, 243, fnum::ad_dguard_dieD4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathD3
-	{fnum::ad_dguard_dieD4, 244, fnum::ad_dguard_dieD5}, // $deathD4
-	{fnum::ad_dguard_dieD5, 245, fnum::ad_dguard_dieD6}, // $deathD5
-	{fnum::ad_dguard_dieD6, 246, fnum::ad_dguard_dieD7}, // $deathD6
-	{fnum::ad_dguard_dieD7, 247, fnum::ad_dguard_dieD8}, // $deathD7
-	{fnum::ad_dguard_dieD8, 248, fnum::ad_dguard_dieD9, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathD8
-	{fnum::ad_dguard_dieD9, 249, fnum::ad_dguard_dieD10}, // $deathD9
-	{fnum::ad_dguard_dieD10, 250, fnum::ad_dguard_dieD11}, // $deathD10
-	{fnum::ad_dguard_dieD11, 251, fnum::ad_dguard_dieD12}, // $deathD11
-	{fnum::ad_dguard_dieD12, 252, fnum::ad_dguard_dieD13}, // $deathD12
-	{fnum::ad_dguard_dieD13, 253, fnum::ad_dguard_dieD14}, // $deathD13
-	{fnum::ad_dguard_dieD14, 254, fnum::ad_dguard_dieD15, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $deathD14
-	{fnum::ad_dguard_dieD15, 255, fnum::ad_dguard_dieD15, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $deathD15
 };
 // clang-format on
 extern const game::FrameTable ad_mon_dguard_frames {frames_ad_mon_dguard, (int)Q_COUNTOF (frames_ad_mon_dguard)};

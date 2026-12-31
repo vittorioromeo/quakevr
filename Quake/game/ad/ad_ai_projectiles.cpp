@@ -1551,13 +1551,6 @@ void ad_Touch_HomingMissile ()
 	qc::VR_Proj_End ();
 }
 
-// ad/ad_ai_projectiles.qc:1120
-void ad_ShalMissileTouch ()
-{
-	QCPP_FN (ad_ShalMissileTouch);
-	qc::ad_Touch_HomingMissile ();
-}
-
 // ad/ad_ai_projectiles.qc:1124
 void ad_Steer_HomingMissile (Ent self)
 {
@@ -1986,13 +1979,6 @@ void ad_Puff_Missile (Ent self)
 	I (OFS_PARM2) = QS ("").id ();
 	QCPP_CALL (477541, 3, game::entry<qc::ad_SpawnExplosion>);
 	qc::ad_entity_remove (self, 0.100000001f);
-}
-
-// ad/ad_ai_projectiles.qc:1414
-void ad_T_MissileTouch ()
-{
-	QCPP_FN (ad_T_MissileTouch);
-	qc::ad_Touch_Missile ();
 }
 
 // ad/ad_ai_projectiles.qc:1418
@@ -2565,26 +2551,6 @@ void ad_Touch_Grenade ()
 		}
 	}
 	qc::VR_Proj_End ();
-}
-
-// ad/ad_ai_projectiles.qc:1888
-void ad_maphack_grenade ()
-{
-	QCPP_FN (ad_maphack_grenade);
-	game::self ().set (&qfields::ad_classtype, qk::ad_CT_PROJ_GLMON);
-	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_PROJGRENADES);
-	if (!QI (E (G->self)->height))
-	{
-		game::self ().set (&qfields::height, qk::ad_EXPLODE_SMALL);
-	}
-	qc::ad_Explode_Grenade ();
-}
-
-// ad/ad_ai_projectiles.qc:1898
-void ad_GrenadeTouch ()
-{
-	QCPP_FN (ad_GrenadeTouch);
-	qc::ad_maphack_grenade ();
 }
 
 // ad/ad_ai_projectiles.qc:1905

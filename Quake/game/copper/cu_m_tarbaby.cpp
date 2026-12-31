@@ -353,9 +353,6 @@ static constexpr game::Frame frames_cu_m_tarbaby[] = {
 	// copper/cu_m_tarbaby.qc:39
 	{fnum::cu_tbaby_stand1, 0, fnum::cu_tbaby_stand1, [] (Ent) { qc::cu_ai_stand (); }}, // $walk1
 
-	// copper/cu_m_tarbaby.qc:41
-	{fnum::cu_tbaby_hang1, 0, fnum::cu_tbaby_hang1, [] (Ent) { qc::cu_ai_stand (); }}, // $walk1
-
 	// copper/cu_m_tarbaby.qc:43
 	{fnum::cu_tbaby_walk1, 0, fnum::cu_tbaby_walk2, [] (Ent) { qc::cu_ai_turn (); }}, // $walk1
 	{fnum::cu_tbaby_walk2, 1, fnum::cu_tbaby_walk3, [] (Ent) { qc::cu_ai_turn (); }}, // $walk2

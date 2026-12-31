@@ -17,7 +17,6 @@
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
-#include "decls/orig_mon_soldier.h"
 #include "decls/rogue.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -5982,14 +5981,6 @@ float VR_AG_Dying ()
 		qc::VR_AG_SoldierDrop (self);
 	}
 	return 1.0f;
-}
-
-// vr_armedgrunt.qc:3455
-void VR_AG_Die ()
-{
-	QCPP_FN (VR_AG_Die);
-	// void() VR_AG_Die = { army_die(); }; // (a save from before: its th_die)
-	qc::army_die ();
 }
 
 /*QUAKED monster_vr_grunt (1 0 0) (-16 -16 -24) (16 16 40) Ambush

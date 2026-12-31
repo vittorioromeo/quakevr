@@ -289,18 +289,6 @@ static constexpr game::Frame frames_cu_m_knight[] = {
 	{fnum::cu_knight_painb10, 40, fnum::cu_knight_painb11, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_nop (self); }}, // $painb10
 	{fnum::cu_knight_painb11, 41, fnum::cu_knight_run1, [] (Ent self) { qc::cu_nmfast (self); qc::cu_ai_nop (self); }}, // $painb11
 
-	// copper/cu_m_knight.qc:188
-	{fnum::cu_knight_bow1, 67, fnum::cu_knight_bow2, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel1
-	{fnum::cu_knight_bow2, 68, fnum::cu_knight_bow3, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel2
-	{fnum::cu_knight_bow3, 69, fnum::cu_knight_bow4, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel3
-	{fnum::cu_knight_bow4, 70, fnum::cu_knight_bow5, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel4
-	{fnum::cu_knight_bow5, 71, fnum::cu_knight_bow5, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel5
-	{fnum::cu_knight_bow6, 70, fnum::cu_knight_bow7, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel4
-	{fnum::cu_knight_bow7, 69, fnum::cu_knight_bow8, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel3
-	{fnum::cu_knight_bow8, 68, fnum::cu_knight_bow9, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel2
-	{fnum::cu_knight_bow9, 67, fnum::cu_knight_bow10, [] (Ent) { qc::cu_ai_turn (); }}, // $kneel1
-	{fnum::cu_knight_bow10, 53, fnum::cu_knight_walk1, [] (Ent) { qc::cu_ai_turn (); }}, // $walk1
-
 	// copper/cu_m_knight.qc:201
 	{fnum::cu_knight_die1, 76, fnum::cu_knight_die2}, // $death1
 	{fnum::cu_knight_die2, 77, fnum::cu_knight_die3}, // $death2

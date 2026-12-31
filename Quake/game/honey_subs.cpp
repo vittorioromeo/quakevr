@@ -4,7 +4,6 @@
 #include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
-#include "decls/frikbot.h"
 #include "gview/honey_subs.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -49,14 +48,6 @@ void SUB_Activate (Ent e)
 	QCPP_FN (SUB_Activate);
 	const SelfScope selfScope (e);
 	qc::SUB_UseTargets ();
-}
-
-// honey_subs.qc:87
-void DelayCenterprint_think (Ent self)
-{
-	QCPP_FN (DelayCenterprint_think);
-	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
-	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, QS ("misc/talk.wav"), 1.0f, qk::ATTN_NORM);
 }
 
 } // namespace qc

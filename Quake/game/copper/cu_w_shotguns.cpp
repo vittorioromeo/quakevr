@@ -3,7 +3,6 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/copper_cu.h"
-#include "decls/frikbot.h"
 #include "gview/copper/cu_w_shotguns.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -120,46 +119,6 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 	}
 }
 
-// copper/cu_w_shotguns.qc:138
-void cu_W_FireShotgun ()
-{
-	QCPP_FN (cu_W_FireShotgun);
-	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/guncock.wav"), 1.0f, qk::ATTN_NORM);
-	QSETF (G->self, fld::punchangle_x, 793590, -2.0f);
-	bi::makevectors (E (G->self)->v_angle);
-	int t0 = QI (E (G->self)->ammo_shells - 1.0f);
-	game::self ().set (&qfields::ammo_shells, QF (t0));
-	game::self ().set (&qfields::currentammo, QF (t0));
-	glm::vec3 cu_dir = qc::aim (G->self, qk::cu_AUTOAIM_DIST);
-	qc::cu_ClearMultiDamage ();
-	qc::cu_FireBullets (game::self (), 6.0f, cu_dir, glm::vec3 (0.0399999991f, 0.0399999991f, 0.0f));
-	game::self ().set (&qfields::cu_attack_finished, G->time + 0.5f);
-	qc::cu_ApplyMultiDamage (0.0f);
-}
-
-// copper/cu_w_shotguns.qc:170
-void cu_W_FireSuperShotgun ()
-{
-	QCPP_FN (cu_W_FireSuperShotgun);
-	if (E (G->self)->currentammo == 1.0f)
-	{
-		if ((float)((int)E (G->self)->items & (int)qk::IT_SHOTGUN) != 0.0f)
-		{
-			qc::cu_W_FireShotgun ();
-		}
-		return;
-	}
-	qc::sound (G->self, qk::CHAN_WEAPON, QS ("weapons/shotgn2.wav"), 1.0f, qk::ATTN_NORM);
-	QSETF (G->self, fld::punchangle_x, 793630, -4.0f);
-	float t0 = E (G->self)->ammo_shells - 2.0f;
-	game::self ().set (&qfields::ammo_shells, t0);
-	game::self ().set (&qfields::currentammo, t0);
-	glm::vec3 cu_dir = qc::aim (G->self, qk::cu_AUTOAIM_DIST);
-	qc::cu_ClearMultiDamage ();
-	qc::cu_FireBullets (game::self (), 14.0f, cu_dir, glm::vec3 (0.140000001f, 0.0799999982f, 0.0f));
-	game::self ().set (&qfields::cu_attack_finished, G->time + 0.699999988f);
-	qc::cu_ApplyMultiDamage (0.0f);
-}
 } // namespace qc
 
 // The function table's entries of the typed functions (the parameters from OFS_PARM*).

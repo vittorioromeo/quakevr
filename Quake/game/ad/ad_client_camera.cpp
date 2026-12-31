@@ -21,62 +21,6 @@ using game::Str;
 namespace qc
 {
 
-// ad/ad_client_camera.qc:23
-void ad_SetupIntermissionCamera ()
-{
-	QCPP_FN (ad_SetupIntermissionCamera);
-	if (G->ad_camera_ent)
-	{
-		return;
-	}
-	int ad_intercam = bi::find (G->world, fld::classname, QS ("info_intermission")).ofs ();
-	int ad_prevcam = G->world.ofs ();
-	if (ad_intercam)
-	{
-		while (frame.turn () && ad_intercam)
-		{
-			if (!ad_prevcam)
-			{
-				G->ad_camera_ent = Ent (ad_intercam);
-				G->ad_camera_ent.set (&qfields::count, 0.0f);
-			}
-			else
-			{
-				Ent (ad_prevcam).set (&qfields::owner, Ent (ad_intercam));
-			}
-			ad_prevcam = ad_intercam;
-			G->ad_camera_ent.set (&qfields::count, E (G->ad_camera_ent)->count + 1.0f);
-			ad_intercam = bi::find (Ent (ad_intercam), fld::classname, QS ("info_intermission")).ofs ();
-		}
-		Ent (ad_prevcam).set (&qfields::owner, G->ad_camera_ent);
-		game::dprint (QS ("\333\303\301\315\305\322\301\335 Intermissions found ("), E (G->ad_camera_ent)->count, QS (")\n"));
-		return;
-	}
-	bi::dprint (QS ("\333\303\301\315\305\322\301\335 Intermissions missing!\n"));
-	if (G->deathmatch != 0.0f)
-	{
-		ad_intercam = bi::find (G->world, fld::classname, QS ("info_player_deathmatch")).ofs ();
-	}
-	else
-	{
-		ad_intercam = bi::find (G->world, fld::classname, QS ("info_player_start")).ofs ();
-	}
-	if (!ad_intercam)
-	{
-		ad_intercam = G->ad_client_ent.ofs ();
-	}
-	G->ad_camera_ent = Ent (bi::spawn ().ofs ());
-	G->ad_camera_ent.set (&qfields::ad_classtype, qk::ad_CT_CAMERA);
-	bi::setsize (G->ad_camera_ent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	G->ad_camera_ent.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	G->ad_camera_ent.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setorigin (G->ad_camera_ent, E (ad_intercam)->origin);
-	bi::setmodel (G->ad_camera_ent, QS (qk::ad_MODEL_EMPTY));
-	G->ad_camera_ent.set (&qfields::mangle, E (ad_intercam)->angles);
-	G->ad_camera_ent.set (&qfields::count, 1.0f);
-	G->ad_camera_ent.set (&qfields::owner, G->ad_camera_ent);
-}
-
 // ad/ad_client_camera.qc:77
 void ad_FinishIntermissionCamera ()
 {
@@ -211,48 +155,6 @@ void ad_NextIntermissionCamera ()
 	{
 		G->ad_trig_skybox = E (self->goalentity)->ad_skybox;
 		qc::ad_trigger_skybox_change (G->self);
-	}
-}
-
-// ad/ad_client_camera.qc:218
-void ad_CycleIntermissionCamera ()
-{
-	QCPP_FN (ad_CycleIntermissionCamera);
-	const Ent self = game::self ();
-	if (G->ad_intermission_running < qk::ad_INTERMISSION_ACTIVE)
-	{
-		return;
-	}
-	// delay input from keyboard
-	if (self->waitmin > G->time)
-	{
-		return;
-	}
-	if (self->button1 || self->button2 || (self->button0 && (E (G->ad_camera_ent)->count == 1.0f)))
-	{
-		self.set (&qfields::button2, 0.0f);
-		self.set (&qfields::button1, 0.0f);
-		self.set (&qfields::button0, 0.0f);
-		if (!(G->ad_intermission_running != qk::ad_INTERMISSION_CAMERA))
-		{
-			return;
-		}
-		self.set (&qfields::waitmin, G->time + 1.0f);
-		if (!(G->time > G->ad_intermission_exittime))
-		{
-			return;
-		}
-		qc::ad_FinishIntermissionCamera ();
-		return;
-	}
-	if (self->button0 != 0.0f)
-	{
-		self.set (&qfields::button2, 0.0f);
-		self.set (&qfields::button1, 0.0f);
-		self.set (&qfields::button0, 0.0f);
-		self.set (&qfields::waitmin, G->time + 0.5f);
-		self.set (&qfields::goalentity, E (self->goalentity)->owner);
-		qc::ad_NextIntermissionCamera ();
 	}
 }
 

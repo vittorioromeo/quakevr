@@ -17,7 +17,7 @@
 
 namespace
 {
-// agregress: the shooter of the shot VR_AGS_Shot is weighing (its entity offset; 0 none), whose own weapons VR_AGS_Meet
+// agregress: the shooter of the shot VR_AGS_Shot is weighing (its entity offset; 0 none), whose own weapons it
 // skips. Since sysdmg (A Armed 3) a monster's shot counts on others' guns (infighting); its shot from its own muzzle met
 // its own gun and hand (near) and loosened them: armed humanoids disarmed themselves within a few shots.
 qvr::seat::SharedWorld<int, qvr::seat::Replication::Authoritative> agsShotFrom {"current shooter"};
@@ -411,14 +411,6 @@ static void scanShot (glm::vec3 a, glm::vec3 b, ShotHit* exact, ShotHit* padded)
 		if (qc::VR_AGS_Held (p) && (!agsShotFrom.get () || p->owner.ofs () != agsShotFrom.get ()))
 			measureShot (p->owner, p, a, b, exact, padded);
 	}
-}
-
-void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
-{
-	QCPP_FN (VR_AGS_Meet);
-	ShotHit hit;
-	scanShot (a, b, G->vr_ags_exact ? &hit : nullptr, G->vr_ags_exact ? nullptr : &hit);
-	hit.publish ();
 }
 
 // vr_armedgrunt_shot.qc:353

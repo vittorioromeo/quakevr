@@ -26,20 +26,6 @@ void cu_bprint2 (Str cu_s, Str cu_ss)
 	game::bprint (cu_s, cu_ss);
 }
 
-// copper/cu_utility.qc:9
-void cu_bprint3 (Str cu_s, Str cu_ss, Str cu_sss)
-{
-	QCPP_FN (cu_bprint3);
-	game::bprint (cu_s, cu_ss, cu_sss);
-}
-
-// copper/cu_utility.qc:11
-void cu_bprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
-{
-	QCPP_FN (cu_bprint4);
-	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss);
-}
-
 // copper/cu_utility.qc:13
 void cu_bprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 {
@@ -324,88 +310,6 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 		cu_head = bi::find (Ent (cu_head), cu_fld, cu_match).ofs ();
 	}
 	return Ent (cu_prev);
-}
-
-// copper/cu_utility.qc:232
-Ent cu_findalltargets (Ent cu_src)
-{
-	QCPP_FN (cu_findalltargets);
-	int cu_head = G->world.ofs ();
-	int cu_f = G->world.ofs ();
-	int cu_prev = G->world.ofs ();
-	if (QI (QCPP_SNE (E (cu_src)->target, game::Str {})))
-	{
-		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->target).ofs ();
-		while (frame.turn () && cu_f)
-		{
-			// mark the start location
-			if (!cu_head)
-			{
-				cu_head = cu_f;
-			}
-			if (cu_prev)
-			{
-				// connect the end of the chain
-				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
-			}
-			cu_prev = cu_f;
-			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->target).ofs ();
-		}
-	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target2, game::Str {})))
-	{
-		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target2).ofs ();
-		while (frame.turn () && cu_f)
-		{
-			if (!cu_head)
-			{
-				cu_head = cu_f;
-			}
-			if (cu_prev)
-			{
-				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
-			}
-			cu_prev = cu_f;
-			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target2).ofs ();
-		}
-	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target3, game::Str {})))
-	{
-		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target3).ofs ();
-		while (frame.turn () && cu_f)
-		{
-			if (!cu_head)
-			{
-				cu_head = cu_f;
-			}
-			if (cu_prev)
-			{
-				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
-			}
-			cu_prev = cu_f;
-			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target3).ofs ();
-		}
-	}
-	if (QI (QCPP_SNE (E (cu_src)->cu_target4, game::Str {})))
-	{
-		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target4).ofs ();
-		while (frame.turn () && cu_f)
-		{
-			if (!cu_head)
-			{
-				cu_head = cu_f;
-			}
-			if (cu_prev)
-			{
-				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
-			}
-			cu_prev = cu_f;
-			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target4).ofs ();
-		}
-	}
-	// don't link to stale chains
-	Ent (cu_prev).set (&qfields::chain, G->world);
-	return Ent (cu_head);
 }
 
 // copper/cu_utility.qc:297
@@ -748,62 +652,6 @@ float cu_EntitiesTouching (Ent cu_e1, Ent cu_e2)
 {
 	const FnFrame frame (fnum::cu_EntitiesTouching);
 	return qc::cu_BoundsTouching (E (cu_e1)->absmin, E (cu_e1)->absmax, E (cu_e2)->absmin, E (cu_e2)->absmax, 0.0f);
-}
-
-// copper/cu_utility.qc:567
-float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
-{
-	const FnFrame frame (fnum::cu_PlaneTest);
-	return qdot (cu_point, cu_planeN) - cu_planeD;
-}
-
-// copper/cu_utility.qc:572
-float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, glm::vec3 cu_mx)
-{
-	QCPP_FN (cu_BoxPlaneTest);
-	float cu_outCount = 0.0f;
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mn.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mn.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mn.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mn.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mx.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mx.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mx.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mx.z));
-	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
-	{
-		cu_outCount = cu_outCount + 1.0f;
-	}
-	game::dprint (QS (": "), cu_outCount, QS (" "));
-	return cu_outCount;
 }
 
 // copper/cu_utility.qc:668
