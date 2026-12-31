@@ -1,9 +1,13 @@
-// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
+// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
 //   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
-//   worn_tank   (only by name, drawn, vr_fixed_frames_rate 144) a grunt wearing a flamethrower's tank falls: its body is
-//               drawn in even steps, none shown twice (B1-04; read off vr_drawn_motion_test by the runner).
+// And, drawn, at vr_fixed_frames_rate 144, by "vr_physbugs_bodies_test drawn" (the runner reads them off the client's
+// own reports):
+//   worn_tank   a grunt wearing a flamethrower's tank falls: its body is
+//               drawn in even steps, none shown twice (B1-04; vr_drawn_motion_test).
+//   claw        a fist finds a dead shambler wherever it is drawn, its stretched claws too (A4-04; vr_model_collide_bench
+//               reach).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
@@ -42,6 +46,7 @@ struct BodiesTest
     bool           on{false};
     int            kase{0};
     bool           alone{false}; // only this case
+    bool           drawn{false}; // the drawn cases, not the others
     int            frames{0};    // in this case
     int            player{0};    // the edict number of the player who ran it
     int            a{0}, b{0};   // the case's monsters or things
@@ -317,18 +322,41 @@ void killStanding(int num)
     return t.frames >= 150;
 }
 
+[[nodiscard]] bool claw()
+{
+    BodiesTest& t = now();
+    if (t.frames == 1)
+    {
+        t.a = spawn("monster_shambler", middle + glm::vec3{0.f, 40.f, 0.f}, 270.f);
+    }
+    if (t.frames == 60)
+    {
+        killStanding(t.a);
+    }
+    if (t.frames > 80 && t.frames % 12 == 0)
+    {
+        Cbuf_AddText(va("vr_model_collide_bench reach %d\n", t.a));
+    }
+    if (t.frames < 300)
+    {
+        return false;
+    }
+    report(ragdollOf(t.a) != nullptr, "claw: a dead shambler");
+    return true;
+}
+
 struct Case
 {
     const char* name;
     bool (*frame)();
-    bool named{false}; // run only by its name
+    bool drawn{false}; // it needs the frames drawn: not with the others
 };
-constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}, {"worn_tank", wornTank, true}};
+constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}, {"worn_tank", wornTank, true}, {"claw", claw, true}};
 
 void nextCase(int kase)
 {
     BodiesTest& t = now();
-    while (!t.alone && kase < static_cast<int>(za::getArraySize(cases)) && cases[kase].named)
+    while (!t.alone && kase < static_cast<int>(za::getArraySize(cases)) && cases[kase].drawn != t.drawn)
     {
         kase++;
     }
@@ -357,6 +385,7 @@ void bodiesTest_f()
     BodiesTest& t = now();
     t.on          = true;
     t.player      = NUM_FOR_EDICT(player);
+    t.drawn       = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "drawn");
     int first     = 0;
     for (int i = 0; Cmd_Argc() >= 2 && i < static_cast<int>(za::getArraySize(cases)); i++)
     {

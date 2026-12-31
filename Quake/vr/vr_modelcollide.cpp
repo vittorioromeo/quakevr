@@ -1738,10 +1738,43 @@ mem::Reset modelcollideClientStateReset{"modelcollide",
                                         [](const SeatCtx& ctx) { forget(motions.get(ctx)); }};
 } // namespace
 
+// vr_model_collide_bench reach <entity>: at each corner of ragdoll `num` as drawn, whether a fist there finds it
+// (strikeTarget, as near as a strike looks): how many don't, how far the body lies from its pelvis.
+static void reachCheck(int num)
+{
+    za::Vector<glm::vec3> body;
+    glm::quat             turn;
+    glm::vec3             pelvis;
+    float                 scale = 1.f;
+    if (!ragdoll::drawnPart(num, 0, turn, pelvis, scale) || !ragdoll::skinnedVertices(num, body, nullptr, true))
+    {
+        Con_Printf("reach: entity %d is no ragdoll\n", num);
+        return;
+    }
+    const glm::vec3 grow{za::fmax(vr_melee_world_pass_reach.value, 0.f)};
+    float           far    = 0.f;
+    int             missed = 0;
+    for (const glm::vec3& v : body)
+    {
+        far = za::fmax(far, glm::distance(v, pelvis));
+        missed += strikeTarget(0, v - grow, v + grow) != num;
+    }
+    Con_Printf("reach: entity %d: %d of %d corners missed, the farthest %.0f units out\n",
+               num,
+               missed,
+               static_cast<int>(body.size()),
+               far);
+}
+
 void bench_f()
 {
     auto&               history = motion();
     const hands::State& s       = hands::current();
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "reach"))
+    {
+        reachCheck(Q_atoi(Cmd_Argv(2)));
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "probe"))
     {
         // vr_model_collide_bench probe: a ray from the head along the view (200 units) against every model near it:

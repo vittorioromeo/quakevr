@@ -1983,11 +1983,13 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     mod->synctype  = src->synctype;
     mod->flags     = src->flags;
     mod->path_id   = src->path_id;
-    // Its bounds: everything it can reach lying about (the renderer doesn't cull a posed entity by them).
+    // Its bounds: everything it can reach lying about (the renderer doesn't cull a posed entity by them; what a hand
+    // may meet is looked for by them: a shambler's stretched claws lie past 64 units).
     for (int i = 0; i < 3; i++)
     {
-        mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -64.f;
-        mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = 64.f;
+        const float reach = za::max(64.f, za::max(-src->rmins[i], src->rmaxs[i]));
+        mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -reach;
+        mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = reach;
     }
     Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("ragdoll: %s made (%d vertices, %d bones)\n", mod->name, numVerts, numBones);
