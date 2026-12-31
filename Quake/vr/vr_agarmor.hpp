@@ -130,6 +130,9 @@ void relink();
 // VR_AliasBonePoses: an armour entity's bones (its source's as drawn, a hidden piece's collapsed). 0: not one.
 // `serial` (optional): the matrices' pose serial (questopt5-10: from its source's, VR_AliasBonePosesSerial; 0: none).
 [[nodiscard]] int bonePoses(const struct entity_s* e, const float** matrices, za::U32* serial = nullptr);
+// A view passed `e` over before it was posed: a joints' leather's bones aren't made with the others' then
+// (bridgesAhead; another view that draws it has them made).
+void passedOver(const struct entity_s* e);
 // The body an armour entity (or a joints' leather entity) is drawn on (nullptr: not one).
 [[nodiscard]] const struct entity_s* sourceOf(const struct entity_s* e);
 // VR_Rig2Swap, before the authored rig's swaps: vr_agarmor_bend's pose on every armoured body (debug; the leather's look).

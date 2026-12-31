@@ -958,16 +958,22 @@ extern "C" void VR_OcclusionEnd(void)
     state.round[0].used = 0;
 }
 
-extern "C" qboolean VR_Occluded(const r_view_t* view, const void* key, const float* mins, const float* maxs, int triangles)
+namespace qvr::occlusion
 {
-    using namespace qvr::occlusion;
+namespace
+{
+struct Answer
+{
+    bool hidden, reject; // now; and for longer than the grace period
+};
+// The box against the buffers of the view's eyes.
+Answer ask(const r_view_t* view, const void* key, const float* mins, const float* maxs)
+{
     if (!view || (view->kind != R_VIEW_EYE && view->kind != R_VIEW_FLAT) || state.round.empty())
     {
-        return false;
+        return {false, false};
     }
-    Round& round = state.round[0];
-    round.models++;
-    round.triangles += triangles;
+    const Round&    round  = state.round[0];
     const glm::vec3 lo     = glm::vec3{mins[0], mins[1], mins[2]} - boxMargin,
                     hi     = glm::vec3{maxs[0], maxs[1], maxs[2]} + boxMargin;
     int             asked  = 0;
@@ -992,10 +998,8 @@ extern "C" qboolean VR_Occluded(const r_view_t* view, const void* key, const flo
     }
     if (!asked)
     {
-        return false;
+        return {false, false};
     }
-    round.hiddenModels += hidden;
-    round.hiddenTriangles += hidden ? triangles : 0;
     const auto address = reinterpret_cast<za::SizeT>(key);
     const auto hash    = (address >> 4 ^ address >> 16);
     // Four ways in the original space. A colliding entity must not restart another model's grace period
@@ -1022,5 +1026,39 @@ extern "C" qboolean VR_Occluded(const r_view_t* view, const void* key, const flo
         slot->frame = r_framecount;
     }
     slot->used = r_framecount;
-    return reject;
+    return {hidden, reject};
+}
+
+void count(bool hidden, int triangles)
+{
+    Round& round = state.round[0];
+    round.models++;
+    round.triangles += triangles;
+    round.hiddenModels += hidden;
+    round.hiddenTriangles += hidden ? triangles : 0;
+}
+} // namespace
+} // namespace qvr::occlusion
+
+extern "C" qboolean VR_Occluded(const r_view_t* view, const void* key, const float* mins, const float* maxs, int triangles)
+{
+    using namespace qvr::occlusion;
+    if (!view || (view->kind != R_VIEW_EYE && view->kind != R_VIEW_FLAT) || state.round.empty())
+    {
+        return false;
+    }
+    const Answer a = ask(view, key, mins, maxs);
+    count(a.hidden, triangles);
+    return a.reject;
+}
+
+extern "C" qboolean VR_OccludedAhead(const r_view_t* view, const void* key, const float* mins, const float* maxs, int triangles)
+{
+    using namespace qvr::occlusion;
+    const Answer a = ask(view, static_cast<const byte*>(key) + 16, mins, maxs); // (inside the model: no other's key)
+    if (a.reject)
+    {
+        count(true, triangles);
+    }
+    return a.reject;
 }

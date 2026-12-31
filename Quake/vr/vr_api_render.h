@@ -861,6 +861,14 @@ extern "C"
     qboolean VR_OcclusionBegin(const struct qmodel_s* world, const struct r_view_s* views, int count, qboolean early);
     void     VR_OcclusionEnd(void);
     qboolean VR_Occluded(const struct r_view_s* view, const void* key, const float* mins, const float* maxs, int triangles);
+    // The same for a box that is sure to hold a model whose own isn't known yet: a memory of its own by `key`, and
+    // counted only if hidden (else its own box asks VR_Occluded next).
+    qboolean VR_OccludedAhead(const struct r_view_s* view, const void* key, const float* mins, const float* maxs, int triangles);
+    // R_AliasPassedOver: a body on the authored rig, or its armour's plates or leather: the body, and the box round its
+    // drawn place that holds it in any pose. NULL: only its posed box will do (another model, a ragdoll, one struck now).
+    const struct entity_s* VR_AliasPosedReach(const struct entity_s* e, float mins[3], float maxs[3]);
+    // ... and passed over by that box: its leather isn't worked out with the rest.
+    void VR_AliasPosedPassed(const struct entity_s* e);
 
     // R_DrawAliasModel_Real: the instance's occlusion settings: [0] its own occluder group (0 none), [1] how much of
     // its baked per-vertex occlusion applies (vr_ao_models), [2] [3] unused.

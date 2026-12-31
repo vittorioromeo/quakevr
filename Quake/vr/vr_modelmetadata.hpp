@@ -4,6 +4,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "vr_hotmodels.hpp"
 #include "vr_modelmetadata.h"
 
 struct qmodel_s;
@@ -41,10 +42,11 @@ struct ModelMetadata
     za::U64 traits{};
     // Of the name too, by lists of words (vr_modelmetadata.cpp): the loot beams' (vr_lootbeams.cpp) and the flies'
     // (vr_amb_flies.cpp), asked of every entity in view each frame.
-    bool rune{false}, powerup{false}; // an episode's rune, a powerup
-    bool wearablePowerup{false};      // the suit, wetsuit and horn are objects under vr_item_objects
-    bool fleshPiece{false};           // a gib or a head
-    bool fleshBody{false};            // a monster's or a player's body (not a piece)
+    bool      rune{false}, powerup{false}; // an episode's rune, a powerup
+    bool      wearablePowerup{false};      // the suit, wetsuit and horn are objects under vr_item_objects
+    bool      fleshPiece{false};           // a gib or a head
+    bool      fleshBody{false};            // a monster's or a player's body (not a piece)
+    hot::Kind hotKind{hot::Kind::None};    // what burns what it touches (hot::kindOf)
 
     [[nodiscard]] bool is(Id value) const
     {

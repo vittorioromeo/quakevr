@@ -35,6 +35,7 @@
 
 #include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -242,11 +243,8 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
         {
             continue; // nails, gibs' bits
         }
-        const float radius = za::clamp(width * 0.45f, 4.f, 40.f);
-
-        // Away from the light, the more so the more directional it is.
-        const glm::vec4 light = modellight::direction(e);
-        const glm::vec3 shift = glm::vec3{-light.x, -light.y, 0.f} * (radius * 0.4f * light.w);
+        const float     radius    = za::clamp(width * 0.45f, 4.f, 40.f);
+        constexpr float shiftMost = 0.4f; // radii
 
         // From the origin: a monster's is its middle, an item's its base (the model's own bounds
         // may reach below the floor).
@@ -255,14 +253,28 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
         const float     lift  = 8.f + za::max(0.f, -mins.z * scale);
         if (cull)
         {
-            // The whole tilted quad fits within sqrt(2) radii of the hit plus the shift and 0.25 normal offset.
-            const float     r      = 1.5f * radius + 1.f;
-            const glm::vec3 centre = from + shift;
-            vec3_t          lo{centre.x - r, centre.y - r, centre.z - r - range - lift};
-            vec3_t          hi{centre.x + r, centre.y + r, centre.z + r};
+            // The whole tilted quad fits within sqrt(2) radii of the hit plus the 0.25 normal offset, shifted any way.
+            const float r = 1.5f * radius + 1.f, side = r + radius * shiftMost;
+            vec3_t      lo{from.x - side, from.y - side, from.z - r - range - lift};
+            vec3_t      hi{from.x + side, from.y + side, from.z + r};
             if (R_CullBox(lo, hi))
+            {
+                // Its light's direction only now and then, each model in its turn: a quick look round then doesn't
+                // trace for all that comes into view in one frame. (By its address: its place in the list changes
+                // as others come and go, and its turn would be missed.)
+                const auto turn = static_cast<int>(
+                    reinterpret_cast<za::UIntPtrT>(e) / sizeof(entity_t) % modellight::KEPT_UP_EVERY);
+                if ((turn + host_framecount) % modellight::KEPT_UP_EVERY == 0)
+                {
+                    (void)modellight::direction(e);
+                }
                 continue;
+            }
         }
+
+        // Away from the light, the more so the more directional it is.
+        const glm::vec4 light = modellight::direction(e);
+        const glm::vec3 shift = glm::vec3{-light.x, -light.y, 0.f} * (radius * shiftMost * light.w);
         blob(discs, from, radius, range, 0.6f, shift, lift, e);
     }
 }

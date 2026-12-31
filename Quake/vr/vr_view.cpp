@@ -6365,7 +6365,8 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
 
 const entity_t* gunPartSource(const entity_t* part)
 {
-    if (!part)
+    // Every part belongs to the view: a monster or a torch is none of them.
+    if (!part || !find(part))
     {
         return nullptr;
     }
@@ -6412,6 +6413,10 @@ const entity_t* gunPartSource(const entity_t* part)
 
 int handOf(const entity_t* e, bool& weapon)
 {
+    if (!find(e))
+    {
+        return -1; // (not the view's)
+    }
     for (int hand = 0; hand < 2; hand++)
     {
         if (e == &entities().weapon[hand].ent || e == &entities().weaponMorph[hand].ent)
@@ -6462,14 +6467,15 @@ const entity_t* attachmentGun(const entity_t* e)
 const entity_t* drawnAttachment(const entity_t* gun)
 {
     const auto drawn = [](const ViewEntity& a) { return a.visible && a.ent.model ? &a.ent : nullptr; };
-    for (int hand = 0; gun && hand < 2; hand++)
+    const bool own   = gun && find(gun); // (the hands' and the holsters' are the view's; those lying about the world's)
+    for (int hand = 0; own && hand < 2; hand++)
     {
         if (gun == &entities().weapon[hand].ent || gun == &entities().weaponMorph[hand].ent)
         {
             return drawn(entities().attach[hand]);
         }
     }
-    for (int h = 0; gun && h < HolsterCount; h++)
+    for (int h = 0; own && h < HolsterCount; h++)
     {
         if (gun == &entities().holster[h].ent)
         {

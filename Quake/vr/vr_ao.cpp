@@ -669,7 +669,7 @@ Got addAlias(const entity_t* e, float strength, float reach, Occluder* slot = nu
         data = Mod_Extradata(const_cast<qmodel_t*>(model));
     }
     const auto* hdr = static_cast<const aliashdr_t*>(data);
-    if (!source && VR_AliasBonePoses(e, nullptr))
+    if (!source && hdr->poseverttype == aliashdr_t::PV_IQM && VR_AliasBonePoses(e, nullptr))
     {
         if (slot)
         {
@@ -2056,7 +2056,8 @@ extern "C" void VR_AliasAO(const entity_t* e, float out[4])
     out[0] = 0.f;
     out[1] = za::clamp(vr_ao_models.value, 0.f, 2.f);
     out[2] = out[3] = 0.f;
-    if (!e)
+    // (its group only keeps it out of the occluders' shade: with none built, the shader never reads it)
+    if (!e || (vr_ao_dynamic.value <= 0.f && vr_ao_brush.value <= 0.f))
     {
         return;
     }
