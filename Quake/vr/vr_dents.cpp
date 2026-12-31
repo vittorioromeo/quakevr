@@ -132,10 +132,6 @@ struct DentsState
     ankerl::unordered_dense::map<const qmodel_t*, Flesh>                 flesh;
     int  fleshNext{0}; // the flesh tables' next free row
     bool changed{false};
-    auto members()
-    {
-        return mem::list(bodies, rest, restVerts, flesh, fleshNext, changed);
-    }
 };
 mem::Cache<DentsState> dentsState{"flesh dents", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 

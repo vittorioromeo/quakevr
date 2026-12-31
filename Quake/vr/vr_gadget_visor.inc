@@ -65,10 +65,6 @@ struct VisorScratch
     NotifyLine                             line;
     Lines                                  center;
     za::String                             capLine; // keycaps: a centre print's line, its caps' marks as spaces
-    auto                                   members()
-    {
-        return qvr::mem::list(wrapped, picked, line, center, capLine);
-    }
 };
 mem::Scratch<VisorScratch> visorScratch{"visor"};
 

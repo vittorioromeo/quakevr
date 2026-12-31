@@ -88,10 +88,6 @@ struct Tracking
 {
     za::Vector<unsigned char> state;  // [max_edicts] stateDirty | stateListed
     za::Vector<int>           listed; // the edicts with stateListed (a dirty one is always listed), in no order
-    auto                      members()
-    {
-        return mem::list(state, listed);
-    }
 };
 mem::Cache<Tracking> findradiusTracking{"findradius", mem::Never};
 
@@ -104,10 +100,6 @@ struct Lists
     // while another's list is read is above it and gone before that one goes on), as the VM's edict offsets.
     za::Vector<int> stack;
     int             shared{0}; // the walks of QuakeC's own chain under way (SharedChain): searches link .chain too
-    auto            members()
-    {
-        return mem::list(candidates, found, stack, shared);
-    }
 };
 mem::Scratch<Lists> lists{"findradius"};
 
@@ -223,10 +215,6 @@ struct MayMove
     void                     setBox(za::SizeT at, const MoverBox& b)
     {
         VR_BoxPackSet(&box[at / moverLanes], static_cast<int>(at % moverLanes), b.lo, b.hi);
-    }
-    auto members()
-    {
-        return mem::list(slot, list, box, sweptAt);
     }
 };
 constexpr float     moverFar = 3e38f;

@@ -165,10 +165,6 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
 struct ExitScratch
 {
     za::Vector<int> edges;
-    auto            members()
-    {
-        return mem::list(edges);
-    }
 };
 // seat-shared: one non-recursive lookup, reused on the main thread.
 mem::Scratch<ExitScratch> exits{"avatar exits"};

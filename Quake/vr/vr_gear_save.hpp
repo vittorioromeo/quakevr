@@ -63,6 +63,7 @@ struct LighterPersistent
 namespace qvr::gearNet
 {
 // A version byte, the equipment record and at most one flight.
-template <class Record>
-inline constexpr int maxPayload = 1 + savefx::maxBytes<Record>() + savefx::maxBytes<magholster::SavedFlight>();
+template <class Record, za::U64 Expected>
+inline constexpr int maxPayload = 1 + savefx::checkedBytes<Record, Expected>() +
+                                  savefx::checkedBytes<magholster::SavedFlight, 0x2c786676f2f96488ull>();
 } // namespace qvr::gearNet

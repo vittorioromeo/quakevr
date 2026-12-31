@@ -856,10 +856,6 @@ za::SizeT heldBytes(const LightView& v)
 struct LightViews
 {
     za::Array<LightView, kLightViews> views;
-    auto                              members()
-    {
-        return mem::list(views);
-    }
 };
 // Client frame, before light selection. PVS rows are owned: Mod_LeafPVS reuses its decompression buffer.
 mem::Scratch<LightViews> lightViews{"portal light views"};

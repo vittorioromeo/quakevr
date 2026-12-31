@@ -65,10 +65,6 @@ constexpr int   maxWispsFrame  = 4;      // a body's at most a frame (after a hi
 struct SmoulderScratch
 {
     za::Vector<glm::vec3> tris; // a body's triangles as drawn
-    auto                  members()
-    {
-        return mem::list(tris);
-    }
 };
 mem::Scratch<SmoulderScratch> smoulderScratch{"smoulder"};
 

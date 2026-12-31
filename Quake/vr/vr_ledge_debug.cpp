@@ -18,10 +18,6 @@ struct DrawScratch
     za::Vector<int>   nearby;
     Map               props; // the solid props' ledges as they lie now
     za::Vector<int>   nums;  // and each one's prop
-    auto              members()
-    {
-        return mem::list(props, nums, movers, nearby);
-    }
 };
 mem::Scratch<DrawScratch> drawScratch{"ledges draw"};
 

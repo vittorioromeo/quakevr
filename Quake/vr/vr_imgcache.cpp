@@ -97,10 +97,6 @@ struct ImageCache
 {
     za::Vector<Image> images; // (an image removed: the last one moved into its place)
     ankerl::unordered_dense::map<za::String, za::SizeT, qza::NameHash, qza::NameEqual> byName; // name -> its index in images
-    auto members()
-    {
-        return qvr::mem::list(images, byName);
-    }
 };
 qvr::mem::Cache<ImageCache> cache{"decoded images", qvr::mem::Never}; // (vr_image_cache_mb; vr_image_cache_info)
 

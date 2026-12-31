@@ -660,10 +660,6 @@ struct EmissiveScratch
     };
     za::Vector<Fading>         fading;           // those going out
     za::Vector<TorchCandidate> shadowCandidates; // the chosen, by importance (vr_torch_light_shadows)
-    auto                       members()
-    {
-        return qvr::mem::list(candidates, fading, shadowCandidates);
-    }
 };
 mem::Scratch<EmissiveScratch> emissiveScratch{"emissive"};
 

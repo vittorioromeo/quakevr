@@ -19,7 +19,6 @@
 #include "vr_ragdoll.hpp"
 #include "vr_render.hpp"
 #include "vr_rig2.hpp"
-#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -76,10 +75,7 @@ struct MeshKey
     za::U32            serial{0};
     int                generation{-1};
     glm::mat4          m{1.f};
-    [[nodiscard]] bool operator==(const MeshKey& o) const
-    {
-        return num == o.num && serial == o.serial && generation == o.generation && !ZA_MEMCMP(&m, &o.m, sizeof(m));
-    }
+    [[nodiscard]] bool operator==(const MeshKey&) const = default;
 };
 struct MeshMemo
 {
@@ -95,10 +91,6 @@ struct MeshMemo
 struct ArmedMeshes
 {
     za::Vector<MeshMemo> memos; // (one an entity: its last)
-    auto                 members()
-    {
-        return mem::list(memos);
-    }
 };
 // seat-shared: a cache of the shared models (and its counter, its scratch)
 mem::Cache<ArmedMeshes> armedMeshes{"drawn pose armed meshes", mem::MapChange | mem::ModelReload};
@@ -109,10 +101,6 @@ za::U32 lastBuild = 0; // the memos' makings counted (never 0 again: a wrap skip
 struct UnkeyedMesh
 {
     za::Vector<glm::vec3> pos, nor;
-    auto                  members()
-    {
-        return mem::list(pos, nor);
-    }
 };
 // seat-shared: a cache of the shared models (and its counter, its scratch)
 mem::Scratch<UnkeyedMesh> unkeyedMesh{"drawn pose unkeyed mesh"};
@@ -128,10 +116,6 @@ struct BoxMemo
 struct ArmedBoxes
 {
     za::Vector<BoxMemo> byNum;
-    auto                members()
-    {
-        return mem::list(byNum);
-    }
 };
 // seat-shared: a cache of the shared models
 mem::Cache<ArmedBoxes> armedBoxes{"drawn pose armed boxes", mem::MapChange | mem::ModelReload};

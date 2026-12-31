@@ -140,7 +140,6 @@ state instead:
    {
        za::Vector<int> nearby;      // the ledges of one model near the hand (gather)
        za::Vector<Candidate> found; // (findHold)
-       auto members() { return mem::list(nearby, found); }
    };
    mem::Scratch<ClimbScratch> scratch{"climb"};
 
@@ -151,9 +150,11 @@ state instead:
    ```
 
    - One member per use: two functions that may be live at once (one calls the other) never share a buffer.
-   - `members()` lists every member (a `static_assert` checks their sizes add up to the struct's). A member of a type of
-     your own that holds heap memory gets a `heldBytes(const T&)` next to it, found by ADL, so that it is counted
-     (`gadget`'s `Lines`, `grasp::Shape`).
+   - Keep the owner an aggregate. Zancle reflection visits each direct member for release and memory reporting.
+     Use `za::Array` for fixed arrays and composition for shared data. If a member is move-only, add
+     `using MoveOnlyBuffers = void;` inside the owner so the fallback compiler can count its fields without copying.
+   - Give nested types that hold heap memory a `heldBytes(const T&)` next to the type, found by ADL.
+     For a nested aggregate of containers, return `mem::memberBytes(value)` (see `cells::Index`).
    - A function that returns text by pointer (`const char* label()`, the menus' info lines) keeps it in a scratch set
      too ("readouts"): valid until the same function's next call, which is how the menu uses it (drawn at once). Text a
      cached structure points into lives as long as that structure, in the same owner (`vr_menu.cpp`'s `PageTexts`).

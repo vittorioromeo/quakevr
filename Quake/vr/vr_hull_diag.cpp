@@ -31,6 +31,7 @@
 #include "cvars/vr_cvars_hull.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_mem.hpp"
+#include "vr_counters.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 
@@ -1018,20 +1019,11 @@ void monsterWalkEnd(MonsterWalk& w)
             c.given,
             c.corners,
             c.patrollers);
-        total.monsters += c.monsters;
-        total.moved += c.moved;
-        total.stuck += c.stuck;
-        total.drops += c.drops;
-        total.inSolid += c.inSolid;
-        total.embedded += c.embedded;
-        total.reached += c.reached;
-        total.given += c.given;
-        total.corners += c.corners;
-        total.patrollers += c.patrollers;
+        addCounters(total, c);
     }
     Con_Printf(
         "mhullwalk total        n %2d: walked %6.0f, stuck %3d, drops %3d, in solid %3d, embedded %2d, goals %3d/%3d, "
-        "corners %3d (%d patrol)\n",
+        "corners %3d (%d patrol), steps %d\n",
         total.monsters,
         total.moved,
         total.stuck,
@@ -1041,7 +1033,8 @@ void monsterWalkEnd(MonsterWalk& w)
         total.reached,
         total.given,
         total.corners,
-        total.patrollers);
+        total.patrollers,
+        total.steps);
     // Their AI given back (random walk).
     for (const MonsterWalk::Mon& m : w.mons)
     {

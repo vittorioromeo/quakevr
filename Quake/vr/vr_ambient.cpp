@@ -41,7 +41,6 @@
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
-#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -577,6 +576,7 @@ constexpr float GRID_TELEPORT  = 128.f; // moved this far in a frame: no easing 
 // One light style's light at a probe, at the style's value 256.
 struct GridEntry
 {
+    bool           operator==(const GridEntry&) const = default;
     unsigned short style;    // or GRID_GLOW: a lit liquid's light, after the styles' (gridGlow)
     unsigned short level[3]; // what lights the model: the surfaces' light (the sky and lava as the rest; see gridProbe)
     unsigned short faces[6][3]; // the cube's six cosine lobes (as shade()'s)
@@ -1663,7 +1663,7 @@ void gridRelightHandOver(za::U32 cell, const ProbeStyles& styles)
         bool same = true;
         for (unsigned k = 0; k < had && same; k++)
         {
-            same = ZA_MEMCMP(&e[k], &styles[k], sizeof(GridEntry)) == 0;
+            same = e[k] == styles[k];
         }
         const auto it = g.fades.find(cell);
         if (same && it == g.fades.end())
@@ -1675,7 +1675,7 @@ void gridRelightHandOver(za::U32 cell, const ProbeStyles& styles)
             bool sameEnd = true;
             for (unsigned k = 0; k < had && sameEnd; k++)
             {
-                sameEnd = ZA_MEMCMP(&it->second.to[k], &styles[k], sizeof(GridEntry)) == 0;
+                sameEnd = it->second.to[k] == styles[k];
             }
             if (sameEnd)
             {
@@ -1817,6 +1817,7 @@ void gridRelightFades()
 // The light of a grid's probes at their styles' current values.
 struct GridRead
 {
+    bool      operator==(const GridRead&) const = default;
     glm::vec3 level{0.f};
     Cube      faces{};
 };
@@ -2145,7 +2146,7 @@ void gridAdvance(const entity_t* e, GridCached& c)
                                        (sameCell ? seen != c.seen : !(clear && (grid.cellAt(c.cell) & GRID_CLEAR)));
                 const float settings = lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                        lighting::lightContrast() + lighting::capKey() * 65536.f;
-                if (!c.valid || settings != c.settings || ZA_MEMCMP(&read, &c.read, sizeof(GridRead)) != 0)
+                if (!c.valid || settings != c.settings || read != c.read)
                 {
                     Cube faces{};
                     for (int f = 0; f < 6; f++)

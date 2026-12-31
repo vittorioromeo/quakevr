@@ -1465,10 +1465,6 @@ constexpr za::SizeT weaponCount = sizeof(weapons) / sizeof(weapons[0]);
 struct Profiles
 {
     za::Array<Bend, weaponCount> byWeapon{};
-    auto                         members()
-    {
-        return mem::list(byWeapon);
-    }
 };
 mem::AssetCache<Profiles> profiles{"AD melee profiles"};
 

@@ -375,10 +375,6 @@ struct BodyScratch
     za::Vector<glm::vec3>     verts;
     za::Vector<unsigned>      tris;
     za::Vector<unsigned char> parts;
-    auto                      members()
-    {
-        return mem::list(verts, tris, parts);
-    }
 };
 mem::Scratch<BodyScratch> bodyScratch{// seat-shared: rebuilt before each use
                                       "holster menu body"};

@@ -7063,8 +7063,8 @@ const za::Vector<glm::vec4>& qvr::view::drawnHandSpheres(int hand)
 // spheres; the six old models' as three spheres along the hand), and the weapon in it.
 [[gnu::noinline]] static selfcollide::Drawn selfCollideDrawn(const hands::State& s)
 {
-    za::Vector<glm::vec4>(&spheres)[2] = scratch.collideSpheres;
-    za::Vector<glm::vec4>& rig         = scratch.collideRig;
+    auto&                  spheres = scratch.collideSpheres;
+    za::Vector<glm::vec4>& rig     = scratch.collideRig;
     selfcollide::Drawn     d;
     for (int hand = 0; hand < 2; hand++)
     {

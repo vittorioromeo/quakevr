@@ -425,6 +425,8 @@ using view::viewModel;
 // The drawn hands' buffers, each frame (the main thread: the grasp solver runs there).
 struct ViewScratch
 {
+    using MoveOnlyBuffers = void;
+
     za::Vector<glm::vec3>       restVerts, nowVerts; // a held model's vertices at rest and as drawn (animationMotion)
     za::Vector<float>           weight;              // each vertex's weight by its distance (animationMotion)
     grasp::Shape                otherHand;           // the other hand as a shape, for a cupped grasp
@@ -433,34 +435,14 @@ struct ViewScratch
     za::Vector<glm::vec4>       handSpheres;         // a hand's grasp spheres, posed (emptyHandSpheres)
     za::Vector<glm::vec4>       fistSpheres;         // the closed empty hand's, in the hand (updateFist)
     za::Vector<glm::vec4>       boneSpheres;         // vr_debug_hand_bones's
-    za::Vector<glm::vec4>       collideSpheres[2];   // vr_body_collide's hands (selfCollideDrawn: Drawn views them)
-    za::Vector<glm::vec4>       collideRig;          // and the rig's
-    za::Vector<glm::vec3>       limbPoints;   // a held ragdoll limb's triangles, as the rig gives them (limbHold)
-    za::Vector<grasp::Triangle> limbTris;     // and as its shape is made of
-    za::Vector<glm::vec4>       anywhereFist; // an empty hand's fist in the world (fistSurfaceGap)
-    za::Vector<glm::vec3>       buttMiddle;   // a held gun's butt's points (heldWeaponButt)
-    za::Vector<glm::vec3>       surfaceVerts; // a drawn hand's vertices, posed (drawnHandSurface)
+    za::Array<za::Vector<glm::vec4>, 2> collideSpheres; // vr_body_collide's hands (selfCollideDrawn: Drawn views them)
+    za::Vector<glm::vec4>               collideRig;     // and the rig's
+    za::Vector<glm::vec3>               limbPoints; // a held ragdoll limb's triangles, as the rig gives them (limbHold)
+    za::Vector<grasp::Triangle>         limbTris;   // and as its shape is made of
+    za::Vector<glm::vec4>               anywhereFist; // an empty hand's fist in the world (fistSurfaceGap)
+    za::Vector<glm::vec3>               buttMiddle;   // a held gun's butt's points (heldWeaponButt)
+    za::Vector<glm::vec3>               surfaceVerts; // a drawn hand's vertices, posed (drawnHandSurface)
     za::Vector<glm::vec4> openSpheres; // the open empty hand's spheres, in the hand (updateGripFrame: the palm's skin)
-    auto                  members()
-    {
-        return qvr::mem::list(restVerts,
-                              nowVerts,
-                              weight,
-                              otherHand,
-                              otherHandTris,
-                              otherHandVerts,
-                              handSpheres,
-                              fistSpheres,
-                              boneSpheres,
-                              collideSpheres,
-                              collideRig,
-                              limbPoints,
-                              limbTris,
-                              anywhereFist,
-                              buttMiddle,
-                              surfaceVerts,
-                              openSpheres);
-    }
 };
 extern mem::Scratch<ViewScratch> scratch;
 void place(view::ViewEntity& ve, qmodel_t* model, const glm::vec3& origin, const glm::vec3& angles, int frame, bool mirrored);

@@ -173,10 +173,6 @@ struct Core
 struct BlastCores
 {
     za::Vector<Core> live;
-    auto             members()
-    {
-        return mem::list(live);
-    }
 };
 mem::Scratch<BlastCores> cores{"particle cores"};
 
@@ -442,10 +438,6 @@ za::Vector<Plink> plinks;
 struct DropScratch
 {
     water::RiseCache rises;
-    auto             members()
-    {
-        return qvr::mem::list(rises);
-    }
 };
 mem::Scratch<DropScratch> dropScratch{"particles"};
 
@@ -1627,10 +1619,6 @@ struct LyingScratch
     za::Vector<LyingLane>               lanes; // [0] the main thread's when alone
     za::Vector<za::Vector<gfx::Vertex>> chunks;
     za::Vector<za::SizeT>               counts; // each chunk's vertices
-    auto                                members()
-    {
-        return qvr::mem::list(lanes, chunks, counts);
-    }
 };
 mem::Scratch<LyingScratch> lyingScratch{"particles"};
 

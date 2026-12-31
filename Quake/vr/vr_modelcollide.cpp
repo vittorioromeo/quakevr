@@ -726,10 +726,6 @@ struct Candidates
     za::Vector<int> nearby;   // all obstacles
     za::Vector<int> monsters; // a chainsaw's bar sinks into these
     za::Vector<int> live;     // a hand's way into a living body
-    auto            members()
-    {
-        return mem::list(nearby, monsters, live);
-    }
 };
 mem::Scratch<Candidates> candidates{"model contacts"};
 

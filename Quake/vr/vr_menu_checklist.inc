@@ -8,7 +8,7 @@ int checklistHidden     = -1; // and Hide Ticked's
 
 [[nodiscard]] const char* checklistSummary()
 {
-    char (&text)[48] = readouts.checklistSummary;
+    auto& text = readouts.checklistSummary.elements;
     if (!checklist::loaded())
     {
         return "No quakevr/checklist.txt";
@@ -32,7 +32,7 @@ int checklistHidden     = -1; // and Hide Ticked's
 // The test running (vr_scenario.hpp): its id, or none.
 [[nodiscard]] const char* checklistTesting()
 {
-    char (&text)[48] = readouts.checklistTesting;
+    auto& text = readouts.checklistTesting.elements;
     if (!*scenario::current())
     {
         return "No test running";
@@ -62,7 +62,7 @@ int  checklistTagsBuilt = -1;    // seat-shared: the menu page's own; checklistT
 
 [[nodiscard]] const char* checklistTagsRow(int)
 {
-    char (&text)[48] = readouts.checklistTag;
+    auto&       text = readouts.checklistTag.elements;
     const char* fold = checklistTagsOpen ? "[-]" : "[+]";
     if (!checklist::tagsPicked())
     {
@@ -105,7 +105,7 @@ void checklistTagsToggle(int)
 
 [[nodiscard]] const char* checklistTagRow(int g)
 {
-    char (&text)[48] = readouts.checklistTag;
+    auto& text = readouts.checklistTag.elements;
     q_snprintf(text,
                sizeof(text),
                "%s %-12s %d open of %d",
@@ -272,7 +272,7 @@ void checklistReload()
 // or unfold it (the folds kept in quakevr/checklist_sections.txt).
 [[nodiscard]] const char* checklistSectionRow(int s)
 {
-    char (&text)[48]  = readouts.checklistSection;
+    auto&      text   = readouts.checklistSection.elements;
     const int  open   = checklist::sectionOpen(s);
     const int  total  = checklist::sectionTotal(s);
     const bool folded = checklist::collapsed(s);

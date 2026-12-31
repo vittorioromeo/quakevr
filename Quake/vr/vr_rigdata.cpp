@@ -70,10 +70,6 @@ struct Registry
 {
     za::Vector<Entry> entries;
     bool              animation{false}; // any model with override tracks or sequences
-    auto              members()
-    {
-        return mem::list(entries, animation);
-    }
 };
 mem::AssetCache<Registry> registry{"rig data"};
 

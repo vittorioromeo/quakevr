@@ -233,10 +233,6 @@ struct PaintQueue
     za::Vector<PaintTarget> targets;
     za::Vector<SplatList>   batches;
 
-    auto members()
-    {
-        return mem::list(targets, batches);
-    }
 
     SplatList& batch(entity_t* e, int layer, bool other)
     {
@@ -274,10 +270,6 @@ struct WoundScratch
     za::Vector<LaterPaint> later;
     int                    nextOwn{0};
     bool                   burnLast{false};
-    auto                   members()
-    {
-        return mem::list(splats, blown, pending, drawing, later, nextOwn, burnLast);
-    }
 };
 mem::Scratch<WoundScratch> woundsScratch{"wounds"};
 

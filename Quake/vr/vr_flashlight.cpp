@@ -2735,10 +2735,6 @@ struct FlashlightScratch
     za::Vector<gfx::TubeRing> rings;     // the cord's (drawOpaque)
     za::Vector<gfx::Vertex>   fan;       // the lens's disc (drawLens)
     za::Vector<gfx::Vertex>   triangles; // the beam's cones (drawTranslucent)
-    auto                      members()
-    {
-        return qvr::mem::list(rings, fan, triangles);
-    }
 };
 mem::Scratch<FlashlightScratch> flashlightScratch{"flashlight"};
 

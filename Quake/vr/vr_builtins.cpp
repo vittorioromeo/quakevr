@@ -353,10 +353,6 @@ struct PullSearchScratch
 {
     za::Vector<glm::vec3> origins;
     za::Vector<edict_t*>  found; // the area grid's edicts near the origins
-    auto                  members()
-    {
-        return mem::list(origins, found);
-    }
 };
 mem::Scratch<PullSearchScratch> pullSearch{"force-grab search"};
 

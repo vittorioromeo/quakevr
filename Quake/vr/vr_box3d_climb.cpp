@@ -30,10 +30,6 @@ struct ClimbShapeCache
         qvr::box3d::ClimbShape shape;
     };
     za::Vector<Entry> byNum;
-    auto              members()
-    {
-        return mem::list(byNum);
-    }
 };
 mem::Cache<ClimbShapeCache> climbShapes{"box3d climb shapes", mem::MapChange};
 

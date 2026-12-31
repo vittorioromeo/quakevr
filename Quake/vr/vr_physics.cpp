@@ -231,10 +231,6 @@ void debugBoxTouch(edict_t* target, edict_t* player, int which)
 struct PhysicsScratch
 {
     za::Vector<glm::vec4> armedFist; // handOn's: the fist's spheres in the world, on an armed monster's weapon
-    auto                  members()
-    {
-        return mem::list(armedFist);
-    }
 };
 mem::Scratch<PhysicsScratch> physicsScratch{"physics grabs"};
 

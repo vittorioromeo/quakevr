@@ -282,10 +282,6 @@ struct StickCache
 {
     za::Vector<Sample> samples;
     za::Vector<Shape>  shapes;
-    auto               members()
-    {
-        return qvr::mem::list(samples, shapes);
-    }
 };
 mem::Cache<StickCache> cache{"axe stick", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
@@ -294,10 +290,6 @@ struct StickScratch
 {
     za::Vector<glm::vec3> drawn;  // the samples as drawn, in the axe's axes from its origin (beforeStep)
     za::Vector<int>       bodies; // the lying bodies near it (findBodies)
-    auto                  members()
-    {
-        return qvr::mem::list(drawn, bodies);
-    }
 };
 mem::Scratch<StickScratch> axestickScratch{"axe stick"};
 

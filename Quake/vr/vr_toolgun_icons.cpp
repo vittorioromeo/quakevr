@@ -108,10 +108,6 @@ struct IconScratch
     za::Vector<za::U32>  color; // the supersampled picture, RGBA
     za::Vector<float>    depth;
     za::Vector<za::U32>  out; // the picture
-    auto                 members()
-    {
-        return mem::list(triangles, textures, color, depth, out);
-    }
 };
 // seat-shared: scratch, used within one call
 mem::Scratch<IconScratch> toolgunIconsScratch{"toolgun icons"};

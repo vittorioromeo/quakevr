@@ -369,10 +369,6 @@ struct RagdollScratch
 {
     za::Vector<glm::vec3>  pos, nor;
     za::Vector<SkinBounds> tree;
-    auto                   members()
-    {
-        return mem::list(pos, nor, tree);
-    }
 };
 mem::Scratch<RagdollScratch> ragdollScratch{"hit model ragdolls"};
 
@@ -420,10 +416,6 @@ struct SkinTrees
     za::Vector<SkinMemo> memos;
     za::U32              serial{};
     za::Vector<SkinTree> trees; // (one an entity: its last)
-    auto                 members()
-    {
-        return mem::list(trees, memos, serial);
-    }
 };
 mem::Cache<SkinTrees> skinTrees{"hit model skinned bounds", mem::MapChange | mem::ModelReload | mem::GameDirChange};
 constexpr za::SizeT   maxSkinTrees = 256; // (past it: all begun again)
@@ -595,10 +587,6 @@ struct Shapes
 {
     za::Vector<Shape> byNum;
     za::U32           builds{0};
-    auto              members()
-    {
-        return mem::list(byNum, builds);
-    }
 };
 mem::Cache<Shapes> shapes{"hit model drawn shapes",
                           mem::MapChange | mem::ModelReload}; // seat-shared: the drawn shapes by entity number (model data)
@@ -997,10 +985,6 @@ struct StillBox
 struct StillBoxes
 {
     za::Vector<StillBox> byNum;
-    auto                 members()
-    {
-        return mem::list(byNum);
-    }
 };
 mem::Cache<StillBoxes> stillBoxes{"hit model still boxes", mem::MapChange}; // seat-shared: within one call of the main thread
 za::U32 stillCount = 0;                                                     // seat-shared: the standStills so far
@@ -1988,10 +1972,6 @@ struct PosedScratch
 {
     za::Vector<glm::vec3> verts;
     za::Vector<glm::vec3> triLo, triHi;
-    auto                  members()
-    {
-        return mem::list(verts, triLo, triHi);
-    }
 };
 mem::Scratch<PosedScratch> posedScratch{"hit model posed"};
 

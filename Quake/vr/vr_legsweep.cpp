@@ -108,10 +108,6 @@ using legsweep::Measure;
 struct MeasureCache
 {
     za::Vector<Measure> measures;
-    auto                members()
-    {
-        return mem::list(measures);
-    }
 };
 mem::Cache<MeasureCache> measureCache{"leg sweep", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 

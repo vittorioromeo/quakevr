@@ -352,11 +352,6 @@ struct RopeScratch
     za::Vector<Pusher>   hands;
     bool                 gathered{};
     za::Vector<RopeBody> bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
-
-    auto members()
-    {
-        return mem::list(hands, gathered, bodies);
-    }
 };
 // seat-shared: scratch
 mem::Scratch<RopeScratch> scratch{"climbrope"};

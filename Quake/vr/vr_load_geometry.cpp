@@ -137,10 +137,6 @@ struct Magazine
 struct Magazines
 {
     za::Array<Magazine, sizeof(magMounts) / sizeof(magMounts[0])> byMount{};
-    auto                                                          members()
-    {
-        return mem::list(byMount);
-    }
 };
 // A missing model is retried on the next map, just like the view's permanent-name lookup.
 mem::AssetCache<Magazines> magazineAssets{"magazine shapes", mem::ModelReload | mem::MapChange};

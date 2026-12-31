@@ -83,10 +83,6 @@ struct FloorLines
     za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
     za::Vector<BrushBands>           bands;
     za::Vector<worldtrace::BrushBox> nearby;
-    auto                             members()
-    {
-        return mem::list(world, slots, brushes, bands, nearby);
-    }
 };
 mem::Cache<FloorLines> floorLines{"blob shadows",
                                   mem::MapChange}; // seat-shared: a memo of lines through the world (the same for every seat)

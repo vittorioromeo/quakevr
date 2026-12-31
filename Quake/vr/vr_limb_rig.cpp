@@ -33,10 +33,6 @@ struct LimbRig
 struct LimbRigs
 {
     za::Vector<LimbRig> made; // (kept for the game: drawn and simulated pieces point to their rigs)
-    auto                members()
-    {
-        return mem::list(made);
-    }
 };
 mem::AssetCache<LimbRigs> limbRigs{"limb rigs"};
 

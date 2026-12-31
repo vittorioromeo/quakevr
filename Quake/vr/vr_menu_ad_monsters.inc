@@ -27,10 +27,6 @@ struct AdFiles
     za::Vector<Answer> known;
     unsigned           paths{0}; // toolgun::searchPathsStamp()
     int                entry{0}; // the entries before it looked up
-    auto               members()
-    {
-        return qvr::mem::list(known, paths, entry);
-    }
 };
 mem::Cache<AdFiles> adFiles{"menu AD files", mem::Never};
 

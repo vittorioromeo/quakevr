@@ -101,10 +101,6 @@ struct OneUseScratch
 {
     za::Vector<Queued>      queued;
     za::Vector<gfx::Vertex> batch;
-    auto                    members()
-    {
-        return qvr::mem::list(queued, batch);
-    }
 };
 mem::Scratch<OneUseScratch> scratch{"oneusescreen"};
 // The hands' screens as last queued (vr_oneuse_screen_test reads the main hand's after a frame).
@@ -298,10 +294,6 @@ struct Bezels
 {
     za::Array<Mesh, 11>            meshes;
     za::Array<gfx::QuadUpload, 11> uploads{};
-    auto                           members()
-    {
-        return mem::list(meshes, uploads);
-    }
 };
 mem::Cache<Bezels> bezels{"oneuse bezels", mem::MapChange};
 
@@ -396,7 +388,7 @@ void makeBezel(Mesh& mesh, const glm::vec2& g)
 // of one colour in a row are one quad.
 void glass(const FacePlane& at, const glm::vec3& top, const glm::vec3& bottom)
 {
-    const glm::vec2 g = at.half;
+    const glm::vec2     g = at.half;
     constexpr glm::vec3 dust{0.060f, 0.050f, 0.036f};
     const int  cols = static_cast<int>(2.f * g.x / cell + 0.5f), rows = static_cast<int>(2.f * g.y / cell + 0.5f);
     const auto kind = [&](int x, int y) // 0 clean, 1 dusty, 2 grime
@@ -684,8 +676,8 @@ void queue(int slot, const glm::vec3& pos, const glm::vec3& angles, bool mirrore
         bezelAngles.y = -bezelAngles.y;
         bezelAngles.z = -bezelAngles.z;
     }
-    q.screen               = faceOf(count, full, fuel);
-    q.hand                 = hand;
+    q.screen = faceOf(count, full, fuel);
+    q.hand   = hand;
     // Keep a held gun's timing stable as other weapons enter and leave the view.
     q.phase                = 1.7 * slot + 3.7 * (hand >= 0 ? hand : 2 + static_cast<int>(scratch.queued.size()));
     q.pixel                = pixel;
@@ -749,9 +741,9 @@ void drawOpaque(const glm::mat4& viewProjection)
                                .depthWrite   = true,
                                .flatModelFov = true,
                                .prevFromNow  = motion};
-        const glm::vec2 g = glassHalf(q.screen.places);
-        const Place at{q.pos, q.basis * q.pixel};
-        const float crt = q.screen.spent ? 0.f : za::clamp(vr_weapon_screen_crt.value, 0.f, 2.f);
+        const glm::vec2  g = glassHalf(q.screen.places);
+        const Place      at{q.pos, q.basis * q.pixel};
+        const float      crt = q.screen.spent ? 0.f : za::clamp(vr_weapon_screen_crt.value, 0.f, 2.f);
         if (const auto texture = crt > 0.f ? readout(q.screen, g) : 0)
         {
             const double clock  = realtime + q.phase;

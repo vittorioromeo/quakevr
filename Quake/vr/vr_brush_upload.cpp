@@ -42,10 +42,6 @@ struct Lighting
     bool            worldLightStale{false};
     bool            rebakeCheck{false};
     za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
-    auto            members()
-    {
-        return mem::list(bakeLanded, bakeChanged, rebakeCheck, worldLightSeen, worldLightStale, fading);
-    }
 };
 mem::Cache<Lighting> lighting{"brush lighting", mem::Never};
 
@@ -84,10 +80,6 @@ struct BakeScratch
 {
     za::Vector<unsigned> blend; // a fade's step (bakeFades)
     za::Vector<unsigned> drawn; // a slot's light in the shader's layout (drawnLight)
-    auto                 members()
-    {
-        return mem::list(blend, drawn);
-    }
 };
 mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
 
@@ -262,6 +254,8 @@ struct LayItem
 };
 struct LayJob
 {
+    using MoveOnlyBuffers = void;
+
     za::Vector<LayItem>     items;
     brushlight::StyleLevels styles;
     double                  shade{0.0};
@@ -269,10 +263,6 @@ struct LayJob
     jobs::Future<void>      job;
     za::U32                 nextKey{0};
     unsigned                generation{0}; // main thread, invalidates seeds even if a map address is reused
-    auto                    members()
-    {
-        return mem::list(items, styles, shade, world, job, nextKey, generation);
-    }
 };
 mem::Cache<LayJob> layJob{"brush layouts", mem::Never};
 

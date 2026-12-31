@@ -299,10 +299,6 @@ void candidates(const Mesh& m, const glm::vec3& p, za::Vector<Bound>& out)
 struct AnchorCache
 {
     ankerl::unordered_dense::map<const qmodel_t*, Mesh> meshes;
-    auto                                                members()
-    {
-        return mem::list(meshes);
-    }
 };
 mem::Cache<AnchorCache> anchorCache{"anchors", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 

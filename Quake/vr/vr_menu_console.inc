@@ -84,10 +84,6 @@ struct ConsoleRow
 struct MenuConsoleScratch
 {
     za::Vector<ConsoleRow> rows;
-    auto                   members()
-    {
-        return qvr::mem::list(rows);
-    }
 };
 mem::Scratch<MenuConsoleScratch> consoleScratch{"menu console rows"};
 

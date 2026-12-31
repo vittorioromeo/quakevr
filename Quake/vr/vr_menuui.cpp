@@ -2371,10 +2371,6 @@ struct MenuUiScratch
     za::Vector<za::String>  status;
     za::Vector<za::String>  statusOwn;  // (statusLines's, after the unfocused window's warning)
     za::Vector<za::String>  statusRows; // (the box's rows: the lines wrapped to its width, an empty one a gap)
-    auto                    members()
-    {
-        return qvr::mem::list(laser, frame, preview, status, statusOwn, statusRows);
-    }
 };
 mem::Scratch<MenuUiScratch> scratch{"menu laser"};
 

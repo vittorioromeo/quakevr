@@ -516,55 +516,27 @@ private:
 //   released at a map change like any scratch.
 struct MenuReadouts
 {
-    za::String motionNote, motionLastSaved, extendableHelp, serverRuleHelp, fineHelp;
-    za::String modeHelp;               // itemHelp: a row for the other mode (rowMode)
-    za::String aimSensHelp;            // aimSensHelp: the ironsight's look speed now
-    za::String checklistUndoHelp;      // checklistUndoHelp
-    za::String checklistItemHelp;      // checklistHelp
-    za::String checklistSectionHelp;   // checklistSectionHelp
-    za::String weight[2];              // weightReadout, by hand
-    za::String weaponWeightsDamage[2]; // weaponWeightsDamageReadout, by line
-    za::String heldObjectMass;
-    za::String heldObjectDamage[2];  // by line
-    za::String weaponWeightsDrop;    // weaponWeightsDropReadout
-    za::String weaponWeightsHeavy;   // weaponWeightsHeavyReadout
-    za::String weaponWeightsHits[2]; // weaponWeightsHitsReadout, by line
-    za::String weaponOffsetsStock;   // weaponOffsetsStockReadout
-    char       checklistSummary[48]; // checklistSummary
-    char       checklistTesting[48]; // checklistTesting
-    char       checklistSection[48]; // checklistSectionRow
-    char       checklistTag[48];     // checklistTagsRow, checklistTagRow
-    char       stamina[96];          // staminaReadout
-    char       renderScaleHelp[192]; // renderScaleHelp
-    char       buildVersion[64];     // buildVersionLine
-    auto       members()
-    {
-        return qvr::mem::list(motionNote,
-                              motionLastSaved,
-                              extendableHelp,
-                              serverRuleHelp,
-                              fineHelp,
-                              modeHelp,
-                              aimSensHelp,
-                              weight,
-                              weaponWeightsDamage,
-                              heldObjectMass,
-                              heldObjectDamage,
-                              weaponWeightsDrop,
-                              weaponWeightsHeavy,
-                              weaponWeightsHits,
-                              weaponOffsetsStock,
-                              checklistSummary,
-                              checklistTesting,
-                              checklistSection,
-                              checklistTag,
-                              checklistUndoHelp,
-                              checklistItemHelp,
-                              checklistSectionHelp,
-                              stamina,
-                              renderScaleHelp,
-                              buildVersion);
-    }
+    za::String               motionNote, motionLastSaved, extendableHelp, serverRuleHelp, fineHelp;
+    za::String               modeHelp;             // itemHelp: a row for the other mode (rowMode)
+    za::String               aimSensHelp;          // aimSensHelp: the ironsight's look speed now
+    za::String               checklistUndoHelp;    // checklistUndoHelp
+    za::String               checklistItemHelp;    // checklistHelp
+    za::String               checklistSectionHelp; // checklistSectionHelp
+    za::Array<za::String, 2> weight;               // weightReadout, by hand
+    za::Array<za::String, 2> weaponWeightsDamage;  // weaponWeightsDamageReadout, by line
+    za::String               heldObjectMass;
+    za::Array<za::String, 2> heldObjectDamage;   // by line
+    za::String               weaponWeightsDrop;  // weaponWeightsDropReadout
+    za::String               weaponWeightsHeavy; // weaponWeightsHeavyReadout
+    za::Array<za::String, 2> weaponWeightsHits;  // weaponWeightsHitsReadout, by line
+    za::String               weaponOffsetsStock; // weaponOffsetsStockReadout
+    za::Array<char, 48>      checklistSummary;   // checklistSummary
+    za::Array<char, 48>      checklistTesting;   // checklistTesting
+    za::Array<char, 48>      checklistSection;   // checklistSectionRow
+    za::Array<char, 48>      checklistTag;       // checklistTagsRow, checklistTagRow
+    za::Array<char, 96>      stamina;            // staminaReadout
+    za::Array<char, 192>     renderScaleHelp;    // renderScaleHelp
+    za::Array<char, 64>      buildVersion;       // buildVersionLine
 };
 
 // - the pages' titles and choice names: the built pages' items point into them (a page writes its own only as it is
@@ -588,26 +560,14 @@ enum WeaponOffsetsPart
 
 struct PageTexts
 {
-    za::String weaponOffsetsTitle[WofsParts], weaponOffsetsInheritTitle[WofsParts]; // by WeaponOffsetsPart
-    za::Vector<za::Pair<float, za::String>> weaponOffsetsInheritNames;              // the Inherit From choice's
+    za::Array<za::String, WofsParts>        weaponOffsetsTitle;
+    za::Array<za::String, WofsParts>        weaponOffsetsInheritTitle; // by WeaponOffsetsPart
+    za::Vector<za::Pair<float, za::String>> weaponOffsetsInheritNames; // the Inherit From choice's
     za::String                              weaponWeightsTitle, weaponWeightsInheritTitle;
     za::String                              heldObjectOffsetsTitle, heldObjectWeightsTitle;
     za::Vector<za::String>                  checklistSections; // the Checklist's headers
     za::String                              checklistUndone;   // the item Undo Last Tick changed last (its help says)
     za::Vector<za::String> changedSlotTexts; // Changed Settings' weapon and prop headers and rows (listSlotChanges)
-    auto                   members()
-    {
-        return qvr::mem::list(weaponOffsetsTitle,
-                              weaponOffsetsInheritTitle,
-                              weaponOffsetsInheritNames,
-                              weaponWeightsTitle,
-                              weaponWeightsInheritTitle,
-                              heldObjectOffsetsTitle,
-                              heldObjectWeightsTitle,
-                              checklistSections,
-                              checklistUndone,
-                              changedSlotTexts);
-    }
 };
 
 enum PageId

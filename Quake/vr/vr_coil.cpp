@@ -120,10 +120,6 @@ struct CoilScratch
     za::Vector<NearLight> lights; // the dynamic lights reaching it
     za::Vector<glm::vec3> mid;    // the rings' middles
     za::Vector<glm::vec3> radial; // and axes
-    auto                  members()
-    {
-        return qvr::mem::list(line, along, tangent, normal, lights, mid, radial);
-    }
 };
 mem::Scratch<CoilScratch> coilScratch{"coil"};
 

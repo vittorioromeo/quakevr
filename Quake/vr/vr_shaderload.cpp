@@ -86,10 +86,6 @@ constexpr double earlyAfter = 0.5; // s of the start's pipelines after which the
 struct PanelScratch
 {
     za::Vector<unsigned char> window;
-    auto                      members()
-    {
-        return qvr::mem::list(window);
-    }
 };
 qvr::mem::Scratch<PanelScratch> shaderloadScratch{"loadpanel"}; // seat-shared: a scratch buffer filled and read in one call
 

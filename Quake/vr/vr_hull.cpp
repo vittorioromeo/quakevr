@@ -4265,10 +4265,6 @@ struct ClassCache
 {
     za::Vector<int>         names;
     za::Vector<signed char> classes;
-    auto                    members()
-    {
-        return qvr::mem::list(names, classes);
-    }
 };
 mem::Cache<ClassCache> classCache{"hull monster classes", mem::MapChange};
 

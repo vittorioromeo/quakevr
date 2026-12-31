@@ -107,10 +107,6 @@ struct ShockScratch
 {
     za::Vector<glm::vec3> tris;   // a body's triangles as drawn (frame, info_f)
     za::Vector<glm::vec3> arcPts; // the points of a body's arcs drawn this frame (vr_shock_info's measure)
-    auto                  members()
-    {
-        return mem::list(tris, arcPts);
-    }
 };
 mem::Scratch<ShockScratch> shockScratch{"shock"};
 

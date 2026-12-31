@@ -301,10 +301,6 @@ struct VolumeScratch
     za::Vector<char>                   wet;
     za::Vector<geomodwater::PassedBox> passed;
     za::Vector<unsigned char>          texels;
-    auto                               members()
-    {
-        return mem::list(wet, passed, texels);
-    }
 };
 mem::Cache<VolumeScratch> volumeScratch{"water volume", mem::MapChange};
 

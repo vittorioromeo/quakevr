@@ -35,10 +35,6 @@ struct Registry
 {
     za::Vector<InstalledFile> files;
     za::Vector<Installed>     entries;
-    auto                      members()
-    {
-        return mem::list(files, entries);
-    }
 };
 struct Packages
 {

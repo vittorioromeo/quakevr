@@ -41,10 +41,6 @@ struct Baked
     const qmodel_t*        world{nullptr};
     const char*            entities{nullptr};
     za::Vector<BakedEntry> list;
-    auto                   members()
-    {
-        return mem::list(world, entities, list);
-    }
 };
 // The hunk may reuse both addresses on the next map.
 mem::Cache<Baked> baked{"baked brush lookup", mem::MapChange};

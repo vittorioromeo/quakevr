@@ -87,12 +87,10 @@ struct Table
 // Allocated once on the main thread at load. Worker lookups never trigger file access.
 struct MarksFile
 {
+    using MoveOnlyBuffers = void;
+
     za::UniquePtr<Table> data;
     const char*          testPaint{nullptr}; // a test's lamp_paint.txt (usePaintFile)
-    auto                 members()
-    {
-        return mem::list(data, testPaint);
-    }
 };
 mem::AssetCache<MarksFile> marksTable{"texture destruction marks", mem::MapChange};
 

@@ -299,10 +299,6 @@ struct ShellAssets
     za::Array<rig2::Rig, maxPlayerRigs> playerRigs;
     int                                 numPlayerRigs = 0;
     za::Vector<Shell>                   shells;
-    auto                                members()
-    {
-        return mem::list(playerRigs, numPlayerRigs, shells);
-    }
 };
 // Owns geometry and bone indices by model name, never model-slot pointers. A slot trim can keep the
 // #armor and #bridge meshes. Their bind poses are identities and still need these slots to follow IK.

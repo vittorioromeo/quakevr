@@ -72,7 +72,7 @@ inline constexpr Entry
                    flashlight::saveState,
                    flashlight::restoreState,
                    savefx::Section::Lamp,
-                   maxPayload<flashlight::LampPersistent>,
+                   maxPayload<flashlight::LampPersistent, 0xca8611e13c72fe12ull>,
                    flashlight::savePlayer,
                    flashlight::restorePlayer}},
                  {seat::Part::Lighter,
@@ -88,7 +88,7 @@ inline constexpr Entry
                    nullptr,
                    nullptr,
                    savefx::Section::Lighter,
-                   maxPayload<lighter::LighterPersistent>,
+                   maxPayload<lighter::LighterPersistent, 0xc68c827269d419e0ull>,
                    lighter::save,
                    lighter::restore}}};
 

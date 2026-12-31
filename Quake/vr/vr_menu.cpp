@@ -2580,7 +2580,7 @@ void              resetAll(); // (below: after the pages' building)
 // The Advanced Settings page's last line: this build (VR_BuildVersion), to name in a bug report.
 [[nodiscard]] const char* buildVersionLine()
 {
-    char (&text)[64] = readouts.buildVersion;
+    auto& text = readouts.buildVersion.elements;
     q_snprintf(text, sizeof(text), "Quake VR build %s", VR_BuildVersion());
     return text;
 }
@@ -2781,20 +2781,16 @@ struct MenuPages
     za::Vector<za::String> favorites, edits, visits;
     za::String             profile;
 
-    za::Vector<Item> built[pageCount];
-    int              resolvedFavorites{-1};
-    int              level[pageCount]{}; // the menu detail level each was built for
-    int  cvars[pageCount]{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
-    int  aa[pageCount]{};    // the antialiasing rows' state (aaRowsState: which are dimmed)
-    bool done[pageCount]{};  // (the bools last: no padding between the arrays, whatever pageCount is)
-    bool qcTests[pageCount]{};   // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
-    bool vr[pageCount]{};        // whether a headset session ran then (byMode: a merged row shows the mode's setting)
-    bool stamping[pageCount]{};  // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
-    bool unstamped[pageCount]{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
-    auto members()
-    {
-        return qvr::mem::list(favorites, edits, visits, profile, built, resolvedFavorites, done, level, cvars, aa, qcTests, vr, stamping, unstamped);
-    }
+    za::Array<za::Vector<Item>, pageCount> built;
+    int                                    resolvedFavorites{-1};
+    za::Array<int, pageCount>              level{}; // the menu detail level each was built for
+    za::Array<int, pageCount> cvars{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
+    za::Array<int, pageCount>  aa{};   // the antialiasing rows' state (aaRowsState: which are dimmed)
+    za::Array<bool, pageCount> done{}; // (the bools last: no padding between the arrays, whatever pageCount is)
+    za::Array<bool, pageCount> qcTests{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
+    za::Array<bool, pageCount> vr{}; // whether a headset session ran then (byMode: a merged row shows the mode's setting)
+    za::Array<bool, pageCount> stamping{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
+    za::Array<bool, pageCount> unstamped{}; // built for resolvePath alone (pathsOnly): its rows' modes not stamped yet
 };
 mem::Cache<MenuPages> menuPages{"menu pages", mem::Never};
 
@@ -3195,9 +3191,9 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
 // NOLINTBEGIN(clang-analyzer-security.ArrayBound): items(page): page is a page index (callers')
 [[nodiscard]] const za::Vector<Item>& items(int page)
 {
-    za::Vector<Item>(&built)[pageCount] = menuPages.built;
-    bool (&done)[pageCount]             = menuPages.done;
-    const bool weaponOffsets            = weaponOffsetsPage(PageRef::at(page));
+    auto&      built         = menuPages.built;
+    auto&      done          = menuPages.done;
+    const bool weaponOffsets = weaponOffsetsPage(PageRef::at(page));
     if (vrSettingsPage(page) || page == pageIndex(pageLocomotionSettings))
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now

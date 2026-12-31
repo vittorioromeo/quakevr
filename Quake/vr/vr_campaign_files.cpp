@@ -79,10 +79,6 @@ struct PackScratch
     za::Vector<unsigned char> resourceBytes;
     za::Vector<unsigned char> found;
     za::Vector<PackEntry>     entries;
-    auto                      members()
-    {
-        return qvr::mem::list(resourceBytes, found, entries);
-    }
 };
 struct Mounts
 {
@@ -1238,11 +1234,7 @@ struct OwnedIndex
 }
 struct OwnedIndexes
 {
-    OwnedIndex campaign[qvr::catalog::count];
-    auto       members()
-    {
-        return qvr::mem::list(campaign);
-    }
+    za::Array<OwnedIndex, qvr::catalog::count> campaign;
 };
 struct ReadCache
 {

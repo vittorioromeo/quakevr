@@ -62,10 +62,6 @@ struct CleanCache
 {
     za::Vector<Entry>   entries;
     za::Vector<za::U32> pairs; // every found patch's (texel, source) pairs, two values each
-    auto                members()
-    {
-        return mem::list(entries, pairs);
-    }
 };
 mem::Cache<CleanCache> cache{"clean skins", mem::GameDirChange | mem::ModelReload};
 

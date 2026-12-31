@@ -206,10 +206,6 @@ unsigned seed = 0x2545F491u;
 struct WeaponFxScratch
 {
     za::Vector<gfx::Vertex> ribbons; // the tracers (drawTranslucent)
-    auto                    members()
-    {
-        return mem::list(ribbons);
-    }
 };
 mem::Scratch<WeaponFxScratch> weaponfxScratch{"weaponfx"};
 

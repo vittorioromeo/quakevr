@@ -154,10 +154,6 @@ struct ConfigSwap
 {
     bool                    swapped{};
     za::Vector<const char*> live;
-    auto                    members()
-    {
-        return mem::list(live, swapped);
-    }
 };
 mem::Cache<ConfigSwap> config{"scenario config", mem::Never};
 } // namespace

@@ -2611,7 +2611,8 @@ float strandBurn(const glm::vec3& root)
 // u32 burns, each: pos (3 f32), radius, time (cl.time); u32 chunks with cuts, each: i32 cx, i32 cy, u64 the strands'
 // hash, u32 cuts, each: u32 the strand's index, f32 the share left.
 
-static_assert(savefx::maxBytes<Burn>() == 20 && savefx::maxBytes<StrandCut>() == 8);
+static_assert(savefx::checkedBytes<Burn, 0x2c603b54ed723044ull>() == 20 &&
+              savefx::checkedBytes<StrandCut, 0x492d0218d798e58dull>() == 8);
 
 void saveFx(savefx::Writer& w)
 {

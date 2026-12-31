@@ -89,10 +89,6 @@ struct BandLimitTables
     za::Vector<int>       halves;
     za::Vector<za::SizeT> offsets; // into rows
     za::Vector<float>     rows;
-    auto                  members()
-    {
-        return mem::list(fracsteps, halves, offsets, rows);
-    }
 };
 mem::Cache<BandLimitTables> bandLimitTables{"spatial audio band-limiting", mem::Never};
 

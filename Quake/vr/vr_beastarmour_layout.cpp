@@ -169,10 +169,6 @@ struct BeastAssets
 {
     za::Vector<BeastarmourKind> kinds;
     bool                        loaded{};
-    auto                        members()
-    {
-        return mem::list(kinds, loaded);
-    }
 };
 mem::AssetCache<BeastAssets> beastAssets{"beast armour"};
 

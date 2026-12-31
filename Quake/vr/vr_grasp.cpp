@@ -113,10 +113,6 @@ struct KinematicsCache
 {
     Kinematics k;
     unsigned   built = 0; // the rig's generation k is of (0: none yet)
-    auto       members()
-    {
-        return mem::list(k, built);
-    }
 };
 [[nodiscard]] za::SizeT heldBytes(const Kinematics& k) // (vr_mem.hpp)
 {
@@ -1274,29 +1270,17 @@ struct Remembered
 constexpr int rememberedCount = 32; // a hand's weapons, grips and fits, both hands (no heap: a fixed table)
 struct GripCache
 {
+    using MoveOnlyBuffers = void;
+
     ankerl::unordered_dense::map<ShapeKey, za::UniquePtr<CachedShape>, ShapeKeyHash> shapes; // (pointers into it are kept)
 
     za::Array<Remembered, rememberedCount> solutions{};
     int                                    cursor{}, used{};
     BentMesh                               bent{nullptr}; // (setBentMesh, once at startup: reset() keeps it)
-    auto                                   members()
-    {
-        return mem::list(shapes, solutions, cursor, used, bent);
-    }
 };
 // Held hands and solutions retain shape pointers. Only reset() can retire them together.
 // Unrelated model reloads (e.g. a rig edit) must leave live shape pointers valid.
 mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
-
-[[nodiscard]] bool sameSettings(const Settings& a, const Settings& b)
-{
-    return a.palmLimit == b.palmLimit && a.palmTurnLimit == b.palmTurnLimit && a.overlap == b.overlap &&
-           a.thenar == b.thenar && a.thumbTop == b.thumbTop && a.thumbOutside == b.thumbOutside &&
-           a.thumbHandle == b.thumbHandle && a.thumbSink == b.thumbSink && a.thumbWide == b.thumbWide &&
-           a.thumbAround == b.thumbAround && a.thumbAlong == b.thumbAlong && a.fixedPalm == b.fixedPalm &&
-           a.palmMove == b.palmMove && a.palmTurnMove == b.palmTurnMove && a.searchPlace == b.searchPlace &&
-           a.laid == b.laid;
-}
 
 [[nodiscard]] bool sameInputs(const Remembered&    r,
                               const handrig::Pose& pose,
@@ -1305,7 +1289,7 @@ mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
                               const Settings&      settings)
 {
     if (r.shape != &shape || r.tris != shape.tris.size() || r.rig != handrig::generation() ||
-        r.shapeToRig != shapeToRig || !sameSettings(r.settings, settings))
+        r.shapeToRig != shapeToRig || r.settings != settings)
     {
         return false;
     }

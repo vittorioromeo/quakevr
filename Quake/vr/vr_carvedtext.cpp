@@ -117,10 +117,6 @@ struct CarvedScratch
     za::Vector<Corner> corners;
     za::Vector<Lit>    lit; // by the text's handle
     za::String         plain;
-    auto               members()
-    {
-        return qvr::mem::list(corners, lit, plain);
-    }
 };
 mem::Scratch<CarvedScratch> scratch{"carved text"}; // seat-shared: the map's texts, the same for every seat
 
@@ -135,10 +131,6 @@ struct Font
     gltexture_t*        texture{nullptr};
     za::Vector<za::U32> texels; // (a reload of the texture reads them)
     za::Vector<Ink>     ink;
-    auto                members()
-    {
-        return qvr::mem::list(texture, texels, ink);
-    }
 };
 mem::AssetCache<Font> font{"carved letters"};
 
