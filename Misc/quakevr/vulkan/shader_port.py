@@ -256,7 +256,7 @@ LAYERED = {("bloom/bright.frag", "Scene"), ("bloom/down.frag", "Source"), ("bloo
            ("post/postprocess.frag", "GammaTexture"), ("post/postprocess.glsl", "BloomTexture"), ("post/postprocess.glsl", "WaterScene"), ("post/flatlook.frag", "Scene"), ("post/flatlook.frag", "Glow"),
            ("post/gatepicture.frag", "Colour"), ("post/gatepicture.frag", "Depth"), ("post/haze.frag", "Scene"), ("post/bttrails.frag", "Scene"), ("post/mirror.frag", "Scene"), ("post/mirror.frag", "Bloom"),
            ("post/warpscale.frag", "Tex"), ("post/oit_resolve.frag", "TexAccum"), ("post/oit_resolve.frag", "TexReveal"), ("scene/distances.frag", "Depth"), ("ambient/sunvol_composite.frag", "HalfSun"),
-           ("gfx/half.frag", "Half"), ("gfx/half_depth.frag", "Half"), ("gfx/half_depth.frag", "Depth"), ("gfx/under.frag", "Under"), ("gfx/under_mark.frag", "Under"),
+           ("gfx/half.frag", "Half"), ("gfx/half_depth.frag", "Half"), ("gfx/half_depth.frag", "Depth"),
            ("temporal/resolve.comp", "SceneColor"), ("temporal/resolve.comp", "SceneDepth"), ("temporal/resolve.comp", "Motion"), ("temporal/spacewarp.frag", "SceneDepth"),
            ("temporal/spacewarp.frag", "Motion"), ("upscale/fsr_easu.frag", "Source"), ("upscale/compose.frag", "Source"), ("upscale/nis.comp", "in_texture"),
            ("upscale/dlss_depth.comp", "Depth"), ("upscale/dlss_depth.comp", "Color"), ("upscale/dlss_depth.comp", "Motion")}

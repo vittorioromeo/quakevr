@@ -17,7 +17,7 @@ typedef struct r_view_s {
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit /* V4: something translucent is in sight and R_GetEffectiveAlphaMode says OIT; else R_HOOKS_OIT draws blended, in V5 */, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's stay false
-    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_under /* V5u */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
+    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
     bool         finish;                                       // direct alone, by whoever sets the view up: the chain ends in step 3 (VR_Finish_Draw)
     float        eye_blend[4];                                  // captured before setting up the next eye
     float        viewproj[2][16], origin[2][3];                // one or two eyes, as QVK_VB_EYES has them
@@ -53,7 +53,7 @@ R_HOOKS_GATHER (H)
 R_HOOKS_OPAQUE (H) R_HOOKS_SKY (H) R_HOOKS_LIQUID (H) R_HOOKS_OIT (H) R_HOOKS_EFFECTS (H) R_HOOKS_FINISH (H)
 #undef H
 #define H(name) void name##_Between (r_view_t *v);
-R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_ParticlesUnder) H (VR_Haze) H (VR_BulletTrails)
+R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_Haze) H (VR_BulletTrails)
 #undef H
 int  VR_PortalViews (const r_view_t *of, r_view_t *out, int max); // the views through the gates that `of` sees (of two eyes: for each eye one, of eyes 1): r_passes.c sets up a round's views, deepest first, before any hook
 bool R_ViewFrustum (r_view_t *v);                              // fills frustum, middle, axes from its eyes. false: no frustum holds both, draw an eye a pass

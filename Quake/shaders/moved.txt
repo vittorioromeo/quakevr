@@ -211,8 +211,6 @@ gfx/bent.vert Quake/vr/vr_gfx_gl.cpp bentVertexShader
 gfx/bent.frag Quake/vr/vr_gfx_gl.cpp bentFragmentShader
 gfx/particles.vert Quake/vr/vr_gfx_gl.cpp particleVertexShader
 gfx/composite.vert Quake/vr/vr_gfx_gl.cpp halfCompositeVs
-gfx/under_mark.frag Quake/vr/vr_gfx_gl.cpp underMarkFs
-gfx/under.frag Quake/vr/vr_gfx_gl.cpp underCompositeFs
 gfx/half_depth.frag Quake/vr/vr_gfx_gl.cpp halfDepthCompositeFs
 gfx/half.frag Quake/vr/vr_gfx_gl.cpp halfCompositeFs
 - Quake/vr/vr_gfx_gl.cpp QVR_OWN_MOTION_BLOCK

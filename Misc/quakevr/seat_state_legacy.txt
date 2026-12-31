@@ -2906,7 +2906,6 @@ Quake/vr/vr_particles.cpp|lyingCount 1
 Quake/vr/vr_particles.cpp|lyingVertices 1
 Quake/vr/vr_particles.cpp|plinks 1
 Quake/vr/vr_particles.cpp|pool 1
-Quake/vr/vr_particles.cpp|reverseOrder 1
 Quake/vr/vr_particles.cpp|rng 1
 Quake/vr/vr_particles.cpp|shoreNear 1
 Quake/vr/vr_particles.cpp|splitMode 1

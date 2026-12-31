@@ -367,7 +367,7 @@ typedef struct r_view_s {
     qvk_image    rate, clusters;                               // clusters: this view's own light grid (3D RG32UI, 64 deep for two eyes: z + QVR_VIEW * LIGHT_TILES_Z)
     qvk_view     set;                                          // descriptor set 0, filled by the gathers, final when the first pass opens
     bool         oit /* V4: something translucent is in sight and R_GetEffectiveAlphaMode says OIT; else R_HOOKS_OIT draws blended, in V5 */, wants_distances, wants_opaque, wants_late_distances /* soft sprites wrote depth */; // filled by the gathers: which of the optional passes exist. A direct view's stay false
-    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_under /* V5u */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
+    bool         wants_foam /* opaque liquids read the distances: V1a. wants_distances is for whoever reads them later */, wants_halfparticles /* V3's second pass; then the sun volume and VR_SceneTranslucent draw in a pass of V5's that reads its depth */, wants_solid_ghost /* R_AliasTranslucent draws depth: V4's is writable */;
     bool         finish;                                       // direct alone, by whoever sets the view up: the chain ends in step 3 (VR_Finish_Draw)
     float        viewproj[2][16], origin[2][3];                // one or two eyes, as QVK_VB_EYES has them
     float        frustum[4][4];                                // normal (inwards), distance: all culling, CPU and GPU; it holds both eyes. The PVS is both eyes', a back-face test asks both origins
@@ -402,7 +402,7 @@ R_HOOKS_GATHER (H)
 R_HOOKS_OPAQUE (H) R_HOOKS_SKY (H) R_HOOKS_LIQUID (H) R_HOOKS_OIT (H) R_HOOKS_EFFECTS (H) R_HOOKS_FINISH (H)
 #undef H
 #define H(name) void name##_Between (r_view_t *v);
-R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_ParticlesUnder) H (VR_Haze) H (VR_BulletTrails)
+R_HOOKS_POST (H) H (VR_WaterDistances) H (VR_WaterOpaqueCopy) H (VR_SunVolume) H (VR_ParticlesHalf) H (VR_Haze) H (VR_BulletTrails)
 #undef H
 int  VR_PortalViews (const r_view_t *of, r_view_t *out, int max); // the views through the gates that `of` sees (of two eyes: for each eye one, of eyes 1): r_passes.c sets up a round's views, deepest first, before any hook
 bool R_ViewFrustum (r_view_t *v);                              // fills frustum, middle, axes from its eyes. false: no frustum holds both, draw an eye a pass
@@ -464,8 +464,7 @@ template <typename Block> void fullscreen(qvk_cmd* c, const qvk_state& state, co
 struct StorageBuffer { qvk_buffer buffer{}; ... };                 // upload as before; update takes the whole contents and which part changed; bindStorage goes:
 [[nodiscard]] qvk_range range(const StorageBuffer& buffer);        // into qvk_view.storage or a qvk_bind, asked for in each frame that reads it
 // begin2D and beginCanvas take a stream: QVK_WINDOW, for the next frame's eyes; QVK_BEFORE where this frame shows it. Inside an open pass always BEFORE
-// Particles at half size and in reverse order: prepareParticlesHalf, prepareParticlesUnder in passes of their own before the scene's (VR_ParticlesHalf_Between);
-// drawParticlesHalf, drawParticles(reverse) show them in it
+// Particles at half size: prepareParticlesHalf in a pass of its own before the scene's (VR_ParticlesHalf_Between); drawParticlesHalf shows them in it
 struct ParticleBatch { qvk_range range{}; za::SizeT count{0}; bool trim{false}; unsigned serial{0}; }; // TubeBatch, BentBatch the same
 // struct State gains  uint16_t mask{0};                           // QVK_ONLY_*, QVK_NO_COLOR: the visor's masks. Stencil: `once`, `under` as now, else the pass's default
 //              and    bool clipSpace{false};                      // `mvp` isn't the view's (it ends in clip space): the same in both eyes
@@ -599,14 +598,13 @@ BEFORE, VIEWS: spectator camera when due; WINDOW: mirror, next frame's 2D canvas
 | V4 OIT | accum RGBA16F clear 0, reveal R8 clear 1, z load, depth read only, stencil written (bit 2) | distances, opaque copy | translucent liquids, models, particles | `r_oit` and something translucent was gathered |
 | V5 effects | scene load, z load/store | accum and reveal (per sample), distances | OIT's resolve where the stencil says 2; without OIT the same draws blended; then `R_HOOKS_EFFECTS` in order. From the haze to the x-ray `qvk_stencil_default` is the reactive mark (TAA, DLSS) | any of them; its end resolves scene to composite when multisampled |
 | V5h scene copy | 1:1 or half-size copy of a box | scene (resolved part) | | haze in view; bullet time's trails, which bend the haze too and take a copy after it: each splits V5 before its draws |
-| V5u under | reverse-order particles' own colour, z's stencil bits 0x7c | | `under` blend, a value a draw | `vr_particle_saturate` and enough cover |
 | V6 temporal | dispatches: mask, resolve; DLSS; upscaling passes | composite, z, stencil aspect, motion, histories | | their cvars |
 | V6w wash | composite load/store | the gate's picture | `R_HOOKS_FINISH`: the cover over a level's change, under bloom and tone curve | while one runs |
 | V7 bloom | 6 passes, R11F | composite | 1 each | `vr_bloom` |
 | V8 post and UI | output, all written: flipped into a runtime's image, unflipped into our window image | composite, bloom, grade, palette, canvases | tone curve and grade 1, UI 1-2 | not on the direct path |
 
 Notes on the table. The solid ghost hand (`vr_ghost_hands`, off by default) writes depth among the translucent draws: with it (`wants_solid_ghost`, by `R_Alias_Gather`) V4's depth is writable. No copy is needed: what V4 draws reads V2's distances and the opaque copy, never the depth itself.
-`sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, the reverse-order ones' and their marks have `QVK_FULL_RATE`, as today [r].
+`sample_shading` is set in V1, V4 and V5 of a multisampled view (`vid_fsaamode`, 0 by default), `rate` in the same three; the half-size particles' blending in keeps the rate, as today [r].
 More than 4096 draws or 1024 instances of brush models make further dispatches in BEFORE, planned from the gathered list, never in the pass. `r_showtris` and its kin are drawn at V5's end.
 Split screen: each seat is one round (its shadow atlas, cubes, views, post) into its tile, then `qvk_submit(QVK_WINDOW)`: nothing of a seat may stay behind in a later stream; the shared targets are reused by the next seat.
 Flat play: V1 to V7 with the window's targets, then flat look, crosshair, visor (its half-size blurs), 2D, window post, ImGui.
@@ -811,7 +809,7 @@ or without a view; a block of the wrong size; a storage buffer missing; an image
 | `GLS_BLEND_MULTIPLY`; `GLS_CULL_*`, `glCullFace`, `glFrontFace`; `GL_ResetState` | `QVK_BLEND_MUL`; `.cull`, the front face is the core's; nothing |
 | `GLS_NO_ZTEST` without `GLS_NO_ZWRITE` | `QVK_Z_OFF`: GL writes no depth without the test either |
 | `glDepthFunc(LESS)`, `GREATER`, `ALWAYS`; `glDepthMask` | `QVK_Z_BEHIND`, `QVK_Z_NEARER`, `QVK_Z_ALWAYS_WRITE`; TEST or WRITE |
-| `glStencilFunc/Op/Mask`: five users of one stencil | a preset `QVK_ST_*`; the bits are the core's. Bit 4 is shared by the reactive mark and the reverse-order particles: same order as today. What `VR_TemporalReactive` sets round whole effects, `gfx::` draws included, is `qvk_stencil_default` of the pass |
+| `glStencilFunc/Op/Mask`: five users of one stencil | a preset `QVK_ST_*`; the bits are the core's. Bit 4 is shared by the reactive mark and the `UNDER` presets (of the core's own test alone since the reverse-order particles went on 2026-12-31). What `VR_TemporalReactive` sets round whole effects, `gfx::` draws included, is `qvk_stencil_default` of the pass |
 | `glColorMask`: none, RGB, one channel, alpha | `QVK_NO_COLOR`, `QVK_ONLY_*`; round `gfx::` draws (the visor's masks, vr_visor.cpp:1105) `gfx::State::mask` |
 | `glDrawBuffers` lists (motion target on, off, alone) | `QVK_MOTION`; alone: the same, by a shader that writes no colour 0 (`QVK_NO_COLOR` would stop both). The target itself is part of the pass whenever TAA or SpaceWarp is on |
 | `glPolygonOffset`, `GL_PolygonOffset(OFFSET_*)` | `.offset` in the engine's own sign; one computed per draw in `qvk_draw_desc.offset, slope`. The core turns it for reversed depth |

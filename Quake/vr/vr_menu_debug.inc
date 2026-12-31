@@ -1330,13 +1330,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_tex_upload_check: every 2D texture's levels read back from the GPU and hashed, with their count "
                   "(console): two loads of the same map must give the same sum."),
         header("Particles' Fill"),
-        toggle("Skip Hidden Particles", vr_particle_saturate)
-            .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
-                  "their own, and where it is already opaque the ones under it are skipped (the same image within a "
-                  "level of rounding). Off: each blended into the scene in turn, to compare with GPU Timing on."),
-        row(opt::vr_particle_saturate_cover),
-        row(opt::vr_particle_saturate_batches),
-        row(opt::vr_particle_saturate_opacity),
         row(opt::vr_debug_particle_waste),
         command("Blood by Emitter", "vr_blood_emitters")
             .help("vr_blood_emitters: the blood particles each emitter made since the last reset (hit blood, trails, "

@@ -1913,6 +1913,7 @@ constexpr const char* retiredCvars[] = {
     "vr_runsetup_groups",
     "vr_menu_main_mods", // optfix (f2f3140e7): the Mods screen and its main menu row
     "vr_qcexec",         // qcprofile (3269ce885): QuakeC statement counts
+    "vr_particle_saturate", // the particles' full-size reverse order: half size has taken every dense frame since 2026-10-17
     "vr_menu_flat_vr_style", // flatclassic: the VR menu layout always on a flat screen ("VR Menu Layout should always be on")
 };
 

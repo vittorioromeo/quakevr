@@ -88,12 +88,10 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
                 add(line("views", "sun volume", eyes, 1, ["vr sun volume half clear/store"]))  # V3
             elif n == "halfparticles":
                 add(line("views", "particles (half size)", eyes, 1, ["vr particles (half size) clear/store"]))
-            elif n == "under" and not several:  # V5u
-                add(line("views", "particles (reverse order)", eyes, 1, ["test particles under clear/store", "scene depth/stencil load/store readonly"]))
             elif n in ("haze", "trails"):
                 add("HOOK %s copy" % n)  # V5h
 
-    of_distances = ("halfsun", "halfparticles", "under")
+    of_distances = ("halfsun", "halfparticles")
     scene_pass("opaque")
     hooks += OPAQUE + ["R_Sky"]
     if "foam" in want:  # V1a
@@ -177,10 +175,10 @@ def direct(want, eyes, samples):
 
 def literal():
     """Two of the lists written out, against a mistake in the two functions above."""
-    everything = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
+    everything = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "temporal", "bloom"}
     assert [re.sub(r'PASS \S+ (\S+) "([^"]*)".*', r"\1 \2", s) for s in chain(everything, 2, 1, False, False) if not s.startswith("DRAWS")] == [
         "1/1 opaque", "1/1 distances", "1/1 opaque liquids", "1/1 distances", "HOOK opaque copy", "1/1 oit", "1/1 effects", "HOOK haze copy", "1/1 effects", "HOOK trails copy", "1/1 effects",
-        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects (depth read)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
+        "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 effects (depth read)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
         "1/1 bloom up", "1/1 bloom up", "1/1 bloom up"]
     in_order = "VR_HiddenArea VR_PortalMask R_AliasNear R_WorldPrepass R_World R_Alias R_Sprites R_Particles VR_SceneOpaque R_Sky R_WaterOpaque R_WaterTranslucent R_AliasTranslucent R_ParticlesTranslucent " \
                "VR_Haze VR_BulletTrails VR_SceneEffects VR_SunVolume VR_SceneTranslucent VR_ArenaXray R_ViewModel R_DebugLines"
@@ -357,7 +355,7 @@ def check(device, lines, dumps, validate):
             if play_samples:
                 got = [g for g in got if '"2D"' not in g]  # (where there is something to draw)
                 samples = int(play_samples[1])
-                want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
+                want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "temporal", "bloom"}
                 # The live map draws the single-sample shadow atlas before the view, even under MSAA.
                 wanted = [line("before", "shadow atlas", 1, 1, ["shadow atlas clear/store"])]
                 wanted += [w for w in chain(want, 1, samples, False, tiler, still=False) if not w.startswith("DRAWS")]  # (in play the hooks really draw)

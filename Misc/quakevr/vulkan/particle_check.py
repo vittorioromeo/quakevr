@@ -15,16 +15,12 @@ COMMON = ("sv_random_seed 1;vr_particle_seed 7;vr_dither 0;vr_dynres 0;con_notif
           "vr_foveated 0;vr_mock_eye_size 1024;vr_mirror_hz 0;vr_gate_picture off;vr_retro 0;vid_fsaa 0;"
           "r_clearcolor 0;gl_texture_anisotropy 1;vr_gl_sample_shading 0;vr_rain 0;vr_fire_particles 0;"
           "vr_particles 1;vr_soft_particles 1;")
-# Count coverage before the alpha cutoff. Even rounding the filtered alpha differently can change the
-# skipped fragments of all earlier particles in a stack. The sun scene exercises the usual opaque marks.
-COUNTS = ("vr_debug_particle_waste 1;vr_particle_halfres 0;vr_particle_saturate 0;vr_particle_saturate_opacity 1;"
+COUNTS = ("vr_debug_particle_waste 1;vr_particle_halfres 0;"
           "map vrfiringrange;wait60;god 1;notarget 1;vr_particle_waste_report;"
           "echo COUNT_FULL;vr_particle_test 4 80;wait8;vr_particle_waste_report;"
           "echo COUNT_HALF;vr_particle_halfres 1;vr_particle_halfres_force 1;vr_particle_test 1 80;wait8;vr_particle_waste_report;"
-          "echo COUNT_UNDER;vr_particle_halfres 0;vr_particle_saturate 1;vr_particle_saturate_cover 0;"
-          "vr_particle_test 11 80;wait8;vr_particle_waste_report;"
-          "echo COUNT_SPLIT;vr_particle_halfres 1;vr_particle_halfres_pixels 30;vr_particle_test 4 80;wait8;vr_particle_waste_report;")
-PASSES = ("vr_debug_particle_waste 0;vr_particle_saturate_opacity 0.999;vr_multiview 1;"
+          "echo COUNT_SPLIT;vr_particle_halfres_pixels 30;vr_particle_test 4 80;wait8;vr_particle_waste_report;")
+PASSES = ("vr_debug_particle_waste 0;vr_multiview 1;"
           "vr_scenario ambshafts_sky_e1m4;wait110;vr_particle_test 4 140;vr_particle_test quake;wait5;"
           "echo CHECK_SUN;r_passlist 1;wait;r_passlist 0;echo END_SUN;")
 DIRECT = ("vr_render_scale 1;vr_exposure 1;vr_gamma 1;vr_contrast 1;vr_grade 0;vr_dither 0;vr_bloom 0;r_oit 0;"
@@ -49,6 +45,7 @@ def run(args, profile):
     script = COMMON
     if profile == "reference":
         env["QVR_REF_FILES"] = f"@{root.as_posix()}/Quake/ported.txt"
+        script += "vr_particle_saturate 0;"  # the old build's reverse order skips hidden pixels, which counts fewer
     else:
         script += "vr_multiview %d;" % int(profile == "multiview")
         extra = ["-vkrecordpipelines", (out / (profile + ".txt")).as_posix()]
@@ -78,13 +75,12 @@ def run(args, profile):
     if "-vkdebug" in extra:
         require("validation on" in log and "vk validation: 0 errors" in log, reason)
     counts = [int(x) for x in re.findall(r"COUNT_\w+\s+total\s+(\d+) shaded", log)]
-    require(len(counts) == 4 and min(counts) > 0, "missing particle counts " + reason)
-    print(profile, "full, half, reverse, split", *counts)
+    require(len(counts) == 3 and min(counts) > 0, "missing particle counts " + reason)
+    print(profile, "full, half, split", *counts)
     if profile in ("pc", "mobile"):
         sun = log.split("CHECK_SUN")[-1].split("END_SUN")[0]
         names = re.findall(r'PASS views \d+/\d+ "([^"]+)"', sun)
-        expected = ["distances", "effects", "distances", "sun volume half", "particles (half size)",
-                    "particles (reverse order)", "particles (reverse order, marks)"]
+        expected = ["distances", "effects", "distances", "sun volume half", "particles (half size)"]
         seen = iter(names)
         require(all(name in seen for name in expected), "soft sprite and sun pass order " + reason)
     if profile == "mobile":

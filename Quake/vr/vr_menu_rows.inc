@@ -9757,10 +9757,6 @@ QVR_TOGGLE_BYNAME(
     "Trim Particle Margins",
     "Trim empty margins of larger fire and smoke sprites. Off by default: the extra work can cost more than it saves for small particles. Keeps filtering and retro blocks; uncertain cases keep their full shape.")
 QVR_TOGGLE_BYNAME(
-    vr_particle_saturate,
-    "Skip Hidden Particles",
-    "Particles are composited in reverse order into a layer of their own, and where thick smoke or blood is already opaque the particles under it are skipped: the same image, less GPU work in dense effects. Off: each blended into the scene in turn, as before.")
-QVR_TOGGLE_BYNAME(
     vr_particle_retro_halfres,
     "Half-Res Retro Particles",
     "On by default: render large retro particles at half resolution during heavy effects. Keeps their palette and world-space grid, with softer edges. Small particles stay at full resolution.")
@@ -14966,30 +14962,6 @@ QVR_TOGGLE(vr_tex_mips_jobs,
            "job threads, then uploaded in order: the same bytes (on by default on the Quest: ~80 ms off a map's load; "
            "off on a PC: no faster there, their uploads slow down as much). Off: made in place on the main thread, "
            "as before (vr_tex_mips_jobs).")
-QVR_SLIDER(vr_particle_saturate_cover,
-           "Skip From Coverage",
-           0.f,
-           50.f,
-           1.f,
-           "%.0f views",
-           noExt,
-           "vr_particle_saturate_cover: from how many screens' worth of particles the frame uses it (it costs a "
-           "clear, a few full-screen marks and a blend an eye; it pays from about 7). 0: always.")
-QVR_SLIDER(vr_particle_saturate_batches,
-           "Skip Batches",
-           1.f,
-           32.f,
-           1.f,
-           "%.0f",
-           noExt,
-           "vr_particle_saturate_batches: the particles drawn in this many batches, the opaque pixels marked "
-           "after each (more: earlier skipping, more marks). 1: nothing skipped.")
-QVR_CYCLE(vr_particle_saturate_opacity,
-          "Opaque At",
-          "vr_particle_saturate_opacity: how opaque a pixel must be for the particles under it to be skipped.",
-          {0.99f, "99%"},
-          {0.999f, "99.9%"},
-          {1.f, "Never (no skipping)"})
 QVR_TOGGLE(vr_debug_particle_waste,
            "Count Wasted Particle Fill",
            "vr_debug_particle_waste: the particles' shader counts the fragments it shades and those that show "

@@ -418,7 +418,6 @@ static void Between (walk_t *w, r_between_t what)
 	case R_IN_HALFPARTICLES: VR_ParticlesHalf_Between (v); break;
 	case R_IN_HAZE: VR_Haze_Between (v); break;
 	case R_IN_TRAILS: VR_BulletTrails_Between (v); break;
-	case R_IN_UNDER: VR_ParticlesUnder_Between (v); break;
 	default: break;
 		}
 	// (The view names them once they are written: the passes before it bind every image of the view too.)
@@ -436,12 +435,11 @@ static void Distances (walk_t *w) // V2, beside the one that wants_distances is 
 	w->want = want;
 }
 
-// V3 and V5u: what is made of the distances and the depth alone, after the last time that these change.
+// V3: what is made of the distances and the depth alone, after the last time that these change.
 static void OfDistances (walk_t *w)
 {
 	Between (w, R_IN_HALFSUN);
 	Between (w, R_IN_HALFPARTICLES);
-	Between (w, R_IN_UNDER);
 }
 
 static void Reactive (walk_t *w, bool on)
@@ -756,14 +754,13 @@ static void DrawView (r_view_t *v)
 	{
 		if (r_passtest && r_passtest->bare)
 			w.has[HAS_VR_SunVolume] = r_passtest->want >> R_IN_HALFSUN & 1;
-		v->oit = v->wants_distances = v->wants_opaque = v->wants_late_distances = v->wants_foam = v->wants_halfparticles = v->wants_under = v->wants_solid_ghost = false;
+		v->oit = v->wants_distances = v->wants_opaque = v->wants_late_distances = v->wants_foam = v->wants_halfparticles = v->wants_solid_ghost = false;
 		Direct (&w);
 		return;
 	}
 
 	w.want = (uint32_t) v->wants_distances << R_IN_DISTANCES | (uint32_t) v->wants_opaque << R_IN_OPAQUE | (uint32_t) w.has[HAS_VR_SunVolume] << R_IN_HALFSUN |
-			 (uint32_t) v->wants_halfparticles << R_IN_HALFPARTICLES | (uint32_t) w.has[HAS_VR_Haze] << R_IN_HAZE | (uint32_t) w.has[HAS_VR_BulletTrails] << R_IN_TRAILS |
-			 (uint32_t) v->wants_under << R_IN_UNDER;
+			 (uint32_t) v->wants_halfparticles << R_IN_HALFPARTICLES | (uint32_t) w.has[HAS_VR_Haze] << R_IN_HAZE | (uint32_t) w.has[HAS_VR_BulletTrails] << R_IN_TRAILS;
 	w.foam = v->wants_foam;
 	w.late = v->wants_late_distances;
 	w.real = w.want | (uint32_t) (w.foam || w.late) << R_IN_DISTANCES;
@@ -776,8 +773,6 @@ static void DrawView (r_view_t *v)
 		w.late |= r_passtest->late;
 		w.oit |= r_passtest->oit;
 		w.wash |= r_passtest->wash;
-		if (v->samples > 1) // (reverse order, never with MSAA)
-			w.want &= ~(1u << R_IN_UNDER);
 	}
 
 	s = SidesOf (v);

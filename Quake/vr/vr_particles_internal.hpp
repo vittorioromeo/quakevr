@@ -15,7 +15,7 @@
 #include "gl_model.h"
 #include "gl_texmgr.h"
 #include "vr_gravity.hpp"
-#include "cvars/vr_cvars_particle.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "vr_gfx.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Limits.hpp"

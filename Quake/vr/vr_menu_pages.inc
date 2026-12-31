@@ -2397,7 +2397,6 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_particle_retro_min_blocks),
         row(opt::vr_particle_halfres),
         row(opt::vr_particle_trim),
-        row(opt::vr_particle_saturate),
         row(opt::vr_particle_retro_halfres),
         row(opt::vr_particle_retro_halfres_pixels),
         open("Decals and Gib Blood: Gore", pageIndex(pageGore)).help("Decals and the gibs' blood are on Gore."),
