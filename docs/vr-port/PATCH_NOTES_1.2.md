@@ -1,11 +1,11 @@
 # Quake VR: UNLEASHED 1.2 patch notes
 
-**Since 1.1.0, including development through 27 December 2026 (`8406c8dedc`).**
-The latest tagged build is **1.2.0-beta15**. The first section covers work after that tag.
-The rest of this page describes 1.2 as a whole, with current settings and earlier beta measurements labelled.
-For individual releases, see the [beta history](RELEASE_NOTES_1.2.md).
+**Since 1.1.0, through [1.2.0-beta18](https://github.com/vittorioromeo/quakevr/releases/tag/v1.2.0-beta18), 31 December 2026.**
+For installation and earlier releases see the [beta history](RELEASE_NOTES_1.2.md).
+The sections below the beta summaries cover 1.2 as a whole.
 
-[After beta 15](#after-beta-15-unreleased) · [Beta 15](#new-in-beta-15) · [Highlights](#highlights) ·
+[Beta 18](#new-in-beta-18) · [Beta 17](#new-in-beta-17) · [Beta 16](#new-in-beta-16) ·
+[Beta 15](#new-in-beta-15) · [Highlights](#highlights) ·
 [Multiplayer](#multiplayer-and-bots-beta) · [VR](#vr) · [Flat screen](#flat-screen-play) ·
 [Weapons](#weapons-and-reloads) · [Enemies](#enemies-armed-humanoids-and-ragdolls) ·
 [Destruction](#experimental) · [Known issues](#known-issues)
@@ -22,7 +22,68 @@ drill open the maps' own walls. Visit the Destruction Yard to try dynamite, wall
 Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
 
-## After beta 15 (unreleased)
+## New in beta 18
+
+**Update the whole group together.** Beta 18 uses network version **87**. Beta 17 uses **81**, beta 16
+uses **80** and betas 13–15 use **77**. The host, dedicated server and guests all need the same version.
+
+### Campaign co-op
+
+- **Options > Co-op Settings** lets the host choose Classic, Enhanced or Custom for online and splitscreen
+  campaigns. Enhanced is the default. Friendly fire starts off. Players keep their weapons, attachments,
+  loaded rounds and reserve ammo when they die. The host can adjust respawn health and minimum ammunition.
+- **Shared keys** work for late joiners too. Pick up a silver key and a teammate can open the door.
+  Opening it spends the team’s key. Map ammo and ordinary health packs return after 30 seconds by default.
+  Each has its own timer. Crate loot, dropped items and power-ups stay gone.
+- You can change whether returning players recover their inventory. The game checks their name and game
+  identity. Personal setup is under **Player Appearance**. [Hosting and dedicated server settings](MULTIPLAYER.md).
+- Guests see smoother rope climbs, feet that ride with moving platforms and more reliable weapon effects
+  on the first shot. If two players hold an enemy and one lets go or leaves, the other keeps their grip.
+  Busy fights use less bandwidth for bots and ragdolls, and nearby moving platforms take priority.
+
+### Hands and combat
+
+- **Catch a scrag by the tail.** Hold still and it keeps hovering. Yank it, run with it or grab it as you
+  fall to bring it down. A surviving scrag needs room overhead to take off again.
+- **Each hand has its own grip** on a limb, torso or worn backpack. In VR you can take two different enemies
+  at once. Underwater they float freely. Light and Unleashed enable these grabs. Classic disables them.
+  The old standing hold, pack lift and judo controls are gone.
+- **On a flat screen**, aim at a nearby enemy and press **H** with both hands empty to grab it with both.
+  Press again to release, or use Hold mode. Time a grab to catch a live grenade before it hits the next surface.
+  Mouse 4 still pulls distant objects. Keys now have the same holster reach as supplies.
+- **Armed Ogres are on by default.** Take an ogre’s disposable grenade launcher and it comes with two
+  grenades. Set **Ogre Launcher Grenades** from 1 to 20, or turn off **Armed Ogres** for the original
+  campaign enemies. Both settings are under **Advanced Settings > Combat > Armed Humanoid Replacements**.
+  The launcher works without Arcane Dimensions installed. Special and map-assigned weapons keep their roles.
+- Both classic and armed ogres struggle when held. With Limb Gore and the power-up option under **Tear Limbs
+  Off**, Quad Damage or Berserk lets you tear off their limbs. Tearing stays off by default.
+- **Stand Your Ground** under **Armed Humanoids’ AI Behaviour** adjusts how close each kind fights. Elites
+  have glowing eyes, pulsing flames and adjustable embers. Grunts and ogres move their mouths as they speak.
+  An ogre’s chainsaw or drill stays quiet until it finds a target.
+- Downed enemies stay on moving floors and no longer jump back to a standing position when killed.
+  Armed enemies keep a steadier footing when hurt or kneeling. Shots that pass through a gap around a gun
+  can hit the body behind it. Pellet volleys push more consistently.
+
+### World, sound and graphics
+
+- Rockets open craters with less repeated work. Scorches survive the cut, floor shadows refresh and water
+  flows through breaches that cross the seams between pieces of the original map.
+- Shots cut hanging moss and tree branches. Lightning ignites grass, moss, webs and branches. Blades cut
+  submerged kelp. Fences and vines cast shadows through their cutouts.
+- Weapon smoke starts at the visible muzzle. Dual Thunderbolt beams follow both barrels as you move.
+  One-use ammo screens have scanlines and occasional glitches. The visor crosshair stays out of DLSS
+  Frame Generation, and HDR highlights stay within the display’s peak brightness.
+- Switch audio devices during play. Music streams in the background and fades when interrupted.
+  Wet footsteps follow footfalls, bullet time no longer slows sounds twice and loops stop on map changes.
+  The desktop player sharing a PC with VR gets underwater filtering on separate audio. Flat play shows
+  a **TALKING** indicator during voice chat.
+- Vulkan does less work on hidden models, particles, portals and the second eye. Quest prepares foveated
+  views earlier. Windows improves frame pacing after a stall and favours performance cores on hybrid CPUs.
+  Set `vid_alwaysontop 1` to keep a focused window above the taskbar while recording.
+- **For creators**, Texture Studio can recolour an armed ogre’s shirt and pack. TrenchBroom’s entity
+  definitions include more native spawns, map properties and model previews.
+
+### The Spillway and VR movement
 
 **The Spillway** is a PCVR showcase and practice map. Run `vr_scenario spillway` for 32 short stops.
 Start unarmed among the pines. Wall-jump, duck and crawl, shoot out the lights and monitors with dual
@@ -30,12 +91,25 @@ super nailguns, then blast open a roof for daylight and rain. Breach overhead ta
 or drop lava into an enemy cage. Each stop has a small panel and its own physical checklist. Point and
 press the trigger to tick a row. Checks survive full-map retakes for the session. See the [recording guide](PCVR_SHOWCASE_1.2.md).
 
-### Before you update
+Crouch physically or use the crouch toggle and click the right stick to sweep an enemy’s legs in VR.
+
+## New in beta 17
+
+- Virtual Desktop with SteamVR can start on the same GPU without the false “Headset needs another Vulkan
+  device” error. All four player models keep their proportions as ragdolls, including online.
+- Put your empty hand on the bayonet or dagger mount under the muzzle. Press Grip and B/Y on that hand
+  in either order. **Bayonet Mount > Remove Blade > Grip** lets you use Grip alone on all weapons.
+- You can grab a map weapon within a fingertip’s width even with magnetic pull off. Tracked legs push
+  props at the point of contact. Boots, kicks, sweeps and stomps can press buttons.
+- Elbows bend more naturally with fewer armour gaps. Close thunder is quieter. A deeper knock after the
+  last shell click tells you when the gun is full.
+
+## New in beta 16
+
+### Graphics requirements and settings
 
 - **PC now requires Vulkan 1.3.** Update your graphics driver. Vulkan replaces OpenGL on PC and OpenGL ES on
   standalone Quest. The headset still uses OpenXR. See the [installation guide](../INSTALL.md) for requirements.
-- **Update the host, dedicated server and guests together.** This build uses network version **80**.
-  Betas 13, 14 and 15 use **77** and cannot join it. The game version label alone may still say beta 15.
 - **Reloading** is shared between VR and flat screen under Options > Weapons and Bullet Time. Flat play shows
   Off or On. Turning it back on restores your last VR mode. Per-weapon overrides work in both modes, and guns
   that draw straight from reserves no longer show an unused clip. An old flat Off setting carries over if you
@@ -62,7 +136,7 @@ press the trigger to tick a row. Checks survive full-map retakes for the session
 
 ### Ogres and close combat
 
-- **Armed Ogres** remain optional in campaigns. Most carry a chainsaw and grenade launcher, with alternatives
+- **Armed Ogres** were opt-in until beta 18. Most carry a chainsaw and grenade launcher, with alternatives
   such as a drill, shotguns and nailguns. Special ogres keep signature weapons, including the expansion hammer,
   mace, flak, rocket and multi-grenade variants. In **Survival Arena**, ogres carry a wave weapon and a chainsaw
   or drill even with campaign replacements off.
@@ -71,7 +145,7 @@ press the trigger to tick a row. Checks survive full-map retakes for the session
   restore defaults. The run seed keeps the choices consistent. Explicit map weapons take priority.
   [Weapon rules and variants](ARMED_MONSTERS.md).
 - **Ogres hold their ground.** Disarms, surprise shoves and sweeps are less reliable against them. A clean saw
-  stroke deals the classic ogre attack's damage. You hear the saw idling nearby. Watch the ogre turn its head
+  stroke deals the classic ogre attack's damage. The saw idles once the ogre has a target. Watch the ogre turn its head
   to track you and roll onto its feet after a knockdown.
 - **Armed enemies close the gap.** A launcher carrier can switch to a blade, shove you away, back up and fire.
   They give up a charge once they have room to shoot. An empty gun clicks before they throw it away.
@@ -116,7 +190,7 @@ press the trigger to tick a row. Checks survive full-map retakes for the session
 ### Combat
 
 - Enable **Advanced Settings > Combat > Armed Humanoid Replacements > Armed Ogres** for campaign maps.
-  Campaigns keep classic ogres by default. To try one immediately, open **Toolgun > Spawn > Monsters > Armed
+  Beta 15 kept classic ogres by default. To try one immediately, open **Toolgun > Spawn > Monsters > Armed
   Humanoid** and choose **Ogre**. Leave the weapons blank for its chainsaw and launcher.
 - Downed enemies are less likely to trap a gun against their hips. Crossbow knights hold the grip higher to clear the floor. Some recoil and clipping issues remain during falls.
 - Flat-screen hands follow the surface of a body or prop as you drag it. Limb tearing is optional and off by default.
@@ -153,7 +227,7 @@ press the trigger to tick a row. Checks survive full-map retakes for the session
 - **Enemy blows you can read.** Knights, death knights and armed grunts draw a sword, axe or hammer back to the side
   the blow will come from, hold it there for a moment, then strike along a clean line: parrying is a matter of
   watching, and Hard and Nightmare shorten the warning instead of speeding up the blow.
-- **Grab enemies by any limb (VR).** Take a grunt, an enforcer, a knight, a zombie or an ogre by an arm, a leg or the
+- **Grab enemies by the limbs in VR or on a flat screen.** Take a grunt, an enforcer, a knight, a zombie or an ogre by an arm, a leg or the
   belly: it struggles in your hand as a ragdoll that still tries to stand. Yank it off its feet, drag it by a leg, lift
   it with both hands and throw it; wait too long and it shoves you off.
 - **A destructible world (experimental, Normal by default).** Explosions blow craters in the maps' own walls, floors and
@@ -224,7 +298,7 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Co-op and deathmatch, up to 16 players**, from Multiplayer > New Game. Match the network versions
-  (80 in development, 77 in betas 13–15). A guest's Next Run panel shows the host's choices.
+  (**87** in beta 18). A guest's Next Run panel shows the host's choices.
 - **Join by room code**: the host's New Game page shows a 6-letter code; the others type it at Join a Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -254,7 +328,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   its network version instead of a ping and refuses cleanly, naming the release to install. Map Library maps you lack install on
   joining; a joining player switches to the server's campaign (or is told why not), and his map file (with its
   permanent entities) is checked against the server's.
-- **Coming and going.** Friends can join mid-game. Rejoining with the same name and game key restores your
+- **Coming and going.** Friends can join mid-game. With Keep Inventory on Rejoin enabled, the same name and game identity restore your
   slot and gear. The host can reload the co-op autosave from the start of a level and everyone can rejoin.
   A vanished server is reported after 3 seconds and the connection ends after 30.
 - **Bots with hands** (FrikBot, `impulse 100`; Play > Add Co-op Bot): dual wield, swing melee overhead, parry by skill,
@@ -662,7 +736,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   Pull sharply with one hand or grip two different parts and pull apart. Brace the torso to take the whole
   arm, or grip either side of the elbow to take the forearm. A successful tear kills the enemy, even a zombie.
   The middle setting lets you do this to zombies and mummies without a power-up. Grunts, enforcers and
-  knights require Quad Damage or Berserk under the standard group rules. Always waives that requirement
+  knights and ogres require Quad Damage or Berserk under the standard group rules. Always waives that requirement
   for eligible groups.
 
 - **Your guns over the monsters again** (beta 14): the mix ran about 8.6 dB hotter than Quake's and the limiter
@@ -714,7 +788,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Performance
 
-The figures below come from earlier 1.2 betas on the previous renderer. For development builds see the
+The figures below come from earlier 1.2 betas on the previous renderer. For newer builds see the
 [Vulkan measurements](vulkan/SPEED.md). Flat-screen figures don't predict headset frame rates.
 
 - **Your body draws 62% fewer triangles** (about a quarter less GPU time) in VR and flat, looking the same.
@@ -764,7 +838,7 @@ The figures below come from earlier 1.2 betas on the previous renderer. For deve
 - **Standalone graphics presets** adapt resolution and effects to the headset. They limit particles, marks and
   gibs, keeping the flashlight usable on unlit walls. See Options > Graphics Presets for the refresh targets.
 - **Quest Foveation** can shade the edges at lower resolution. High (Top) keeps more detail below centre.
-  Development builds add a Performance option for Quest 3 and 3S. Dynamic foveation reduces the effect when
+  Performance keeps the centre sharp on Quest 3 and 3S. Dynamic foveation reduces the effect when
   there's time to spare. The menu stays at native resolution as the game changes scale.
 - **Music**: Ogg soundtracks and the expansions' own tracks; Dimension of the Past and of the Machine start (Setup copies
   the rerelease's language data).
