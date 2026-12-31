@@ -105,6 +105,7 @@
 #include "vr_modelcollide.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_move.hpp"
+#include "vr_body.hpp"
 #include "vr_bodyaction_view.hpp"
 #include "vr_posing.hpp"
 #include "vr_rope.hpp"
@@ -2405,7 +2406,7 @@ extern "C" void VR_TuneDlight(int kind, int ent, void* dlight)
 // muzzle of the gun as drawn, vr_grapple_rope_depth inside it. The gun: the grappling gun drawn nearest the beam's start
 // (`key`: the beam's), unless another gun's rope starts nearer it: that gun is the other rope's. (A gun just taken or
 // gone, its rope still drawn a moment, went from the gun lying nearest: a phantom rope from another gun to this hook,
-// NOTES.md vrfiringrange_2026-09-30_02-56-42.)
+// NOTES.md vrfiringrange_2026-09-30_02-56-42.) Your own holstered guns too, the beam starting at one: its hook's rope.
 namespace
 {
 // thrownGunRopeStart's memory (the client's frame).
@@ -2421,8 +2422,26 @@ RopeStartState ropeStart;
 void thrownGunRopeStart(int key, float* start)
 {
     const glm::vec3 s{start[0], start[1], start[2]};
-    const entity_t* gun  = nullptr;
-    float           best = 96.f;
+    const entity_t* gun      = nullptr;
+    bool            mirrored = false;
+    float           best     = 96.f;
+    // (as near as vr_view.cpp's holsteredGrappleOut has it: the server's holster place is a rough one)
+    float holstered = 24.f;
+    for (int i = 0; i < body::HolsterCount; i++)
+    {
+        const view::ViewEntity* ve = view::holsterGun(i);
+        if (!ve || !modelmeta::is(ve->ent.model, modelmeta::Id::VGrpple))
+        {
+            continue;
+        }
+        const float d = glm::distance(geom::vec(ve->ent.origin), s);
+        if (d < holstered)
+        {
+            best = holstered = d;
+            gun              = &ve->ent;
+            mirrored         = ve->mirrored;
+        }
+    }
     for (const int i : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[i];
@@ -2447,8 +2466,9 @@ void thrownGunRopeStart(int key, float* start)
         }
         if (!others)
         {
-            best = d;
-            gun  = &e;
+            best     = d;
+            gun      = &e;
+            mirrored = false;
         }
     }
     const int slot = gun ? weapons::slotForModel(gun->model) : -1;
@@ -2458,7 +2478,7 @@ void thrownGunRopeStart(int key, float* start)
     }
     const glm::vec3 handle{gun->origin[0], gun->origin[1], gun->origin[2]};
     const glm::vec3 muzzle  = view::anchorPosition(*gun,
-                                                   false,
+                                                   mirrored,
                                                    0.f,
                                                    weapons::anchor(slot, weapons::Key::MuzzleAnchor),
                                                    weapons::vec(slot,

@@ -3,11 +3,13 @@
 #   short run, side by side (default: all of them):
 #   downed   a grunt and a knight knocked down with the hook in them: the reel brings the lying body, and they get up
 #   pickup   a hooked quad and pentagram let go of in the air: they fall, and float where they land as they were placed
+#   rope     the drawn rope stands still while the game is paused, and two splitscreen seats see it swing at its own speed
+#   holster  a holstered grappling gun's rope comes out of it, not out of another grappling gun lying at your feet
 # Prints each check's PASS/FAIL and one verdict line; exits 1 on a failure. Logs: scratch/physbugs_climb_<run>.log.
 AGENT=$1
 QT_NAME=physbugs_climb
 source "$(dirname "$0")/qvrtest.sh"
-CASES=${2:-downed pickup}
+CASES=${2:-downed pickup rope holster}
 S=$TREE/scratch
 mkdir -p "$S"
 
@@ -17,7 +19,7 @@ play() {
         -QuitOn "^PBC_END" -Timeout 150 $EXTRA > "$S/physbugs_climb_$1.log" 2>&1 &
     sleep 0.5 # (each run takes a folder of its own as it starts)
 }
-log() { cat "$S/physbugs_climb_$1.log"; }
+log() { tr -d '\r' < "$S/physbugs_climb_$1.log"; }
 wants() { [[ " $CASES " == *" $1 "* ]]; }
 # within <a> <b> <most>: 1 when both are numbers at most <most> apart.
 within() { awk -v a="$1" -v b="$2" -v m="$3" 'BEGIN { d = a - b; print (a != "" && b != "" && d <= m && d >= -m) ? 1 : 0 }'; }
@@ -57,11 +59,52 @@ pickupChecks() { # <run> <classname> <what>
     check $(within "$later" "$placed" 2) "pickup: $3 let go of falls, and floats above the floor as it was placed (z ${later:-?}, placed at ${placed:-?})"
 }
 
+# --- rope: the hook let go of high up, its rope falling (drawn: only a drawn rope swings).
+DUMP="vr_grapple_rope_draw_dump"
+rope() {
+    EXTRA="-Draw" play rope_paused "^rope drawn" \
+        "$GUN;vr_mock_hand main 0.2 1.3 -0.3 100 0 0;+attack;wait90;-attack;wait5;impulse 43;wait12;pause;wait5;$DUMP;wait60;$DUMP;pause;wait15;$DUMP"
+    EXTRA="-Draw -ExtraArgs -flatscreenmode" play rope_seats "^rope drawn|^seat_fill" \
+        "volume 0;bgmvolume 0;developer 1;deathmatch 0;coop 1;maxplayers 2;map vrtesthall;wait120;seat_fill 2;wait300;seat 1 god;seat 2 god;seat 1 impulse 151;wait20;+attack;wait90;-attack;wait5;impulse 43;wait12;$DUMP;wait3;$DUMP;wait3;$DUMP"
+}
+unwrapped() { log "$1" | tr '\n' ' ' | tr -s ' ' | sed 's/rope drawn/\n&/g'; } # (the console's lines broken at its width)
+moved() { awk -v a="$1" -v b="$2" 'BEGIN { n = split(a, p, " "); m = split(b, q, " "); print (n == 3 && m == 3) ? sqrt((p[1]-q[1])^2 + (p[2]-q[2])^2 + (p[3]-q[3])^2) : "" }'; }
+ropeChecks() {
+    local m a b c still on ms
+    m=$(unwrapped rope_paused | grep -a "^rope drawn" | sed 's/.*its middle at *\([-0-9.]* *[-0-9.]* *[-0-9.]*\).*/\1/')
+    a=$(sed -n 1p <<<"$m") b=$(sed -n 2p <<<"$m") c=$(sed -n 3p <<<"$m")
+    still=$(moved "$a" "$b") on=$(moved "$b" "$c")
+    check $(within "$still" 0 0.01) "rope: paused, it stands still (its middle moved ${still:-?} units in 60 paused frames)"
+    check $(awk -v m="$on" 'BEGIN { print (m != "" && m > 0.5) ? 1 : 0 }') "rope: it was falling, and falls on after the pause (${on:-?} units in 15 frames)"
+    ms=$(unwrapped rope_seats | grep -a "^rope drawn" | sed 's/.* units in *\([0-9.]*\) ms.*/\1/' | sort -n | head -1)
+    check $(log rope_seats | grep -aq "seat_fill: 2 players" && awk -v m="$ms" 'BEGIN { print (m != "" && m > 5) ? 1 : 0 }' || echo 0) "rope: with two seats it moves once a frame, by the frame's own time (its last step ${ms:-?} ms, never an extra one of 2 ms)"
+}
+
+# --- holster: a grappling gun dropped at your feet; another's hook in the far wall, and it goes into the right chest holster.
+holster() {
+    local take="+grabright;vr_mock_button main grip 1;impulse 151;wait20" drop="-grabright;vr_mock_button main grip 0;wait60"
+    EXTRA="-Draw" play holster "^rope drawn|^grapple report|^ *[0-9]+ progs/.*grpple" \
+        "developer 1;vr_weapon_grip_mode 0;map vrtesthall;wait60;god;notarget;vr_knockdown_test 20;wait5;vr_mock_hand main 0.2 1.3 -0.3 70 0 0;$take;$drop;$take;vr_grapple_debug 1;+attack;wait90;-attack;wait5;vr_mock_hand main 0.12 1.3 -0.15;wait40;$drop;impulse 239;wait3;$DUMP;vr_dumpview"
+}
+holsterChecks() {
+    local l from gun d
+    l=$(unwrapped holster)
+    from=$(grep -a "^rope drawn" <<<"$l" | head -1 | sed 's/.*degrees off; *from *\([-0-9.]* *[-0-9.]* *[-0-9.]*\),.*/\1/')
+    gun=$(log holster | grep -a "grpple" | sed 's/.*org (\([^)]*\)).*/\1/' | head -1)
+    d=$(moved "$from" "$gun")
+    check $(grep -aq "gun holster" <<<"$l" && echo 1 || echo 0) "holster: the gun is holstered, its hook in the wall"
+    check $(within "${d:-999}" 0 12) "holster: its rope comes out of it (from ${from:-?}, ${d:-?} units from the holstered gun at ${gun:-?})"
+}
+
 wants downed && { downed 0; downed 5; }
 wants pickup && { pickup detach item_artifact_super_damage 43; pickup back item_artifact_invulnerability 45; }
+wants rope && rope
+wants holster && holster
 wait
 wants downed && { downedChecks 0 army grunt; downedChecks 5 knight knight; }
 wants pickup && { pickupChecks detach item_artifact_super_damage "a quad (the detach button)"; pickupChecks back item_artifact_invulnerability "a pentagram (the reel-in button)"; }
+wants rope && ropeChecks
+wants holster && holsterChecks
 check $(grep -aqE "ENGINE|TIMEOUT" "$S"/physbugs_climb_*.log && echo 0 || echo 1) "no engine error, crash or timeout"
 verdict
 exit $fail
