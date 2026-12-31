@@ -1060,8 +1060,10 @@ void deathCrawl(DeathWork& w, State& s, const Parts& p, const Context& c, float 
             return;
         }
         // Lying on his back or side, still: he rolls onto his front first (his torso turned about his spine, level,
-        // at rollRate: the rest follows by the joints), then crawls.
-        if (!prone && down && d.rollFrom < 0.0 && glm::length(glm::vec2{spine}) > 1e-3f)
+        // at rollRate: the rest follows by the joints), then crawls. (Not one who lost a leg: turned as one, an ogre
+        // was thrown his own length. He dies where he lies.)
+        const bool legLost = (s.dismember.lost & 12u) != 0u;
+        if (!prone && down && !legLost && d.rollFrom < 0.0 && glm::length(glm::vec2{spine}) > 1e-3f)
         {
             d.rollFrom = c.now;
             d.rollAxis = glm::vec3{glm::normalize(glm::vec2{spine}), 0.f};
@@ -5473,8 +5475,8 @@ void envEnd(State& s)
 
 // Integration (stages 2-4): what is round him stands down while something else leads the limbs (drive(): a swim, a
 // stagger, a fall, a get-up; `why` for the traces). Each such frame: the hands' holds let go (their joints destroyed:
-// nothing fights a stagger's pin or a get-up), no lean or curl, and the limbs left to that one's reaches (envFrame
-// doesn't clear them); envFrame takes up again once it is over.
+// nothing fights a stagger's pin or a get-up), no lean or curl, and the limbs it was reaching with let go (that one's
+// reaches, written each frame, take them over); envFrame takes up again once it is over.
 void envStandDown(State& s, const Context& c, const char* why)
 {
     for (int arm = 0; arm < 2; arm++)
@@ -5485,6 +5487,13 @@ void envStandDown(State& s, const Context& c, const char* why)
     {
         s.climb.on    = false;
         s.climb.ended = why;
+    }
+    for (int limb = 0; limb < limbCount; limb++)
+    {
+        if (s.env.reached & (1u << limb))
+        {
+            s.reach[static_cast<za::SizeT>(limb)].weight = 0.f;
+        }
     }
     s.env.lean    = false;
     s.env.curl    = 0.f;
@@ -6457,18 +6466,14 @@ void driveClipPose(DriveWork& w, State& s, const Parts& p, const Context& c)
     }
 }
 
-// The machines by the mode (State::mode: who leads). A dismemberment is a death's (cutReaction needs one); should one be
-// cut while a knockdown's machine still leads (killed in a stagger, then cut: not reached in the tests), the death leads:
+// The machines by the mode (State::mode: who leads). A dismemberment is a death's (cutReaction needs one, and ends a
+// dying stagger); should one be cut while a knockdown's machine still leads (not reached in the tests), the death leads:
 // they end, so only the balance beat pins his pelvis. A swim leads a dismemberment too (it skips while he swims).
 void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
 {
     float&                                   t    = w.t;
     ClipPose&                                pose = w.pose;
     za::Array<glm::vec3, ragdoll::maxBones>& spin = w.spin;
-    if (s.dismember.on && s.mode == Mode::Stagger && s.stagger.dying)
-    {
-        staggerDies(s, p, c, t, "a limb cut off"); // (deaths2: his collapse, then the dismemberment's reaction)
-    }
     if (s.dismember.on && knockdown(s.mode))
     {
         s.stagger.on = false;

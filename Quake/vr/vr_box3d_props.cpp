@@ -303,6 +303,12 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
     }
     if (!rigid && pickup)
     {
+        // A pack a body wears has no body of its own: a still one inside its wearer kept the ragdoll awake, pushed about.
+        const float worn = fieldFloatOr(ent, fields().vr_wp_state, 0.f);
+        if (worn == 1.f || worn == 2.f)
+        {
+            return Kind::None;
+        }
         return Kind::Fixture;
     }
     if (wantsRagdoll(ent, num) || (corpseMode() != 0 && isCorpse(ent, num)))

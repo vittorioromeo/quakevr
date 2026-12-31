@@ -89,6 +89,10 @@ SUITE = [
     ("settings_page", "settings_page_test.py", [], 1200, False),  # Setup's settings page: the manifest not stale, the cfg run once
     ("animsmooth", "animsmooth_test.sh", [], 1200, False),
     ("active_ragdoll", "ragdoll/active_regression.py", [], 1200, False),
+    ("ragdoll_rest_grunt", "ragdoll/rest_test.sh", ["0"], 900, False),  # (a monster each: about two minutes)
+    ("ragdoll_rest_enforcer", "ragdoll/rest_test.sh", ["8"], 900, False),
+    ("ragdoll_rest_knight", "ragdoll/rest_test.sh", ["5"], 900, False),
+    ("ragdoll_rest_ogre", "ragdoll/rest_test.sh", ["1"], 900, False),
     ("ragdoll_grip", "foegrab/raggrab_test.py", ["lift", "kindlook", "kindsave", "kindkill"], 1200, False),
     ("footstrike", "footstrike_test.py", [], 1200, False),
     ("expansion_weapons", "expansion_weapons_test.py", [], 900, False),

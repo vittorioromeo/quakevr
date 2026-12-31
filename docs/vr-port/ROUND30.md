@@ -490,3 +490,13 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+## physfive, 1: dead monsters come to rest (agent/physfive, 2026-12-31)
+
+- **The player**: a killed monster's body goes limp once its death is over, and sleeps. Before, many stayed driven for good: they cost time each
+  frame and stiffened in the hands.
+- **Causes**: feet left planted after a dying stagger; a limb or the head cut off while staggering kept strengths that don't fade; the head cut
+  off after a limb kept the balance's or the writhe's; a wall or ledge reaction that stood down left limbs reaching.
+- **Also**: on one leg his hips sink less (10, 5, 2 units for grunt, knight, ogre; 17, 20, 3 before), so he keeps his balance longer. A worn
+  backpack is no prop of its own. One who lost a leg isn't turned onto his front to crawl: an ogre was thrown his own length by it.
+- **To judge**: an ogre who lost a leg may lie propped on an arm until his strength ends some 6 s after the cut, then drop flat (4 of 12).
+- **Test**: `ragdoll/rest_test.sh` (suite: `ragdoll_rest_<monster>`): 0 of 164 bodies still driven after 12.5 s; 95 before.

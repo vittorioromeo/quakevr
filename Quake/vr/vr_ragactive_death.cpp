@@ -257,12 +257,6 @@ bool beginDyingStagger(
     return true;
 }
 
-// Still staggering as he dies (a dying stagger not given way yet).
-[[nodiscard]] bool staggeringToDeath(const State& s)
-{
-    return s.mode == Mode::Stagger && s.stagger.dying && s.death.gaveAt < 0.0;
-}
-
 // A dying stagger's arms (deaths2; vr_ragdoll_active_death_flail): flung up and out, wheeling wildly about his shoulders,
 // each at its own pace, jerked aside now and then; on a little as he goes down (flailArmsUntil), then let go.
 void staggerFlail(State& s, const Parts& p, const Context& c, float t)
@@ -526,6 +520,11 @@ void poisonFrame(State& s, const Parts& p, const Context& c)
     const float span = static_cast<float>(d.sufferUntil - d.sufferFrom);
     if (age > span + 1.f)
     {
+        if (d.sufferK > 0.f)
+        {
+            d.sufferK         = 0.f; // (done: his hands let go, once)
+            s.reach[0].weight = s.reach[1].weight = 0.f;
+        }
         return;
     }
     const float     ease  = smooth01(age / 0.5f) * (1.f - smooth01((age - span) / 1.f));
@@ -969,8 +968,10 @@ void procFrame(State& s, const Parts& p, const Context& c, float t)
     {
         staggerFlail(s, p, c, t); // (deaths2: his arms flailing as he staggers to his death, then going down)
     }
-    // The leg that stepped last stays planted a moment, then lets go (the stumble moves on to the other).
-    if (d.proc && d.stumble)
+    // The leg that stepped last stays planted a moment, then lets go (the stumble moves on to the other). After a dying
+    // stagger both feet stay planted while he goes down, and let go once his fall is over (d.length): nothing drives him.
+    const bool fallen = d.staggered && d.gaveAt >= 0.0 && s.mode == Mode::Dying && !d.crawl && t > d.length;
+    if (d.proc && (d.stumble || fallen))
     {
         for (int leg = 2; leg < 4; leg++)
         {
