@@ -87,8 +87,9 @@ constexpr float selfApart = 0.002f; // m: two of a ragdoll's parts nearer than t
 // box, begun or refitted 2-4 units into the chest, was left there (Box3D pushes it out).
 constexpr float gunCore = 0.35f;
 
-// The distance between two shapes (metres; 0 overlapping; 1e30 another kind of shape), each shrunk to `core` of its size.
-[[nodiscard]] float shapeGap(b3ShapeId a, b3ShapeId b, float core = 1.f)
+} // namespace
+
+float shapeGap(b3ShapeId a, b3ShapeId b, float core)
 {
     b3DistanceInput in{};
     ProxyPoints     pointsA, pointsB;
@@ -101,6 +102,9 @@ constexpr float gunCore = 0.35f;
     b3SimplexCache cache{};
     return b3ShapeDistance(&in, &cache, nullptr, 0).distance;
 }
+
+namespace
+{
 
 // A corpse's arm meets its torso, including deep contacts and reaches towards a wound. Box3D's bounded contact
 // push-out resolves initial overlaps. Living animation/pin safeguards remain in selfTouches below.

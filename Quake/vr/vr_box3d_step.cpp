@@ -2199,7 +2199,8 @@ extern "C" void VR_PhysicsFrameEnd(void)
         waterTestFrame();    // (vr_box3d_water_test under way: its floaters, its throws)
         floatTestFrame();    // (vr_box3d_float_test under way: its stacks, its crate in the air)
 #ifndef QVR_NO_TESTS
-        doorTestFrame(); // (vr_box3d_door_test under way: its platform, its throws)
+        doorTestFrame();   // (vr_box3d_door_test under way: its platform, its throws)
+        bodiesTestFrame(); // (vr_physbugs_bodies_test under way: its case)
 #endif
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)

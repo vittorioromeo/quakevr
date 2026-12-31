@@ -309,6 +309,11 @@ void partIn(const RagdollBodies& r, int b, PartsQuery& q)
     const b3WorldTransform              xf    = b3Body_GetTransform(body);
     for (int k = 0; k < count && (q.in || q.left > 0); k++)
     {
+        const b3Filter own = b3Shape_GetFilter(shapes[k]);
+        if (!(own.categoryBits & own.maskBits & catCorpse))
+        {
+            continue; // (its held gun, a blade stuck in it: they never meet another body)
+        }
         za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
         int                                         n      = 0;
         float                                       radius = 0.f;

@@ -1964,10 +1964,12 @@ enum class Hang
 };
 [[nodiscard]] Hang hangs(int num, const Slot& s, float& gap);
 // Wakes the props resting on `body`, about to go or be moved, that have not been awake since they were made.
-void                wakeUntried(b3BodyId body);
-void                writeProp(edict_t* ent, Slot& s);
-[[nodiscard]] bool  reachMeets(b3ShapeId reach, b3ShapeId other);
-[[nodiscard]] bool  passesGun(int round, int gun);
+void               wakeUntried(b3BodyId body);
+void               writeProp(edict_t* ent, Slot& s);
+[[nodiscard]] bool reachMeets(b3ShapeId reach, b3ShapeId other);
+[[nodiscard]] bool passesGun(int round, int gun);
+// The distance between two shapes (metres; 0 overlapping; 1e30 another kind of shape), each shrunk to `core` of its size.
+[[nodiscard]] float shapeGap(b3ShapeId a, b3ShapeId b, float core = 1.f);
 [[nodiscard]] int   partsOverlapping(const RagdollBodies& r, int& pairs, int& deep);
 [[nodiscard]] int   armsInsideChest(const RagdollBodies& r, int& samples);
 bool                shouldCollide(b3ShapeId a, b3ShapeId b, void*);
@@ -2011,8 +2013,10 @@ void                    floatTest_f();    // vr_box3d_float_test (vr_box3d_float
 void                    floatTestFrame(); // (its next phase, each server frame)
 void                    unsupported_f();  // vr_physics_unsupported (vr_box3d_floattest.cpp)
 #ifndef QVR_NO_TESTS
-void doorTest_f();    // vr_box3d_door_test (vr_box3d_doortest.cpp)
-void doorTestFrame(); // (its next phase, each server frame)
+void doorTest_f();      // vr_box3d_door_test (vr_box3d_doortest.cpp)
+void doorTestFrame();   // (its next phase, each server frame)
+void bodiesTest_f();    // vr_physbugs_bodies_test (vr_box3d_bodiestest.cpp)
+void bodiesTestFrame(); // (its case under way, each server frame)
 #endif
 void                   ledgeStompFrame();     // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
 void                   ledgeBreakTest_f();    // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
