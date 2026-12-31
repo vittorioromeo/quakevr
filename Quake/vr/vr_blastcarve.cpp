@@ -33,6 +33,7 @@
 #include "vr_carveislands.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_carve_budget.hpp"
+#include "vr_carve_ahead.hpp"
 #include "vr_profile.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
@@ -126,15 +127,39 @@ struct Request
     double queuedTime;
 };
 
+// Isolated regions can be solved from the promotion's ordered pieces without reading the live
+// registry on the pool. Check both predicted inputs against the ordinary gathers before adoption.
+struct Forecast : geomod::Preview
+{
+    const Plan&           plan;
+    MergeWork             first, settled;
+    za::Vector<MergeItem> initial, mergedPieces;
+    za::Vector<int>       freeIds;
+    bool                  solved{};
+    explicit Forecast(const Plan& p) : plan{p}
+    {
+    }
+    void capture(const glm::dvec3& lo, const glm::dvec3& hi) override;
+    void solve(const za::Vector<brushes::Brush>& pieces) override;
+    void solveRegion(const za::Vector<brushes::Brush>& pieces);
+};
+
 // Only the active job needs scratch storage and a stable address for its worker.
 struct Pending : Request
 {
-    Step               step{Step::Stage};
-    bool               small{true}; // set before the merge worker starts
-    char               rubbleTexture[16]{};
-    MergeWork          merge;
-    deform::CutWork    cut;
-    jobs::Future<void> job; // the pool's part of the step under way (it holds pointers into this: never moved)
+    Step                    step{Step::Stage};
+    bool                    small{true}; // set before the merge worker starts
+    char                    rubbleTexture[16]{};
+    MergeWork               merge;
+    deform::CutWork         cut;
+    za::UniquePtr<Forecast> forecast;
+    bool                    predictedCut{};
+    jobs::Future<void>      job; // the pool's part of the step under way (it holds pointers into this: never moved)
+    ~Pending()
+    {
+        if (forecast && step == Step::Promote)
+            geomod::joinStage(forecast.get());
+    }
 };
 
 struct State
@@ -884,6 +909,146 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     });
 }
 
+void Forecast::capture(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    glm::dvec3 a{}, b{};
+    deform::shapeBounds(plan.shape, a, b);
+    first.lo = settled.lo = a - roundMargin;
+    first.hi = settled.hi = b + roundMargin;
+    za::Vector<int> ids;
+    cells::listIn(cells::brushIndex(), glm::vec3{first.lo - shellMargin}, glm::vec3{first.hi + shellMargin}, ids);
+    if (!ids.empty())
+        return;
+    carveislands::snapshot(first.lo - shellMargin, first.hi + shellMargin, settled.world);
+    settled.world.boxes.pushBack(lo);
+    settled.world.boxes.pushBack(hi);
+    settled.islandMax = vr_geomod_island_max.value;
+    for (int id = 1; id <= 4 * limit && freeIds.size() < limit; ++id)
+        if (!brushes::find(id))
+            freeIds.pushBack(id);
+}
+
+jobs::Site previewSite{"crater preview models"};
+
+void Forecast::solve(const za::Vector<brushes::Brush>& pieces)
+{
+    if (pieces.empty())
+        return;
+    // The models and their seed lighting are independent of the CSG. Join both branches before
+    // publishing the promotion result, including when a region was already occupied.
+    auto models = jobs::async([&]
+    {
+        built.resize(pieces.size());
+        jobs::parallelFor(previewSite,
+                          pieces.size(),
+                          1,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
+            for (za::SizeT i = begin; i < end; ++i)
+                build(pieces[i], built[i]);
+        });
+    });
+    solveRegion(pieces);
+    models.wait();
+}
+
+void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
+{
+    if (pieces.size() > freeIds.size())
+        return;
+    for (za::SizeT i = 0; i < pieces.size(); ++i)
+    {
+        MergeItem it;
+        it.b     = pieces[i];
+        it.b.id  = freeIds[i];
+        it.b.rev = 1;
+        if (!brushes::bounds(it.b, it.lo, it.hi))
+            return;
+        first.near.pushBack(ZA_MOVE(it));
+    }
+    initial = first.near;
+    mergeSolve(first);
+    first.built.resize(first.near.size());
+    // A swap reuses the lowest available ids. The next gather is in registry order.
+    za::Vector<int> holes = first.gone;
+    za::quickSort(holes.begin(), holes.end(), [](int a, int b) { return a < b; });
+    za::SizeT next = 0;
+    for (za::SizeT i = 0; i < first.near.size(); ++i)
+    {
+        const MergeItem& it = first.near[i];
+        if (!it.alive)
+            continue;
+        MergeItem copy;
+        copy.b  = it.b;
+        copy.lo = it.lo;
+        copy.hi = it.hi;
+        if (it.changed)
+        {
+            if (next >= holes.size())
+                return;
+            copy.b.id = holes[next++];
+        }
+        settled.near.pushBack(ZA_MOVE(copy));
+    }
+    za::quickSort(settled.near.begin(), settled.near.end(), [](const MergeItem& a, const MergeItem& b) {
+        return a.b.id < b.b.id;
+    });
+    mergedPieces          = settled.near;
+    auto            grown = jobs::async([&]
+    {
+        jobs::parallelFor(previewSite,
+                          first.near.size(),
+                          1,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
+            for (za::SizeT i = begin; i < end; ++i)
+                if (first.near[i].alive && first.near[i].changed)
+                    build(first.near[i].b, first.built[i]);
+        });
+    });
+    deform::CutWork cut{};
+    for (const auto& it : mergedPieces)
+        if (!geomod::isUncarvable(it.b.group) && deform::cutReaches(plan.shape, it.lo, it.hi))
+            cut.chunks.pushBack(it.b);
+    settled.textures = textures;
+    deform::cutSolve(plan.facets, cut);
+    settleSolve(plan.facets, cut, settled);
+    jobs::parallelFor(previewSite,
+                      settled.outMade.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+            view->prepareLayout(input, settled.outMade[i], settled.outBuilt[i]);
+    });
+    grown.wait();
+    solved = true;
+}
+
+bool sameInputs(const MergeWork& actual, const za::Vector<MergeItem>& expected)
+{
+    if (actual.near.size() != expected.size() || !actual.beyond.empty())
+        return false;
+    for (za::SizeT i = 0; i < expected.size(); ++i)
+    {
+        const auto& a = actual.near[i];
+        const auto& b = expected[i];
+        if (a.b.id != b.b.id || a.b.kind != b.b.kind || a.b.group != b.b.group || a.lo != b.lo || a.hi != b.hi ||
+            a.b.faces.size() != b.b.faces.size())
+            return false;
+        for (za::SizeT k = 0; k < b.b.faces.size(); ++k)
+        {
+            const auto& x = a.b.faces[k];
+            const auto& y = b.b.faces[k];
+            if (x.normal != y.normal || x.dist != y.dist || x.uAxis != y.uAxis || x.vAxis != y.vAxis ||
+                x.scaleU != y.scaleU || x.scaleV != y.scaleV || x.uOffset != y.uOffset || x.vOffset != y.vOffset ||
+                x.rotation != y.rotation || Q_strcmp(x.texture, y.texture))
+                return false;
+        }
+    }
+    return true;
+}
+
 // The settled cut's lists set in the cut's swap (gathered and solved again first, here, if a brush changed since the
 // gather); false: refused, the pieces would not fit (said).
 bool settleSwap(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, deform::CutWork& c, MergeWork& m)
@@ -1062,6 +1227,17 @@ void startMerge(Pending& job, int pieces)
     mergeGather(lo - 16.0, hi + 16.0, job.merge);
     job.small    = pieces <= carve::smallBatch && job.merge.near.size() <= carve::smallBatch;
     MergeWork* w = &job.merge;
+    if (job.forecast && job.forecast->solved && job.forecast->current() && sameInputs(*w, job.forecast->initial))
+    {
+        auto& f   = job.forecast->first;
+        w->near   = ZA_MOVE(f.near);
+        w->gone   = ZA_MOVE(f.gone);
+        w->built  = ZA_MOVE(f.built);
+        w->fewer  = f.fewer;
+        job.small = true;
+        return;
+    }
+    job.forecast = {};
     job.job      = jobs::async([w]
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
@@ -1085,8 +1261,37 @@ void startCut(Pending& job)
         QVR_CARVE_PERF(Merge);
         settleGather(job.p.shape, job.cut, job.merge);
     }
-    deform::CutWork*                      w      = &job.cut;
-    MergeWork*                            m      = &job.merge;
+    deform::CutWork* w = &job.cut;
+    MergeWork*       m = &job.merge;
+    if (job.forecast && job.forecast->current() && sameInputs(*m, job.forecast->mergedPieces))
+    {
+        auto&     f       = job.forecast->settled;
+        za::SizeT at      = 0;
+        bool      matches = true;
+        for (const auto& it : m->near)
+        {
+            if (!geomod::isUncarvable(it.b.group) && deform::cutReaches(job.p.shape, it.lo, it.hi))
+            {
+                matches = matches && at < w->chunks.size() && w->chunks[at].id == it.b.id;
+                ++at;
+            }
+        }
+        if (matches && at == w->chunks.size() && m->world.model == f.world.model && m->world.boxes == f.world.boxes &&
+            m->islandMax == f.islandMax)
+        {
+            m->outRemove     = ZA_MOVE(f.outRemove);
+            m->outMade       = ZA_MOVE(f.outMade);
+            m->outBuilt      = ZA_MOVE(f.outBuilt);
+            m->islandBits    = ZA_MOVE(f.islandBits);
+            m->islandNotes   = ZA_MOVE(f.islandNotes);
+            m->islands       = f.islands;
+            m->islandsLeft   = f.islandsLeft;
+            m->chunks        = f.chunks;
+            m->fewer         = f.fewer;
+            job.predictedCut = true;
+            return;
+        }
+    }
     const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
     job.job                                      = jobs::async([w, m, facets]
     {
@@ -1121,7 +1326,9 @@ bool step(Pending& job, double until)
             QVR_CARVE_PERF(Promote);
             glm::dvec3 lo{}, hi{};
             deform::promoteBox(job.p.shape, lo, hi);
-            if (!hull::carvedWorldModel() || !geomod::stage(lo, hi))
+            if (until > 0.0)
+                job.forecast = za::makeUnique<Forecast>(job.p);
+            if (!hull::carvedWorldModel() || !geomod::stage(lo, hi, job.forecast.get()))
             {
                 ++state.stats.refused; // (said on the console)
                 return true;
@@ -1591,10 +1798,11 @@ void serverFrame()
         const double until  = state.active->rubble && state.active->small ? deadline : 0.0;
         if (!step(*state.active, until))
         {
-            // Only follow a transition to a new, small job. Never retry a stalled step. Give the
-            // cut and settle worker the rest of the frame, and leave rubble for after the hole.
+            // Only follow transitions to small or already solved work. Never retry a stalled
+            // step or wait on a new cut here. Leave rubble for after the hole.
             if (state.active->small && state.active->step != before &&
-                (state.active->step == Step::Promote || state.active->step == Step::Merge) &&
+                (state.active->step == Step::Promote || state.active->step == Step::Merge ||
+                 (state.active->step == Step::Cut && state.active->predictedCut)) &&
                 until > Sys_DoubleTime() + 0.00006)
             {
                 continue;

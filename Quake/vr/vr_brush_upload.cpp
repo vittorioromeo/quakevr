@@ -125,15 +125,14 @@ mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
 
 // A brush's faces as its light sees them (world space): each surface's plane, polygon and texture axes, in the
 // surfaces' order (the model's: the faces with area).
-void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
+void litFaces(const Brush& brush, const Built& b, za::Vector<brushlight::Face>& out)
 {
     out.clear();
-    const Built& b = *e.built;
     out.reserve(b.surfaces.size());
     for (za::SizeT k = 0; k < b.surfaces.size(); k++)
     {
         const msurface_t& s = b.surfaces[k];
-        const Face&       f = e.brush.faces[static_cast<za::SizeT>(b.surfaceFace[k])];
+        const Face&       f = brush.faces[static_cast<za::SizeT>(b.surfaceFace[k])];
         brushlight::Face  lf;
         lf.normal = f.normal;
         lf.dist   = f.dist;
@@ -149,6 +148,11 @@ void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
         lf.t = glm::dvec4{f.vAxis / (f.scaleV != 0.0 ? f.scaleV : 1.0), f.vOffset};
         out.pushBack(ZA_MOVE(lf));
     }
+}
+
+void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
+{
+    litFaces(e.brush, *e.built, out);
 }
 
 void queueRebake(const Entry& e)
@@ -178,12 +182,45 @@ bool layFromWorld(Entry& e)
 
 // A brush's light laid out and lit flat, computed only (reads its model, the world and its lights: any thread, the
 // job pool's in frame(); geomodperf2: 2-5 ms a crater's frame on the main thread before).
-struct LaidLight
+unsigned layoutGeneration{}; // main thread, invalidates seeds even if a map address is reused
+void     captureLayout(LayoutInput& in)
 {
-    za::Vector<brushlight::Face> faces;
-    za::Vector<brushlight::Map>  maps;
-    brushlight::Texels           texels;
-};
+    brushlight::prepare();
+    in.world            = brushview::drawMap();
+    in.styles           = brushlight::styleLevels();
+    in.shade            = vr_brush_shade.value;
+    in.bedrock          = brushlight::groupShade(geomod::bedrockGroup);
+    in.luxel            = vr_brush_luxel.value;
+    in.worldChanges     = worldrelight::changes();
+    in.layoutGeneration = layoutGeneration;
+}
+
+bool currentLayout(const LayoutInput& in)
+{
+    if (in.layoutGeneration != layoutGeneration || in.world != brushview::drawMap() ||
+        in.shade != vr_brush_shade.value || in.luxel != vr_brush_luxel.value ||
+        in.bedrock != brushlight::groupShade(geomod::bedrockGroup) || in.worldChanges != worldrelight::changes())
+        return false;
+    const auto now = brushlight::styleLevels();
+    for (int i = 0; i < MAX_LIGHTSTYLES; ++i)
+        if (in.styles.level[i] != now.level[i])
+            return false;
+    return true;
+}
+
+void prepareLayout(const LayoutInput& in, const Brush& b, Prebuilt& pre)
+{
+    if (!pre.built || pre.built->surfaces.empty())
+    {
+        return;
+    }
+    auto  light = za::makeUnique<LaidLight>();
+    auto& out   = *light;
+    litFaces(b, *pre.built, out.faces);
+    brushlight::layout(out.faces, out.maps, in.luxel);
+    brushlight::seed(in.world, out.faces, out.maps, in.styles, in.shade, b.group == geomod::bedrockGroup ? in.bedrock : 1.0, out.texels);
+    pre.light = light.release();
+}
 
 void layOut(const Entry& e, LaidLight& out)
 {
@@ -352,6 +389,8 @@ void postLayouts(const za::Vector<Entry*>& lay)
 // The job waited for and its results dropped (a world going: the map's lights and the brushes with it).
 void dropLayouts()
 {
+    geomod::joinStage();
+    ++layoutGeneration;
     if (layJob.job.valid())
     {
         layJob.job.wait();
@@ -418,12 +457,15 @@ void postHiddenLayouts(double until)
         return;
     }
     QVR_CARVE_PERF(Light);
-    za::Vector<Entry*> later;
+    za::Vector<Entry*> later, ready;
     forEachLive([&](Entry& e)
     {
-        if (!shown(e) && e.dirty && e.layKey == 0 && needsLight(e) && !layFromWorld(e))
+        if (!shown(e) && e.dirty && e.layKey == 0)
         {
-            later.pushBack(&e);
+            if (needsLight(e) && !layFromWorld(e))
+                later.pushBack(&e);
+            else if (until > 0.0)
+                ready.pushBack(&e);
         }
     });
     if (!later.empty())
@@ -432,23 +474,24 @@ void postHiddenLayouts(double until)
         if (later.size() <= carve::smallBatch && until > Sys_DoubleTime() && carve::ready(layJob.job, until) &&
             takeLayouts(false))
         {
-            // Only our freshly posted hidden slots. Leave anything that did not fit dirty for writeSlots.
-            R_LightPagesHold();
             for (Entry* e : later)
-            {
-                if (Sys_DoubleTime() >= until)
-                {
-                    break;
-                }
-                if (e->dirty && !needsLight(*e))
-                {
-                    e->dirty = false;
-                    upload(e->slot, e);
-                }
-            }
-            R_LightPagesRelease();
+                ready.pushBack(e);
         }
     }
+    if (ready.empty())
+        return;
+    R_LightPagesHold();
+    for (Entry* e : ready)
+    {
+        if (Sys_DoubleTime() >= until)
+            break;
+        if (e->dirty && !needsLight(*e))
+        {
+            e->dirty = false;
+            upload(e->slot, e);
+        }
+    }
+    R_LightPagesRelease();
 }
 
 // The slots of the brushes made or changed written (brushes::updateView; `settle`: all of them now, the pool's layouts
@@ -1129,6 +1172,7 @@ void bakeFades()
 } // namespace
 void syncLayouts()
 {
+    geomod::joinStage();
     // Finish, rather than discard, the queued work if this is a listen client.
     if (layJob.job.valid())
         layJob.job.wait();
@@ -1222,6 +1266,9 @@ void updateView()
     writeSlots(all, false);
     finishUpload();
     bakeFades();
+    // The promotion worker can still be sampling the world's light. Defer the next write, never wait here.
+    if (geomod::previewRunning())
+        return;
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
     // (geomodrelight: the world's own light round the craters, the bake stopped; geomodrelight2: started after the
     // queueing, whose cancels stop every slice, so its slices run beside the bake's until the next frame's sync)
@@ -1457,7 +1504,15 @@ void registerUploads(const SurfaceView& surfaces)
             [](detail::Entry& e) { upload(e.slot, &e); },
             writeSlots,
             writeNow,
-            postHiddenLayouts});
+            postHiddenLayouts,
+            captureLayout,
+            currentLayout,
+            prepareLayout,
+            [](detail::Entry& e, detail::LaidLight& light)
+    {
+        if (!layFromWorld(e))
+            applyLight(e, ZA_MOVE(light));
+    }});
     Cmd_AddCommand("vr_brush_light", light_f);
     Cmd_AddCommand("vr_brush_lights", lights_f);
     Cmd_AddCommand("vr_brush_rebake", rebake_f);

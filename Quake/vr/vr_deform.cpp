@@ -541,6 +541,11 @@ int carve(const Carve& s, int detail, int& piecesOut)
 
 } // namespace
 
+bool cutReaches(const Carve& s, const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    return reaches(s, lo, hi);
+}
+
 void cutGather(const Carve& s, CutWork& w)
 {
     // The chunks to work on, collected first (copies: the solve may run on the pool, the frames going on).

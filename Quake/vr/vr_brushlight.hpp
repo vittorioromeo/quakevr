@@ -91,6 +91,7 @@ struct Texels
 // The faces' maps laid out in the rectangle: their luxels vr_brush_luxel texture units apart (doubled until they all
 // fit), each face's styles those of the map's lights that may reach it (0 first, up to four).
 void layout(const za::Vector<Face>& faces, za::Vector<Map>& out);
+void layout(const za::Vector<Face>& faces, za::Vector<Map>& out, double luxel);
 // The map's lights read now (main thread): layout and flatLight may then run on the job pool (vr_brushes.cpp frame).
 void prepare();
 // The maps (their sizes and styles as they are) placed in the rectangle on shelves, the tallest first; false: no room.

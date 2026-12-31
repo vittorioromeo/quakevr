@@ -37,6 +37,8 @@
 #include "vr_brushes_internal.hpp" // (geomodsquares: Winding, clipWinding: a face's area shared with a world surface)
 #include "vr_carveperf.hpp"
 #include "vr_carve_budget.hpp"
+#include "vr_carve_ahead.hpp"
+#include "vr_brush_runtime.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
@@ -746,6 +748,7 @@ void startClassify()
     {
         return; // (worldSolidCount: the world's brushes built here, on the main thread, before the job reads them)
     }
+    (void)brushes::defaultTexture(); // Build the map's texture cache before the first explosion.
     preparing.job = jobs::async([]
     {
         Kinds k    = classifyWorld();
@@ -1740,6 +1743,7 @@ jobs::Site promoteSite{"geomod promote"}; // seat-shared: a parallelFor site (vr
 // a frame, then shown with the box applied at once.
 struct Staged
 {
+    Preview*                               preview{};
     glm::dvec3                             lo{0.0}, hi{0.0};
     za::Vector<int>                        met;
     za::Vector<za::Vector<brushes::Brush>> each; // [met]: its pieces (the job's)
@@ -1764,13 +1768,24 @@ void prepare()
     startClassify();
 }
 
-void joinHullReaders()
+bool previewRunning()
 {
-    // Both jobs borrow the current map. Keep their results available for normal adoption.
+    return staged.preview && staged.job.valid() && !staged.job.ready();
+}
+
+void joinStage(Preview* retiring)
+{
     if (staged.job.valid())
     {
         staged.job.wait();
     }
+    if (retiring && staged.preview == retiring)
+        staged.preview = nullptr;
+}
+
+void joinHullReaders()
+{
+    joinStage();
     if (preparing.job.valid())
     {
         preparing.job.wait(); // (its result stays for adopt, or the reset drops it)
@@ -1788,7 +1803,7 @@ bool classified()
     return preparing.job.valid() || !state.kind.empty();
 }
 
-bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
+bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
 {
     QVR_PROFILE("crater stage");
     cancelStaged(true);
@@ -1835,6 +1850,28 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     boxes.pushBack(lo);
     boxes.pushBack(hi);
     hull::postCarved(promoted, boxes);
+    // Tiny promotions often finish on the impact tick already. Bound both the snapshot and
+    // the speculative work on more crowded walls, including zones which split a brush many ways.
+    if (preview && g.met.size() > 4 && g.met.size() <= Preview::limit && nearSurfaces.list.size() <= 1024)
+    {
+        preview->view         = brushview::current();
+        const auto* materials = brushes::materialView();
+        if (preview->view && preview->view->drawingMap() && (!materials || materials->dark().empty()))
+        {
+            preview->view->captureLayout(preview->input);
+            brushes::noteTexture(g.rockTex, preview->textures);
+            for (const Surf& u : nearSurfaces.list)
+            {
+                const char* name   = texOf(*u.s)->name;
+                const auto  before = preview->textures.items.size();
+                brushes::noteTexture(name, preview->textures);
+                if (before != preview->textures.items.size())
+                    brushes::noteTexture(insideTexture(name), preview->textures);
+            }
+            g.preview = preview;
+            preview->capture(lo, hi);
+        }
+    }
     // geomodperf2: each world brush's pieces made on the job pool (pure data: the world's brushes and surfaces, the
     // boxes; each brush's own list), then taken in the brushes' order: the same pieces whatever ran where. geomodperf3:
     // the whole of it a job of its own, the frames going on meanwhile (advance polls it).
@@ -1852,6 +1889,12 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
                 j.rocks[k] = piecesOf(j.met[k], j.lo, j.hi, j.rockTex, j.each[k]);
             }
         });
+        for (auto& list : j.each)
+            for (auto& piece : list)
+                j.made.pushBack(ZA_MOVE(piece));
+        j.each.clear();
+        if (j.preview && j.made.size() <= Preview::limit)
+            j.preview->solve(j.made);
     });
     g.ms  = (Sys_DoubleTime() - t0) * 1000.0;
     return true;
@@ -1867,7 +1910,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
     }
     if (g.job.valid())
     {
-        if (budgetMs < 1e9 && !carve::ready(g.job, g.met.size() <= carve::smallBatch ? until : 0.0))
+        if (budgetMs < 1e9 && !carve::ready(g.job, !g.preview && g.met.size() <= carve::smallBatch ? until : 0.0))
         {
             return false; // (the pool still on it: the next frame)
         }
@@ -1877,16 +1920,17 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
         for (za::SizeT k = 0; k < g.met.size(); ++k)
         {
             g.bedrock += g.rocks[k];
-            for (brushes::Brush& piece : g.each[k])
-            {
-                g.made.pushBack(ZA_MOVE(piece));
-            }
         }
-        g.each.clear();
         g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
     }
     const double t0 = Sys_DoubleTime();
-    if (g.met.size() > carve::smallBatch)
+    if (g.preview && !g.preview->current())
+    {
+        g.preview->built.clear();
+        g.preview->view = nullptr;
+        g.preview       = nullptr;
+    }
+    if (g.met.size() > carve::smallBatch && (!g.preview || g.preview->built.empty()))
     {
         until = 0.0;
     }
@@ -1905,7 +1949,8 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
     // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_budget_mb).
     while (g.next < g.made.size())
     {
-        const int id = brushes::create(g.made[g.next], 0, true);
+        auto*     pre = g.preview && g.next < g.preview->built.size() ? &g.preview->built[g.next] : nullptr;
+        const int id  = brushes::detail::installBrush(g.made[g.next], 0, true, 0, pre);
         if (id == 0)
         {
             Con_Printf("geomod: not carved: the world's %d pieces there did not fit (vr_brush_budget_mb)\n",

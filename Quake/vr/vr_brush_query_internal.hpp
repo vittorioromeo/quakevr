@@ -42,6 +42,20 @@ struct SlotPart
     }
 };
 
+struct LayoutInput
+{
+    const qmodel_t*         world{};
+    brushlight::StyleLevels styles{};
+    double                  shade{}, bedrock{}, luxel{};
+    unsigned                worldChanges{}, layoutGeneration{};
+};
+struct LaidLight
+{
+    za::Vector<brushlight::Face> faces;
+    za::Vector<brushlight::Map>  maps;
+    brushlight::Texels           texels;
+};
+
 struct Entry
 {
     Brush                brush;

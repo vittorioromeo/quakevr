@@ -102,9 +102,10 @@ struct CutWork
     brushes::Swap                             swap; // the chunks removed, the pieces made (cutSwap's)
     bool                                      swapSet{false};
 };
-void cutGather(const Carve& s, CutWork& w);
-void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild = false);
-int  cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
+void               cutGather(const Carve& s, CutWork& w);
+[[nodiscard]] bool cutReaches(const Carve& s, const glm::dvec3& lo, const glm::dvec3& hi);
+void               cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild = false);
+int                cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
 // geomodquest: cutApply in two parts, the pieces prepared between them (brushes::swapBegin, swapPrepare): cutSwap sets
 // the swap (false: refused, the pieces would not fit: said), cutCommit makes it (gathered, solved and set again first
 // if a brush changed since; piecesOut -1: refused then) and returns the chunks cut.

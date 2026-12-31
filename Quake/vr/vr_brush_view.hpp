@@ -6,12 +6,16 @@ struct qmodel_s;
 namespace qvr::brushes
 {
 struct ReserveStats;
-}
+struct Brush;
+class Prebuilt;
+} // namespace qvr::brushes
 namespace qvr::brushes::detail
 {
 struct Entry;
 struct Group;
 struct Built;
+struct LayoutInput;
+struct LaidLight;
 constexpr int slotRest = 4;
 int           slotBytes(bool lux);
 int           slotBudget(bool lux);
@@ -64,6 +68,10 @@ struct Uploads
     void (*writeSlots)(bool all, bool settle);
     void (*writeNow)(const za::Vector<brushes::detail::Entry*>& list);
     void (*startHiddenLayouts)(double until);
+    void (*captureLayout)(brushes::detail::LayoutInput&);
+    bool (*currentLayout)(const brushes::detail::LayoutInput&);
+    void (*prepareLayout)(const brushes::detail::LayoutInput&, const brushes::Brush&, brushes::Prebuilt&);
+    void (*useLayout)(brushes::detail::Entry&, brushes::detail::LaidLight&);
 };
 void            attach(const Uploads& uploads);
 void            registerUploads(const SurfaceView& surfaces);

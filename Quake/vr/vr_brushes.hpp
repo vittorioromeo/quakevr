@@ -198,20 +198,23 @@ namespace detail
 {
 struct Built;
 struct GroupsAhead;
+struct LaidLight;
 } // namespace detail
 class Prebuilt
 {
 public:
     Prebuilt() = default;
     ~Prebuilt();
-    Prebuilt(Prebuilt&& o) noexcept : built{o.built}
+    Prebuilt(Prebuilt&& o) noexcept : light{o.light}, built{o.built}
     {
         o.built = nullptr;
+        o.light = nullptr;
     }
     Prebuilt& operator=(Prebuilt&& o) noexcept;
-    Prebuilt(const Prebuilt&)                 = delete;
-    Prebuilt&      operator=(const Prebuilt&) = delete;
-    detail::Built* built{nullptr}; // (owned; null: none)
+    Prebuilt(const Prebuilt&)                     = delete;
+    Prebuilt&          operator=(const Prebuilt&) = delete;
+    detail::LaidLight* light{nullptr}; // optional seed for this build
+    detail::Built*     built{nullptr}; // (owned; null: none)
 };
 // The brush's model, as the main thread would build it (any thread: pure data and the table).
 [[nodiscard]] Prebuilt prebuild(const Brush& b, const TextureTable& t);

@@ -478,6 +478,79 @@ screenshots matched byte for byte, including the lightmap view after a reload. T
 checks the saved scorch, keeps the first three saves at full speed and uses a 0.2 ms preparation
 budget for frames 3–6 to keep a carve pending.
 
+### Preparing complex rocket impacts on the worker pool (2026-12-31)
+
+The first wall on vrstart touches 43 world brushes. Previously the server took the promotion,
+merge, cut and lighting results on separate ticks. Now the promotion job can also build the
+models and seed lighting in parallel with the existing merge, cut, settle and island solvers.
+The server still gathers and commits each stage in order. It only uses the prepared solution
+when the ordered inputs match, including face geometry and materials, brush IDs, bounds,
+cut candidates and the island snapshot. Each swap keeps its edit-serial check. A changed
+light configuration or an invalidated map drops the prepared work. The server still owns
+collision, visibility, network records, saves and rubble. There is no temporary visual hole.
+
+This applies with the previous path's budget and local renderer, for 5–64 source brushes,
+up to 1,024 nearby surfaces and at most 64 promoted pieces. Existing brushes nearby can
+prevent the speculative solve. Larger jobs use the staged path. The promotion job is polled
+without a spin wait when preparing a preview. Ready uploads and commits share the same soft
+deadline. The pool timer counts the continuation within promotion, so zero separate merge,
+cut or layout jobs need not mean zero work.
+
+Release mock against `32699131e8`, ten paired runs in five ABBA blocks, plus twelve fresh
+vrstart singles per build in a separate ABBA block. Default budgets, fixed frames, 256-pixel
+mock eyes, `vr_mock_fast 1`. The timer starts at enqueue and ends at the first host frame end
+with the hole committed and no pending group commands. The impact tick counts as one.
+This excludes rocket flight, networking and headset presentation. Values are medians, in ms
+except for ticks. The last column is the median of each run's worst carve time.
+
+| Workload | First hole before / after | Last hole | Ticks to last hole | Peak carve |
+|---|---:|---:|---:|---:|
+| vrstart, one rocket (22 pairs) | 33.25 / 10.41 | 33.25 / 10.41 | 7 / 2 | 1.00 / 0.85 |
+| vrstart, three rockets | 29.56 / 9.46 | 118.30 / 94.05 | 22.5 / 18 | 1.20 / 1.34 |
+| e1m1, one rocket | 4.61 / 5.05 | 4.61 / 5.05 | 2 / 2 | 0.85 / 0.83 |
+| e1m1, ten rockets | 11.14 / 10.04 | 154.55 / 146.84 | 35 / 35 | 1.00 / 0.98 |
+
+The standard vrstart rocket took two ticks 20 times, three once and five once. Previously
+21 took seven and one took nine. Whole-frame CPU p99 across its carve frames was 6.66 / 6.78 ms,
+peak 14.65 / 9.03 ms. Two of 1,722 baseline frames and none of 1,588 optimized frames exceeded
+11.1 ms. The worst carve time across these singles dropped from 1.54 to 1.11 ms.
+
+Across all four workloads, whole-frame CPU p99 in the retained frame histories was 7.14 / 6.82 ms.
+The history holds 256 carve frames and dropped 22 / 15 early frames in the first triple pair.
+The full logs include two long stalls in the first pair of runs. The baseline recorded 388 ms
+after the single hole appeared (387 ms in screen), the new build 423 ms during the triple
+(418 ms in screen, 3 ms in movement and server, worst carve 1.62 ms). Both remain in the
+measurements where applicable. Neither stall repeated. The mock cannot rule out display spikes.
+
+Three separate passes at 12 vrstart walls with `vr_geomodx_test blastat` made 11 holes on
+both builds each time. Wall 1 produced no carve on either build. Taking the median time per
+wall and then across walls gives 35.03 / 24.66 ms. The last two passes also recorded host
+frame numbers from the blast through the final cut, inclusive. There were no extra frames
+waiting for group commands. Five walls took two frames in both passes. Wall 5 split 13 source
+brushes into 82 pieces before merging, exceeded the preparation limit and was slower overall.
+
+| Wall | Final brushes | Median ms before / after | Frames before / after |
+|---|---:|---:|---:|
+| 0 | 26 | 33.99 / 11.04 | 7 / 2 |
+| 2 | 87 | 41.17 / 38.06 | 8 / 7–8 |
+| 3 | 25 | 30.48 / 10.85 | 6 / 2 |
+| 4 | 69 | 41.09 / 24.83 | 8 / 4–5 |
+| 5 | 39 | 36.91 / 42.52 | 7–10 / 10 |
+| 6 | 69 | 35.03 / 24.66 | 7 / 4 |
+| 7 | 79 | 45.16 / 28.89 | 10 / 5 |
+| 8 | 174 | 76.08 / 71.34 | 13 / 12–13 |
+| 9 | 20 | 29.01 / 8.60 | 6–7 / 2 |
+| 10 | 14 | 30.37 / 8.73 | 6 / 2 |
+| 11 | 22 | 20.79 / 9.21 | 5 / 2 |
+
+All timed rocket hashes matched. The wall sweep also matched server hashes and saved brush
+and carve records byte for byte. Separate runs without the timer matched these records for
+all four timed workloads, the model light grid, world and brush light hashes and the face light
+checks. Rebaking all 351 brushes changed none. Two settled fixed-camera vrstart captures
+matched pixel for pixel with weather, particles and dynamic lights disabled. The save regression
+compares a staged vrstart reference with the same rocket saved at impact and reloaded.
+The three uninstrumented vrstart rocket runs went from seven ticks to two every time.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

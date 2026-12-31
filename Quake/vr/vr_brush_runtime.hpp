@@ -10,6 +10,7 @@ struct Uploads;
 namespace qvr::brushes
 {
 struct Brush;
+class Prebuilt;
 namespace detail
 {
 struct Entry;
@@ -25,9 +26,9 @@ struct Authority
 #if !defined(QVR_CLIENT_TU)
 [[nodiscard]] bool groupable(const Brush& brush);
 void               attachAuthority(const Authority& callbacks);
-void               rebuild(Entry& e, bool empty, bool texturesOnly = false);
+void               rebuild(Entry& e, bool empty, bool texturesOnly = false, Prebuilt* pre = nullptr);
 bool               placeEntity(Entry& e);
-int                installBrush(const Brush& brush, int wantId, bool hidden, int adopt);
+int                installBrush(const Brush& brush, int wantId, bool hidden, int adopt, Prebuilt* pre = nullptr);
 #endif
 } // namespace detail
 } // namespace qvr::brushes

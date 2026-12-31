@@ -421,7 +421,7 @@ void detail::attachAuthority(const Authority& callbacks)
     registry.authority.attach(callbacks);
 }
 
-void detail::rebuild(Entry& e, bool empty, bool texturesOnly)
+void detail::rebuild(Entry& e, bool empty, bool texturesOnly, Prebuilt* pre)
 {
     syncLighting(); // (the bake on the pool reads the brushes' models: stopped first)
     aheadWait();    // (carvefast4: ... and a swap's groups being merged there)
@@ -432,7 +432,12 @@ void detail::rebuild(Entry& e, bool empty, bool texturesOnly)
         oldHi = e.built->origin + e.built->maxs;
     }
     e.retired = ZA_MOVE(e.built);
-    if (!empty) // Removal already uses the empty model and clears the upload slot for a null build.
+    if (pre && pre->built)
+    {
+        e.built    = za::UniquePtr<Built>{pre->built};
+        pre->built = nullptr;
+    }
+    else if (!empty) // Removal already uses the empty model and clears the upload slot for a null build.
     {
         e.built = za::makeUnique<Built>();
         build(&e.brush, *e.built, groupable(e.brush));
@@ -939,6 +944,10 @@ namespace
     }
     e->revision = ++registry.stagedRevisions; // (editSerial unchanged: nothing made yet)
     e->dirty    = true;
+    if (pre && pre->light && drawing())
+    {
+        uploads.get()->useLayout(*e, *pre->light);
+    }
     za::U32 key = ++registry.nextStagedKey;
     if (key == 0)
     {
@@ -1030,7 +1039,7 @@ int create(const Brush& b, int wantId, bool hidden)
     return detail::installBrush(b, wantId, hidden, 0);
 }
 
-int detail::installBrush(const Brush& b, int wantId, bool hidden, int adopt)
+int detail::installBrush(const Brush& b, int wantId, bool hidden, int adopt, Prebuilt* pre)
 {
     QVR_CARVE_PERF(Create);
     if (!canMake())
@@ -1085,7 +1094,7 @@ int detail::installBrush(const Brush& b, int wantId, bool hidden, int adopt)
         liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
-    rebuild(e, false);
+    rebuild(e, false, false, pre);
     if (!placeEntity(e))
     {
         freeSlot(e.slot);
@@ -1093,8 +1102,15 @@ int detail::installBrush(const Brush& b, int wantId, bool hidden, int adopt)
         liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
+    if (pre && pre->light && drawing())
+    {
+        uploads.get()->useLayout(e, *pre->light);
+    }
     if (const auto* server = authority())
-        server->made(e.brush, nullptr, nullptr);
+    {
+        const bool bounded = pre && e.built && e.built->worldSpace && !e.built->surfaces.empty();
+        server->made(e.brush, bounded ? &e.built->mins : nullptr, bounded ? &e.built->maxs : nullptr);
+    }
     if (registry.journal)
     {
         registry.journal->made.pushBack(e.brush);
@@ -1269,14 +1285,18 @@ Swap::~Swap()
 
 Prebuilt::~Prebuilt()
 {
-    const za::UniquePtr<Built> gone{built};
+    const za::UniquePtr<LaidLight> seed{light};
+    const za::UniquePtr<Built>     gone{built};
 }
 
 Prebuilt& Prebuilt::operator=(Prebuilt&& o) noexcept
 {
     if (this != &o)
     {
-        const za::UniquePtr<Built> gone{built};
+        const za::UniquePtr<Built>     gone{built};
+        const za::UniquePtr<LaidLight> seed{light};
+        light   = o.light;
+        o.light = nullptr;
         built   = o.built;
         o.built = nullptr;
     }
@@ -1596,7 +1616,9 @@ bool swapPrepare(Swap& s, double budgetMs, double until)
     }
     const double t0 = Sys_DoubleTime();
     budgetMs        = carve::remaining(budgetMs, until, t0);
-    if (s.made.size() > carve::smallBatch)
+    // Large swaps normally leave the uploads to the renderer. A prelit batch can write
+    // already ready slots immediately, still bounded by the same deadline.
+    if (s.made.size() > carve::smallBatch && (s.built.empty() || !s.built[0].light))
     {
         until = 0.0;
     }

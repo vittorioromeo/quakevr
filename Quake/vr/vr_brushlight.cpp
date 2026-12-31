@@ -1738,6 +1738,11 @@ void prepare()
 
 void layout(const za::Vector<Face>& faces, za::Vector<Map>& out)
 {
+    layout(faces, out, vr_brush_luxel.value);
+}
+
+void layout(const za::Vector<Face>& faces, za::Vector<Map>& out, double luxel)
+{
     const MapLights& m = mapLights;
     out.clear();
     out.resize(faces.size());
@@ -1757,7 +1762,7 @@ void layout(const za::Vector<Face>& faces, za::Vector<Map>& out)
         ranges.pushBack(r);
     }
     // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): a k/16 step: no drift that changes the count
-    for (double step = za::clamp(static_cast<double>(vr_brush_luxel.value), 2.0, 64.0); step <= 65536.0; step *= 2.0)
+    for (double step = za::clamp(luxel, 2.0, 64.0); step <= 65536.0; step *= 2.0)
     {
         for (za::SizeT k = 0; k < faces.size(); k++)
         {
