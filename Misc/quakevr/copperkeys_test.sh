@@ -36,7 +36,7 @@ one() { # <game> <lane> <campaign or -> <map>:<test>...
         -Script "$s;exec copperkeys_$name.cfg;ck1" \
         -Filter "^copperkeys|Ruleset:|ENGINE CRASH|Host_Error|SV_Error|exit=" > "$OUT/$name.log" 2>&1 &
 }
-one targets 1 - ancient:33 udob6:36
+one targets 1 - ancient:33 udob6:36 udob3:37
 one stock 2 - e1m1:33
 one shub 3 dwell d1m9:34 d2m6:34
 one exits 4 dwell d2m8:36 d1end:36

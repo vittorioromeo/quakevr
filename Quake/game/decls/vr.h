@@ -2824,7 +2824,10 @@ float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
 void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
 int VR_CU_PostHits (); // (its count: the systems test)
-void VR_CU_Intermission (float, float, game::Str); // (C++ only, no table line)
+void VR_CU_Intermission (float, float, game::Str); // (C++ only, no table line, as the next three)
+void VR_CU_ShareActivator ();
+bool VR_CU_MoreTargets (game::Ent);
+game::Ent VR_CU_PlayerBehind (game::Ent);
 void CU_WorldSpawn (game::Ent self);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();

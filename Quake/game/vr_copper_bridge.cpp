@@ -91,6 +91,41 @@ void VR_CU_Intermission (float stage, float until, game::Str nextMap)
 	G->nextmap = nextMap;
 }
 
+// Our entities fire Copper's, which read its activator (SUB_UseTargets; the other way: cu_SUB_UseNextTarget)
+void VR_CU_ShareActivator ()
+{
+	QCPP_VM ();
+	if (qc::CU_Rules () != 0.0f)
+	{
+		G->cu_activator = G->activator;
+	}
+}
+
+// In a Copper map an entity fires its target2, target3 and target4 too. Dwell's two bosses fire theirs themselves, one at
+// the end of each phase (dw_bosses.cpp).
+bool VR_CU_MoreTargets (Ent e)
+{
+	return qc::CU_Rules () && e->dw_mon != qk::DW_MON_D1BOSS && e->dw_mon != qk::DW_MON_D2BOSS &&
+	       (QCPP_SNE (e->cu_target2, game::Str {}) || QCPP_SNE (e->cu_target3, game::Str {}) ||
+	        QCPP_SNE (e->cu_target4, game::Str {}));
+}
+
+// Who a dead monster's targets are fired by in a Copper map (cu_monster_death_use): the player who killed it, or, killed by
+// another monster or the map, the one it fought before, or the nearest: what it wakes comes for a player.
+Ent VR_CU_PlayerBehind (Ent monster)
+{
+	QCPP_VM ();
+	if (QCPP_SEQ (E (monster->enemy)->classname, QS ("player")))
+	{
+		return monster->enemy;
+	}
+	if (QCPP_SEQ (E (monster->oldenemy)->classname, QS ("player")))
+	{
+		return monster->oldenemy;
+	}
+	return qc::cu_get_closest_client (monster);
+}
+
 // vr_copper_bridge.qc:46
 void CU_WorldSpawn (Ent self)
 {

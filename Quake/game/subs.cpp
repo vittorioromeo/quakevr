@@ -7,6 +7,7 @@
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
+#include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg.h"
 #include "gview/subs.h"
@@ -209,6 +210,10 @@ void SUB_UseTargets ()
 	int t;
 	// AD support: AD's entities it fires read AD's activator (vr_ad_bridge.qc)
 	qc::AD_ShareActivator ();
+	// (... and Copper's Copper's)
+	qc::VR_CU_ShareActivator ();
+	const Ent source = game::self ();
+	const bool more = qc::VR_CU_MoreTargets (source);
 	if (E (G->self)->delay != 0.0f)
 	{
 		t = bi::spawn ().ofs ();
@@ -219,6 +224,12 @@ void SUB_UseTargets ()
 		Ent (t).set (&qfields::message, E (G->self)->message);
 		Ent (t).set (&qfields::killtarget, E (G->self)->killtarget);
 		Ent (t).set (&qfields::target, E (G->self)->target);
+		if (more)
+		{
+			Ent (t).set (&qfields::cu_target2, source->cu_target2);
+			Ent (t).set (&qfields::cu_target3, source->cu_target3);
+			Ent (t).set (&qfields::cu_target4, source->cu_target4);
+		}
 		if (qc::MG_WorldCampaign () != 0.0f)
 		{
 			Ent (t).set (&qfields::targetname, E (G->self)->targetname);
@@ -255,13 +266,17 @@ void SUB_UseTargets ()
 			t = bi::find (Ent (t), fld::targetname, E (G->self)->killtarget).ofs ();
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
+	const auto fire = [&] (game::Str name)
 	{
+		if (!QI (QCPP_SNE (name, I (616))))
+		{
+			return;
+		}
 		int act = G->activator.ofs ();
 		t = G->world.ofs ();
 		while (frame.turn ())
 		{
-			t = bi::find (Ent (t), fld::targetname, E (G->self)->target).ofs ();
+			t = bi::find (Ent (t), fld::targetname, name).ofs ();
 			if (!t)
 			{
 				return;
@@ -280,7 +295,17 @@ void SUB_UseTargets ()
 			G->self = Ent (stemp);
 			G->other = Ent (otemp);
 			G->activator = Ent (act);
+			qc::VR_CU_ShareActivator ();
 		}
+	};
+	// (the names first: a target may remove the one that fires them)
+	const game::Str names[] = {source->target, source->cu_target2, source->cu_target3, source->cu_target4};
+	fire (names[0]);
+	if (more)
+	{
+		fire (names[1]);
+		fire (names[2]);
+		fire (names[3]);
 	}
 }
 

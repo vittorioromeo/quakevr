@@ -1,12 +1,14 @@
 // vr_copperkeys_test.cpp -- what a map built for Copper asks of Quake VR's own monsters, items, keys and weapons, and of
 // Copper's Shub-Niggurath (vr_pickup_test 33 and up; Misc/quakevr/copperkeys_test.sh plays them in their maps):
 //   33 (any map) target2, target3 and target4 of a taken item and a killed monster, at once and after a `delay`: all fired
-//      in a Copper map, none of them in another.
+//      in a Copper map, none of them in another. There, too: the player blamed when a monster kills one, a monster of ours
+//      woken by Copper's trigger, and the phases' targets of Dwell's bosses left to them.
 //   34 (d1m9) four doors shot open kill Shub (saved and loaded halfway), and the wall over the way out goes; (d2m6) each
 //      of its ten dies of one blow. Neither ends the game.
 //   35 (Underdark Overbright's end) her death shows the ending, a press leads to the start map.
 //   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob6) an exit
 //      closed until triggered; (d1end) an exit's message, a page after the statistics.
+//   37 (Underdark Overbright's udob3) its grenade launcher taken: the ambush its target2 names comes.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -14,6 +16,7 @@
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
+#include "decls/copper_cu.h"
 #include "decls/items.h"
 #include "decls/vr_util.h"
 #include "gview/vr_copperkeys_test.h"
@@ -184,6 +187,38 @@ void kill (Ent p, Ent e)
 	qc::T_Damage (e, p, p, e->health + 20.0f);
 }
 
+void bossTargets (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent boss = bi::spawn ();
+	giveTargets (boss, 0.0f, true);
+	boss.set (&qfields::dw_mon, qk::DW_MON_D1BOSS);
+	const game::SelfScope scope (boss);
+	g.activator = p;
+	qc::SUB_UseTargets ();
+	check (named (counters[0])->count == 1.0f && named (counters[1])->count == 0.0f && named (counters[3])->count == 0.0f,
+	       "Dwell's boss fires one target a phase, not all four");
+}
+
+// Copper's trigger fires a sleeping monster of ours, our activator somebody else
+void wakeByCopper (Ent p, Ent monster)
+{
+	QG_VIEW& g = globals ();
+	const float flags = p->flags;
+	p.set (&qfields::flags, (float)((int)flags & ~(int)qk::FL_NOTARGET));
+	monster.set (&qfields::enemy, g.world);
+	monster.set (&qfields::targetname, Str::engine ("vr_ck_sleeper"));
+	const Ent trigger = bi::spawn ();
+	trigger.set (&qfields::target, monster->targetname);
+	const game::SelfScope scope (trigger);
+	g.activator = g.world;
+	g.cu_activator = p;
+	qc::cu_SUB_UseTargets ();
+	check (monster->enemy == p, "a monster of ours woken by Copper's trigger: after the player");
+	check (g.activator == g.world, "... our activator as it was");
+	p.set (&qfields::flags, flags);
+}
+
 void targetsStep (Ent p)
 {
 	QG_VIEW& g = globals ();
@@ -233,6 +268,29 @@ void targetsStep (Ent p)
 			return;
 		case 6:
 			checkFired (p, "a monster with a delay, after it", true);
+			if (qc::CU_Rules () == 0.0f)
+			{
+				finish ();
+				return;
+			}
+			ck.source = giveMonster (p, 0.0f, true);
+			next (0.5f);
+			return;
+		case 7:
+		{
+			// (by another monster; no fight with the player before)
+			const Ent other = bi::spawn ();
+			other.set (&qfields::classname, Str::engine ("monster_ogre"));
+			other.set (&qfields::flags, qk::FL_MONSTER);
+			kill (other, ck.source);
+			checkFired (p, "a monster killed by another", true);
+			bossTargets (p);
+			ck.source = giveMonster (p, 0.0f, true);
+			next (0.5f);
+			return;
+		}
+		case 8:
+			wakeByCopper (p, ck.source);
 			finish ();
 			return;
 	}
@@ -523,6 +581,52 @@ void messageStep (Ent p)
 			return;
 	}
 }
+
+// monsters waiting unseen for their trigger, of this name
+int waiting (const char* targetname)
+{
+	int n = 0;
+	for (Ent e = named (targetname); e != globals ().world; e = bi::find (e, fld::targetname, Str::engine (targetname)))
+		n += e->MG_deferred != 0.0f;
+	return n;
+}
+
+int living ()
+{
+	int n = 0;
+	for (Ent e = bi::nextent (globals ().world); e != globals ().world; e = bi::nextent (e))
+		n += ((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && e->MG_deferred == 0.0f;
+	return n;
+}
+
+void ambushStep (Ent p)
+{
+	switch (ck.step)
+	{
+		case 1:
+		{
+			const Ent gun = bi::find (globals ().world, fld::cu_target2, Str::engine ("ringguys"));
+			ck.left = waiting ("ringguys");
+			ck.monsters = (float)living ();
+			checkText (gun->classname == Str::engine ("weapon_grenadelauncher") && ck.left > 3,
+			           "udob3's grenade launcher names %d waiting monsters",
+			           ck.left);
+			qc::VRSetEntWeapon (p, qk::cVR_MainHand, WID_FIST);
+			qc::VRSetMainHandGrabbingBit (p, 1.0f);
+			qc::VR_ITT_Touch (p, gun);
+			next (1.0f);
+			return;
+		}
+		case 2:
+			checkText (waiting ("ringguys") == 0 && living () == (int)ck.monsters + ck.left,
+			           "taken: they come (%d there, %d before)",
+			           living (),
+			           (int)ck.monsters);
+			ck.left = 0;
+			finish ();
+			return;
+	}
+}
 } // namespace
 
 namespace qc
@@ -547,6 +651,7 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	         : globals ().mapname == Str::engine ("d1end") ? messageStep
 	         : ck.scene == 33                              ? targetsStep
 	         : ck.scene == 34                              ? d1m9Step
+	         : ck.scene == 37                              ? ambushStep
 	                                                       : endStep;
 	next (0.0f);
 }
