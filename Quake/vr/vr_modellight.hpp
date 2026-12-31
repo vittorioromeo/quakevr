@@ -18,6 +18,9 @@
 
 namespace qvr::modellight
 {
+// A model out of view whose direction is only kept up (vr_shadows.cpp's discs) is asked about once in so many frames.
+inline constexpr int KEPT_UP_EVERY = 8;
+
 
 // A light entity of the map (lit at the start).
 struct MapLight

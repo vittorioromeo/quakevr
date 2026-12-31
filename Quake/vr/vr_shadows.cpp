@@ -260,7 +260,7 @@ void entityBlobs(const SeatCtx& ctx, Discs& discs, bool cull)
             {
                 // Its light's direction only now and then, each model in its turn: a quick look round then doesn't
                 // trace for all that comes into view in one frame.
-                if (((i + host_framecount) & 7) == 0)
+                if ((i + host_framecount) % modellight::KEPT_UP_EVERY == 0)
                 {
                     (void)modellight::direction(e);
                 }

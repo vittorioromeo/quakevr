@@ -286,14 +286,15 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount)
         c.computedAt = realtime;
     }
 
-    // (one not asked about last frame wasn't in sight: nothing to ease from)
-    const bool  seen = !fresh && c.frame == host_framecount - 1;
-    const float k    = seen ? 1.f - za::exp(-static_cast<float>(host_frametime) * 6.f) : 1.f;
-    glm::vec3   dir  = glm::vec3{c.dir} * c.dir.w;
-    dir              = glm::mix(dir, glm::vec3{c.target} * c.target.w, k);
-    const float len  = glm::length(dir);
-    c.dir            = len > 1e-4f ? glm::vec4{dir / len, za::min(1.f, len)} : glm::vec4{0.f};
-    c.frame          = host_framecount;
+    // (one kept up in its turn: over the frames since, as if asked in each)
+    const int   since  = host_framecount - c.frame;
+    const int   frames = since > 1 && since <= modellight::KEPT_UP_EVERY ? since : 1;
+    const float k = fresh ? 1.f : 1.f - za::exp(-static_cast<float>(host_frametime) * 6.f * static_cast<float>(frames));
+    glm::vec3   dir = glm::vec3{c.dir} * c.dir.w;
+    dir             = glm::mix(dir, glm::vec3{c.target} * c.target.w, k);
+    const float len = glm::length(dir);
+    c.dir           = len > 1e-4f ? glm::vec4{dir / len, za::min(1.f, len)} : glm::vec4{0.f};
+    c.frame         = host_framecount;
     return glm::vec4{glm::vec3{c.dir}, c.dir.w * amount};
 }
 
