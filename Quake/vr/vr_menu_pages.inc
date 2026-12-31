@@ -1713,7 +1713,7 @@ void resetHandMoves()
             .help("The game's defaults: everything on, 8 shadowed dynamic lights and 4 map lights out to 3072 units."),
         action("Ultra", []() { gfxpresets::menuApply(4); })
             .help("Past the defaults, for fast graphics cards: 12 shadowed dynamic lights and 6 map lights out to 4096 "
-                  "units, more torch lights, particles at full resolution, the finer bloom, deeper parallax steps."),
+                  "units, more torch lights, the finer bloom, deeper parallax steps."),
         action("Standalone",
                []()
     {

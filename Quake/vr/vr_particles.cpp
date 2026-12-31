@@ -3111,8 +3111,8 @@ void gather(r_view_t& v)
     const bool distances = !v.direct && v.kind != R_VIEW_PORTAL;
     d.soft               = distances && softOn();
 
-    // Retro keeps the full-resolution look by default. Its separate opt-in half-resolution
-    // mode retains the world grid/palette but trades some edge detail for lower overdraw.
+    // Retro particles have a half-size setting of their own, on by default like the others': it keeps the world grid and
+    // the palette but trades some edge detail for lower overdraw.
     // (Quake's projection: its rows swapped about, as R_DrawParticles reads it: 1 / tan(fov y / 2) at [2][1].)
     d.split              = gfx::ParticleSplit{za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(v.area.h),
                                               d.retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value)

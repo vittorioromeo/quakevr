@@ -9763,7 +9763,7 @@ QVR_TOGGLE_BYNAME(
 QVR_TOGGLE_BYNAME(
     vr_particle_retro_halfres,
     "Half-Res Retro Particles",
-    "Optional: render large retro particles at half resolution during heavy effects. Keeps their palette and world-space grid, with softer edges. Small particles stay at full resolution.")
+    "On by default: render large retro particles at half resolution during heavy effects. Keeps their palette and world-space grid, with softer edges. Small particles stay at full resolution.")
 QVR_SLIDER_BYNAME(
     vr_particle_retro_halfres_pixels,
     "Retro Half-Res Size",

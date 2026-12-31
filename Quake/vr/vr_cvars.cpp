@@ -552,7 +552,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // off. 234: the previous one-pass renderer was opt-in. Prefer Vulkan multiview on standalone headsets.
 // 235 (onereload): the flat screen's own Reloading (vr_flat_reload) is gone: vr_reload_mode is the one setting. A
 // config with it off and the headset's still at its default takes Off for both; a headset mode the player chose stays.
-constexpr int configVersion = 235;
+// 236: the Ultra preset no longer turns Half-Res Heavy Particles off, and no other PC preset sets it: a 0 that Ultra
+// left in a config would stay under every preset.
+constexpr int configVersion = 236;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1218,6 +1220,11 @@ void migrateConfig()
     {
         Cvar_SetQuick(&vr_reload_mode, "0");
         Con_DPrintf("VR: vr_flat_reload 0: now vr_reload_mode 0, the one reloading setting\n");
+    }
+    if (from < 236 && vr_particle_halfres.value == 0.f)
+    {
+        Cvar_SetQuick(&vr_particle_halfres, vr_particle_halfres.default_string);
+        Con_DPrintf("VR: vr_particle_halfres: %s again (the Ultra preset had set 0)\n", vr_particle_halfres.string);
     }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }

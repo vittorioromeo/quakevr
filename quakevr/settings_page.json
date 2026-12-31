@@ -229,7 +229,7 @@
     {
      "value": "4",
      "label": "Ultra",
-     "help": "Past the defaults, for fast graphics cards: 12 shadowed dynamic lights and 6 map lights out to 4096 units, more torch lights, particles at full resolution, the finer bloom, deeper parallax steps."
+     "help": "Past the defaults, for fast graphics cards: 12 shadowed dynamic lights and 6 map lights out to 4096 units, more torch lights, the finer bloom, deeper parallax steps."
     },
     {
      "value": "6",
