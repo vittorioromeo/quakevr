@@ -335,6 +335,8 @@ void VR_TestsFrame ()
 	qc::VR_ProjInheritTest_Frame ();
 	// VR: one fuse for every grenade, the launched ones' countdown (vr_grenfuse_test, vr_grenfuse_test.qc)
 	qc::VR_GrenFuseTest_Frame ();
+	// VR: the physics review's item and gib bugs (vr_physbugs_items_test, vr_physbugs_items_test.cpp)
+	qc::VR_PhysbugsItemsTest_Frame ();
 	// VR: the flatscreen keys seen by the game code (vr_flatkeys_test, vr_flatkeys_test.qc)
 	qc::VR_FlatKeysTest_Frame ();
 	// VR: pickups in flat-screen play (vr_flatitems_test, vr_flatitems_test.qc)

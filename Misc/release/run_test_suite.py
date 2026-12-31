@@ -75,6 +75,7 @@ SUITE = [
     ("mapgun_transfer", "loadedmapguns/transfer_test.ps1", [], 1200, False),
     ("xr_runtime", "xr_runtime_test.sh", [], 1800, False),
     ("gun_drops", "gun_drops_test.sh", [], 600, False),
+    ("physbugs_items", "physbugs_items_test.sh", [], 600, False),
     ("box3d_door", "box3d_door_test.sh", [], 600, False),
     ("fistcontact", "fistcontact_test.sh", [], 600, False),
     ("grip_gap", "carry/grip_gap_test.py", [], 1800, False),

@@ -192,6 +192,7 @@ server authoritative game/vr_agbodypose_test
 server authoritative game/vr_agbrain_test game/vr_launchershove_test game/vr_ogrepress_test game/vr_ogresaw_test game/vr_ogretough_test game/vr_ogrevariants_test game/vr_ownclash
 server authoritative game/vr_ownclash_test game/vr_packutil game/vr_parry_test game/vr_pickup_test
 server authoritative game/vr_pitkill_test game/vr_playerdisarm game/vr_playerdisarm_grab game/vr_playerdisarm_test
+server authoritative game/vr_physbugs_items_test
 server authoritative game/vr_playerplates game/vr_playerplates_test game/vr_poleembed_test game/vr_poleweapon
 server authoritative game/vr_portal_ai game/vr_portal_ai_test game/vr_pouchkinds_test game/vr_probe
 server authoritative game/vr_projhit_test game/vr_projinherit_test game/vr_propbayonet_test game/vr_propfire

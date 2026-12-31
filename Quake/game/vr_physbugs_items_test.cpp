@@ -1,0 +1,313 @@
+// vr_physbugs_items_test.cpp -- vr_physbugs_items_test <n>: the item and gib bugs of the physics review
+// (docs/vr-port/BOX3D_REVIEW_2026-12-31.md), one number a bug; Misc/quakevr/physbugs_items_test.sh runs them all.
+//   1. A pickup buzzes the hand that took it; so do a gib gripped on a blade, one bursting on it, and a cut-off head
+//      staying on it. Counted in what leaves the server for the player.
+// Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_consts.h"
+#include "decls/vr.h"
+#include "decls/honey.h"
+#include "decls/items.h"
+#include "decls/vr_carry.h"
+#include "decls/vr_embed.h"
+#include "decls/vr_melee.h"
+#include "decls/vr_util.h"
+#include "gview/vr_physbugs_items_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "game_test.h"
+#include "server.h"
+#include "vr/vr_protocol.hpp"
+#include "vr/vr_weapon_ids.h"
+
+#ifdef QVR_TESTS
+
+namespace
+{
+using game::check;
+using game::checkf;
+using game::Ent;
+using game::SelfScope;
+using game::Str;
+namespace bi = game::bi;
+
+// the test's state (not saved: a test's run)
+struct PhysbugsState
+{
+	void (*run) (Ent) = nullptr; // the number's steps; nullptr: not running
+	int step = 0;
+	float at = 0.0f; // when the step began
+	float n = 0.0f;
+	Ent gib {}, box {}, shells {}, victim {};
+	glm::vec3 spot {}, way {};
+};
+PhysbugsState pb;
+
+constexpr float giveUp = 8.0f; // s in one step
+
+void next ()
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	++pb.step;
+	pb.at = g.time;
+}
+
+float since ()
+{
+	return game::glob<QG_VIEW> ().time - pb.at;
+}
+
+void finish ()
+{
+	pb.run = nullptr;
+	bi::localcmd (QS ("-grabmain\n-graboff\n"));
+	qc::VR_Test_Verdict ();
+}
+
+// what waits in the player's own message, sent at the frame's end
+int sentBytes (Ent p)
+{
+	return svs.clients[NUM_FOR_EDICT (p.ed ()) - 1].message.cursize;
+}
+
+// The buzzes of `hand` the server has written for the player since `from` (sentBytes).
+int buzzes (Ent p, int from, float hand)
+{
+	const sizebuf_t& msg = svs.clients[NUM_FOR_EDICT (p.ed ()) - 1].message;
+	constexpr int size = 3 + 4 * 4; // (QVR_SVC_HAPTIC: the hand and four floats)
+	int n = 0;
+	for (int i = from; i + size <= msg.cursize; ++i)
+	{
+		if (msg.data[i] == qvr::protocol::svc_quakevr && msg.data[i + 1] == qvr::protocol::QVR_SVC_HAPTIC &&
+		    msg.data[i + 2] == (int)hand)
+		{
+			++n;
+			i += size - 1;
+		}
+	}
+	return n;
+}
+
+// a hand's touch on an item, as the engine calls it: the item is self
+void touch (Ent p, Ent item, float hand)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	const SelfScope scope (item);
+	const Ent other = g.other;
+	p.set (&qfields::touchinghand, hand);
+	item.set (&qfields::handtouch_hand, hand);
+	item.set (&qfields::handtouch_ent, p);
+	g.other = p;
+	qc::itemTouch ();
+	g.other = other;
+}
+
+// the gib's own think, as the engine calls it: the gib is self
+void thinkGib ()
+{
+	const SelfScope scope (pb.gib);
+	qc::VR_Skewer_Think ();
+}
+
+bool grabbing (Ent p, float hand)
+{
+	const float bit = hand == qk::cVR_MainHand ? qk::QVR_VRBITS0_MAINHAND_GRABBING : qk::QVR_VRBITS0_OFFHAND_GRABBING;
+	return ((int)p->vrbits0 & (int)bit) != 0;
+}
+
+// a blade in the main hand; its line comes with the next frame's melee (bladeReady)
+void giveBlade (Ent p, float weapon)
+{
+	qc::VR_EH_Give (p, weapon, 0.0f);
+	qc::VR_Blow (p, qk::cVR_MainHand).set (&qfields::mh_far, glm::vec3 (0.0f));
+}
+
+bool bladeReady (Ent p)
+{
+	return qc::VR_Blow (p, qk::cVR_MainHand)->mh_far != glm::vec3 (0.0f);
+}
+
+// a gib stabbed onto the main hand's sword, near its tip
+void stab (Ent p)
+{
+	qc::VR_ETS_PutOn (pb.gib, 0.0f);
+	qc::VR_ETS_Blow (p, pb.gib, qk::VR_MKIND_STAB, 6.0f);
+}
+
+void startBuzz (Ent p)
+{
+	const glm::vec3 far_ = p->origin + glm::vec3 (0.0f, 0.0f, 80.0f);
+	pb.box = qc::VR_ITT_Spawn (Str::engine ("item_health"), far_, 0.0f);
+	pb.shells = qc::VR_ITT_Spawn (Str::engine ("item_shells"), far_, 0.0f);
+	bi::cvar_set (QS ("vr_embed"), QS ("1"));
+	bi::localcmd (QS ("+grabmain\n"));
+}
+
+void stepBuzz (Ent p)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	switch (pb.step)
+	{
+		case 0: // (the boxes placed, theirs the hand's touch)
+		{
+			if (since () < 1.0f || !grabbing (p, qk::cVR_MainHand))
+				return;
+			p.set (&qfields::health, 50.0f);
+			p.set (&qfields::ammo_shells, 0.0f);
+			int from = sentBytes (p);
+			touch (p, pb.box, qk::cVR_OffHand);
+			check (p->health > 50.0f, "a health box touched with the off hand is taken");
+			checkf (buzzes (p, from, qk::cVR_OffHand) == 1,
+			        QS ("... and that hand buzzes (%g buzzes sent to the player)"),
+			        (float)buzzes (p, from, qk::cVR_OffHand));
+			from = sentBytes (p);
+			touch (p, pb.shells, qk::cVR_MainHand);
+			check (p->ammo_shells > 0.0f, "a box of shells touched with the main hand is taken");
+			checkf (buzzes (p, from, qk::cVR_MainHand) == 1,
+			        QS ("... and that hand buzzes (%g buzzes sent to the player)"),
+			        (float)buzzes (p, from, qk::cVR_MainHand));
+			giveBlade (p, WID_SWORD);
+			next ();
+			return;
+		}
+		case 1:
+			if (!bladeReady (p))
+				return;
+			pb.gib = qc::VR_ETS_Gib (p, qc::VR_ETS_OnLine (p, 0.0f));
+			next ();
+			return;
+		case 2:
+			if (pb.gib->takedamage == 0.0f)
+				return;
+			stab (p);
+			check (pb.gib->vr_skewer_p == p, "a gib stabbed is on the blade");
+			next ();
+			return;
+		case 3: // (the off hand to it, empty)
+			if (since () < 0.2f)
+				return;
+			qc::VRSetHandEmpty (p, qk::cVR_OffHand);
+			pb.spot = qc::VR_ETS_OffHandOn (pb.gib, qc::VR_Skewer_Back (pb.gib, qc::VR_Skewer_Line (pb.gib)), 0.0f);
+			next ();
+			return;
+		case 4:
+			if (qbi::vlen (p->offhandpos - pb.spot) > 1.0f || qbi::vlen (p->offhandvel) > 0.5f)
+				return;
+			bi::localcmd (QS ("+graboff\n"));
+			next ();
+			return;
+		case 5: // (its grip closed: this frame's think takes hold)
+		{
+			if (!grabbing (p, qk::cVR_OffHand))
+				return;
+			const int from = sentBytes (p);
+			thinkGib ();
+			if (pb.gib->vr_skewer_grip == 0.0f)
+				return;
+			checkf (buzzes (p, from, qk::cVR_OffHand) == 1,
+			        QS ("the off hand takes hold of the gib on the blade: that hand buzzes (%g)"),
+			        (float)buzzes (p, from, qk::cVR_OffHand));
+			bi::localcmd (QS ("-graboff\n"));
+			next ();
+			return;
+		}
+		case 6: // (by a wall on the right)
+		{
+			if (grabbing (p, qk::cVR_OffHand) || since () < 0.2f)
+				return;
+			bi::makevectors (glm::vec3 (0.0f, p->v_viewangle.y, 0.0f));
+			pb.way = g.v_right;
+			const glm::vec3 eye = p->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
+			bi::traceline (eye, eye + pb.way * 4000.0f, 1.0f, p);
+			bi::setorigin (p, p->origin + pb.way * (4000.0f * g.trace_fraction - 50.0f));
+			p.set (&qfields::velocity, glm::vec3 (0.0f));
+			next ();
+			return;
+		}
+		case 7:
+			if (since () < 0.8f)
+				return;
+			pb.spot = p->handpos;
+			pb.n = 0.0f;
+			next ();
+			return;
+		case 8: // (swung into it, 2.5 units a frame)
+		{
+			pb.n += 1.0f;
+			bi::localcmd (bi::sprintf (QS ("vr_mock_hand_to main %v\n"), pb.spot + pb.way * (pb.n * 2.5f)));
+			const int from = sentBytes (p);
+			thinkGib ();
+			if (pb.gib->vr_gib != 0.0f)
+				return;
+			checkf (buzzes (p, from, qk::cVR_MainHand) == 1,
+			        QS ("the gib on the blade bursts on the wall: the blade's hand buzzes (%g)"),
+			        (float)buzzes (p, from, qk::cVR_MainHand));
+			bi::localcmd (bi::sprintf (QS ("vr_mock_hand_to main %v\n"), pb.spot));
+			giveBlade (p, WID_AXE);
+			next ();
+			return;
+		}
+		case 9: // (a head cut off: self is who it came from, as in its killing)
+		{
+			if (!bladeReady (p) || since () < 0.3f || !qc::VR_Melee_Line (p, 1.0f, qc::VR_Melee_Thing (p, 1.0f)))
+				return;
+			const glm::vec3 cut = g.vr_mline_far - qbi::normalize (g.vr_mline_far - g.vr_mline_grip) * 2.0f;
+			pb.gib = qc::VR_ETS_Head (p, cut);
+			pb.victim = bi::spawn ();
+			const int from = sentBytes (p);
+			float on;
+			{
+				const SelfScope scope (pb.victim);
+				on = qc::VR_Skewer_CutOn (pb.gib, pb.victim, p, qk::QVR_DECAP_SWING, cut);
+			}
+			check (on != 0.0f && pb.gib->vr_skewer_p == p, "a head the axe cuts off stays on it");
+			checkf (buzzes (p, from, qk::cVR_MainHand) == 1,
+			        QS ("... and the axe's hand buzzes (%g)"),
+			        (float)buzzes (p, from, qk::cVR_MainHand));
+			finish ();
+			return;
+		}
+	}
+}
+
+} // namespace
+
+namespace qc
+{
+void VR_PhysbugsItemsTest_Frame ()
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	const float ask = qvr::vr_physbugs_items_test.value;
+	const Ent p = qc::VR_Player ();
+	if ((ask == 0.0f && !pb.run) || p == g.world)
+		return;
+	const SelfScope scope (p); // (the hands' getters read self)
+	if (ask != 0.0f)
+	{
+		bi::cvar_set (QS ("vr_physbugs_items_test"), QS ("0"));
+		qc::VR_Test_BeginFlags (Str::engine ("physbugs_items"), qk::VR_TEST_LOUD);
+		pb = {};
+		pb.at = g.time;
+		switch (qcpp_case (ask))
+		{
+			case 1:
+				startBuzz (p);
+				pb.run = stepBuzz;
+				return;
+		}
+		check (false, "no such number");
+		finish ();
+		return;
+	}
+	if (since () > giveUp)
+	{
+		checkf (0.0f, QS ("timed out in step %g"), (float)pb.step);
+		finish ();
+		return;
+	}
+	pb.run (p);
+}
+} // namespace qc
+
+#endif // QVR_TESTS

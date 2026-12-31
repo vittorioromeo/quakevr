@@ -76,6 +76,7 @@ void VRItemPickupHaptic (Ent entPlayer)
 	{
 		return;
 	}
+	const SelfScope scope (entPlayer); // (self is the item: it has no hands to buzz)
 	if (qc::VRIsTouchingHandFake (entPlayer) != 0.0f)
 	{
 		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_Pickup));
