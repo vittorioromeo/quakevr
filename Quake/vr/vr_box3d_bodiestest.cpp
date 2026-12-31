@@ -1,6 +1,7 @@
 // vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
+//   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
@@ -10,6 +11,7 @@
     #include "q_defs.h"
     #include "common.h"
     #include "cmd.h"
+    #include "cvar.h"
     #include "progs.h"
     #include "server.h"
     #include "world.h"
@@ -42,6 +44,7 @@ struct BodiesTest
     int            a{0}, b{0};   // the case's monsters or things
     int            since{0};     // the frame its next part began
     float          least{1e9f};
+    int            counts[2]{};
     testkit::Tally tally;
 };
 // (edict numbers of the server's map: gone with it)
@@ -66,10 +69,10 @@ void report(bool ok, const char* what)
     return e ? NUM_FOR_EDICT(e) : 0;
 }
 
-// QC's VR_Knockdown_Test `mode` on monster `num` alone (32 knocked down where it stands, 3 killed where it lies).
-void knockdownTest(int num, float mode)
+// QC test function `name` run by the player on monster `num` alone, its parameter `value`.
+void testOn(int num, const char* name, float value)
 {
-    const func_t only = qvr::progs::findFunction("VR_TestOnly"), fn = qvr::progs::findFunction("VR_Knockdown_Test");
+    const func_t only = qvr::progs::findFunction("VR_TestOnly"), fn = qvr::progs::findFunction(name);
     edict_t*     ent = qvr::progs::edictAt(num);
     if (!only || !fn || !ent)
     {
@@ -79,11 +82,25 @@ void knockdownTest(int num, float mode)
     pr_global_struct->self = EDICT_TO_PROG(qvr::progs::edictAt(now().player));
     G_INT(OFS_PARM0)       = EDICT_TO_PROG(ent);
     PR_ExecuteProgram(only);
-    G_FLOAT(OFS_PARM0) = mode;
+    G_FLOAT(OFS_PARM0) = value;
     PR_ExecuteProgram(fn);
     G_INT(OFS_PARM0) = EDICT_TO_PROG(EDICT_NUM(0));
     PR_ExecuteProgram(only);
     pr_global_struct->self = oldSelf;
+}
+
+// QC's VR_Knockdown_Test `mode` (32 knocked down where it stands, 3 killed where it lies).
+void knockdownTest(int num, float mode)
+{
+    testOn(num, "VR_Knockdown_Test", mode);
+}
+
+// Shot dead where it stands.
+void killStanding(int num)
+{
+    Cvar_Set("vr_test_kill", "1");
+    testOn(num, "VR_TestKill_Frame", 0.f);
+    Cvar_Set("vr_test_kill", "0");
 }
 
 [[nodiscard]] int partNamed(const RagdollBodies& r, const char* name)
@@ -200,19 +217,85 @@ void knockdownTest(int num, float mode)
     return true;
 }
 
+// Ragdoll `r`'s upper arms: how many are pushed off what they hang from (a contact with its parent's part, with points).
+[[nodiscard]] int armsOffShoulders(const RagdollBodies& r)
+{
+    int n = 0;
+    for (int b = 0; b < r.count; b++)
+    {
+        const ragdoll::Bone& bone = r.rig->bones[b];
+        if (partCut(r, b) || bone.parent < 0 || ZA_STRNCMP(bone.name, "upperarm", 8) != 0)
+        {
+            continue;
+        }
+        za::Array<b3ContactData, 32> contacts{};
+        const b3BodyId               arm = r.body[static_cast<za::SizeT>(b)];
+        const b3BodyId               on  = r.body[static_cast<za::SizeT>(bone.parent)];
+        const int count = b3Body_GetContactData(arm, contacts.data(), static_cast<int>(contacts.size()));
+        for (int k = 0; k < count; k++)
+        {
+            const b3ContactData& c = contacts[static_cast<za::SizeT>(k)];
+            n += c.manifoldCount > 0 &&
+                 (B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), on) || B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdB), on));
+        }
+    }
+    return n;
+}
+
+[[nodiscard]] bool shoulder()
+{
+    BodiesTest& t = now();
+    if (t.frames == 1)
+    {
+        t.a = spawn("monster_army", middle - glm::vec3{60.f, 0.f, 0.f}, 270.f);
+        t.b = spawn("monster_army", middle + glm::vec3{60.f, 0.f, 0.f}, 270.f);
+    }
+    if (t.frames == 60)
+    {
+        killStanding(t.a);
+        knockdownTest(t.b, 32.f);
+    }
+    if (t.frames == 90)
+    {
+        knockdownTest(t.b, 3.f);
+    }
+    if (t.frames < 100)
+    {
+        return false;
+    }
+    const RagdollBodies *const a = ragdollOf(t.a), *const b = ragdollOf(t.b);
+    if (!a || !b || a->knocked || b->knocked)
+    {
+        report(false, "shoulder: a grunt killed standing and one killed as it lay");
+        return true;
+    }
+    t.counts[0] += armsOffShoulders(*a);
+    t.counts[1] += armsOffShoulders(*b);
+    if (t.frames < 100 + 216)
+    {
+        return false;
+    }
+    Con_Printf("%s: shoulder: 3 s of an arm pushed off its shoulder: killed standing %d frames, killed as it lay %d\n",
+               bodiesTestName,
+               t.counts[0],
+               t.counts[1]);
+    report(t.counts[0] == 0 && t.counts[1] == 0, "shoulder: no arm pushed off its shoulder, however the grunt died");
+    return true;
+}
+
 struct Case
 {
     const char* name;
     bool (*frame)();
 };
-constexpr Case cases[] = {{"gun_inside", gunInside}};
+constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}};
 
 void nextCase(int kase)
 {
     BodiesTest& t = now();
     t.kase        = kase;
-    t.frames = t.since = t.a = t.b = 0;
-    t.least                        = 1e9f;
+    t.frames = t.since = t.a = t.b = t.counts[0] = t.counts[1] = 0;
+    t.least                                                    = 1e9f;
     if (kase >= static_cast<int>(za::getArraySize(cases)))
     {
         t.tally.verdict(bodiesTestName);

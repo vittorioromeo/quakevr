@@ -3504,11 +3504,11 @@ void writeRagdoll(edict_t* ent, Slot& s)
     if (r.knocked && ent->v.health <= 0.f)
     {
         r.knocked = false;
-        // A body killed while down keeps its original living joints; enable its shoulder contact now too.
+        // A body killed while down keeps its original living joints; enable its shoulder contact now too (createRagdollJoints).
         for (int b = 0; b < r.count; b++)
         {
             const ragdoll::Bone& bone = rig.bones[b];
-            if (partCut(r, b) || bone.parent < 0 || ZA_STRNCMP(bone.name, "upperarm", 8) != 0)
+            if (partCut(r, b) || bone.framed || bone.parent < 0 || ZA_STRNCMP(bone.name, "upperarm", 8) != 0)
             {
                 continue;
             }
