@@ -740,6 +740,40 @@ extern "C" void VR_AliasPreTransform(const entity_t* e, float matrix[16])
     brainjiggle::squashModel(e, matrix); // a brain chunk wobbling from a knock (vr_brainjiggle.cpp)
 }
 
+extern "C" const entity_t* VR_AliasPosedReach(const entity_t* e, float mins[3], float maxs[3])
+{
+    const entity_t* wearer = agarmor::sourceOf(e);
+    const entity_t* body   = wearer ? wearer : e;
+    const qmodel_t* source = rig2::sourceModel(body);
+    if (!source || rig2::studioPosedModel(body) || ragdoll::published(client::entityNumber(body)) ||
+        hitreact::reacting(body))
+    {
+        return nullptr;
+    }
+    if (const client::EntityVr* net = networkData(body);
+        net && (net->offset != glm::vec3{0.f} || net->scale != glm::vec3{0.f}))
+    {
+        return nullptr;
+    }
+    // The skinned copy's own box is a safe one, 64 units each way; the .mdl's of every frame, turned any way, with room
+    // for its arms' aim and its plates where it reaches farther.
+    const bool   tilted = body->angles[0] || body->angles[2] || body->previousangles[0] || body->previousangles[2];
+    const float* lo     = tilted ? source->rmins : source->ymins;
+    const float* hi     = tilted ? source->rmaxs : source->ymaxs;
+    const float  scale  = VR_EntityScale(body);
+    for (int i = 0; i < 3; i++)
+    {
+        mins[i] = scale * za::min(body->model->mins[i], lo[i] - 16.f);
+        maxs[i] = scale * za::max(body->model->maxs[i], hi[i] + 16.f);
+    }
+    return body;
+}
+
+extern "C" void VR_AliasPosedPassed(const entity_t* e)
+{
+    agarmor::passedOver(e);
+}
+
 extern "C" void VR_AliasPostTransform(const entity_t* e, float matrix[16])
 {
     if (const entity_t* body = agarmor::sourceOf(e))
