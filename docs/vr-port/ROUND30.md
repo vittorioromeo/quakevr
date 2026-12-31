@@ -666,3 +666,15 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Baked marks**: one page table of its exact size, freed with the map, instead of a ring of three: 103.7 MB to 23.0 in ad_tears.
 - **Particles**: the full-size reverse order and its five `vr_particle_saturate` settings are gone; Ultra's row too. Config version 236 puts a stored
   `vr_particle_halfres 0` back to 1 once, as Ultra's can't be told from one set by hand.
+
+## steady_xr: a headset's frame is ended by the recording thread (agent/steady_xr, 2026-12-31)
+
+- **The player**: a standalone headset has more room before a frame is late; the picture is the same. The review's 2.1. Not measured on a headset yet.
+- **Why**: `xrReleaseSwapchainImage` and `xrEndFrame` need the frame's submits, so the main thread waited there until the recording thread had made
+  them. On a tiler (the Quest, `-vkmobile`) the recording thread makes both calls now, right after the submit (`qvk_queue_later`, vk_thread.c).
+- **The order**: `OpenXrBackend::collectFrame` waits for them and uses their results (a lost session, the stall watch, the timings): first in
+  `beginFrame`, `acquireImage` and `stop`. The runtime sees the same calls in the same order, never two at once. Profile zone: "xr end wait".
+- **As before**: the PC, `-vknothread`, and a session's traced frames up to its first with the eyes (a crash there names its call).
+- **Tests**: `Misc/quakevr/xr_late_end_test.sh` runs the real backend on the fake runtime, which now checks the calls' order (`bad begin`, `bad end`,
+  `bad overlap`), counts the frames that another thread ended and can be slow (`FAKEXR_END_MS`).
+- `pose_to_submit_ms` of the bench ends when the frame is given to the thread: not to be compared with older numbers of a headset.

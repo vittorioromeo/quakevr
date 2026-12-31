@@ -20,8 +20,8 @@ void note(const char* line);
 // again within a second only counted (said with the next line logged).
 void callFailed(const char* call, int code, const char* codeName);
 
-// vr_debug_frame_stall_ms: the test's hold, waited inside the timed end call (both backends).
-void debugStall();
+// vr_debug_frame_stall_ms: the test's hold, waited inside the timed end call (both backends; on any thread).
+void debugStall(float ms);
 
 // The local time, hh:mm:ss.mmm (va's buffer).
 [[nodiscard]] const char* wallClock();

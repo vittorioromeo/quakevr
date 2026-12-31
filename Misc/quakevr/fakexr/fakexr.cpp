@@ -24,7 +24,8 @@
 //                         EXITING), restart (the same, then READY again: the headset back on), loss (LOSS_PENDING),
 //                         instanceloss (XrEventDataInstanceLossPending)
 //   FAKEXR_LOST           n:call:code, the runtime gone without a loss event (a crashed compositor): from xrWaitFrame n
-//                         on, call (poll: xrPollEvent, wait: xrWaitFrame, begin: xrBeginFrame, end: xrEndFrame) returns
+//                         on, call (poll: xrPollEvent, wait: xrWaitFrame, begin: xrBeginFrame, end: xrEndFrame, release:
+//                         xrReleaseSwapchainImage) returns
 //                         code (session: XR_ERROR_SESSION_LOST, instance: XR_ERROR_INSTANCE_LOST), no event queued; the
 //                         log says when it starts, and at xrDestroySession how many calls it answered so
 //   FAKEXR_IDLE_MS        with FAKEXR_END n:restart, READY comes that long (wall clock) after xrEndSession's IDLE, not
@@ -48,11 +49,16 @@
 //                         first suggested of Touch, WMR, Index, Vive, simple (as VDXR picks). Said at
 //                         xrAttachSessionActionSets (logged with its bindings), by xrGetCurrentInteractionProfile and
 //                         by an XR_TYPE_EVENT_DATA_INTERACTION_PROFILE_CHANGED
+//   FAKEXR_END_MS         xrEndFrame takes that long (a sleep)
 //   FAKEXR_D3D11          copies that load d3d11.dll at xrCreateInstance and free it at xrDestroyInstance (as VDXR
 //                         does), logging whether it is still loaded after (the game keeps it: vr_backend_openxr.cpp)
 //   FAKEXR_UNWORN         a-b, with XR_EXT_user_presence in FAKEXR_EXTENSIONS (its system then has the sensor:
 //                         XrSystemUserPresencePropertiesEXT): the headset taken off at xrWaitFrame a, back on at b
 //                         (XrEventDataUserPresenceChangedEXT; the session stays FOCUSED, as SteamVR's on the Frame)
+//
+// The log also says "bad overlap" when two calls that use the session or a swapchain are made at once, "bad begin" and
+// "bad end" when xrBeginFrame and xrEndFrame don't take turns, and at xrDestroySession how many frames were ended by
+// another thread than the one that began them (a headset's own renderer: the recording thread).
 //
 // Built by Misc/quakevr/fakexr/build.sh into <worktree>/scratch/fakexr (docs/vr-port/TESTING.md, "OpenXR runtime
 // choice"): a DLL on Windows, a shared object on Linux (fakexr_<copy>.so; no GL calls on either; FAKEXR_D3D11 and the FAULT_* crashes are Windows' alone: the game's
@@ -75,6 +81,9 @@
 #include <openxr/openxr.h>
 #include <openxr/openxr_loader_negotiation.h>
 #include <openxr/openxr_platform.h>
+
+#include <atomic>
+#include <thread>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -371,8 +380,36 @@ struct Headset
     Suggestion suggestions[24];
     int suggestionCount{0};
     XrPath current{XR_NULL_PATH};
+    int endMs{0};           // FAKEXR_END_MS
+    bool frameOpen{false};  // xrBeginFrame's, until xrEndFrame
+    std::thread::id beganBy{};
+    int endedElsewhere{0};  // frames ended by another thread than the one that began them
 };
 Headset hs;
+
+// The calls that use the session or a swapchain: never two at once from this game.
+struct InCall
+{
+    static std::atomic<const char*> now;
+    const char* before;
+
+    explicit InCall(const char* name) : before{now.exchange(name)}
+    {
+        if(before)
+        {
+            char text[128];
+            snprintf(text, sizeof(text), "bad overlap: %s inside %s", name, before);
+            log(text);
+        }
+    }
+    ~InCall()
+    {
+        now.store(nullptr);
+    }
+    InCall(const InCall&) = delete;
+    InCall& operator=(const InCall&) = delete;
+};
+std::atomic<const char*> InCall::now{nullptr};
 
 template <typename T>
 T newHandle()
@@ -651,6 +688,10 @@ XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateIn
     {
         hs.periodMs = atoi(text);
     }
+    if(envText("FAKEXR_END_MS", text, sizeof(text)))
+    {
+        hs.endMs = atoi(text);
+    }
     if(envText("FAKEXR_LOST", text, sizeof(text)))
     {
         char code[16] = "";
@@ -678,11 +719,15 @@ XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateIn
 
 XRAPI_ATTR XrResult XRAPI_CALL destroySession(XrSession)
 {
+    const InCall inCall("xrDestroySession");
     char text[256];
     snprintf(text, sizeof(text),
         "xrDestroySession: %d frames: %d projection layers (%d without an image released since the last frame), "
         "%d quad layers, %d without layers; the focus lost %d times",
         hs.frames, hs.projections, hs.held, hs.quads, hs.empty, hs.focusLost);
+    log(text);
+    snprintf(text, sizeof(text), "%d frames ended by another thread than the one that began them%s", hs.endedElsewhere,
+        hs.frameOpen ? "; bad: one was never ended" : "");
     log(text);
     if(hs.lostAt >= 0)
     {
@@ -701,6 +746,7 @@ XRAPI_ATTR XrResult XRAPI_CALL destroySession(XrSession)
 
 XRAPI_ATTR XrResult XRAPI_CALL beginSession(XrSession, const XrSessionBeginInfo*)
 {
+    const InCall inCall("xrBeginSession");
     pushState(XR_SESSION_STATE_SYNCHRONIZED);
     pushState(XR_SESSION_STATE_VISIBLE);
     pushState(XR_SESSION_STATE_FOCUSED);
@@ -709,6 +755,7 @@ XRAPI_ATTR XrResult XRAPI_CALL beginSession(XrSession, const XrSessionBeginInfo*
 
 XRAPI_ATTR XrResult XRAPI_CALL endSession(XrSession)
 {
+    const InCall inCall("xrEndSession");
     if(hs.state != XR_SESSION_STATE_STOPPING)
     {
         log("xrEndSession: not STOPPING (XR_ERROR_SESSION_NOT_STOPPING)");
@@ -755,6 +802,7 @@ constexpr XrSessionState userPresentEvent = static_cast<XrSessionState>(XR_SESSI
 
 XRAPI_ATTR XrResult XRAPI_CALL pollEvent(XrInstance, XrEventDataBuffer* buffer)
 {
+    const InCall inCall("xrPollEvent");
     if(lostNow("poll"))
     {
         return hs.lostCode;
@@ -849,6 +897,7 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainFormats(XrSession, uint32_t cap
 
 XRAPI_ATTR XrResult XRAPI_CALL createSwapchain(XrSession, const XrSwapchainCreateInfo* info, XrSwapchain* swapchain)
 {
+    const InCall inCall("xrCreateSwapchain");
     for(FakeSwapchain& sc : hs.swapchains)
     {
         if(sc.handle)
@@ -878,6 +927,7 @@ XRAPI_ATTR XrResult XRAPI_CALL createSwapchain(XrSession, const XrSwapchainCreat
 
 XRAPI_ATTR XrResult XRAPI_CALL destroySwapchain(XrSwapchain swapchain)
 {
+    const InCall inCall("xrDestroySwapchain");
     FakeSwapchain* sc = findSwapchain(swapchain);
     if(!sc)
     {
@@ -930,6 +980,7 @@ XRAPI_ATTR XrResult XRAPI_CALL enumerateSwapchainImages(
 
 XRAPI_ATTR XrResult XRAPI_CALL acquireSwapchainImage(XrSwapchain swapchain, const XrSwapchainImageAcquireInfo*, uint32_t* index)
 {
+    const InCall inCall("xrAcquireSwapchainImage");
     FakeSwapchain* sc = findSwapchain(swapchain);
     if(!sc)
     {
@@ -952,6 +1003,7 @@ XRAPI_ATTR XrResult XRAPI_CALL acquireSwapchainImage(XrSwapchain swapchain, cons
 
 XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain handle, const XrSwapchainImageWaitInfo*)
 {
+    const InCall inCall("xrWaitSwapchainImage");
     FakeSwapchain* sc = findSwapchain(handle);
     if(!sc || !sc->acquired || sc->waited)
         return XR_ERROR_CALL_ORDER_INVALID;
@@ -982,6 +1034,11 @@ XRAPI_ATTR XrResult XRAPI_CALL waitSwapchainImage(XrSwapchain handle, const XrSw
 
 XRAPI_ATTR XrResult XRAPI_CALL releaseSwapchainImage(XrSwapchain swapchain, const XrSwapchainImageReleaseInfo*)
 {
+    const InCall inCall("xrReleaseSwapchainImage");
+    if(lostNow("release"))
+    {
+        return hs.lostCode;
+    }
     FakeSwapchain* sc = findSwapchain(swapchain);
     if(!sc)
     {
@@ -1006,6 +1063,7 @@ XRAPI_ATTR XrResult XRAPI_CALL releaseSwapchainImage(XrSwapchain swapchain, cons
 
 XRAPI_ATTR XrResult XRAPI_CALL waitFrame(XrSession, const XrFrameWaitInfo*, XrFrameState* state)
 {
+    const InCall inCall("xrWaitFrame");
     hs.frame++;
     if(hs.frame == hs.lostAt)
     {
@@ -1076,11 +1134,35 @@ XRAPI_ATTR XrResult XRAPI_CALL waitFrame(XrSession, const XrFrameWaitInfo*, XrFr
 
 XRAPI_ATTR XrResult XRAPI_CALL beginFrame(XrSession, const XrFrameBeginInfo*)
 {
-    return lostNow("begin") ? hs.lostCode : XR_SUCCESS;
+    const InCall inCall("xrBeginFrame");
+    if(lostNow("begin"))
+    {
+        return hs.lostCode;
+    }
+    if(hs.frameOpen)
+    {
+        log("bad begin: the last frame was not ended");
+        return XR_FRAME_DISCARDED;
+    }
+    hs.frameOpen = true;
+    hs.beganBy = std::this_thread::get_id();
+    return XR_SUCCESS;
 }
 
 XRAPI_ATTR XrResult XRAPI_CALL endFrame(XrSession, const XrFrameEndInfo* info)
 {
+    const InCall inCall("xrEndFrame");
+    if(hs.endMs > 0)
+    {
+        sleepMs(hs.endMs);
+    }
+    if(!hs.frameOpen)
+    {
+        log("bad end: no frame was begun");
+        return XR_ERROR_CALL_ORDER_INVALID;
+    }
+    hs.frameOpen = false;
+    hs.endedElsewhere += hs.beganBy != std::this_thread::get_id() ? 1 : 0;
     if(lostNow("end"))
     {
         return hs.lostCode;
