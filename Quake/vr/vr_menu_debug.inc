@@ -382,10 +382,6 @@ za::Vector<Item> pageDebugViews()
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
                   "a plate and plate vertices inside the body, by neck, shoulders, waist and torso (the console; ends on "
                   "'agarmor check: N passed, M failed'). vr_agarmor_info prints their sizes."),
-        command("Print the Authored Rig's Drawing", "vr_rig2_draw_info")
-            .help("vr_rig2_draw_info: the Rig Studio's subject on the authored rig, as the renderer draws it beside its old "
-                  "rig's .mdl: each model's vertices, triangles, skin and normal map, how often drawn last frame, the retro "
-                  "textures' Quake skin size and lighting share (both must match: the same look)."),
         command("Print Blade Shape", "vr_blade_dump")
             .help("vr_blade_dump [slot]: the main hand's weapon's blade shape and tip as quakevr/data/weapons.txt lines (* changed)."),
         command("Print Fist Line", "vr_blade_dump fist")
@@ -956,9 +952,9 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_ragdoll),
         row(opt::vr_debug_ragdoll_look),
         command("Print the Authored Rig's Arms", "vr_rig2_arms")
-            .help("vr_rig2_arms: how the armed grunts' and enforcers' arms sat on the authored rig since it last printed; "
-                  "vr_rig2_live_check how a live one's drawn mesh follows its frames, vr_rig2_frames its frames against "
-                  "the joints' limits."),
+            .help("vr_rig2_arms: how the armed grunts' and enforcers' arms sat on the authored rig since it last printed: how "
+                  "far the hands and elbows are off where the arms were solved, and what the joints' limits held back "
+                  "(the console)."),
         command("Print the Ragdolls' Drawing", "vr_ragdoll_draw_info")
             .help("vr_ragdoll_draw_info: each ragdoll drawn, the renderer's data for its skinned copy beside its .mdl's "
                   "(light, occlusion group, wounds, retro textures): the values that differ."),

@@ -422,11 +422,7 @@ void localPose(int num, const NetPose& step, int heldBy)
     const auto*  rot    = step.rot;
     const auto*  pos    = step.pos;
     const double time   = step.time;
-    if (rig && rig->authored)
-    {
-        rig2::notePublished(num, *rig, bodies, rot); // (vr_rig2_record ragdoll)
-    }
-    Published& p = draw.acquire(num);
+    Published&   p      = draw.acquire(num);
     // The step before kept to draw from: not for a new one, one whose parts changed (his shotgun dropped), one a step
     // repeated (a second publish before the message: its creation), or one not published for a while.
     bool keep = p.rig == rig && p.bodies == bodies && time > p.time && time - p.time < 0.1;

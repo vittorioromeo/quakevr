@@ -633,3 +633,13 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   `_face`, `_aware`. It does what it did at their defaults.
 - **Kept**: `vr_ragbody_soak` until its night run; the game globals `vr_kdt_test_dist` and `vr_kdt_test_strength`, unused now: without
   them every later global would have another number.
+
+## physclean, 3b: October's tools for comparing the two grunt rigs (agent/physclean, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (finding C5-06). One row less: Debug > Views > Print the Authored Rig's Drawing.
+- **Gone**: `vr_rig2_record` (its hooks in the ragdolls' publishing and the armed ones' drawing, `vr_rig2_check`'s `recorded`),
+  `vr_rig2_frames`, `vr_rig2_live_check`, `vr_rig2_parts`, `vr_rig2_draw_info` (its count of drawings), and what only they used:
+  `unswapped`, `stretchChain`, `stretchedPlace`, `rig2::skin`'s stretch.
+- **Kept**: `vr_rig2_check`, `_info`, `_reload`, `_arms`, `_motion_test`, `_reach`, `vr_rig2anim_check`. The help of Print the Authored Rig's
+  Arms named two of the removed commands; it says now what it prints.
+- `vr_rig2_check` on e1m1 (the grunt) says the same before and after, line for line: 22 passed, 13 failed.
