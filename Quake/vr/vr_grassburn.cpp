@@ -1508,11 +1508,6 @@ void burnHere_f()
     Con_Printf("vr_grass_burn_here: %s\n", blast(at, scale) ? "burnt" : "nothing burnt (no grass on the floor there)");
 }
 
-void burnClear_f()
-{
-    clear();
-}
-
 // vr_grass_fire_info: the explosions' fires this map (mp_grassfire: the same on every player's machine; a saved game
 // loaded mid-burn: the burn whole, nothing alight).
 void fireInfo_f()
@@ -1546,7 +1541,7 @@ void init()
 {
     Cmd_AddCommand("vr_grass_burn_test", burnTest_f);   // vr_grass_burn_test [map]
     Cmd_AddCommand("vr_grass_burn_here", burnHere_f);   // vr_grass_burn_here [scale]
-    Cmd_AddCommand("vr_grass_burn_clear", burnClear_f); // every burn gone
+    Cmd_AddCommand("vr_grass_burn_clear", clear); // every burn gone
     Cmd_AddCommand("vr_grass_fire_info", fireInfo_f);   // the explosions' fires this map, summed
 }
 

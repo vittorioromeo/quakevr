@@ -48,21 +48,6 @@ PageState state; // One menu page is built for all views.
     return validWeapon(chosenKind(), static_cast<int>(vr_melee_room_weapon.value));
 }
 
-void spawn_f()
-{
-    spawnNow();
-}
-
-void clear_f()
-{
-    clearNow();
-}
-
-void heal_f()
-{
-    healNow();
-}
-
 // vr_melee_room_next <enemy | weapon>: the panel's Enemy or Weapon row moved on by one (the tests').
 void next_f()
 {
@@ -216,9 +201,9 @@ void healNow()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_melee_spawn", spawn_f);
-    Cmd_AddCommand("vr_melee_clear", clear_f);
-    Cmd_AddCommand("vr_melee_heal", heal_f);
+    Cmd_AddCommand("vr_melee_spawn", spawnNow);
+    Cmd_AddCommand("vr_melee_clear", clearNow);
+    Cmd_AddCommand("vr_melee_heal", healNow);
     Cmd_AddCommand("vr_melee_room_info", info_f);
     Cmd_AddCommand("vr_melee_room_next", next_f);
 }

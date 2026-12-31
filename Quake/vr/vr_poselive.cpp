@@ -279,11 +279,6 @@ void pad(za::String& line)
 
 // --- commands ------------------------------------------------------------------------------------------------------
 
-void pause_f()
-{
-    togglePause();
-}
-
 void scrub_f()
 {
     scrub(Cmd_Argc() >= 2 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : -1.f);
@@ -292,21 +287,6 @@ void scrub_f()
 void step_f()
 {
     step(Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 1);
-}
-
-void glitch_f()
-{
-    nextGlitch();
-}
-
-void loop_f()
-{
-    cycleLoop();
-}
-
-void speed_f()
-{
-    cycleSpeed();
 }
 
 // vr_posestudio_live_report: the mode, the tape, the playhead's frame: its key weighing most, its measures.
@@ -366,12 +346,12 @@ void poseliveReport_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_posestudio_live_pause", pause_f);
+    Cmd_AddCommand("vr_posestudio_live_pause", togglePause);
     Cmd_AddCommand("vr_posestudio_live_scrub", scrub_f);
     Cmd_AddCommand("vr_posestudio_live_step", step_f);
-    Cmd_AddCommand("vr_posestudio_live_glitch", glitch_f);
-    Cmd_AddCommand("vr_posestudio_live_loop_next", loop_f);
-    Cmd_AddCommand("vr_posestudio_live_speed_next", speed_f);
+    Cmd_AddCommand("vr_posestudio_live_glitch", nextGlitch);
+    Cmd_AddCommand("vr_posestudio_live_loop_next", cycleLoop);
+    Cmd_AddCommand("vr_posestudio_live_speed_next", cycleSpeed);
     Cmd_AddCommand("vr_posestudio_live_report", poseliveReport_f);
 }
 

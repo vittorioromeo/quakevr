@@ -3632,11 +3632,6 @@ void cancel_f()
     finish(false);
 }
 
-void undo_f()
-{
-    undo();
-}
-
 // vr_posestudio_press <index>: presses panel button `index` (as a hand's trigger there).
 void press_f()
 {
@@ -4282,7 +4277,7 @@ void init()
     Cmd_AddCommand("vr_posestudio", [] { start(-1); });
     Cmd_AddCommand("vr_posestudio_done", done_f);
     Cmd_AddCommand("vr_posestudio_cancel", cancel_f);
-    Cmd_AddCommand("vr_posestudio_undo", undo_f);
+    Cmd_AddCommand("vr_posestudio_undo", undo);
     Cmd_AddCommand("vr_posestudio_press", press_f);
     Cmd_AddCommand("vr_posestudio_report", posestudioReport_f);
     Cmd_AddCommand("vr_posestudio_live", live_f);

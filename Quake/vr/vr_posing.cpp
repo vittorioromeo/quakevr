@@ -576,16 +576,6 @@ void pose_f()
     start(slot, weapons::heldModel(from), weaponHand, target, index, -1);
 }
 
-void confirm_f()
-{
-    confirm();
-}
-
-void undo_f()
-{
-    posingUndo();
-}
-
 void next_f()
 {
     if (current.active)
@@ -647,8 +637,8 @@ void writeForTest(int slot, weapons::Key key, float value)
 void init()
 {
     Cmd_AddCommand("vr_pose", pose_f);
-    Cmd_AddCommand("vr_pose_confirm", confirm_f);
-    Cmd_AddCommand("vr_pose_undo", undo_f);
+    Cmd_AddCommand("vr_pose_confirm", confirm);
+    Cmd_AddCommand("vr_pose_undo", posingUndo);
     Cmd_AddCommand("vr_pose_next", next_f);
     Cmd_AddCommand("vr_pose_type", type_f);
     Cmd_AddCommand("vr_pose_turn", turn_f);

@@ -1705,11 +1705,6 @@ void openFolder_f()
     Con_Printf("Doom's WAD folder: %s\n", path);
 }
 
-void panelPlace_f()
-{
-    placePanel();
-}
-
 } // namespace
 
 // ---- The module ----------------------------------------------------------------------------------------------------
@@ -1724,7 +1719,7 @@ void init()
     Cmd_AddCommand("vr_doom_focus", focus_f);
     Cmd_AddCommand("vr_doom_restart", restart_f);
     Cmd_AddCommand("vr_doom_open_folder", openFolder_f);
-    Cmd_AddCommand("vr_doom_panel_place", panelPlace_f);
+    Cmd_AddCommand("vr_doom_panel_place", placePanel);
 }
 
 void shutdown()

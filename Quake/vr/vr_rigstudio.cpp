@@ -429,11 +429,6 @@ void open_f()
     Con_Printf("rigstudio: open (%s, weapons %d %d)\n", st.choice.spawn, st.choice.weapon, st.choice.weapon2);
 }
 
-void close_f()
-{
-    close();
-}
-
 void select_f()
 {
     if (Cmd_Argc() < 2)
@@ -665,26 +660,6 @@ void seqSet_f()
         s->base = v;
     }
     touchedSeq(st.seq);
-}
-
-void save_f()
-{
-    save();
-}
-
-void revert_f()
-{
-    revert();
-}
-
-void undo_f()
-{
-    undo();
-}
-
-void redo_f()
-{
-    redo();
 }
 
 // The derived rig's own overrides (its bones' rests and limits, its weights: rigs/<model>.rig.txt) refused for an
@@ -2946,11 +2921,6 @@ void armour_f()
                st.subject > 0 ? qvr::localpose::host().armour.pieces(st.subject) : 0);
 }
 
-void print_f()
-{
-    printDefaults();
-}
-
 void play_f()
 {
     st.playing = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) != 0 : !st.playing;
@@ -4284,7 +4254,7 @@ namespace qvr::rigstudio
 void init()
 {
     Cmd_AddCommand("vr_rigstudio", open_f);
-    Cmd_AddCommand("vr_rigstudio_close", close_f);
+    Cmd_AddCommand("vr_rigstudio_close", detail::close);
     Cmd_AddCommand("vr_rigstudio_select", select_f);
     Cmd_AddCommand("vr_rigstudio_rotate", rotate_f);
     Cmd_AddCommand("vr_rigstudio_move", move_f);
@@ -4294,10 +4264,10 @@ void init()
     Cmd_AddCommand("vr_rigstudio_seq_new", seqNew_f);
     Cmd_AddCommand("vr_rigstudio_seq_event", seqEvent_f);
     Cmd_AddCommand("vr_rigstudio_seq_set", seqSet_f);
-    Cmd_AddCommand("vr_rigstudio_save", save_f);
-    Cmd_AddCommand("vr_rigstudio_revert", revert_f);
-    Cmd_AddCommand("vr_rigstudio_undo", undo_f);
-    Cmd_AddCommand("vr_rigstudio_redo", redo_f);
+    Cmd_AddCommand("vr_rigstudio_save", detail::save);
+    Cmd_AddCommand("vr_rigstudio_revert", detail::revert);
+    Cmd_AddCommand("vr_rigstudio_undo", detail::undo);
+    Cmd_AddCommand("vr_rigstudio_redo", detail::redo);
     Cmd_AddCommand("vr_rigstudio_weight", weight_f);
     Cmd_AddCommand("vr_rigstudio_vertex", vertex_f);
     Cmd_AddCommand("vr_rigstudio_rest", rest_f);
@@ -4319,7 +4289,7 @@ void init()
     Cmd_AddCommand("vr_rigstudio_test_rig2anim", testAnim_f);
     Cmd_AddCommand("vr_rigstudio_aim", aim_f);
     Cmd_AddCommand("vr_rigstudio_posekey", posekey_f);
-    Cmd_AddCommand("vr_rigstudio_print", print_f);
+    Cmd_AddCommand("vr_rigstudio_print", detail::printDefaults);
     Cmd_AddCommand("vr_rigstudio_play", play_f);
     Cmd_AddCommand("vr_rigstudio_respawn", respawn_f);
     Cmd_AddCommand("vr_rigstudio_armour", armour_f);

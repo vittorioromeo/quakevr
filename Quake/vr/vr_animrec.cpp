@@ -748,11 +748,6 @@ void record_f()
     startCountdown(name, Cmd_Argc() > 2 ? atof(Cmd_Argv(2)) : 0.0);
 }
 
-void stop_f()
-{
-    stopRecording();
-}
-
 void play_f()
 {
     const za::String name = Cmd_Argc() > 1 ? za::String{Cmd_Argv(1)} : recorder.lastName;
@@ -878,7 +873,7 @@ void selftest_f()
 void init()
 {
     Cmd_AddCommand("vr_ar_record", record_f);
-    Cmd_AddCommand("vr_ar_stop", stop_f);
+    Cmd_AddCommand("vr_ar_stop", stopRecording);
     Cmd_AddCommand("vr_ar_play", play_f);
     Cmd_AddCommand("vr_ar_play_stop", stopPreview);
     Cmd_AddCommand("vr_ar_smooth", smooth_f);

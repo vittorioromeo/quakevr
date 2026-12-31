@@ -1148,11 +1148,6 @@ void cancel_f()
     finish(false);
 }
 
-void undo_f()
-{
-    undo();
-}
-
 // vr_holstersetup_reset [all]: Reset Holster (the last held or hovered) or Reset All.
 void reset_f()
 {
@@ -1239,7 +1234,7 @@ void init()
     Cmd_AddCommand("vr_holstersetup", start_f);
     Cmd_AddCommand("vr_holstersetup_done", done_f);
     Cmd_AddCommand("vr_holstersetup_cancel", cancel_f);
-    Cmd_AddCommand("vr_holstersetup_undo", undo_f);
+    Cmd_AddCommand("vr_holstersetup_undo", undo);
     Cmd_AddCommand("vr_holstersetup_reset", reset_f);
     Cmd_AddCommand("vr_holstersetup_report", holstersetupReport_f);
     Cmd_AddCommand("vr_holstersetup_press", press_f);

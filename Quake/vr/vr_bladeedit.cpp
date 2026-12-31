@@ -1296,11 +1296,6 @@ void cancel_f()
     finish(false);
 }
 
-void undo_f()
-{
-    undo();
-}
-
 void reset_f()
 {
     if (ses.active)
@@ -1414,7 +1409,7 @@ void init()
     Cmd_AddCommand("vr_bladeedit", start_f);
     Cmd_AddCommand("vr_bladeedit_done", done_f);
     Cmd_AddCommand("vr_bladeedit_cancel", cancel_f);
-    Cmd_AddCommand("vr_bladeedit_undo", undo_f);
+    Cmd_AddCommand("vr_bladeedit_undo", undo);
     Cmd_AddCommand("vr_bladeedit_reset", reset_f);
     Cmd_AddCommand("vr_bladeedit_press", press_f);
     Cmd_AddCommand("vr_bladeedit_report", bladeeditReport_f);

@@ -2818,16 +2818,6 @@ void refit_f()
     print_f();
 }
 
-void apply_f()
-{
-    apply();
-}
-
-void cancel_f()
-{
-    cancel();
-}
-
 // The command shares its name with the cvar it undoes from, and a command is run before a cvar is set: the saved
 // config's `vr_bodycal_undo "..."` line comes here, and sets the cvar (it was lost at every start before).
 void undo_f()
@@ -2890,8 +2880,8 @@ void init()
     Cmd_AddCommand("vr_bodycal_step", step_f);
     Cmd_AddCommand("vr_bodycal_refit", refit_f);
     Cmd_AddCommand("vr_bodycal_print", print_f);
-    Cmd_AddCommand("vr_bodycal_apply", apply_f);
-    Cmd_AddCommand("vr_bodycal_cancel", cancel_f);
+    Cmd_AddCommand("vr_bodycal_apply", apply);
+    Cmd_AddCommand("vr_bodycal_cancel", cancel);
     Cmd_AddCommand("vr_bodycal_undo", undo_f);
     Cmd_AddCommand("vr_bodycal_debug", [] { debugNext = true; });
     Cmd_AddCommand("vr_bodycal_history", history_f);
