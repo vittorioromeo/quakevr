@@ -273,7 +273,7 @@ void SUB_UseTargets ()
 			t = bi::find (Ent (t), fld::targetname, E (G->self)->killtarget).ofs ();
 		}
 	}
-	const auto fire = [&] (game::Str name)
+	const auto fire = [&] (const game::Str& name)
 	{
 		if (!QI (QCPP_SNE (name, I (616))))
 		{
@@ -305,14 +305,16 @@ void SUB_UseTargets ()
 			qc::VR_CU_ShareActivator ();
 		}
 	};
-	// (the names first: a target may remove the one that fires them)
-	const game::Str names[] = {source->target, source->cu_target2, source->cu_target3, source->cu_target4};
-	fire (names[0]);
+	// (Copper's others first noted: a target may remove the one that fires them. `target` is read again for each it
+	// finds, as ever)
+	const game::Str others[] = {source->cu_target2, source->cu_target3, source->cu_target4};
+	fire (source->target);
 	if (more)
 	{
-		fire (names[1]);
-		fire (names[2]);
-		fire (names[3]);
+		for (const game::Str& other : others)
+		{
+			fire (other);
+		}
 	}
 }
 

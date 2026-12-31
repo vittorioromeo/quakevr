@@ -90,6 +90,11 @@ void VR_SF_MonsterAppear (Ent self)
 			return;
 		}
 	}
+	if (copper)
+	{
+		self.set (&qfields::count, 0.0f); // (VR_SF_MonsterPrepare's)
+		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags & ~(int)qk::cu_CFL_SPAWNER));
+	}
 	self.set (&qfields::MG_deferred, 0.0f);
 	self.set (&qfields::solid, self->MG_monster_solid);
 	self.set (&qfields::movetype, self->MG_monster_move);
@@ -127,8 +132,6 @@ void VR_SF_MonsterActivate (Ent self)
 		// Copper's spawner: its monster comes after `wait` and up to `rand` more, once, and goes by the spawner's netname
 		self.set (&qfields::use, game::Fn (fnum::SUB_Null));
 		self.set (&qfields::targetname, self->netname);
-		self.set (&qfields::count, 0.0f);
-		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags & ~(int)qk::cu_CFL_SPAWNER));
 		const float pause = self->wait + qbi::random () * self->healamount;
 		if (pause > 0.0f)
 		{

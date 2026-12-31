@@ -913,6 +913,19 @@ void deterrentStep (Ent p)
 			           "triggered three times: %d monsters, %g more in the count",
 			           ck.left,
 			           g.total_monsters - ck.total);
+			// (one more, removed by a killtarget in its half a second)
+			fire (p, "jumpdeterrent");
+			for (Ent e = ofClass (kind); e != g.world; e = bi::find (e, fld::classname, Str::engine (kind)))
+			{
+				if (e->MG_deferred != 0.0f && e->nextthink > g.time)
+					ck.late = e;
+			}
+			check (static_cast<bool> (ck.late), "triggered again: one on its way");
+			if (ck.late)
+				qc::cu_RemoveTarget (p, ck.late);
+			checkText (g.total_monsters == ck.total + 3.0f,
+			           "... killed by a killtarget before it came: out of the count (%g more, 3)",
+			           g.total_monsters - ck.total);
 			ck.monsters = g.total_monsters;
 			ck.waiting = deferred ();
 			qc::cu_RemoveTarget (p, named ("jumpdeterrent"));
