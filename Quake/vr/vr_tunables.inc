@@ -2359,7 +2359,6 @@ QVR_TUNABLE(vr_gore_sound_vol_squelch, "0.75", SLIDER, "Gore Sounds: Squelches",
 QVR_TUNABLE(vr_gore_sound_vol_splash, "0.75", SLIDER, "Gore Sounds: Pool Splash", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "Your foot stepping into a pool of blood (vr_gore_sound_vol_splash).") // your foot splashing into a pool of blood
 QVR_TUNABLE(vr_gore_sound_vol_step, "0.75", SLIDER, "Gore Sounds: Wet Steps", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "Your steps for a few seconds after a pool of blood (vr_gore_sound_vol_step).") // your wet steps after a pool
 QVR_TUNABLE(vr_gore_sound_vol_slap, "0.75", SLIDER, "Gore Sounds: Slaps", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "A gib slapping into a wall or a ceiling (vr_gore_sound_vol_slap).") // gibs slapping into walls
-QVR_TUNABLE(vr_gore_sound_vol_choke, "0.75", SLIDER, "Gore Sounds: Chokes Volume", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "The chokes, when on (vr_gore_sound_vol_choke).") // the chokes (vr_gore_sound_choke 1)
 QVR_TUNABLE(vr_gore_sound_vol_drip, "0.35", SLIDER, "Gore Sounds: Drips", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "A quiet drip as a drop of blood hits the floor: yours dripping from your wounds, from ceilings and from " "gibs stuck there (vr_gore_sound_vol_drip).") // drops of blood hitting the floor: yours (vr_body_blood), the ceilings' and stuck gibs' (vr_gore_drips) (his 0.35, 1 before vr_cfg_version 182)
 
 // Graphics > Models and Effects > Light Grid (vr_ambient.cpp, "The light grid")

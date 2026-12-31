@@ -74,7 +74,6 @@ struct KindInfo
 constexpr KindInfo kinds[kindCount] = {
     {"spurt", {"vr/gore/spurt1.wav", "vr/gore/spurt2.wav", "vr/gore/spurt3.wav"}, 3, 0.7f, 3, 0.08f, 1.f, 1200.f, 0.36f},
     {"pour", {"vr/gore/pour1.wav", "vr/gore/pour2.wav", nullptr}, 2, 0.35f, 3, 0.f, 1.5f, 800.f, 0.6f},
-    {"choke", {"vr/gore/choke1.wav", "vr/gore/choke2.wav", nullptr}, 2, 1.f, 4, 0.f, 1.f, 0.f, 1.05f},
     {"tear", {"vr/gore/tear1.wav", "vr/gore/tear2.wav", nullptr}, 2, 0.9f, 3, 0.05f, 1.f, 1500.f, 0.41f},
     {"squelch", {"vr/gore/squelch1.wav", "vr/gore/squelch2.wav", "vr/gore/squelch3.wav"}, 3, 0.6f, 2, 0.2f, 1.f, 600.f, 0.25f},
     {"step", {"vr/gore/step1.wav", "vr/gore/step2.wav", "vr/gore/step3.wav"}, 3, 0.45f, 1, 0.15f, 1.f, 0.f, 0.24f},
@@ -89,7 +88,6 @@ constexpr KindInfo kinds[kindCount] = {
 const Tunable* const kindVolumes[kindCount] =
     {&vr_gore_sound_vol_spurt,
      &vr_gore_sound_vol_pour,
-     &vr_gore_sound_vol_choke,
      &vr_gore_sound_vol_tear,
      &vr_gore_sound_vol_squelch,
      &vr_gore_sound_vol_step,
@@ -166,7 +164,7 @@ Sounds sounds;
 // The client's state (cleared each map).
 struct GoresoundState
 {
-    int                   last[kindCount]{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+    int                   last[kindCount]{-1, -1, -1, -1, -1, -1, -1, -1, -1};
     Voice                 voices[kindCount][maxCap]{};
     double                lastPlayed[kindCount]{};
     float                 lastDist[kindCount]{};
@@ -284,12 +282,12 @@ void log(int k, const char* what, int ent, const glm::vec3& at, float dist, floa
     return geom::vec(r_refdef.vieworg);
 }
 
-void goresoundStart(int k, int ent, int channel, const glm::vec3& at, float vol, float pitch, int v)
+void goresoundStart(int k, int channel, const glm::vec3& at, float vol, float pitch, int v)
 {
     if (sfx_t* s = sounds.sfx[k][v])
     {
         vec3_t org{at.x, at.y, at.z};
-        S_StartSoundPitch(ent, channel, s, org, vol, kinds[k].attenuation, pitch);
+        S_StartSoundPitch(0, channel, s, org, vol, kinds[k].attenuation, pitch);
     }
 }
 
@@ -391,7 +389,7 @@ void goresoundTest_f()
     if (k < 0)
     {
         Con_Printf(
-            "usage: vr_gore_sound_test spurt|pour|choke|tear|squelch|step|slap|splash|drip|waterdrip [n] [interval] "
+            "usage: vr_gore_sound_test spurt|pour|tear|squelch|step|slap|splash|drip|waterdrip [n] [interval] "
             "[spread]\n");
         return;
     }
@@ -513,14 +511,9 @@ void playNow(Kind kind, int ent, const glm::vec3& at, float strength)
         return;
     }
     const double end = realtime + sounds.seconds[k][v] / za::max(pitch, 0.1f);
-    if (kind == Kind::Choke)
+    if (kind == Kind::Pour)
     {
-        // On its voice channel (its cry, if one plays, cut): never dropped here (the server muted its cry for it).
-        goresoundStart(k, ent, chanVoice, at, vol, pitch, v);
-    }
-    else if (kind == Kind::Pour)
-    {
-        goresoundStart(k, 0, 0, at, vol, pitch, v); // (the streams' own cap: pourFrame)
+        goresoundStart(k, 0, at, vol, pitch, v); // (the streams' own cap: pourFrame)
     }
     else
     {
@@ -554,7 +547,7 @@ void playNow(Kind kind, int ent, const glm::vec3& at, float strength)
             s.stolen++;
         }
         st.voices[k][slot] = Voice{end, dist};
-        goresoundStart(k, 0, channelBase + k * maxCap + slot, at, vol, pitch, v);
+        goresoundStart(k, channelBase + k * maxCap + slot, at, vol, pitch, v);
     }
     st.lastPlayed[k] = realtime;
     st.lastDist[k]   = dist;

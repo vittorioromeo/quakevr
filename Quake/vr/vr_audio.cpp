@@ -6,8 +6,8 @@
 //   by the head, not the body. Its velocity (Doppler) from its moves.
 // - The hands' sounds (SND_Spatialize, VR_SndSpatialize): the player's weapon channels (QC VRGetGunChannel:
 //   CHAN_WEAPON the main hand, CHAN_WEAPON2 the off hand) play from that hand's muzzle, not from the middle of the
-//   head (vr_snd_hands), with Quake's panning too when the voices are off. Other entities' sounds follow their entity
-//   while it moves (vr_snd_follow: the offset they started at kept; frozen once it stops being sent, jumps or changes
+//   head, with Quake's panning too when the voices are off. Other entities' sounds follow their entity
+//   while it moves (the offset they started at kept; frozen once it stops being sent, jumps or changes
 //   model; a loop only while it isn't sent: seen again, it is back at its entity), which gives them a velocity for the
 //   Doppler.
 // - Voices (S_PaintChannels, VR_SndPaint): each paint call, the channels are ranked by Quake's own loudness (master
@@ -21,12 +21,9 @@
 //   nearer ear louder and the farther one shadowed, by how much it is to the side), a send to the reverb.
 // - The reverb: Steam Audio's reflections simulated from the listener (vr_audiosim.cpp), its effect on the sum of the
 //   voices' sends, decoded binaurally with the head's orientation, vr_snd_reverb loud.
-// - Quake's 11 kHz lowpass (sndspeed 11025): by default (vr_snd_fullband 1) the voices go round it (held out of the
-//   paint buffer and added after it: VR_SndBypass), each reading its sound band-limited (VR_SndFullRun, made
-//   as it is mixed; between samples windowed-sinc: VR_SndFullAt), not Quake's held samples, whose images would be hiss; their
-//   reverb anti-aliased (renderVoices). With vr_snd_fullband 0 the voices' sum (and the reverb) is low-passed before it
-//   joins Quake's paint buffer (AntiAlias): that lowpass keeps every fourth sample, which folded the
-//   HRTF's highs into the lows.
+// - Quake's 11 kHz lowpass (sndspeed 11025) is not for the voices: they are held out of the paint buffer and added after
+//   it (VR_SndBypass), each reading its sound band-limited (VR_SndFullRun, made as it is mixed; between samples
+//   windowed-sinc: VR_SndFullAt), not Quake's held samples, whose images would be hiss.
 // - The simulations (vr_audiosim.hpp): the map's scene built on the pool at each new map; doors and lifts moved in
 //   it; the direct paths 30 times a second and the reverb every vr_snd_reverb_interval, each a pool task, their
 //   results taken under a mutex.
@@ -114,7 +111,6 @@
 #include "vr_api_content.h"
 #include "vr_api_runtime.h"
 
-#include "vr_simd.hpp" // (the filters four lanes at a time: SSE2 on x64, NEON on ARM)
 #include "Zancle/Base/CpuRelax.hpp"
 #include <stdio.h>
 
@@ -130,17 +126,15 @@ Features featuresFromCvars()
 {
     Features f;
     f.hrtf          = vr_snd_hrtf.value != 0.f;
-    f.bilinear      = vr_snd_hrtf_interp.value != 0.f;
     f.hrtfGain      = za::clamp(vr_snd_hrtf_gain.value, 0.f, 4.f);
     f.occlusion     = za::clamp(vr_snd_occlusion.value, 0.f, 2.f);
-    f.air           = vr_snd_air.value != 0.f;
+    f.air           = true;
     f.reverb        = za::clamp(vr_snd_reverb.value, 0.f, 2.f);
     f.reverbOwn     = za::clamp(vr_snd_reverb_own.value, 0.f, 1.f);
     f.doppler       = za::clamp(vr_snd_doppler.value, 0.f, 4.f);
     f.nearfield     = za::clamp(vr_snd_nearfield.value, 0.f, 2.f);
     f.unitsPerMetre = units::metresToUnits();
     f.rate          = VR_SndRate();
-    f.fullBand      = VR_SndFullBand() >= 1;
     return f;
 }
 
@@ -596,7 +590,7 @@ int readRun(const sfxcache_t* sc, bool full, int pos, int count, float* out)
 
 } // namespace
 
-void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
+void Mixer::read(Voice& v, float* out, float step0, float step1)
 {
     const int         n  = frame;
     const sfxcache_t* sc = v.sc;
@@ -606,10 +600,9 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
         v.ended = true;
         return;
     }
-    const int length = sc->length;
-    const int loop   = sc->loopstart < length ? sc->loopstart : -1;
-    // Band-limited (vr_snd_fullband: the voices not low-passed by Quake), when it isn't at the mix's rate.
-    const bool   full     = fullBand && sc->step != 0;
+    const int    length   = sc->length;
+    const int    loop     = sc->loopstart < length ? sc->loopstart : -1;
+    const bool   full     = sc->step != 0; // (not at the mix's rate: read band-limited)
     const double integral = za::floor(v.pos);
     if (step0 == 1.f && step1 == 1.f && v.pos == integral)
     {
@@ -698,7 +691,7 @@ void Mixer::processSource(Voice& v, int blocks, const Features& f)
         // Doppler: the rate eased towards its target (half the way each frame), ramped within the frame.
         const float step0 = v.doppler;
         const float step1 = v.doppler + (v.dopplerTarget - v.doppler) * 0.5f;
-        read(v, v.in0.data(), step0, step1, f.fullBand);
+        read(v, v.in0.data(), step0, step1);
         v.doppler = step1;
         lap(timed, v.lapStart, v.cpu, 0);
 
@@ -812,7 +805,7 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         {
             IPLBinauralEffectParams p{};
             p.direction              = v.dir;
-            p.interpolation          = f.bilinear ? IPL_HRTFINTERPOLATION_BILINEAR : IPL_HRTFINTERPOLATION_NEAREST;
+            p.interpolation          = IPL_HRTFINTERPOLATION_BILINEAR;
             p.spatialBlend           = v.blend;
             p.hrtf                   = laneHrtf;
             p.peakDelays             = nullptr;
@@ -932,7 +925,7 @@ Mixer::Times Mixer::takeTimes()
 
 // The reverb in two tasks one block behind the other: its convolution (reverbConvolve: the voices' sends summed, the
 // reflection effect into reverbAmbi's block) and its decode (reverbDecode: the ambisonics decoded to the ears, added at
-// its wet mix to toL/toR, then `roomFilter` on that block of roomL/roomR). The decode waits for each block's
+// its wet mix to reverbOutL/reverbOutR). The decode waits for each block's
 // convolution (reverbConvolved); the convolution never waits, and parallelFor hands out its tasks in order (the
 // convolution's, task 0, is taken first), so the wait always ends. Run on one thread, one after the other, it is the
 // same. `own`: an attached voice's share (Features::reverbOwn: the player's own sounds, a step from his ears, heard
@@ -1001,7 +994,7 @@ void Mixer::reverbConvolve(int blocks, const int* list, int active, const IPLRef
     }
 }
 
-void Mixer::reverbDecode(int blocks, const Features& f, float* toL, float* toR, float* roomL, float* roomR, AntiAlias* roomFilter)
+void Mixer::reverbDecode(int blocks, const Features& f)
 {
     for (int b = 0; b < blocks; b++)
     {
@@ -1045,34 +1038,18 @@ void Mixer::reverbDecode(int blocks, const Features& f, float* toL, float* toR, 
             const float mix = reverbDiv == 2 ? f.reverb * 1.41421356f : f.reverb;
             for (int i = 0; i < frame; i++)
             {
-                toL[b * frame + i] += reverbL[i] * mix;
-                toR[b * frame + i] += reverbR[i] * mix;
+                reverbOutL[b * frame + i] += reverbL[i] * mix;
+                reverbOutR[b * frame + i] += reverbR[i] * mix;
             }
-        }
-        if (roomFilter && roomL)
-        {
-            roomFilter->apply(roomL + b * frame, roomR + b * frame, frame);
         }
     }
     times.reverb += timing ? Sys_DoubleTime() - reverbStarted : 0.0;
 }
 
-void Mixer::render(int                              blocks,
-                   const Listener&                  l,
-                   const Features&                  f,
-                   const IPLReflectionEffectParams* reverb,
-                   float*                           outL,
-                   float*                           outR,
-                   float*                           roomL,
-                   float*                           roomR,
-                   AntiAlias*                       roomFilter)
+void Mixer::render(int blocks, const Listener& l, const Features& f, const IPLReflectionEffectParams* reverb, float* outL, float* outR)
 {
     if (!valid() || blocks <= 0)
     {
-        if (roomFilter && roomL && blocks > 0)
-        {
-            roomFilter->apply(roomL, roomR, blocks * frame);
-        }
         return;
     }
     blocks          = za::min(blocks, maxSamples / frame);
@@ -1109,9 +1086,6 @@ void Mixer::render(int                              blocks,
     {
         reverbSilence = 1 << 30;
     }
-    // The reverb into the room's buffers, or its own (added to outL/outR after the voices' sum, as it was).
-    float*                    revToL = roomL ? roomL : reverbOutL.data();
-    float*                    revToR = roomR ? roomR : reverbOutR.data();
     IPLReflectionEffectParams params{};
     if (reverbOn)
     {
@@ -1120,17 +1094,12 @@ void Mixer::render(int                              blocks,
         params.numChannels = reverbChannels;
         params.irSize      = irSize;
         orientation        = coordinates(l.pos, l.fwd, l.right, l.up, f.unitsPerMetre);
-        if (!roomL)
-        {
-            za::fill(reverbOutL.begin(), reverbOutL.begin() + count, 0.f);
-            za::fill(reverbOutR.begin(), reverbOutR.begin() + count, 0.f);
-        }
+        za::fill(reverbOutL.begin(), reverbOutL.begin() + count, 0.f); // (added to outL/outR after the voices' sum)
+        za::fill(reverbOutR.begin(), reverbOutR.begin() + count, 0.f);
     }
-    bool filtered = false; // (roomFilter applied)
     // First the sources (read, gain, direct effect: the reverb's input), each voice a task of its own on any of the
     // pool's threads (no HRTF in them). Then the ears: lane j renders the voices j, j + lanes, ... with its own HRTF
-    // (never two threads on one); beside them the reverb (task 0, the longest: started first) and the room's filter
-    // after it on its thread.
+    // (never two threads on one); beside them the reverb (task 0, the longest: started first).
     if (active == 1)
     {
         processSource(voices[list[0]], blocks, f);
@@ -1165,8 +1134,7 @@ void Mixer::render(int                              blocks,
             if (withReverb)
             {
                 reverbConvolve(blocks, list, active, params, f.reverbOwn);
-                reverbDecode(blocks, f, revToL, revToR, roomL, roomR, roomFilter);
-                filtered = true;
+                reverbDecode(blocks, f);
             }
             for (int k = 0; k < active && laneCount > 0; k++)
             {
@@ -1191,7 +1159,7 @@ void Mixer::render(int                              blocks,
             reverbConvolve(blocks, list, active, params, f.reverbOwn);
             if (!splitReverb)
             {
-                reverbDecode(blocks, f, revToL, revToR, roomL, roomR, roomFilter);
+                reverbDecode(blocks, f);
             }
             return true;
         };
@@ -1201,7 +1169,7 @@ void Mixer::render(int                              blocks,
             {
                 return false;
             }
-            reverbDecode(blocks, f, revToL, revToR, roomL, roomR, roomFilter);
+            reverbDecode(blocks, f);
             return true;
         };
         const auto takeLane = [&]()
@@ -1237,7 +1205,6 @@ void Mixer::render(int                              blocks,
                 (void)took;
             }
         });
-        filtered = filtered || withReverb;
     };
     pass(reverbOn);
     for (int k = 0; k < active; k++)
@@ -1258,7 +1225,7 @@ void Mixer::render(int                              blocks,
             outR[i] += v.outR[i];
         }
     }
-    if (reverbOn && !roomL)
+    if (reverbOn)
     {
         for (int i = 0; i < count; i++)
         {
@@ -1270,26 +1237,6 @@ void Mixer::render(int                              blocks,
     {
         times.voices += Sys_DoubleTime() - voicesStart - times.reverb;
     }
-    if (roomFilter && roomL && !filtered)
-    {
-        roomFilter->apply(roomL, roomR, count);
-    }
-}
-
-// ----------------------------------------------------------------------------
-// The voices' anti-aliasing (before Quake's 11 kHz lowpass)
-
-namespace
-{
-bool quakeLowpassOn()
-{
-    return shm && sndspeed.value == 11025 && shm->speed == 44100 && VR_SndFullBand() < 2;
-}
-} // namespace
-
-bool antiAliasWanted()
-{
-    return VR_SndFullBand() == 0 && quakeLowpassOn();
 }
 
 void renderVoices(Mixer&                           m,
@@ -1298,132 +1245,12 @@ void renderVoices(Mixer&                           m,
                   const Features&                  f,
                   const IPLReflectionEffectParams* reverb,
                   za::Vector<float>&               mixL,
-                  za::Vector<float>&               mixR,
-                  za::Vector<float>&               revL,
-                  za::Vector<float>&               revR,
-                  AntiAlias&                       aa)
+                  za::Vector<float>&               mixR)
 {
-    (void)revL;
-    (void)revR;
     const int rendered = blocks * m.frameSize();
     za::fill(mixL.begin(), mixL.begin() + rendered, 0.f);
     za::fill(mixR.begin(), mixR.begin() + rendered, 0.f);
     m.render(blocks, l, f, reverb, mixL.data(), mixR.data());
-    if (antiAliasWanted())
-    {
-        aa.apply(mixL.data(), mixR.data(), rendered);
-    }
-    else
-    {
-        aa.reset();
-    }
-}
-
-void AntiAlias::reset()
-{
-    za::fill(histL, 0.f);
-    za::fill(histR, 0.f);
-    quietL = quietR = taps;
-}
-
-void AntiAlias::apply(float* l, float* r, int n)
-{
-    if (kernel.empty())
-    {
-        // A Blackman-windowed sinc at 5650 Hz of 44100 (its sum 1).
-        kernel.resize(taps, 0.f);
-        constexpr double fc  = 5650.0 / 44100.0;
-        constexpr double pi  = 3.14159265358979;
-        double           sum = 0.0;
-        for (int k = 0; k < taps; k++)
-        {
-            const double t    = k - delay;
-            const double sinc = t == 0.0 ? 2.0 * fc : za::sin(2.0 * pi * fc * t) / (pi * t);
-            const double w = 0.42 - 0.5 * za::cos(2.0 * pi * k / (taps - 1)) + 0.08 * za::cos(4.0 * pi * k / (taps - 1));
-            kernel[k] = static_cast<float>(sinc * w);
-            sum += sinc * w;
-        }
-        for (float& c : kernel)
-        {
-            c = static_cast<float>(c / sum);
-        }
-        histL.resize(taps - 1, 0.f);
-        histR.resize(taps - 1, 0.f);
-    }
-    applyOne(l, histL, quietL, n);
-    applyOne(r, histR, quietR, n);
-}
-
-void AntiAlias::applyOne(float* x, za::Vector<float>& history, int& quiet, int n)
-{
-    const int h = taps - 1;
-    // Silence in, after silence for the filter's length (the reverb rung out, no voices): silence out, as it is.
-    int trailing = 0;
-    while (trailing < n && x[n - 1 - trailing] == 0.f)
-    {
-        trailing++;
-    }
-    const int quietBefore = quiet;
-    quiet                 = trailing == n ? za::min(quiet + n, 1 << 30) : trailing;
-    if (trailing == n && quietBefore >= h)
-    {
-        return; // (the history: zeros, as it would have been)
-    }
-    if (static_cast<int>(work.size()) < h + n)
-    {
-        work.resize(h + n, 0.f);
-    }
-    za::copy(history.begin(), history.end(), work.begin());
-    za::copy(x, x + n, work.begin() + h);
-    const float* c = kernel.data();
-    int          i = 0;
-    // Four outputs at a time, each lane the scalar loop's own sums in its order (the same results, bit for bit; any
-    // backend of vr_simd.hpp).
-    using V = simd::Native;
-    for (; i + 4 <= n; i += 4)
-    {
-        const float* in = work.data() + i;
-        V::F4        s[8];
-        for (int j = 0; j < 8; j++)
-        {
-            s[j] = V::zero();
-        }
-        int k = 0;
-        for (; k + 8 <= taps; k += 8)
-        {
-            for (int j = 0; j < 8; j++)
-            {
-                s[j] = V::add(s[j], V::mul(V::set1(c[k + j]), V::loadu(in + k + j)));
-            }
-        }
-        V::F4 y = V::add(V::add(V::add(s[0], s[1]), V::add(s[2], s[3])), V::add(V::add(s[4], s[5]), V::add(s[6], s[7])));
-        for (; k < taps; k++)
-        {
-            y = V::add(y, V::mul(V::set1(c[k]), V::loadu(in + k)));
-        }
-        V::storeu(x + i, y);
-    }
-    for (; i < n; i++)
-    {
-        // (symmetric: the kernel the same reversed; eight sums, for the compiler to keep in lanes)
-        const float* in = work.data() + i;
-        float        s[8]{};
-        int          k = 0;
-        for (; k + 8 <= taps; k += 8)
-        {
-            for (int j = 0; j < 8; j++)
-            {
-                s[j] += c[k + j] * in[k + j];
-            }
-        }
-        float y = ((s[0] + s[1]) + (s[2] + s[3])) + ((s[4] + s[5]) + (s[6] + s[7]));
-        for (; k < taps; k++)
-        {
-            y += c[k] * in[k];
-        }
-        x[i] = y;
-    }
-    za::copy(work.begin() + n, work.begin() + n + h, history.begin());
 }
 
 // ----------------------------------------------------------------------------
@@ -1624,7 +1451,6 @@ void releaseAll()
     live->mixer.resetReverb();
     live->carryLen   = 0;
     live->voicesUsed = 0;
-    live->antiAlias.reset();
 }
 
 za::String sofaPath()
@@ -1643,8 +1469,8 @@ int frameSetting()
     return f >= 1024 ? 1024 : f >= 512 ? 512 : 256;
 }
 
-// The reverb's rate divisor (Mixer::setReverb): 2, half the mix's rate, with vr_snd_reverb_half while the reverb is
-// low-passed to 5.5 kHz after it anyway (Quake's 11 kHz sound at 44.1 kHz: renderVoices' AntiAlias); else 1.
+// The reverb's rate divisor (Mixer::setReverb): 2, half the mix's rate, with vr_snd_reverb_half and Quake's 11 kHz
+// sounds at 44.1 kHz (what the reverb has above ~8 kHz is not made then: HalfBand); else 1.
 int reverbDivWanted()
 {
     return vr_snd_reverb_half.value != 0.f && shm && sndspeed.value == 11025 && shm->speed == 44100 ? 2 : 1;
@@ -1700,8 +1526,6 @@ void ensure()
     za::fill(live->channelOf, -1);
     live->mixL.clear();
     live->mixL.resize(Mixer::maxSamples, 0.f);
-    live->revL.resize(Mixer::maxSamples, 0.f);
-    live->revR.resize(Mixer::maxSamples, 0.f);
     live->mixR.clear();
     live->mixR.resize(Mixer::maxSamples, 0.f);
     createSim();
@@ -1750,7 +1574,7 @@ SoundHands soundHands()
 
 int handOf(const channel_t* ch)
 {
-    if (vr_snd_hands.value == 0.f || ch->entnum != playerEnt() || ch->entnum <= 0 || !handsHeard())
+    if (ch->entnum != playerEnt() || ch->entnum <= 0 || !handsHeard())
     {
         return -1;
     }
@@ -2110,7 +1934,7 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
         in.gain *= flatHandsLevel(); // (flatownsound: flat play's hand voices against VR's, 0 dB by default)
     }
     in.pitch = S_CHANPITCH(ch);
-    if (c < dynamicChannels && L.follow[c].active && vr_snd_follow.value != 0.f)
+    if (c < dynamicChannels && L.follow[c].active)
     {
         in.vel = L.follow[c].vel;
     }
@@ -2511,7 +2335,7 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
     if (L.sim.valid())
     {
         const int  gen  = worldGeneration();
-        const bool need = cl.worldmodel && (f.occlusion > 0.f || f.reverb > 0.f || f.air);
+        const bool need = cl.worldmodel != nullptr; // (air absorption at the least)
         if (gen != L.worldGen || f.unitsPerMetre != L.worldUpm || need != L.worldNeeded)
         {
             L.worldGen         = gen;
@@ -2743,7 +2567,7 @@ extern "C" int VR_SndSpatialize(channel_t* ch)
     if (index >= 0 && index < dynamicChannels && ch->sfx)
     {
         Follow& f = live->follow[index];
-        if (f.active && vr_snd_follow.value != 0.f)
+        if (f.active)
         {
             const entity_t* e = seenEntity(f.ent);
             if (f.loop)
@@ -3001,7 +2825,7 @@ extern "C" void VR_SndMixNote(int end, vrsndmixnote_t* note)
     *note              = t.note;
 }
 
-extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
+extern "C" void VR_SndPaint(int start, int end)
 {
     if (!live)
     {
@@ -3022,18 +2846,15 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     const double      benchStart = bench::now();
     const BenchAllocs allocs;
     const int         count = end - start;
-    // vr_snd_fullband: the voices are added after Quake's 11 kHz lowpass (VR_SndBypass), not to its input.
-    if (VR_SndFullBand() >= 1)
+    // The voices are added after Quake's 11 kHz lowpass (VR_SndBypass), not to its input.
+    if (static_cast<int>(L.held.size()) < count)
     {
-        if (static_cast<int>(L.held.size()) < count)
-        {
-            L.held.resize(count);
-        }
-        ZA_MEMSET(L.held.data(), 0, sizeof(portable_samplepair_t) * static_cast<za::SizeT>(count));
-        L.heldLen = count;
-        buffer    = L.held.data();
+        L.held.resize(count);
     }
-    int written = 0;
+    ZA_MEMSET(L.held.data(), 0, sizeof(portable_samplepair_t) * static_cast<za::SizeT>(count));
+    L.heldLen                            = count;
+    portable_samplepair_t* const buffer  = L.held.data();
+    int                          written = 0;
     if (L.carryLen > 0 && L.carryStart == start)
     {
         written = za::min(count, L.carryLen);
@@ -3080,9 +2901,8 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     const int    frame       = L.frame;
     const int    blocks      = (remain + frame - 1) / frame;
     const int    rendered    = blocks * frame;
-    const double renderStart = bench::now();
     const double traceRender = mixTrace.on ? Sys_DoubleTime() : 0.0; // (snd_mixtrace)
-    renderVoices(L.mixer, blocks, L.listener, f, L.haveReverb ? &L.reverb : nullptr, L.mixL, L.mixR, L.revL, L.revR, L.antiAlias);
+    renderVoices(L.mixer, blocks, L.listener, f, L.haveReverb ? &L.reverb : nullptr, L.mixL, L.mixR);
     if (mixTrace.on)
     {
         vrsndmixnote_t& n = mixTrace.note;
@@ -3099,7 +2919,6 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
         bench::addSeconds(bench::Reverb, mt.reverb);
         bench::addSeconds(bench::ReverbConv, mt.reverbConv);
         bench::addSeconds(bench::ReverbDecode, mt.reverbDecode);
-        bench::addSeconds(bench::AntiAlias, Sys_DoubleTime() - renderStart - mt.voices - mt.reverb);
         for (int k = 0; k < 4; k++)
         {
             bench::addSeconds(bench::CpuRead + k, mt.cpu[k]);
@@ -3317,9 +3136,9 @@ extern "C" void VR_SndBus(portable_samplepair_t* buffer, int count)
     const bool    limit   = live && shm && vr_snd_limiter.value != 0.f;
     if (live && live->capture.running)
     {
-        Capture&  c        = live->capture;
-        const int measured = za::max(0, za::min(count, c.wanted - c.busSeen));
-        const portable_samplepair_t* held = live->heldLen >= measured ? live->held.data() : nullptr; // (vr_snd_fullband)
+        Capture&                     c        = live->capture;
+        const int                    measured = za::max(0, za::min(count, c.wanted - c.busSeen));
+        const portable_samplepair_t* held     = live->heldLen >= measured ? live->held.data() : nullptr; // (the voices)
         for (int i = 0; i < measured; i++)
         {
             const int peak = held ? za::max(za::abs(buffer[i].left + held[i].left), za::abs(buffer[i].right + held[i].right))
@@ -3425,7 +3244,7 @@ extern "C" void VR_SndBypass(portable_samplepair_t* buffer, int count)
     {
         return;
     }
-    // The voices held out of Quake's lowpass (vr_snd_fullband).
+    // The voices held out of Quake's lowpass.
     addHeld(buffer, live->held.data(), za::min(count, live->heldLen));
     live->heldLen = 0;
 }
@@ -3751,7 +3570,6 @@ void shadowReset(Shadow& sh)
     }
     sh.owed     = 0.0;
     sh.carryLen = 0;
-    sh.antiAlias.reset();
 }
 
 // `count` samples of the game-time mix (at most a paint call's) into sh.buffer.
@@ -3760,14 +3578,9 @@ void shadowRender(Shadow& sh, int count)
     Live&                  L   = *live;
     portable_samplepair_t* out = sh.buffer.data();
     ZA_MEMSET(out, 0, sizeof(portable_samplepair_t) * static_cast<za::SizeT>(count));
-    // vr_snd_fullband: the voices kept out of its lowpass (as the live mix's, VR_SndBypass), Quake's mix in `out`.
-    const int              fullBand  = VR_SndFullBand();
-    portable_samplepair_t* voicesOut = out;
-    if (fullBand >= 1)
-    {
-        voicesOut = sh.held.data();
-        ZA_MEMSET(voicesOut, 0, sizeof(portable_samplepair_t) * static_cast<za::SizeT>(count));
-    }
+    // The voices kept out of its lowpass (as the live mix's, VR_SndBypass), Quake's mix in `out`.
+    portable_samplepair_t* voicesOut = sh.held.data();
+    ZA_MEMSET(voicesOut, 0, sizeof(portable_samplepair_t) * static_cast<za::SizeT>(count));
 
     // New sounds, sounds stopped (S_StopSound, S_StopAllSounds: no end left).
     for (int c = 0; c < MAX_CHANNELS; c++)
@@ -3844,16 +3657,7 @@ void shadowRender(Shadow& sh, int count)
         {
             const int blocks   = (remain + frame - 1) / frame;
             const int rendered = blocks * frame;
-            renderVoices(sh.mixer,
-                         blocks,
-                         L.listener,
-                         f,
-                         L.haveReverbSecond ? &L.reverbSecond : nullptr,
-                         sh.mixL,
-                         sh.mixR,
-                         sh.revL,
-                         sh.revR,
-                         sh.antiAlias);
+            renderVoices(sh.mixer, blocks, L.listener, f, L.haveReverbSecond ? &L.reverbSecond : nullptr, sh.mixL, sh.mixR);
             for (int i = 0; i < remain; i++)
             {
                 voicesOut[written + i].left += static_cast<int>(sh.mixL[i]);
@@ -3912,8 +3716,8 @@ void shadowRender(Shadow& sh, int count)
             continue;
         }
         const bool uncapped = sc->width == 2 ||
-                              ch->master_vol > 255;           // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
-        const bool full     = fullBand == 2 && sc->step != 0; // (as SND_PaintChannelFull)
+                              ch->master_vol > 255; // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
+        const bool full     = VR_SndFullBand() == 2 && sc->step != 0; // (as SND_PaintChannelFull)
         const float lv = static_cast<float>(uncapped ? ch->leftvol : za::min(ch->leftvol, S_CHAN8CAP(ch))) * sfxvolume.value;
         const float rv   = static_cast<float>(uncapped ? ch->rightvol : za::min(ch->rightvol, S_CHAN8CAP(ch))) *
                            sfxvolume.value;
@@ -3948,18 +3752,12 @@ void shadowRender(Shadow& sh, int count)
     const int     lo      = limit ? bottom * 8 : bottom;
     for (int i = 0; i < count; i++)
     {
-        out[i].left  = za::clamp(out[i].left, lo, hi) / 2;
-        out[i].right = za::clamp(out[i].right, lo, hi) / 2;
+        out[i].left        = za::clamp(out[i].left, lo, hi) / 2;
+        out[i].right       = za::clamp(out[i].right, lo, hi) / 2;
+        voicesOut[i].left  = za::clamp(voicesOut[i].left, lo, hi) / 2;
+        voicesOut[i].right = za::clamp(voicesOut[i].right, lo, hi) / 2;
     }
-    if (voicesOut != out)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            voicesOut[i].left  = za::clamp(voicesOut[i].left, lo, hi) / 2;
-            voicesOut[i].right = za::clamp(voicesOut[i].right, lo, hi) / 2;
-        }
-    }
-    S_ShadowFilters(out, voicesOut != out ? voicesOut : nullptr, count);
+    S_ShadowFilters(out, voicesOut, count);
 }
 
 } // namespace
@@ -3986,8 +3784,6 @@ extern "C" void VR_SndShadow(int count)
             sh.held.resize(2048);
             sh.mixL.resize(Mixer::maxSamples, 0.f);
             sh.mixR.resize(Mixer::maxSamples, 0.f);
-            sh.revL.resize(Mixer::maxSamples, 0.f);
-            sh.revR.resize(Mixer::maxSamples, 0.f);
             sh.carryL.resize(Mixer::maxSamples, 0.f);
             sh.carryR.resize(Mixer::maxSamples, 0.f);
             za::fill(sh.channelOf, -1);

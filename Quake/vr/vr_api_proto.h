@@ -55,7 +55,7 @@ extern "C"
                                  struct client_s*  client); // SV_SendClientDatagram: the other players' places for the
                                                             // player markers (never in deathmatch; vr_coopmarkers.cpp)
     unsigned char* VR_VoicechatSound(const char* name, int* size); // S_LoadSound: a speaker's looping ring (VR_SndMemory)
-    int            VR_VoicechatTalking(void); // flatscreen HUD badge: 1 when local mic is actively transmitting
+    int VR_VoicechatTalking(void);                // flatscreen HUD badge: 1 when local mic is actively transmitting
     int VR_ReadQvrMoves(struct client_s* client); // SV_ReadClientMessage's QVR_CLC_MOVES: 0 a malformed one (vr_netmove.cpp)
     int VR_AcceptsStaleMoves(
         struct client_s* client); // (B20) a remote client sending QVR_CLC_MOVES under the move buffer: his overtaken datagrams read
@@ -346,14 +346,13 @@ extern "C"
     void VR_BroadcastQCRun(void);                // PR_ExecuteProgram, a server QuakeC run from the engine (not nested)
     struct sizebuf_s* VR_BroadcastDest(int len); // WriteDest's MSG_BROADCAST: where a QuakeC write of at most len bytes goes
     void VR_BroadcastWritten(struct sizebuf_s* dest); // ... after it
-    void VR_BroadcastMessageEnd(void);           // after the engine wrote a whole message to sv.datagram: a boundary
-    int VR_GoreSoundMutes(int ent, int channel); // SV_StartSoundPitch: 1 drops it (a choking monster's cry: vr_goresound.cpp)
+    void VR_BroadcastMessageEnd(void); // after the engine wrote a whole message to sv.datagram: a boundary
     void VR_SoundLog(
         int         ent,
         int         channel,
         const char* sample,
         int         volume,
-        int dropped); // SV_StartSoundPitch: vr_debug_sound_log's line (vr_server.cpp; dropped: 0 sent, 1 not precached, 2 datagram full, 3 muted)
+        int dropped); // SV_StartSoundPitch: vr_debug_sound_log's line (vr_server.cpp; dropped: 0 sent, 1 not precached, 2 datagram full)
     int  VR_SoundLoopNote(int ent,
                           int channel,
                           int num); // SV_StartSoundPitch: 1 sends it reliably (a looping sound's end: vr_server.cpp)

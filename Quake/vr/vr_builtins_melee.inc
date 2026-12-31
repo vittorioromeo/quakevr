@@ -131,8 +131,8 @@ void PF_bladespinto()
 }
 
 // A gore sound (vr_goresound.cpp): float(float kind, entity e, vector at, float strength) goresound. `kind`
-// QVR_GORESND_*, `e` its entity (a choke's: the monster, whose cry is dropped for a moment), `strength` 0..1.
-// Unreliable, to every client. 1: sent; 0: not (vr_gore 0, vr_gore_sound 0, a choke too soon).
+// QVR_GORESND_*, `e` its entity, `strength` 0..1. Unreliable, to every client. 1: sent; 0: not (vr_gore 0,
+// vr_gore_sound 0).
 void PF_goresound()
 {
     const int kind = static_cast<int>(G_FLOAT(OFS_PARM0));

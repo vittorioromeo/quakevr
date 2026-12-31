@@ -171,40 +171,10 @@ float earBand(const za::Vector<float>& x, int from, float f0, float f1)
     return static_cast<float>(10.0 * za::log10(za::max(power, 1e-9)));
 }
 
-// A render's left/right balance (dB, right minus left) at 0.25-5 kHz after Quake's 11 kHz lowpass (snd_mix.c: every
-// fourth sample, filtered), with the voices' anti-aliasing before it or not.
-float ildThroughQuake(const Render& out, bool antiAlias, int from)
-{
-    Render    x = out;
-    const int n = static_cast<int>(x.l.size());
-    if (antiAlias)
-    {
-        AntiAlias aa;
-        aa.apply(x.l.data(), x.r.data(), n);
-    }
-    za::Vector<int> side(n);
-    for (int ear = 0; ear < 2; ear++)
-    {
-        za::Vector<float>& y = ear == 0 ? x.l : x.r;
-        for (int i = 0; i < n; i++)
-        {
-            side[i] = static_cast<int>(y[i] * 256.f); // (paint buffer units)
-        }
-        S_LowpassTest(side.data(), 1, n, ear, 1);
-        for (int i = 0; i < n; i++)
-        {
-            y[i] = static_cast<float>(side[i]) / 256.f;
-        }
-    }
-    return earBand(x.r, from, 250.f, 5000.f) - earBand(x.l, from, 250.f, 5000.f);
-}
-
 // The left/right balance against a source's angle: a noise at 2 m, azimuth -90..90 in 5 degree steps (+ the right), at
 // three elevations, its interaural level difference (right minus left, dB) at 2-8 kHz. Alone (a fresh voice each angle,
-// as the circle) and among 15 other voices (silent, other directions, turning: their HRTFs in the same lanes), with
-// each interpolation: a voice's balance is its own direction's, whatever else plays. Level, also at 0.25-5 kHz as the
-// voice makes it, through Quake's 11 kHz lowpass, and through it after the voices' anti-aliasing (AntiAlias): that must
-// keep the voice's own balance (without it the highs fold down: archive/ROUND21.md, "HRTF balance").
+// as the circle) and among 15 other voices (silent, other directions, turning: their HRTFs in the same lanes):
+// a voice's balance is its own direction's, whatever else plays.
 void testIld(Result& res)
 {
     Mixer m;
@@ -222,138 +192,97 @@ void testIld(Result& res)
         const float e = el * 3.14159265f / 180.f;
         return r * (za::cos(e) * (za::cos(a) * lis.fwd + za::sin(a) * lis.right) + za::sin(e) * lis.up);
     };
-    constexpr int steps        = 37;
-    constexpr int crowd        = 16;
-    const int     frame        = m.frameSize();
-    const int     from         = 4096;
-    const int     blocks       = (from + 2 * 4096 + frame - 1) / frame;
-    float         worstAhead   = 0.f;
-    float         worstSym     = 0.f;
-    float         worstCrowd   = 0.f;
-    float         worstStep    = 0.f;
-    float         worstAliased = 0.f;
-    float         worstKept    = 0.f;
-    for (int bilinear = 0; bilinear < 2; bilinear++)
+    constexpr int  steps      = 37;
+    constexpr int  crowd      = 16;
+    const int      frame      = m.frameSize();
+    const int      from       = 4096;
+    const int      blocks     = (from + 2 * 4096 + frame - 1) / frame;
+    float          worstAhead = 0.f;
+    float          worstSym   = 0.f;
+    float          worstCrowd = 0.f;
+    float          worstStep  = 0.f;
+    const Features f          = baseFeatures();
+    for (const float el : {0.f, 30.f, -30.f})
     {
-        Features f = baseFeatures();
-        f.bilinear = bilinear != 0;
-        for (const float el : {0.f, 30.f, -30.f})
+        float ild[2][steps]{};
+        for (int withCrowd = 0; withCrowd < 2; withCrowd++)
         {
-            float ild[2][steps]{};
-            float chain[3][steps]{}; // 0.25-5 kHz: the voice's, through Quake's lowpass, anti-aliased first
-            for (int withCrowd = 0; withCrowd < 2; withCrowd++)
-            {
-                for (int k = 0; k < steps; k++)
-                {
-                    const float az = -90.f + 5.f * static_cast<float>(k);
-                    for (int v = 0; v < Mixer::maxVoices; v++)
-                    {
-                        m.stop(v);
-                    }
-                    const int count = withCrowd ? crowd : 1;
-                    for (int v = 0; v < count; v++)
-                    {
-                        m.start(v, snd.cache(), static_cast<double>(v * 101));
-                    }
-                    Render            out;
-                    za::Vector<float> l(frame), rr(frame);
-                    for (int b = 0; b < blocks; b++)
-                    {
-                        const double t = static_cast<double>(b) * frame / testRate;
-                        for (int v = 0; v < count; v++)
-                        {
-                            VoiceInput in;
-                            in.gain = v == 0 ? 1.f : 0.f;
-                            in.pos  = v == 0 ? at(az, el)
-                                             : at(static_cast<float>(v * 360 / crowd + t * 200.0),
-                                                  static_cast<float>(50.0 * za::sin(t * 6.0 + v)));
-                            m.set(v, in);
-                        }
-                        za::fill(l, 0.f);
-                        za::fill(rr, 0.f);
-                        m.render(1, lis, f, nullptr, l.data(), rr.data());
-                        out.l.emplaceBackRange(l.data(), l.size());
-                        out.r.emplaceBackRange(rr.data(), rr.size());
-                    }
-                    ild[withCrowd][k] = earBand(out.r, from, 2000.f, 8000.f) - earBand(out.l, from, 2000.f, 8000.f);
-                    if (!withCrowd && el == 0.f)
-                    {
-                        chain[0][k]  = earBand(out.r, from, 250.f, 5000.f) - earBand(out.l, from, 250.f, 5000.f);
-                        chain[1][k]  = ildThroughQuake(out, false, from);
-                        chain[2][k]  = ildThroughQuake(out, true, from);
-                        worstAliased = za::max(worstAliased, za::abs(chain[1][k] - chain[0][k]));
-                        worstKept    = za::max(worstKept, za::abs(chain[2][k] - chain[0][k]));
-                    }
-                }
-                char line[512];
-                int  len = 0;
-                for (int k = 0; k < steps; k++)
-                {
-                    len += snprintf(line + len,
-                                    sizeof(line) - static_cast<za::SizeT>(len),
-                                    "%s%.1f",
-                                    k ? " " : "",
-                                    ild[withCrowd][k]);
-                }
-                Con_Printf("snd_test ild: %s, elevation %+3.0f, %s; 2-8 kHz ILD at -90..90 by 5: %s\n",
-                           bilinear ? "bilinear" : "nearest",
-                           el,
-                           withCrowd ? "among 15 voices" : "alone",
-                           line);
-            }
-            if (el == 0.f)
-            {
-                const char* stage[3] = {"the voice", "Quake's lowpass", "anti-aliased, Quake's lowpass"};
-                for (int c = 0; c < 3; c++)
-                {
-                    char line[512];
-                    int  len = 0;
-                    for (int k = 0; k < steps; k++)
-                    {
-                        len += snprintf(line + len,
-                                        sizeof(line) - static_cast<za::SizeT>(len),
-                                        "%s%.1f",
-                                        k ? " " : "",
-                                        chain[c][k]);
-                    }
-                    Con_Printf("snd_test ild: %s, elevation +0, %s; 0.25-5 kHz: %s\n",
-                               bilinear ? "bilinear" : "nearest",
-                               stage[c],
-                               line);
-                }
-            }
-            constexpr int mid = steps / 2;
             for (int k = 0; k < steps; k++)
             {
-                worstCrowd = za::max(worstCrowd, za::abs(ild[1][k] - ild[0][k]));
+                const float az = -90.f + 5.f * static_cast<float>(k);
+                for (int v = 0; v < Mixer::maxVoices; v++)
+                {
+                    m.stop(v);
+                }
+                const int count = withCrowd ? crowd : 1;
+                for (int v = 0; v < count; v++)
+                {
+                    m.start(v, snd.cache(), static_cast<double>(v * 101));
+                }
+                Render            out;
+                za::Vector<float> l(frame), rr(frame);
+                for (int b = 0; b < blocks; b++)
+                {
+                    const double t = static_cast<double>(b) * frame / testRate;
+                    for (int v = 0; v < count; v++)
+                    {
+                        VoiceInput in;
+                        in.gain = v == 0 ? 1.f : 0.f;
+                        in.pos  = v == 0 ? at(az, el)
+                                         : at(static_cast<float>(v * 360 / crowd + t * 200.0),
+                                              static_cast<float>(50.0 * za::sin(t * 6.0 + v)));
+                        m.set(v, in);
+                    }
+                    za::fill(l, 0.f);
+                    za::fill(rr, 0.f);
+                    m.render(1, lis, f, nullptr, l.data(), rr.data());
+                    out.l.emplaceBackRange(l.data(), l.size());
+                    out.r.emplaceBackRange(rr.data(), rr.size());
+                }
+                ild[withCrowd][k] = earBand(out.r, from, 2000.f, 8000.f) - earBand(out.l, from, 2000.f, 8000.f);
             }
-            if (el == 0.f)
+            char line[512];
+            int  len = 0;
+            for (int k = 0; k < steps; k++)
             {
-                worstAhead = za::max(worstAhead, za::abs(ild[0][mid]));
-                for (int k = 1; k <= mid; k++)
-                {
-                    worstSym = za::max(worstSym, za::abs(ild[0][mid + k] + ild[0][mid - k]));
-                }
-                // Steady with the angle across the front (+-30): no step back against the turn.
-                for (int k = mid - 6; k < mid + 6; k++)
-                {
-                    worstStep = za::max(worstStep, ild[0][k] - ild[0][k + 1]);
-                }
+                len += snprintf(line + len,
+                                sizeof(line) - static_cast<za::SizeT>(len),
+                                "%s%.1f",
+                                k ? " " : "",
+                                ild[withCrowd][k]);
+            }
+            Con_Printf("snd_test ild: elevation %+3.0f, %s; 2-8 kHz ILD at -90..90 by 5: %s\n",
+                       el,
+                       withCrowd ? "among 15 voices" : "alone",
+                       line);
+        }
+        constexpr int mid = steps / 2;
+        for (int k = 0; k < steps; k++)
+        {
+            worstCrowd = za::max(worstCrowd, za::abs(ild[1][k] - ild[0][k]));
+        }
+        if (el == 0.f)
+        {
+            worstAhead = za::max(worstAhead, za::abs(ild[0][mid]));
+            for (int k = 1; k <= mid; k++)
+            {
+                worstSym = za::max(worstSym, za::abs(ild[0][mid + k] + ild[0][mid - k]));
+            }
+            // Steady with the angle across the front (+-30): no step back against the turn.
+            for (int k = mid - 6; k < mid + 6; k++)
+            {
+                worstStep = za::max(worstStep, ild[0][k] - ild[0][k + 1]);
             }
         }
     }
     Con_Printf(
         "snd_test ild: ahead %.1f dB, worst asymmetry %.1f dB, worst step back (+-30) %.1f dB, crowd against alone "
-        "%.1f dB; 0.25-5 kHz through Quake's lowpass against the voice's: %.1f dB, anti-aliased first %.1f dB\n",
+        "%.1f dB\n",
         worstAhead,
         worstSym,
         worstStep,
-        worstCrowd,
-        worstAliased,
-        worstKept);
+        worstCrowd);
     res.check("ild: a voice's balance is its own (among other voices: within 0.5 dB)", worstCrowd < 0.5f);
-    res.check("ild: Quake's 11 kHz lowpass keeps the voices' balance, anti-aliased (within 1 dB at 0.25-5 kHz)",
-              worstKept < 1.f);
 }
 
 // A 4 m wide, 3 m tall, 0.3 m thick wall across the way ahead (x), centred at `x` metres.
@@ -410,8 +339,8 @@ float sine440(int i, unsigned&)
 }
 
 // A 440 Hz tone at 2 m, turning round the head (120 deg/s, its elevation swinging +-40 deg twice a second: a head
-// turning and nodding), its direction new each frame; and still, between the HRTF's measured directions. Each
-// interpolation: no steps at the frames' edges (the author heard bilinear crackle, NOTES.md 2026-09-30 23:18).
+// turning and nodding), its direction new each frame; and still, between the HRTF's measured directions. No
+// steps at the frames' edges (the author heard bilinear crackle, NOTES.md 2026-09-30 23:18).
 void testClicks(Result& res)
 {
     Mixer        m;
@@ -433,97 +362,84 @@ void testClicks(Result& res)
         const float e = elDeg * 3.14159265f / 180.f;
         return r * (za::cos(e) * (za::cos(a) * lis.fwd + za::sin(a) * lis.right) + za::sin(e) * lis.up);
     };
-    for (int bilinear = 0; bilinear < 2; bilinear++)
-    {
-        Features f          = baseFeatures();
-        f.bilinear          = bilinear != 0;
-        const char*  name   = bilinear ? "bilinear" : "nearest";
-        const Render moving = renderVoice(m, snd.cache(), lis, f, nullptr, 4.f, [&](double t, VoiceInput& in) {
-            in.pos = at(static_cast<float>(t * 120.0), static_cast<float>(40.0 * za::sin(t * 2.0 * 2.0 * 3.14159265)));
-        });
-        const Render still  = renderVoice(m, snd.cache(), lis, f, nullptr, 1.f, [&](double, VoiceInput& in) {
-            in.pos = at(37.f, 13.f);
-        });
-        writeWav(bilinear ? "clicks_bilinear" : "clicks_nearest", moving);
-        const int    from = testRate / 10;
-        const Clicks cm   = clicks(moving, m.frameSize(), from);
-        const Clicks cs   = clicks(still, m.frameSize(), from);
-        Con_Printf(
-            "snd_test clicks: %s, moving: frame edges %.4f, inside %.4f, %d over 0.02; still: edges %.4f, inside "
-            "%.4f, %d over\n",
-            name,
-            cm.edge,
-            cm.interior,
-            cm.count,
-            cs.edge,
-            cs.interior,
-            cs.count);
-        char test[96];
-        snprintf(test, sizeof(test), "clicks: %s, a moving tone has no steps (< 0.02)", name);
-        res.check(test,
-                  cm.bad == 0 && cs.bad == 0 && cm.edge < 0.02f && cm.interior < 0.02f && cs.edge < 0.02f &&
-                      cs.interior < 0.02f);
+    const Features f      = baseFeatures();
+    const Render   moving = renderVoice(m, snd.cache(), lis, f, nullptr, 4.f, [&](double t, VoiceInput& in) {
+        in.pos = at(static_cast<float>(t * 120.0), static_cast<float>(40.0 * za::sin(t * 2.0 * 2.0 * 3.14159265)));
+    });
+    const Render   still  = renderVoice(m, snd.cache(), lis, f, nullptr, 1.f, [&](double, VoiceInput& in) {
+        in.pos = at(37.f, 13.f);
+    });
+    writeWav("clicks", moving);
+    const int    from = testRate / 10;
+    const Clicks cm   = clicks(moving, m.frameSize(), from);
+    const Clicks cs   = clicks(still, m.frameSize(), from);
+    Con_Printf(
+        "snd_test clicks: moving: frame edges %.4f, inside %.4f, %d over 0.02; still: edges %.4f, inside "
+        "%.4f, %d over\n",
+        cm.edge,
+        cm.interior,
+        cm.count,
+        cs.edge,
+        cs.interior,
+        cs.count);
+    char test[96];
+    res.check("clicks: a moving tone has no steps (< 0.02)",
+              cm.bad == 0 && cs.bad == 0 && cm.edge < 0.02f && cm.interior < 0.02f && cs.edge < 0.02f &&
+                  cs.interior < 0.02f);
 
-        // 16 voices at once (the game's: one a pool task each), each its own direction, turning; on the pool, then on
-        // one thread.
-        for (int parallel = 1; parallel >= 0; parallel--)
+    // 16 voices at once (the game's: one a pool task each), each its own direction, turning; on the pool, then on
+    // one thread.
+    for (int parallel = 1; parallel >= 0; parallel--)
+    {
+        constexpr int count = 16;
+        for (int v = 0; v < Mixer::maxVoices; v++)
         {
-            constexpr int count = 16;
-            for (int v = 0; v < Mixer::maxVoices; v++)
-            {
-                m.stop(v);
-            }
+            m.stop(v);
+        }
+        for (int v = 0; v < count; v++)
+        {
+            m.start(v, snd.cache(), static_cast<double>(v * 37));
+        }
+        jobs::setParallel(parallel != 0);
+        Render            sum;
+        const int         frame  = m.frameSize();
+        const int         blocks = 2 * testRate / frame;
+        za::Vector<float> l(frame), rr(frame);
+        for (int b = 0; b < blocks; b++)
+        {
+            const double t = static_cast<double>(b) * frame / testRate;
             for (int v = 0; v < count; v++)
             {
-                m.start(v, snd.cache(), static_cast<double>(v * 37));
+                VoiceInput in;
+                in.gain = 1.f / count;
+                in.pos  = at(static_cast<float>(v * 360 / count + t * 120.0),
+                             static_cast<float>(40.0 * za::sin(t * 4.0 * 3.14159265 + v)));
+                m.set(v, in);
             }
-            jobs::setParallel(parallel != 0);
-            Render            sum;
-            const int         frame  = m.frameSize();
-            const int         blocks = 2 * testRate / frame;
-            za::Vector<float> l(frame), rr(frame);
-            for (int b = 0; b < blocks; b++)
-            {
-                const double t = static_cast<double>(b) * frame / testRate;
-                for (int v = 0; v < count; v++)
-                {
-                    VoiceInput in;
-                    in.gain = 1.f / count;
-                    in.pos  = at(static_cast<float>(v * 360 / count + t * 120.0),
-                                 static_cast<float>(40.0 * za::sin(t * 4.0 * 3.14159265 + v)));
-                    m.set(v, in);
-                }
-                za::fill(l, 0.f);
-                za::fill(rr, 0.f);
-                m.render(1, lis, f, nullptr, l.data(), rr.data());
-                sum.l.emplaceBackRange(l.data(), l.size());
-                sum.r.emplaceBackRange(rr.data(), rr.size());
-            }
-            jobs::setParallel(true);
-            const Clicks c = clicks(sum, frame, from);
-            Con_Printf(
-                "snd_test clicks: %s, %d voices %s: frame edges %.4f, inside %.4f, %d over 0.02, %d not numbers, "
-                "peak %.0f\n",
-                name,
-                count,
-                parallel ? "on the pool" : "on one thread",
-                c.edge,
-                c.interior,
-                c.count,
-                c.bad,
-                c.peak);
-            if (parallel)
-            {
-                writeWav(bilinear ? "clicks_bilinear_voices" : "clicks_nearest_voices", sum);
-            }
-            snprintf(test,
-                     sizeof(test),
-                     "clicks: %s, %d voices %s have no steps (< 0.02)",
-                     name,
-                     count,
-                     parallel ? "on the pool" : "on one thread");
-            res.check(test, c.bad == 0 && c.peak > 1000.f && c.edge < 0.02f && c.interior < 0.02f);
+            za::fill(l, 0.f);
+            za::fill(rr, 0.f);
+            m.render(1, lis, f, nullptr, l.data(), rr.data());
+            sum.l.emplaceBackRange(l.data(), l.size());
+            sum.r.emplaceBackRange(rr.data(), rr.size());
         }
+        jobs::setParallel(true);
+        const Clicks c = clicks(sum, frame, from);
+        Con_Printf(
+            "snd_test clicks: %d voices %s: frame edges %.4f, inside %.4f, %d over 0.02, %d not numbers, "
+            "peak %.0f\n",
+            count,
+            parallel ? "on the pool" : "on one thread",
+            c.edge,
+            c.interior,
+            c.count,
+            c.bad,
+            c.peak);
+        if (parallel)
+        {
+            writeWav("clicks_voices", sum);
+        }
+        snprintf(test, sizeof(test), "clicks: %d voices %s have no steps (< 0.02)", count, parallel ? "on the pool" : "on one thread");
+        res.check(test, c.bad == 0 && c.peak > 1000.f && c.edge < 0.02f && c.interior < 0.02f);
     }
 }
 

@@ -1,7 +1,7 @@
 // vr_simd_test.cpp -- "vr_simd_test": vr_simd.hpp's native backend (SSE2 on x64, NEON on ARM) against its plain C++
 // one, bit for bit: every operation on fixed and random lanes (zeros of both signs, denormals, infinities, NaNs, the
-// edges of the comparisons), then the three kernels that use it in the shapes they have there (vr_ao.cpp's ray test,
-// vr_audio.cpp's anti-alias filter, vr_audio_io.cpp's interpolation taps). Ends with "vr_simd_test: N passed, M failed"
+// edges of the comparisons), then the two kernels that use it in the shapes they have there (vr_ao.cpp's ray test,
+// vr_audio_io.cpp's interpolation taps). Ends with "vr_simd_test: N passed, M failed"
 // (QUEST_OPTIMISATIONS.md, C2: the SIMD layer the Quest build needs, checked on the PC first).
 
 #include "vr_simd.hpp"
@@ -178,32 +178,6 @@ void rayKernel(const float* tri, int ntri, const float* dx, const float* dy, con
     V::storeu(best, vbest);
 }
 
-// vr_audio.cpp's AntiAlias::applyOne four outputs at a time (eight sums of four lanes, then the tail taps).
-template <class V>
-void firKernel(const float* in, const float* c, int taps, float* out)
-{
-    typename V::F4 s[8];
-    for (int j = 0; j < 8; j++)
-    {
-        s[j] = V::zero();
-    }
-    int k = 0;
-    for (; k + 8 <= taps; k += 8)
-    {
-        for (int j = 0; j < 8; j++)
-        {
-            s[j] = V::add(s[j], V::mul(V::set1(c[k + j]), V::loadu(in + k + j)));
-        }
-    }
-    typename V::F4 y = V::add(V::add(V::add(s[0], s[1]), V::add(s[2], s[3])),
-                              V::add(V::add(s[4], s[5]), V::add(s[6], s[7])));
-    for (; k < taps; k++)
-    {
-        y = V::add(y, V::mul(V::set1(c[k]), V::loadu(in + k)));
-    }
-    V::storeu(out, y);
-}
-
 // vr_audio_io.cpp's interpolation: 16-bit samples times a row of taps, eight at a time, one sum.
 template <class V>
 float tapsKernel(const short* s, const float* row, int taps)
@@ -251,9 +225,8 @@ void simdTestTest_f()
         }
     }
 
-    // The kernels: random rays against random triangles (a few near-degenerate), filters and taps over random signals.
+    // The kernels: random rays against random triangles (a few near-degenerate), taps over random signals.
     constexpr int ntri       = 24;
-    constexpr int taps       = 31; // (an odd count: the filter's tail loop runs too)
     constexpr int interpTaps = 16;
     for (int at = 0; at < 512; at++)
     {
@@ -275,19 +248,6 @@ void simdTestTest_f()
         rayKernel<simd::Native>(tri, ntri, dx, dy, dz, bn);
         rayKernel<simd::Scalar>(tri, ntri, dx, dy, dz, bs);
         t.check(sameBits(bn, bs, 4), "vr_simd_test", "ray kernel");
-
-        float in[taps + 4], c[taps], fn[4], fs[4];
-        for (float& f : in)
-        {
-            f = rng.uniform(-1.f, 1.f);
-        }
-        for (float& f : c)
-        {
-            f = rng.uniform(-0.5f, 0.5f);
-        }
-        firKernel<simd::Native>(in, c, taps, fn);
-        firKernel<simd::Scalar>(in, c, taps, fs);
-        t.check(sameBits(fn, fs, 4), "vr_simd_test", "filter kernel");
 
         short smp[interpTaps];
         float row[interpTaps];

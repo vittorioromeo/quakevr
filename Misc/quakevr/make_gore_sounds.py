@@ -8,9 +8,6 @@
 #       563315  "Gushing Flesh", magnuswaker                     https://freesound.org/s/563315/
 #       800865  "Blood squirting", TyrantTim                     https://freesound.org/s/800865/
 #       518474  "wringing wet cloth onto paving", phonoflora     https://freesound.org/s/518474/
-#       482836  "R08-56-Man Choking on Water", craigsmith        https://freesound.org/s/482836/
-#       545723  "Gargles", Bronxio                               https://freesound.org/s/545723/
-#       826999  "Gurgling-Choking", JadeW40                      https://freesound.org/s/826999/
 #       411683  "Cabbage Rip", neilsher                          https://freesound.org/s/411683/
 #       814734  "Gore Tear 1", MalikArsYasakani                  https://freesound.org/s/814734/
 #       697398  "Watermelon Ripping", CJspellsfish               https://freesound.org/s/697398/
@@ -33,9 +30,8 @@
 # Every cut (seconds in its source) is in CUTS below. A cut is high-passed (40 Hz; pour 80 Hz), resampled, its silence
 # before the onset trimmed (3 ms kept), faded in 3 ms and out over its last FADE_OUT (squared), and brought to its
 # kind's loudness (the loudest 50 ms, dBFS RMS, on make_physics_sounds.py's scale: its flesh impacts are -14 and -11),
-# peaks bent under -1 dBFS by a soft knee. Layered sounds (tear: a rip, a wet layer, a crack; choke: a gargle, a weak
-# cough) are each peak-normalised, mixed at their gains and offsets, then levelled as one. The chokes are pitched down
-# (played slower: a monster's throat, not a man's). The pour grains are 0.6 s at one RMS loudness with 80 ms
+# peaks bent under -1 dBFS by a soft knee. Layered sounds (tear: a rip, a wet layer, a crack) are each
+# peak-normalised, mixed at their gains and offsets, then levelled as one. The pour grains are 0.6 s at one RMS loudness with 80 ms
 # equal-power fades (vr_goresound.cpp plays them back to back, crossing by 80 ms), the windows of the stream whose
 # 20 ms loudness varies least.
 #
@@ -56,27 +52,19 @@ import make_physics_sounds as phys  # noqa: E402  (MP3 decoding, filters, resamp
 RATE = phys.RATE
 
 # Loudest 50 ms (dBFS) by kind; pour: the grains' RMS.
-LEVEL_DB = {"spurt": -13.0, "choke": -14.0, "tear": -12.0, "squelch": -14.0, "step": -16.0, "slap": -13.0,
+LEVEL_DB = {"spurt": -13.0, "tear": -12.0, "squelch": -14.0, "step": -16.0, "slap": -13.0,
             "splash": -14.0, "drip": -18.0}
 POUR_RMS_DB = -18.0
-FADE_OUT = {"spurt": 0.08, "choke": 0.08, "tear": 0.08, "squelch": 0.05, "step": 0.08, "slap": 0.05, "splash": 0.07,
+FADE_OUT = {"spurt": 0.08, "tear": 0.08, "squelch": 0.05, "step": 0.08, "slap": 0.05, "splash": 0.07,
             "drip": 0.04}
 
 # out name: layers, each (source file, start s, end s, gain, offset s in the mix); then options:
-#   lp: a low-pass (Hz, one pole, once) on the mix (the sprays darkened into a low gush; the steps' hiss),
-#   pitch: played at this speed (under 1: lower and longer).
+#   lp: a low-pass (Hz, one pole, once) on the mix (the sprays darkened into a low gush; the steps' hiss).
 CUTS = {
     # a pulse of blood: the gush and its bubbly tail
     "spurt1": ([("fs_654101.mp3", 3.22, 3.62, 1.0, 0.0)], {"lp": 2500.0}),   # a wrung rag's gush
     "spurt2": ([("fs_563315.mp3", 0.00, 0.36, 1.0, 0.0)], {}),               # gushing flesh (already low)
     "spurt3": ([("fs_800865.mp3", 1.78, 2.16, 1.0, 0.0)], {"lp": 2500.0}),   # a squirt
-    # a choke: a wet gargle, then a weak cough
-    "choke1": ([("fs_482836.mp3", 0.22, 0.98, 1.0, 0.0),                     # a man choking on water: the gargle
-                ("fs_482836.mp3", 11.53, 11.76, 0.35, 0.73)],                 # his splutter, as the cough
-               {"pitch": 0.85}),
-    "choke2": ([("fs_545723.mp3", 13.00, 13.75, 1.0, 0.0),                   # a low gargle
-                ("fs_826999.mp3", 4.58, 4.78, 0.4, 0.72)],                   # a choking hack, as the cough
-               {"pitch": 0.9}),
     # a limb torn off: a wet rip, then a bone's crack 0.15-0.2 s in
     "tear1": ([("fs_411683.mp3", 1.20, 1.62, 0.8, 0.0),                      # cabbage ripping
                ("fs_814734.mp3", 3.90, 4.32, 0.5, 0.0),                      # a wet gore layer
@@ -199,11 +187,6 @@ def faded(x, out_s):
     return x
 
 
-def pitched(x, speed):
-    """Played at `speed` (resampled as if recorded at RATE * speed): lower and longer under 1."""
-    return phys.resample(x, RATE * speed)
-
-
 def one_shot(src, kind, layers, opts):
     mix = np.zeros(int(2.0 * RATE))
     end = 0
@@ -219,8 +202,6 @@ def one_shot(src, kind, layers, opts):
     x = onset_trimmed(mix[:end])
     if "lp" in opts:
         x = phys.lowpass(x, RATE, opts["lp"], passes=1)
-    if "pitch" in opts:
-        x = pitched(x, opts["pitch"])
     return phys.at_loudness(faded(x, FADE_OUT[kind]), LEVEL_DB[kind])
 
 

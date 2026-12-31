@@ -445,11 +445,6 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 		return;
 	}
 
-	if (!reliable && VR_GoreSoundMutes (ent, channel)) // QVR: its cry while it chokes (vr/vr_goresound.cpp)
-	{
-		VR_SoundLog (ent, channel, sample, volume, 3);
-		return;
-	}
 	VR_SoundLog (ent, channel, sample, volume, 0);
 
 // directed messages go only to the entity the are targeted on
@@ -899,13 +894,13 @@ static void SV_WriteEntitiesToClient (edict_t *clent, sizebuf_t *msg, int snapsh
 			// a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
 			if (VR_SV_HiddenFromOthers (ent))
 				continue;
-			// QVR END
 
 			//johnfitz -- don't send model>255 entities if protocol is 15
 			if (sv.protocol == PROTOCOL_NETQUAKE && (int)ent->v.modelindex & 0xFF00)
 				continue;
 
-			VR_NoteEntityInSight (e); // QVR
+			VR_NoteEntityInSight (e);
+			// QVR END
 			if (sort)
 			{
 				// compute ent bbox size and distance from org to the closest point in ent's bbox

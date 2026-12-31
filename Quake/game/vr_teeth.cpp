@@ -229,33 +229,6 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	qc::VR_Teeth_Hard (targ, G->hit_dir, t90);
 }
 
-// vr_teeth.qc:160
-void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
-{
-	QCPP_FN (VR_GoreSnd_FaceBlow);
-	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	float t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
-	           (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
-	float t1 = attacker != self;
-	if ((t0 || t1 || !(float)((int)self->flags & (int)qk::FL_CLIENT) || (E (targ)->health <= 0.0f) ||
-	     !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) ||
-	    !qc::VR_GoreSnd_Mouthed (targ))
-	{
-		return;
-	}
-	int b = qc::VR_Blow (self, G->hit_hand).ofs ();
-	if (E (b)->mh_kind == qk::VR_MKIND_SLAP || !qc::VR_Teeth_OnFace (targ, E (b)->mh_c_pos, G->hit_dir))
-	{
-		return;
-	}
-	float hard = qc::VR_Decap_BluntHardness (E (b)->mh_speed, xDamage);
-	if (hard < qbi::max_ (0.5f, qvr::vr_teeth_hardness.value) && xDamage < E (targ)->health)
-	{
-		return;
-	}
-	qc::VR_GoreSnd_Choke (targ, G->vr_teeth_mouth, qbi::min_ (1.0f, 0.600000024f + (0.400000006f * hard)));
-}
-
 // vr_teeth.qc:183
 void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3 xDir, float xSpeed, float xDamage)
 {

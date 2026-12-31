@@ -39,7 +39,7 @@ inline constexpr int dynamicChannels = NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS;
 // Entity `ent` with its model, if the server sent it in the last message (else null: hidden, gone, out of sight).
 [[nodiscard]] const entity_t* seenEntity(int ent);
 
-// A channel following its entity (vr_snd_follow).
+// A channel following its entity.
 struct Follow
 {
     bool active{false};
@@ -149,11 +149,9 @@ struct Shadow
     za::Vector<float>                 mixL, mixR;
     za::Vector<float>                 carryL, carryR;
     int                               carryLen{0};
-    AntiAlias                         antiAlias; // its voices' (before its own 11 kHz lowpass)
     za::Vector<portable_samplepair_t> buffer;
-    za::Vector<portable_samplepair_t> held;       // its voices, kept out of its 11 kHz lowpass (vr_snd_fullband)
-    za::Vector<float>                 revL, revR; // their reverb (renderVoices)
-    double                            ms{0.0};    // a paint call's share of it, averaged
+    za::Vector<portable_samplepair_t> held;    // its voices, kept out of its 11 kHz lowpass
+    double                            ms{0.0}; // a paint call's share of it, averaged
 };
 
 // vr_snd_bench: the scene it plays while it records (vr_audiobench.hpp has the recorder): combat's sounds started round
@@ -224,14 +222,12 @@ struct Live
     IPLReflectionEffectParams reverbSecond{}; // the game-time render's (Shadow)
     bool                      haveReverbSecond{false};
 
-    za::Vector<float> mixL, mixR;
-    AntiAlias         antiAlias;            // the voices' (antiAliasWanted)
-    za::Vector<portable_samplepair_t> held; // the voices, kept out of Quake's 11 kHz lowpass (vr_snd_fullband: VR_SndBypass)
-    za::Vector<float>      revL, revR;      // their reverb (renderVoices)
-    int                    heldLen{0};
-    za::Array<float, 1024> carryL{}, carryR{};
-    int                    carryStart{0};
-    int                    carryLen{0};
+    za::Vector<float>                 mixL, mixR;
+    za::Vector<portable_samplepair_t> held; // the voices, kept out of Quake's 11 kHz lowpass (VR_SndBypass)
+    int                               heldLen{0};
+    za::Array<float, 1024>            carryL{}, carryR{};
+    int                               carryStart{0};
+    int                               carryLen{0};
 
     double     mixMs{0.0}; // the voices' render, averaged
     double     lastReport{0.0};

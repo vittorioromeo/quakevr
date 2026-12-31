@@ -43,11 +43,10 @@ Quake/gl_refrag.c|@loop:for(i=maxleaf=0,start=cl_numvisedicts,ent=cl_static_enti
 Quake/gl_rlight.c|@cl 5
 Quake/gl_rmain.c|@cl 26
 Quake/gl_rmain.c|@cl_entities 4
-Quake/gl_rmain.c|@cl_numvisedicts 9
-Quake/gl_rmain.c|@cl_visedicts 8
+Quake/gl_rmain.c|@cl_numvisedicts 6
+Quake/gl_rmain.c|@cl_visedicts 7
 Quake/gl_rmain.c|@cls 1
 Quake/gl_rmain.c|@loop:for(i=0,j=0;i<cl_numvisedicts;i++) 1
-Quake/gl_rmain.c|@loop:for(i=0;i<cl_numvisedicts;i++) 4
 Quake/gl_rmain.c|@r_refdef 22
 Quake/gl_rmisc.c|@cl 16
 Quake/gl_rmisc.c|@cl_entities 1

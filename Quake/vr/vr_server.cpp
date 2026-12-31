@@ -1218,7 +1218,7 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
     {
         return;
     }
-    static constexpr const char* whyDropped[4] = {"", " DROPPED: not precached", " DROPPED: datagram full", " DROPPED: muted"};
+    static constexpr const char* whyDropped[3] = {"", " DROPPED: not precached", " DROPPED: datagram full"};
     Con_Printf("sndlog: t %.3f ent %d %s chan %d %s vol %.2f%s\n",
                qcvm->time,
                ent,
@@ -1226,7 +1226,7 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
                channel,
                sample,
                volume / 255.0,
-               whyDropped[dropped < 0 || dropped > 3 ? 0 : dropped]);
+               whyDropped[dropped < 0 || dropped > 2 ? 0 : dropped]);
 }
 
 extern "C" void VR_BroadcastClear()

@@ -23,7 +23,6 @@ enum Stage : int
     Reverb,     // Mixer::render: the reverb (reflection effect, ambisonics decode), wall time on the main thread
     ReverbConv, // the reflection effect alone (the convolution with the simulated response), on whichever thread
     ReverbDecode, // the ambisonics decode alone (binaural), on whichever thread
-    AntiAlias,    // renderVoices: the reverb's (or the voices') lowpass before Quake's
     Quake,        // S_PaintChannels: Quake's own channels (snd_mix.c)
     Filters,      // S_PaintChannels: the bus, Quake's lowpass, the bypass, underwater, levels (snd_mix.c)
     Shadow,       // VR_SndShadow: the game-time render

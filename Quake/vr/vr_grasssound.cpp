@@ -67,7 +67,7 @@ constexpr int kindCount   = static_cast<int>(Kind::Count);
 constexpr int sourceCount = static_cast<int>(Source::Count);
 constexpr int maxVariants = 5;
 constexpr int maxVoices   = 16;
-constexpr int channelBase = 240; // entity-0 channels for voice-stealing (disjoint from goresound's 200..239)
+constexpr int channelBase = 240; // entity-0 channels for voice-stealing (disjoint from goresound's 200..235)
 
 constexpr const char* kindNames[kindCount]     = {"rustle", "crush"};
 constexpr const char* sourceNames[sourceCount] = {"player", "hand", "other"};
