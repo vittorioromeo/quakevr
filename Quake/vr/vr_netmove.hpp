@@ -45,12 +45,23 @@ struct WireMove
     VrMove    vr;
 };
 
+// Separate counters on the wire. A press can still be outstanding after its move left the ring.
+struct MoveSeq
+{
+    za::U32 value{};
+    bool    operator==(const MoveSeq&) const = default;
+};
+struct PressId
+{
+    za::U32 value{};
+};
+
 // One move's presses (78). `buttons`: those that went down in it.
 struct Press
 {
     static constexpr za::U8 attack = 1, jump = 2, offAttack = 4;
-    za::U32                 id{0};  // 1, 2, ... on this connection
-    za::U32                 seq{0}; // its move
+    PressId                 id{};  // 1, 2, ... on this connection
+    MoveSeq                 seq{}; // its move
     za::U8                  impulse{0}, buttons{0};
     VrKick                  kick; // a tracked foot's strike, with the head's yaw then (for one whose move is lost)
     float                   yaw{0.f};
@@ -67,6 +78,10 @@ inline constexpr int repeats   = 2;   // older moves repeated in a packet beside
 // An unsigned varint (7 bits a byte, low first) written; read from net_message (false: it ran out). (QVR_SVC_SNAPSHOT too.)
 void               writeVarint(sizebuf_t* buf, za::U32 u);
 [[nodiscard]] bool readVarint(za::U32& u);
+
+// QVR_SVC_MOVEACK: the newest retained move, then the accepted prefix of presses.
+void               writeAck(sizebuf_t* msg, MoveSeq move, PressId accepted);
+[[nodiscard]] bool readAck(MoveSeq& move, PressId& accepted);
 
 // The integers a move is sent as.
 struct Quant

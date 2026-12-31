@@ -1,5 +1,6 @@
 // Server receive, reorder and apply. Each connected client owns its own history.
 #include "vr_netmove_server.hpp"
+#include "vr_move_history.hpp"
 #include "vr_move_impulses.hpp"
 #include "q_types.h"
 #include "vr_netsnap_server.hpp"
@@ -52,21 +53,19 @@ constexpr int lateWindow = 144;
 // The server's per client slot: the moves read (`ring` back), the newest run.
 struct ServerSlot
 {
-    za::U32      last{0};
-    za::U32      low{0};  // the lockstep's and the buffer's first move: the oldest read before one ran (0: none read)
-    za::U32      read{0}; // the move buffer's newest move read (B19: kept until a tick runs it; 0: none)
-    za::U32      seqs[ring]{};
-    Quant        moves[ring];
-    Came         came[ring];    // (mpflakes) each kept move's first read and its quiet allowance (serverCame)
-    double       heardAt{-1.0}; // the server's time of the last packet read (-1: none yet)
-    double       quiet{0.0};    // the quiet allowance then
-    ServerCounts counts;
-    bool         sends{false}; // it sent QVR_CLC_MOVES: acknowledged in its datagrams
+    za::U32 last{0};
+    za::U32 low{0};  // the lockstep's and the buffer's first move: the oldest read before one ran (0: none read)
+    za::U32 read{0}; // the move buffer's newest move read (B19: kept until a tick runs it; 0: none)
+    MoveHistory<Came> history;
+    double            heardAt{-1.0}; // the server's time of the last packet read (-1: none yet)
+    double            quiet{0.0};    // the quiet allowance then
+    ServerCounts      counts;
+    bool              sends{false}; // it sent QVR_CLC_MOVES: acknowledged in its datagrams
     // The presses read and not run yet, the oldest first (his `pressesMost` and those of the moves kept: ring / 2 at
     // most), and the newest number read (kept over a level change: one he sends again is known).
     Press   presses[pressesMost + ring / 2];
     int     pressCount{0};
-    za::U32 pressRead{0};
+    PressId pressRead{};
     // (B20) The buffer's depth by his link's jitter: each move's lateness when it first came (the buffer's tick count
     // less its number), the lowest and highest of each tick's over the last `lateWindow` ticks.
     za::U32 tick{0};              // the buffer's ticks since the slot's reset
@@ -103,13 +102,6 @@ Came applying; // (mpflakes) the move being run's (serverCame)
 
 namespace
 {
-// Only fill gaps within the retained history. A delayed packet can be a whole
-// ring behind a pending move and still be close to the last executed move.
-constexpr bool mayStoreMove(za::U32 seq, za::U32 resident, za::U32 last)
-{
-    return seq >= resident && (seq > last || last - seq < ring);
-}
-
 constexpr za::U32 firstBuffered(za::U32 low, za::U32 seq)
 {
     return !low || seq < low ? seq : low;
@@ -117,9 +109,6 @@ constexpr za::U32 firstBuffered(za::U32 low, za::U32 seq)
 
 static_assert(firstBuffered(firstBuffered(0, 5), 1) == 1);
 static_assert(firstBuffered(firstBuffered(0, 1), 5) == 1);
-static_assert(!mayStoreMove(1, ring + 1, ring));
-static_assert(mayStoreMove(ring + 1, 1, ring));
-static_assert(mayStoreMove(3, 0, 4));
 
 // (B19) The move buffer: on unless the harness's lockstep runs the moves by number.
 [[nodiscard]] bool buffering()
@@ -132,11 +121,11 @@ void runMove(client_t* client, ServerSlot& slot, const ApplyFn& apply, WireMove&
 {
     m.impulse = 0;
     int done  = 0;
-    for (; done < slot.pressCount && slot.presses[done].seq <= s; done++)
+    for (; done < slot.pressCount && slot.presses[done].seq.value <= s; done++)
     {
         const Press& p = slot.presses[done];
         slot.counts.presses++;
-        if (p.seq == s)
+        if (p.seq.value == s)
         {
             m.impulse = p.impulse; // (its buttons are the move's)
             continue;
@@ -146,7 +135,7 @@ void runMove(client_t* client, ServerSlot& slot, const ApplyFn& apply, WireMove&
         {
             apply.press(client, p);
         }
-        if (p.seq > was)
+        if (p.seq.value > was)
         {
             m.buttons |= p.buttons & (Press::attack | Press::jump);
             m.vr.buttons |= p.buttons & Press::offAttack ? protocol::QVR_BUTTON_OFFHANDATTACK : 0;
@@ -176,7 +165,7 @@ bool readPresses(ServerSlot& slot, za::U32 newest)
         {
             return false;
         }
-        if (id <= slot.pressRead)
+        if (id <= slot.pressRead.value)
         {
             continue;
         }
@@ -184,8 +173,8 @@ bool readPresses(ServerSlot& slot, za::U32 newest)
         {
             return false; // (no client of ours has as many)
         }
-        p.id                            = id;
-        slot.pressRead                  = id;
+        p.id                            = {id};
+        slot.pressRead                  = p.id;
         slot.presses[slot.pressCount++] = p;
     }
     return true;
@@ -208,12 +197,13 @@ bool runOldest(client_t* client, ServerSlot& slot, const ApplyFn& apply, bool sk
     {
         from = slot.read - static_cast<za::U32>(ring) + 1; // (older ones gone from the ring)
     }
-    za::U32 s = from;
-    while (s <= slot.read && slot.seqs[s % ring] != s)
+    za::U32     s      = from;
+    const auto* sample = slot.history.find({s});
+    while (!sample && s < slot.read)
     {
-        s++;
+        sample = slot.history.find({++s});
     }
-    if (s > slot.read)
+    if (!sample)
     {
         return false;
     }
@@ -242,8 +232,8 @@ bool runOldest(client_t* client, ServerSlot& slot, const ApplyFn& apply, bool sk
     slot.last         = s;
     slot.counts.run++;
     WireMove m;
-    dequantize(slot.moves[s % ring], m);
-    applying = slot.came[s % ring];
+    dequantize(sample->move, m);
+    applying = sample->time;
     runMove(client, slot, apply, m, s, was);
     return true;
 }
@@ -296,11 +286,12 @@ za::U32 bufferDepth(ServerSlot& slot)
 
 bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
 {
-    const int   slotNum = static_cast<int>(client - svs.clients);
-    ServerSlot* slot    = netmoveSlotOf(slotNum, true);
-    const int   start   = msg_readcount;
-    za::U32     snapAck, base, first;
-    if (!slot || !readVarint(snapAck) || !readVarint(base))
+    const int            slotNum = static_cast<int>(client - svs.clients);
+    ServerSlot*          slot    = netmoveSlotOf(slotNum, true);
+    const int            start   = msg_readcount;
+    netsnap::SnapshotSeq snapAck;
+    za::U32              base, first;
+    if (!slot || !readVarint(snapAck.value) || !readVarint(base))
     {
         return false;
     }
@@ -327,9 +318,10 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
     const double gap = slot->heardAt >= 0.0 ? za::max(now - slot->heardAt, 0.0) : 0.0;
     slot->quiet      = za::max(gap, slot->quiet - gap);
     slot->heardAt    = now;
-    const Came came{now, slot->quiet};
-    bool       decodable = base == 0 || slot->seqs[base % ring] == base;
-    Quant      prev      = base != 0 && decodable ? slot->moves[base % ring] : zeroQuant;
+    const Came  came{now, slot->quiet};
+    const auto* sample    = slot->history.find({base});
+    const bool  decodable = base == 0 || sample;
+    Quant       prev      = sample ? sample->move : zeroQuant;
     if (!decodable)
     {
         slot->counts.undecodable++;
@@ -357,11 +349,10 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         {
             continue; // (read past: the message stays in step)
         }
-        if (!mayStoreMove(s, slot->seqs[s % ring], slot->last))
-        {
+        const auto admission = slot->history.receive({s}, {slot->last}, cur, came);
+        if (admission == MoveHistory<Came>::Admission::Stale)
             continue; // delta consumed above, even when the resident is newer
-        }
-        if (buffered && s > slot->last && slot->seqs[s % ring] != s)
+        if (buffered && s > slot->last && admission == MoveHistory<Came>::Admission::New)
         {
             // (B20) its lateness, first come: the buffer's ticks less its number (a steady link: the same each move)
             const int late = static_cast<int>(slot->tick - s);
@@ -369,12 +360,6 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
             slot->curHi    = slot->curAny ? za::max(slot->curHi, late) : late;
             slot->curAny   = true;
         }
-        if (slot->seqs[s % ring] != s)
-        {
-            slot->came[s % ring] = came;
-        }
-        slot->seqs[s % ring]  = s;
-        slot->moves[s % ring] = cur;
         // Before the first tick the oldest accepted move can arrive after the newest.
         if ((buffered || lockstep) && slot->last == 0)
         {
@@ -423,10 +408,7 @@ void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
     {
         return;
     }
-    MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
-    writeVarint(msg, za::max(slot->read, slot->last)); // (kept: read, B19)
-    writeVarint(msg, slot->pressRead);
+    writeAck(msg, {za::max(slot->read, slot->last)}, slot->pressRead);
 }
 
 bool serverSends(int slotNum)
@@ -448,10 +430,10 @@ za::U32 serverLast(int slotNum)
 
 namespace
 {
-[[nodiscard]] za::U32 nextOf(const ServerSlot& slot)
+[[nodiscard]] const MoveHistory<Came>::Sample* nextOf(const ServerSlot& slot)
 {
     const za::U32 next = slot.last != 0 ? slot.last + 1 : slot.low;
-    return next != 0 && slot.seqs[next % ring] == next ? next : 0;
+    return slot.history.find({next});
 }
 
 // vr_mp_lockstep_movelog's scratch (big: off the stack).
@@ -480,22 +462,23 @@ void logMove(int slotNum, za::U32 rel, const WireMove& m)
 bool serverHasNext(int slotNum)
 {
     const ServerSlot* slot = netmoveSlotOf(slotNum, false);
-    return slot && nextOf(*slot) != 0;
+    return slot && nextOf(*slot);
 }
 
 bool serverRunNext(client_t* client, const ApplyFn& apply)
 {
-    ServerSlot*   slot = netmoveSlotOf(static_cast<int>(client - svs.clients), false);
-    const za::U32 next = slot ? nextOf(*slot) : 0;
-    if (next == 0)
+    ServerSlot* slot   = netmoveSlotOf(static_cast<int>(client - svs.clients), false);
+    const auto* sample = slot ? nextOf(*slot) : nullptr;
+    if (!sample)
     {
         return false;
     }
-    const za::U32 was = slot->last;
-    slot->last        = next;
+    const za::U32 was  = slot->last;
+    const auto    next = sample->seq.value;
+    slot->last         = next;
     slot->counts.run++;
     WireMove m;
-    dequantize(slot->moves[next % ring], m);
+    dequantize(sample->move, m);
     if (m.vr.poseClock >= 0.f)
     {
         // (B14c) The poses' clock from the first move the world ran, a step a move: the client's own count starts at
@@ -558,14 +541,14 @@ void serverReset(int slotNum)
         slot->last = 0;
         slot->low  = 0;
         slot->read = 0;
-        ZA_MEMSET(slot->seqs, 0, sizeof(slot->seqs));
+        slot->history.clear();
         slot->counts = {};
         slot->tick   = 0;
         ZA_MEMSET(slot->lateAny, 0, sizeof(slot->lateAny));
         slot->curAny     = false;
         slot->sends      = false;
         slot->pressCount = 0;
-        slot->pressRead  = 0;
+        slot->pressRead  = {};
     }
     if (ServerSlot* slot = netmoveSlotOf(slotNum, true))
     {

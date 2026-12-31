@@ -636,12 +636,25 @@ bool readDelta(const Quant& base, Quant& q)
 }
 
 
+void writeAck(sizebuf_t* msg, MoveSeq move, PressId accepted)
+{
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
+    writeVarint(msg, move.value);
+    writeVarint(msg, accepted.value);
+}
+
+bool readAck(MoveSeq& move, PressId& accepted)
+{
+    return readVarint(move.value) && readVarint(accepted.value);
+}
+
 // [byte: 1 an impulse, 2 buttons, 4 a strike][varint how many moves before `newest`], then what the byte says.
 void writePress(sizebuf_t* buf, const Press& p, za::U32 newest)
 {
     const bool strike = p.kick.tracked();
     MSG_WriteByte(buf, (p.impulse ? 1 : 0) | (p.buttons ? 2 : 0) | (strike ? 4 : 0));
-    writeVarint(buf, newest - p.seq);
+    writeVarint(buf, newest - p.seq.value);
     if (p.impulse)
     {
         MSG_WriteByte(buf, p.impulse);
@@ -673,7 +686,7 @@ bool readPress(Press& p, za::U32 newest)
     {
         return false;
     }
-    p.seq = newest - back;
+    p.seq = {newest - back};
     if (what & 1)
     {
         p.impulse = static_cast<za::U8>(MSG_ReadByte());
