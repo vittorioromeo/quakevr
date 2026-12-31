@@ -1,5 +1,6 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
+#include "vr_cache_hash.hpp"
 #include "vr_body_queries.hpp"
 #include "vr_grass.hpp"
 #include "vr_textweaks.hpp"
@@ -906,15 +907,8 @@ struct ChunkKey
     bool    operator==(const ChunkKey&) const = default;
 };
 
-struct ChunkKeyHash
-{
-    [[nodiscard]] za::U64 operator()(const ChunkKey& k) const
-    {
-        const za::U64 a = static_cast<za::U64>(static_cast<za::U32>(k.cx));
-        const za::U64 b = static_cast<za::U64>(static_cast<za::U32>(k.cy));
-        return (a * 0x9E3779B97F4A7C15ull) ^ (b * 0xBF58476D1CE4E5B9ull);
-    }
-};
+using cachekey::ChunkKeyHash;
+static_assert(ChunkKeyHash{}(ChunkKey{.cx = -1, .cy = 2}) == 0x9fa38c81b97c4899ull);
 
 [[nodiscard]] ChunkKey chunkOf(const float x, const float y)
 {
@@ -1766,12 +1760,8 @@ void growTufts(const qmodel_t*         model,
                 {
                     inst.lightStyles[i] = lmStyles[i];
                 }
-                out.pushBack(BuiltBlade{inst,
-                                        f.surfIdx,
-                                        f.texSlot,
-                                        false,
-                                        banded || f.kind == SurfaceKind::UnderwaterOnly,
-                                        first});
+                out.pushBack(
+                    BuiltBlade{inst, f.surfIdx, f.texSlot, false, banded || f.kind == SurfaceKind::UnderwaterOnly, first});
                 first = false;
                 ++made;
             }

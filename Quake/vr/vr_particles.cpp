@@ -1611,7 +1611,7 @@ struct LyingLane
 };
 [[nodiscard]] za::SizeT heldBytes(const LyingLane& l) // (vr_mem.hpp)
 {
-    return mem::heldBytes(l.grid) + heldBytes(l.rises);
+    return mem::memberBytes(l);
 }
 
 struct LyingScratch

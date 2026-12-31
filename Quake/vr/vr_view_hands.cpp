@@ -2286,8 +2286,8 @@ void gearStatus_f()
         for (const view::ViewEntity* e :
              {&entities().holsterMag[h],
               &entities().holsterWell[h],
-              &entities().holsterSsgFrame[h],
-              &entities().holsterSsgBarrels[h],
+              &entities().holsterSsg.frame[h],
+              &entities().holsterSsg.barrels[h],
               &entities().holsterButton[h],
               &entities().holsterFrontButton[h]})
         {
@@ -2302,7 +2302,7 @@ void gearStatus_f()
     for (int side = 0; side < 2; side++)
     {
         straps += entities().gadgetStrap[side].visible ? 1 : 0;
-        pauldrons += (entities().pauldron[side].visible ? 1 : 0) + (entities().pauldronArm[side].visible ? 1 : 0);
+        pauldrons += (entities().pauldrons.cap[side].visible ? 1 : 0) + (entities().pauldrons.arm[side].visible ? 1 : 0);
     }
     Con_Printf(
         "gear: health %d, hidden for death %d; holstered guns %d (their parts %d), holster sleeves %d, ammo pouch %d "
@@ -2362,7 +2362,7 @@ void gearStatus_f()
                    holsterStat(h, STAT_QVR_HOLSTERWEAPONFLAGS0),
                    entities().holster[h].visible ? 1 : 0,
                    entities().holsterMag[h].visible ? 1 : 0,
-                   entities().holsterSsgFrame[h].visible ? 1 : 0);
+                   entities().holsterSsg.frame[h].visible ? 1 : 0);
     }
 }
 

@@ -60,10 +60,7 @@ struct SmoothModel
 
 [[nodiscard]] inline za::SizeT heldBytes(const SmoothModel& m)
 {
-    return mem::heldBytes(m.next) + mem::heldBytes(m.prev) + mem::heldBytes(m.seen) + mem::heldBytes(m.votes) +
-           mem::heldBytes(m.frameOfPose) + mem::heldBytes(m.namedNext) + mem::heldBytes(m.unfit) + mem::heldBytes(m.rest) +
-           mem::heldBytes(m.rebuildKeys) + mem::heldBytes(m.rebuildUnfit) + mem::heldBytes(m.vboOfVert) +
-           mem::heldBytes(m.poseBox) + mem::heldBytes(m.poseBoxMade) + mem::heldBytes(m.boneBox);
+    return mem::memberBytes(m);
 }
 
 [[nodiscard]] SmoothModel& modelData(const qmodel_t* model, const aliashdr_t* hdr);

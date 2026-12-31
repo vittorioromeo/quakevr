@@ -18,6 +18,7 @@
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -62,12 +63,11 @@ struct Trace
         float  blend{0.f};
         float  w[4]{0.f, 0.f, 0.f, 0.f};
     };
-    Keys keys[3]; // [0] this frame's, [1] the one before, [2] ...
+    za::Array<Keys, 3> keys; // [0] this frame's, [1] the one before, [2] ...
 };
 [[nodiscard]] inline za::SizeT heldBytes(const Trace& t) // (vr_mem.hpp)
 {
-    return mem::heldBytes(t.now) + mem::heldBytes(t.prev) + mem::heldBytes(t.prev2) + mem::heldBytes(t.accel) +
-           mem::heldBytes(t.peak);
+    return mem::memberBytes(t);
 }
 
 // animsmooth::captureDraws (vr_drawnlerp_watch): one entity's shader inputs as VR_AnimSmooth last handed them to the

@@ -18,6 +18,7 @@
 // on solid past them: the game's traces stop there (the world's brushes less the boxes), the level's mesh has no face.
 //
 // Debug: vr_debug_box3d prints each carve's chunks made again, their triangles and time.
+#include "vr_cache_hash.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
@@ -405,14 +406,8 @@ struct CutKey
     za::U32            x{0}, y{0}, z{0};
     [[nodiscard]] bool operator==(const CutKey&) const = default;
 };
-struct CutKeyHash
-{
-    [[nodiscard]] za::U64 operator()(const CutKey& k) const noexcept
-    {
-        return (static_cast<za::U64>(k.x) * 0x9E3779B97F4A7C15ull) ^
-               (static_cast<za::U64>(k.y) * 0xC2B2AE3D27D4EB4Full) ^ (static_cast<za::U64>(k.z) * 0x165667B19E3779F9ull);
-    }
-};
+using CutKeyHash = cachekey::CoordinateHash<0x9E3779B97F4A7C15ull, 0xC2B2AE3D27D4EB4Full, 0x165667B19E3779F9ull>;
+static_assert(CutKeyHash{}(CutKey{.x = 0xffffffffu, .y = 2, .z = 0x12345678u}) == 0x68fc0e60da9287cdull);
 } // namespace
 
 za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)

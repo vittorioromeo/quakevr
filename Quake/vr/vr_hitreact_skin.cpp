@@ -127,7 +127,7 @@ struct ClearSamples
 };
 [[nodiscard]] za::SizeT heldBytes(const ClearSamples& s) // (vr_mem.hpp)
 {
-    return mem::heldBytes(s.name) + mem::heldBytes(s.pts);
+    return mem::memberBytes(s);
 }
 struct ClearCache
 {

@@ -84,8 +84,8 @@ which). There is no interpreter: the server's game code is C++ (Quake/game, [QC_
 4. **Client read**: `CL_ReadFromServer` (`VR_ParseServerMessage` for VR messages, `VR_OnClientClearState` on a new map).
 5. **Screen**: `SCR_UpdateScreen` -> `VR_RenderView` (vr_stereo.cpp): the window's view, queued crosshair, HUDs and
    blade fx, the env map, both eyes (the view entities from `vr_view*.cpp`: hands, weapons, body, holsters, in the
-   order of `Entities::members`), post, submit (xrEndFrame). Test runs that skip drawing (`vr_mock_fast 2`) set the
-   view up alone (`VR_HeadlessView`).
+   declaration order of `Entities` with each set of parts interleaved by slot), post, submit (xrEndFrame).
+   Test runs that skip drawing (`vr_mock_fast 2`) set the view up alone (`VR_HeadlessView`).
 6. **Particles, sound**: `CL_RunParticles`, `S_Update` (the mix started on the job pool before the screen, `S_MixKick`;
    until `S_MixJoin` the channels are the mixer's: CODE_STYLE.md, "Threads").
 
