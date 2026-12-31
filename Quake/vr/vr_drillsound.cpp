@@ -260,7 +260,8 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
                                                                               : glm::vec3{0.f};
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
     const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
-    S_MixJoin();
+    // (No S_MixJoin here: setLayer joins for a layer that plays or stops. Without a drill nothing does, and this is
+    // run each frame while the mix paints on its thread: a wait of up to 4 ms on a Quest.)
     for (int l = 0; l < LayerCount; l++)
     {
         v.level[l] = want[l];
