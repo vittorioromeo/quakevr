@@ -17,6 +17,7 @@
 //   41 Copper's items: hidden until triggered (d1m9's keys, saved and loaded), hanging until a target_drop (d2m6), back
 //      after `wait` as often as `count` says (d1m5, d1m4), brought back by a trigger (d1m2), or kept away by one (udob6);
 //      (e1m1) none of it in another map.
+//   42 Dwell's keys (worldspawn `worldtype` 3 to 5: d1m4, d2m4, d2m6): each in its model, and no locked door silent.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -1189,6 +1190,43 @@ void plainItemStep (Ent p)
 	finish ();
 }
 
+// ---- 42: Dwell's keys
+
+// Dwell's keys: of its own model, silver and gold two skins of it; and each locked door says which key it needs
+void dwellKeysStep (Ent)
+{
+	const Str map = globals ().mapname;
+	const char* model = map == Str::engine ("d1m4")   ? "progs/e1/key_scarab.mdl"
+	                    : map == Str::engine ("d2m4") ? "progs/e2/key_hexen.mdl"
+	                                                  : "progs/e2/key_crystal.mdl";
+	const Ent world = globals ().world;
+	int keys = 0;
+	int right = 0;
+	for (Ent e = bi::nextent (world); e != world; e = bi::nextent (e))
+	{
+		const bool gold = e->classname == Str::engine ("item_key2");
+		if (!gold && e->classname != Str::engine ("item_key1"))
+			continue;
+		++keys;
+		// (hidden until triggered: its model kept)
+		const Str drawn = e->model.empty () ? e->mdl : e->model;
+		right += drawn == Str::engine (model) && e->skin == (float)gold;
+	}
+	checkText (keys > 0 && right == keys, "%s: %d of %d keys", model, right, keys);
+	int doors = 0;
+	int silent = 0;
+	for (Ent e = ofClass ("func_door"); e != world; e = bi::find (e, fld::classname, Str::engine ("func_door")))
+	{
+		if (e->items != 0.0f && e->owner == e)
+		{
+			++doors;
+			silent += e->message.empty ();
+		}
+	}
+	checkText (silent == 0, "... %d locked doors, %d of them silent (0)", doors, silent);
+	finish ();
+}
+
 struct Scene
 {
 	const char* map;
@@ -1239,6 +1277,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 		if (ck.scene == 41 && globals ().mapname == Str::engine (s.map))
 			ck.map = s.steps;
 	}
+	if (ck.scene == 42)
+		ck.map = dwellKeysStep;
 	next (0.0f);
 }
 

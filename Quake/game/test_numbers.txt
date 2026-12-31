@@ -373,6 +373,7 @@ vr_pickup_test   38       vr_copperkeys_test.cpp            map keys that are a 
 vr_pickup_test   39       vr_copperkeys_test.cpp            Copper's spawners of our monsters: count, wait, a push, netname; d1m5's last fight up to its exit (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh spawners)
 vr_pickup_test   40       vr_copperkeys_test.cpp            Copper's zombies that lie down (spawnflag 4) in Dwell's d1m7: shootable, up when woken, one that comes by a trigger (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh spawners)
 vr_pickup_test   41       vr_copperkeys_test.cpp            Copper's items: hidden until triggered, hanging, dropped, back after wait as often as count says; none of it in e1m1 (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh keys)
+vr_pickup_test   42       vr_copperkeys_test.cpp            Dwell's keys (worldtype 3 to 5) in their models, its locked doors' texts (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh spawners)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

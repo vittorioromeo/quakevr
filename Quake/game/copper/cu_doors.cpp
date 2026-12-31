@@ -702,7 +702,15 @@ void cu_door_key_init (Ent self)
 				case 1:
 					self.set (&qfields::message, QS ("You need the Silver Runekey"));
 					break;
+				// QVR: Dwell's (its three key styles: dwellKey in items.cpp)
+				case 3:
+					self.set (&qfields::message, QS ("You need the Silver Scarab Key"));
+					break;
+				case 5:
+					self.set (&qfields::message, QS ("You need the Silver Crystal Key"));
+					break;
 				case 0:
+				case 4:
 					self.set (&qfields::message, QS ("You need the Silver Key"));
 					break;
 			}
@@ -717,7 +725,15 @@ void cu_door_key_init (Ent self)
 				case 1:
 					self.set (&qfields::message, QS ("You need the Gold Runekey"));
 					break;
+				// QVR: Dwell's (its three key styles: dwellKey in items.cpp)
+				case 3:
+					self.set (&qfields::message, QS ("You need the Gold Scarab Key"));
+					break;
+				case 5:
+					self.set (&qfields::message, QS ("You need the Gold Crystal Key"));
+					break;
 				case 0:
+				case 4:
 					self.set (&qfields::message, QS ("You need the Gold Key"));
 					break;
 			}

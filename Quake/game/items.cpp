@@ -2189,6 +2189,48 @@ void key_setsounds (Ent self)
 	}
 }
 
+// Dwell's keys, of a map with its `worldtype` (3: a scarab, 4: its second episode's, 5: a crystal): one model, a skin for
+// silver and one for gold. False: another key (id's medieval one, in such a map of Copper's without Dwell's files).
+static bool dwellKey (Ent self, bool gold)
+{
+	QCPP_VM ();
+	if (!qc::CU_Rules ())
+	{
+		return false;
+	}
+	Str model {};
+	switch ((int)qc::VR_KeyStyle (self))
+	{
+		case 3:
+			model = QS ("progs/e1/key_scarab.mdl");
+			self.set (&qfields::netname, gold ? QS ("gold scarab key") : QS ("silver scarab key"));
+			self.set (&qfields::noise, QS ("misc/scarabkey.wav"));
+			break;
+		case 4:
+			model = QS ("progs/e2/key_hexen.mdl");
+			self.set (&qfields::netname, gold ? QS ("gold key") : QS ("silver key"));
+			self.set (&qfields::noise, QS ("misc/hexkey.wav"));
+			break;
+		case 5:
+			model = QS ("progs/e2/key_crystal.mdl");
+			self.set (&qfields::netname, gold ? QS ("gold crystal key") : QS ("silver crystal key"));
+			self.set (&qfields::noise, QS ("misc/crykey.wav"));
+			break;
+		default:
+			return false;
+	}
+	if (!bi::fileexists (model))
+	{
+		self.set (&qfields::worldtype, 3.0f); // (a key's own: medieval)
+		return false;
+	}
+	bi::precache_model (model);
+	bi::setmodel (self, model);
+	bi::precache_sound (self->noise);
+	self.set (&qfields::skin, gold ? 1.0f : 0.0f);
+	return true;
+}
+
 /*QUAKED item_key1 (0 .5 .8) (-16 -16 -24) (16 16 32)
 SILVER key
 In order for keys to work
@@ -2203,7 +2245,10 @@ following:
 void item_key1 (Ent self)
 {
 	QCPP_FN (item_key1);
-	if (qc::VR_KeyStyle (self) == 0.0f)
+	if (dwellKey (self, false))
+	{
+	}
+	else if (qc::VR_KeyStyle (self) == 0.0f)
 	{
 		bi::precache_model (QS ("progs/w_s_key.mdl"));
 		bi::setmodel (self, QS ("progs/w_s_key.mdl"));
@@ -2249,7 +2294,10 @@ following:
 void item_key2 (Ent self)
 {
 	QCPP_FN (item_key2);
-	if (qc::VR_KeyStyle (self) == 0.0f)
+	if (dwellKey (self, true))
+	{
+	}
+	else if (qc::VR_KeyStyle (self) == 0.0f)
 	{
 		bi::precache_model (QS ("progs/w_g_key.mdl"));
 		bi::setmodel (self, QS ("progs/w_g_key.mdl"));
