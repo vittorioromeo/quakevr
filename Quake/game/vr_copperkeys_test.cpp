@@ -986,9 +986,30 @@ void standStep (Ent p)
 			const glm::vec3 at = p->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
 			bi::tracebox (at, p->mins, p->maxs, at, 0.0f, p);
 			check (p->health > 0.0f && g.trace_startsolid == 0.0f, "... the player lives, and is not stuck in it");
-			finish ();
+			// (what the trigger brought last, alive)
+			for (Ent e = ofClass ("monster_army"); e != g.world;
+			     e = bi::find (e, fld::classname, Str::engine ("monster_army")))
+			{
+				if (livingMonster (e))
+					ck.late = e;
+			}
+			const game::SelfScope scope (p);
+			qc::T_Damage (ck.late, p, p, ck.late->health + 20.0f);
+			next (1.5f);
 			return;
 		}
+		case 3:
+			ck.total = g.total_monsters;
+			checkText (((int)ck.late->flags & (int)qk::FL_MONSTER) && ck.late->health <= 0.0f,
+			           "a dead soldier (health %g)",
+			           ck.late->health);
+			qc::cu_RemoveTarget (p, ck.late);
+			checkText (g.total_monsters == ck.total,
+			           "... its corpse a killtarget's: the level's monsters stay %g (%g)",
+			           ck.total,
+			           g.total_monsters);
+			finish ();
+			return;
 	}
 }
 

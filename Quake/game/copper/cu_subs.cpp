@@ -51,7 +51,9 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 {
 	QCPP_FN (cu_RemoveTarget);
 	// iw -- don't change kill count when removing a dead monster
-	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO))
+	// (QVR: by its health too: ours die without a deadflag)
+	if ((float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER) && (E (cu_victim)->deadflag == qk::DEAD_NO) &&
+	    cu_victim->health > 0.0f)
 	{
 		qc::cu_addmonster (self, -1.0f);
 	}
