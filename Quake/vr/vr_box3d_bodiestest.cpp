@@ -2,6 +2,8 @@
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
 //   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
+//   worn_tank   (only by name, drawn, vr_fixed_frames_rate 144) a grunt wearing a flamethrower's tank falls: its body is
+//               drawn in even steps, none shown twice (B1-04; read off vr_drawn_motion_test by the runner).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
@@ -27,6 +29,7 @@
     #include "vr_progs.hpp"
     #include "vr_shared_world.hpp"
     #include "vr_testkit.hpp"
+    #include "vr_weapon_ids.h"
 
 namespace box3d::detail
 {
@@ -283,17 +286,53 @@ void killStanding(int num)
     return true;
 }
 
+// A grunt with a flamethrower's tank on its back (QC places it on the body as drawn, each think) knocked down; its fall
+// recorded as drawn (vr_drawn_motion_test's report is the check: physbugs_bodies_test.sh).
+[[nodiscard]] bool wornTank()
+{
+    BodiesTest& t = now();
+    if (t.frames == 1)
+    {
+        const func_t fn = qvr::progs::findFunction("VR_FuelTank_TestWearer");
+        if (!fn)
+        {
+            report(false, "worn_tank: VR_FuelTank_TestWearer in the progs");
+            return true;
+        }
+        G_INT(OFS_PARM0)   = EDICT_TO_PROG(qvr::progs::edictAt(t.player));
+        G_FLOAT(OFS_PARM1) = static_cast<float>(WID_ADPYRO);
+        G_FLOAT(OFS_PARM2) = 200.f;
+        PR_ExecuteProgram(fn);
+        t.a = NUM_FOR_EDICT(PROG_TO_EDICT(G_INT(OFS_RETURN)));
+    }
+    if (t.frames == 90)
+    {
+        knockdownTest(t.a, 0.f);
+    }
+    if (t.frames == 96)
+    {
+        report(ragdollOf(t.a) != nullptr, "worn_tank: the tank's wearer falls");
+        Cbuf_AddText("vr_drawn_motion_test 60\n");
+    }
+    return t.frames >= 150;
+}
+
 struct Case
 {
     const char* name;
     bool (*frame)();
+    bool named{false}; // run only by its name
 };
-constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}};
+constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}, {"worn_tank", wornTank, true}};
 
 void nextCase(int kase)
 {
     BodiesTest& t = now();
-    t.kase        = kase;
+    while (!t.alone && kase < static_cast<int>(za::getArraySize(cases)) && cases[kase].named)
+    {
+        kase++;
+    }
+    t.kase   = kase;
     t.frames = t.since = t.a = t.b = t.counts[0] = t.counts[1] = 0;
     t.least                                                    = 1e9f;
     if (kase >= static_cast<int>(za::getArraySize(cases)))

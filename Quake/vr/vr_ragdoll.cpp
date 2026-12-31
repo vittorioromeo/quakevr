@@ -449,6 +449,7 @@ void localPose(int num, const NetPose& step, int heldBy)
         p.prevRot = p.rot;
         p.prevPos = p.pos;
     }
+    p.stepped = true;
     // Only holders need a client sample. Keep the two hand histories of different
     // seats independent, even when both grabbed the same body.
     p.heldBy = 0;
@@ -492,6 +493,7 @@ void localStill(int num, const NetPose& step, double time)
     }
     p.prevTime = p.time;
     p.time     = time;
+    p.stepped  = true;
 }
 } // namespace
 
@@ -803,10 +805,11 @@ void drawnPose(int num)
 {
     Published& p         = draw.pose(num);
     const int  seatIndex = CL_SeatIndex();
-    if (p.drawnFrame == host_framecount && p.drawnSeat == seatIndex)
+    if (p.drawnFrame == host_framecount && p.drawnSeat == seatIndex && !p.stepped)
     {
         return;
     }
+    p.stepped        = false;
     p.drawnSeat      = seatIndex;
     p.drawnFrame     = host_framecount;
     p.drawLead       = glm::vec3{0.f};

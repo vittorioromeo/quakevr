@@ -88,8 +88,11 @@ struct Published
     za::Array<glm::quat, maxBones> drawRot{};
     za::Array<glm::vec3, maxBones> drawPos{};
     int                            drawnFrame{-1};
-    float                          drawBlend{1.f}; // between the steps (0 the one before .. 1 the latest)
-    glm::vec3                      drawLead{0.f};  // moved with the holding hands (units)
+    // A step came since (localPose): drawn again, from it. The server's thinks ask for this frame's pose before it steps
+    // (a worn tank placed on its wearer's back): every second 144 Hz frame then showed the wearer's last one again.
+    bool      stepped{false};
+    float     drawBlend{1.f}; // between the steps (0 the one before .. 1 the latest)
+    glm::vec3 drawLead{0.f};  // moved with the holding hands (units)
     // A tug's held arm drawn longer (drawnPose: box3d::RagdollHold::stretch), per local hand (QC's: 0 the off hand): the
     // factor used, the drawn held point's distance from the hold's target with it and without it (units; QC test 19).
     float tugK[2]{1.f, 1.f};
