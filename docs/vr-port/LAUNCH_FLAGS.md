@@ -51,7 +51,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-novkwindow` | The game without a window or a device: nothing is drawn | questcrash_preset_test.sh, undrawn runs |
 | `-vkmobile` | The Quest's form of the renderer on the PC: its shader pack, its pipelines, and only what its device has | gles_render_test.sh, stereo_single_es_test.sh, golden.py, bench cfgs |
 | `-vkdebug` | Vulkan's validation layer and the passes' names (diagnostics mode turns it on too) | the renderer's tests, by hand |
-| `-vkfullwarm` | On the Quest every sample count's pipelines made at start, not only the chosen one's | the memory comparison, selftest.py |
+| `-vkfullwarm` | On the Quest every sample count's pipelines of both its groups (`quest` and `mobile` in `pipelines.txt`) made at start, not only the chosen count's of `quest` | the memory comparison, selftest.py |
 | `-vkwarm <group>` | The start waits for another group of pipelines (`play`: a first start on a slow headset) | the loading panel's tests |
 | `-vkrecordpipelines <file>` | The pipelines a run asks for written to a file, for `Quake/shaders/pipelines.txt`; each draw waits for its own | by hand, when a draw is new |
 | `-vkcache <file>`, `-vkcacheread` | The pipelines' file somewhere else; read, never written | the renderer's self-tests |

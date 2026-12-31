@@ -2987,3 +2987,19 @@ play  world_depth[WORLD_ARRAYS=0]  -  1  NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES 
 play  world_depth_holes[WORLD_ARRAYS=0]  -  1  NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D32FS8/x1/v1/rate  # missed by runs of 29 and 30 December
 play  world_depth_holes[WORLD_ARRAYS=0]  -  1  NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES  scene:R11G11B10F/D32FS8/x1/v1  # missed by runs of 29 and 30 December
 play  world_depth_holes[WORLD_ARRAYS=0]  -  1  NONE|NO_COLOR|-|WORLD_DECALS|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1  # missed by runs of 29 and 30 December
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  bent  -  -  NONE|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  sky_stencil  -  -  NONE|NO_COLOR|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  sky_boxside[DITHER=0]  -  -  NONE|RGBA|-|POS_UV|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  dust_motes  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate  # under water or behind a menu: the eyes off the direct path
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=1,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # under water or behind a menu: the eyes off the direct path
+quest  world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # under water or behind a menu: the eyes off the direct path
+quest  bent  -  -  NONE|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # under water or behind a menu: the eyes off the direct path
+quest  sky_stencil  -  -  NONE|NO_COLOR|-|WORLD|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # under water or behind a menu: the eyes off the direct path
+quest  sky_boxside[DITHER=0]  -  -  NONE|RGBA|-|POS_UV|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2  # under water or behind a menu: the eyes off the direct path
+mobile  bent  -  -  NONE|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2  # foveation off
+mobile  dust_motes  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2  # foveation off
+mobile  sky_stencil  -  -  NONE|NO_COLOR|-|WORLD|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2  # foveation off
+mobile  sky_boxside[DITHER=0]  -  -  NONE|RGBA|-|POS_UV|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped  # foveation off
+mobile  world_boughs[OIT=0,DITHER=0,UNLIT=0,WORLD_ARRAYS=1]  0x840000fc  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped  # foveation off
