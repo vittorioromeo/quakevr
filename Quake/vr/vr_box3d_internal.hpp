@@ -2021,17 +2021,11 @@ void noteBraces(float dt); // before each step: what the props near the hands re
 void               notePress(float dt); // after a frame's steps (vr_box3d_hands.cpp)
 // `velocity` less what of it goes into what holds `body` (the level, a braced stack: vr_box3d_press_back; push).
 [[nodiscard]] glm::vec3 unbraced(b3BodyId body, const glm::vec3& velocity);
-[[nodiscard]] glm::vec3 heldPress(int num);     // the press of the hand carrying prop `num`
-void                    pressTest_f();          // vr_prop_press_test (vr_box3d_presstest.cpp)
-void                    pressTestFrame();       // (its next step, each server frame)
-void                    strikeTest_f();         // vr_prop_strike_test (vr_box3d_striketest.cpp)
-void                    strikeTestFrame();      // (its next step, each server frame)
-void                    portalSleepTest_f();    // vr_physics_portal_sleep_test (vr_box3d_portaltest.cpp)
-void                    portalSleepTestFrame(); // (its next phase, each server frame)
-void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
-void                    gunShapesTestFrame();   // (its next phase, each server frame)
-void                    gunDropsTest_f();       // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
-void                    gunDropsTestFrame();    // (its next gun, each server frame)
+[[nodiscard]] glm::vec3 heldPress(int num);  // the press of the hand carrying prop `num`
+void                    pressTest_f();       // vr_prop_press_test (vr_box3d_presstest.cpp)
+void                    pressTestFrame();    // (its next step, each server frame)
+void                    gunDropsTest_f();    // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
+void                    gunDropsTestFrame(); // (its next gun, each server frame)
 [[nodiscard]] bool      hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth);
 void                    waterTest_f();    // vr_box3d_water_test (vr_box3d_watertest.cpp)
 void                    waterTestFrame(); // (its next phase, each server frame)

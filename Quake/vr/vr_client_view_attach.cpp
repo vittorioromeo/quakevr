@@ -1,7 +1,4 @@
 #include "vr_client_view_sink.hpp"
-#include "vr_hands.hpp"
-#include "vr_handpose.hpp"
-#include "vr_hand.hpp"
 
 namespace qvr
 {
@@ -394,18 +391,9 @@ void attachAll()
 #ifndef QVR_NO_TESTS
     h.agarmsOldWays = agarms::oldWaysImpl;
 #endif
-    h.agarmsDrawnArmBone      = agarms::drawnArmBoneImpl;
-    h.agarmsReachErr          = agarms::reachErrImpl;
-    h.agarmsDrawnHandFromHead = agarms::drawnHandFromHeadImpl;
-    h.strikeHand              = [](physicsview::StrikeHand& out)
-    {
-        const auto& st = hands::current();
-        out.pos        = st.pos[HAND_MAIN];
-        // Strike with the weapon tip when one is available, otherwise the fist.
-        out.point   = st.muzzleValid[HAND_MAIN] ? st.muzzle[HAND_MAIN] : out.pos;
-        out.tracked = st.unresolvedPos[HAND_MAIN];
-        out.wall    = handpose::wallPush(HAND_MAIN);
-    };
+    h.agarmsDrawnArmBone       = agarms::drawnArmBoneImpl;
+    h.agarmsReachErr           = agarms::reachErrImpl;
+    h.agarmsDrawnHandFromHead  = agarms::drawnHandFromHeadImpl;
     h.physicsviewScale         = physicsview::scaleImpl;
     h.physicsviewHeldVertices  = physicsview::heldVerticesImpl;
     h.physicsviewHead          = physicsview::headImpl;

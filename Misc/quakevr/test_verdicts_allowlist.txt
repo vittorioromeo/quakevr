@@ -28,7 +28,6 @@ vr_message_test  # shows a message on the gadget
 vr_pain_test  # a pain knock, to feel
 vr_particle_test  # particles to look at
 vr_prop_press_test  # pushes a prop and prints what happened (a measure)
-vr_prop_strike_test  # strikes a prop and prints what happened (a measure)
 vr_ragdoll_arm_test  # pulls a ragdoll's arm, to watch
 vr_ragdoll_blast_test  # blasts a ragdoll, to watch
 vr_shock_self_test  # a shock on yourself, to look at

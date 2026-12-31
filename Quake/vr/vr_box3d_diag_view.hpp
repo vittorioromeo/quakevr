@@ -12,11 +12,4 @@ struct Head
     glm::vec3 head{}, headAngles{}, forward{}, right{};
 };
 Head head();
-
-// Only the mock strike diagnostic samples the local view.
-struct StrikeHand
-{
-    glm::vec3 pos, point, tracked, wall;
-};
-bool strikeHand(StrikeHand& out);
 } // namespace qvr::physicsview

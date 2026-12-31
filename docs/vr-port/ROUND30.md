@@ -623,3 +623,13 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   the line since AD's crossbow knight got his own files on 3 December. An old rig file with the line still loads: it is skipped.
 - **Kept**: `rig2::peek` (the grip base, the monster mods and the reach use it) and `vr_adunshare_test` (the AD knights' keys and grips, another matter).
 - **Files**: `vr_rigdata.cpp`, `vr_rig2_files.cpp`, `vr_rigstudio.cpp`, `vr_rigstudio_ui.cpp`, RIGSTUDIO.md.
+
+## physclean, 3a: five physics tests that nothing ran (agent/physclean, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (the physics review's findings B9-03, B9-11, B9-07).
+- **Gone**: `vr_physics_portal_sleep_test`, `vr_physics_gun_shapes_test` (`vr_box3d_portaltest.cpp`), `vr_prop_strike_test`
+  (`vr_box3d_striketest.cpp`, with the client view's `strikeHand` hook that only it read), `vr_physics_pyramid`, `vr_physics_forcegrab`.
+- **Gone**: six settings of the trigger test `vr_kdtrig_test` that no script, menu or doc set: `_damage`, `_health`, `_yaw`, `_dist`,
+  `_face`, `_aware`. It does what it did at their defaults.
+- **Kept**: `vr_ragbody_soak` until its night run; the game globals `vr_kdt_test_dist` and `vr_kdt_test_strength`, unused now: without
+  them every later global would have another number.

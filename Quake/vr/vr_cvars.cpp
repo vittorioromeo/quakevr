@@ -1512,6 +1512,13 @@ const cvar_t* dedicatedClientCvar(const char* name)
 // an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
 // gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-31 (physclean): settings of the ragdoll trigger test (vr_kdtrig_test) that nothing set
+    "vr_kdtrig_test_damage",
+    "vr_kdtrig_test_health",
+    "vr_kdtrig_test_yaw",
+    "vr_kdtrig_test_dist",
+    "vr_kdtrig_test_face",
+    "vr_kdtrig_test_aware",
     // 2026-12-27 (onereload): vr_reload_mode is the flat screen's setting too (VR_RetiredCvar keeps an Off for version 235)
     "vr_flat_reload",
     // Removed with the old renderer. These lines can still occur in a saved config.

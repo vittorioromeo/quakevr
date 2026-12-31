@@ -1231,10 +1231,6 @@ Quake/vr/vr_box3d_knockdown.cpp|@SV_Move 4
 Quake/vr/vr_box3d_knockdown.cpp|@qcvm 51
 Quake/vr/vr_box3d_ledgebreak.cpp|@sv 4
 Quake/vr/vr_box3d_mesh.cpp|@qcvm 2
-Quake/vr/vr_box3d_portaltest.cpp|@qcvm 2
-Quake/vr/vr_box3d_portaltest.cpp|@sv 4
-Quake/vr/vr_box3d_portaltest.cpp|gunTest 1
-Quake/vr/vr_box3d_portaltest.cpp|portalTest 1
 Quake/vr/vr_box3d_presstest.cpp|@SV_Move 1
 Quake/vr/vr_box3d_presstest.cpp|@qcvm 12
 Quake/vr/vr_box3d_presstest.cpp|@sv 1
@@ -1259,9 +1255,6 @@ Quake/vr/vr_box3d_standing.cpp|@qcvm 15
 Quake/vr/vr_box3d_step.cpp|@SV_Move 1
 Quake/vr/vr_box3d_step.cpp|@qcvm 35
 Quake/vr/vr_box3d_step.cpp|@sv 3
-Quake/vr/vr_box3d_striketest.cpp|@qcvm 15
-Quake/vr/vr_box3d_striketest.cpp|@sv 1
-Quake/vr/vr_box3d_striketest.cpp|strike 1
 Quake/vr/vr_box3d_struggle.cpp|@qcvm 8
 Quake/vr/vr_box3d_struggle.cpp|@sv 6
 Quake/vr/vr_brainjiggle.cpp|@cl 1
