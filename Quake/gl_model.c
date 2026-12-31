@@ -1569,9 +1569,9 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 		// loop, on the job pool
 
 	// lighting info
-		if (lofs >= 0 && loadmodel->bspversion == BSPVERSION_QUAKE64)
+		if (lofs >= 0 && loadmodel->bspversion == BSPVERSION_QUAKE64) // QVR: -1 (unlit) kept
 			lofs /= 2; // Q64 samples are 16bits instead 8 in normal Quake 
-		out->lightofs = lofs;
+		out->lightofs = lofs; // QVR: was samples and luxsamples; bound below, once the extents are known
 
 		texture = loadmodel->textures[out->texinfo->texnum];
 
@@ -1584,7 +1584,7 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 			out->flags |= SURF_DRAWTURB;
 			if (out->texinfo->flags & TEX_SPECIAL)
 				out->flags |= SURF_DRAWTILED;
-			else if (lofs >= 0 && loadmodel->lightdata && !loadmodel->haslitwater)
+			else if (lofs >= 0 && loadmodel->lightdata && !loadmodel->haslitwater) // QVR: samples not bound yet
 			{
 				Con_DPrintf ("Map has lit water\n");
 				loadmodel->haslitwater = true;
@@ -1605,7 +1605,7 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 		}
 		else if (out->texinfo->flags & TEX_MISSING)
 		{
-			if (lofs >= 0 && loadmodel->lightdata) //lightmapped
+			if (lofs >= 0 && loadmodel->lightdata) //lightmapped // QVR: samples not bound yet
 			{
 				out->flags |= SURF_NOTEXTURE;
 			}

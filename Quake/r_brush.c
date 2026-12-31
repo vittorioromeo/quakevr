@@ -64,10 +64,11 @@ int				lightmap_count;
 int				last_lightmap_allocated;
 chart_t			lightmap_chart;
 
-// QVR: Keep the owning BSP for the atlas fill. External brush models have
+// QVR BEGIN: Keep the owning BSP for the atlas fill. External brush models have
 // their own light data. Two indices take the space of the old pointer on x64.
 typedef struct { int model, face; } lit_surface_t;
 static lit_surface_t *lit_surfs;
+// QVR END
 
 int				*lit_surf_order[2];
 int				num_lightmap_samples;
@@ -299,10 +300,10 @@ static void R_FillSurfaceLightmap (msurface_t *surf, const byte *src) // QVR: Vu
 	int			smax, tmax;
 	int			xofs, yofs;
 	int			map;
-	unsigned	*dst;
+	unsigned	*dst; // QVR: src is the caller's, checked against its BSP
 	int			s, t, facesize;
 
-	if (!cl.worldmodel->lightdata || !src || surf->styles[0] == 255)
+	if (!cl.worldmodel->lightdata || !src || surf->styles[0] == 255) // QVR: src, as above
 		return;
 
 	lm = &lightmaps[surf->lightmaptexturenum];
@@ -312,7 +313,7 @@ static void R_FillSurfaceLightmap (msurface_t *surf, const byte *src) // QVR: Vu
 	yofs = lm->yofs + surf->light_t;
 	facesize = smax * tmax * 3;
 
-	dst = lightmap_data + yofs * lightmap_width + xofs;
+	dst = lightmap_data + yofs * lightmap_width + xofs; // QVR: src, as above
 
 	if (surf->styles[1] == 255) // single lightstyle
 	{
@@ -385,11 +386,17 @@ static void R_FreeLightmapData (void) // QVR: Vulkan lightmap storage
 	num_lightmap_samples = 0;
 }
 
+// QVR BEGIN: a lit face and the BSP it belongs to (lit_surface_t)
+static qmodel_t *R_LitModel (int index)
+{
+	return cl.model_precache[lit_surfs[index].model];
+}
+
 static msurface_t *R_LitSurface (int index)
 {
-	const lit_surface_t ref = lit_surfs[index];
-	return &cl.model_precache[ref.model]->surfaces[ref.face];
+	return &R_LitModel (index)->surfaces[lit_surfs[index].face];
 }
+// QVR END
 
 /*
 ==================
@@ -407,7 +414,7 @@ static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 	// blocks of their own, black, not one shared block, in a lit map: the dynamic lights summed into the lightmap
 	// (vr_gl_world_dlmap, the Standalone preset) light each face at its own texels; sharing, those faces stayed black
 	// under the flashlight (vrtutorial's dark course: 83% of its faces)
-	qboolean	own_black = cl.worldmodel && cl.worldmodel->lightdata;
+	qboolean	own_black = cl.worldmodel->lightdata != NULL;
 	// QVR END
 
 	// generate surface list
@@ -436,7 +443,7 @@ static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 
 			// use light_s temporarily as a sort key
 			surf->light_s = Interleave (w, h) ^ 0xffffu;
-			const lit_surface_t ref = {j, i};
+			const lit_surface_t ref = {j, i}; // QVR: its BSP kept (lit_surface_t)
 			VEC_PUSH (lit_surfs, ref);
 		}
 	}
@@ -464,7 +471,7 @@ static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
 		{
 			int idx = lit_surf_order[pass][i];
-			surf = R_LitSurface (idx);
+			surf = R_LitSurface (idx); // QVR: lit_surface_t
 			k = surf->light_s & 255;
 			++bins[k];
 		}
@@ -481,7 +488,7 @@ static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
 		{
 			int idx = lit_surf_order[pass][i];
-			surf = R_LitSurface (idx);
+			surf = R_LitSurface (idx); // QVR: lit_surface_t
 			k = surf->light_s & 255;
 			surf->light_s >>= 8;
 			lit_surf_order[pass ^ 1][bins[k]++] = idx;
@@ -493,7 +500,7 @@ static void R_PackLitSurfaces (void) // QVR: Vulkan lightmap storage
 	{
 		int smax, tmax;
 
-		surf = R_LitSurface (lit_surf_order[0][i]);
+		surf = R_LitSurface (lit_surf_order[0][i]); // QVR: lit_surface_t
 		smax = (surf->extents[0]>>4)+1;
 		tmax = (surf->extents[1]>>4)+1;
 		smax *= R_NumLightmapTaps (surf); // QVR: Vulkan lightmap storage
@@ -645,7 +652,7 @@ void R_BuildLightmaps (void) // QVR: Vulkan lightmap storage
 	else
 		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
 		{
-			const qmodel_t *owner = cl.model_precache[lit_surfs[i].model];
+			const qmodel_t *owner = R_LitModel (i);
 			msurface_t *surf = R_LitSurface (i);
 			const byte *cached = surf->samples;
 			const byte *lux = surf->luxsamples;

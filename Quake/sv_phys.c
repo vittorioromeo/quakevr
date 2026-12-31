@@ -1374,12 +1374,10 @@ void SV_Physics_Toss (edict_t *ent)
 	VR_PortalToss (ent); // QVR: carried through a teleporter its path crosses (vr/vr_portals.cpp)
 	VectorScale (ent->v.velocity, host_frametime, move);
 	trace = SV_PushEntity (ent, move);
+	if (trace.fraction == 1 && !ent->free && ent->v.movetype == MOVETYPE_FLYMISSILE)
+		VR_MissileFlight (ent); // QVR: prepare a possible crater while the rocket is flying
 	if (trace.fraction == 1)
-	{
-		if (!ent->free && ent->v.movetype == MOVETYPE_FLYMISSILE)
-			VR_MissileFlight (ent); // QVR: prepare a possible crater while the rocket is flying
 		return;
-	}
 	if (ent->free)
 		return;
 

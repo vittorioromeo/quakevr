@@ -1827,12 +1827,12 @@ void prepare()
     startClassify();
 }
 
-bool previewRunning()
+bool stagedPreviewRunning()
 {
     return staged.preview && staged.job.valid() && !staged.job.ready();
 }
 
-void joinStage(Preview* retiring)
+void joinStaged(Preview* retiring)
 {
     if (staged.job.valid())
     {
@@ -1844,7 +1844,7 @@ void joinStage(Preview* retiring)
 
 void joinHullReaders()
 {
-    joinStage();
+    joinStaged();
     if (preparing.job.valid())
     {
         preparing.job.wait(); // (its result stays for adopt, or the reset drops it)

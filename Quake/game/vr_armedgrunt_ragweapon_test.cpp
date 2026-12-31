@@ -173,9 +173,14 @@ void VR_AGRW_Frame ()
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("ragweapon %s: up again after %.2f s"), name, t).bits ())));
 	}
 	const bool measured = QCPP_SEQ (why, QS (""));
+	#ifdef QVR_DEDICATED
+	if (measured)
+		qc::VR_AGT_Print (bi::sprintf (QS ("ragweapon %s: skipped on dedicated host (requires local viewer)"), name));
+	#else
 	const bool ok = qvr::hitreact::reportRagWeapon (PR_GetString (name), measured ? 1.5f : -1.0f);
 	if (measured)
 		qc::VR_Test_Count (ok);
+	#endif
 	qc::VR_AGT_Remove (Ent (g_));
 	G->vr_agt_grunt = G->world;
 	G->vr_agrw_case = G->vr_agrw_case + 1.0f;

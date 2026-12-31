@@ -182,32 +182,6 @@ bool layFromWorld(Entry& e)
 
 // A brush's light laid out and lit flat, computed only (reads its model, the world and its lights: any thread, the
 // job pool's in frame(); geomodperf2: 2-5 ms a crater's frame on the main thread before).
-unsigned layoutGeneration{}; // main thread, invalidates seeds even if a map address is reused
-void     captureLayout(LayoutInput& in)
-{
-    brushlight::prepare();
-    in.world            = brushview::drawMap();
-    in.styles           = brushlight::styleLevels();
-    in.shade            = vr_brush_shade.value;
-    in.bedrock          = brushlight::groupShade(geomod::bedrockGroup);
-    in.luxel            = vr_brush_luxel.value;
-    in.worldChanges     = worldrelight::changes();
-    in.layoutGeneration = layoutGeneration;
-}
-
-bool currentLayout(const LayoutInput& in)
-{
-    if (in.layoutGeneration != layoutGeneration || in.world != brushview::drawMap() ||
-        in.shade != vr_brush_shade.value || in.luxel != vr_brush_luxel.value ||
-        in.bedrock != brushlight::groupShade(geomod::bedrockGroup) || in.worldChanges != worldrelight::changes())
-        return false;
-    const auto now = brushlight::styleLevels();
-    for (int i = 0; i < MAX_LIGHTSTYLES; ++i)
-        if (in.styles.level[i] != now.level[i])
-            return false;
-    return true;
-}
-
 void prepareLayout(const LayoutInput& in, const Brush& b, Prebuilt& pre)
 {
     if (!pre.built || pre.built->surfaces.empty())
@@ -294,12 +268,39 @@ struct LayJob
     const qmodel_t*         world{nullptr}; // (the client's, taken at the post: modellight2)
     jobs::Future<void>      job;
     za::U32                 nextKey{0};
+    unsigned                generation{0}; // main thread, invalidates seeds even if a map address is reused
     auto                    members()
     {
-        return mem::list(items, styles, shade, world, job, nextKey);
+        return mem::list(items, styles, shade, world, job, nextKey, generation);
     }
 };
 mem::Cache<LayJob> layJob{"brush layouts", mem::Never};
+
+// What a layout made ahead was seeded from (main thread), and whether it still holds.
+void captureLayout(LayoutInput& in)
+{
+    brushlight::prepare();
+    in.world            = brushview::drawMap();
+    in.styles           = brushlight::styleLevels();
+    in.shade            = vr_brush_shade.value;
+    in.bedrock          = brushlight::groupShade(geomod::bedrockGroup);
+    in.luxel            = vr_brush_luxel.value;
+    in.worldChanges     = worldrelight::changes();
+    in.layoutGeneration = layJob.generation;
+}
+
+bool currentLayout(const LayoutInput& in)
+{
+    if (in.layoutGeneration != layJob.generation || in.world != brushview::drawMap() ||
+        in.shade != vr_brush_shade.value || in.luxel != vr_brush_luxel.value ||
+        in.bedrock != brushlight::groupShade(geomod::bedrockGroup) || in.worldChanges != worldrelight::changes())
+        return false;
+    const auto now = brushlight::styleLevels();
+    for (int i = 0; i < MAX_LIGHTSTYLES; ++i)
+        if (in.styles.level[i] != now.level[i])
+            return false;
+    return true;
+}
 
 // Whether `e` (maybe freed: only compared) is still a brush of the registry's or a staged one.
 [[nodiscard]] bool entryAlive(const Entry* e, int id)
@@ -390,7 +391,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
 void dropLayouts()
 {
     geomod::joinStage();
-    ++layoutGeneration;
+    ++layJob.generation;
     if (layJob.job.valid())
     {
         layJob.job.wait();

@@ -52,7 +52,11 @@ def main(base):
         entries = {}
         for line in result.stdout.splitlines():
             file, _, declaration = line.removeprefix(revision + ":").split(":", 2)
-            limit = re.search(r"\bseatInlineBytes\s*=\s*(\d+)\s*;", declaration)
+            # A base that slipped in with more than a literal counts as the number it starts with (none: 0), so the
+            # commit that mends it can pass and the rest of the sum is never taken as allowed.
+            limit = re.search(r"\bseatInlineBytes\s*=\s*(\d+)" + ("" if revision else r"\s*;"), declaration)
+            if revision and not limit:
+                continue
             if not limit or file in entries:
                 raise SystemExit(f"{file}: use a single literal inline limit")
             entries[file] = int(limit[1])

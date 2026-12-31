@@ -119,3 +119,16 @@ const WorldOps& runtime()
     return *worldOps.get();
 }
 } // namespace qvr::geomodnet
+
+namespace qvr::geomod
+{
+void joinStage()
+{
+    geomodnet::runtime().joinStage();
+}
+
+bool previewRunning()
+{
+    return geomodnet::runtime().previewRunning();
+}
+} // namespace qvr::geomod

@@ -830,7 +830,16 @@ bool applyEdit(const Op& op, bool live, brushes::Journal& j)
 
 void registerSender()
 {
-    bind({geomod::prepare, applyEdit, takePieces, undo, geomod::textureAt, inspectDoors, recordedEdits, printSenderStats});
+    bind({geomod::prepare,
+          applyEdit,
+          takePieces,
+          undo,
+          geomod::textureAt,
+          inspectDoors,
+          recordedEdits,
+          printSenderStats,
+          [] { geomod::joinStaged(); },
+          geomod::stagedPreviewRunning});
     Cmd_AddCommand_ClientCommand("vr_geomod_replica", replica_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_resend", resend_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_room", room_f);

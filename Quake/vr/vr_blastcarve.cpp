@@ -167,7 +167,7 @@ struct Pending : Request
     ~Pending()
     {
         if (forecast && step == Step::Promote)
-            geomod::joinStage(forecast.get());
+            geomod::joinStaged(forecast.get());
     }
 };
 
@@ -1906,15 +1906,21 @@ double carveDeadline()
     return !state.flush && !isDedicated && slice >= 0.3 ? Sys_DoubleTime() + slice * 0.001 : 0.0;
 }
 
+// The world itself (edict 0) of the server's VM.
+[[nodiscard]] bool isWorld(const edict_t* e)
+{
+    return e == qcvm->edicts;
+}
+
 // The stock player's rocket uses 120 radius damage. This is a hint only:
 // the real blast still traces, resolves its material, and builds its own plan.
 void predictRocket(int missile)
 {
     const double until = carveDeadline();
-    if (until == 0.0 || missile <= 0 || missile >= qcvm->num_edicts || !roomFor())
+    if (until == 0.0 || !roomFor())
         return;
-    edict_t* e = EDICT_NUM(missile);
-    if (e->free || e->v.movetype != static_cast<float>(MOVETYPE_FLYMISSILE) || kindOf(e, false) != Kind::Rocket)
+    edict_t* e = progs::edictAt(missile);
+    if (!e || e->v.movetype != static_cast<float>(MOVETYPE_FLYMISSILE) || kindOf(e, false) != Kind::Rocket)
         return;
     QVR_CARVE_PERF(Promote);
     // Match SV_Physics_Toss rounding at each tick, including the final missile trace.
@@ -1923,15 +1929,14 @@ void predictRocket(int missile)
     const glm::vec3 move  = v * static_cast<float>(host_frametime);
     constexpr int   ticks = 5;
     const auto      ahead = worldtrace::serverLine(start, start + move * static_cast<float>(ticks), e);
-    if (ahead.ent != qcvm->edicts || ahead.startsolid || ahead.allsolid || ahead.fraction >= 1.f ||
-        ahead.fraction * ticks < 1.f)
+    if (!isWorld(ahead.ent) || ahead.startsolid || ahead.allsolid || ahead.fraction >= 1.f || ahead.fraction * ticks < 1.f)
         return;
     glm::vec3 from  = start;
     const int steps = static_cast<int>(ahead.fraction * ticks);
     for (int k = 0; k < steps; ++k)
         from += move;
     const auto touch = worldtrace::serverLine(from, from + move, e, MOVE_MISSILE);
-    if (touch.ent != qcvm->edicts || touch.startsolid || touch.allsolid || touch.fraction >= 1.f)
+    if (!isWorld(touch.ent) || touch.startsolid || touch.allsolid || touch.fraction >= 1.f)
         return;
     // A small wall should pay for at most one gather on the approach.
     state.expire           = host_framecount + steps + 1;
@@ -1996,7 +2001,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     }
     // A rocket that hit a door, a lift, a button: it is theirs (brush models are never carved; a static one is:
     // geomodents, vr_geomod.hpp "Static brush entities").
-    if (ignore && ignore != qcvm->edicts && static_cast<int>(ignore->v.solid) == SOLID_BSP &&
+    if (ignore && !isWorld(ignore) && static_cast<int>(ignore->v.solid) == SOLID_BSP &&
         brushes::ofEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))) == 0 &&
         !geomod::carvableEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))))
     {
