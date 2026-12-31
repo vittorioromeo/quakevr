@@ -1,8 +1,8 @@
 #!/bin/bash
 # linuxcheck.sh [tree] -- the Flatpak's engine build (Misc/linux/flatpak/build.sh: CMake Release, ENABLE_USERDIRS=OFF,
-# QVR_OPENXR=ON, QVR_NO_TESTS=ON, clang) of a Windows checkout, natively in WSL, so Linux-only breakage (a POSIX header
-# lost in an includes round, a builtin libstdc++ hides) shows before the Flatpak CI job goes red (2026-11-29 to 12-02:
-# docs/vr-port/LINUX.md, "Testing from Windows (WSL)"). Keeps going on errors (ninja -k 0) and prints every one.
+# QVR_OPENXR=ON, QVR_RELEASE=ON, QVR_NO_TESTS=ON, clang) of a Windows checkout, natively in WSL, so Linux-only breakage
+# (a POSIX header lost in an includes round, a builtin libstdc++ hides) shows before the Flatpak CI job goes red
+# (docs/vr-port/LINUX.md, "Testing from Windows (WSL)"). Keeps going on errors (ninja -k 0) and prints every one.
 # Incremental: the build folder stays in WSL's /var/tmp (native, fast), nothing is written into the checkout.
 #   wsl -d archlinux -- bash /mnt/c/<path to the checkout>/Misc/linux/linuxcheck.sh
 # (from Git Bash: MSYS_NO_PATHCONV=1 wsl ...). Ends with "linuxcheck: OK, N warnings" or "linuxcheck: FAILED, ...".
@@ -13,9 +13,10 @@ bld="/var/tmp/qvr-linuxcheck/$(basename "$src")"
 log="$bld/linuxcheck.log"
 mkdir -p "$bld"
 export CC="${CC:-clang}" CXX="${CXX:-clang++}"
-if [ ! -f "$bld/build.ninja" ]; then
+# (a folder configured without QVR_RELEASE is configured again)
+if [ ! -f "$bld/build.ninja" ] || ! grep -q "^QVR_RELEASE:BOOL=ON" "$bld/CMakeCache.txt"; then
     if ! cmake -S "$src" -B "$bld" -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_USERDIRS=OFF -DQVR_OPENXR=ON \
-        -DQVR_NO_TESTS=ON > "$bld/configure.log" 2>&1; then
+        -DQVR_RELEASE=ON -DQVR_NO_TESTS=ON > "$bld/configure.log" 2>&1; then
         tail -20 "$bld/configure.log"
         echo "linuxcheck: FAILED, configure (missing packages? qvr-kit/linux/arch_setup.sh)"
         exit 2

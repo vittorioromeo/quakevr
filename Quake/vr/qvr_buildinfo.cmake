@@ -100,29 +100,37 @@ if(GIT_FOUND)
 		endif()
 	endif()
 endif()
-# A build from a copy without .git (the Flatpak: Misc/linux/flatpak) reads them from .qvr-buildinfo, "<number> <hash>",
-# written by whoever had the checkout (.github/workflows/flatpak.yml).
+# A build from a copy without .git (the Flatpak: Misc/linux/flatpak) reads them from .qvr-buildinfo, "<number> <hash>
+# <commit date> <hash, 8 digits>", written by whoever had the checkout (.github/workflows/flatpak.yml). The last two are a
+# release's `commit` below; a stamp without them gives its hash.
+set(commit "")
 if(number EQUAL 0 AND EXISTS "${QVR_REPO}/.qvr-buildinfo")
 	file(STRINGS "${QVR_REPO}/.qvr-buildinfo" info LIMIT_COUNT 1)
-	if(info MATCHES "^([0-9]+) ([0-9a-zA-Z+]+)")
+	if(info MATCHES "^([0-9]+) ([0-9a-zA-Z+]+)( ([0-9-]+ [0-9a-f]+))?")
 		set(number "${CMAKE_MATCH_1}")
 		set(stamp "${CMAKE_MATCH_2}")
+		set(commit "${CMAKE_MATCH_4}")
+		if(commit STREQUAL "")
+			string(REPLACE "+dirty" "" commit "${stamp}")
+		endif()
 	endif()
 endif()
 file(STRINGS "${QVR_REPO}/VERSION" semver LIMIT_COUNT 1)
 string(STRIP "${semver}" semver)
 string(TIMESTAMP date "%Y-%m-%d %H:%M")
 set(text "#define QVR_BUILD_NUMBER ${number}\n#define QVR_BUILD_INFO \"${semver}-dev build ${number} (${stamp}) ${date}\"\n")
-# -DQVR_RELEASE=ON (vr.cmake's option: the Quest's release APK, the PC's preset release-dist for make_release.ps1): a
-# release's version: no "-dev", QVR_VERSION_DEV 0, QVR_BUILD_VERSION "<version> (<commit date> <hash>)".
+# -DQVR_RELEASE=ON (vr.cmake's option: the Quest's release APK, the Linux packages, the PC's preset release-dist for
+# make_release.ps1): a release's version: no "-dev", QVR_VERSION_DEV 0, QVR_BUILD_VERSION "<version> (<commit date>
+# <hash>)"; without git or a stamp "<version> (unknown build)".
 if(QVR_RELEASE)
-	set(commit "unknown build")
-	if(GIT_FOUND AND NOT number EQUAL 0)
+	if(commit STREQUAL "" AND NOT number EQUAL 0)
 		execute_process(COMMAND "${GIT_EXECUTABLE}" -C "${QVR_REPO}" log -1 --date=format:%Y-%m-%d "--format=%cd %h" --abbrev=8
 			OUTPUT_VARIABLE commit OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-		if(stamp MATCHES "\\+dirty$")
-			set(commit "${commit}-dirty")
-		endif()
+	endif()
+	if(commit STREQUAL "")
+		set(commit "unknown build")
+	elseif(stamp MATCHES "\\+dirty$")
+		set(commit "${commit}-dirty")
 	endif()
 	set(text "#define QVR_BUILD_NUMBER ${number}\n#define QVR_BUILD_INFO \"${semver} build ${number} (${stamp}) ${date}\"\n")
 	string(APPEND text "#define QVR_VERSION_DEV 0\n#define QVR_BUILD_VERSION \"${semver} (${commit})\"\n")
