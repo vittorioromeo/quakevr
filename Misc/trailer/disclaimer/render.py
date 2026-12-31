@@ -16,6 +16,9 @@ ROOT = HERE.parents[2]
 FONTS = HERE.parent / "titles" / "fonts"
 W, H, FPS, RATE = 2560, 1440, 60, 48000
 LENGTH = 10 * FPS
+END_FADE = 4 * FPS
+# Original seven-second cut had a 24-frame fade. Extend its hold by ten seconds.
+END_LENGTH = (7 * FPS - 24) + 10 * FPS + END_FADE
 # Each cue has one chat sound and one continuous reveal across its rows.
 # Start frame, duration in frames, then (baseline, size, copy, amber accents).
 CUES = [
@@ -296,7 +299,7 @@ def soundtrack(pak, end=False):
     resample = av.AudioResampler(format="flt", layout="mono", rate=RATE)
     cue = np.concatenate([a.to_ndarray()[0] for a in resample.resample(src) + resample.resample(None)])
     cue *= 10**(-12/20) / abs(cue).max()
-    track = np.zeros((7*FPS if end else LENGTH)*RATE//FPS, np.float32)
+    track = np.zeros((END_LENGTH if end else LENGTH)*RATE//FPS, np.float32)
     for start, *_ in (END_CUES if end else CUES):
         i = start*RATE//FPS
         track[i:i+len(cue)] = cue
@@ -333,7 +336,8 @@ def animate(base, full, rows, hdr, end=False):
     final = planes(full, hdr)
     cursor = planes(np.array([[[310, 186, 72]]], np.float32), hdr)
     black = planes(np.zeros((1, 1, 3), np.float32), hdr)
-    length = 7*FPS if end else LENGTH
+    length = END_LENGTH if end else LENGTH
+    fade = END_FADE if end else 24
     embers = Embers(base, full, end)
     for frame in range(length):
         pic = board.copy()
@@ -369,10 +373,15 @@ def animate(base, full, rows, hdr, end=False):
         yy, xx, rgb = embers.sample(frame, base)
         clear = (pic[0, yy, xx] == board[0, yy, xx])
         pic[:, yy[clear], xx[clear]] = planes(rgb[clear], hdr)
-        gain = min(frame/11, 1, (length-1-frame)/24)
+        gain = min(frame/11, 1, (length-1-frame)/fade)
         if gain < 1:
             gain = gain*gain*(3-2*gain)
-            pic = np.rint(pic*gain + black*(1-gain)).astype(board.dtype)
+            # Fade to legal black, keeping chroma centred. A compact LUT avoids
+            # allocating a full-resolution floating-point frame during the hold's exit.
+            levels = np.arange(1024 if hdr else 256)
+            for plane, zero in zip(pic, black[:,0,0]):
+                lut = np.rint(levels*gain + float(zero)*(1-gain)).astype(board.dtype)
+                plane[:] = lut[plane]
         yield pic
 
 
@@ -437,7 +446,7 @@ if __name__ == "__main__":
     parser.add_argument("--still", action="store_true")
     args = parser.parse_args()
     folder = args.out or ROOT / "out" / "embers"
-    stem = "EndScreen" if args.end else "Flatscreen"
+    stem = "EndScreen_extended" if args.end else "Flatscreen"
     folder.mkdir(exist_ok=True, parents=True)
     base, full, rows = design(args.end)
     poster = full.copy()
