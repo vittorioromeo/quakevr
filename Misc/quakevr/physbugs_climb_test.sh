@@ -1,0 +1,67 @@
+#!/bin/bash
+# physbugs_climb_test.sh <agent> [cases] -- the grappling hook and climbing on physics objects, headless, each case its own
+#   short run, side by side (default: all of them):
+#   downed   a grunt and a knight knocked down with the hook in them: the reel brings the lying body, and they get up
+#   pickup   a hooked quad and pentagram let go of in the air: they fall, and float where they land as they were placed
+# Prints each check's PASS/FAIL and one verdict line; exits 1 on a failure. Logs: scratch/physbugs_climb_<run>.log.
+AGENT=$1
+QT_NAME=physbugs_climb
+source "$(dirname "$0")/qvrtest.sh"
+CASES=${2:-downed pickup}
+S=$TREE/scratch
+mkdir -p "$S"
+
+# play <run> <filter> <script>: one run of the game in the background, its log scratch/physbugs_climb_<run>.log.
+play() {
+    bash "$KIT/run.sh" "$AGENT" -Script "$3;wait5;echo PBC_END;toggleconsole;quit" -Filter "$2|ENGINE|TIMEOUT|^PBC_" \
+        -QuitOn "^PBC_END" -Timeout 150 $EXTRA > "$S/physbugs_climb_$1.log" 2>&1 &
+    sleep 0.5 # (each run takes a folder of its own as it starts)
+}
+log() { cat "$S/physbugs_climb_$1.log"; }
+wants() { [[ " $CASES " == *" $1 "* ]]; }
+# within <a> <b> <most>: 1 when both are numbers at most <most> apart.
+within() { awk -v a="$1" -v b="$2" -v m="$3" 'BEGIN { d = a - b; print (a != "" && b != "" && d <= m && d >= -m) ? 1 : 0 }'; }
+
+# A grappling gun in the main hand, aimed level.
+GUN="developer 1;vr_weapon_grip_mode 1;map vrtesthall;wait60;god;notarget;vr_knockdown_test 20;wait5;impulse 151;wait10;vr_mock_hand main 0.2 1.3 -0.3 70 0 0"
+
+# --- downed: hit, knocked down half a second later, the reel held for 12 s.
+downed() { # <kind>
+    local st="vr_knockdown_test 5;wait36" many="" i
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do many="$many$st;"; done
+    play "downed$1" "^grapple: hook .* bit |^knockdown: .*(: state|rises|gets up)" \
+        "vr_agrunt_repl 0;vr_agknight 0;vr_knockdown_debug 1;$GUN;vr_test_spawn $1;vr_test_spawn_dist 200;impulse 241;wait30;vr_grapple_debug 1;+attack;wait30;-attack;wait5;vr_knockdown_test 0;wait36;vr_knockdown_test 5;echo PBC_REEL;vr_mock_button main secondary 1;$many"
+}
+downedChecks() { # <kind> <classname's end> <name>
+    local l away last
+    l=$(log "downed$1")
+    check $(grep -aq "bit monster_$2" <<<"$l" && grep -aq "monster_$2: state 1" <<<"$l" && echo 1 || echo 0) "downed: the hook is in a $3, knocked down"
+    # (you at 0 -288, the monster hooked some 240 units ahead: where its body is, the last time it is seen lying)
+    away=$(grep -a "monster_$2: state 1" <<<"$l" | tail -1 | awk '{ x = $(NF - 2); y = $(NF - 1) + 288; printf "%.0f", sqrt(x * x + y * y) }')
+    check $(within "${away:-999}" 0 100) "downed: the reel brings the lying $3 to you (it lies ${away:-?} units away)"
+    last=$(grep -a "monster_$2: state" <<<"$l" | tail -1)
+    check $(grep -q "state 0" <<<"$last" && echo 1 || echo 0) "downed: the $3 gets up by itself within 12 s (at the end: ${last#knockdown: })"
+}
+
+# --- pickup: hooked from 160 units above it, let go of in the air.
+pickup() { # <run> <classname> <impulse: 43 the detach button, 45 the reel-in button>
+    play "pickup_$1" "^grapple: hook .* bit |^EDICT|^(origin|movetype) " \
+        "$GUN;vr_physics_spawn $2 200;wait30;echo PBC_PLACED;edict 49;noclip;setpos 0 -288 200 0 90 0;wait5;vr_grapple_debug 1;+attack;wait4;vr_grapple_test_aim 0 -88 46;wait30;-attack;wait5;vr_mock_button main secondary 1;wait35;impulse $3;wait2;echo PBC_LETGO;edict 49;vr_mock_button main secondary 0;wait200;echo PBC_LATER;edict 49"
+}
+heightAt() { sed -n "/PBC_$2/,\$p" <<<"$1" | grep -a "^origin" | head -1 | tr -d "'" | awk '{ print $4 }'; } # <log> <mark>
+pickupChecks() { # <run> <classname> <what>
+    local l placed letgo later
+    l=$(log "pickup_$1")
+    placed=$(heightAt "$l" PLACED) letgo=$(heightAt "$l" LETGO) later=$(heightAt "$l" LATER)
+    check $(grep -aq "bit $2" <<<"$l" && awk -v a="$placed" -v b="$letgo" 'BEGIN { print (a != "" && b - a > 25) ? 1 : 0 }' || echo 0) "pickup: $3 reeled up (z ${placed:-?} to ${letgo:-?})"
+    check $(within "$later" "$placed" 2) "pickup: $3 let go of falls, and floats above the floor as it was placed (z ${later:-?}, placed at ${placed:-?})"
+}
+
+wants downed && { downed 0; downed 5; }
+wants pickup && { pickup detach item_artifact_super_damage 43; pickup back item_artifact_invulnerability 45; }
+wait
+wants downed && { downedChecks 0 army grunt; downedChecks 5 knight knight; }
+wants pickup && { pickupChecks detach item_artifact_super_damage "a quad (the detach button)"; pickupChecks back item_artifact_invulnerability "a pentagram (the reel-in button)"; }
+check $(grep -aqE "ENGINE|TIMEOUT" "$S"/physbugs_climb_*.log && echo 0 || echo 1) "no engine error, crash or timeout"
+verdict
+exit $fail

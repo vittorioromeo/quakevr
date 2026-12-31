@@ -1016,6 +1016,18 @@ void VR_Grapple_Rearm (Ent self, float xHand)
 	}
 }
 
+// Hook h leaves what it bit: a plain pickup (Bite made it fly, no gravity) falls on from its speed now, to float where it
+// lands as a placed one does. Asked before .enemy changes.
+static void letPickupFall (Ent h)
+{
+	const Ent t = h->enemy;
+	if (h->gh_state == qk::GS_BITTEN && t->movetype == qk::MOVETYPE_FLY && qc::VR_Grapple_IsPlainPickup (t))
+	{
+		t.set (&qfields::movetype, qk::MOVETYPE_TOSS);
+		t.set (&qfields::flags, t->flags - (float)((int)t->flags & (int)qk::FL_ONGROUND));
+	}
+}
+
 // vr_grapple.qc:893
 void VR_Grapple_Home (Ent h, game::Str xWhy)
 {
@@ -1067,6 +1079,7 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 			qc::VR_SoundVaried (G->gg_ent, qk::CHAN_AUTO, QS ("weapons/tink1.wav"), 0.600000024f, qk::ATTN_NORM);
 		}
 	}
+	letPickupFall (h);
 	qc::VR_Carry_Forget (h);
 	qc::VR_Grapple_EndTrail (h);
 	h.set (&qfields::gh_tag, 0.0f);
@@ -1086,6 +1099,7 @@ void VR_Grapple_Loosen (Ent h, game::Str xWhy)
 			vel = E (E (h)->enemy)->velocity;
 		}
 	}
+	letPickupFall (h);
 	qc::VR_Grapple_SetState (h, qk::GS_LOOSE, xWhy);
 	h.set (&qfields::enemy, h);
 	h.set (&qfields::gh_kind, qk::GH_PROP);
@@ -1131,6 +1145,7 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	qc::VR_Carry_Forget (h);
 	float t0 = E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE;
 	h.set (&qfields::gh_retract_rope, t0);
+	letPickupFall (h);
 	qc::VR_Grapple_SetState (h, qk::GS_RETRACT, xWhy);
 	h.set (&qfields::gh_retract_at, G->time);
 	// (VR_Grapple_ServiceRetract: how far it was, then)
