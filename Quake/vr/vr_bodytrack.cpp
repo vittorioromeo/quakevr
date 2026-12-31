@@ -841,11 +841,6 @@ void watchFrame(float dt, const glm::vec3& hmd)
         allowed);
 }
 
-void restart_f()
-{
-    requestRestart("Restart Body Tracking");
-}
-
 } // namespace
 
 BackendStatus& backendStatus()
@@ -1877,7 +1872,7 @@ void registerCommands()
     Cmd_AddCommand("vr_bodytrack_status", bodytrackStatus_f);
     Cmd_AddCommand("vr_bodytrack_stats", stats_f);
     Cmd_AddCommand("vr_bodytrack_dump", dump_f);
-    Cmd_AddCommand("vr_bodytrack_restart", restart_f);
+    Cmd_AddCommand("vr_bodytrack_restart", [] { requestRestart("Restart Body Tracking"); });
     Cmd_AddCommand("vr_bodytrack_restart_test", restartTest_f);
 }
 

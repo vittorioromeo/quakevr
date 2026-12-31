@@ -138,11 +138,6 @@ Sweep seenSweep; // seat-shared: filled afresh from each other body's action as 
     return climb::mantling() ? "mantling" : nullptr;
 }
 
-void now_f()
-{
-    press("vr_flat_legsweep_now");
-}
-
 void flatlegsweepReport_f()
 {
     const Sweep& s = st();
@@ -190,7 +185,8 @@ void flatlegsweepReport_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_legsweep_now", now_f);                   // a sweep, the console's way (crouched or not)
+    // The console can trigger a sweep even when standing.
+    Cmd_AddCommand("vr_flat_legsweep_now", [] { press("vr_flat_legsweep_now"); });
     Cmd_AddCommand("vr_flat_legsweep_report", flatlegsweepReport_f); // Debug > Reports
     Cmd_AddCommand("vr_flat_legsweep_test", [] { localpose::host().sweep.startTest(CL_SeatIndex()); }); // Debug > Tests
 }

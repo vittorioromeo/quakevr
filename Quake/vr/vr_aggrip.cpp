@@ -495,11 +495,6 @@ void resetEdited(bool all)
     aggripState.loaded = Key{}; // (reloaded next frame)
 }
 
-void reset_f()
-{
-    resetEdited(Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0);
-}
-
 } // namespace
 
 namespace qvr::aggrip
@@ -915,6 +910,6 @@ bool autoUsed(int kind, int slot, int hand)
 void registerSettingsCommands()
 {
     Cmd_AddCommand("vr_agrunt_grip_dump", dump_f);
-    Cmd_AddCommand("vr_agrunt_grip_reset", reset_f);
+    Cmd_AddCommand("vr_agrunt_grip_reset", [] { resetEdited(Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0); });
 }
 } // namespace qvr::aggrip

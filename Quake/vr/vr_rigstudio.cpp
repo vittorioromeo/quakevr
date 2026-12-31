@@ -2921,11 +2921,6 @@ void armour_f()
                st.subject > 0 ? qvr::localpose::host().armour.pieces(st.subject) : 0);
 }
 
-void play_f()
-{
-    st.playing = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) != 0 : !st.playing;
-}
-
 void respawn_f()
 {
     if (Cmd_Argc() > 1)
@@ -4290,7 +4285,7 @@ void init()
     Cmd_AddCommand("vr_rigstudio_aim", aim_f);
     Cmd_AddCommand("vr_rigstudio_posekey", posekey_f);
     Cmd_AddCommand("vr_rigstudio_print", detail::printDefaults);
-    Cmd_AddCommand("vr_rigstudio_play", play_f);
+    Cmd_AddCommand("vr_rigstudio_play", [] { st.playing = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) != 0 : !st.playing; });
     Cmd_AddCommand("vr_rigstudio_respawn", respawn_f);
     Cmd_AddCommand("vr_rigstudio_armour", armour_f);
     Cmd_AddCommand("vr_rigstudio_test_armour", testArmour_f);

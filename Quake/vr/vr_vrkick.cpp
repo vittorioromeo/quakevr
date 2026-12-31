@@ -64,12 +64,6 @@ struct StickUp
 };
 StickUp stickUp; // seat-shared: the headset's turning stick (one headset)
 
-// vr_kick: the kick, from any key's bind (the right stick's click by default) and the console.
-void kick_f()
-{
-    press("vr_kick");
-}
-
 // vr_kick_test's cases.
 enum class Act
 {
@@ -443,7 +437,8 @@ void vrStep()
 
 void vrInit()
 {
-    Cmd_AddCommand("vr_kick", kick_f);        // the kick, any key's bind (the right stick's click by default)
+    // Bound to the right stick click by default, also available from the console.
+    Cmd_AddCommand("vr_kick", [] { press("vr_kick"); });
     Cmd_AddCommand("vr_kick_test", vrTest_f); // Debug > Tests
 }
 

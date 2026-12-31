@@ -1132,22 +1132,6 @@ void placePanel(const hands::State& s)
     return qvr::svstatus::local().singlePlayer() && !cls.demoplayback;
 }
 
-// vr_holstersetup: enters it (from the console: no page reopened).
-void start_f()
-{
-    start(-1);
-}
-
-void done_f()
-{
-    finish(true);
-}
-
-void cancel_f()
-{
-    finish(false);
-}
-
 // vr_holstersetup_reset [all]: Reset Holster (the last held or hovered) or Reset All.
 void reset_f()
 {
@@ -1231,9 +1215,10 @@ void press_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_holstersetup", start_f);
-    Cmd_AddCommand("vr_holstersetup_done", done_f);
-    Cmd_AddCommand("vr_holstersetup_cancel", cancel_f);
+    // vr_holstersetup: enters it (from the console: no page reopened).
+    Cmd_AddCommand("vr_holstersetup", [] { start(-1); });
+    Cmd_AddCommand("vr_holstersetup_done", [] { finish(true); });
+    Cmd_AddCommand("vr_holstersetup_cancel", [] { finish(false); });
     Cmd_AddCommand("vr_holstersetup_undo", undo);
     Cmd_AddCommand("vr_holstersetup_reset", reset_f);
     Cmd_AddCommand("vr_holstersetup_report", holstersetupReport_f);

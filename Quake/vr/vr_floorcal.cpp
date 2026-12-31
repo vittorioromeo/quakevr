@@ -859,16 +859,11 @@ void test_f()
     Con_Printf("%s: %d cases\n", testName, testCases);
 }
 
-void floorcal_f()
-{
-    (void)start(key_dest == key_menu ? menu::currentPage() : -1, false);
-}
-
 } // namespace
 
 void init()
 {
-    Cmd_AddCommand("vr_floorcal", floorcal_f);
+    Cmd_AddCommand("vr_floorcal", [] { (void)start(key_dest == key_menu ? menu::currentPage() : -1, false); });
     Cmd_AddCommand("vr_floorcal_test", test_f);
 }
 

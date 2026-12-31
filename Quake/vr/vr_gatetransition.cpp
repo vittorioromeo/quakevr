@@ -288,11 +288,6 @@ void wait_f()
     Cbuf_InsertText(st.command.cStr());
 }
 
-void done_f()
-{
-    st.returned = true;
-}
-
 // vr_gate_step [go <command> | eyes]: a test aid (Debug > Teleporters)
 void command_f()
 {
@@ -557,7 +552,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_gate_step", command_f);
     Cmd_AddCommand("vr_gate_wait", wait_f);
-    Cmd_AddCommand("vr_gate_done", done_f);
+    Cmd_AddCommand("vr_gate_done", [] { st.returned = true; });
 }
 
 bool defer()

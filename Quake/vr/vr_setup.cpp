@@ -900,11 +900,6 @@ void skip_f()
     }
 }
 
-void stop_f()
-{
-    stop("vr_setup_stop");
-}
-
 // vr_calroom <setup | height | floor | body | hands | holsters>: the calibration room's Calibrations panel's buttons
 // (calibpanels, his VR note 2026-12-04: "quick access to the height setup, the hand calibration and so on, as a world
 // UI menu"; vr_menu_settings.inc pageCalRoomActions). Each starts what the menus (or the room's own setup) start:
@@ -1105,7 +1100,7 @@ void init()
     Cmd_AddCommand("vr_setup", setup_f);
     Cmd_AddCommand("vr_setup_option", option_f);
     Cmd_AddCommand("vr_setup_skip", skip_f);
-    Cmd_AddCommand("vr_setup_stop", stop_f);
+    Cmd_AddCommand("vr_setup_stop", [] { stop("vr_setup_stop"); });
     Cmd_AddCommand("vr_calroom", calroom_f);
     Cmd_AddCommand("vr_menu_path_check", menu::pathCheck_f);
     Cmd_AddCommand("vr_menu_dump", menu::dump_f);

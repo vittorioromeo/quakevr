@@ -747,26 +747,6 @@ void take_f()
     act(Pending::Take);
 }
 
-void clip_f()
-{
-    act(Pending::Clip);
-}
-
-void keep_f()
-{
-    rate(Rating::Keep, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0);
-}
-
-void maybe_f()
-{
-    rate(Rating::Maybe, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0);
-}
-
-void reject_f()
-{
-    rate(Rating::Reject, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0);
-}
-
 void rate_f()
 {
     for (int r = 0; r < 5 && Cmd_Argc() > 1; r++)
@@ -778,16 +758,6 @@ void rate_f()
         }
     }
     Con_Printf("vr_take_rate keep|maybe|reject|unrated|clip [take number]: the last take or clip, or that number's\n");
-}
-
-void in_f()
-{
-    mark(MarkKind::In);
-}
-
-void out_f()
-{
-    mark(MarkKind::Out);
 }
 
 void list_f()
@@ -845,11 +815,6 @@ void session_f()
     {
         list_f();
     }
-}
-
-void hide_f()
-{
-    pageHidden = !pageHidden;
 }
 
 // ---------------------------------------------------------------- drawing
@@ -1628,16 +1593,16 @@ void takesTest_f()
 void registerCommands()
 {
     Cmd_AddCommand("vr_take", take_f);
-    Cmd_AddCommand("vr_clip", clip_f);
-    Cmd_AddCommand("vr_take_keep", keep_f);
-    Cmd_AddCommand("vr_take_maybe", maybe_f);
-    Cmd_AddCommand("vr_take_reject", reject_f);
+    Cmd_AddCommand("vr_clip", [] { act(Pending::Clip); });
+    Cmd_AddCommand("vr_take_keep", [] { rate(Rating::Keep, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0); });
+    Cmd_AddCommand("vr_take_maybe", [] { rate(Rating::Maybe, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0); });
+    Cmd_AddCommand("vr_take_reject", [] { rate(Rating::Reject, Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0); });
     Cmd_AddCommand("vr_take_rate", rate_f);
-    Cmd_AddCommand("vr_take_in", in_f);
-    Cmd_AddCommand("vr_take_out", out_f);
+    Cmd_AddCommand("vr_take_in", [] { mark(MarkKind::In); });
+    Cmd_AddCommand("vr_take_out", [] { mark(MarkKind::Out); });
     Cmd_AddCommand("vr_take_list", list_f);
     Cmd_AddCommand("vr_takes_session", session_f);
-    Cmd_AddCommand("vr_takes_page_hide", hide_f);
+    Cmd_AddCommand("vr_takes_page_hide", [] { pageHidden = !pageHidden; });
     Cmd_AddCommand("vr_takes_test", takesTest_f);
     Cmd_AddCommand("vr_take_setup", setup_f);
     Cmd_AddCommand("vr_take_retake", retake_f);

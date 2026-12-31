@@ -256,11 +256,6 @@ void ring(const glm::vec3& c, const glm::vec3& a, const glm::vec3& b, float r, c
     }
 }
 
-void toggle_f()
-{
-    toggle(-1);
-}
-
 void info_f()
 {
     glm::vec3           at, out;
@@ -351,7 +346,7 @@ void info_f()
 
 void init()
 {
-    Cmd_AddCommand("vr_gear_lights_toggle", toggle_f);
+    Cmd_AddCommand("vr_gear_lights_toggle", [] { toggle(-1); });
     // A press of the button without a fingertip (tests; Debug > Tests).
     Cmd_AddCommand("vr_gadget_button_press", [] { press(-1); });
     pageCommands(); // AD support: vr_gadget_page_press, vr_gadget_page (vr_ad_gearlights.inc)

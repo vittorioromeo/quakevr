@@ -2002,11 +2002,6 @@ void alignArgs(const int first)
     alignRun(hand, !q_strcasecmp(b, "apply"));
 }
 
-void align_f()
-{
-    alignArgs(1);
-}
-
 void open_f()
 {
     if (seat::devToolRefused("weaponstudio") || !qvr::studio::canOpen("weaponstudio"))
@@ -2243,7 +2238,7 @@ void init()
     Cmd_AddCommand("vr_weaponstudio_open", open_f);
     Cmd_AddCommand("vr_weaponstudio_close", closeStudio);
     Cmd_AddCommand("vr_weaponstudio_slot", slot_f);
-    Cmd_AddCommand("vr_weaponstudio_align", align_f);
+    Cmd_AddCommand("vr_weaponstudio_align", [] { alignArgs(1); });
     Cmd_AddCommand("vr_weaponstudio_preview", preview_f);
     Cmd_AddCommand("vr_weaponstudio_test", startTest);
 }

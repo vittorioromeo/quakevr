@@ -419,16 +419,6 @@ void toggleArg(bool mute)
     }
 }
 
-void mute_f()
-{
-    toggleArg(true);
-}
-
-void solo_f()
-{
-    toggleArg(false);
-}
-
 void play_f()
 {
     if (Cmd_Argc() < 2)
@@ -655,8 +645,8 @@ void init()
 {
     Cmd_AddCommand("vr_soundmix_list", list_f);
     Cmd_AddCommand("vr_soundmix_set", set_f);
-    Cmd_AddCommand("vr_soundmix_mute", mute_f);
-    Cmd_AddCommand("vr_soundmix_solo", solo_f);
+    Cmd_AddCommand("vr_soundmix_mute", [] { toggleArg(true); });
+    Cmd_AddCommand("vr_soundmix_solo", [] { toggleArg(false); });
     Cmd_AddCommand("vr_soundmix_play", play_f);
     Cmd_AddCommand("vr_soundmix_which", which_f);
     Cmd_AddCommand("vr_soundmix_check", check_f);

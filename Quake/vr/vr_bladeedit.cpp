@@ -1286,16 +1286,6 @@ void start_f()
     start(off ? HAND_OFF : HAND_MAIN, -1);
 }
 
-void done_f()
-{
-    finish(true);
-}
-
-void cancel_f()
-{
-    finish(false);
-}
-
 void reset_f()
 {
     if (ses.active)
@@ -1407,8 +1397,8 @@ void bladeeditReport_f()
 void init()
 {
     Cmd_AddCommand("vr_bladeedit", start_f);
-    Cmd_AddCommand("vr_bladeedit_done", done_f);
-    Cmd_AddCommand("vr_bladeedit_cancel", cancel_f);
+    Cmd_AddCommand("vr_bladeedit_done", [] { finish(true); });
+    Cmd_AddCommand("vr_bladeedit_cancel", [] { finish(false); });
     Cmd_AddCommand("vr_bladeedit_undo", undo);
     Cmd_AddCommand("vr_bladeedit_reset", reset_f);
     Cmd_AddCommand("vr_bladeedit_press", press_f);

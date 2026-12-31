@@ -673,16 +673,6 @@ void start_f()
     (void)start(off ? HAND_OFF : HAND_MAIN, -1);
 }
 
-void done_f()
-{
-    finish(true);
-}
-
-void cancel_f()
-{
-    finish(false);
-}
-
 // vr_barrelpaint_press <index>: presses panel button `index` (0 Undo, 1 Clear, 2 Pre-marked, 3 Cancel, 4 Done).
 void press_f()
 {
@@ -798,8 +788,8 @@ void barrelmaskReport_f()
 void init()
 {
     Cmd_AddCommand("vr_barrelpaint", start_f);
-    Cmd_AddCommand("vr_barrelpaint_done", done_f);
-    Cmd_AddCommand("vr_barrelpaint_cancel", cancel_f);
+    Cmd_AddCommand("vr_barrelpaint_done", [] { finish(true); });
+    Cmd_AddCommand("vr_barrelpaint_cancel", [] { finish(false); });
     Cmd_AddCommand("vr_barrelpaint_press", press_f);
     Cmd_AddCommand("vr_barrelpaint_brush", brush_f);
     Cmd_AddCommand("vr_barrelmask_report", barrelmaskReport_f);

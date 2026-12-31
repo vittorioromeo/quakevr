@@ -3622,16 +3622,6 @@ void hoverFrame(const hands::State& s)
 
 // --- commands ------------------------------------------------------------------------------------------------------
 
-void done_f()
-{
-    finish(true);
-}
-
-void cancel_f()
-{
-    finish(false);
-}
-
 // vr_posestudio_press <index>: presses panel button `index` (as a hand's trigger there).
 void press_f()
 {
@@ -4275,8 +4265,8 @@ namespace qvr::posestudio
 void init()
 {
     Cmd_AddCommand("vr_posestudio", [] { start(-1); });
-    Cmd_AddCommand("vr_posestudio_done", done_f);
-    Cmd_AddCommand("vr_posestudio_cancel", cancel_f);
+    Cmd_AddCommand("vr_posestudio_done", [] { finish(true); });
+    Cmd_AddCommand("vr_posestudio_cancel", [] { finish(false); });
     Cmd_AddCommand("vr_posestudio_undo", undo);
     Cmd_AddCommand("vr_posestudio_press", press_f);
     Cmd_AddCommand("vr_posestudio_report", posestudioReport_f);

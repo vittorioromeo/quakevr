@@ -362,12 +362,6 @@ void swoosh(float volume)
 }
 
 
-// vr_flat_kick_now: the kick key's kick, from the console (the tests' button).
-void kickNow_f()
-{
-    press("vr_flat_kick_now");
-}
-
 // vr_flat_kick_report: the kick as drawn and the game's last one.
 void flatkickReport_f()
 {
@@ -615,7 +609,8 @@ DebugLook debugLook()
 
 void init()
 {
-    Cmd_AddCommand("vr_flat_kick_now", kickNow_f);           // the kick key's kick, the console's way (tests)
+    // Let tests trigger the kick key's action from the console.
+    Cmd_AddCommand("vr_flat_kick_now", [] { press("vr_flat_kick_now"); });
     Cmd_AddCommand("vr_flat_kick_report", flatkickReport_f); // Debug > Reports
     Cmd_AddCommand("vr_flat_kick_test", []() { localpose::host().kick.startKickTest(CL_SeatIndex()); }); // Debug > Tests
     Cmd_AddCommand("vr_flat_kick_aim_test", aimTest_f); // Debug > Tests (kick2h)

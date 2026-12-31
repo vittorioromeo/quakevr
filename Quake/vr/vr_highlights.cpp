@@ -523,16 +523,6 @@ void onCvar(cvar_t* var)
     }
 }
 
-void start_f()
-{
-    Cvar_SetValueQuick(&vr_highlights, 1.f);
-}
-
-void stop_f()
-{
-    Cvar_SetValueQuick(&vr_highlights, 0.f);
-}
-
 // vr_highlights_sync: another sync mark in a running log (a recording started after it).
 void sync_f()
 {
@@ -672,8 +662,8 @@ void init()
 {
     Cmd_AddCommand("vr_framedump", frameDump_f);
     Cvar_SetCallback(&vr_highlights, onCvar);
-    Cmd_AddCommand("vr_highlights_start", start_f);
-    Cmd_AddCommand("vr_highlights_stop", stop_f);
+    Cmd_AddCommand("vr_highlights_start", [] { Cvar_SetValueQuick(&vr_highlights, 1.f); });
+    Cmd_AddCommand("vr_highlights_stop", [] { Cvar_SetValueQuick(&vr_highlights, 0.f); });
     Cmd_AddCommand("vr_highlights_sync", sync_f);
     Cmd_AddCommand("vr_highlight_mark", mark_f);
 }
