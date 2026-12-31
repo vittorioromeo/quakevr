@@ -13,6 +13,7 @@
 //      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
 //   39 Copper's spawners: (d1m5) its last fight, ten knights from two of them, up to its exit; one without end, its
 //      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`.
+//   40 (d1m7) its zombies with Copper's flag 4 lie down, shootable, and get up when woken; one comes so by a trigger.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -887,6 +888,62 @@ void nameStep (Ent p)
 	finish ();
 }
 
+// ---- 40: the zombies that lie down
+
+bool lies (Ent zombie)
+{
+	return zombie->maxs.z == -16.0f && zombie->frame >= 172.0f && zombie->frame <= 173.0f;
+}
+
+void zombiesStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	constexpr const char* late = "EnchantmentMiddle1";
+	switch (ck.step)
+	{
+		case 1:
+		{
+			int down = 0;
+			for (Ent e = ofClass ("monster_zombie"); e != g.world;
+			     e = bi::find (e, fld::classname, Str::engine ("monster_zombie")))
+			{
+				if (((int)e->spawnflags & 4) == 0 || e->MG_deferred != 0.0f)
+					continue;
+				++ck.kills;
+				down += lies (e) && e->solid == qk::SOLID_SLIDEBOX && e->takedamage != 0.0f;
+				ck.source = e;
+			}
+			checkText (ck.kills == 7 && down == 7, "d1m7: %d of its %d zombies with flag 4 lie down (7)", down, ck.kills);
+			ck.late = named (late);
+			check (ck.late->MG_deferred != 0.0f, "... another waits for its trigger");
+			fire (p, late);
+			next (1.0f);
+			return;
+		}
+		case 2:
+			check (ck.late->MG_deferred == 0.0f && lies (ck.late) && ck.late->solid == qk::SOLID_NOT,
+			       "... it comes lying down");
+			p.set (&qfields::flags, (float)((int)p->flags & ~(int)qk::FL_NOTARGET));
+			use (ck.late, p);
+			use (ck.source, p);
+			next (4.0f);
+			return;
+		case 3:
+		{
+			const Ent both[] = {ck.late, ck.source};
+			for (const Ent e : both)
+			{
+				checkText (!lies (e) && e->maxs.z > 0.0f && e->solid == qk::SOLID_SLIDEBOX && e->enemy == p,
+				           "... woken, it stands and comes for you (box %g, frame %g)",
+				           e->maxs.z,
+				           e->frame);
+			}
+			finish ();
+			return;
+		}
+	}
+}
+
 } // namespace
 
 namespace qc
@@ -905,7 +962,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	begin ();
 	ck = {};
 	ck.scene = (int)ask;
-	ck.map = ck.scene == 39 && globals ().mapname == Str::engine ("d1m5")    ? fightStep
+	ck.map = ck.scene == 40                                                  ? zombiesStep
+	         : ck.scene == 39 && globals ().mapname == Str::engine ("d1m5")  ? fightStep
 	         : ck.scene == 39 && globals ().mapname == Str::engine ("d2end") ? thrownStep
 	         : ck.scene == 39                                                ? nameStep
 	         : ck.scene == 38 && globals ().mapname == Str::engine ("d1m1")  ? jumpsStep

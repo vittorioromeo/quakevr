@@ -40,7 +40,7 @@ one targets 1 - ancient:33 udob6:36 udob3:37
 one stock 2 - e1m1:33 end:35
 one shub 3 dwell d1m9:34 d2m6:34
 one exits 4 dwell d2m8:36 d1end:36
-one spawners 5 dwell d1m5:39 d2end:39 dwelldm2:39
+one spawners 5 dwell d1m5:39 d2end:39 dwelldm2:39 d1m7:40
 one keys 6 dwell d1m1:38 d2m4:38 d2m8:38
 wait
 for g in "${games[@]}"; do

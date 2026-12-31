@@ -90,7 +90,11 @@ void VR_SF_MonsterAppear (Ent self)
 	bi::setmodel (self, self->MG_monster_model);
 	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	if (!noTelefrag)
+	if (copper && self->maxs.z < 0.0f)
+	{
+		// (a zombie lying down: it is in nobody's way until it gets up)
+	}
+	else if (!noTelefrag)
 	{
 		qc::spawn_tdeath (self->origin, self);
 	}
