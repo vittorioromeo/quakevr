@@ -1,7 +1,7 @@
 #!/bin/bash
 # copperkeys_test.sh <agent> [game...] -- what maps built for Copper ask of our monsters, items, keys and weapons, and of
 # Copper's Shub-Niggurath and exits (vr_pickup_test 33 and up, vr_copperkeys_test.cpp), each in a map that needs it:
-# Dwell's, Underdark Overbright's, Ancient, and e1m1 (not a Copper map: nothing changed there). Six games side by side.
+# Dwell's, Underdark Overbright's, Ancient, and e1m1 and e1m7 (not Copper maps: nothing changed there). Six games side by side.
 # Needs Dwell v2.2 in the test base and the two packages copper_custom_setup.py installs. Ends "copperkeys: N passed, M failed".
 AGENT=${1:?agent}
 shift
@@ -37,7 +37,7 @@ one() { # <game> <lane> <campaign or -> <map>:<test>...
         -Filter "^copperkeys|Ruleset:|ENGINE CRASH|Host_Error|SV_Error|exit=" > "$OUT/$name.log" 2>&1 &
 }
 one targets 1 - ancient:33 udob2:36 udob6:36 udob3:37 udob6:41
-one stock 2 - e1m1:33 end:35 e1m1:41
+one stock 2 - e1m1:33 end:35 e1m1:41 e1m7:36
 one shub 3 dwell d1m9:34 d2m6:34
 one exits 4 dwell d2m8:36 d1end:36
 one spawners 5 dwell d1m5:39 d2end:39 dwelldm2:39 d1m4:39 d1m7:40 d1m4:42 d2m4:42 d2m6:42 d1m5:43

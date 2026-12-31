@@ -8,7 +8,7 @@
 //   35 (Underdark Overbright's end) her death shows the ending, a press leads to the start map.
 //   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob2) a
 //      secret exit closed until its button is shot, (udob6) one closed until its Chthon dies, zapped three times;
-//      (d1end) an exit's message, a page after the statistics.
+//      (d1end) an exit's message, a page after the statistics; (e1m7) id's own Chthon.
 //   37 (Underdark Overbright's udob3) its grenade launcher taken: the ambush its target2 names comes.
 //   38 keys that are a field's second name in Copper's code: (d1m1) a monster jump's `include` and `exclude`, and its
 //      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
@@ -617,6 +617,48 @@ void bossExitStep (Ent p)
 	else
 	{
 		checkArrived ("start");
+	}
+}
+
+// not a Copper map: id's Chthon and id's event_lightning, as ever
+void idBossStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent door = named ("t9");
+	const Ent boss = ofClass ("monster_boss");
+	constexpr int zaps = 3;
+	constexpr int dead = 2 + 2 * zaps;
+	if (ck.step == 1)
+	{
+		check (door != g.world, "e1m7 has the doors its Chthon's death opens");
+		ck.lastPlace = door->origin;
+		ck.monsters = g.killed_monsters;
+		fire (p, "t4");
+		next (3.0f);
+	}
+	else if (ck.step < dead)
+	{
+		const int zapped = (ck.step - 2) / 2;
+		if (ck.step % 2 == 0)
+		{
+			checkText (boss != g.world && boss->health == (float)(zaps - zapped) && door->origin == ck.lastPlace,
+			           "%d of %d zaps: he lives (health %g), the doors are closed",
+			           zapped,
+			           zaps,
+			           boss->health);
+			fire (p, "t12");
+			fire (p, "t13");
+			next (4.0f);
+			return;
+		}
+		fire (p, "t14");
+		next (6.0f);
+	}
+	else
+	{
+		check (boss == g.world && g.killed_monsters == ck.monsters + 1.0f, "the last zap: he dies, one kill more");
+		check (door->origin != ck.lastPlace, "... and the doors open");
+		finish ();
 	}
 }
 
@@ -1517,6 +1559,7 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	         : globals ().mapname == Str::engine ("d2m8")                    ? changelevelStep
 	         : globals ().mapname == Str::engine ("udob6")                   ? bossExitStep
 	         : globals ().mapname == Str::engine ("udob2")                   ? secretExitStep
+	         : globals ().mapname == Str::engine ("e1m7")                    ? idBossStep
 	         : globals ().mapname == Str::engine ("d1end")                   ? messageStep
 	         : ck.scene == 33                                                ? targetsStep
 	         : ck.scene == 34                                                ? d1m9Step
