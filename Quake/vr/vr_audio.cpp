@@ -458,6 +458,10 @@ void Mixer::resetReverb()
 
 void Mixer::start(int index, const sfxcache_t* sc, double pos)
 {
+    if (voices[index].active)
+    {
+        stop(index); // (another sound on the same channel: the old one's last sample faded, not cut)
+    }
     Voice& v = voices[index];
     v.active = true;
     v.ended  = false;
