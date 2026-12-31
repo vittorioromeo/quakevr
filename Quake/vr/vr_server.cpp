@@ -1,5 +1,6 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "vr_api_coopsave.h"
 #include "vr_loadouts.hpp"
 #include "vr_flail_pose.hpp"
 #include "vr_alloccount.h"
@@ -3610,12 +3611,14 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
     }
 }
 
-extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
+extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg, int loaded)
 {
     // (his client cleared its snapshots for this map: the next goes whole, B7b; the counts kept)
-    netsnap::serverResetMap(static_cast<int>(host_client - svs.clients));
+    const int slot = static_cast<int>(host_client - svs.clients);
+    netsnap::serverResetMap(slot);
     if (vrProtocol())
     {
+        VR_WritePlayerSave(slot, loaded, msg);
         worldtext::serverWriteAll(msg);
         tips::serverWriteAll(msg);
         serverrules::serverWriteAll(msg);

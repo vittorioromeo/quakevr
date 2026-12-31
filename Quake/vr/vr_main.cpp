@@ -3223,6 +3223,7 @@ extern "C" void VR_BeginFrame()
             if (seat::plays(s))
             {
                 const seat::Scope in(seat::at(s));
+                gearlights::frame();
                 flatplay::seatFrame();
             }
         }

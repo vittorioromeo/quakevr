@@ -3687,6 +3687,17 @@ void remoteLevelChange()
     Con_DPrintf("flashlight: put out for the server's next level\n");
 }
 
+namespace
+{
+unsigned packLamp(const FlashlightState& lamp)
+{
+    const Mode mode = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
+    return unsigned(lamp.on) | (unsigned(mode) << 1) | (unsigned(lamp.holder + 1) << 4) |
+           (unsigned(lamp.gunHand + 1) << 6) | (unsigned(lamp.headSide > 0.f) << 8) | (unsigned(lamp.overhead[0]) << 9) |
+           (unsigned(lamp.overhead[1]) << 10) | (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
+}
+} // namespace
+
 void saveState(bool levelChange)
 {
     const auto ctx  = seat::currentCtx({});
@@ -3710,52 +3721,15 @@ void saveState(bool levelChange)
     }
     else
     {
-        const Mode mode = lamp.mode == Mode::Returning ? Mode::Mounted : lamp.mode;
-        packed          = unsigned(lamp.on) | (unsigned(mode) << 1) | (unsigned(lamp.holder + 1) << 4) |
-                          (unsigned(lamp.gunHand + 1) << 6) | (unsigned(lamp.headSide > 0.f) << 8) |
-                          (unsigned(lamp.overhead[0]) << 9) | (unsigned(lamp.overhead[1]) << 10) |
-                          (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
+        packed = packLamp(lamp);
     }
     solo::session().write(ctx.index(), solo::Gear::Lamp, packed);
 }
 
-void saveFlight(savefx::Writer& w)
+namespace
 {
-    if (st().mode != Mode::Returning)
-        return;
-    w.u8(1);
-    w.u8(static_cast<za::U8>(st().releasedBy + 1));
-    st().flight.save(w);
-}
-
-void restoreFlight(savefx::Reader& r)
+void unpackLamp(FlashlightState& lamp, unsigned packed)
 {
-    if (headMode() || r.u8() != 1)
-        return;
-    const int          hand = r.u8() - 1;
-    magholster::Flight flight;
-    if (hand > 1 || !flight.restore(r))
-        return;
-    // Bind this world's saved lamp before setupView can reapply its
-    // mounted fallback from the level-transition field.
-    restoreState();
-    auto& lamp          = st();
-    lamp.world          = cl.worldmodel;
-    lamp.viewGeneration = worldGeneration();
-    lamp.restorePending = false;
-    lamp.mode           = Mode::Returning;
-    lamp.flight         = flight;
-    lamp.releasedBy     = hand;
-    lamp.releasedAt     = flight.released;
-}
-
-void restoreState()
-{
-    const auto ctx = seat::currentCtx({});
-    unsigned   packed{};
-    if (!solo::session().read(ctx.index(), solo::Gear::Lamp, packed))
-        return;
-    auto&          lamp = seatLamp(ctx.mutableSeat()).st;
     const unsigned mode = (packed >> 1) & 7;
     lamp.on             = (packed & 1) != 0;
     lamp.mode           = mode <= unsigned(Mode::OnHead) ? Mode(mode) : Mode::Mounted;
@@ -3779,6 +3753,59 @@ void restoreState()
     lamp.clipPending                                  = false;
     lamp.clipAt = lamp.flipAt[0] = lamp.flipAt[1] = -10.0;
     Con_DPrintf("flashlight: restored state %u (mode %u, on %d)\n", packed, unsigned(lamp.mode), lamp.on);
+}
+
+} // namespace
+
+void restoreState()
+{
+    const auto ctx = seat::currentCtx({});
+    unsigned   packed{};
+    if (solo::session().read(ctx.index(), solo::Gear::Lamp, packed))
+        unpackLamp(seatLamp(ctx.mutableSeat()).st, packed);
+}
+
+void savePlayer(savefx::Writer& w)
+{
+    const auto& lamp = st();
+    w.u8(2);
+    w.u32(packLamp(lamp));
+    w.u8(lamp.mode == Mode::Returning);
+    if (lamp.mode == Mode::Returning)
+    {
+        w.u8(static_cast<za::U8>(lamp.releasedBy + 1));
+        lamp.flight.save(w);
+    }
+}
+
+void restorePlayer(savefx::Reader& r)
+{
+    const auto version = r.u8();
+    if (version != 1 && version != 2)
+        return;
+    // Version 1 was flight only. The switch and mount came from the player field.
+    const unsigned     packed = version == 2 ? r.u32() : packLamp(st());
+    const unsigned     mode   = (packed >> 1) & 7;
+    const unsigned     holder = (packed >> 4) & 3, gun = (packed >> 6) & 3;
+    const bool         loose = version == 1 || r.u8() != 0;
+    const int          hand  = loose ? r.u8() - 1 : -1;
+    magholster::Flight flight;
+    if (!r.ok || mode > unsigned(Mode::OnHead) || mode == unsigned(Mode::Returning) ||
+        (mode == unsigned(Mode::Held) && (holder < 1 || holder > 2)) ||
+        (mode == unsigned(Mode::OnGun) && (gun < 1 || gun > 2)) || (loose && (hand > 1 || !flight.restore(r))))
+        return;
+    auto& lamp = st();
+    unpackLamp(lamp, packed);
+    lamp.world          = cl.worldmodel;
+    lamp.viewGeneration = worldGeneration();
+    lamp.restorePending = false;
+    if (loose && !headMode())
+    {
+        lamp.mode       = Mode::Returning;
+        lamp.flight     = flight;
+        lamp.releasedBy = hand;
+        lamp.releasedAt = flight.released;
+    }
 }
 
 void onGameDirChanged()

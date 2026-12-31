@@ -19,6 +19,20 @@ struct State;
 namespace qvr::gearlights
 {
 
+struct State
+{
+    float  on{1.f};
+    bool   pressing    = false; // the fingertip in the hit volume (a press is its arrival; it re-arms well out of it)
+    double pressedAt   = -1.0;  // realtime of the last press that counted (vr_gadget_button_cooldown)
+    float  level       = -1.f;  // the lights' eased level, 0 (dimmed) .. 1 (on); -1: not yet (starts where the cvar is)
+    double easedAt     = -1.0;  // realtime it was eased last
+    int    quick       = 0;     // presses in a row, each within vr_doom_light_gap of the last (opening Doom)
+    double quickAt     = -1.0;  // realtime of the last of them
+    float  lightBefore = 1.f;   // vr_gear_lights before the first of them
+};
+[[nodiscard]] bool   usesArchivedSwitch();
+[[nodiscard]] State& lights(); // part of this seat's view
+
 void init(); // vr_gear_lights_toggle, vr_gear_lights_info
 
 // VR_BeginFrame: the lights' level eased.

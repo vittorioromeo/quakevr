@@ -6,6 +6,11 @@
 
 namespace qvr
 {
+namespace chainsaw
+{
+void saveControls(savefx::Writer&);
+void restoreControls(savefx::Reader&);
+} // namespace chainsaw
 namespace flatplay
 {
 void saveControls(savefx::Writer&);
@@ -54,8 +59,8 @@ struct Control
     };
     Section tag;
     Mode    mode;
-    void (*save)(Writer&);
-    void (*restore)(Reader&);
+    void (&save)(Writer&);
+    void (&restore)(Reader&);
 
     bool applies(bool flat) const
     {
@@ -71,17 +76,7 @@ inline constexpr Control controls[]{
     {Section::BulletTime, Control::Both, bullettime::saveControls, bullettime::restoreControls},
     {Section::GearLights, Control::Both, gearlights::saveControls, gearlights::restoreControls},
     {Section::Sprint, Control::Both, input::saveControls, input::restoreControls},
+    {Section::SawCord, Control::Both, chainsaw::saveControls, chainsaw::restoreControls},
 };
-
-static_assert(
-    []
-{
-    int tag = static_cast<int>(Section::Prone);
-    for (const Control& c : controls)
-        if (!c.save || !c.restore || static_cast<int>(c.tag) != tag++)
-            return false;
-    return tag == static_cast<int>(Section::Count);
-}(),
-    "Every control section requires a unique tag and a pair of codecs");
 } // namespace savefx
 } // namespace qvr

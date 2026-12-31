@@ -365,8 +365,7 @@ void checkJoined(const char* when)
               va("%s: seat 2's own slot is its seat's (player slot %d)", when, seatobs::fixture().playerSlot(CL_SeatIndex())));
     }
     check(seatobs::fixture().playerSlot(CL_SeatIndex()) == 0, "seat 1's own slot is still 0");
-    check(inPlay() == 2 && !Host_SeatsMaySave("s0") && Host_SeatsMaySave("autosave/coop~e1m1"),
-          "two seats: a save refused, the level-start coop autosave allowed");
+    check(inPlay() == 2, "two seats playing");
 }
 
 void testFrame()
@@ -389,7 +388,7 @@ void testFrame()
                 return;
             }
             t.dm = seatobs::fixture().mode().deathmatch != 0.f;
-            check(inPlay() == 1 && Host_SeatsMaySave("s0"), "one seat: saving as before");
+            check(inPlay() == 1, "one seat playing");
             IN_MockPad(pad, true);
             check(IN_PadSeat(pad) == 0, "one seat: the pad drives seat 1 (as before)");
             check(join(1, pad), "seat 2 joins the running game by pad 0");

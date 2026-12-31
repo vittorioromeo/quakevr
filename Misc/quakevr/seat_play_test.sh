@@ -1,7 +1,7 @@
 #!/bin/bash
 # seat_play_test.sh <agent> -- splitscreen phase 6 (docs/vr-port/SPLITSCREEN.md; Quake/vr/vr_seatplay.cpp): seats
 # joining a running local game, headless, in fast mode, flatscreen. Two runs of e1m1 with maxplayers 4:
-#   coop  seat 2 joins by a mock pad (its own slot, name, player; a save refused, the coop autosave allowed), walks by
+#   coop  seat 2 joins by a mock pad (its own slot, name, player), walks by
 #         its stick (seat 1 stays), is seen by seat 1 where the server has him (and sees seat 1), leaves (his slot
 #         freed), joins again: his old slot, health 70 and 50 nails as he left
 #   dm    the same in deathmatch: spawned apart, walks, seen, leaves, spawns again

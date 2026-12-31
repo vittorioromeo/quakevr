@@ -98,6 +98,7 @@ int NET_QSocketLocalSeat (const struct qsocket_s *sock); // QVR: splitscreen: th
 qboolean NET_QSocketIsLocal (const struct qsocket_s *sock); // QVR: the loopback's server side, the listen host's own client (net_loop.c names it "LOCAL"); NULL: no
 qboolean NET_QSocketPeerGone (const struct qsocket_s *sock); // QVR: the loopback's server side whose client has closed its own: nothing sent arrives
 const char *NET_QSocketGetQvrName (const struct qsocket_s *sock); // QVR: the name in its connect request
+const char *NET_PlayerKey (void); // QVR: stable profile key for both loopback and network connections
 const char *NET_QSocketGetQvrKey (const struct qsocket_s *sock); // QVR: the vr_mp_clientkey in its connect request ("": none)
 // QVR END
 

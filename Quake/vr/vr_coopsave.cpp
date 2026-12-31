@@ -1,9 +1,14 @@
 #include "vr_api_coopsave.h"
+#include "vr_clientworld.hpp"
+#include "vr_diskcache.hpp"
+#include "vr_protocol.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "vr_api_proto.h"
 // vr_coopsave.cpp -- coop saves (docs/vr-port/MP_PLAN.md, B4): a save made in a game of more than one player carries
 // per-player blocks, versioned, as comment lines of its header (COM_Parse skips them; vr_progs.cpp's VR_ReadSaveInfo
 // reads them):
 //
+//   // qvr_player_state <format> <slot> <profile> <size> <hex>  (also in single player, profile zero)
 //   // qvr_coop <format> <maxclients> <coop>
 //   // qvr_coopslot <slot> <in> [<count> <parm1..parm16> <parm17..> <name>]   (count: the parms that follow)
 //
@@ -44,14 +49,17 @@
 namespace
 {
 
-constexpr int coopFormat = 1; // the `qvr_coop` lines' format (goes up when they change; a newer one is refused)
+constexpr int coopFormat = 2; // the `qvr_coop` lines' format (goes up when they change; a newer one is refused)
 
 struct Slot
 {
-    bool  in{false};                           // a player in the game when it was saved
-    float parms[NUM_SPAWN_PARMS]{};            // his level-start parm1..parm16
-    float ext[qvr::progs::numExtSpawnParms]{}; // parm17..parm77
-    char  name[32]{};
+    bool                in{false};                           // a player in the game when it was saved
+    float               parms[NUM_SPAWN_PARMS]{};            // his level-start parm1..parm16
+    float               ext[qvr::progs::numExtSpawnParms]{}; // parm17..parm77
+    char                name[32]{};
+    bool                record{};
+    za::U64             owner{};
+    qvr::PlayerSnapshot snapshot;
 };
 
 // The save being loaded (read before the old game ends: VR_ReadSaveInfo), and the loaded game's slots not yet spawned.
@@ -61,16 +69,35 @@ struct Load
     int  maxclients{1};
     int  coop{0};
     Slot slots[MAX_SCOREBOARD];
+
+    [[nodiscard]] int findProfile(za::U64 id) const
+    {
+        if (id)
+            for (const Slot& s : slots)
+                if (s.in && s.owner == id)
+                    return static_cast<int>(&s - slots);
+        return -1;
+    }
     bool coopLoaded{false};         // the level now played was loaded from a coop save
     bool pending[MAX_SCOREBOARD]{}; // its slot's edict is a loaded player's not yet spawned into
 };
-Load load;
+struct Channel
+{
+    qvr::PlayerSnapshot state;
+    unsigned            generation{};
+};
+struct SaveSession
+{
+    Load    current, reading;
+    Channel channels[MAX_SCOREBOARD];
+};
+SaveSession load;
 
 // The lines a save writes (valid until the next save's fill: SaveData_Fill waits for the last save written).
 za::String saveText;
 
 // (B15) A player who left a game in progress (his game quit, crashed or lost its link): what he had, given back when
-// a player of his name and his game's key joins the same game again (vr_mp_rejoin_keep). Kept through level changes
+// a player with his game's key joins the same game again (vr_mp_rejoin_keep). Kept through level changes
 // (what he had is what a level change carries: QC's SetChangeParms; his level-start parms become those,
 // VR_CoopLevelChangeParms), forgotten when the server shuts down (a new game, a load) or a coop save is loaded; the
 // oldest overwritten when the table is full.
@@ -97,7 +124,7 @@ int    rejoining[MAX_SCOREBOARD]; // a slot's player back as a leaver: his leave
            qvr::progs::bindings().isVrProgs;
 }
 
-// The leaver of this name and game key (another game under his name is a new player: REVIEW_MP_2026-11-18 finding 8).
+// The leaver of this game key (another game under his name is a new player: REVIEW_MP_2026-11-18 finding 8).
 // A client's needs his key: a request without one (every client of this network version sends one; a forged request
 // could leave it out) finds none (review A11). A bot's record (`bot`) is found by its name alone, and only by a bot.
 [[nodiscard]] int leaverOf(const char* name, const char* key, bool bot = false)
@@ -108,8 +135,8 @@ int    rejoining[MAX_SCOREBOARD]; // a slot's player back as a leaver: his leave
     }
     for (int i = 0; i < MAX_SCOREBOARD; i++)
     {
-        if (leavers[i].used && leavers[i].bot == bot && !ZA_STRCMP(leavers[i].name, name) &&
-            (bot || !ZA_STRCMP(leavers[i].key, key)))
+        if (leavers[i].used && leavers[i].bot == bot &&
+            (bot ? !ZA_STRCMP(leavers[i].name, name) : !ZA_STRCMP(leavers[i].key, key)))
         {
             return i;
         }
@@ -120,7 +147,95 @@ int    rejoining[MAX_SCOREBOARD]; // a slot's player back as a leaver: his leave
 // A loaded coop game's slot still waiting for its saved player (his saved edict, his saved parms): not a leaver's.
 [[nodiscard]] bool slotPending(int slot)
 {
-    return sv.loadgame && load.coopLoaded && slot >= 0 && slot < MAX_SCOREBOARD && load.pending[slot];
+    return sv.loadgame && load.current.coopLoaded && slot >= 0 && slot < MAX_SCOREBOARD && load.current.pending[slot];
+}
+
+using Snapshot = qvr::PlayerSnapshot;
+
+// A profile identifier, not a credential. Never put the connection key in
+// a save. Profiles are independent of the display name and server slot.
+za::U64 profile(const char* key)
+{
+    if (!key || !*key)
+        return 0;
+    return qvr::diskcache::fnv(qvr::diskcache::fnvStart, key, za::min(ZA_STRLEN(key), za::SizeT{23}));
+}
+
+za::U64 ownerOf(const client_t& c)
+{
+    return c.netconnection ? profile(NET_QSocketGetQvrKey(c.netconnection)) : 0;
+}
+
+void appendPlayer(int slot, za::U64 owner, const Snapshot& state)
+{
+    const char digits[] = "0123456789abcdef";
+    char       prefix[96];
+    q_snprintf(prefix,
+               sizeof(prefix),
+               "// qvr_player_state 1 %d %016llx %u ",
+               slot,
+               static_cast<unsigned long long>(owner),
+               unsigned(state.size));
+    saveText += prefix;
+    for (int i = 0; i < state.size; ++i)
+    {
+        saveText += digits[state.bytes[i] >> 4];
+        saveText += digits[state.bytes[i] & 15];
+    }
+    saveText += '\n';
+}
+
+bool readPlayers(const char* text, Load& game)
+{
+    constexpr char prefix[] = "\n// qvr_player_state ";
+    for (const char* p = ZA_STRSTR(text, prefix); p; p = ZA_STRSTR(p + 1, prefix))
+    {
+        const char*        at = p + sizeof(prefix) - 1;
+        int                version, slot, size, offset = 0;
+        unsigned long long owner;
+        if (sscanf(at, "%3d %4d %16llx %4d%n", &version, &slot, &owner, &size, &offset) != 4 || version != 1 ||
+            slot < 0 || slot >= game.maxclients || size < 0 || size > Snapshot::capacity)
+            return false;
+        const auto length = ZA_STRCSPN(at, "\r\n");
+        if (length != static_cast<za::SizeT>(offset + 1 + 2 * size) || at[offset] != ' ')
+            return false;
+        Slot& s = game.slots[slot];
+        if (s.record || (game.format && !s.in))
+            return false;
+        s.record         = true;
+        s.owner          = owner;
+        s.snapshot.size  = static_cast<za::U16>(size);
+        const auto digit = [](char c)
+        {
+            return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? 10 + c - 'a' : -1;
+        };
+        at += offset + 1;
+        for (int i = 0; i < size; ++i)
+        {
+            const int a = digit(*at++), b = digit(*at++);
+            if (a < 0 || b < 0)
+                return false;
+            s.snapshot.bytes[i] = static_cast<za::U8>(a * 16 + b);
+        }
+        if (size && !s.snapshot.valid())
+            return false;
+    }
+    for (const Slot& s : game.slots)
+        if (game.format >= 2 && s.in && !s.record)
+            return false;
+    return true;
+}
+
+Snapshot currentPlayer(int slot, const client_t& c)
+{
+    const int seat = c.netconnection ? NET_QSocketLocalSeat(c.netconnection) : -1;
+    if (seat >= 0)
+    {
+        Snapshot out;
+        if (const auto* view = qvr::clientworld::local(); view && view->capturePlayer(seat, out))
+            return out;
+    }
+    return load.channels[slot].state;
 }
 
 void appendFloat(za::String& out, float v)
@@ -133,20 +248,61 @@ void appendFloat(za::String& out, float v)
 
 } // namespace
 
+// The sender never selects a player. Only the server's connection supplies
+// the slot. A stale reliable message from the previous map cannot overwrite
+// the loaded state while the connection is being reused.
+extern "C" int VR_ReadPlayerSave(int slot, int spawned)
+{
+    const auto generation = static_cast<unsigned>(MSG_ReadLong());
+    const int  size       = MSG_ReadShort();
+    Snapshot   s;
+    if (msg_badread || size <= 0 || size > Snapshot::capacity || slot < 0 || slot >= MAX_SCOREBOARD)
+        return 0;
+    s.size = static_cast<za::U16>(size);
+    for (int i = 0; i < size; ++i)
+        s.bytes[i] = static_cast<za::U8>(MSG_ReadByte());
+    if (msg_badread || !s.valid())
+        return 0;
+    Channel& ch = load.channels[slot];
+    if (spawned && generation && generation == ch.generation)
+        ch.state = s;
+    return 1;
+}
+
+extern "C" void VR_WritePlayerSave(int slot, int loaded, sizebuf_t* msg)
+{
+    Channel& ch = load.channels[slot];
+    if (++ch.generation == 0)
+        ++ch.generation;
+    // A normal reconnect starts with live controls. Only a loaded player
+    // resumes saved posture and world-space gear.
+    ch.state = loaded ? load.current.slots[slot].snapshot : Snapshot{};
+    MSG_WriteByte(msg, qvr::protocol::svc_quakevr);
+    MSG_WriteByte(msg, qvr::protocol::QVR_SVC_PLAYER_SAVE);
+    MSG_WriteLong(msg, static_cast<int>(ch.generation));
+    MSG_WriteShort(msg, ch.state.size);
+    SZ_Write(msg, ch.state.bytes, ch.state.size);
+}
+
 extern "C" const char* VR_SaveCoopLines(void)
 {
     saveText.clear();
-    if (svs.maxclients <= 1 || !svs.clients)
-    {
+    if (!svs.clients)
         return "";
+    if (svs.maxclients <= 1)
+    {
+        appendPlayer(0, 0, currentPlayer(0, svs.clients[0]));
+        return saveText.cStr();
     }
     char buf[128];
     q_snprintf(buf, sizeof(buf), "// qvr_coop %d %d %d\n", coopFormat, svs.maxclients, coop.value != 0.f ? 1 : 0);
     saveText += buf;
     for (int i = 0; i < svs.maxclients; i++)
     {
-        const client_t& c  = svs.clients[i];
-        const bool      in = c.active && c.spawned;
+        const client_t& c       = svs.clients[i];
+        const bool      waiting = slotPending(i);
+        const bool      in      = (c.active && c.spawned) || waiting;
+        const Slot&     saved   = load.current.slots[i];
         q_snprintf(buf, sizeof(buf), "// qvr_coopslot %d %d", i, in ? 1 : 0);
         saveText += buf;
         if (in)
@@ -155,37 +311,43 @@ extern "C" const char* VR_SaveCoopLines(void)
             saveText += buf;
             for (int j = 0; j < NUM_SPAWN_PARMS; j++)
             {
-                appendFloat(saveText, c.spawn_parms[j]);
+                appendFloat(saveText, waiting ? saved.parms[j] : c.spawn_parms[j]);
             }
             const float* ext = qvr::progs::clientExtParms(i);
             for (int j = 0; j < qvr::progs::numExtSpawnParms; j++)
             {
-                appendFloat(saveText, ext[j]);
+                appendFloat(saveText, waiting ? saved.ext[j] : ext[j]);
             }
             saveText += ' ';
-            for (const char* p = c.name; *p; ++p)
+            for (const char* p = waiting ? saved.name : c.name; *p; ++p)
             {
                 saveText += (*p == '\n' || *p == '\r') ? ' ' : *p;
             }
         }
         saveText += '\n';
+        if (in)
+            appendPlayer(i, waiting ? saved.owner : ownerOf(c), waiting ? saved.snapshot : currentPlayer(i, c));
     }
     return saveText.cStr();
 }
 
 extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
 {
-    load.format     = 0;
-    load.maxclients = 1;
-    load.coop       = 0;
-    for (Slot& s : load.slots)
+    Load& game      = load.reading;
+    game.format     = 0;
+    game.maxclients = 1;
+    game.coop       = 0;
+    for (Slot& s : game.slots)
     {
         s = Slot{};
     }
     const char* line = text ? ZA_STRSTR(text, "\n// qvr_coop ") : nullptr;
     if (!line)
     {
-        return 1;
+        if (text && readPlayers(text, game))
+            return 1;
+        Con_Printf("Invalid saved player record in %s\n", relname);
+        return 0;
     }
     int format = 0, maxclients = 0, isCoop = 0;
     if (sscanf(line + 1, "// qvr_coop %d %d %d", &format, &maxclients, &isCoop) != 3 || maxclients < 2 ||
@@ -194,7 +356,7 @@ extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
         Con_Printf("ERROR: %s has a broken \"// qvr_coop\" line: not loaded\n", relname);
         return 0;
     }
-    if (format > coopFormat)
+    if (format < 1 || format > coopFormat)
     {
         Con_Printf("ERROR: %s is a coop save of a newer format (%d; this build reads up to %d): not loaded\n",
                    relname,
@@ -202,9 +364,9 @@ extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
                    coopFormat);
         return 0;
     }
-    load.format     = format;
-    load.maxclients = maxclients;
-    load.coop       = isCoop;
+    game.format     = format;
+    game.maxclients = maxclients;
+    game.coop       = isCoop;
     for (const char* p = ZA_STRSTR(line + 1, "\n// qvr_coopslot "); p; p = ZA_STRSTR(p + 1, "\n// qvr_coopslot "))
     {
         const char* at   = p + 1 + 16; // ("// qvr_coopslot ")
@@ -220,7 +382,9 @@ extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
         {
             continue;
         }
-        Slot& s          = load.slots[slot];
+        Slot& s = game.slots[slot];
+        if (s.in)
+            return 0;
         at               = end;
         const long count = strtol(at, &end, 10);
         bool       ok    = end != at && count >= NUM_SPAWN_PARMS && count < 1024;
@@ -251,27 +415,62 @@ extern "C" int VR_ReadCoopLines(const char* text, const char* relname)
         q_strlcpy(s.name, end, za::min(n + 1, sizeof(s.name)));
         s.in = true;
     }
+    if (!readPlayers(text, game))
+    {
+        Con_Printf("Invalid saved player record in %s\n", relname);
+        return 0;
+    }
+    if (!isDedicated && format >= 2 && game.findProfile(profile(NET_PlayerKey())) < 0)
+    {
+        for (int i = 0; i < maxclients; ++i)
+            if (!game.slots[i].in)
+                return 1;
+        Con_Printf("Cannot load %s: all slots belong to other profiles.\n", relname);
+        return 0;
+    }
+    return 1;
+}
+
+extern "C" int VR_CoopCanKeepClients()
+{
+    const auto& game = load.reading;
+    for (const Slot& s : game.slots)
+    {
+        const auto i = &s - game.slots;
+        if (i >= game.maxclients)
+            break;
+        const auto& c = svs.clients[i];
+        if (!c.active)
+            continue;
+        const auto id    = ownerOf(c);
+        const int  saved = game.findProfile(id);
+        if (game.format >= 2 && s.in && !s.owner && ZA_STRCMP(s.name, c.name))
+            return 0;
+        if ((s.in && s.owner && s.owner != id) || (saved >= 0 && saved != i))
+            return 0;
+    }
     return 1;
 }
 
 extern "C" int VR_CoopSaveClients(void)
 {
-    return load.format ? load.maxclients : 0;
+    return load.reading.format ? load.reading.maxclients : 0;
 }
 
 extern "C" int VR_CoopSaveIsCoop(void)
 {
-    return load.coop;
+    return load.reading.coop;
 }
 
 extern "C" void VR_CoopApplyLoad(void)
 {
-    load.coopLoaded = load.format != 0;
+    load.current            = load.reading;
+    load.current.coopLoaded = load.current.format != 0;
     for (int i = 0; i < MAX_SCOREBOARD; i++)
     {
-        load.pending[i] = false;
+        load.current.pending[i] = false;
     }
-    if (!load.coopLoaded)
+    if (!load.current.coopLoaded)
     {
         return;
     }
@@ -281,8 +480,8 @@ extern "C" void VR_CoopApplyLoad(void)
     int players = 0;
     for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
-        const Slot& s   = load.slots[i];
-        load.pending[i] = s.in;
+        const Slot& s           = load.current.slots[i];
+        load.current.pending[i] = s.in;
         if (!s.in)
         {
             if (svs.clients[i].active)
@@ -310,23 +509,23 @@ extern "C" int VR_CoopSlotLoaded(int slot)
     {
         return 0;
     }
-    if (!load.coopLoaded)
+    if (!load.current.coopLoaded)
     {
         return 1; // (a single player save: as before)
     }
-    return slot >= 0 && slot < MAX_SCOREBOARD && load.pending[slot] ? 1 : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD && load.current.pending[slot] ? 1 : 0;
 }
 
 extern "C" int VR_CoopSlotDropped(int slot)
 {
-    if (!sv.loadgame || !load.coopLoaded || slot < 0 || slot >= MAX_SCOREBOARD || !load.pending[slot])
+    if (!sv.loadgame || !load.current.coopLoaded || slot < 0 || slot >= MAX_SCOREBOARD || !load.current.pending[slot])
     {
         return 0;
     }
     // (his slot stays pending: back later, he takes his saved edict; the game runs once no other is still connecting)
     for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
-        if (load.pending[i] && svs.clients[i].active)
+        if (load.current.pending[i] && svs.clients[i].active)
         {
             return 0;
         }
@@ -338,16 +537,16 @@ extern "C" int VR_CoopSlotSpawned(int slot)
 {
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
-        load.pending[slot] = false;
+        load.current.pending[slot] = false;
     }
-    if (!load.coopLoaded)
+    if (!load.current.coopLoaded)
     {
         return 1;
     }
     // (the loaded game paused until every saved player still connected is back in: none fights alone meanwhile)
     for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
-        if (load.pending[i] && svs.clients[i].active)
+        if (load.current.pending[i] && svs.clients[i].active)
         {
             return 0;
         }
@@ -362,16 +561,16 @@ namespace
 // where they are (the bodies: what each had on him at the save).
 void swapSaved(int a, int b)
 {
-    const Slot t    = load.slots[a];
-    load.slots[a]   = load.slots[b];
-    load.slots[b]   = t;
-    const bool p    = load.pending[a];
-    load.pending[a] = load.pending[b];
-    load.pending[b] = p;
+    const Slot t            = load.current.slots[a];
+    load.current.slots[a]   = load.current.slots[b];
+    load.current.slots[b]   = t;
+    const bool p            = load.current.pending[a];
+    load.current.pending[a] = load.current.pending[b];
+    load.current.pending[b] = p;
     for (const int i : {a, b})
     {
-        ZA_MEMCPY(svs.clients[i].spawn_parms, load.slots[i].parms, sizeof(load.slots[i].parms));
-        ZA_MEMCPY(qvr::progs::clientExtParms(i), load.slots[i].ext, sizeof(load.slots[i].ext));
+        ZA_MEMCPY(svs.clients[i].spawn_parms, load.current.slots[i].parms, sizeof(load.current.slots[i].parms));
+        ZA_MEMCPY(qvr::progs::clientExtParms(i), load.current.slots[i].ext, sizeof(load.current.slots[i].ext));
     }
 }
 
@@ -384,23 +583,32 @@ extern "C" int VR_CoopPickSlot(const char* name, const char* key, int isLocal)
         return -1;
     }
     const int slots = za::min(svs.maxclients, MAX_SCOREBOARD);
-    // Quake's save format reserves slot 0 for the host. In a loaded coop game whose slot 0
-    // was saved for another name (the host renamed, or the save
-    // made by another host or a dedicated server), his own saved block, if he has one, is swapped into slot 0 first:
-    // his name and level-start parms are his, the body in slot 0 is the one saved there (and the other player, back by
-    // his name, takes the host's saved slot and body). With no block of his he takes slot 0's saved player.
-    if (isLocal && !svs.clients[0].active)
+    // New saves reserve bodies by profile. Legacy saves below used names and pinned the host to slot zero.
+    const bool loaded = sv.loadgame && load.current.coopLoaded;
+    const auto id     = profile(key);
+    if (loaded && load.current.format >= 2)
     {
-        if (sv.loadgame && load.coopLoaded && load.pending[0] && name && ZA_STRCMP(load.slots[0].name, name) != 0)
+        const int saved = load.current.findProfile(id);
+        if (saved >= 0 && saved < slots && load.current.pending[saved] && !svs.clients[saved].active)
+            return saved;
+        if (isLocal && !load.current.pending[0] && !svs.clients[0].active)
+            return 0;
+    }
+    if (isLocal && (!loaded || load.current.format < 2) && !svs.clients[0].active)
+    {
+        if (sv.loadgame && load.current.coopLoaded && load.current.pending[0] && name &&
+            ZA_STRCMP(load.current.slots[0].name, name) != 0)
         {
             int own = -1;
             for (int i = 1; i < slots && own < 0 && *name; i++)
             {
-                own = !svs.clients[i].active && load.pending[i] && !ZA_STRCMP(load.slots[i].name, name) ? i : -1;
+                own = !svs.clients[i].active && load.current.pending[i] && !ZA_STRCMP(load.current.slots[i].name, name)
+                          ? i
+                          : -1;
             }
             Con_Printf("coop save: the host %s takes slot 0, saved for %s (%s)\n",
                        name,
-                       load.slots[0].name,
+                       load.current.slots[0].name,
                        own >= 0 ? va("his own saved slot %d swapped with it", own) : "he has no saved slot of his own");
             if (own >= 0)
             {
@@ -409,15 +617,15 @@ extern "C" int VR_CoopPickSlot(const char* name, const char* key, int isLocal)
         }
         return 0;
     }
-    const bool loaded = sv.loadgame && load.coopLoaded;
-    // His saved player, by the name his connect request carried (net_dgrm.c), in whichever slot it was saved in. Only a
-    // request with his game's key (review A11: every client of this network version sends one; a forged one without it
-    // gets a new player's slot).
+    // A format 1 game re-saved before a guest returns still has no profile for
+    // that guest. Keep name matching only for these unclaimed legacy slots.
     if (loaded && name && *name && key && *key)
     {
         for (int i = 0; i < slots; i++)
         {
-            if (!svs.clients[i].active && load.pending[i] && !ZA_STRCMP(load.slots[i].name, name))
+            const auto& saved = load.current.slots[i];
+            if (!svs.clients[i].active && load.current.pending[i] && !saved.owner && !saved.snapshot.size &&
+                !ZA_STRCMP(saved.name, name))
             {
                 Con_Printf("coop save: %s back in his saved slot %d\n", name, i);
                 return i;
@@ -439,12 +647,13 @@ extern "C" int VR_CoopPickSlot(const char* name, const char* key, int isLocal)
     // Not a saved player still to come: a free slot no saved player waits for (a new player there), else the first free.
     for (int i = 0; i < slots; i++)
     {
-        if (!svs.clients[i].active && !load.pending[i])
+        if (!svs.clients[i].active && !load.current.pending[i])
         {
             return i;
         }
     }
-    return -1;
+    // Never hand an absent player's body to an unrelated connection.
+    return load.current.format >= 2 ? slots : -1;
 }
 
 extern "C" void VR_CoopNoteLeave(int slot)
@@ -582,7 +791,7 @@ extern "C" void VR_CoopRejoinSpawn(int slot)
     VR_RestoreSpawnParms(slot); // (parm17.. from his slot's store into the globals)
     ZA_MEMCPY(ext, l.startExt, sizeof(l.startExt));
     Con_Printf("coop: %s is back with what he had when he left (health %g, items %d)\n",
-               l.name,
+               svs.clients[slot].name,
                static_cast<double>(l.nowParms[1]),
                static_cast<int>(l.nowParms[0]));
     l = Leaver{};

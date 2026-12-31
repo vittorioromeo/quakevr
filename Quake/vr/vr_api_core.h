@@ -50,7 +50,8 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    88 // (88: no choke among QVR_SVC_GORESOUND's kinds. 87: gun smoke in FIRED. 86: client effects. 85: bot and ragdoll
+    89 // (89: reliable private player snapshots on signon and change.
+       // 88: no choke among QVR_SVC_GORESOUND's kinds. 87: gun smoke in FIRED. 86: client effects. 85: bot and ragdoll
        // deltas. 84: reliable tracked leg hulls and teammate appearance. 83: authoritative ragdoll grips in HELDPLACE.
        // 82: sparse move masks and portal subscription. 81: a player's
        // drawn legs in his moves (VrLegs), no more two sole centres; 80: svc_achievement sent (vr_achieve.h); 79:
@@ -110,7 +111,9 @@ extern "C"
 // A remote client's moves (vr/vr_netmove.hpp: quantized deltas with repeats; the loopback's stay clc_move; MP_PLAN.md, B7).
 #define QVR_CLC_MOVES 16
 // A client's voice frames (vr/vr_voicechat.hpp: Opus, 20 ms each; MP_PLAN.md, B10v), after his move.
-#define QVR_CLC_VOICE           17
+#define QVR_CLC_VOICE 17
+// Private player snapshot [generation, byte count, record], addressed by connection.
+#define QVR_CLC_PLAYER_SAVE     18
 #define SOLID_NOT_BUT_TOUCHABLE 5 // Quake VR: not solid, but can be (hand) touched
 
 #ifdef __cplusplus

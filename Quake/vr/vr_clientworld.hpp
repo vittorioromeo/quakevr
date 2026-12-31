@@ -1,4 +1,5 @@
 #pragma once
+#include "vr_player_snapshot.hpp"
 
 namespace qvr::testkit
 {
@@ -20,6 +21,7 @@ struct Hooks
     void (*beforeSpawn)();
     void (*beforeSave)();
     void (*afterLoad)();
+    bool (*capturePlayer)(int seat, PlayerSnapshot& out);
     void (*readVisuals)(const char* text);
     void (*restoreVisuals)();
     void (*saveVisuals)(const char** decals, const char** wet, const char** fx);

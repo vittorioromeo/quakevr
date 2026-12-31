@@ -528,7 +528,6 @@ qboolean CL_NoclipActive (void); // QVR: current seat, local or remote
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
 void CL_SeatConnectLocal (void);			// the current seat (1-3) connects to the local server (cl_main.c)
 void CL_SeatDisconnect (void);				// the current seat (1-3) leaves its server, the game running on (cl_main.c)
-qboolean Host_SeatsMaySave (const char *name);	// more than one seat: the level-start coop autosave only (host_cmd.c)
 float CL_KeyState (kbutton_t *key);			// a button's share of the frame held (clears its edges)
 // QVR END
 

@@ -127,17 +127,3 @@ qboolean SaveQueue_Shutdown (void)
 	memset (&saves, 0, sizeof (saves));
 	return true;
 }
-
-/*
-===============
-Host_SeatsMaySave
-
-QVR: splitscreen (docs/vr-port/SPLITSCREEN.md, phase 6; his answer, 2026-11-21): while more than one seat plays, a game
-is saved as a network coop game is, by the level-start autosave alone (Host_CheckCoopAutosave's "autosave/coop~...").
-===============
-*/
-qboolean Host_SeatsMaySave (const char *name)
-{
-	const host_local_t *local = Host_LocalClient ();
-	return !local || local->seatsPlaying () <= 1 || !q_strncasecmp (name, "autosave/coop~", 14);
-}
