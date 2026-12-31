@@ -9046,10 +9046,47 @@ void qvr::menu::prepareIcons()
 
 void qvr::menu::command_f()
 {
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "ids"))
+    struct Subcommand
     {
-        checkPageIds(true);
-        return;
+        const char* name;
+        void (*run)();
+    };
+    static constexpr Subcommand simpleCommands[] = {
+        {"ids", [] { checkPageIds(true); }},
+        {"links", checkLinks},
+        {"dump", dumpPages},
+        {"rows", printRows},
+        {"buildcost", [] { buildCost(Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 5); }},
+        {"searchcost", searchCost},
+        {"doomtest", doomTest},
+        {"pouchtest", pouchTest},
+        {"changedtest", changedTest},
+        {"anchortest", anchorTest},
+        {"optstest", optsTest},
+        {"consolepagetest", [] { consolePageTestRun(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "check")); }},
+        {"backlooptest", backLoopTest},
+        {"pageresettest", pageResetTest},
+        {"attachtest", attachMenuTest},
+        {"wheeltest", wheelTest},
+        // (menupause: Display & Graphics' live rows)
+        {"graphicsrowstest", graphicsRowsTest},
+        // (grassmenu: the Grass row)
+        {"grassmenutest", [] { grassMenuTest(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "read")); }},
+        {"modes", [] { printModes(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : -1); }},
+        {"recent", [] { searchRecentCommand(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "clear")); }},
+        {"helpcheck", [] { helpCheck(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0); }},
+    };
+    if (Cmd_Argc() > 1)
+    {
+        const char* sub = Cmd_Argv(1);
+        for (const Subcommand& entry : simpleCommands)
+        {
+            if (!q_strcasecmp(sub, entry.name))
+            {
+                entry.run();
+                return;
+            }
+        }
     }
     if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "expect"))
     {
@@ -9059,11 +9096,6 @@ void qvr::menu::command_f()
         want += ZA_STRCSPN(want, " \t");
         want += ZA_STRSPN(want, " \t");
         menuExpectCommand(want);
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "links"))
-    {
-        checkLinks();
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "list"))
@@ -9079,39 +9111,9 @@ void qvr::menu::command_f()
         }
         return;
     }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "dump"))
-    {
-        dumpPages();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "rows"))
-    {
-        printRows();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "buildcost"))
-    {
-        buildCost(Cmd_Argc() > 2 ? za::max(Q_atoi(Cmd_Argv(2)), 1) : 5);
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "searchcost"))
-    {
-        searchCost();
-        return;
-    }
     if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "searchdump"))
     {
         searchDump(Cmd_Argv(2), Cmd_Argc() > 3 && !q_strcasecmp(Cmd_Argv(3), "fresh"));
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "doomtest"))
-    {
-        doomTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "pouchtest"))
-    {
-        pouchTest();
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shortcuts"))
@@ -9126,56 +9128,6 @@ void qvr::menu::command_f()
             Con_Printf("MEDIT|%s\n", key.cStr());
         for (const auto& key : menuPages.visits)
             Con_Printf("MVISIT|%s\n", key.cStr());
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "changedtest"))
-    {
-        changedTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "anchortest"))
-    {
-        anchorTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "optstest"))
-    {
-        optsTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "consolepagetest"))
-    {
-        consolePageTestRun(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "check"));
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "backlooptest"))
-    {
-        backLoopTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "pageresettest"))
-    {
-        pageResetTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "attachtest"))
-    {
-        attachMenuTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "wheeltest"))
-    {
-        wheelTest();
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "graphicsrowstest"))
-    {
-        graphicsRowsTest(); // (menupause: Display & Graphics' live rows)
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "grassmenutest"))
-    {
-        grassMenuTest(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "read")); // (grassmenu: the Grass row)
         return;
     }
     // menu_vr fold <0|1> [section] (tests, screenshots; Menu Look): the VR page shown's section whose header starts
@@ -9233,21 +9185,6 @@ void qvr::menu::command_f()
             }
         }
         Con_Printf("menu_vr title: no page \"%s\"\n", title);
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "modes"))
-    {
-        printModes(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : -1);
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "recent"))
-    {
-        searchRecentCommand(Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "clear"));
-        return;
-    }
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "helpcheck"))
-    {
-        helpCheck(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0);
         return;
     }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "pos"))
