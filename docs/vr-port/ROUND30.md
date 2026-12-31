@@ -509,3 +509,15 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The world's blow** leaves no step either: a knight who falls to his death while running slides on for 48 to 92 units, once 175 (26 to 55
   before). An ogre hardly differs; in lava and water there is little to see.
 - **Tests**: `vr_ragdoll_act death_ssg_run`, `death_rocket_run` (Debug > Tests > Ragdoll Behaviours).
+## physfive, 3: a closed hand beside a gun on the floor costs next to nothing (agent/physfive, 2026-12-31)
+
+- **The player**: no hitch while a fist is held near a gun, a crate or a box on the floor. What can be grabbed, and from how far, is the same.
+- **Why**: to learn whether a fist touches a thing, all 93 balls of the fist were measured against every triangle near it: about 3 ms a call
+  beside a shotgun.
+- **Now**: `held::fistTouches` asks only "does it touch, within this allowance?" by the drawn mesh's box tree: 6 to 9 us beside the shotgun, 2 to 18
+  beside a crowbar, an ammo box or a crate (a busy PC, no benchmark). `fistContact`, which says how far and where, stays for the debug drawing
+  and as the test's reference.
+- The mesh's winding sign is worked out once, when the mesh is made; the box tree's depth is bounded, so a walk can't lose a part of it.
+- **Test**: `fistcontact_test.sh` (`vr_fistcontact_test`): both answers for 60 fists a gun or box, half a minute. With 200 fists, 0 wrong of 34,172;
+  each rule broken on purpose was caught. 1,638 calls in play gave the same answer both ways.
+- **Known**: `prop_2h_test.sh` doesn't get its off hand onto the prop, before this change too.

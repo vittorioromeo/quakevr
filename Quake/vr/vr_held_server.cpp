@@ -330,7 +330,8 @@ struct DrawnMesh
     bool                 ok{false};
     za::Vector<Triangle> tris;
     za::Vector<MeshNode> nodes;
-    disarmhull::Hull     hull; // its triangles' convex hull (drawnHull: made the first time asked)
+    float                outwards{1.f}; // which way its triangles are wound: the sign of the volume they enclose
+    disarmhull::Hull     hull;          // its triangles' convex hull (drawnHull: made the first time asked)
     // drawnExtent's answer (a function of this mesh alone: made the first time asked, dropped with the mesh)
     mutable bool      extentDone{false};
     mutable bool      extentOk{false};
@@ -353,6 +354,11 @@ struct DrawnMeshCache
 mem::Cache<DrawnMeshCache> drawnMeshes{"held drawn meshes", mem::MapChange | mem::GameDirChange | mem::ModelReload};
 
 constexpr int meshLeaf = 4; // triangles a leaf holds at most
+// The box tree splits by place down to this level, below it by count, so that a mesh whose triangles crowd together
+// ever closer can't make it deep: at most 29 levels more (as many triangles as an int counts).
+constexpr int meshSplits = 32;
+// The nodes a walk of the tree may have waiting: more than it has levels.
+constexpr int meshStack = 64;
 
 void triBox(const Triangle& t, glm::vec3& lo, glm::vec3& hi)
 {
@@ -360,8 +366,8 @@ void triBox(const Triangle& t, glm::vec3& lo, glm::vec3& hi)
     hi = glm::max(t.p[0], glm::max(t.p[1], t.p[2]));
 }
 
-// The box tree over tris[first, first + count) (reordered), its root at nodes' end.
-void buildMeshNodes(DrawnMesh& m, int first, int count)
+// The box tree over tris[first, first + count) (reordered), its root at nodes' end, `level` nodes below the tree's.
+void buildMeshNodes(DrawnMesh& m, int first, int count, int level = 0)
 {
     const int at = static_cast<int>(m.nodes.size());
     m.nodes.pushBack(MeshNode{});
@@ -384,7 +390,7 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
         m.nodes[static_cast<za::SizeT>(at)].count = count;
         return;
     }
-    // Split at the middle of the widest axis of the triangles' middles (all on one side: halves by count).
+    // Split at the middle of the widest axis of the triangles' middles (all on one side, or too deep: halves by count).
     const glm::vec3 ext  = chi - clo;
     const int       axis = ext.x >= ext.y && ext.x >= ext.z ? 0 : ext.y >= ext.z ? 1 : 2;
     const float     mid  = (clo[axis] + chi[axis]) * 0.5f;
@@ -400,13 +406,13 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
             left++;
         }
     }
-    if (left == 0 || left == count)
+    if (left == 0 || left == count || level >= meshSplits)
     {
         left = count / 2;
     }
-    buildMeshNodes(m, first, left);
+    buildMeshNodes(m, first, left, level + 1);
     m.nodes[static_cast<za::SizeT>(at)].right = static_cast<int>(m.nodes.size());
-    buildMeshNodes(m, first + left, count - left);
+    buildMeshNodes(m, first + left, count - left, level + 1);
 }
 
 // `ent`'s drawn mesh (null: none).
@@ -517,6 +523,13 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
         // Spatial splits average about three triangles per leaf. There are L-1 internal nodes.
         m.nodes.reserve(m.tris.size() * 2 / 3 + 1);
         buildMeshNodes(m, 0, static_cast<int>(m.tris.size()));
+        // (a brush model's faces are wound one way, an alias model's the other)
+        float volume = 0.f;
+        for (const Triangle& t : m.tris)
+        {
+            volume += glm::dot(t.p[0], glm::cross(t.p[1], t.p[2]));
+        }
+        m.outwards = volume < 0.f ? -1.f : 1.f;
     }
     return m.ok ? &m : nullptr;
 }
@@ -526,17 +539,27 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
     return glm::length(p - glm::clamp(p, lo, hi));
 }
 
-// The nearest of `m`'s triangles to `p` (local), if nearer than `best` (updated, with `at`); the box tree pruned by
-// `best + slack` (a sphere's radius: a box farther than best + radius can't hold a nearer surface for it).
-void meshNearest(const DrawnMesh& m, const glm::vec3& p, float& best, glm::vec3* at)
+// Which way a walk of the box tree goes: the nearer child first (a search that shrinks its reach on the way), or as the
+// triangles stand in the mesh.
+enum class MeshOrder
 {
-    int stack[64];
+    NearestFirst,
+    AsInMesh
+};
+
+// Walks `m`'s box tree: `fn` gets every triangle of the leaves whose box is nearer to `p` (local) than `within`, and
+// says whether to go on. `within` is read again at each box: `fn` may shrink it.
+template <MeshOrder order, typename Fn>
+void visitNear(const DrawnMesh& m, const glm::vec3& p, const float& within, Fn&& fn)
+{
+    int stack[meshStack]; // (at most one waits a level: never full)
     int n      = 0;
     stack[n++] = 0;
     while (n > 0)
     {
-        const MeshNode& node = m.nodes[static_cast<za::SizeT>(stack[--n])];
-        if (boxDistance(p, node.lo, node.hi) >= best)
+        const int       self = stack[--n];
+        const MeshNode& node = m.nodes[static_cast<za::SizeT>(self)];
+        if (boxDistance(p, node.lo, node.hi) >= within)
         {
             continue;
         }
@@ -544,34 +567,60 @@ void meshNearest(const DrawnMesh& m, const glm::vec3& p, float& best, glm::vec3*
         {
             for (int i = node.first; i < node.first + node.count; i++)
             {
-                const Triangle& t = m.tris[static_cast<za::SizeT>(i)];
-                const glm::vec3 q = geom::closestOnTriangle(p, t.p[0], t.p[1], t.p[2]);
-                const float     d = glm::distance(p, q);
-                if (d < best)
+                if (!fn(m.tris[static_cast<za::SizeT>(i)]))
                 {
-                    best = d;
-                    if (at)
-                    {
-                        *at = q;
-                    }
+                    return;
                 }
             }
             continue;
         }
-        const int self = static_cast<int>(&node - m.nodes.data());
-        const int a    = self + 1;
-        const int b    = node.right;
-        // (the nearer child last: popped first)
-        const MeshNode& na     = m.nodes[static_cast<za::SizeT>(a)];
-        const MeshNode& nb     = m.nodes[static_cast<za::SizeT>(b)];
-        const bool      aFirst = boxDistance(p, na.lo, na.hi) <= boxDistance(p, nb.lo, nb.hi);
-        if (n + 2 <= 64)
+        const int a = self + 1;
+        const int b = node.right;
+        // (popped first: the one pushed last)
+        bool aFirst = true;
+        if constexpr (order == MeshOrder::NearestFirst)
         {
-            stack[n++] = aFirst ? b : a;
-            stack[n++] = aFirst ? a : b;
+            const MeshNode& na = m.nodes[static_cast<za::SizeT>(a)];
+            const MeshNode& nb = m.nodes[static_cast<za::SizeT>(b)];
+            aFirst             = boxDistance(p, na.lo, na.hi) <= boxDistance(p, nb.lo, nb.hi);
         }
+        stack[n++] = aFirst ? b : a;
+        stack[n++] = aFirst ? a : b;
     }
 }
+
+// The nearest of `m`'s triangles to `p` (local), if nearer than `best` (updated, with `at`).
+void meshNearest(const DrawnMesh& m, const glm::vec3& p, float& best, glm::vec3* at)
+{
+    visitNear<MeshOrder::NearestFirst>(m,
+                                       p,
+                                       best,
+                                       [&](const Triangle& t)
+    {
+        const glm::vec3 q = geom::closestOnTriangle(p, t.p[0], t.p[1], t.p[2]);
+        const float     d = glm::distance(p, q);
+        if (d < best)
+        {
+            best = d;
+            if (at)
+            {
+                *at = q;
+            }
+        }
+        return true;
+    });
+}
+
+// The mesh's nearest point to a point beside it, and its pseudo-normal there (Baerentzen and Aanaes: the outward
+// normals of every triangle meeting at it, a corner's weighted by their angles there): the point is behind the surface
+// when it is behind that. (One triangle's own normal says little at an edge or a corner: of a blade's or a barrel's
+// triangles meeting there, all as near, some face away from a point beside it.)
+struct SurfacePoint
+{
+    float     distance{ZA_FLOAT_MAX};
+    glm::vec3 at{0.f};
+    glm::vec3 normal{0.f};
+};
 
 // The drawn fist (hand_base.mdl and the finger models, all curled: grip and trigger held) as seen
 // along its palm's normal: how far its surface reaches towards the palm's side, in cm from the grip
@@ -639,30 +688,16 @@ float modelGap(const qmodel_t* model)
 // own: drawnVertices runs inside others' tests (a hull being made).
 struct HeldScratch
 {
-    za::Vector<glm::vec3> centreVertices; // drawnCentre
-    za::Vector<glm::vec4> gapLocal;       // fistGap: the fist in the thing's space
-    za::Vector<glm::vec4> fistLocal;      // the fist's spheres in the thing's axes
-    za::Vector<float>     nearest;        // each sphere's nearest distance
-    za::Vector<glm::vec3> nearestAt;      // and point
-    za::Vector<glm::vec3> nearestNormal;  // and that point's pseudo-normal (fistContact)
-    za::Vector<char>      inside;         // and whether its middle is inside
-    za::Vector<glm::vec4> grabSpheres;    // grabTouch: the fist's spheres in the world
-    za::Vector<Triangle>  fitTris;        // surfaceFit
-    za::Vector<Triangle>  partTris;       // drawnVertices: a jointed limb's one part
-    za::Vector<glm::vec4> fitCells;       // surfaceFit: the fist's cells (the hand's frame)
-    auto                  members()
+    za::Vector<glm::vec3>    centreVertices; // drawnCentre
+    za::Vector<glm::vec4>    fistLocal;      // fistInMesh: the fist's spheres in the thing's axes
+    za::Vector<SurfacePoint> fistNearest;    // fistContact: the surface's nearest point to each
+    za::Vector<glm::vec4>    grabSpheres;    // grabTouch: the fist's spheres in the world
+    za::Vector<Triangle>     fitTris;        // surfaceFit
+    za::Vector<Triangle>     partTris;       // drawnVertices: a jointed limb's one part
+    za::Vector<glm::vec4>    fitCells;       // surfaceFit: the fist's cells (the hand's frame)
+    auto                     members()
     {
-        return qvr::mem::list(centreVertices,
-                              gapLocal,
-                              fistLocal,
-                              nearest,
-                              nearestAt,
-                              nearestNormal,
-                              inside,
-                              grabSpheres,
-                              fitTris,
-                              partTris,
-                              fitCells);
+        return qvr::mem::list(centreVertices, fistLocal, fistNearest, grabSpheres, fitTris, partTris, fitCells);
     }
 };
 // seat-shared: scratch, used within one call
@@ -1068,6 +1103,19 @@ float bounds(const za::Vector<glm::vec4>& spheres, glm::vec3& centre)
     return bound;
 }
 
+// A fist's spheres (world) in the axes of a thing's mesh, relative to its origin (entityMesh's).
+const za::Vector<glm::vec4>& fistInMesh(const za::Vector<glm::vec4>& spheres, const glm::mat3& axes, const glm::vec3& origin)
+{
+    const glm::mat3        toLocal = glm::transpose(axes);
+    za::Vector<glm::vec4>& local   = heldScratch.fistLocal;
+    local.clear();
+    for (const glm::vec4& s : spheres)
+    {
+        local.pushBack(glm::vec4{toLocal * (glm::vec3{s} - origin), s.w});
+    }
+    return local;
+}
+
 } // namespace
 
 bool nearDrawn(edict_t* ent, const glm::vec3& p, float margin)
@@ -1308,16 +1356,10 @@ float fistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float within, 
         surface = false;
         return ZA_FLOAT_MAX;
     }
-    const glm::mat3        toLocal = glm::transpose(axes);
-    za::Vector<glm::vec4>& local   = heldScratch.gapLocal;
-    local.clear();
-    for (const glm::vec4& s : spheres)
-    {
-        local.pushBack(glm::vec4{toLocal * (glm::vec3{s} - origin), s.w});
-    }
-    glm::vec3       centre;
-    const float     bound = bounds(local, centre);
-    const MeshNode& root  = m->nodes[0];
+    const za::Vector<glm::vec4>& local = fistInMesh(spheres, axes, origin);
+    glm::vec3                    centre;
+    const float                  bound = bounds(local, centre);
+    const MeshNode&              root  = m->nodes[0];
     if (boxDistance(centre, root.lo, root.hi) > bound + za::fmax(within, 0.f))
     {
         return ZA_FLOAT_MAX;
@@ -1464,6 +1506,141 @@ constexpr float samePoint = 1e-3f; // units: one point of the mesh as two triang
     return l > 0.f ? za::acos(za::clamp(glm::dot(u, v) / l, -1.f, 1.f)) : 0.f;
 }
 
+// Triangle t's normal, of length 1, out of the mesh (0: it has no area).
+[[nodiscard]] glm::vec3 outwardNormal(const DrawnMesh& m, const Triangle& t)
+{
+    const glm::vec3 n      = m.outwards * glm::cross(t.p[1] - t.p[0], t.p[2] - t.p[0]);
+    const float     length = glm::length(n);
+    return length > 0.f ? n / length : glm::vec3{0.f};
+}
+
+// Triangle t in the search for a point's nearest surface point `s`: `q` its own nearest point, `d` off, `normal` its
+// outwardNormal. (Its answer depends on the order of the triangles by a hair: every search takes them as in the mesh.)
+void addTriangle(SurfacePoint& s, const Triangle& t, const glm::vec3& normal, const glm::vec3& q, float d)
+{
+    if (d > s.distance + samePoint)
+    {
+        return;
+    }
+    // Its weight in the pseudo-normal: at a corner its angle there, on an edge or a face the same.
+    float weight = za::pi;
+    for (int k = 0; k < 3; k++)
+    {
+        if (glm::distance(q, t.p[k]) <= samePoint)
+        {
+            weight = cornerAngle(t, k);
+            break;
+        }
+    }
+    if (d < s.distance - samePoint || glm::distance(q, s.at) > samePoint)
+    {
+        if (d < s.distance) // (a nearer point, or another as near: the nearer kept)
+        {
+            s = SurfacePoint{d, q, normal * weight};
+        }
+        return;
+    }
+    s.normal += normal * weight; // (the same point: an edge's or a corner's other triangle)
+    if (d < s.distance)
+    {
+        s.distance = d;
+        s.at       = q;
+    }
+}
+
+// The part of a mesh a fist (local) is measured against: the triangles within twice its bounds and `reach` of its
+// middle. Every triangle a sphere near the surface is nearest to is in it, and the nearest to any sphere sunk in.
+struct FistRegion
+{
+    glm::vec3 centre{0.f};
+    float     keep{0.f};
+
+    FistRegion(const za::Vector<glm::vec4>& local, float reach)
+    {
+        const float bound = bounds(local, centre);
+        keep              = 2.f * bound + za::fmax(reach, 0.f);
+    }
+
+    [[nodiscard]] bool has(const Triangle& t) const
+    {
+        const glm::vec3 mid  = (t.p[0] + t.p[1] + t.p[2]) / 3.f;
+        const float     size = za::fmax(glm::distance(mid, t.p[0]),
+                                        za::fmax(glm::distance(mid, t.p[1]), glm::distance(mid, t.p[2])));
+        return !(glm::distance(mid, centre) - size > keep);
+    }
+};
+
+// The nearest point to `p` (local) among `region`'s triangles, by the box tree: what addTriangle makes of all of them,
+// bit for bit. (None of them: no distance, no normal.)
+[[nodiscard]] SurfacePoint nearestSurface(const DrawnMesh& m, const glm::vec3& p, const FistRegion& region)
+{
+    const auto distanceTo = [&](const Triangle& t, glm::vec3& q)
+    {
+        q = geom::closestOnTriangle(p, t.p[0], t.p[1], t.p[2]);
+        return glm::distance(p, q);
+    };
+    float best = ZA_FLOAT_MAX;
+    visitNear<MeshOrder::NearestFirst>(m,
+                                       p,
+                                       best,
+                                       [&](const Triangle& t)
+    {
+        glm::vec3   q;
+        const float d = distanceTo(t, q);
+        if (d < best && region.has(t))
+        {
+            best = d;
+        }
+        return true;
+    });
+    if (best == ZA_FLOAT_MAX)
+    {
+        return SurfacePoint{};
+    }
+    // What addTriangle makes of the triangles depends on their order among those about as near as the nearest: all of them
+    // are taken, as they stand in the mesh. That is those up to `most` off, once none is within two samePoints past it: the
+    // first of them then starts the search anew, whatever it had, and those past it are too far. (Mostly so at once.)
+    for (float most = best + samePoint;;)
+    {
+        const float  last   = most + 2.f * samePoint;
+        const float  within = last + samePoint; // (a little over: a box's distance is rounded too)
+        float        found  = most;
+        SurfacePoint s;
+        visitNear<MeshOrder::AsInMesh>(m,
+                                       p,
+                                       within,
+                                       [&](const Triangle& t)
+        {
+            glm::vec3   q;
+            const float d = distanceTo(t, q);
+            if (d <= last && region.has(t))
+            {
+                found = za::max(found, d);
+                addTriangle(s, t, outwardNormal(m, t), q, d);
+            }
+            return true;
+        });
+        if (found <= most)
+        {
+            return s;
+        }
+        most = found;
+    }
+}
+
+// Whether `p` (local) is in the box round the mesh: nothing outside it is inside the thing.
+[[nodiscard]] bool inMeshBox(const DrawnMesh& m, const glm::vec3& p)
+{
+    return boxDistance(p, m.nodes[0].lo, m.nodes[0].hi) <= 0.f;
+}
+
+// Whether `p` (local, in the mesh's box) is inside the thing: behind the surface's nearest point to it (`nearest`), and
+// the mesh winds round it (an open or overlapping part).
+[[nodiscard]] bool insideMesh(const DrawnMesh& m, const glm::vec3& p, const SurfacePoint& nearest)
+{
+    return glm::dot(p - nearest.at, nearest.normal) < 0.f && windingNumber(m.tris, p, m.outwards) > 0.5f;
+}
+
 } // namespace
 
 bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach, FistContact& out)
@@ -1477,119 +1654,98 @@ bool fistContact(edict_t* ent, const za::Vector<glm::vec4>& spheres, float reach
     {
         return false;
     }
-    const za::Vector<Triangle>& triangles = mesh->tris; // (made once: drawnMesh)
+    const za::Vector<glm::vec4>& local = fistInMesh(spheres, axes, origin);
+    const FistRegion             region{local, reach};
 
-    // The fist in the thing's axes, and a sphere round all of it.
-    za::Vector<glm::vec4>& local = heldScratch.fistLocal;
-    local.clear();
-    for (const glm::vec4& s : spheres)
-    {
-        local.pushBack(glm::vec4{glm::transpose(axes) * (glm::vec3{s} - origin), s.w});
-    }
-    glm::vec3   centre;
-    const float bound = bounds(local, centre);
-
-    // Each sphere against the triangles near the fist (within twice its bounds and the reach: every triangle a sphere
-    // near the surface is nearest to, and the nearest to any sphere sunk in). A sphere's middle is inside when it is
-    // behind its nearest point's pseudo-normal (Baerentzen and Aanaes: the normals of every triangle meeting there, a
-    // corner's weighted by their angles at it) and the mesh winds round it (windingNumber: an open or overlapping
-    // part). Before (fistcontact), the first nearest triangle's own normal decided: at an edge or a corner every
-    // triangle meeting there is as near, and one of a thin part's (a blade, a barrel) faces away from a point off its
-    // edge, so a fist 20 cm off a gun read as sunk 30 cm in (corpsegun8; vr_fistcontact_test).
-    za::Vector<float>&     nearest       = heldScratch.nearest;
-    za::Vector<glm::vec3>& nearestAt     = heldScratch.nearestAt;
-    za::Vector<glm::vec3>& nearestNormal = heldScratch.nearestNormal;
-    za::Vector<char>&      inside        = heldScratch.inside;
+    // Each sphere against every triangle near the fist: the nearest point to its middle, and whether that is inside.
+    za::Vector<SurfacePoint>& nearest = heldScratch.fistNearest;
     nearest.clear();
-    nearest.resize(local.size(), ZA_FLOAT_MAX);
-    nearestAt.clear();
-    nearestAt.resize(local.size(), glm::vec3{0.f});
-    nearestNormal.clear();
-    nearestNormal.resize(local.size(), glm::vec3{0.f});
-    inside.clear();
-    inside.resize(local.size(), 0);
-    // Which way the triangles are wound (a brush model's faces one way, an alias model's the other): the sign of the
-    // volume they enclose.
-    float volume = 0.f;
-    for (const Triangle& t : triangles)
+    nearest.resize(local.size(), SurfacePoint{});
+    for (const Triangle& t : mesh->tris)
     {
-        volume += glm::dot(t.p[0], glm::cross(t.p[1], t.p[2]));
-    }
-    const float outwards = volume < 0.f ? -1.f : 1.f;
-    const float keep     = 2.f * bound + za::fmax(reach, 0.f);
-    bool        any      = false;
-    for (const Triangle& t : triangles)
-    {
-        const glm::vec3 mid  = (t.p[0] + t.p[1] + t.p[2]) / 3.f;
-        const float     size = za::fmax(glm::distance(mid, t.p[0]),
-                                        za::fmax(glm::distance(mid, t.p[1]), glm::distance(mid, t.p[2])));
-        if (glm::distance(mid, centre) - size > keep)
+        if (!region.has(t))
         {
             continue;
         }
-        any                = true;
-        glm::vec3   n      = outwards * glm::cross(t.p[1] - t.p[0], t.p[2] - t.p[0]);
-        const float length = glm::length(n);
-        n                  = length > 0.f ? n / length : glm::vec3{0.f};
+        const glm::vec3 normal = outwardNormal(*mesh, t);
         for (za::SizeT i = 0; i < local.size(); i++)
         {
             const glm::vec3 c{local[i]};
             const glm::vec3 q = geom::closestOnTriangle(c, t.p[0], t.p[1], t.p[2]);
-            const float     d = glm::distance(c, q);
-            if (d > nearest[i] + samePoint)
-            {
-                continue;
-            }
-            // Its weight in the point's pseudo-normal: at a corner its angle there, on an edge or a face the same.
-            float weight = za::pi;
-            for (int k = 0; k < 3; k++)
-            {
-                if (glm::distance(q, t.p[k]) <= samePoint)
-                {
-                    weight = cornerAngle(t, k);
-                    break;
-                }
-            }
-            if (d < nearest[i] - samePoint || glm::distance(q, nearestAt[i]) > samePoint)
-            {
-                if (d < nearest[i]) // (a nearer point, or another as near: the nearer kept)
-                {
-                    nearest[i]       = d;
-                    nearestAt[i]     = q;
-                    nearestNormal[i] = n * weight;
-                }
-                continue;
-            }
-            nearestNormal[i] += n * weight; // (the same point: an edge's or a corner's other triangle)
-            if (d < nearest[i])
-            {
-                nearest[i]   = d;
-                nearestAt[i] = q;
-            }
+            addTriangle(nearest[i], t, normal, q, glm::distance(c, q));
         }
-    }
-    if (!any)
-    {
-        return false;
     }
     for (za::SizeT i = 0; i < local.size(); i++)
     {
-        if (nearest[i] == ZA_FLOAT_MAX)
+        const SurfacePoint& s = nearest[i];
+        if (s.distance == ZA_FLOAT_MAX)
         {
             continue;
         }
         const glm::vec3 c{local[i]};
-        inside[i] = glm::dot(c - nearestAt[i], nearestNormal[i]) < 0.f && windingNumber(triangles, c, outwards) > 0.5f;
-        const float gap = inside[i] ? -nearest[i] - local[i].w : nearest[i] - local[i].w;
+        const bool      inside = inMeshBox(*mesh, c) && insideMesh(*mesh, c, s);
+        const float     gap    = inside ? -s.distance - local[i].w : s.distance - local[i].w;
         if (gap < out.gap)
         {
             out.gap    = gap;
             out.sphere = static_cast<int>(i);
             out.from   = glm::vec3{spheres[i]};
-            out.at     = origin + axes * nearestAt[i];
+            out.at     = origin + axes * s.at;
         }
     }
     return out.sphere >= 0;
+}
+
+float touchReach(float allowed)
+{
+    return za::fmax(allowed, 0.f) + 1.f;
+}
+
+bool fistTouches(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allowed)
+{
+    glm::mat3        axes;
+    glm::vec3        origin;
+    const DrawnMesh* mesh = spheres.empty() ? nullptr : entityMesh(ent, axes, origin);
+    if (!mesh)
+    {
+        return false;
+    }
+    const za::Vector<glm::vec4>& local = fistInMesh(spheres, axes, origin);
+    // A sphere with some of the surface that near: touching, whichever side its middle is on.
+    for (const glm::vec4& s : local)
+    {
+        const glm::vec3 c{s};
+        const float     within  = allowed + s.w + samePoint; // (a little over: a box's distance is rounded too)
+        bool            touches = false;
+        visitNear<MeshOrder::NearestFirst>(*mesh,
+                                           c,
+                                           within,
+                                           [&](const Triangle& t)
+        {
+            touches = glm::distance(c, geom::closestOnTriangle(c, t.p[0], t.p[1], t.p[2])) - s.w <= allowed;
+            return !touches;
+        });
+        if (touches)
+        {
+            return true;
+        }
+    }
+    // Else only one sunk in, its middle inside the thing and that far from the surface.
+    const FistRegion region{local, touchReach(allowed)};
+    for (const glm::vec4& s : local)
+    {
+        const glm::vec3 c{s};
+        if (!inMeshBox(*mesh, c))
+        {
+            continue;
+        }
+        const SurfacePoint nearest = nearestSurface(*mesh, c, region);
+        if (-nearest.distance - s.w <= allowed && insideMesh(*mesh, c, nearest))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
@@ -1668,9 +1824,7 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
         }
         return false;
     }
-    FistContact c;
-    const bool  found   = fistContact(ent, spheres, za::fmax(allowed, 0.f) + 1.f, c);
-    const bool  touches = found && c.gap <= allowed;
+    const bool touches = fistTouches(ent, spheres, allowed);
     if (touches)
     {
         const int slot = progs::clientSlot(player);
@@ -1679,17 +1833,21 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
             countFistGrab(slot); // (a remote player's fist on a thing, his own fist's: vr_mp_prefs)
         }
     }
-    if (debug)
+    if (!debug)
     {
-        noteCarryProbe(hand,
-                       ent,
-                       found ? c.from : centre,
-                       found ? c.gap : -1.f,
-                       found ? c.at : centre,
-                       allowed,
-                       &spheres,
-                       touches ? c.sphere : -1);
+        return touches;
     }
+    // What is drawn and printed: how far off, and where.
+    FistContact c;
+    const bool  found = fistContact(ent, spheres, touchReach(allowed), c);
+    noteCarryProbe(hand,
+                   ent,
+                   found ? c.from : centre,
+                   found ? c.gap : -1.f,
+                   found ? c.at : centre,
+                   allowed,
+                   &spheres,
+                   touches ? c.sphere : -1);
     if (vr_debug_carry.value >= 2.f)
     {
         Con_Printf("grab: %s hand, %s: the fist %s, %.2f cm from its surface (allowed %.2f cm; it is at %.1f %.1f %.1f, %.0f u/s%s%s; entity %d, the hand at %.1f %.1f %.1f, the fist's nearest %.1f %.1f %.1f)\n",
