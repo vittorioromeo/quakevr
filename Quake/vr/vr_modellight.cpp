@@ -349,8 +349,8 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount, DirStats& stats)
     // it so that it never pops. (questopt5-10: not when it stands where it was sampled and no carve changed the world
     // since: compute's lines are the world's alone, its lights those of the map's start, so it reads the same there:
     // r_perf_off 65536 traced again as before, 131072 traced again and compared, vr_model_light_dir_info. After a blast
-    // the models in view trace again over the next 0.3 to 0.5 s, each at its own time, one that comes into view later in
-    // its first frame.)
+    // the models in view trace again over the next 0.3 to 0.5 s, each at its own time, one that comes into view later
+    // in its first frame.)
     const double stagger = static_cast<double>(reinterpret_cast<za::UIntPtrT>(e) % 97) * 0.002;
     const bool   fresh   = c.computedAt < 0.0;
     if (fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
