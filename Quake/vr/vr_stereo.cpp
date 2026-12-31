@@ -1541,6 +1541,12 @@ void hideEarly(const EyeFrame& f)
                                ? foveated::rateImageFlipped(v.eye, v.eyes, v.area, targetWidth, targetHeight, samples)
                                : be.eyeDensity(v.eye)
                          : foveated::rateImage(v.eye, v.eyes, v.width, v.height, targetWidth, targetHeight, samples);
+        // What no standalone preset draws has its pipelines made from the first frame on that does.
+        if (qvk_device()->tiler && ((direct && !v.rate.id) || eyecheck::way() != eyecheck::Way::Usual ||
+                                    vr_retro.value != 0.f || vr_retrolight.value != 0.f))
+        {
+            VR_WarmMobile();
+        }
     }
     const bool shot   = vr_eyeshot.value > 0.f;
     const bool withUi = !shot || vr_eyeshot.value >= 3.f; // (else after the picture was taken: shootEyes)

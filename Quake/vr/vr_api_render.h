@@ -109,6 +109,7 @@ extern "C"
                        float out[4]); // R_AddBModelCall: a texture's detail (s and t scales, strength, layer; zero: none)
     struct gltexture_s;
     void VR_WarmSamples(int samples); // queue the mobile pipelines for a new MSAA setting before drawing its views
+    void VR_WarmMobile(void);         // ... and those that no standalone preset draws, before a frame that does
     void VR_WorldArraysNewMap(
         void); // R_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next view
     void VR_WorldArraysClear(void);                            // R_DeleteBModelBuffers
