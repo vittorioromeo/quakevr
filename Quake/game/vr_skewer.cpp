@@ -1297,6 +1297,13 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	g_.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	g_.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	g_.set (&qfields::vr_gib_flight, 0.0f);
+	// (off the wall it stuck to, or its flight at one over: that clock would drop it off the blade)
+	if (E (g_)->vr_gib_stuck != 0.0f || E (g_)->vr_gib_flingtill != 0.0f)
+	{
+		g_.set (&qfields::vr_gib_stuck, 0.0f);
+		g_.set (&qfields::vr_gib_flingtill, 0.0f);
+		qc::VR_Gore_Handover (g_);
+	}
 	// (skewered in the air: its throw is over, VR_Skewer_AirTarget)
 	g_.set (&qfields::owner, G->world);
 	g_.set (&qfields::carry_thrown, 0.0f);

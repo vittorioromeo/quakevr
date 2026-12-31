@@ -956,6 +956,7 @@ vr_grenfuse_test 1        vr_grenfuse_test.cpp              one fuse for every g
 vr_projinherit_test 2     vr_projinherit_test.cpp           projectiles keep your motion: flat-screen, a fast turn's synthesized hand swing adds nothing
 
 vr_physbugs_items_test 1  vr_physbugs_items_test.cpp        a pickup buzzes the hand that took it; a gib gripped on a blade, one bursting on it and a head cut off onto it buzz too
+vr_physbugs_items_test 2  vr_physbugs_items_test.cpp        a gib stabbed off the wall it stuck to, or in its flight at one, stays on the blade
 
 vr_flatmove_test 1        vr_flatmove_test.cpp              flat-screen: his top level speed once settled (standing, crouched)
 vr_flatmove_test 2        vr_flatmove_test.cpp              flat-screen: half a second of swimming: how far up or down, how far level

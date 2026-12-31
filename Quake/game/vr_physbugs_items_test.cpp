@@ -2,6 +2,8 @@
 // (docs/vr-port/BOX3D_REVIEW_2026-12-31.md), one number a bug; Misc/quakevr/physbugs_items_test.sh runs them all.
 //   1. A pickup buzzes the hand that took it; so do a gib gripped on a blade, one bursting on it, and a cut-off head
 //      staying on it. Counted in what leaves the server for the player.
+//   2. A gib stuck on a wall, stabbed off it, stays on the blade past the time it would have fallen from the wall; one
+//      stabbed in its flight doesn't stick to a wall from the blade.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -39,6 +41,7 @@ struct PhysbugsState
 	int step = 0;
 	float at = 0.0f; // when the step began
 	float n = 0.0f;
+	float most = 0.0f, stuckTill = 0.0f;
 	Ent gib {}, box {}, shells {}, victim {};
 	glm::vec3 spot {}, way {};
 };
@@ -271,6 +274,106 @@ void stepBuzz (Ent p)
 	}
 }
 
+
+void startWallGib (Ent)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	g.vr_gore_stick_thrown = 1.0f; // (every gib sticks)
+	bi::cvar_set (QS ("vr_embed"), QS ("1"));
+	bi::cvar_set (QS ("vr_gore"), QS ("2"));
+	bi::tune_set (QS ("vr_gore_stick"), QS ("2"));
+	bi::localcmd (QS ("+grabmain\n"));
+}
+
+// how far the gib is from its place on the blade; far off when it is on none
+float offBlade (Ent p)
+{
+	return pb.gib->vr_skewer_p == p ? qc::VR_ETS_Off (p, pb.gib) : 1000.0f;
+}
+
+void stepWallGib (Ent p)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	switch (pb.step)
+	{
+		case 0:
+			if (!grabbing (p, qk::cVR_MainHand))
+				return;
+			giveBlade (p, WID_SWORD);
+			next ();
+			return;
+		case 1: // (its tip a little from the wall ahead)
+		{
+			if (!bladeReady (p) || since () < 0.5f)
+				return;
+			bi::makevectors (glm::vec3 (0.0f, p->v_viewangle.y, 0.0f));
+			pb.way = g.v_forward;
+			const glm::vec3 tip = qc::VR_Blow (p, qk::cVR_MainHand)->mh_far;
+			bi::traceline (tip, tip + pb.way * 4000.0f, 1.0f, p);
+			bi::setorigin (p, p->origin + pb.way * (4000.0f * g.trace_fraction - 12.0f));
+			p.set (&qfields::velocity, glm::vec3 (0.0f));
+			next ();
+			return;
+		}
+		case 2:
+			if (since () < 0.5f)
+				return;
+			pb.gib = qc::VR_ETS_Gib (p, qc::VR_ETS_OnLine (p, 0.0f));
+			next ();
+			return;
+		case 3:
+		{
+			if (pb.gib->takedamage == 0.0f)
+				return;
+			const glm::vec3 tip = qc::VR_Blow (p, qk::cVR_MainHand)->mh_far;
+			const float stuck = qc::VR_Gore_Stick (pb.gib, tip, -pb.way, 400.0f);
+			pb.stuckTill = pb.gib->vr_gib_stuck;
+			check (stuck != 0.0f && pb.stuckTill > g.time, "a gib thrown at the wall sticks there");
+			next ();
+			return;
+		}
+		case 4:
+			if (since () < 0.4f)
+				return;
+			stab (p);
+			check (pb.gib->vr_skewer_p == p, "stabbed there, it is on the blade");
+			next ();
+			return;
+		case 5:
+			if (since () < 0.1f)
+				return;
+			pb.most = qbi::max_ (pb.most, offBlade (p));
+			if (g.time < pb.stuckTill + 1.5f)
+				return;
+			checkf (pb.most < 2.0f,
+			        QS ("it stays on the blade when its time on the wall is over (at most %.1f units off its place)"),
+			        pb.most);
+			qc::VR_Gib_Burst (pb.gib, pb.way);
+			pb.gib = qc::VR_ETS_Gib (p, qc::VR_ETS_OnLine (p, 0.0f));
+			pb.most = 0.0f;
+			next ();
+			return;
+		case 6: // (flying at the wall, stabbed in the air)
+			if (pb.gib->takedamage == 0.0f)
+				return;
+			pb.gib.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
+			pb.gib.set (&qfields::velocity, pb.way * 400.0f);
+			qc::VR_Gore_WatchFling (pb.gib);
+			stab (p);
+			check (pb.gib->vr_skewer_p == p, "a gib flying at the wall is stabbed: on the blade");
+			next ();
+			return;
+		case 7:
+			if (since () < 0.1f)
+				return;
+			pb.most = qbi::max_ (pb.most, offBlade (p));
+			if (since () < 5.0f)
+				return;
+			checkf (pb.most < 2.0f, QS ("it stays there, by the wall (at most %.1f units off its place)"), pb.most);
+			finish ();
+			return;
+	}
+}
 } // namespace
 
 namespace qc
@@ -294,6 +397,10 @@ void VR_PhysbugsItemsTest_Frame ()
 			case 1:
 				startBuzz (p);
 				pb.run = stepBuzz;
+				return;
+			case 2:
+				startWallGib (p);
+				pb.run = stepWallGib;
 				return;
 		}
 		check (false, "no such number");

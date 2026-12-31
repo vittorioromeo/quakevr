@@ -16,6 +16,7 @@ one() { # <case> <lane> <map> <number> [<console commands first>]
         -Filter "^physbugs_items|ENGINE CRASH|Host_Error|SV_Error" > "$OUT/$1.log" 2>&1 &
 }
 one buzz 1 e1m1 1
+one wallgib 2 e1m1 2
 wait
 for c in $CASES; do
     grep -aE "PASS|FAIL|ENGINE CRASH|_Error|TIMEOUT" "$OUT/$c.log" | sed "s/^/  $c: /"
