@@ -187,11 +187,13 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     // A gun: its convex pieces, as dense as its one hull would weigh (its mass as before, its shape as drawn).
     if (hull && isGun(ent) && model->type == mod_alias)
     {
-        const PropHullKey key = posed
-                                    ? posedKey(ent, model, open, lo, hi)
-                                    : PropHullKey{model, static_cast<int>(ent->v.frame), {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}};
-        const za::Vector<b3HullData*>* pieces = &gunPieces(key, [&](za::Vector<glm::vec3>& out) {
-            return posed ? held::drawnPosedVertices(ent, open, out) : held::drawnVertices(ent, out);
+        const PropHullKey              key    = lyingGunKey(ent, model, posed ? open : 0.f, lo, hi);
+        const za::Vector<b3HullData*>* pieces = &gunPieces(key,
+                                                           [&](za::Vector<glm::vec3>& out)
+        {
+            return key.frame == inHandFrame ? held::modelTriangles(model, false, out)
+                   : posed                  ? held::drawnPosedVertices(ent, open, out)
+                                            : held::drawnVertices(ent, out);
         });
         if (!pieces->empty())
         {
@@ -1559,13 +1561,7 @@ void syncEntities(float dt)
     watchCorpses();
     settleCorpses();
     joinHeldGuns(nullptr, false); // (the guns cut on the pool since: added once done)
-    if (const int loadout = heldLoadout(); !world->gunsPrepared || loadout != world->gunsLoadout)
-    {
-        // (The player's hands and holsters are filled as it enters the map, after this first frame: made again then.)
-        world->gunsPrepared = true;
-        world->gunsLoadout  = loadout;
-        prepareHeldGuns();
-    }
+    prepareHeldGuns();
     if (vr_ragdoll.value >= 1.f && !world->ragdollsWarmed)
     {
         // The rigs made now (tens of milliseconds each, as the map starts), not as the first grunt dies.

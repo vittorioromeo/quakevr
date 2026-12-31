@@ -55,9 +55,12 @@ and occlusion go through the products above), decoded textures (raw RGBA is giga
 look-ahead decodes them on the pool instead, `vr_texture_prefetch`), runtime prop hulls (one per gib size and frame:
 built ahead on the pool).
 
-Gun pieces are prepared at a map's load for every weapon the map can give (lying, its monsters' drops, backpacks, the
-player's hands and holsters; `prepareHeldGuns`, `Quake/game/vr_gunprep.cpp`), read from the file or cut on
-the pool on a miss, so a first pickup in play is a hit (archive/ROUND22.md, "Held guns' convex pieces at map load").
+Gun pieces are prepared for every weapon model the server precaches, at the map's load or later (`prepareHeldGuns`),
+read from the file or cut on the pool on a miss, so neither a first pickup nor a monster's drop cuts one in play. One
+file a model: a hand's gun and a lying one share its pieces, moved into the box each is drawn in (its scale and offset),
+so a changed weapon setting cuts nothing either. Only a gun lying with its parts open, or in another frame than its
+first, has pieces of its own, cut when met. Setup's preparation run makes them all (`vr_prepare_server.cpp`
+`prepareGuns`).
 
 ## Packs
 

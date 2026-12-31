@@ -2192,6 +2192,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
         strikeTestFrame();      // (vr_prop_strike_test under way: the hand's next move)
         portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
         gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
+        gunDropsTestFrame();    // (vr_gun_drops_test under way: its next gun)
         waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
         floatTestFrame();       // (vr_box3d_float_test under way: its stacks, its crate in the air)
         const SvProfNamedScope prof("nav serverFrame");

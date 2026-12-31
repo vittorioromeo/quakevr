@@ -86,6 +86,9 @@ struct PropHullKey
     za::Array<float, 6> box;
     bool                operator==(const PropHullKey&) const = default;
 };
+// A gun's shape as a hand holds it, in place of the key's frame (gunKey), and mirrored for the off hand.
+constexpr int inHandFrame   = -2;
+constexpr int mirroredFrame = -3;
 
 struct PropHullKeyHash
 {
@@ -184,6 +187,7 @@ enum class Kind : za::U8
 using geom::store;
 using geom::vec;
 [[nodiscard]] qmodel_t* modelOf(edict_t* ent);
+[[nodiscard]] int       precachedModel(const char* name); // its number in the server's precache (0: not there)
 [[nodiscard]] bool      hasFlag(edict_t* ent, int flag);
 void                    setFlag(edict_t* ent, int flag, bool on);
 [[nodiscard]] float     gravityScaleOf(edict_t* ent);
@@ -586,7 +590,8 @@ constexpr int maxGunPieces  = maxBodyShapes - 1; // (the magazine's one more)
 
 // The guns' convex pieces (gunPieces) as made, in model units, kept from map to map (made again only when the models'
 // slots or the VR models change: their pointers are the keys): a gun first picked up on a map took 35 to 60 ms to cut
-// (vr_convex.cpp). The main thread's.
+// (vr_convex.cpp). A gun as a hand holds it (inHandFrame) has one entry, whatever box it is asked for in: its key's box
+// is the one it was cut at. The main thread's.
 struct GunShapeCache
 {
     struct Entry
@@ -1084,7 +1089,7 @@ struct World
     // geomoddraw: a crater group's pieces' hulls by their planes (a hash of them), the master copies: a group made
     // again (each carve near it) clones the hulls of the pieces it kept, makes only the new ones' (buildMoverHulls).
     ankerl::unordered_dense::map<za::U64, b3HullData*> partHulls;
-    // The guns' convex pieces (gunPieces; empty: one hull), by model and frame (a held gun's: frame -2, -3 mirrored).
+    // The guns' convex pieces (gunPieces; empty: one hull), by model, frame (inHandFrame, mirroredFrame) and drawn box.
     ankerl::unordered_dense::map<PropHullKey, za::Vector<b3HullData*>, PropHullKeyHash> gunPieces;
     ankerl::unordered_dense::map<PropHullKey, convex::Report, PropHullKeyHash> gunReports; // (vr_physics_shapes)
     int gunPiecesMost{-1}; // the vr_box3d_gun_pieces they were made with
@@ -1321,8 +1326,7 @@ struct World
     };
     za::Array<RecentBlast, 8> recentBlasts{};
     int                       nextBlast{0};
-    bool gunsPrepared{false};   // the map's held guns' pieces made (prepareHeldGuns, at its first frame)
-    int  gunsLoadout{-1};       // the first player's hands and holsters when they were (made again when they change)
+    int                       gunsLooked{0}; // the precached models up to this one seen by prepareHeldGuns
     bool ragdollsWarmed{false}; // the map's ragdoll models rigged (syncEntities: at its first frame with vr_ragdoll on)
     bool moverHullsPrebuilt{false}; // the map's brush movers' pieces made on the pool (syncEntities' first visit)
     int  steps{0};
@@ -1522,6 +1526,20 @@ inline GunPiecesDisk gunPiecesDisk;
                             za::Vector<convex::Piece>&   pieces,
                             convex::Report&              report,
                             const char*                  name);
+// The key of a gun's shape as a hand holds it: the gun drawn in its first frame, in the box its transform gives it (the
+// entity's own model_scale, model_scale_origin and model_offset: none in a hand, nor on a gun a monster drops).
+[[nodiscard]] PropHullKey gunKey(const qmodel_t*  model,
+                                 const glm::vec3& scale       = glm::vec3{0.f},
+                                 const glm::vec3& scaleOrigin = glm::vec3{0.f},
+                                 const glm::vec3& offset      = glm::vec3{0.f});
+// The key of the lying gun `ent`'s: gunKey in its first frame; its own in another frame, or its parts posed `open`.
+[[nodiscard]] PropHullKey lyingGunKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi);
+// gunShapes' entry for `key` (inHandFrame: of its model, at any box), nullptr none; and a new one.
+[[nodiscard]] const GunShapeCache::Entry* findGunShape(const PropHullKey& key, int most);
+const GunShapeCache::Entry&               addGunShape(const PropHullKey&               key,
+                                                      int                              most,
+                                                      const za::Vector<convex::Piece>& pieces,
+                                                      const convex::Report&            report);
 // prepareHeldGuns' cuts on the pool added to gunShapes: those done, and `model`'s or (`all`) every
 // one waited for (vr_box3d_ragdoll.cpp; each world step, a gun's pieces asked for, the world's end).
 void joinHeldGuns(const qmodel_t* model, bool all);
@@ -1529,7 +1547,9 @@ void joinHeldGuns(const qmodel_t* model, bool all);
 // A gun in convex pieces that follow its drawn shape (vr_convex.hpp: its shell port, its well, the gaps between its
 // parts left open; one hull spanned them, and a round lying on it rested on air), from its drawn triangles (`corners`,
 // units), as hulls in metres; empty: one hull instead (vr_box3d_gun_pieces 0 or 1, or no pieces made). Made once for
-// each key; `corners(out)` gives the triangles, asked only then.
+// each key; `corners(out)` gives the triangles, asked only then. A gun as a hand holds it is cut once in all (corners:
+// held::modelTriangles): asked for in another box (its scale or offset changed), its points are moved into that box, as
+// its drawn transform moves them (a scale and a shift an axis).
 template <typename Corners>
 [[nodiscard]] const za::Vector<b3HullData*>& gunPieces(const PropHullKey& key, Corners&& corners)
 {
@@ -1559,46 +1579,42 @@ template <typename Corners>
     }
     // Made once a session (gunShapes), its hulls once a world (in metres).
     joinHeldGuns(key.model, false); // (this gun still being cut on the pool: waited for, not cut again here)
-    const GunShapeCache::Entry* made = nullptr;
-    for (const GunShapeCache::Entry& e : gunShapes.entries)
-    {
-        if (e.key == key && e.most == most)
-        {
-            made = &e;
-        }
-    }
-    za::Vector<glm::vec3>& triangles = scratch.propVerts;
+    const GunShapeCache::Entry* made      = findGunShape(key, most);
+    za::Vector<glm::vec3>&      triangles = scratch.propVerts;
     if (!made && corners(triangles))
     {
         convex::Settings settings;
         settings.maxPieces = most;
         settings.verbose   = vr_debug_box3d.value >= 2.f;
         za::Vector<convex::Piece> pieces;
-        GunShapeCache::Entry      entry{key, most, static_cast<int>(gunShapes.pieceEnds.size()), 0, {}};
-        const bool                fromDisk = cutGun(triangles, settings, pieces, entry.report, key.model->name);
-        for (const convex::Piece& piece : pieces)
-        {
-            gunShapes.points.emplaceBackRange(piece.points.data(), piece.points.size());
-            gunShapes.pieceEnds.pushBack(static_cast<int>(gunShapes.points.size()));
-        }
-        entry.pieces = static_cast<int>(pieces.size());
-        gunShapes.entries.pushBack(entry);
-        made = &gunShapes.entries.back();
+        convex::Report            report;
+        const bool                fromDisk = cutGun(triangles, settings, pieces, report, key.model->name);
+        // (inHandFrame: cut from the gun as a hand holds it, so in that box)
+        made = &addGunShape(key.frame == inHandFrame ? gunKey(key.model) : key, most, pieces, report);
         if (vr_debug_box3d.value)
         {
             Con_Printf(
                 "box3d: %s: %d convex pieces in %.1f ms%s; the most a hull lies off the gun %.2f units (one hull: "
                 "%.2f)\n",
                 key.model->name,
-                entry.pieces,
-                entry.report.ms,
+                made->pieces,
+                report.ms,
                 fromDisk ? " (read from the disk)" : "",
-                entry.report.gap,
-                entry.report.wholeGap);
+                report.gap,
+                report.wholeGap);
         }
     }
     if (made)
     {
+        const bool      moved = made->key.box != key.box;
+        const auto&     from  = made->key.box;
+        const glm::vec3 lo0{from[0], from[1], from[2]}, lo1{key.box[0], key.box[1], key.box[2]};
+        glm::vec3       size{1.f};
+        for (int axis = 0; axis < 3; axis++)
+        {
+            const float was = from[static_cast<za::SizeT>(axis + 3)] - lo0[axis];
+            size[axis]      = was > 0.f ? (key.box[static_cast<za::SizeT>(axis + 3)] - lo1[axis]) / was : 1.f;
+        }
         za::Vector<b3Vec3> points;
         for (int i = made->firstPiece; i < made->firstPiece + made->pieces; i++)
         {
@@ -1607,7 +1623,8 @@ template <typename Corners>
                  k < gunShapes.pieceEnds[static_cast<za::SizeT>(i)];
                  k++)
             {
-                points.pushBack(world->toM(gunShapes.points[static_cast<za::SizeT>(k)]));
+                const glm::vec3& p = gunShapes.points[static_cast<za::SizeT>(k)];
+                points.pushBack(world->toM(moved ? lo1 + (p - lo0) * size : p));
             }
             if (b3HullData* hull = convex::hull(points.data(), static_cast<int>(points.size()), static_cast<int>(points.size())))
             {
@@ -1748,7 +1765,6 @@ struct QcCallGuard
     }
 };
 [[nodiscard]] bool roomRefused(int num);
-[[nodiscard]] int  heldLoadout();
 void               prepareHeldGuns();
 bool               makeRagdollRoom(edict_t* ent);
 struct BoneFit
@@ -1998,14 +2014,17 @@ void                    portalSleepTest_f();    // vr_physics_portal_sleep_test 
 void                    portalSleepTestFrame(); // (its next phase, each server frame)
 void                    gunShapesTest_f();      // vr_physics_gun_shapes_test (vr_box3d_portaltest.cpp)
 void                    gunShapesTestFrame();   // (its next phase, each server frame)
-void                    waterTest_f();          // vr_box3d_water_test (vr_box3d_watertest.cpp)
-void                    waterTestFrame();       // (its next phase, each server frame)
-void                    floatTest_f();          // vr_box3d_float_test (vr_box3d_floattest.cpp)
-void                    floatTestFrame();       // (its next phase, each server frame)
-void                    unsupported_f();        // vr_physics_unsupported (vr_box3d_floattest.cpp)
-void                    ledgeStompFrame();      // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
-void                    ledgeBreakTest_f();     // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
-void                    ledgeBreakTestFrame();  // (its next step, each server frame)
+void                    gunDropsTest_f();       // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
+void                    gunDropsTestFrame();    // (its next gun, each server frame)
+[[nodiscard]] bool      hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth);
+void                    waterTest_f();         // vr_box3d_water_test (vr_box3d_watertest.cpp)
+void                    waterTestFrame();      // (its next phase, each server frame)
+void                    floatTest_f();         // vr_box3d_float_test (vr_box3d_floattest.cpp)
+void                    floatTestFrame();      // (its next phase, each server frame)
+void                    unsupported_f();       // vr_physics_unsupported (vr_box3d_floattest.cpp)
+void                    ledgeStompFrame();     // players' feet on hands holding a ledge (vr_box3d_ledgebreak.cpp)
+void                    ledgeBreakTest_f();    // vr_ledgebreak_test (vr_box3d_ledgebreak.cpp)
+void                    ledgeBreakTestFrame(); // (its next step, each server frame)
 [[nodiscard]] bool      wanted();
 [[nodiscard]] b3BodyId  toolJointBody(int num);
 void                    syncToolJoints();

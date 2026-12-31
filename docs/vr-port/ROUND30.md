@@ -521,3 +521,16 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Test**: `fistcontact_test.sh` (`vr_fistcontact_test`): both answers for 60 fists a gun or box, half a minute. With 200 fists, 0 wrong of 34,172;
   each rule broken on purpose was caught. 1,638 calls in play gave the same answer both ways.
 - **Known**: `prop_2h_test.sh` doesn't get its off hand onto the prop, before this change too.
+## physfive, 4: guns that enemies drop are not cut in the middle of a fight (agent/physfive, 2026-12-31)
+
+- **The player**: the first grunt, knight or ogre to drop its weapon no longer costs a hitch of 5 to 100 ms.
+- **Why**: a lying gun's triangles came in another order than the held gun's, so its convex pieces matched neither the session's shapes nor the
+  files on disk, and were cut on the main thread as it fell.
+- **Now**: one set of pieces a gun model, cut from the gun as a hand holds it, with its box. Lying guns and guns with a changed scale or offset take
+  the same pieces, moved into their own box (`gunKey`, `lyingGunKey`, `gunPieces`). A held weapon's collision follows its Scale setting.
+- **Prepared ahead**: every weapon model the server precaches, on the pool (`prepareHeldGuns`); no list of monsters' drops any more. Setup's
+  preparation run cuts the guns itself (`prepareGuns`): it used `vr_pickup_test 4`, which a release has not.
+- **Measured**, 12 kills a map, no files on disk: cuts in play e1m1 4 to 0, e1m2 4 to 0, e2m2 3 to 0. Of 33 weapons 28 keep the same hulls; 5 differ
+  by at most 0.14 units, mass the same.
+- **Cost**: the first map without files prepares 34 guns; the main thread waited 50 ms for them at that load (5 before).
+- **Test**: `gun_drops_test.sh` (`vr_gun_drops_test`): 32 of 37 checks fail on the old code, none now.

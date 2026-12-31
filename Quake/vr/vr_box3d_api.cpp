@@ -73,6 +73,15 @@ GunPiecesCount gunPiecesCount()
     return {gunPiecesDisk.read.loadSeqCst(), gunPiecesDisk.cut.loadSeqCst(), gunPiecesDisk.written.loadSeqCst()};
 }
 
+void finishGuns()
+{
+    if (world)
+    {
+        prepareHeldGuns();
+        joinHeldGuns(nullptr, true);
+    }
+}
+
 void beforeLoad()
 {
     finishLoads();

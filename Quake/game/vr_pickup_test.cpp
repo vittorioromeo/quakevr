@@ -370,6 +370,30 @@ void VR_PickupTest_EnemyGuns (Ent self)
 	bi::bprint (bi::sprintf (QS ("pickuptest: 4 %g enemy weapons dropped ahead\n"), n));
 }
 
+// The weapon `wid` with `flags` dropped 80 units ahead of `player`, as a monster's death drops one (world: none).
+// For the engine's vr_gun_drops_test.
+Ent VR_PickupTest_Drop (Ent player, float wid, float flags)
+{
+	QCPP_FN (VR_PickupTest_Drop);
+	bi::makevectors (player->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
+	const float inst = QF (qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ());
+	const glm::vec3 at = player->origin + (G->v_forward * 80.0f);
+	const float damage = qc::WeaponIdToThrowDamage (wid);
+	// (CreateThrownWeapon's last three: not gone when it hits, no damage dealt, its throw damage)
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
+	F (54605) = damage;
+	return Ent (QCALLI (qc::CreateThrownWeapon,
+	                    G->world,
+	                    wid,
+	                    flags,
+	                    inst,
+	                    at,
+	                    glm::vec3 (0.0f, player->v_angle.y, 0.0f),
+	                    glm::vec3 (0.0f, 0.0f, 0.0f),
+	                    glm::vec3 (0.0f, 0.0f, 0.0f)));
+}
+
 // vr_pickup_test.qc:186
 void VR_PickupTest_Take ()
 {

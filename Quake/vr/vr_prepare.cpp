@@ -54,8 +54,7 @@ enum class Step
     Off,
     Map,          // the next map's command given
     MapWait,      // its load, then a few seconds for the caches written on the pool
-    Guns,         // on the hub (the last map): every weapon a monster can drop, dropped (vr_pickup_test 4)
-    GunsWait,     // their convex pieces cut (or read: made before) and their files written
+    Guns,         // on the hub (the last map): every weapon's convex pieces cut (or read: made before), files written
     Models,       // on the hub: every model of the game's folders and the monsters' limbs (vr_prepare_models)
     ModelsWait,   // loaded (their skins' normal maps made and written)
     Campaign,     // the next installed campaign with a folder of its own: made the active one, its start map's command
@@ -91,16 +90,15 @@ struct HullCounts
 
 struct Run
 {
-    Step                  step{Step::Off};
-    FILE*                 out{nullptr};
-    bool                  relight{false};
-    za::SizeT             map{0};
-    double                since{0.0};     // the step's start (Sys_DoubleTime)
-    double                signedOn{-1.0}; // when the map was in play
-    int                   frames{0};      // frames since the relight's or the guns' command
-    box3d::GunPiecesCount guns;           // the guns' pieces before the guns' command
-    double                nextProgress{0.0};
-    int                   failedMaps{0};
+    Step      step{Step::Off};
+    FILE*     out{nullptr};
+    bool      relight{false};
+    za::SizeT map{0};
+    double    since{0.0};     // the step's start (Sys_DoubleTime)
+    double    signedOn{-1.0}; // when the map was in play
+    int       frames{0};      // frames since the relight's or the models' command
+    double    nextProgress{0.0};
+    int       failedMaps{0};
     // The campaigns' pass (after the hub's): the campaign the models' step is for (0: Quake's, the hub).
     int    campaign{0};
     int    campaignStep{0};  // campaigns begun (the progress line's i, from 1)
@@ -147,13 +145,6 @@ constexpr FirstMap firstMaps[] = {
 };
 constexpr double settleSeconds = 3.0; // after the map is in play: the pool's jobs (ambient occlusion, hull files) end
 constexpr double mapTimeout = 600.0; // a map not in play by then is passed over (a slow PC's cold vrstart: about a minute)
-// The monsters' guns (PERF_DECISIONS.md 13): each one a monster drops was cut at its first drop in a session (the
-// grunt's 35 ms, the knights' swords 19, the ogre's chainsaw 84 on the main thread) unless a session before cut it;
-// here they are all dropped once on the hub, the game's way (the pieces' key is the dropped gun's drawn triangles; a
-// held one's are the same), so the first session's first deaths read them. The cuts are done in the frame the guns
-// become bodies; the wait is for those frames.
-constexpr double gunsSeconds = 1.0;
-constexpr int    gunsFrames  = 20;
 // The models (vr_prepare_models): the hub precaches the monsters for its firing range, not their limbs (made for the
 // monsters a map spawns) nor the items it has none of (armour, keys, runes...): a first session's first visits made
 // those skins' normal maps at their load (e1m1, e1m2, e2m2, e4m7, hip2m3 after the hub: 126 skins, 218 ms in all).
@@ -166,8 +157,7 @@ constexpr int    modelsFrames  = 20;
 // folders rebuilt), its start map loaded (a precache needs a map in play), then its own folder's models and their limbs
 // (vr_prepare_models <folder>) as on the hub; one with no model of its own (Dimension of the Past) is passed over
 // without a map. Quake's campaign is made active again at the end (the relight's batch sees Quake's folders, as
-// before). Not the guns again: dropped there (vr_pickup_test 4) on Dimension of the Machine's and Dawn of the Machine's
-// start maps, none was cut (the dropped guns are the same models), for 1 s each.
+// before). A campaign's own weapons are cut as its start map precaches them (box3d's prepareHeldGuns).
 constexpr double campaignSettleSeconds = 1.0; // (the models' wait follows: 1 s more)
 
 // The files under `relative` of a loose game folder `dir`, a few folders deep.
@@ -666,27 +656,12 @@ void frame()
         }
         case Step::Guns:
         {
+            // (Cut here once, so that a first session has none to cut: 20-85 ms each. The counts are the whole run's:
+            // the maps before cut the guns they precache as they load.)
             line("step guns");
-            run.guns = jobs().gunPiecesCount();
-            Cbuf_AddText("vr_pickup_test 4\n");
-            run.since  = now;
-            run.frames = 0;
-            run.step   = Step::GunsWait;
-            return;
-        }
-        case Step::GunsWait:
-        {
-            run.frames++;
-            if (run.frames < gunsFrames || now - run.since < gunsSeconds)
-            {
-                return;
-            }
+            jobs().prepareGuns();
             const box3d::GunPiecesCount c = jobs().gunPiecesCount();
-            line(va("result guns read=%d cut=%d written=%d %.1f",
-                    c.read - run.guns.read,
-                    c.cut - run.guns.cut,
-                    c.written - run.guns.written,
-                    now - run.since));
+            line(va("result guns read=%d cut=%d written=%d %.1f", c.read, c.cut, c.written, Sys_DoubleTime() - now));
             run.step = Step::Models;
             return;
         }
