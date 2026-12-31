@@ -320,7 +320,7 @@ These remove something you may still want, or change how the game plays. With ev
 
 | Question | Lines | My advice |
 |---|---|---|
-| **Do you still want ragdoll sliders for each monster?** Of nine columns only the mass is set for anyone; the other eight are -1 for all 14 kinds. 112 settings | 850 | Keep the mass, delete the rest |
+| **Do you still want ragdoll sliders for each monster?** Of nine columns only the mass is set for anyone; the other eight are -1 for all 14 kinds. 112 settings | 850 | Keep the mass, delete the rest (the author: yes; done, ROUND30.md "physclean, 1") |
 | **May five test commands go that no script runs any more?** A sixth, `vr_ragbody_soak`, waits for its night run in QUEUE.md. Then it can go too, 770 more lines | 860 | Yes |
 | **May October's tools for comparing the derived with the authored rig go?** Five `vr_rig2_*` commands; one has a debug menu row | 620 | Yes |
 | **May the mode in which a downed monster's gun has weight and meets the level go?** `vr_knockdown_gun_level` ships at 0, so it never runs, but BACKLOG.md:153 still wants the arm retuned for it | 600 | Yes, if you have given up on that entry |

@@ -13139,171 +13139,19 @@ vr_mg3_aggro_groups|2|Dawn of the Machine Tests|Aggro Groups|Advanced Settings >
 |2|Dawn of the Machine: Chthon|Chthon Report|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > Chthon Report
 |2|Dawn of the Machine: Chthon|Chthon Test|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > Chthon Test
 |2|Dawn of the Machine: Chthon|The Boss Map's Fight|Advanced Settings > Debug > Automation & Self-Tests > Dawn of the Machine: Chthon > The Boss Map's Fight
-@page|2|Ragdolls - Grunt||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt
-vr_ragdoll_army_start|2|Ragdolls - Grunt|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Go Limp At
-vr_ragdoll_army_mass|2|Ragdolls - Grunt|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Mass
-vr_ragdoll_army_friction|2|Ragdolls - Grunt|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Friction
-vr_ragdoll_army_joint_friction|2|Ragdolls - Grunt|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Joint Friction
-vr_ragdoll_army_joint_stiffness|2|Ragdolls - Grunt|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Joint Stiffness
-vr_ragdoll_army_limits|2|Ragdolls - Grunt|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Joint Limits
-vr_ragdoll_army_damping|2|Ragdolls - Grunt|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Limb Damping
-vr_ragdoll_army_blast|2|Ragdolls - Grunt|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Blast Throw
-vr_ragdoll_army_inherit|2|Ragdolls - Grunt|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Death Motion Kept
-|2|Ragdolls - Grunt|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > All Global
-|2|Ragdolls - Grunt|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Grunt > Reset This Page
-@page|2|Ragdolls - Knight||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight
-vr_ragdoll_knight_start|2|Ragdolls - Knight|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Go Limp At
-vr_ragdoll_knight_mass|2|Ragdolls - Knight|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Mass
-vr_ragdoll_knight_friction|2|Ragdolls - Knight|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Friction
-vr_ragdoll_knight_joint_friction|2|Ragdolls - Knight|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Joint Friction
-vr_ragdoll_knight_joint_stiffness|2|Ragdolls - Knight|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Joint Stiffness
-vr_ragdoll_knight_limits|2|Ragdolls - Knight|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Joint Limits
-vr_ragdoll_knight_damping|2|Ragdolls - Knight|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Limb Damping
-vr_ragdoll_knight_blast|2|Ragdolls - Knight|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Blast Throw
-vr_ragdoll_knight_inherit|2|Ragdolls - Knight|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Death Motion Kept
-|2|Ragdolls - Knight|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > All Global
-|2|Ragdolls - Knight|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Knight > Reset This Page
-@page|2|Ragdolls - Ogre||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre
-vr_ragdoll_ogre_start|2|Ragdolls - Ogre|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Go Limp At
-vr_ragdoll_ogre_mass|2|Ragdolls - Ogre|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Mass
-vr_ragdoll_ogre_friction|2|Ragdolls - Ogre|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Friction
-vr_ragdoll_ogre_joint_friction|2|Ragdolls - Ogre|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Joint Friction
-vr_ragdoll_ogre_joint_stiffness|2|Ragdolls - Ogre|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Joint Stiffness
-vr_ragdoll_ogre_limits|2|Ragdolls - Ogre|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Joint Limits
-vr_ragdoll_ogre_damping|2|Ragdolls - Ogre|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Limb Damping
-vr_ragdoll_ogre_blast|2|Ragdolls - Ogre|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Blast Throw
-vr_ragdoll_ogre_inherit|2|Ragdolls - Ogre|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Death Motion Kept
-|2|Ragdolls - Ogre|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > All Global
-|2|Ragdolls - Ogre|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Ogre > Reset This Page
-@page|2|Ragdolls - Enforcer||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer
-vr_ragdoll_enforcer_start|2|Ragdolls - Enforcer|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Go Limp At
-vr_ragdoll_enforcer_mass|2|Ragdolls - Enforcer|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Mass
-vr_ragdoll_enforcer_friction|2|Ragdolls - Enforcer|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Friction
-vr_ragdoll_enforcer_joint_friction|2|Ragdolls - Enforcer|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Joint Friction
-vr_ragdoll_enforcer_joint_stiffness|2|Ragdolls - Enforcer|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Joint Stiffness
-vr_ragdoll_enforcer_limits|2|Ragdolls - Enforcer|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Joint Limits
-vr_ragdoll_enforcer_damping|2|Ragdolls - Enforcer|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Limb Damping
-vr_ragdoll_enforcer_blast|2|Ragdolls - Enforcer|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Blast Throw
-vr_ragdoll_enforcer_inherit|2|Ragdolls - Enforcer|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Death Motion Kept
-|2|Ragdolls - Enforcer|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > All Global
-|2|Ragdolls - Enforcer|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Enforcer > Reset This Page
-@page|2|Ragdolls - Death Knight||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight
-vr_ragdoll_hknight_start|2|Ragdolls - Death Knight|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Go Limp At
-vr_ragdoll_hknight_mass|2|Ragdolls - Death Knight|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Mass
-vr_ragdoll_hknight_friction|2|Ragdolls - Death Knight|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Friction
-vr_ragdoll_hknight_joint_friction|2|Ragdolls - Death Knight|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Joint Friction
-vr_ragdoll_hknight_joint_stiffness|2|Ragdolls - Death Knight|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Joint Stiffness
-vr_ragdoll_hknight_limits|2|Ragdolls - Death Knight|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Joint Limits
-vr_ragdoll_hknight_damping|2|Ragdolls - Death Knight|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Limb Damping
-vr_ragdoll_hknight_blast|2|Ragdolls - Death Knight|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Blast Throw
-vr_ragdoll_hknight_inherit|2|Ragdolls - Death Knight|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Death Motion Kept
-|2|Ragdolls - Death Knight|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > All Global
-|2|Ragdolls - Death Knight|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Death Knight > Reset This Page
-@page|2|Ragdolls - Rottweiler||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler
-vr_ragdoll_dog_start|2|Ragdolls - Rottweiler|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Go Limp At
-vr_ragdoll_dog_mass|2|Ragdolls - Rottweiler|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Mass
-vr_ragdoll_dog_friction|2|Ragdolls - Rottweiler|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Friction
-vr_ragdoll_dog_joint_friction|2|Ragdolls - Rottweiler|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Joint Friction
-vr_ragdoll_dog_joint_stiffness|2|Ragdolls - Rottweiler|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Joint Stiffness
-vr_ragdoll_dog_limits|2|Ragdolls - Rottweiler|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Joint Limits
-vr_ragdoll_dog_damping|2|Ragdolls - Rottweiler|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Limb Damping
-vr_ragdoll_dog_blast|2|Ragdolls - Rottweiler|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Blast Throw
-vr_ragdoll_dog_inherit|2|Ragdolls - Rottweiler|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Death Motion Kept
-|2|Ragdolls - Rottweiler|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > All Global
-|2|Ragdolls - Rottweiler|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Rottweiler > Reset This Page
-@page|2|Ragdolls - Scrag||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag
-vr_ragdoll_wizard_start|2|Ragdolls - Scrag|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Go Limp At
-vr_ragdoll_wizard_mass|2|Ragdolls - Scrag|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Mass
-vr_ragdoll_wizard_friction|2|Ragdolls - Scrag|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Friction
-vr_ragdoll_wizard_joint_friction|2|Ragdolls - Scrag|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Joint Friction
-vr_ragdoll_wizard_joint_stiffness|2|Ragdolls - Scrag|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Joint Stiffness
-vr_ragdoll_wizard_limits|2|Ragdolls - Scrag|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Joint Limits
-vr_ragdoll_wizard_damping|2|Ragdolls - Scrag|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Limb Damping
-vr_ragdoll_wizard_blast|2|Ragdolls - Scrag|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Blast Throw
-vr_ragdoll_wizard_inherit|2|Ragdolls - Scrag|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Death Motion Kept
-|2|Ragdolls - Scrag|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > All Global
-|2|Ragdolls - Scrag|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Scrag > Reset This Page
-@page|2|Ragdolls - Fiend||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend
-vr_ragdoll_demon_start|2|Ragdolls - Fiend|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Go Limp At
-vr_ragdoll_demon_mass|2|Ragdolls - Fiend|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Mass
-vr_ragdoll_demon_friction|2|Ragdolls - Fiend|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Friction
-vr_ragdoll_demon_joint_friction|2|Ragdolls - Fiend|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Joint Friction
-vr_ragdoll_demon_joint_stiffness|2|Ragdolls - Fiend|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Joint Stiffness
-vr_ragdoll_demon_limits|2|Ragdolls - Fiend|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Joint Limits
-vr_ragdoll_demon_damping|2|Ragdolls - Fiend|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Limb Damping
-vr_ragdoll_demon_blast|2|Ragdolls - Fiend|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Blast Throw
-vr_ragdoll_demon_inherit|2|Ragdolls - Fiend|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Death Motion Kept
-|2|Ragdolls - Fiend|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > All Global
-|2|Ragdolls - Fiend|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Fiend > Reset This Page
-@page|2|Ragdolls - Shambler||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler
-vr_ragdoll_shambler_start|2|Ragdolls - Shambler|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Go Limp At
-vr_ragdoll_shambler_mass|2|Ragdolls - Shambler|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Mass
-vr_ragdoll_shambler_friction|2|Ragdolls - Shambler|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Friction
-vr_ragdoll_shambler_joint_friction|2|Ragdolls - Shambler|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Joint Friction
-vr_ragdoll_shambler_joint_stiffness|2|Ragdolls - Shambler|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Joint Stiffness
-vr_ragdoll_shambler_limits|2|Ragdolls - Shambler|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Joint Limits
-vr_ragdoll_shambler_damping|2|Ragdolls - Shambler|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Limb Damping
-vr_ragdoll_shambler_blast|2|Ragdolls - Shambler|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Blast Throw
-vr_ragdoll_shambler_inherit|2|Ragdolls - Shambler|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Death Motion Kept
-|2|Ragdolls - Shambler|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > All Global
-|2|Ragdolls - Shambler|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Shambler > Reset This Page
-@page|2|Ragdolls - Vore||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore
-vr_ragdoll_vore_start|2|Ragdolls - Vore|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Go Limp At
-vr_ragdoll_vore_mass|2|Ragdolls - Vore|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Mass
-vr_ragdoll_vore_friction|2|Ragdolls - Vore|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Friction
-vr_ragdoll_vore_joint_friction|2|Ragdolls - Vore|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Joint Friction
-vr_ragdoll_vore_joint_stiffness|2|Ragdolls - Vore|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Joint Stiffness
-vr_ragdoll_vore_limits|2|Ragdolls - Vore|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Joint Limits
-vr_ragdoll_vore_damping|2|Ragdolls - Vore|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Limb Damping
-vr_ragdoll_vore_blast|2|Ragdolls - Vore|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Blast Throw
-vr_ragdoll_vore_inherit|2|Ragdolls - Vore|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Death Motion Kept
-|2|Ragdolls - Vore|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > All Global
-|2|Ragdolls - Vore|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Vore > Reset This Page
-@page|2|Ragdolls - Gremlin||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin
-vr_ragdoll_gremlin_start|2|Ragdolls - Gremlin|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Go Limp At
-vr_ragdoll_gremlin_mass|2|Ragdolls - Gremlin|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Mass
-vr_ragdoll_gremlin_friction|2|Ragdolls - Gremlin|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Friction
-vr_ragdoll_gremlin_joint_friction|2|Ragdolls - Gremlin|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Joint Friction
-vr_ragdoll_gremlin_joint_stiffness|2|Ragdolls - Gremlin|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Joint Stiffness
-vr_ragdoll_gremlin_limits|2|Ragdolls - Gremlin|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Joint Limits
-vr_ragdoll_gremlin_damping|2|Ragdolls - Gremlin|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Limb Damping
-vr_ragdoll_gremlin_blast|2|Ragdolls - Gremlin|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Blast Throw
-vr_ragdoll_gremlin_inherit|2|Ragdolls - Gremlin|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Death Motion Kept
-|2|Ragdolls - Gremlin|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > All Global
-|2|Ragdolls - Gremlin|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Gremlin > Reset This Page
-@page|2|Ragdolls - Centroid||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid
-vr_ragdoll_centroid_start|2|Ragdolls - Centroid|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Go Limp At
-vr_ragdoll_centroid_mass|2|Ragdolls - Centroid|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Mass
-vr_ragdoll_centroid_friction|2|Ragdolls - Centroid|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Friction
-vr_ragdoll_centroid_joint_friction|2|Ragdolls - Centroid|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Joint Friction
-vr_ragdoll_centroid_joint_stiffness|2|Ragdolls - Centroid|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Joint Stiffness
-vr_ragdoll_centroid_limits|2|Ragdolls - Centroid|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Joint Limits
-vr_ragdoll_centroid_damping|2|Ragdolls - Centroid|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Limb Damping
-vr_ragdoll_centroid_blast|2|Ragdolls - Centroid|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Blast Throw
-vr_ragdoll_centroid_inherit|2|Ragdolls - Centroid|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Death Motion Kept
-|2|Ragdolls - Centroid|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > All Global
-|2|Ragdolls - Centroid|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Centroid > Reset This Page
-@page|2|Ragdolls - Zombie||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie
-vr_ragdoll_zombie_start|2|Ragdolls - Zombie|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Go Limp At
-vr_ragdoll_zombie_mass|2|Ragdolls - Zombie|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Mass
-vr_ragdoll_zombie_friction|2|Ragdolls - Zombie|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Friction
-vr_ragdoll_zombie_joint_friction|2|Ragdolls - Zombie|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Joint Friction
-vr_ragdoll_zombie_joint_stiffness|2|Ragdolls - Zombie|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Joint Stiffness
-vr_ragdoll_zombie_limits|2|Ragdolls - Zombie|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Joint Limits
-vr_ragdoll_zombie_damping|2|Ragdolls - Zombie|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Limb Damping
-vr_ragdoll_zombie_blast|2|Ragdolls - Zombie|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Blast Throw
-vr_ragdoll_zombie_inherit|2|Ragdolls - Zombie|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Death Motion Kept
-|2|Ragdolls - Zombie|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > All Global
-|2|Ragdolls - Zombie|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Zombie > Reset This Page
-@page|2|Ragdolls - Mummy||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy
-vr_ragdoll_mummy_start|2|Ragdolls - Mummy|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Go Limp At
-vr_ragdoll_mummy_mass|2|Ragdolls - Mummy|Mass|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Mass
-vr_ragdoll_mummy_friction|2|Ragdolls - Mummy|Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Friction
-vr_ragdoll_mummy_joint_friction|2|Ragdolls - Mummy|Joint Friction|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Joint Friction
-vr_ragdoll_mummy_joint_stiffness|2|Ragdolls - Mummy|Joint Stiffness|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Joint Stiffness
-vr_ragdoll_mummy_limits|2|Ragdolls - Mummy|Joint Limits|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Joint Limits
-vr_ragdoll_mummy_damping|2|Ragdolls - Mummy|Limb Damping|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Limb Damping
-vr_ragdoll_mummy_blast|2|Ragdolls - Mummy|Blast Throw|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Blast Throw
-vr_ragdoll_mummy_inherit|2|Ragdolls - Mummy|Death Motion Kept|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Death Motion Kept
-|2|Ragdolls - Mummy|All Global|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > All Global
-|2|Ragdolls - Mummy|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mummy > Reset This Page
+@page|2|Ragdolls - Mass||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass
+vr_ragdoll_army_mass|2|Ragdolls - Mass|Grunt|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Grunt
+vr_ragdoll_knight_mass|2|Ragdolls - Mass|Knight|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Knight
+vr_ragdoll_ogre_mass|2|Ragdolls - Mass|Ogre|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Ogre
+vr_ragdoll_enforcer_mass|2|Ragdolls - Mass|Enforcer|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Enforcer
+vr_ragdoll_hknight_mass|2|Ragdolls - Mass|Death Knight|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Death Knight
+vr_ragdoll_dog_mass|2|Ragdolls - Mass|Rottweiler|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Rottweiler
+vr_ragdoll_wizard_mass|2|Ragdolls - Mass|Scrag|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Scrag
+vr_ragdoll_demon_mass|2|Ragdolls - Mass|Fiend|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Fiend
+vr_ragdoll_shambler_mass|2|Ragdolls - Mass|Shambler|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Shambler
+vr_ragdoll_vore_mass|2|Ragdolls - Mass|Vore|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Vore
+vr_ragdoll_gremlin_mass|2|Ragdolls - Mass|Gremlin|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Gremlin
+vr_ragdoll_centroid_mass|2|Ragdolls - Mass|Centroid|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Centroid
+vr_ragdoll_zombie_mass|2|Ragdolls - Mass|Zombie|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Zombie
+vr_ragdoll_mummy_mass|2|Ragdolls - Mass|Mummy|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Mummy
+|2|Ragdolls - Mass|Reset This Page|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Mass > Reset This Page

@@ -215,27 +215,16 @@ inline constexpr Page pages[] = {
     {"Retro Textures - All Categories", pageRetroAll, pageGraphicsRetro, LevelDeveloper}, // 115
     {"Graphics - Retro Lighting", pageGraphicsRetroLight, pageGraphics},          // 116
     {"Gibs and Corpses - Ragdolls", pageRagdolls, pageGibs, LevelDeveloper},                       // 117
-    {"Ragdolls - Grunt", pageRagdollGrunt, pageRagdolls, LevelDeveloper},                          // 118
-    {"Ragdolls - Knight", pageRagdollKnight, pageRagdolls, LevelDeveloper},                        // 119
-    {"Gibs and Corpses - Corpse Damage and Health", pageCorpseDamage, pageGibs, LevelDeveloper},   // 120
-    {"Ragdolls - Ogre", pageRagdollOgre, pageRagdolls, LevelDeveloper},                            // 121
-    {"Ragdolls - Enforcer", pageRagdollEnforcer, pageRagdolls, LevelDeveloper},                    // 122
-    {"Ragdolls - Death Knight", pageRagdollDeathKnight, pageRagdolls, LevelDeveloper},             // 123
-    {"Ragdolls - Rottweiler", pageRagdollRottweiler, pageRagdolls, LevelDeveloper},                // 124
-    {"Ragdolls - Scrag", pageRagdollScrag, pageRagdolls, LevelDeveloper},                          // 125
-    {"Gore - Decapitation", pageDecapitation, pageGore},                           // 126
-    {"Ragdolls - Zombie", pageRagdollZombie, pageRagdolls, LevelDeveloper},                        // 127
-    {"Ragdolls - Fiend", pageRagdollFiend, pageRagdolls, LevelDeveloper},                         // 128
-    {"Ragdolls - Shambler", pageRagdollShambler, pageRagdolls, LevelDeveloper},                   // 129
-    {"Ragdolls - Gremlin", pageRagdollGremlin, pageRagdolls, LevelDeveloper},                     // 130
-    {"Ragdolls - Mummy", pageRagdollMummy, pageRagdolls, LevelDeveloper},                         // 131
-    {"Modified Settings", pageChanged, pageAdvanced, LevelStandard},                                    // 132 (archive/MENU_REVIEW.md)
-    {"Search", pageSearch, pageMain, LevelStandard},                                               // 133 (the corner's Search; vr_menu_search.inc)
-    {"Console", pageConsole, pageMain, LevelStandard},                                             // 134 (the corner's Console; vr_menu_console.inc)
-    {"Tips", pageTips, pageAdvanced, LevelStandard},                                                   // 135 (vr_tips.cpp)
-    {"Graphics - Teleporters", pageGraphicsTeleporters, pageGraphics},                                 // 135 (vr_portals.cpp)
-    {"Small Gibs - Per Enemy", pageSmallGibsEnemies, pageSmallGibs, LevelDeveloper},              // 136
-    {"Knockdowns", pageKnockdowns, pageCombat},                                                    // 137
+    {"Ragdolls - Mass", pageRagdollMass, pageRagdolls, LevelDeveloper},                            // 118
+    {"Gibs and Corpses - Corpse Damage and Health", pageCorpseDamage, pageGibs, LevelDeveloper},   // 119
+    {"Gore - Decapitation", pageDecapitation, pageGore},                           // 120
+    {"Modified Settings", pageChanged, pageAdvanced, LevelStandard},                                    // 121 (archive/MENU_REVIEW.md)
+    {"Search", pageSearch, pageMain, LevelStandard},                                               // 122 (the corner's Search; vr_menu_search.inc)
+    {"Console", pageConsole, pageMain, LevelStandard},                                             // 123 (the corner's Console; vr_menu_console.inc)
+    {"Tips", pageTips, pageAdvanced, LevelStandard},                                                   // 124 (vr_tips.cpp)
+    {"Graphics - Teleporters", pageGraphicsTeleporters, pageGraphics},                                 // 125 (vr_portals.cpp)
+    {"Small Gibs - Per Enemy", pageSmallGibsEnemies, pageSmallGibs, LevelDeveloper},              // 126
+    {"Knockdowns", pageKnockdowns, pageCombat},                                                    // 127
     {"Explosion Debris", pageExplosionDebris, pageParticleSettings},
     {"Fire Particles", pageFireParticles, pageParticleSettings},
     {"Spawn Pickup Weapons", pageSpawnWeapons, pageDebugTests, LevelDeveloper},
@@ -245,8 +234,6 @@ inline constexpr Page pages[] = {
     {"Graphics - Relighting", pageGraphicsRelighting, pageGraphics},
     {"Gore - Limb Gore", pageLimbGore, pageGore},
     {"Gore - Dynamic Blood", pageDynamicBlood, pageGore},
-    {"Ragdolls - Vore", pageRagdollVore, pageRagdolls, LevelDeveloper},
-    {"Ragdolls - Centroid", pageRagdollCentroid, pageRagdolls, LevelDeveloper},
     {"Dawn of the Machine Tests", pageMg3Tests, pageDebugAutomation, LevelDeveloper},
     {"Dawn of the Machine Weapons", pageMg3WeaponTests, pageDebugTests, LevelDeveloper},
     {"Dawn of the Machine Monsters", pageMg3MonsterTests, pageDebugTests, LevelDeveloper},

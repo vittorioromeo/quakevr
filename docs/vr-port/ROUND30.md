@@ -607,3 +607,10 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
   tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
   each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.
+## physclean, 1: ragdoll sliders for each monster, only the mass stays (agent/physclean, 2026-12-31)
+
+- **The player**: nothing plays differently. Ragdoll Settings' fourteen pages, one a monster, are one, Mass, with a slider for each (developer rows).
+- **Gone** (the author: "Yes, keep only the mass"): the start, friction, joint friction, joint stiffness, limits, damping, blast and inherited speed of each
+  monster, 112 settings and 120 lines of `monsters.txt`, all -1 (the general value) since they were made. An old config's line is dropped quietly (`VR_RetiredCvar`).
+- **Kept**: every general `vr_ragdoll_*` setting, read directly now, and `vr_ragdoll_<class>_mass` (`classMass`, `vr_ragdoll_settings.cpp`; AD's monsters as their nearest).
+- **Proof**: 84 deaths with fixed seeds (grunt, knight, ogre, enforcer; shots, falls, fire, cuts, crawls) lie where they did, to the last digit.

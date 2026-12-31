@@ -245,7 +245,7 @@ void restartVr()
     return slider(label, settingByName(cvar), min, max, step, format); // (or a tuning constant: Ragdoll Tool)
 }
 
-// A monster class's own setting (Gibs and Corpses > Ragdolls > Grunt): its leftmost step -1, the global one ("Global");
+// A monster class's own setting (Ragdoll Settings > Mass): its leftmost step -1, the global one ("Global");
 // then from `from` to `max`.
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format)
 {

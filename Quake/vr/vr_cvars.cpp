@@ -1951,6 +1951,23 @@ extern "C" int VR_RetiredCvar(const char* name)
     {
         return 1;
     }
+    // 2026-12-31 (physclean): each monster's own ragdoll settings but the mass (vr_ragdoll_<class>_<key>, all -1: the
+    // general one's value).
+    if (!q_strncasecmp(name, "vr_ragdoll_", 11))
+    {
+        for (const char* monster :
+             {"army", "knight", "ogre", "enforcer", "hknight", "dog", "wizard", "zombie", "demon", "shambler", "gremlin", "mummy", "vore", "centroid"})
+        {
+            for (const char* key :
+                 {"start", "friction", "joint_friction", "joint_stiffness", "limits", "damping", "blast", "inherit"})
+            {
+                if (!q_strcasecmp(name, va("vr_ragdoll_%s_%s", monster, key)))
+                {
+                    return 1;
+                }
+            }
+        }
+    }
     // 2026-11-04 (the migration to 222): the store keys that are gone (their stand-ins with them): a config saved while
     // they were registered still carries their lines; each is dropped whole, its value setting nothing.
     if (qvr::weapons::removedKeyLine(name))
