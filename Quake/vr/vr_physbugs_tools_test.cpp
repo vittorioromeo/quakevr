@@ -1,9 +1,9 @@
 // vr_physbugs_tools_test.cpp -- vr_physbugs_tools_test [<case>] (Misc/quakevr/physbugs_tools_test.sh, any map): the cut
 // limbs' models and the Ragdoll Tool's list, checked by what a player meets. One verdict line ("physbugstools: N
 // passed, M failed"). The cases:
-//   skins   -- a cut limb's skin is uploaded with its triangles' edge texels filled (vr_skin_edge_fill), as its
-//   monster's; caps    -- a limb cut at both ends (a forearm first, then its upper arm) is closed at each end, at that
-//   end; ragtool -- each behaviour of the Ragdoll Tool runs commands and actions that exist.
+//   skins: a cut limb's skin is uploaded with its triangles' edge texels filled (vr_skin_edge_fill), as its monster's;
+//   caps: a limb cut at both ends (a forearm first, then its upper arm) has a cap over each cut, of that cut's corners;
+//   ragtool: each behaviour of the Ragdoll Tool runs commands and actions that exist.
 
 #ifndef QVR_NO_TESTS
 
@@ -64,6 +64,7 @@ struct LimbFile
     za::Vector<int>       row; // each vertex's texel row
     za::Vector<Tri>       tris;
     za::Vector<glm::vec3> at;
+    za::Vector<int>       source; // each vertex's on the monster (-1: a cap's middle)
 };
 
 [[nodiscard]] bool readLimb(const char* name, const ragdoll::Rig& rig, LimbFile& out)
@@ -108,6 +109,7 @@ struct LimbFile
         out.at.pushBack(glm::vec3{file[at], file[at + 1], file[at + 2]} * scale + origin + mid);
     }
     VR_HeapFree(file);
+    out.source = piece.source;
     return known;
 }
 
@@ -216,80 +218,127 @@ void skinsCase(testkit::Tally& tally)
     return middles;
 }
 
-// The cap middle nearest `to`, how far from it.
-[[nodiscard]] int nearestMiddle(const LimbFile& limb, const za::Vector<int>& middles, const glm::vec3& to, float& dist)
+// One of a cut limb's open ends: the limb's corners (the monster's vertices) of the triangles that the cut went through.
+struct Ring
 {
-    int best = -1;
-    dist     = 1e30f;
-    for (const int m : middles)
+    za::Vector<int> corners;
+    glm::vec3       sum{0.f};
+};
+
+[[nodiscard]] bool has(const za::Vector<int>& list, int v)
+{
+    for (const int l : list)
     {
-        const float d = glm::distance(limb.at[static_cast<za::SizeT>(m)], to);
-        if (d < dist)
+        if (l == v)
         {
-            dist = d;
-            best = m;
+            return true;
         }
     }
-    return best;
+    return false;
+}
+
+// The cap that joins exactly `ring`'s corners (its middle's vertex), else -1; `off`: how far that is from their middle.
+[[nodiscard]] int capOf(const LimbFile& limb, const za::Vector<int>& middles, const Ring& ring, float& off)
+{
+    off = 1e3f;
+    for (const int m : middles)
+    {
+        za::Vector<int> joined;
+        bool            own = true;
+        for (const LimbFile::Tri& t : limb.tris)
+        {
+            for (int c = 0; c < 2 && t.v[2] == m; c++)
+            {
+                const int from = limb.source[static_cast<za::SizeT>(t.v[c])];
+                own            = own && has(ring.corners, from);
+                if (!has(joined, from))
+                {
+                    joined.pushBack(from);
+                }
+            }
+        }
+        if (own && joined.size() == ring.corners.size())
+        {
+            off = glm::distance(limb.at[static_cast<za::SizeT>(m)], ring.sum / static_cast<float>(ring.corners.size()));
+            return m;
+        }
+    }
+    return -1;
 }
 
 // The limb of `body` at joint `b` whose own end went first, at joint `end`.
-void capsOf(testkit::Tally& tally, const char* body, const ragdoll::Rig& rig, int b, int end, int skinHeight)
+void capsOf(testkit::Tally& tally, const char* body, const LimbFile& monster, const ragdoll::Rig& rig, int b, int end, int skinHeight)
 {
-    const za::U32 left = ragdoll::limbBones(rig, b) & ~ragdoll::limbBones(rig, end);
+    const za::U32 gone = ragdoll::limbBones(rig, end), left = ragdoll::limbBones(rig, b) & ~gone;
     if (!limbmodel::available(body, b) || !limbmodel::available(body, end) || !limbmodel::available(body, b, left))
     {
         return;
     }
     const char* name = limbmodel::keptName(body, b, left);
-    LimbFile    whole, off, limb;
-    if (!readLimb(limbmodel::keptName(body, b, 0), rig, whole) ||
-        !readLimb(limbmodel::keptName(body, end, 0), rig, off) || !readLimb(name, rig, limb))
+    LimbFile    limb;
+    if (!readLimb(name, rig, limb))
     {
         tally.report(false, testName, va("caps: %s can't be made", name));
         return;
     }
-    const za::Vector<int> wholeEnds = capMiddles(whole, skinHeight), offEnds = capMiddles(off, skinHeight),
-                          ends = capMiddles(limb, skinHeight);
-    if (wholeEnds.size() != 1 || offEnds.size() != 1) // (nothing of the body crosses that joint: an end left open)
+    // Its two ends, off the monster's own triangles: near the body, and where the part that went first was.
+    Ring nearEnd, farEnd;
+    for (const LimbFile::Tri& t : monster.tris)
     {
-        return;
-    }
-    // Its near end is closed where the whole limb's is; its far end where the part that went first was closed, about.
-    const glm::vec3 nearEnd = whole.at[static_cast<za::SizeT>(wholeEnds[0])];
-    const glm::vec3 farEnd  = off.at[static_cast<za::SizeT>(offEnds[0])];
-    const float     length  = glm::distance(nearEnd, farEnd);
-    float           nearOff = 0.f, farOff = 0.f;
-    const int nearMid = nearestMiddle(limb, ends, nearEnd, nearOff), farMid = nearestMiddle(limb, ends, farEnd, farOff);
-    tally.report(nearMid >= 0 && farMid >= 0 && nearMid != farMid && nearOff < 0.5f && farOff < 0.4f * length,
-                 testName,
-                 va("caps: %s (%s without its %s, %.1f units long): %d caps, their middles %.1f units from the near end and "
-                    "%.1f from the far one",
-                    name,
-                    rig.bones[b].name,
-                    rig.bones[end].name,
-                    length,
-                    static_cast<int>(ends.size()),
-                    nearOff,
-                    farOff));
-    // The blood's jet comes from the near end: the one vertex that is on no bone of the monster's is that cap's middle.
-    limbmodel::Piece piece;
-    int              jets = 0, jet = -1;
-    if (derivedModels::limbPiece(name, piece))
-    {
-        for (za::SizeT v = 0; v < piece.source.size(); v++)
+        int on = 0, out = -1;
+        for (const int v : t.v)
         {
-            if (piece.source[v] < 0)
+            const bool own = (left & (1u << rig.vertBone[static_cast<za::SizeT>(v)])) && has(limb.source, v);
+            on += own;
+            out = own ? out : v;
+        }
+        if (on != 2)
+        {
+            continue;
+        }
+        Ring& ring = gone & (1u << rig.vertBone[static_cast<za::SizeT>(out)]) ? farEnd : nearEnd;
+        for (const int v : t.v)
+        {
+            if (v != out && !has(ring.corners, v))
             {
-                jets++;
-                jet = static_cast<int>(v);
+                ring.corners.pushBack(v);
+                ring.sum += monster.at[static_cast<za::SizeT>(v)];
             }
         }
     }
-    const float jetOff = jet >= 0 ? glm::distance(limb.at[static_cast<za::SizeT>(jet)], nearEnd) : 1e3f;
-    tally.report(jets == 1 && jetOff < 0.5f,
+    if (nearEnd.corners.empty() || farEnd.corners.empty()) // (nothing of the body crosses that joint: one end only)
+    {
+        return;
+    }
+    const za::Vector<int> middles = capMiddles(limb, skinHeight);
+    float                 nearOff = 0.f, farOff = 0.f;
+    const int       nearMid = capOf(limb, middles, nearEnd, nearOff), farMid = capOf(limb, middles, farEnd, farOff);
+    constexpr float packed = 0.25f; // (a vertex is a byte an axis)
+    tally.report(middles.size() == 2 && nearMid >= 0 && farMid >= 0 && nearOff < packed && farOff < packed,
                  testName,
-                 va("caps: %s: its blood starts %.1f units from its near end", name, jetOff));
+                 va("caps: %s (%s, no %s): %d caps for 2 cuts%s%s",
+                    name,
+                    rig.bones[b].name,
+                    rig.bones[end].name,
+                    static_cast<int>(middles.size()),
+                    nearMid < 0 || nearOff >= packed ? "; near cut not closed" : "",
+                    farMid < 0 || farOff >= packed ? "; far cut not closed" : ""));
+    // The blood's jet comes from the near end: the one vertex that is on no bone of the monster's is that cap's middle.
+    int jets = 0, jet = -1;
+    for (za::SizeT v = 0; v < limb.source.size(); v++)
+    {
+        if (limb.source[v] < 0)
+        {
+            jets++;
+            jet = static_cast<int>(v);
+        }
+    }
+    const float jetOff = jet >= 0 ? glm::distance(limb.at[static_cast<za::SizeT>(jet)],
+                                                  nearEnd.sum / static_cast<float>(nearEnd.corners.size()))
+                                  : 1e3f;
+    tally.report(jets == 1 && jetOff < packed,
+                 testName,
+                 va("caps: %s: blood %.1f units from its near cut's middle", name, jetOff));
     // A jointed one bends: its far cap goes with the bone it closes.
     const ragdoll::Rig* own = ragdoll::limbRigFor(Mod_ForName(name, false));
     if (own && farMid >= 0)
@@ -297,10 +346,9 @@ void capsOf(testkit::Tally& tally, const char* body, const ragdoll::Rig& rig, in
         const int bone = own->bones[own->vertBone[static_cast<za::SizeT>(farMid)]].source;
         tally.report(bone == rig.bones[end].parent,
                      testName,
-                     va("caps: %s: its far cap moves with its %s, the %s's joint is on its %s",
+                     va("caps: %s: far cap on %s, the cut's on %s",
                         name,
                         rig.bones[bone].name,
-                        rig.bones[end].name,
                         rig.bones[rig.bones[end].parent].name));
     }
 }
@@ -316,13 +364,15 @@ void capsCase(testkit::Tally& tally)
             continue;
         }
         const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(rig->model)));
+        LimbFile    monster;
+        (void)readLimb(body, *rig, monster); // (false: no limb)
         for (int b = 0; b < rig->numBones; b++)
         {
             for (int end = b + 1; end < rig->numBones; end++)
             {
                 if (ragdoll::limbBones(*rig, b) & (1u << end))
                 {
-                    capsOf(tally, body, *rig, b, end, hdr->skinheight);
+                    capsOf(tally, body, monster, *rig, b, end, hdr->skinheight);
                 }
             }
         }

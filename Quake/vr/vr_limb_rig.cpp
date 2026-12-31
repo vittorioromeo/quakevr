@@ -108,10 +108,11 @@ mem::AssetCache<LimbRigs> limbRigs{"limb rigs"};
         }
         if (w.n == 0)
         {
-            const int b = src >= 0 ? to[base.vertBone[static_cast<za::SizeT>(src)]] : 0; // (the cap's middle: the cut bone)
-            w.n       = 1;
-            w.bone[0] = static_cast<za::U8>(b < 0 ? 0 : b);
-            w.w[0]    = 1.f;
+            const int b = src >= 0 ? to[base.vertBone[static_cast<za::SizeT>(src)]]
+                                   : 0; // (its own cut's cap's middle: the cut bone)
+            w.n         = 1;
+            w.bone[0]   = static_cast<za::U8>(b < 0 ? 0 : b);
+            w.w[0]      = 1.f;
         }
         rig.vertBone[v] = w.bone[0];
     }
