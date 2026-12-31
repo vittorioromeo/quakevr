@@ -80,12 +80,9 @@ void dw_powerup_touch ()
 	game::self ().set (&qfields::model, game::Str {});
 	if (G->deathmatch != 0.0f)
 	{
-		game::self ().set (&qfields::mdl, E (G->self)->model);
 		game::self ().set (&qfields::nextthink, G->time + 60.0f);
 		game::self ().set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
-	G->activator = G->other;
-	qc::SUB_UseTargets ();
 }
 
 // dwell/dw_items.qc:54

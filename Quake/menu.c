@@ -470,11 +470,6 @@ void M_DrawSubpic (int x, int y, qpic_t *pic, int left, int top, int width, int 
 	Draw_SubPic (x, y, width, height, pic, s1, t1, s2, t2, NULL, 1.f);
 }
 
-void M_DrawTransPicTranslate (int x, int y, qpic_t *pic, int top, int bottom) //johnfitz -- more parameters
-{
-	Draw_TransPicTranslate (x, y, pic, top, bottom); //johnfitz -- simplified becuase centering is handled elsewhere
-}
-
 // QVR BEGIN: a piece of the text box, or its upscaled copy (vr_fontstyle.cpp; Menu > Fonts)
 static qpic_t *M_BoxPic (const char *name)
 {

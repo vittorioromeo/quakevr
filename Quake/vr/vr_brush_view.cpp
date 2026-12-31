@@ -4,7 +4,6 @@
 #include "vr_geom.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_render.h"
-#include "cvars/vr_cvars_debug.hpp"
 #include "client.h"
 #include "glquake.h"
 #include "vr_engine_render.hpp"
@@ -125,59 +124,8 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
 }
 
 } // namespace qvr::brushes
-namespace
-{
-// Whether lo..hi meets a leaf `vis` holds (the world's BSP walked over the box).
-[[nodiscard]] bool boxInVis(const mnode_t* node, float* lo, float* hi, const byte* vis)
-{
-    while (node->contents >= 0)
-    {
-        const int side = BoxOnPlaneSide(lo, hi, const_cast<mplane_t*>(node->plane));
-        if (side == 3 && boxInVis(node->children[0], lo, hi, vis))
-        {
-            return true;
-        }
-        node = node->children[side == 1 ? 0 : 1];
-    }
-    const int leaf = static_cast<int>(reinterpret_cast<const mleaf_t*>(node) - cl.worldmodel->leafs) - 1;
-    return leaf >= 0 && (vis[leaf >> 3] & (1 << (leaf & 7))) != 0;
-}
-} // namespace
 
-extern "C" int VR_GroupDrawSkip(const entity_t* e, int stage)
+extern "C" qboolean VR_IsBrushGroup(const entity_t* e)
 {
-    const int bits = static_cast<int>(qvr::vr_debug_group_draw.value);
-    // (questbugs) Under the ES profile the groups stay out of the depth pre-pass: their shading pass writes the same
-    // depth (opaque, depth test and writes on), so the image is the same; his destroyed e1m1 on the Quest 3 went from
-    // 31.5 to 18.1 ms of GPU a frame (31 -> 53 fps; half the groups left out of both passes cost the same as all:
-    // the groups' cost there is the pre-pass's, not their triangles'). 32: in the pre-pass as before (the A/B).
-    const bool es = qvk_device()->tiler || VR_Android();
-    if ((bits == 0 && !es) || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
-    {
-        return 0;
-    }
-    if (stage == 1)
-    {
-        return (bits & 1) != 0 || (es && (bits & 32) == 0) ? 1 : 0;
-    }
-    if (stage == 2)
-    {
-        return (bits & 8) != 0 ? 1 : 0;
-    }
-    if ((bits & 4) != 0 && ((e - cl_entities) & 1) != 0)
-    {
-        return 1;
-    }
-    const byte* vis = R_ViewVis();
-    if ((bits & 2) != 0 && vis)
-    {
-        float lo[3], hi[3];
-        for (int i = 0; i < 3; ++i)
-        {
-            lo[i] = e->origin[i] + e->model->mins[i];
-            hi[i] = e->origin[i] + e->model->maxs[i];
-        }
-        return boxInVis(cl.worldmodel->nodes, lo, hi, vis) ? 0 : 1;
-    }
-    return 0;
+    return e && e->model && qvr::brushes::isGroup(e->model);
 }

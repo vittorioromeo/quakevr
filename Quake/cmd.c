@@ -283,8 +283,6 @@ Cbuf_Execute
 Spike: reworked 'wait' for renderer/server rate independance
 ============
 */
-int cbuf_executing; // QVR: Cbuf_Execute's depth: a config's commands running (GL_WorldLiteCheck waits for their end; Host_Frame's abort resets it)
-
 void Cbuf_Execute (void)
 {
 	int		i, len; // QVR: len
@@ -295,7 +293,6 @@ void Cbuf_Execute (void)
 	const host_local_t *seats = Host_LocalClient (); // QVR: none on dedicated
 	int		caller = seats ? seats->current () : 0; // QVR: splitscreen: current again after (cbuf_headseat)
 
-	cbuf_executing++; // QVR
 	while (cmd_text.cursize > cbuf_start && !cmd_wait) // QVR: from the read position (cbuf_start)
 	{
 		if (seats) seats->selectSeat (cbuf_headseat); // QVR: splitscreen: each line as the seat that queued it (a nested run may have left another current)
@@ -351,7 +348,6 @@ void Cbuf_Execute (void)
 		// QVR END
 	}
 	// QVR BEGIN: the buffer read from cbuf_start, emptied once all of it ran
-	cbuf_executing--; // QVR
 	if (cbuf_start >= cmd_text.cursize) // QVR: all of it run
 	{
 		cmd_text.cursize = cbuf_start = 0;

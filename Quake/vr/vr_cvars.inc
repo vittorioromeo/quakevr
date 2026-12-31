@@ -440,6 +440,13 @@ QVR_CVAR(vr_mp_respawn_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_ammo_delay, "30", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_respawn_health, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_health_delay, "30", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_armor, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_armor_delay, "30", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_mega, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_quad, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_pent, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_powerups, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_powerup_delay, "120", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_keep_weapons, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_keep_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_min_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
@@ -896,23 +903,10 @@ QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)
 QVR_CVAR(vr_alias_prepass_world, "1", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 0, kept across starts
 // qlrz, a probe: 0 disables sample shading. With MSAA and 1, vid_fsaamode sets the minimum shading fraction.
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
-// Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
-// eye's scene? n > 0: at point n (1 after the clear, 2 after the lenses' hidden area, 3 after the opaque world and
-// models, 4 after the sky, 5 at the scene's end) two opaque quads over the middle quarter of the eye, a near one
-// (magenta) then one behind it (green): every pixel of the second is one LRZ can kill (ovrgpuprofiler -t, "LRZ Pixels
-// Killed"). n < 0: at point -n one quad far behind the scene (hidden: the picture kept): killed where the scene's own
-// draws wrote LRZ. 0 off.
-QVR_CVAR(vr_debug_lrz_probe, "0", CVAR_NONE)
-// questperf2: bisecting what ends the Quest's LRZ in the opaque entity pass. The opaque pass's alias batches (not the
-// shadow maps', the translucent ones or the outlines) are numbered from 0 in each eye's scene: only those from
-// vr_debug_alias_first, vr_debug_alias_count of them (-1: all) are drawn (their set-up still runs);
-// vr_debug_lrz_probe 8 draws the probe's quad pair right after batch vr_debug_alias_probe_at. 6 and 7 are the points
-// after your own models drawn first and after the world and brush models. vr_debug_alias_lrz (bits) changes the opaque
-// batches' state: 2 no clip distance, 4 shaded by the depth-only program, 8 none of the extra buffers and textures
-// bound, 16 no depth pre-pass, 32 no motion-vector draw buffers.
-QVR_CVAR(vr_debug_alias_first, "0", CVAR_NONE)
-QVR_CVAR(vr_debug_alias_count, "-1", CVAR_NONE)
-QVR_CVAR(vr_debug_alias_probe_at, "0", CVAR_NONE)
+// questperf2, a probe: the state of the opaque entity pass's alias batches changed (bits; not the shadow maps', the
+// translucent ones or the outlines): 2 no clip distance, 4 shaded by the depth-only program, 16 no depth pre-pass, 32 no
+// motion-vector draw buffers, 64 drawn a second time with every pixel failing the depth test (the geometry's cost again,
+// nothing shaded).
 QVR_CVAR(vr_debug_alias_lrz, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_hide_models, "", CVAR_NONE)   // alias models whose name holds any of these comma-separated parts are not drawn in the eyes (vr_render.cpp VR_AliasDebugHidden; questperf)
 QVR_CVAR(vr_gl_passes, "0", CVAR_NONE)            // 1: the next frame's render passes and alias batches listed in the console (vr_profile_client.cpp; back to 0 after)
@@ -2559,12 +2553,6 @@ QVR_CVAR(vr_models_lean_flat, "0", CVAR_ARCHIVE)
 // per-pixel lights' loop (vr_render.cpp goreFlat). Only with Quake's lights and no dynamic occlusion or shadowed lights.
 // Not in Standalone: -1.2 / -2.5 / -0.8 ms on the Quest 3 up close, the plates flatter and brighter (ROUND26 questspikes6).
 QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
-// questspikes5 (debug, Debug > Profiling and Memory): what the armour costs, by kind, in the opaque pass (a mask): 1 the
-// armed humanoids' plates ("<model>#armor") not drawn, 2 the joints' leather ("#bridge") not drawn, 4 the beasts' pieces
-// (vrbarmor_*) not drawn, 8 every armour batch drawn by the depth-only program, 16 every other model's batch drawn by it,
-// 32 the joints' leather culled as the plates are (one-sided: its laps may show holes), 64 every armour batch drawn a
-// second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
-QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
 QVR_CVAR(vr_weapon_reflections_strength, "1", CVAR_ARCHIVE)   // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)
@@ -2633,11 +2621,6 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // extreme). A rule: a remote client replays the host's carves with the host's mode (his own value kept and put back
 // as he leaves).
 QVR_CVAR(vr_geomod, "1", CVAR_ARCHIVE | QVR_RULE)
-// questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
-// what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
-// other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES
-// profile) the groups in the depth pre-pass as before questbugs (they are left out of it there)
-QVR_CVAR(vr_debug_group_draw, "0", CVAR_NONE)
 // The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"), under vr_geomod: every
 // T_RadiusDamage blast next to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough
 // crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush
@@ -2763,11 +2746,6 @@ QVR_CVAR(vr_particle_max_screen, "0.15", CVAR_ARCHIVE) // the largest a particle
 QVR_CVAR(vr_debug_particle_waste, "0", CVAR_NONE) // debug: count the particles' shaded fragments that show nothing (vr_particle_waste_report); slows the draw
 QVR_CVAR(vr_debug_particle_waste_alpha, "0.02", CVAR_NONE) // debug: a fragment fainter than this (its largest premultiplied channel) counts as nearly transparent
 QVR_CVAR(vr_debug_particle_waste_big, "0.05", CVAR_NONE) // debug: a particle whose quad covers this fraction of the view or more is counted as big
-QVR_CVAR(vr_particle_saturate, "1", CVAR_ARCHIVE) // particles composited in reverse order ("under") into a target of their own, the pixels already opaque skipped by the earlier ones, then blended over the scene: the same image, less fill (0: each blended into the scene in turn)
-QVR_CVAR(vr_particle_saturate_batches, "8", CVAR_NONE) // tests: front-to-back batches (opaque pixels marked between them)
-QVR_CVAR(vr_particle_saturate_cover, "10", CVAR_NONE) // tests: from how many views of particles (their squares clipped to the screen, not what the scene hides) they are composited in reverse order (0: always)
-QVR_CVAR(vr_particle_saturate_growth, "1", CVAR_NONE) // tests: each batch this many times the one before (1: all the same size)
-QVR_CVAR(vr_particle_saturate_opacity, "0.999", CVAR_NONE) // tests: a pixel this opaque skips the particles behind it (1: none skipped)
 QVR_CVAR(vr_particle_retro_halfres, "1", CVAR_ARCHIVE) // half resolution for heavy retro particles (blended in by depth: vr_particle_halfres_upsample); softer edges; 0: always full size
 QVR_CVAR(vr_particle_retro_min_blocks, "6", CVAR_ARCHIVE) // retro particles (vr_retro_particles): at least this many blocks across a particle's texture, whatever its size in the world (0: the world-unit grid alone: a drop smaller than a block is one flat square, big near the eye)
 QVR_CVAR(vr_particle_retro_halfres_pixels, "0", CVAR_ARCHIVE) // minimum projected half-size for the retro half-resolution pass; smaller particles stay crisp but draw over the larger ones (0: all, in their order)
@@ -2777,7 +2755,6 @@ QVR_CVAR(vr_entity_shadows, "1", CVAR_ARCHIVE)        // blob shadows under mons
 // Dynamic ambient occlusion (vr_ao.cpp): what moves darkens the baked light round it.
 QVR_CVAR(vr_ao_dynamic, "1.5", CVAR_ARCHIVE)            // ellipsoids round monsters, items, gibs and your body: strength (0 off .. 2)
 QVR_CVAR(vr_ao_jobs, "1", CVAR_NONE)                    // the frame's occluder candidates gathered on the job threads (each visible model's shape; the hooks that write as they go, your body, armour, reacting, brains, flames, on the main thread after; the same occluders, vr_ao_hash); 0 all on the main thread (before)
-QVR_CVAR(vr_alias_jobs, "0", CVAR_NONE)                 // aliaspool: parts of the alias models' set-up (light direction, light grid reading; aliaspool2: the transform, its frame and move lerps and matrix) run ahead on the job threads, taken where the same (vr_alias_rows_hash equal); 2 also worked out on the main thread and compared; 0 all on the main thread (before)
 QVR_CVAR(vr_ao_dynamic_range, "4", CVAR_ARCHIVE)    // how far their darkening reaches, in their radii (1.25 .. 5)
 QVR_CVAR(vr_ao_brush, "1", CVAR_ARCHIVE)              // boxes round doors, lifts, platforms and the item boxes: strength (0 off .. 2)
 QVR_CVAR(vr_ao_models, "1.5", CVAR_ARCHIVE)             // models' own occlusion, baked per vertex as they load (armpits, under guns): strength (0 off .. 2)
@@ -2871,7 +2848,6 @@ QVR_CVAR(vr_permdecal_density, "0.5", CVAR_ARCHIVE)  // the baked layer's units 
 QVR_CVAR(vr_permdecal_show, "0", CVAR_NONE)           // debug: the baked layer's pages drawn unlit and green, the marks on them (vr_permdecals.cpp)
 QVR_CVAR(vr_permdecal_atlas, "4096", CVAR_ARCHIVE)   // the baked layer's atlas, texels a side of each of its layers (1024-8192; 4096: 16384 pages of 30 x 30 texels a layer, 85 MB with its mips; made again, what was baked baked again, when changed)
 QVR_CVAR(vr_permdecal_atlas_max, "512", CVAR_ARCHIVE) // the baked layer's atlas grows a layer at a time when full, up to this many MB (at 4096: 85 a layer, 6 layers, 98304 pages: 70% of all of e1m1's faces' at 0.5 units a texel); full at that, the page baked least recently gives its slot up (its marks lost)
-QVR_CVAR(vr_permdecal_table_ring, "1", CVAR_NONE)  // the baked layer's page table written to a ring of 3 buffers, the frame's changes as one range into the one the GPU no longer reads (1), or changed in place in the one it reads (0, as before: the Quest's driver waited on it in big fights); the same look
 QVR_CVAR(vr_permdecal_bake_max, "1024", CVAR_NONE)   // pages (30 x 30 texels each) the settled marks bake into a frame at most; the rest stay live for the next frames (marks pushed out of the live ring and those on doors bake at once)
 QVR_CVAR(vr_gib_blood, "1", CVAR_ARCHIVE)              // gibs and heads bleed: Quake VR's blood trail, drops on the floor, splats where they hit (0: Quake's trail)
 QVR_CVAR(vr_gib_blood_trail, "1.5", CVAR_ARCHIVE)        // how dense their trail of blood and drops is (0 none)
@@ -4511,7 +4487,7 @@ QVR_CVAR(vr_test_hit_damage, "8", CVAR_NONE)          // ... the shot's damage (
 QVR_CVAR(vr_test_hit_watch, "0", CVAR_NONE)           // ... s: the monster struck watched each server frame that long after (`hitwatch:` lines: frame, place, health, enemy, attack state)
 QVR_CVAR(vr_test_hit_calm, "0", CVAR_NONE)            // ... 1: the flinch alone (no pain frames, nobody's blow: it doesn't turn on you; screenshots)
 QVR_CVAR(vr_test_hit_all, "0", CVAR_NONE)             // ... 1: every live monster struck so at once (the cost tests)
-// Per monster class (vr_ragdoll_<monster>_<key>): quakevr/data/monsters.txt's ragdoll_<key> (vr_monsterdata.inc).
+// Per monster class, the mass alone (vr_ragdoll_<monster>_mass): quakevr/data/monsters.txt's ragdoll_mass (vr_monsterdata.inc).
 QVR_CVAR(vr_parry, "1", CVAR_ARCHIVE | QVR_RULE)                 // parry monsters' melee blows with a weapon held level across in front of you
 QVR_CVAR(vr_parry_stagger, "0.8", CVAR_ARCHIVE | QVR_RULE)      // seconds before a parried monster can recover (clamped to 0.1..3; 0.35 before config 89)
 QVR_CVAR(vr_parry_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE)        // a parried humanoid (its monster group's Ragdoll Triggers on) staggers back as an active ragdoll for Parry Stagger, never down on level ground (stairs, a ledge, a slope: it may go down); 0: its pain pose's stagger (QC vr_kdtrig.qc VR_Parry_Ragdoll)

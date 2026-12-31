@@ -373,10 +373,6 @@ za::Vector<Item> pageDebugViews()
                   "leather's end rings on the plates' rows (and with one part worn alone), the skin between kept under it "
                   "(the console; ends on 'agarmor bridge check: N passed, M failed'). vr_agarmor_bridge_stats prints "
                   "its cost per frame since last asked."),
-        command("Time the Elbow and Knee Leather", "vr_agarmor_bridge_bench")
-            .help("vr_agarmor_bridge_bench [n]: the leather of each armoured body drawn now made n times (200) the fast "
-                  "way and the old way (r_perf_off 524288): the time a body each way, and how many bodies' matrices "
-                  "differ between the two (should be 0), in the console."),
         command("Check the Armour's Fit", "vr_agarmor_check")
             .help("vr_agarmor_check [model] [random poses]: the armour shells made twice (alike), closed, then measured on "
                   "the authored rig's rest pose, every joint near them swept and 200 random poses: body vertices inside "
@@ -1014,19 +1010,6 @@ za::Vector<Item> pageDebugProfiling()
         command("List the Frame's Render Passes", "vr_gl_passes 1")
             .help("vr_gl_passes 1: the next frame's render passes in the console, in order, each with the draws made "
                   "into it and the profiler's scope at its begin, and its alias batches (r_passlist: each pass's targets)."),
-        command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
-            .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
-                  "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
-                  "green one behind it that a tiler's early depth rejection kills whole (ovrgpuprofiler -t: LRZ Pixels "
-                  "Killed). It covers the middle of the view while on."),
-        command("LRZ Probe: Behind the Scene", "vr_debug_lrz_probe -5")
-            .help("vr_debug_lrz_probe -n: at point n one quad far behind the scene (the picture kept): killed where the "
-                  "scene's own draws wrote the low-resolution depth."),
-        command("LRZ Probe: After the World", "vr_debug_lrz_probe 7")
-            .help("vr_debug_lrz_probe 7 / 8: the quads after the world and brush models, or after opaque model batch "
-                  "vr_debug_alias_probe_at (vr_debug_alias_first and _count draw only "
-                  "some batches; vr_debug_alias_lrz changes their state: questperf2)."),
-        command("LRZ Probe: Off", "vr_debug_lrz_probe 0").help("vr_debug_lrz_probe 0: no probe quads."),
         command("Hide Gibs, Heads and Limbs", "vr_debug_hide_models \"gib,h_,#limb\"")
             .help("vr_debug_hide_models <parts>: alias models whose name holds any of the comma-separated parts are not "
                   "drawn in the eyes (gib, h_ and #limb: the gore). A cost found by leaving things out (the Quest's GPU "
@@ -1059,7 +1042,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_gl_quake_dlights),
         row(opt::vr_gl_world_dlmap),
         row(opt::vr_gl_world_dlmap_coalesce),
-        row(opt::vr_permdecal_table_ring),
         command("Verify Dynamic Lightmap Uploads", "vr_gl_world_dlmap_verify")
             .help("vr_gl_world_dlmap_verify: the dynamic light texture read back and compared with the copy its uploads "
                   "are sent from: 'same', or how many texels differ (an upload left out or misplaced)."),
@@ -1238,7 +1220,6 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
         row(opt::vr_debug_head_height),
-        row(opt::vr_debug_armour),
         command("Monsters Up Close", "vr_debug_closeup 28 -24 28 10 34 -6 26 -6")
             .help("vr_debug_closeup: the four live monsters nearest you put along your view's forward, 26 to 34 units "
                   "ahead (questspikes4's up-close scene: three grunts and an ogre, Head Pitch 35, Head Height 1.0)."),
@@ -1261,7 +1242,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Posed Box And Light Direction Info", "r_alias_posed_box_info; vr_model_light_dir_info")
             .help("r_alias_posed_box_info, vr_model_light_dir_info: since the last time, the ragdolls' and armour's boxes "
                   "kept while their bones held still against those made, and the models' light directions kept while "
-                  "they and the doors held still against those traced (r_perf_off 32768 / 65536: the kept ones made "
+                  "they and the doors held still against those traced (r_perf_off 131072: the kept directions traced "
                   "again and compared: those that differ should be 0), in the console."),
         command("Model Mesh Pools Info", "r_alias_pool_info")
             .help("r_alias_pool_info: the shared buffers that hold the models' vertices and indices (r_alias_pool 1, so that "
@@ -1326,13 +1307,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_tex_upload_check: every 2D texture's levels read back from the GPU and hashed, with their count "
                   "(console): two loads of the same map must give the same sum."),
         header("Particles' Fill"),
-        toggle("Skip Hidden Particles", vr_particle_saturate)
-            .help("vr_particle_saturate: in dense effects the particles are composited in reverse order into a layer of "
-                  "their own, and where it is already opaque the ones under it are skipped (the same image within a "
-                  "level of rounding). Off: each blended into the scene in turn, to compare with GPU Timing on."),
-        row(opt::vr_particle_saturate_cover),
-        row(opt::vr_particle_saturate_batches),
-        row(opt::vr_particle_saturate_opacity),
         row(opt::vr_debug_particle_waste),
         command("Blood by Emitter", "vr_blood_emitters")
             .help("vr_blood_emitters: the blood particles each emitter made since the last reset (hit blood, trails, "
@@ -1464,14 +1438,9 @@ za::Vector<Item> pageDebugProfiling()
         command("Ambient Occlusion: Occluders' Hash", "vr_ao_hash")
             .help("vr_ao_hash: the chosen occluders' hash over the frames since the last (compare it with Occluders on "
                   "Job Threads off: the same)."),
-        cycle("Models: Set-up on Job Threads", vr_alias_jobs, {{0.f, "Off"}, {1.f, "On"}, {2.f, "On, Checked"}})
-            .help("vr_alias_jobs: each animated model's light direction, light grid reading and transform (its frame "
-                  "and move lerps, its matrix) worked out ahead on the job threads, then taken as the main thread sets the models up (the same rows: Models' Rows Hash); "
-                  "Checked: worked out again on the main thread and compared (the counts in Models' Rows Hash); off: "
-                  "all on the main thread, as before."),
         command("Models' Rows Hash", "vr_alias_rows_hash")
             .help("vr_alias_rows_hash: the first call starts hashing the animated models' instance rows; each next one "
-                  "prints their hash since the last, the lists set up ahead and the parts taken (and checked)."),
+                  "prints their hash since the last."),
         command("Armed Humanoids: Poses Made Again", "vr_agarms_pool_check")
             .help("vr_agarms_pool_check: for 72 frames each armed humanoid's bones as the job threads laid them are made "
                   "again alone and compared byte for byte; prints how many differ (none should)."),

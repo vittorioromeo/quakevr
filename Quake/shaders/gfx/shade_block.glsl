@@ -48,7 +48,6 @@ QVR_BLOCK
 	int Pull;
 	int Pass;           // ParticlePass: 0 all, 1 the small ones only, 2 the large ones only
 	float PixelScale;   // the scene target's pixels across a unit at distance 1
-	int Reverse;        // drawn in reverse order: the records' count (0: in their order)
 	float LargePixels;  // large: half across at least this many of them
 	float WasteBig;     // vr_debug_particle_waste_big: big from this part of the view
 #endif

@@ -1,18 +1,16 @@
-"""temporal_check.py -- temporal AA's images, held against the reference's (agent/vkref) number by number, not by the finished picture.
+"""temporal_check.py -- temporal AA's images on the Quest's path (-vkmobile) held against the PC's number by number, not by the finished picture.
 
-  python Misc/quakevr/vulkan/temporal_check.py [--flat] [--files LIST] [--mobile] [--compare-only] [--reference-only | --port-only]
-                                               [--only REGEX of the moments] [--pixels 0.001] [--off 0.0005]
+  python Misc/quakevr/vulkan/temporal_check.py [--flat] [--compare-only] [--only REGEX of the moments] [--pixels 0.001] [--off 0.0005]
 
 The same game on both sides, a mock headset (or --flat, the window), stopped at the moments below; at each, vr_dump writes the motion image,
 the histories with their depths and the reactive mask of both. Held to:
   motion      every texel whose stamp is this frame's on both sides: the vector equal to --pixels (1/1000) of a pixel, its depth to 1e-6. Not
               more than --off of the texels may be past that or stamped on one side alone (a triangle's edge that falls on the next pixel), and nothing past 10 times that. Counted apart
-              (--moved): texels of a triangle whose own depth differs, a vertex that the two compilers' roundings put elsewhere.
+              (--moved): texels of a triangle whose own depth differs, a vertex that the two forms' roundings put elsewhere.
   histories   the one written last: colours equal to 3% (+0.01) but for --history-off of the texels, the depths to 0.1%.
-  SpaceWarp   the test's images (vr_spacewarp_test): motion and depth as a runtime gets them, in OpenGL's signs.
+  SpaceWarp   the test's images (vr_spacewarp_test): motion and depth as a runtime gets them, in OpenGL's signs (what OpenXR asks for).
   moments     the first frame, a frame after a cut, a setting, a size and a map have no history: there the history is the scene itself on
               both sides, which the comparison sees as the texels' equality.
---files: the reference's mask (vr_ref.cpp): the files that may draw there; by default this tree's Quake/ported.txt.
 Last line "temporal: OK" (exit 0) or "temporal: FAILED" (exit 1). One and a half minutes. Dumps: --out (default scratch/temporal).
 """
 import argparse
@@ -49,7 +47,7 @@ MOMENTS = [
     ("again", "{taa} 0;wait4;{taa} 1;wait1"),
     ("spacewarp", "vr_spacewarp_test 1;vr_mock_hand main 0.05 1.45 -0.35;wait12;{look} 0 14;{lag}"), # (the held gun up, the head turning)
     ("map", "vr_spacewarp_test 0;map e1m1;wait30"),
-    ("map_turn", "{look} {left};{lag}"), # (not a walk: the reference's own place after one differs from run to run)
+    ("map_turn", "{look} {left};{lag}"), # (not a walk: the place after one differs from run to run)
 ]
 
 
@@ -59,7 +57,7 @@ def moments(args):
     return [m for m in MOMENTS if not (args.flat and m[0].startswith(("map", "spacewarp")))]
 
 
-def script(args, out, folder, reference):
+def script(args, out, folder):
     """The game's commands; a moment's dumps are a .cfg of `folder` (a lane's quakevr/): the command line holds only so much."""
     words = dict(taa="vr_flat_taa", lag="wait1", look="setpos 0 -288 25", left="0 92 0", right="0 90 0", up="-2 90 0", down="0 90 0", turn="0 97 0",
                  scale="vr_flat_render_scale") if args.flat else \
@@ -75,8 +73,7 @@ def script(args, out, folder, reference):
             dumps.append("vr_dump image taa_history#%d 0 %s/%s_history%d.bin" % (i, out, name, i))
             dumps.append("vr_dump image taa_history_depth#%d 0 %s/%s_depth%d.bin" % (i, out, name, i))
         # TAA no longer materializes the mask. Read exactly the stencil its resolve uses (FIRST disables MSAA).
-        source = "taa_reactive_mask" if reference else "scene_depth/stencil:stencil"
-        dumps.append("vr_dump image %s 0 %s/%s_mask.bin" % (source, out, name))
+        dumps.append("vr_dump image scene_depth/stencil:stencil 0 %s/%s_mask.bin" % (out, name))
         if name == "spacewarp":
             dumps += ["vr_dump image vr_spacewarp_test_motion 0 %s/sw_motion.bin" % out, "vr_dump image vr_spacewarp_test_depth 0 %s/sw_depth.bin" % out]
         with open("%s/temporal_%s.cfg" % (folder, name), "w") as f:
@@ -84,18 +81,15 @@ def script(args, out, folder, reference):
     return ";".join(s + ["echo GOLDEN_DONE", "toggleconsole", "quit"])
 
 
-def run(tree, lane, args, out):
+def run(mobile, lane, args, out):
     os.makedirs(out, exist_ok=True)
-    # The reference executable predates changes to vrtesthall. Both renderers must see the same geometry.
-    golden.prepare_lane(tree, "qbase", lane, data_tree=os.path.basename(TREE) if tree == "vkref" else None)
+    tree = os.path.basename(TREE)
+    golden.prepare_lane(tree, "qbase", lane)
     env = dict({"SLOTS": "6"}, **os.environ)
     env["QVR_LANE"] = str(lane)
     extra = ["-flatscreenmode -noudp"] if args.flat else []
-    if tree == "vkref":
-        env["QVR_REF_FILES"] = ";".join("@" + os.path.abspath(f).replace("\\", "/") if f.endswith(".txt") else f for f in args.files)
-    else:
-        extra += ["-vkrecordpipelines %s/pipelines.txt" % out] + (["-vkmobile"] if args.mobile else [])
-    r = subprocess.run([golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Base", "qbase", "-Script", script(args, out, "%s/bases/%s/qbase.lane%d/quakevr" % (golden.KIT, tree, lane), tree == "vkref"), "-Timeout", "240", "-QuitOn", "GOLDEN_DONE",
+    extra += ["-vkrecordpipelines %s/pipelines.txt" % out] + (["-vkmobile"] if mobile else [])
+    r = subprocess.run([golden.BASH, golden.KIT + "/run.sh", tree, "-Draw", "-Base", "qbase", "-Script", script(args, out, "%s/bases/%s/qbase.lane%d/quakevr" % (golden.KIT, tree, lane)), "-Timeout", "240", "-QuitOn", "GOLDEN_DONE",
                         "-Filter", r"vr_dump|TEMPORAL|exit|rror|FAIL"] + (["-ExtraArgs", " ".join(extra)] if extra else []),
                        env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     with open(out + "/log.txt", "w", encoding="utf-8") as f:
@@ -132,9 +126,6 @@ def compare(args, port, ref):
         nonlocal bad
         bad += not ok
         print("%s %s" % ("ok  " if ok else "FAIL", text))
-    # Runs before the fused resolve dumped an R8 mask. DLSS can still have an R8 allocation.
-    with open(port + "/log.txt", encoding="utf-8") as log:
-        raw = '"scene_depth/stencil:stencil"' in log.read()
     ways = {}
     for name, _ in moments(args):
         if args.only and not re.search(args.only, name):
@@ -142,7 +133,7 @@ def compare(args, port, ref):
         here, there = shapes("%s/%s.txt" % (port, name)), shapes("%s/%s.txt" % (ref, name))
         for k in ("taa history", "taa history depth"):
             if set(here.get(k, [])) != set(there.get(k, [])):
-                say(False, "%s: %s is %s, the reference's %s" % (name, k, here.get(k), there.get(k)))
+                say(False, "%s: %s is %s, the PC's %s" % (name, k, here.get(k), there.get(k)))
         # Both use one motion image. Older captures had one per eye, so keep comparing their latest stamp.
         # (the window's view at a smaller scale: the port's images of the scene's size, the view their corner)
         size = there["taa motion"][0]
@@ -189,12 +180,9 @@ def compare(args, port, ref):
             say(finite and wrong.mean() <= args.history_off and deep.mean() <= args.history_off,
                 "%-10s history %d: colours off %.4f%% (mean %.5f), depth off %.4f%%%s" % (
                     name, i, 100 * wrong.mean(), np.abs(a - b).mean(), 100 * deep.mean(), "" if finite else ", NOT FINITE"))
-        a = load("%s/%s_mask.bin" % (port, name), here["scene depth/stencil" if raw else "taa reactive mask"][0], 1, "u1")
-        if raw and a is not None:
-            a = ((a & 6) != 0).astype(np.uint8) * 255
-        b = load("%s/%s_mask.bin" % (ref, name), there["taa reactive mask"][0], 1, "u1")
-        if a is not None and b is not None and a.shape[0] >= b.shape[0] and a.shape[1] >= b.shape[1]:
-            a = a[:b.shape[0], :b.shape[1]]
+        a, b = (load("%s/%s_mask.bin" % (x, name), had["scene depth/stencil"][0], 1, "u1") for x, had in ((port, here), (ref, there)))
+        if a is not None and b is not None and a.shape == b.shape:
+            a, b = (a & 6) != 0, (b & 6) != 0
             say((a != b).mean() <= args.off, "%-10s mask: %d reactive, %d off" % (name, (b > 0).sum(), (a != b).sum()))
         else:
             say(False, "%s mask: of another size" % name)
@@ -212,36 +200,28 @@ def compare(args, port, ref):
     for name, axis, sign in (("left", 0, -1), ("right", 0, 1), ("up", 1, 1), ("down", 1, -1)):
         if name in ways:
             px, py, rx, ry = ways[name]
-            say([px, py][axis] * sign > 1 and [rx, ry][axis] * sign > 1, "looking %-5s: the models were at %+.2f %+.2f px, the reference's at %+.2f %+.2f" % (name, px, py, rx, ry))
+            say([px, py][axis] * sign > 1 and [rx, ry][axis] * sign > 1, "looking %-5s: the models were at %+.2f %+.2f px, the PC's at %+.2f %+.2f" % (name, px, py, rx, ry))
     return bad
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--flat", action="store_true")
-    p.add_argument("--mobile", action="store_true", help="the port as the weakest Quest (-vkmobile)")
-    p.add_argument("--files", nargs="*", default=[TREE + "/Quake/ported.txt"])
     p.add_argument("--only", default="")
     p.add_argument("--pixels", type=float, default=0.001)
     p.add_argument("--off", type=float, default=0.0005)
     p.add_argument("--moved", type=float, default=0.002)
     p.add_argument("--history-off", type=float, default=0.002)
     p.add_argument("--compare-only", action="store_true")
-    p.add_argument("--port-only", action="store_true")
-    p.add_argument("--reference-only", action="store_true")
     p.add_argument("--out", default=TREE + "/scratch/temporal")
     p.add_argument("--lane", type=int, default=156)
     args = p.parse_args()
     form = "flat" if args.flat else "eyes"
-    port, ref = "%s/%s_port%s" % (args.out, form, "_mobile" if args.mobile else ""), "%s/%s_ref" % (args.out, form)
+    port, ref = "%s/%s_mobile" % (args.out, form), "%s/%s_pc" % (args.out, form)
     if not args.compare_only:
         with ThreadPoolExecutor(2) as pool:
-            jobs = [] if args.reference_only else [pool.submit(run, os.path.basename(TREE), args.lane, args, port)]
-            jobs += [] if args.port_only else [pool.submit(run, "vkref", args.lane + 50000, args, ref)]
-            for j in jobs:
+            for j in [pool.submit(run, True, args.lane, args, port), pool.submit(run, False, args.lane + 1, args, ref)]:
                 j.result()
-    if args.port_only and not os.path.exists(ref) or args.reference_only and not os.path.exists(port):
-        return 0
     bad = compare(args, port, ref)
     print("temporal: %s" % ("FAILED (%d)" % bad if bad else "OK"))
     return bool(bad)

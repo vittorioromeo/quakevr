@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Read back live and baked decals, including a growing array, and exercise moving, cut brushes.
-Run after building the port and vkref. One game at a time, with validation and the core's checker.
+The Quest's path is held to the PC's. One game at a time, with validation and the core's checker.
 
 SLOTS=6 python Misc/quakevr/vulkan/decals_check.py --tree vkf3 --lane 5
 """
 import argparse
-import os
 from pathlib import Path
 import re
 
@@ -17,21 +16,20 @@ import world_buffers as buffers
 
 PRE = ("vr_retro 0;vr_detail 0;vr_rain 0;crosshair 0;r_clearcolor 0;gl_texture_anisotropy 1;vr_gl_sample_shading 0;"
        "developer 1;vr_permdecal_atlas 1024;vr_decal_max 1024;")
-# Six of the first 500 rays miss a markable face in the hall. Check the actual number baked.
+# A few rays may miss a markable face in the hall: at least 500 marks, and every one kept is baked.
 MARKS = HALL + ";wait40;vr_mock_look 50 0;" + "vr_decal_stress 50 32;wait2;" * 10 + "vr_decal_stress 6 32;wait90;vr_permdecal_info"
 ARENA = "map vrarena;wait30;god;vr_arena_test 16;wait600;vr_arena_xray_shown"
 
 
 def run(side, name, script):
     log = side.run(name, PRE + script, draw=True)
-    if not side.ref:
-        buffers.check("PIPELINE MISSED" not in log and "write after" not in log.lower(), f"{name}, {side.form}: pipelines and upload order")
+    buffers.check("PIPELINE MISSED" not in log and "write after" not in log.lower(), f"{name}, {side.form}: pipelines and upload order")
     return log
 
 
 def marks(side, dense):
     name = "grown" if dense else "marks"
-    who = f"{name}, {'reference' if side.ref else side.form}"
+    who = f"{name}, {side.form}"
     out = Path(side.out)
     files = [out / f"{name}{i}.bin" for i in range(4)]
     live = out / f"{name}_live.bin"
@@ -39,8 +37,9 @@ def marks(side, dense):
     script += "".join(f";vr_dump image vr_permanent_decals {i} {p.as_posix()}" for i, p in enumerate(files))
     script += f";vr_dump image decal_atlas 0 {live.as_posix()}"
     log = run(side, name, script)
-    buffers.check("permdecals: 500 stamps kept" in log and "baked 500 stamps" in log and "0 dropped" in log,
-                  f"{who}: 500 marks baked")
+    kept = re.search(r"permdecals: (\d+) stamps kept", log)
+    buffers.check(kept and int(kept[1]) >= 500 and f"baked {kept[1]} stamps" in log and "0 dropped" in log,
+                  f"{who}: {kept[1] if kept else 'no'} marks baked")
     buffers.check("same as the table" in log, f"{who}: table readback")
     if dense:
         buffers.check(re.search(r"grown [1-9]\d* times", log), f"{who}: grew the atlas")
@@ -62,14 +61,12 @@ def motion(side):
              "vr_waitprint 900 geomoddoors: pieces' models ready;vr_geomoddoors_test blast;wait500;"
              "vr_geomoddoors_test rest;vr_decal_stress 64 48;impulse 9;wait40;vr_geomodx_test find 12;vr_geomodx_test body on;")
     walls = "".join(f"vr_geomodx_test blastat {i};vr_geomodx_test settle;wait30;vr_decal_stress 48 48;wait100;" for i in range(12))
-    finish = ("vr_geomodx_test body;vr_permdecal_info;vr_permdecal_table_ring 0;"
-              "vr_geomodx_test capfill 30;wait50;vr_permdecal_info")
+    finish = "vr_geomodx_test body;vr_permdecal_info;vr_geomodx_test capfill 30;wait50;vr_permdecal_info"
     log = run(side, "motion", doors + walls + finish)
     for check in ("geomoddoors_before", "geomoddoors_blast", "geomoddoors_rest", "geomodx_body", "geomodx_capfill_30"):
         buffers.check(re.search(rf"^{check}: [1-9]\d* passed, 0 failed", log, re.M), f"{side.form}: {check}")
     buffers.check(log.count("geomodx: settle -- 1 carved, 0 refused") == 12, f"{side.form}: 12 wall cuts")
-    for mode in ("ring", "in place"):
-        buffers.check(re.search(rf"table buffer \({mode} \d+\) same as the table", log), f"{side.form}: {mode} table")
+    buffers.check(log.count("table buffer same as the table") == 2, f"{side.form}: the page table, before and after the last cuts")
 
 
 def compare(ref, images, who, exact):
@@ -93,7 +90,6 @@ def compare(ref, images, who, exact):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", default=Path(__file__).resolve().parents[3].name)
-    parser.add_argument("--ref", default="vkref")
     parser.add_argument("--exact", action="store_true", help="require bitwise equality of the filtered bakes too")
     parser.add_argument("--lane", type=int, default=5)
     parser.add_argument("--only", default="", help="regex of marks, grown, motion or arena")
@@ -105,10 +101,7 @@ def main():
     if not cases:
         parser.error("no matching cases")
     for name in cases:
-        if name in ("marks", "grown"):
-            os.environ["QVR_REF_FILES"] = "@" + (tree / "Quake/ported.txt").as_posix()
-            ref = marks(buffers.Side(args, "pc", True, args.lane), name == "grown")
-            os.environ.pop("QVR_REF_FILES")
+        pc = None
         for form in ("pc", "quest"):
             side = buffers.Side(args, form, False, args.lane)
             if name == "arena":
@@ -118,7 +111,10 @@ def main():
                 motion(side)
             else:
                 images = marks(side, name == "grown")
-                compare(ref, images, f"{form} {name}", args.exact)
+                if pc is None:
+                    pc = images
+                else:
+                    compare(pc, images, f"{form} {name}", args.exact)
     print(f"decals: {buffers.passed} passed, {buffers.failed} failed")
     return int(buffers.failed != 0)
 

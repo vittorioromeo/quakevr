@@ -185,15 +185,15 @@ Nanoseconds a draw on the Quest: nothing changes 173, push constants 202, with a
 On its GPU a pipeline a draw costs x1.22, push constants x1.12, a set or pushed descriptors x1.03. PC [1]: 37, 65, 81, 153 (pushed), 455 (pipeline).
 Dynamic rendering draws as fast as render pass objects on both, and costs 23 instead of 11 us of CPU for an empty pass on the Quest.
 
-## 5. `probe_pipelines`, `probe_shaderforms`: programs and pipelines
+## 5. `probe_pipelines`: programs and pipelines
 
 ### 5.1 Making them
 
-    python -B Misc/quakevr/vulkan/probe/run_pipelines.py --on quest --set quest3 --threads 4 --cache cold,warm     (--salt 7,7: the driver's own cache)
+    python -B Misc/quakevr/vulkan/probe/run_pipelines.py --on quest --set quest_pack --threads 4 --cache cold,warm     (--salt 7,7: the driver's own cache)
 
 | All programs of a set | Cold | From our file |
 |---|---|---|
-| Quest, 326 of the Quest's set, 4 threads [2] | 24.0 to 26.8 s, median 184 to 221 ms each | 0.08 s, 326 of 326 hits, read in 6 ms |
+| Quest, 326 of the Quest's set (then made of the converted OpenGL dump), 4 threads [2] | 24.0 to 26.8 s, median 184 to 221 ms each | 0.08 s, 326 of 326 hits, read in 6 ms |
 | Quest, 1 and 6 threads [1] | 79 s; 20.4 s | 0.29 s; |
 | PC, the same, 8 threads [2] | 14.2 to 16.7 s | 0.15 s |
 | PC, 296 of the PC's set, 8 threads [1] | 11.2 to 19.8 s; the slowest program 2.7 s | |
@@ -204,8 +204,7 @@ Dynamic rendering draws as fast as render pass objects on both, and costs 23 ins
 
 ### 5.2 Settings: constants, `#if`, branches
 
-    python -B Misc/quakevr/vulkan/probe/shaderforms_pack.py
-    python -B Misc/quakevr/vulkan/probe/run_probe.py shaderforms --on quest --timeout 170 -- --shader=world --only=draws,programs,pictures
+Measured by `probe_shaderforms`, which read the converted OpenGL shaders and left the tree with them (2026-12-31).
 
 | World with the preset's features off (Quest, one view of 1680x1760) | Instructions | Compile | GPU |
 |---|---|---|---|
@@ -225,7 +224,7 @@ the compile time and no GPU time [1].
 ### 5.4 Varyings
 
 `python -B scratch/probe/tools/check_varyings.py`; the layer's words: VUID-RuntimeSpirv-Location-06272, on the Quest only. Location * 4 + component must stay below 108. 102 worlds, models and waters of the Quest's set reach past that, up to 120, and none has more than 52:
-floats must share locations (`component =`), and the pack tool should refuse what reaches further. The driver takes them all the same, so without the layer nobody hears of it. Until it is fixed `pipelines` and `shaderforms` report NOT OK there under the layer.
+floats must share locations (`component =`), and the pack tool should refuse what reaches further. The driver takes them all the same, so without the layer nobody hears of it. Until it is fixed `pipelines` reports NOT OK there under the layer.
 
 ## 6. `probe_rules`, `probe_hello`, `probe_mixed`: right or wrong
 
@@ -335,8 +334,8 @@ An eye a pass, against one pass of the same form and level:
 
 ## 8. The 1.1 device, and other headsets [1]
 
-    python -B Misc/quakevr/vulkan/probe/run_probe.py hello --on quest --serial <adb's number> --device11       (then rules, mixed, passes, shaderforms)
-    python -B Misc/quakevr/vulkan/probe/run_pipelines.py --on quest --serial <...> --set quest3 --threads 4 --device11 --cache cold,warm
+    python -B Misc/quakevr/vulkan/probe/run_probe.py hello --on quest --serial <adb's number> --device11       (then rules, mixed, passes)
+    python -B Misc/quakevr/vulkan/probe/run_pipelines.py --on quest --serial <...> --set quest_pack --threads 4 --device11 --cache cold,warm
     python -B Misc/quakevr/vulkan/probe/run_xr.py --serial <...>                       (is a 1.1 device already)
     python -B Misc/quakevr/vulkan/probe/compare_runs.py passes quest quest11 --missing 11           (what does the second run lack?)
 

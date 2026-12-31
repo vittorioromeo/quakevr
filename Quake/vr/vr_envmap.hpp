@@ -56,9 +56,6 @@ void prepare();
 // fades out, its mip levels read.
 void waterFrameData(float out[4], float out2[4], bool eyeInLiquid);
 
-// Frees the map buffers and all seats' cubes.
-void shutdown();
-
 // Its command (vr_envmap_dump).
 void init();
 

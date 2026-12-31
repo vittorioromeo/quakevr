@@ -11,7 +11,7 @@
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gunfx.hpp"
-#include "cvars/vr_cvars_particle.hpp"
+#include "cvars/vr_cvars_misc_p.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_n.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"

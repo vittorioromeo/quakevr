@@ -419,7 +419,7 @@ bool recordingFrames()
 }
 bool sampleAll()
 {
-    return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording || (r_perf_mask & 268435456);
+    return perfrec::recording() || vr_perf_record.value != 0.f || bench::recording;
 }
 
 // vr_profile_cost [<rounds>]: what a frame's timers cost the CPU, in pairs: a frame of the core's with 40 passes' worth

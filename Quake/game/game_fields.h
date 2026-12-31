@@ -3433,7 +3433,10 @@ struct qfields
 	float vr_ach_bolts; // 4469: a shambler's lightning casts
 	float vr_coop_keys; // 4470: world: silver and gold keys collected on this map
 	float vr_coop_keep; // 4471: player: death rules applied when deciding which possessions to drop
-	float vr_coop_pickup; // 4472: ordinary map pickup, negative after its targets have fired
+	float vr_coop_pickup; // 4472: a map's own pickup, negative after its targets have fired
 	float stl_post_pause; // 4473: patrol pause deadline before investigation
+	game::Ent vr_home_mover; // 4474: the lift or train an item was placed on, which its place (.oldorigin) goes with; world: none
+	float vr_home_mover_model; // 4475: ... its model
+	glm::vec3 vr_home_mover_at; // 4476: ... where it was then
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

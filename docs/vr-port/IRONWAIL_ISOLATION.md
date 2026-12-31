@@ -28,7 +28,7 @@ A "marked" hunk has a line
 | A block of 4+ lines (not whole functions) | `// QVR BEGIN: why` ... `// QVR END` (own lines, same indent) |
 | A whole function or struct of ours | `// QVR: why` above it (or `// QVR BEGIN/END` if it spans several definitions) |
 | Inside a macro | `/* QVR: why */` (a `//` would eat the continuation) |
-| Makefile / shell | `# QVR: why`; project files `<!-- QVR -->` |
+| CMake / shell | `# QVR: why`; project files `<!-- QVR -->` |
 | Includes | `#include "vr/x.h" // QVR: why`; a file whose include list was split (quakedef.h) gets ONE `// QVR BEGIN: includes (includes-N)` ... `// QVR END` around the list |
 | Whitespace-only edits | none allowed: revert them (class d) |
 
@@ -53,8 +53,8 @@ both (`qvr_checks iw_markers`).
 | `Tools/qvr_checks/*.{cpp,hpp}` | 9 | in scope |
 | `Misc/quakevr` (Python, shell, blends) | | Python/shell: not clang's; out |
 
-Only five files in `Quake/vr/` are not `vr_*`: `vr.cmake`, `vr.mk`, `qvr_buildinfo.cmake`, `qvr_game_unity.cmake`,
-`.gitignore` (build files: not formatted). No top-level `.cpp` of ours exists beside Ironwail's `.c` files. So the scope
+Only three files in `Quake/vr/` are not `vr_*`: `vr.cmake`, `qvr_buildinfo.cmake`, `qvr_game_unity.cmake`
+(build files: not formatted). No top-level `.cpp` of ours exists beside Ironwail's `.c` files. So the scope
 is by path: `Quake/vr/vr_*`, `Quake/vr/{cvars,tunables}` (non-generated), `Quake/game` (non-generated), the 25 added
 headers, `Tools/qvr_checks`; not Ironwail's own files (formatting them would drown the diff with upstream) and not
 `external/`, `thirdparty/`. `Quake/vr/iw/*.c` and the hooks inside Ironwail's files are never reformatted: they are

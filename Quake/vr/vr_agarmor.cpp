@@ -480,77 +480,12 @@ void set_f()
     }
 }
 
-#ifndef QVR_RELEASE
-// questopt5-11: vr_agarmor_bridge_bench [n]: each joints' leather drawn now made n times each way (r_perf_off 524288 off:
-// the skin samples found once a joint; on: in each pass, as before): the time a body each way, and how many bodies' two
-// sets of matrices differ in any byte (should be 0).
-// (armed by the command, run on the leathers made in the next drawn frame: a source's bones are there only while drawn)
-struct BridgeBench
-{
-    int    n{0};      // runs each way (0: not armed)
-    int    frame{-1}; // the frame benched (-1: none yet)
-    int    bodies{0}, differ{0};
-    double took[2]{};
-};
-BridgeBench bridgeBench; // seat-shared: a debug bench of the leathers drawn in one frame (any seat's)
-
-// One body's leather benched as bonePoses makes it; the report on the first one made after that frame.
-void bridgeBenchBody(const Shell& s, int pieces, const float* src, int have)
-{
-    BridgeBench& b = bridgeBench;
-    if (b.frame >= 0 && b.frame != host_framecount)
-    {
-        const double per = 1e6 / static_cast<double>(za::max(b.bodies, 1) * b.n);
-        Con_Printf("agarmor bridge bench: %d bodies x %d: %.2f us a body (samples found once), %.2f us (each pass); %d differ\n",
-                   b.bodies,
-                   b.n,
-                   b.took[0] * per,
-                   b.took[1] * per,
-                   b.differ);
-        b = BridgeBench{};
-        return;
-    }
-    b.frame       = host_framecount;
-    const int was = r_perf_mask;
-    float     made[2][bridgeMostVerts * 12]{};
-    for (int way = 0; way < 2; way++)
-    {
-        Cvar_SetQuick(&r_perf_off, va("%d", (was & ~524288) | (way ? 524288 : 0)));
-        const double t0 = Sys_DoubleTime();
-        for (int i = 0; i < b.n; i++)
-        {
-            (void)bridgeBones(s, pieces, src, have, made[way]);
-        }
-        b.took[way] += Sys_DoubleTime() - t0;
-    }
-    Cvar_SetQuick(&r_perf_off, va("%d", was));
-    b.bodies++;
-    b.differ += ZA_MEMCMP(made[0], made[1], sizeof(float) * 12u * static_cast<za::SizeT>(s.bridgeVerts)) != 0 ? 1 : 0;
-}
-
-void bridgeBench_f()
-{
-    bridgeBench   = BridgeBench{};
-    bridgeBench.n = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 200, 1, 100000);
-}
-
-bool benchmarkingBridges()
-{
-    return bridgeBench.n > 0;
-}
-#else
-constexpr bool benchmarkingBridges()
-{
-    return false;
-}
-#endif
-
 jobs::Site bridgeAheadSite{"armour leather ahead"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 
 // aliascpu: every leather of a seat's set its bones made at once when the first is asked for (bonePoses), each on the
 // job pool: what each would be when first drawn (made from its body's bones as published before the views, the
 // solve reads nothing else), not one by one on the main thread through the passes.
-void bridgesAhead(AgArmourSeat& as, bool keep)
+void bridgesAhead(AgArmourSeat& as)
 {
     as.aheadDone = true;
     struct Ahead
@@ -575,7 +510,7 @@ void bridgesAhead(AgArmourSeat& as, bool keep)
         AgArmourSeat::PoseKey& key = as.bridgeKey[i];
         const za::U32 pose = armourPoseSerial(key, as.bridgeSource[i], as.bridgePieces[i], as.bridgeShell[i], n);
         as.bridgeMade[i]   = true;
-        if (keep && pose && pose == key.made)
+        if (pose && pose == key.made)
         {
             continue;
         }
@@ -588,8 +523,7 @@ void bridgesAhead(AgArmourSeat& as, bool keep)
     {
         return;
     }
-    const bool   everyPass = (r_perf_mask & 524288) != 0;
-    const double start     = Sys_DoubleTime();
+    const double start = Sys_DoubleTime();
     jobs::parallelFor(bridgeAheadSite,
                       count,
                       1,
@@ -598,7 +532,7 @@ void bridgesAhead(AgArmourSeat& as, bool keep)
         for (za::SizeT i = begin; i < end; i++)
         {
             Ahead& a = ahead[i];
-            (void)solveBridgeBones(*a.s, a.pieces, a.src, a.have, a.out, a.joints, everyPass);
+            (void)solveBridgeBones(*a.s, a.pieces, a.src, a.have, a.out, a.joints);
         }
     },
                       count > 1);
@@ -1062,8 +996,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
     // (the seat whose relink made it: the pass drawing it should be that seat's, else a stray, counted for the tests)
     const int drawing = thisSeat().index;
     // questopt5-10: an armour entity's matrices kept in its slot while its pose serial holds (made from the same source
-    // pose, pieces and shell: the same), not made again; r_perf_off 262144: made each time, as before
-    const bool    keep       = !(r_perf_mask & 262144);
+    // pose, pieces and shell: the same), not made again
     AgArmourSeat* as         = nullptr;
     int           k          = 0;
     const int     bridgeSeat = ownerOf(e, true, as, k);
@@ -1096,24 +1029,18 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         {
             return n;
         }
-        if (!as->bridgeMade[k] && !as->aheadDone && !benchmarkingBridges() && vr_agarmor_bridge_trace.value <= 0.f)
+        if (!as->bridgeMade[k] && !as->aheadDone && vr_agarmor_bridge_trace.value <= 0.f)
         {
-            bridgesAhead(*as, keep);
+            bridgesAhead(*as);
         }
         if (!as->bridgeMade[k])
         {
             as->bridgeMade[k] = true;
-            if (!keep || !pose || pose != key.made)
+            if (!pose || pose != key.made)
             {
                 const float* src  = nullptr;
                 const int    have = VR_AliasBonePoses(sourceOf(e), &src);
                 (void)bridgeBones(*s, as->bridgePieces[k], src, src ? have : 0, as->bridgeBonesOf[k]);
-#ifndef QVR_RELEASE
-                if (benchmarkingBridges() && src)
-                {
-                    bridgeBenchBody(*s, as->bridgePieces[k], src, have);
-                }
-#endif
                 key.made = pose;
                 if (vr_agarmor_bridge_trace.value > 0.f && src)
                 {
@@ -1153,7 +1080,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
     }
     float* out = as->wornBones[k];
     *matrices  = out;
-    if (keep && pose && pose == key.made)
+    if (pose && pose == key.made)
     {
         return n;
     }
@@ -1709,9 +1636,6 @@ void init()
     registerChecks();
     Cmd_AddCommand("vr_agarmor_bridge_check", bridgeCheck_f);
     Cmd_AddCommand("vr_agarmor_bridge_stats", bridgeStats_f);
-#ifndef QVR_RELEASE
-    Cmd_AddCommand("vr_agarmor_bridge_bench", bridgeBench_f);
-#endif
     Cmd_AddCommand("vr_agarmor_headcam", headcam_f);
 }
 

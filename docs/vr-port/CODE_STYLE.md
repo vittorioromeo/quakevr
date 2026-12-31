@@ -289,7 +289,7 @@ context (only the engine's framebuffers are made again), so the VR module's GL o
 
 Under dynamic resolution (`vr_dynres`, vr_dynres.hpp) the eyes' targets are allocated once at its ceiling and a frame
 draws their bottom left part, smaller at a lower bucket. So a view (an eye, the spectator camera, a view through a gate)
-has two sizes, `stereo::ViewSize` (vr_stereo.hpp, `viewSize()`): **allocated** (`allocatedWidth/Height`: the textures'
+has two sizes, `stereo::ViewSize` (vr_stereo.hpp): **allocated** (`allocatedWidth/Height`: the textures'
 size; what the engine's `vid.width`/`vid.height` hold while the view is drawn, as its framebuffers are made and read at
 it) and **drawn** (`drawnWidth/Height`: the part drawn; the engine's `glwidth`/`glheight` and `r_refdef.vrect`, the
 viewports). They are equal but for that, and for the window's flat view's render-scale corner (`vr_flat_render_scale`), which the engine already
@@ -305,7 +305,8 @@ draws so.
   for the vendors' filters). Written so that with the two sizes equal it is the same uv and the same taps: the images
   are the same as before.
 - A pixel-addressed read (`texelFetch(gl_FragCoord)`, `R_SceneViewport`'s viewport) needs nothing.
-- Never `vid.width` for the drawn size: `viewSize().drawnWidth`.
+- Never `vid.width` for the drawn size: the view's own `width`/`height` (`r_view_t`, r_passes.h), or `glwidth`/`glheight`
+  where no view is at hand.
 
 ## Rendering stays multiview-ready
 
@@ -413,7 +414,7 @@ back to its default first, so a config executed again or after a game switch giv
 the config is the player's choice. The weapons', the props', the monsters' per-class and the monster groups' values
 are data, not cvars (`quakevr/data/weapons.txt`, `props.txt`, `monsters.txt`, `groups.txt`, read at start; archive/ROUND23.md,
 "Weapons as data", "Props as data", "Monsters as data", "Monster groups as data"): their `vr_wofs_<key>_NN`,
-`vr_prop_<key>_NN`, old per-monster names (`vr_mhull_<m>`, `vr_smallgibs_mult_<m>`, `vr_ragdoll_<m>_<key>`:
+`vr_prop_<key>_NN`, old per-monster names (`vr_mhull_<m>`, `vr_smallgibs_mult_<m>`, `vr_ragdoll_<m>_mass`:
 vr_monsterdata.inc), old per-group names (`vr_mgrp_<group>_<key>`, `vr_kdtrig_resist_<group>`,
 `vr_knockdown_chance_<group>`) and the guns' reload values' old names (`vr_reload_<port|mag|well|hold>_<gun>_<key>`:
 weapons.txt's `reload_*` keys, vr_weaponvalues.inc; archive/ROUND23.md "Named weapon values as data") are stand-ins (`DataTable`, vr_slottable.hpp; `monsterValues[]`, vr_monsterdata.cpp)

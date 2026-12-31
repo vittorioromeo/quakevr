@@ -9757,13 +9757,9 @@ QVR_TOGGLE_BYNAME(
     "Trim Particle Margins",
     "Trim empty margins of larger fire and smoke sprites. Off by default: the extra work can cost more than it saves for small particles. Keeps filtering and retro blocks; uncertain cases keep their full shape.")
 QVR_TOGGLE_BYNAME(
-    vr_particle_saturate,
-    "Skip Hidden Particles",
-    "Particles are composited in reverse order into a layer of their own, and where thick smoke or blood is already opaque the particles under it are skipped: the same image, less GPU work in dense effects. Off: each blended into the scene in turn, as before.")
-QVR_TOGGLE_BYNAME(
     vr_particle_retro_halfres,
     "Half-Res Retro Particles",
-    "Optional: render large retro particles at half resolution during heavy effects. Keeps their palette and world-space grid, with softer edges. Small particles stay at full resolution.")
+    "On by default: render large retro particles at half resolution during heavy effects. Keeps their palette and world-space grid, with softer edges. Small particles stay at full resolution.")
 QVR_SLIDER_BYNAME(
     vr_particle_retro_halfres_pixels,
     "Retro Half-Res Size",
@@ -14841,17 +14837,6 @@ QVR_SLIDER(vr_debug_head_height,
            noExt,
            "vr_debug_head_height: the posed head's height over the floor (Pose the Head; 1.65 standing, 1.0 a crouch: the "
            "up-close scene's eyes at a grunt's chest).")
-QVR_SLIDER(vr_debug_armour,
-           "Armour's Cost (Mask)",
-           0.f,
-           255.f,
-           1.f,
-           "%.0f",
-           noExt,
-           "vr_debug_armour: what the armour costs, by kind (add them): 1 the humanoids' plates hidden, 2 the joints' "
-           "leather hidden, 4 the beasts' pieces hidden, 8 armour drawn depth-only, 16 every other model depth-only, 32 "
-           "the leather one-sided, 64 armour's geometry drawn twice (the second time unshaded), 128 armour's pixels only "
-           "its skin times its vertex light (a probe: its full vertex work with the least pixel work; the Quest's forms).")
 QVR_TOGGLE(vr_debug_hands_front,
            "Hands in Front (Unworn Tests)",
            "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "
@@ -14873,11 +14858,6 @@ QVR_TOGGLE(vr_gl_world_dlmap,
            "vr_gl_world_dlmap: on standalone Quest, the dynamic lights added into the lightmap once a frame "
            "(Quake's own way, its 16-unit grid) and the world drawn without the lights' loop (On), or lit per pixel "
            "(Off, the default). Models and particles are lit per pixel either way.")
-QVR_TOGGLE(vr_permdecal_table_ring,
-           "Decal Table Buffer Ring (Quest)",
-           "vr_permdecal_table_ring: the permanent decals' page table written to a ring of 3 buffers, a frame's changes "
-           "as one range into the buffer the GPU no longer reads (On, the default), or changed in place in the one it "
-           "is reading (Off, as before: the Quest's driver waited on it in big fights). The same picture.")
 QVR_SLIDER(vr_gl_world_dlmap_coalesce,
            "Coalesce Lightmap Uploads (Quest)",
            0.f,
@@ -14960,30 +14940,6 @@ QVR_TOGGLE(vr_tex_mips_jobs,
            "job threads, then uploaded in order: the same bytes (on by default on the Quest: ~80 ms off a map's load; "
            "off on a PC: no faster there, their uploads slow down as much). Off: made in place on the main thread, "
            "as before (vr_tex_mips_jobs).")
-QVR_SLIDER(vr_particle_saturate_cover,
-           "Skip From Coverage",
-           0.f,
-           50.f,
-           1.f,
-           "%.0f views",
-           noExt,
-           "vr_particle_saturate_cover: from how many screens' worth of particles the frame uses it (it costs a "
-           "clear, a few full-screen marks and a blend an eye; it pays from about 7). 0: always.")
-QVR_SLIDER(vr_particle_saturate_batches,
-           "Skip Batches",
-           1.f,
-           32.f,
-           1.f,
-           "%.0f",
-           noExt,
-           "vr_particle_saturate_batches: the particles drawn in this many batches, the opaque pixels marked "
-           "after each (more: earlier skipping, more marks). 1: nothing skipped.")
-QVR_CYCLE(vr_particle_saturate_opacity,
-          "Opaque At",
-          "vr_particle_saturate_opacity: how opaque a pixel must be for the particles under it to be skipped.",
-          {0.99f, "99%"},
-          {0.999f, "99.9%"},
-          {1.f, "Never (no skipping)"})
 QVR_TOGGLE(vr_debug_particle_waste,
            "Count Wasted Particle Fill",
            "vr_debug_particle_waste: the particles' shader counts the fragments it shades and those that show "

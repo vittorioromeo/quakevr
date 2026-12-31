@@ -160,7 +160,7 @@ static aliasdepthentry_t *R_AliasDepthSlot (const entity_t *e, qboolean *hit)
 // R_AliasFinishShared). Done per eye still: the portals (which side of a gate), the cull, the alpha, the light's finish
 // for the view entities and under Quake's flat dynamic lights (each eye's own list), the near-eye flags, the batching,
 // and your jointed hands' instance data (VR_AliasEyeShareable: a bare forearm takes the body's light as last drawn: the
-// first eye draws the hands before the body, the second after; r_perf_off 134217728: every view entity's, as before).
+// first eye draws the hands before the body, the second after).
 // Never: cl.viewent (its gun offsets
 // follow the eye's axes), the views through teleporters, the shadow maps, r_showtris/r_showbboxes, the spectator's view,
 // the drawn moves' log.

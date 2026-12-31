@@ -160,6 +160,13 @@ vr_mp_respawn_ammo|0|Co-op Settings|Respawn Ammunition|Options > Co-op Settings 
 vr_mp_ammo_delay|0|Co-op Settings|Ammo Respawn Time|Options > Co-op Settings > Ammo Respawn Time
 vr_mp_respawn_health|0|Co-op Settings|Respawn Health Packs|Options > Co-op Settings > Respawn Health Packs
 vr_mp_health_delay|0|Co-op Settings|Health Respawn Time|Options > Co-op Settings > Health Respawn Time
+vr_mp_respawn_armor|0|Co-op Settings|Respawn Armor|Options > Co-op Settings > Respawn Armor
+vr_mp_armor_delay|0|Co-op Settings|Armor Respawn Time|Options > Co-op Settings > Armor Respawn Time
+vr_mp_respawn_mega|0|Co-op Settings|Respawn Megahealth|Options > Co-op Settings > Respawn Megahealth
+vr_mp_respawn_quad|0|Co-op Settings|Respawn Quad Damage|Options > Co-op Settings > Respawn Quad Damage
+vr_mp_respawn_pent|0|Co-op Settings|Respawn Pentagram|Options > Co-op Settings > Respawn Pentagram
+vr_mp_respawn_powerups|0|Co-op Settings|Respawn Other Power-ups|Options > Co-op Settings > Respawn Other Power-ups
+vr_mp_powerup_delay|0|Co-op Settings|Power-up Respawn Time|Options > Co-op Settings > Power-up Respawn Time
 vr_mp_keep_weapons|0|Co-op Settings|Keep Weapons|Options > Co-op Settings > Keep Weapons
 vr_mp_keep_ammo|0|Co-op Settings|Keep Ammunition|Options > Co-op Settings > Keep Ammunition
 vr_mp_min_ammo|0|Co-op Settings|Minimum Ammunition|Options > Co-op Settings > Minimum Ammunition
@@ -2958,7 +2965,6 @@ vr_blood_near_mult|1|Graphics - Models and Effects|Blood at the Eyes|Advanced Se
 vr_particle_retro_min_blocks|1|Graphics - Models and Effects|Retro Particle Detail|Advanced Settings > Graphics > Models and Effects > Retro Particle Detail
 vr_particle_halfres|1|Graphics - Models and Effects|Half-Res Heavy Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Heavy Particles
 vr_particle_trim|1|Graphics - Models and Effects|Trim Particle Margins|Advanced Settings > Graphics > Models and Effects > Trim Particle Margins
-vr_particle_saturate|1|Graphics - Models and Effects|Skip Hidden Particles|Advanced Settings > Graphics > Models and Effects > Skip Hidden Particles
 vr_particle_retro_halfres|1|Graphics - Models and Effects|Half-Res Retro Particles|Advanced Settings > Graphics > Models and Effects > Half-Res Retro Particles
 vr_particle_retro_halfres_pixels|1|Graphics - Models and Effects|Retro Half-Res Size|Advanced Settings > Graphics > Models and Effects > Retro Half-Res Size
 vr_weapon_morph_time|1|Graphics - Models and Effects|Ammo Switch Morph|Advanced Settings > Graphics > Models and Effects > Ammo Switch Morph
@@ -7137,7 +7143,6 @@ vr_agarmor_bend|2|Debug - Views|Bend Armoured Elbows and Knees|Advanced Settings
 vr_agarmor_pose_frame|2|Debug - Views|Hold Armoured Bodies at Frame|Advanced Settings > Debug > Views > Hold Armoured Bodies at Frame
 vr_agarmor_bridge_trace|2|Debug - Views|Trace the Joints' Leather|Advanced Settings > Debug > Views > Trace the Joints' Leather
 |2|Debug - Views|Check the Elbow and Knee Leather|Advanced Settings > Debug > Views > Check the Elbow and Knee Leather
-|2|Debug - Views|Time the Elbow and Knee Leather|Advanced Settings > Debug > Views > Time the Elbow and Knee Leather
 |2|Debug - Views|Check the Armour's Fit|Advanced Settings > Debug > Views > Check the Armour's Fit
 |2|Debug - Views|Print Blade Shape|Advanced Settings > Debug > Views > Print Blade Shape
 |2|Debug - Views|Print Fist Line|Advanced Settings > Debug > Views > Print Fist Line
@@ -7341,10 +7346,6 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
 |2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
-|2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
-|2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
-|2|Debug - Profiling and Memory|LRZ Probe: After the World|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the World
-|2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
 vr_profile_overlay|2|Debug - Profiling and Memory|Profiler Panel|Advanced Settings > Debug > Profiling and Memory > Profiler Panel
@@ -7362,7 +7363,6 @@ vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Qu
 vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Quest)|Advanced Settings > Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest)
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Settings > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
 vr_gl_world_dlmap_coalesce|2|Debug - Profiling and Memory|Coalesce Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest)
-vr_permdecal_table_ring|2|Debug - Profiling and Memory|Decal Table Buffer Ring (Quest)|Advanced Settings > Debug > Profiling and Memory > Decal Table Buffer Ring (Quest)
 |2|Debug - Profiling and Memory|Verify Dynamic Lightmap Uploads|Advanced Settings > Debug > Profiling and Memory > Verify Dynamic Lightmap Uploads
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
 vr_gl_world_dlmap_rate|2|Debug - Profiling and Memory|Lightmap Lights Rate (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Rate (Quest)
@@ -7435,7 +7435,6 @@ vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Sett
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced Settings > Debug > Profiling and Memory > Head Pitch
 vr_debug_head_height|2|Debug - Profiling and Memory|Head Height|Advanced Settings > Debug > Profiling and Memory > Head Height
-vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced Settings > Debug > Profiling and Memory > Armour's Cost (Mask)
 |2|Debug - Profiling and Memory|Monsters Up Close|Advanced Settings > Debug > Profiling and Memory > Monsters Up Close
 |2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced Settings > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
@@ -7470,10 +7469,6 @@ vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advance
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
 |2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
-vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
-vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
-vr_particle_saturate_batches|2|Debug - Profiling and Memory|Skip Batches|Advanced Settings > Debug > Profiling and Memory > Skip Batches
-vr_particle_saturate_opacity|2|Debug - Profiling and Memory|Opaque At|Advanced Settings > Debug > Profiling and Memory > Opaque At
 vr_debug_particle_waste|2|Debug - Profiling and Memory|Count Wasted Particle Fill|Advanced Settings > Debug > Profiling and Memory > Count Wasted Particle Fill
 |2|Debug - Profiling and Memory|Blood by Emitter|Advanced Settings > Debug > Profiling and Memory > Blood by Emitter
 |2|Debug - Profiling and Memory|Particle Fill Waste Report|Advanced Settings > Debug > Profiling and Memory > Particle Fill Waste Report
@@ -7521,7 +7516,6 @@ vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Fram
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
-vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
 |2|Debug - Profiling and Memory|Models' Rows Hash|Advanced Settings > Debug > Profiling and Memory > Models' Rows Hash
 |2|Debug - Profiling and Memory|Armed Humanoids: Poses Made Again|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Poses Made Again
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time

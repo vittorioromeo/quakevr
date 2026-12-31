@@ -47,7 +47,7 @@ def same(a, b):
 # Settings a 1.1 config's line no longer keeps, on purpose (vr_cvars.cpp migrateConfig, vr_input.cpp checkBindings_f):
 # name -> the value 1.2 must hold (None: any; a retired setting has no value). The version settings move on.
 CHANGED = {
-    "vr_cfg_version": "235",
+    "vr_cfg_version": "236",
     "vr_bindings_version": "5",
     "r_scale": None,  # retired 2026-11-30 (flatscale): 227 moves r_scale N >= 2 into vr_flat_render_scale 1/N, Nearest
 }
@@ -60,9 +60,10 @@ USER = {
 }
 
 # Settings 1.1 had that are gone (vr_cvars.cpp retiredCvars: their lines dropped quietly), nothing to carry over.
-RETIRED = {"vr_climb", "vr_menu_big_hl", "vr_menu_big_hl_scale", "vr_menu_flat_shortcuts", "vr_menu_fold",
+RETIRED = {"vr_particle_saturate", "vr_climb", "vr_menu_big_hl", "vr_menu_big_hl_scale", "vr_menu_flat_shortcuts", "vr_menu_fold",
            "vr_menu_group_tags", "vr_menu_hl_fit", "vr_menu_icons", "vr_menu_recolor", "vr_menu_vr_style",
-           "vr_runsetup_groups", "vr_menu_main_mods", "vr_qcexec", "vr_flat_reload"}
+           "vr_runsetup_groups", "vr_menu_main_mods", "vr_qcexec", "vr_flat_reload",
+           "vr_grapple_rope_sim", "vr_grapple_sag"}
 # (each monster's own ragdoll settings but the mass: VR_RetiredCvar)
 RETIRED_RAGDOLL = re.compile(r"vr_ragdoll_(army|knight|ogre|enforcer|hknight|dog|wizard|zombie|demon|shambler|gremlin|mummy|vore|centroid)_"
                              r"(start|friction|joint_friction|joint_stiffness|limits|damping|blast|inherit)$")

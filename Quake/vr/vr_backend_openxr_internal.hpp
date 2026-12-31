@@ -239,11 +239,7 @@ public:
 
     [[nodiscard]] qvk_image acquireEyeImage(int eye) override;
     [[nodiscard]] qvk_image eyeDensity(int eye) const override;
-    [[nodiscard]] unsigned  eyeImagesSerial() const override
-    {
-        return eyeSwapchainsMade;
-    }
-    [[nodiscard]] bool eyeImagesFoveated() const override
+    [[nodiscard]] bool      eyeImagesFoveated() const override
     {
         return quest.foveates(swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle);
     }
@@ -308,7 +304,6 @@ private:
     XrSession   session{XR_NULL_HANDLE};
     XrSpace     worldSpace{XR_NULL_HANDLE};
     XrSpace     viewSpace{XR_NULL_HANDLE};
-    bool        formatLogged{false}; // the swapchain's format printed (createSwapchains: once)
     XrActionSet actionSet{XR_NULL_HANDLE};
     XrAction    gripPose{XR_NULL_HANDLE};
     XrAction    triggerAction{XR_NULL_HANDLE};
@@ -712,8 +707,7 @@ private:
     bool createSwapchains();
 
     // Resolution changes affect the render targets. Changing layer mode needs new swapchains.
-    bool     createEyeSwapchains();
-    unsigned eyeSwapchainsMade{0}; // eyeImagesSerial: counts createEyeSwapchains' calls
+    bool createEyeSwapchains();
     // questopt6e: both eyes in swapchains[0], two-layer images (swapchains[1] none); the image
     // acquired once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
     bool                      arrayEyes{false};

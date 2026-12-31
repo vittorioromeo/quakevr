@@ -33,7 +33,8 @@ Open:
 - Baking: see "When a mark is baked". `flush` (once a frame, from `bakeSettled`) draws, for each mip level and layer
   with work, the emptied slots (one draw, no blending: they were a scissored clear each) then the marks' quads with
   `GL_DST_COLOR, GL_SRC_COLOR` (a texel is half the factor; 512/1023 is 1), and sends the page table's changed entries
-  (runs, gaps under 64 entries sent along; all of it when it was made again). It asks GL nothing (no glGet: see
+  (runs, gaps under 64 entries sent along; all of it when it was made again) into the one buffer of the table's exact
+  size, freed with its map. It asks GL nothing (no glGet: see
   Performance) and leaves framebuffer 0 bound: it runs in `R_SetupView`, before `R_SetupGL` binds the scene's target
   and viewport (as `VR_RenderShadowMaps` after it does).
 - Shader: `QVR_PERMDECAL_FUNCTIONS` / `QVR_WORLD_FS_DECALS` (vr_glsl.h): page lookup (SSBO 10), the slot's layer and
@@ -130,7 +131,7 @@ bakes) 0.01 ms average, 0.1-0.6 worst; the live ring's grid rebuild 0.04 / 0.37 
 (peak 1); (4) in exact frames (`permdecal_shots.py`, peaks) vr_decals 0 is the same as no marks at all (1) and 1 the same
 as before (1); (5) a 3 s late mark on vrclimb's lift (`vr_decal_at ... blood 24 3`)
 waiting, then baked; a brush tool box's mark live after 10 s, gone with `vr_brush_set`; (6) the page
-table's buffer ring gives the frame the table changed in place does.
+table, changed in place while bursts bake over many frames, reads back equal to the CPU's, on the next map too.
 
 What one-off scripts measured (2026-10-15; the scripts were not kept):
 

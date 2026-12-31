@@ -246,12 +246,6 @@ public:
     {
         return false;
     }
-    // Changes whenever the eye images are new (new swapchains: an id acquireEyeImage gave before may now be another
-    // image).
-    [[nodiscard]] virtual unsigned eyeImagesSerial() const
-    {
-        return 0;
-    }
     // Density map paired with the currently held eye image (both layers for array swapchains).
     [[nodiscard]] virtual qvk_image eyeDensity(int /*eye*/) const
     {
@@ -268,7 +262,7 @@ public:
     // 2 while the eyes share one swapchain of two-layer images: always on a tiler (the Quest, -vkmobile), whatever
     // vr_multiview says, and elsewhere while vr_multiview is on. acquireEyeImage then gives both eyes the same
     // image, eye N its layer N, acquired by the first ask and released with the second release; an eye a pass draws
-    // into its own layer. 1: an image of one layer an eye. It changes between frames alone, eyeImagesSerial with it.
+    // into its own layer. 1: an image of one layer an eye. It changes between frames alone.
     [[nodiscard]] virtual int eyeImageLayers() const
     {
         return 1;

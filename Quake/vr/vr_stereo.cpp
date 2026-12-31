@@ -1786,16 +1786,6 @@ bool isSpectator()
     return spectatorView;
 }
 
-bool isWindowView()
-{
-    return spectatorView || !renderingEye;
-}
-
-ViewSize viewSize()
-{
-    return {vid.width, vid.height, glwidth, glheight};
-}
-
 glm::vec4 viewUvMap(int drawnWidth, int drawnHeight, int allocatedWidth, int allocatedHeight)
 {
     const double w = za::max(allocatedWidth, 1), h = za::max(allocatedHeight, 1);
@@ -1841,69 +1831,6 @@ int nextEyeshot()
     return eyeshotCount;
 }
 
-unsigned eyeTargetsGeneration()
-{
-    return leftCamera().generation;
-}
-
-void eyeMatrices(int eye, float proj[16], float view[16])
-{
-    ZA_MEMCPY(proj, viewStates[eye & 1].proj, sizeof(viewStates[0].proj));
-    ZA_MEMCPY(view, viewStates[eye & 1].view, sizeof(viewStates[0].view));
-}
-
-namespace
-{
-
-// Debug > Profiling > LRZ Probe (vr_debug_lrz_probe; qlrz): opaque quads over the middle quarter of the eye, drawn as
-// the hidden area is (the vertex colour, no discard, depth tested and written, every colour channel): 0 near (half the
-// depth range), 1 behind it, 2 far behind the scene. Made once.
-za::Array<gfx::StaticTriangles, 3> lrzProbeQuads; // seat-shared: constant
-
-void drawLrzProbe(int point)
-{
-    const int probe = static_cast<int>(vr_debug_lrz_probe.value);
-    if (probe == 0 || (probe < 0 ? -probe : probe) != point)
-    {
-        return;
-    }
-    if (!lrzProbeQuads[0].count)
-    {
-        static constexpr float nearness[3] = {0.5f, 0.25f, 0.0005f}; // depth, from the far plane (0) to the near one (1)
-        static constexpr float corners[6][2] =
-            {{-0.5f, -0.5f}, {0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, -0.5f}, {0.5f, 0.5f}, {-0.5f, 0.5f}};
-        za::Vector<gfx::Vertex> vertices;
-        for (int q = 0; q < 3; q++)
-        {
-            vertices.clear();
-            for (const auto& corner : corners)
-            {
-                gfx::Vertex v;
-                v.pos   = {corner[0], corner[1], nearness[q]};
-                v.color = q == 0 ? glm::vec4{1.f, 0.f, 1.f, 1.f} : glm::vec4{0.f, 1.f, 0.f, 1.f};
-                vertices.pushBack(v);
-            }
-            gfx::upload(lrzProbeQuads[q], vertices);
-        }
-    }
-    gfx::State state;
-    state.shade      = gfx::Shade::Color;
-    state.blend      = gfx::Blend::Opaque;
-    state.depthTest  = true;
-    state.depthWrite = true;
-    state.clipSpace  = true;
-    if (probe > 0)
-    {
-        gfx::draw(lrzProbeQuads[0], glm::mat4{1.f}, state);
-        gfx::draw(lrzProbeQuads[1], glm::mat4{1.f}, state);
-    }
-    else
-    {
-        gfx::draw(lrzProbeQuads[2], glm::mat4{1.f}, state);
-    }
-}
-
-} // namespace
 
 void releaseTargets()
 {
@@ -1948,7 +1875,7 @@ struct TargetsTest
     testkit::Tally tally;
     int            frame         = 0;
     long long      hiddenUploads = 0;
-    int            underMade     = 0;
+    int            halfMade      = 0; // the half-size particles' targets
     unsigned       eyeGeneration = 0; // the eye targets' at begin (made again: another)
     int renderTargetsMade = 0; // gfx::targetsMade at begin (the resample target, the glow's chain, the particles')
     int dynresChanges     = 0;
@@ -1973,15 +1900,15 @@ void targetsTest_f()
         t.tally.reset();
         t.frame             = host_framecount;
         t.hiddenUploads     = hiddenMeshes.uploads;
-        t.underMade         = gfx::underTargetsMade();
+        t.halfMade          = gfx::halfTargetsMade();
         t.eyeGeneration     = left.generation;
         t.renderTargetsMade = gfx::targetsMade;
         t.dynresChanges     = dynres::changes();
         t.drawnWidth        = left.drawnWidth;
-        Con_Printf("%s: begun (hidden area uploads %lld, reverse-order targets %d)\n",
+        Con_Printf("%s: begun (hidden area uploads %lld, half-size particles' targets %d)\n",
                    targetsTestName,
                    t.hiddenUploads,
-                   t.underMade);
+                   t.halfMade);
     }
     else if (!q_strcasecmp(step, "steady"))
     {
@@ -1998,12 +1925,12 @@ void targetsTest_f()
             targetsCheck(hiddenMeshes.uploads == t.hiddenUploads,
                          va("... not uploaded again (%lld at begin, %lld now)", t.hiddenUploads, hiddenMeshes.uploads));
         }
-        if (vr_particle_saturate.value != 0.f)
+        if (vr_particle_halfres_force.value != 0.f)
         {
-            targetsCheck(gfx::underTargetsMade() > 0 && gfx::underTargetsMade() == t.underMade,
-                         va("reverse-order particles' targets not made again (%d at begin, %d now)",
-                            t.underMade,
-                            gfx::underTargetsMade()));
+            targetsCheck(gfx::halfTargetsMade() > 0 && gfx::halfTargetsMade() == t.halfMade,
+                         va("half-size particles' targets not made again (%d at begin, %d now)",
+                            t.halfMade,
+                            gfx::halfTargetsMade()));
         }
     }
     else if (!q_strcasecmp(step, "stepped"))
@@ -2335,14 +2262,6 @@ extern "C" void VR_HeadlessView()
 extern "C" int VR_RenderingEye()
 {
     return stereo::renderingEye;
-}
-
-extern "C" void VR_LrzProbe(int point)
-{
-    if (stereo::renderingEye && !stereo::spectatorView && vr_debug_lrz_probe.value != 0.f)
-    {
-        stereo::drawLrzProbe(point);
-    }
 }
 
 // ---- The window's targets (gl_rmain.c R_SizeWindowTargets) ----

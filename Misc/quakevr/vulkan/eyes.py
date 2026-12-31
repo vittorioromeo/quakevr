@@ -31,7 +31,7 @@ from allpasses import TREE, chain, direct, fault, line  # noqa: E402
 from qvrtest import KIT  # noqa: E402
 
 OUT = TREE / "scratch" / "eyes"
-EVERY = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
+EVERY = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "temporal", "bloom"}
 IMAGE = "xr swapchain image (mock)"
 SPOT = "setpos 480 -352 88 0 90 0"
 

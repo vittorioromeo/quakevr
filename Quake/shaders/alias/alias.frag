@@ -291,10 +291,6 @@ void main()
 				result.rgb = mix(result.rgb, vec3(1.0, 0.85, 0.1), 0.75);
 		}
 	} // an armed humanoid's recolour by its weapon (vr/vr_humlook.cpp)
-#if QVR_PROBE_AMIN // vr_gles_define's probe (C4m): the models' floor, the skin times the vertex light
-	out_fragcolor = vec4(result.rgb * in_color.rgb, 1.0);
-	return;
-#endif
 #if ALPHATEST
 	// QVR: alpha to coverage (vr_alpha_coverage with MSAA; opaque draws): the alpha sharpened to about a pixel's
 	// width round the cutoff gives the samples covered; without it, Quake's test

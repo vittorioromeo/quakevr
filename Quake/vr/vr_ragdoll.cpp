@@ -366,21 +366,10 @@ constexpr float stumpReach = 1.25f; // a stump's flesh reaches this many times i
                         // shadow casters and the alias batches ask for every model, several times a light)
     }
     // questopt5-10: found by halves (swapModels lists them in order of their number; this is asked several times a
-    // model in each pass: a walk of the list was every ragdoll's for each); r_perf_off 16384: walked
+    // model in each pass: a walk of the list was every ragdoll's for each)
     const za::Vector<Swapped>& list = swappedHere();
     const int                  num  = numOf(e);
-    if (r_perf_mask & 16384)
-    {
-        for (const Swapped& s : list)
-        {
-            if (s.num == num)
-            {
-                return &s;
-            }
-        }
-        return nullptr;
-    }
-    za::SizeT lo = 0, hi = list.size();
+    za::SizeT                  lo = 0, hi = list.size();
     while (lo < hi)
     {
         const za::SizeT mid = lo + (hi - lo) / 2;

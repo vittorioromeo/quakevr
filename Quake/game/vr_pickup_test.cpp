@@ -1664,6 +1664,7 @@ void VR_PickupTest_Frame ()
 	// (its next step, once a load's first frames ran)
 	qc::VR_LMTest_Frame ();
 	qc::VR_FgAimTest_Frame (); // (27's next step: vr_fgaim_test.cpp)
+	qc::VR_ItemRespawnTest_Frame (); // (32's: vr_itemrespawn_test.cpp)
 	qc::VR_SLTest_Frame ();
 	if (G->keytip_step != 0.0f)
 	{
@@ -1723,6 +1724,11 @@ void VR_PickupTest_Frame ()
 		}
 		const SelfScope selfScope2 {Ent (p)};
 		qc::VR_TutPitTest_Start ();
+		return;
+	}
+	if (ask == 32.0f && p != G->world.ofs ())
+	{
+		qc::VR_ItemRespawnTest_Start (Ent (p)); // (in every mode; VR_ItemRespawnTest_Frame runs it on)
 		return;
 	}
 	if (((p == G->world.ofs ()) || G->deathmatch) || G->coop)

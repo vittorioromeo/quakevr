@@ -48,7 +48,6 @@ Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions ident
 
 # Per-call-site atomic timing and work counters aggregate all seats and workers.
 Quake/vr/vr_agarms.cpp|solveSite jobs::Site Process-wide worker statistics for armed humanoids' arms solves.
-Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for alias set-up ahead.
 Quake/vr/vr_flatbulk.cpp|grabCandidates Cache Fixed candidate order for a given offset. Scores are overwritten and workers join before switching seats.
 Quake/vr/vr_flatbulk.cpp|boundsSite jobs::Site Process-wide worker statistics for a big held thing's place.
 Quake/vr/vr_agarmor.cpp|bridgeAheadSite jobs::Site Process-wide worker statistics for the armour leather made ahead.
@@ -471,6 +470,7 @@ Quake/game/vr_vrblade_test.cpp|vt TestFixture Only the server vrblade test.cpp|v
 Quake/game/vr_wpnany_test.cpp|wa TestFixture Only the server wpnany test.cpp|wa test owns this fixture during its run.
 Quake/game/vr_wpnstate_test.cpp|ws TestFixture Only the server wpnstate test.cpp|ws test owns this fixture during its run.
 Quake/game/vr_fgaim_test.cpp|fa TestFixture Only the server fgaim test owns this fixture during its run.
+Quake/game/vr_itemrespawn_test.cpp|rs TestFixture Only the server itemrespawn test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|st TestFixture Only the server weaponident test.cpp|st test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|holsterIds TestFixture Only the server weaponident test.cpp|holsterIds test owns this fixture during its run.
 Quake/game/vr_flatreload.cpp|prlFireUps PerMapConnection Trigger releases belong to the reloading player and hand until a map or connection reset.
@@ -507,9 +507,7 @@ Quake/game/vr_armedgrunt_deathgun.cpp|agDyingShotStorage SharedWorld The active 
 Quake/game/vr_armedgrunt_altammo.cpp|spawnOverride SharedWorld The server spawn callback borrows the current tool command selection.
 Quake/vr/vr_adtank.cpp|adtankScratch Scratch Reusable adtank buffers, released at map change.
 Quake/vr/vr_growthbodies.cpp|told Scratch visitSeatsBodies' told bodies: cleared at each visit, the one boughs simulation's.
-Quake/vr/vr_aliasprep.cpp|transformScratch Scratch Reusable alias transform ahead buffers, released at map change.
 Quake/vr/vr_occlusion.cpp|state Scratch The world's occluders and the round's small depth buffers, released at map change.
-Quake/vr/vr_ambient.cpp|gridAheadScratch Scratch Reusable light grid ahead buffers, released at map change.
 Quake/vr/vr_anchor_mesh.cpp|anchorCache Cache Anchors depend on model files and sockets.
 Quake/vr/vr_animsmooth.cpp|restBuffers Cache Animation rest data is shared by rigs.
 Quake/vr/vr_animsmooth.cpp|batches Scratch Reusable anim smooth buffers, released at map change.
@@ -610,7 +608,6 @@ Quake/vr/vr_menu.cpp|pageTexts Cache The interface shares the page text collecti
 Quake/vr/vr_menu.cpp|menuPages Cache The menu catalog persists across worlds.
 Quake/vr/vr_menu_console.inc|consoleScratch Scratch Reusable menu console rows buffers, released at map change.
 Quake/vr/vr_menuui.cpp|scratch Scratch Reusable menu laser buffers, released at map change.
-Quake/vr/vr_modellight.cpp|lightDirScratch Scratch Reusable model light ahead buffers, released at map change.
 Quake/vr/vr_motion.cpp|readouts Scratch Reusable motion readouts buffers, released at map change.
 Quake/vr/vr_motion_review.cpp|readouts Scratch Reusable review readouts buffers, released at map change.
 Quake/vr/vr_muzzlewisps.cpp|muzzlewispsScratch Scratch Reusable muzzlewisps buffers, released at map change.
@@ -733,7 +730,7 @@ Quake/vr/vr_limits.cpp|reportTime ClientMetrics Elapsed time between explicit lo
 Quake/vr/vr_physsound_client.cpp|localSounds Device One mixer owns the impact sample handles for all views, refreshed when a map is prepared.
 Quake/vr/vr_rangerhead.cpp|ranger Process Session-latched head geometry and persistent skin pixels shared by all body builds, including server helmet fitting. Model slots are revalidated before reuse.
 Quake/vr/vr_gfx_gl.cpp|eyeToEye Device The second eye's transform from the first one's, by the two matrices it was made for: right for any view.
-Quake/vr/vr_gfx_gl.cpp|particle Device The particles' atlas numbers, their scene-sized targets and the last reverse-order draw, of the one device all views share.
+Quake/vr/vr_gfx_gl.cpp|particle Device The particles' atlas numbers and their scene-sized targets, of the one device all views share.
 Quake/vr/vr_gfx_gl.cpp|canvases Device The passes of the canvas being drawn and of the panel's canvas, open within one call sequence.
 Quake/vr/vr_gfx_gl.cpp|ownTextures Device The images behind the textures that gfx:: made, until destroyTexture.
 Quake/vr/vr_gfx_eyes_test.cpp|scene Device The eyes' test's pictures, textures and vertex buffer.

@@ -7,7 +7,6 @@ Quake/bgmusic.c|no_extmusic 1
 Quake/bgmusic.c|old_volume 1
 Quake/bgmusic.c|wanted_handlers 1
 Quake/cfgfile.c|cfg_file 1
-Quake/cmd.c|cbuf_executing 1
 Quake/cmd.c|cbuf_start 1
 Quake/cmd.c|cmd_alias 1
 Quake/cmd.c|cmd_argc 1
@@ -164,7 +163,6 @@ Quake/gl_rmain.c|map_slimealpha 1
 Quake/gl_rmain.c|numdebugidx 1
 Quake/gl_rmain.c|numdebugverts 1
 Quake/gl_rmain.c|oit_viewsdrawn 1
-Quake/gl_rmain.c|r_cache_thrash 1
 Quake/gl_rmain.c|r_drawworld_cheatsafe 1
 Quake/gl_rmain.c|r_fovy 1
 Quake/gl_rmain.c|r_framecount 1
@@ -194,7 +192,6 @@ Quake/gl_rmisc.c|worldspawn_slimealpha 1
 Quake/gl_rmisc.c|worldspawn_telealpha 1
 Quake/gl_rmisc.c|worldspawn_wateralpha 1
 Quake/gl_screen.c|clearconsole 1
-Quake/gl_screen.c|clearnotify 1
 Quake/gl_screen.c|scr_con_current 1
 Quake/gl_screen.c|scr_conlines 1
 Quake/gl_screen.c|scr_edictoverlaystrings 1
@@ -232,7 +229,6 @@ Quake/gl_texmgr.c|normalmap_puddles 1
 Quake/gl_texmgr.c|normalmap_worldwidth 1
 Quake/gl_texmgr.c|numgltextures 1
 Quake/gl_texmgr.c|softemu 1
-Quake/gl_texmgr.c|texmgr_filter_serial 1
 Quake/gl_texmgr.c|texmgr_frees 1
 Quake/gl_texmgr.c|texmgr_normalposted 1
 Quake/gl_vidsdl.c|cursor_arrow 1
@@ -242,7 +238,6 @@ Quake/gl_vidsdl.c|cursor_move 1
 Quake/gl_vidsdl.c|draw_context 1
 Quake/gl_vidsdl.c|gl_max_anisotropy 1
 Quake/gl_vidsdl.c|gl_renderer 1
-Quake/gl_vidsdl.c|gl_vendor 1
 Quake/gl_vidsdl.c|gl_version 1
 Quake/gl_vidsdl.c|modelist 1
 Quake/gl_vidsdl.c|modestate 1
@@ -425,7 +420,6 @@ Quake/r_alias.c|playertextures 1
 Quake/r_brush.c|brush_reserve 1
 Quake/r_brush.c|brush_reserve_lmblock 1
 Quake/r_brush.c|brush_reserve_lmxy 1
-Quake/r_brush.c|gl_bmodel_buildserial 1
 Quake/r_brush.c|gl_bmodel_cmdcap 1
 Quake/r_brush.c|gl_bmodel_cmds 1
 Quake/r_brush.c|gl_bmodel_cmds_count 1
@@ -1625,7 +1619,6 @@ Quake/vr/vr_dlightmap.cpp|@cl_numvisedicts 1
 Quake/vr/vr_dlightmap.cpp|@cl_visedicts 1
 Quake/vr/vr_dlightmap.cpp|@loop:for(inte=0;e<cl_numvisedicts&&!lights.empty();e++) 1
 Quake/vr/vr_dlightmap.cpp|atlasValid 1
-Quake/vr/vr_dlightmap.cpp|bands 1
 Quake/vr/vr_dlightmap.cpp|batching 1
 Quake/vr/vr_dlightmap.cpp|builtFrame 1
 Quake/vr/vr_dlightmap.cpp|dlHeight 1
@@ -2899,7 +2892,6 @@ Quake/vr/vr_particles.cpp|lyingCount 1
 Quake/vr/vr_particles.cpp|lyingVertices 1
 Quake/vr/vr_particles.cpp|plinks 1
 Quake/vr/vr_particles.cpp|pool 1
-Quake/vr/vr_particles.cpp|reverseOrder 1
 Quake/vr/vr_particles.cpp|rng 1
 Quake/vr/vr_particles.cpp|shoreNear 1
 Quake/vr/vr_particles.cpp|splitMode 1
@@ -3511,7 +3503,6 @@ Quake/vr/vr_stereo.cpp|directNoted 1
 Quake/vr/vr_stereo.cpp|eyeshotCount 1
 Quake/vr/vr_stereo.cpp|firstEye 1
 Quake/vr/vr_stereo.cpp|flatFloatDepth 1
-Quake/vr/vr_stereo.cpp|lrzProbeQuads 1
 Quake/vr/vr_stereo.cpp|previewState 1
 Quake/vr/vr_stereo.cpp|renderingEye 1
 Quake/vr/vr_stereo.cpp|resampling 1
@@ -4237,7 +4228,6 @@ reviewed:Quake/vr/iw/snd_dma_seats.c|snd_seatright 1
 reviewed:Quake/vr/iw/snd_dma_seats.c|snd_seatwater 1
 reviewed:Quake/vr/iw/snd_mix_seatlevels.c|seatlevels 1
 reviewed:Quake/vr/iw/snd_mix_seatwater.c|seatwet 1
-reviewed:Quake/vr/vr_agarmor.cpp|bridgeBench 1
 reviewed:Quake/vr/vr_agarmor.cpp|seatDrawn 1
 reviewed:Quake/vr/vr_agarmor.cpp|strays 1
 reviewed:Quake/vr/vr_agarms.cpp|oldWaysBits 1
@@ -4245,7 +4235,6 @@ reviewed:Quake/vr/vr_agposerec.cpp|rec 1
 reviewed:Quake/vr/vr_agshotmeasure.cpp|recording 1
 reviewed:Quake/vr/vr_agshotmeasure.cpp|recs 1
 reviewed:Quake/vr/vr_aliasprep.cpp|hashing 1
-reviewed:Quake/vr/vr_aliasprep.cpp|prep 1
 reviewed:Quake/vr/vr_aliasprep.cpp|rowsFile 1
 reviewed:Quake/vr/vr_aliasprep.cpp|tally 1
 reviewed:Quake/vr/vr_amb_flies.cpp|st 1
@@ -4275,8 +4264,6 @@ reviewed:Quake/vr/vr_amb_webs.cpp|carvedWebs 1
 reviewed:Quake/vr/vr_amb_webs.cpp|scratch 1
 reviewed:Quake/vr/vr_amb_webs.cpp|st 1
 reviewed:Quake/vr/vr_amb_webs.cpp|test 1
-reviewed:Quake/vr/vr_ambient.cpp|gridAgainBad 1
-reviewed:Quake/vr/vr_ambient.cpp|gridAgainChecked 1
 reviewed:Quake/vr/vr_ambient.cpp|gridBuildNoCache 1
 reviewed:Quake/vr/vr_ambient.cpp|gridReadKeyFrame 1
 reviewed:Quake/vr/vr_ambient.cpp|gridReadKeyValue 1
@@ -4454,8 +4441,6 @@ reviewed:Quake/vr/vr_decals.cpp|worldReachBuffer 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachFaces 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachGen 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachModel 1
-reviewed:Quake/vr/vr_decals.cpp|worldReachOn 1
-reviewed:Quake/vr/vr_decals.cpp|worldReachPerf 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachStamp 1
 reviewed:Quake/vr/vr_decals.cpp|worldReachVerts 1
 reviewed:Quake/vr/vr_deform.cpp|lastCarve 1
@@ -4463,7 +4448,6 @@ reviewed:Quake/vr/vr_deskaudio.cpp|state 1
 reviewed:Quake/vr/vr_dlightmap.cpp|atlasFresh 1
 reviewed:Quake/vr/vr_dlightmap.cpp|builtStep 1
 reviewed:Quake/vr/vr_dlightmap.cpp|builtValid 1
-reviewed:Quake/vr/vr_dlightmap.cpp|merging 1
 reviewed:Quake/vr/vr_dlightmap.cpp|probeTally 1
 reviewed:Quake/vr/vr_dlightmap.cpp|reachStats 1
 reviewed:Quake/vr/vr_dlightmap.cpp|reuseStats 1
@@ -4957,7 +4941,6 @@ reviewed:Quake/vr/vr_permanent.cpp|permanentState 1
 reviewed:Quake/vr/vr_permanent.cpp|savedLines 1
 reviewed:Quake/vr/vr_permanent.cpp|staged 1
 reviewed:Quake/vr/vr_permanent.cpp|test 1
-reviewed:Quake/vr/vr_permdecals.cpp|tableRing 1
 reviewed:Quake/vr/vr_physics.cpp|corpseYieldCount 1
 reviewed:Quake/vr/vr_physics.cpp|physicsState 1
 reviewed:Quake/vr/vr_playergore.cpp|copyPose 1
@@ -5013,7 +4996,6 @@ reviewed:Quake/vr/vr_reloadstudio.cpp|sp 1
 reviewed:Quake/vr/vr_reloadstudio.cpp|win 1
 reviewed:Quake/vr/vr_reloadsys.cpp|pathText 1
 reviewed:Quake/vr/vr_reloadsys.cpp|table 1
-reviewed:Quake/vr/vr_render.cpp|debugAliasBatch 1
 reviewed:Quake/vr/vr_restocktest.cpp|test 1
 reviewed:Quake/vr/vr_revspin.cpp|observed 1
 reviewed:Quake/vr/vr_revspin.cpp|test 1

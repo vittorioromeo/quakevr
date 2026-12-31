@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""textures_check.py <tree> [maps|dumps|settings|grow|samplers|palette|inplace|seats|memory|load ...] [--ref vkref] [--args=-vkmobile] [--maps e1m1,e1m3,start]
+"""textures_check.py <tree> [maps|dumps|settings|grow|samplers|palette|inplace|seats|memory|load ...] [--ref <tree>] [--args=-vkmobile] [--maps e1m1,e1m3,start]
 
-Piece C3's check.
-
-The textures of the Vulkan port against the reference tree's (OpenGL), as bytes; none of it needs a picture:
+The textures: by themselves, and as bytes against another checkout's (--ref: a tree that is built, the reference); none of it needs a
+picture. Without --ref only the parts that are "ours alone" run:
   maps      each map by itself in a game of its own: `imagehash` line by line; then all of them in one game: every level of every 2D
             texture (`vr_tex_upload_check list`)
   dumps     vr_dump of over twenty textures of every kind, each level, and two sky cubes (their levels are made on the GPU)
@@ -55,7 +54,7 @@ class Games:
     def __init__(self, a):
         self.a, self.out = a, qvrtest.tree(a.tree) + "/scratch/textures"
         os.makedirs(self.out, exist_ok=True)
-        for tree in (a.tree, a.ref):
+        for tree in filter(None, (a.tree, a.ref)):
             subprocess.run([sys.executable, HERE + "/lane_links.py", tree, "11-13"], check=False, capture_output=True)
 
     def one(self, tree, lane, lines, got, args="", until=""):
@@ -161,7 +160,7 @@ def settings_part(g):
 def samplers_part(g):
     # (each with another anisotropy and bias; the mode is the place in gl_texmgr.c's glmodes)
     modes = ["GL_NEAREST", "GL_NEAREST_MIPMAP_NEAREST", "GL_NEAREST_MIPMAP_LINEAR", "GL_LINEAR", "GL_LINEAR_MIPMAP_NEAREST", "GL_LINEAR_MIPMAP_LINEAR"]
-    tiler = "-vkmobile" in g.a.args # (no bias there: OpenGL ES had none)
+    tiler = "-vkmobile" in g.a.args # (no bias there)
     steps = [("gl_texturemode %s;gl_texture_anisotropy %d;gl_lodbias %g" % (m, 2 ** (k % 5), -0.25 * k), (k, 2 ** (k % 5), -0.25 * k)) for k, m in enumerate(modes)]
     steps += [("r_softemu 2;gl_texture_anisotropy 4", (2, 8, -1.25)), ("r_softemu 0;gl_texture_anisotropy 16;gl_lodbias 0.5", (5, 16, 0.5))]
     text = g.alone(["map e1m1", "wait30", "vr_tex_sampler_test", "vr_vk_samplers"] + [x for s, _ in steps for x in (s, "wait4", "vr_vk_samplers")] +
@@ -225,7 +224,7 @@ def load_part(g):
                     got[tree, r].append(float((re.findall(x, text, re.M) or ["nan"])[-1]))
     for r in rows:
         a, b = (statistics.median(got[tree, r]) for tree in (g.a.tree, g.a.ref))
-        t.check(a <= b, "%s: %.0f ms, OpenGL %.0f (medians of six pairs)" % (r, a, b))
+        t.check(a <= b, "%s: %.0f ms, the reference %.0f (medians of six pairs)" % (r, a, b))
 
 
 def read(g, tree, k, level=0):
@@ -251,8 +250,6 @@ def dumps_part(g):
     total = there = 0
     for k, n in [*enumerate(DUMPS), ("vs2hub", "sky vs2hub"), ("qvrday", "sky qvrday")]:
         pairs = [(read(g, g.a.tree, k, l), read(g, g.a.ref, k, l)) for l in range(11)]
-        # (three channels there are four here, the last 255)
-        pairs = [(a, b"".join(b[i:i + 3] + b"\xff" for i in range(0, len(b), 3)) if a and len(a) * 3 == len(b) * 4 else b) for a, b in pairs]
         bad = ["level %d: %d and %d bytes, %d differ, at most by %d" % (l, len(a), len(b), sum(x != y for x, y in zip(a, b)), max([abs(x - y) for x, y in zip(a, b)] or [0]))
                for l, (a, b) in enumerate(pairs) if a != b]
         if bad or not pairs[0][0]:
@@ -289,7 +286,7 @@ def nearest(mode, palette):
 
 def palette_indices(lut, source, mode):
     if len(lut) != 4 * 128 ** 3:
-        return lut  # the mobile and reference tables have only the index
+        return lut  # the mobile tables have only the index
     indices = lut[::4]
     t.check(all(lut[c + 1::4] == indices.translate(source[c::4]) for c in range(3)),
             "metric %d: every packed colour matches its palette index" % mode)
@@ -341,7 +338,7 @@ def main():
              "inplace": inplace_part, "seats": seats_part, "memory": memory_part, "load": load_part}
     p.add_argument("tree")
     p.add_argument("parts", nargs="*", default=[])
-    p.add_argument("--ref", default="vkref")
+    p.add_argument("--ref", default="", help="another tree, built, to compare with")
     p.add_argument("--args", default="", help="the tree's further arguments, as --args=-vkmobile")
     p.add_argument("--maps", default="e1m1,e1m3,start")
     p.add_argument("--strict", action="store_true")
@@ -349,8 +346,11 @@ def main():
     unknown = [x for x in a.parts if x not in parts]
     if unknown:
         p.error("no such part: %s" % ", ".join(unknown))
+    alone = ("samplers", "inplace", "seats", "memory")
+    if a.ref == a.tree or not a.ref and any(x not in alone for x in a.parts):
+        p.error("all parts but %s need --ref <another tree>" % ", ".join(alone))
     g = Games(a)
-    for x in a.parts or [x for x in parts if x != "load"]:
+    for x in a.parts or [x for x in parts if x != "load" and (a.ref or x in alone)]:
         parts[x](g)
     return t.verdict()
 

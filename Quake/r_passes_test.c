@@ -26,7 +26,7 @@ bool vk_pipelines_patient (bool on); // vk/vk_core.h, which needs Vulkan's heade
 
 // A mark: a triangle in the lower left of its cell, one of four by four over the pass's area. The scene's passes have the cells 0
 // to 7 by their number, then:
-enum { CELL_OIT = R_MARK_OIT, CELL_WASH, CELL_POST, CELL_DISTANCES, CELL_HALFSUN, CELL_HALFPARTICLES, CELL_UNDER, CELL_BLOOM, CELLS };
+enum { CELL_OIT = R_MARK_OIT, CELL_WASH, CELL_POST, CELL_DISTANCES, CELL_HALFSUN, CELL_HALFPARTICLES, CELL_BLOOM, CELLS };
 #define EYE_SHIFT 0.25f // of the second eye's marks, half a cell
 #define ALL_BETWEEN ((1u << R_IN_COUNT) - 1)
 #define BLOOM_PASSES 6
@@ -38,19 +38,16 @@ static const qvk_state markoit = {
 	.program = QVK_TEST_RECT_AT (1), .vertex = QVK_V_NONE, .blend = QVK_BLEND_OIT, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST, .stencil = QVK_ST_MARK_OIT};
 static const qvk_state markghost = {
 	.program = QVK_TEST_RECT_AT (1), .vertex = QVK_V_NONE, .blend = QVK_BLEND_OIT, .cull = QVK_CULL_NONE, .z = QVK_Z_WRITE, .stencil = QVK_ST_MARK_OIT};
-static const qvk_state markunder = {.program = QVK_TEST_RECT_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST, .stencil = QVK_ST_UNDER_MARK};
-static const qvk_state clearunder = {
-	.program = QVK_TEST_RECT_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_OFF, .stencil = QVK_ST_UNDER_CLEAR, .flags = QVK_NO_COLOR};
 static const qvk_state readdepth = {.program = QVK_TEST_TILE_AT (1), .vertex = QVK_V_NONE, .blend = QVK_BLEND_ADD, .cull = QVK_CULL_NONE, .z = QVK_Z_TEST};
 static const qvk_state readcolor = {.program = QVK_TEST_TILE_AT (0), .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_OFF};
 
-static const char *const betweennames[R_IN_COUNT] = {"distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"};
+static const char *const betweennames[R_IN_COUNT] = {"distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "temporal", "bloom"};
 static const float		 white[4] = {1.f, 1.f, 1.f, 1.f}, black[4] = {0.f, 0.f, 0.f, 1.f}, everywhere[4] = {-1.f, -1.f, 1.f, 1.f};
 
 // The stand-ins' own images, and what the last made-up view drew.
 static struct
 {
-	qvk_image copies[2], under, bloom[BLOOM_PASSES];
+	qvk_image copies[2], bloom[BLOOM_PASSES];
 	uint32_t  marks, copied[2], opaque; // bits of cells: so far; when a copy was made
 } drawn;
 
@@ -80,14 +77,13 @@ static void ColorOf (int cell, float out[4])
 	}
 }
 
-// (stencilref: of the reverse-order particles' states alone)
 static void Rect (qvk_cmd *c, const qvk_state *s, const float at[4], float z, const float color[4], const float color1[4], int count)
 {
 	qvk_block_test_rect b = {.Z = {z, z}, .Shift = count == 3 ? EYE_SHIFT : 0.f};
 	memcpy (b.Rect, at, sizeof (b.Rect));
 	memcpy (b.Color, color, sizeof (b.Color));
 	memcpy (b.Color1, color1, sizeof (b.Color1));
-	qvk_draw (c, &(qvk_draw_desc) {.state = s, .block = &b, .blocksize = sizeof (b), .stencilref = 0x40, .count = (uint32_t) count});
+	qvk_draw (c, &(qvk_draw_desc) {.state = s, .block = &b, .blocksize = sizeof (b), .count = (uint32_t) count});
 }
 
 static void Triangle (qvk_cmd *c, const qvk_state *s, int cell, float z, const float color[4])
@@ -221,21 +217,6 @@ static void StandIn (r_view_t *v, r_between_t what)
 		CopyScene (v, drawn.copies[i]);
 		drawn.copied[i] = drawn.marks;
 		break;
-	case R_IN_UNDER:
-	{
-		const float	   color[4] = {0.75f, 0.75f, 0.75f, 1.f};
-		const qvk_pass p = {.name = "particles (reverse order)", .color = {{.image = (Own (&drawn.under, "test particles under", QVK_RGBA16F, scene.width, scene.height, v->eyes), drawn.under), .load = QVK_CLEAR}},
-							.depth = {.image = v->zbuffer, .load = QVK_LOAD}, .depth_readonly = true, .views = (uint8_t) v->eyes, .area = v->area};
-		qvk_cmd		  *c = R_BeginPass (v->stream, &p, 1, v);
-		if (!c)
-			break;
-		qvk_set_view (c, &v->set);
-		Triangle (c, &markunder, 0, 0.25f, white); // (hidden by the first mark's depth)
-		Triangle (c, &markunder, CELL_UNDER, 0.5f, color);
-		Rect (c, &clearunder, everywhere, 0.f, black, black, 6);
-		R_EndPass (c);
-		break;
-	}
 	case R_IN_TEMPORAL:
 		Hook ("temporal");
 		break;
@@ -379,7 +360,7 @@ typedef struct
 	bool	 shade, rate; // half of the samples shaded; 2x2 pixels at once
 	bool	 ghost;		  // a hand that writes depth in V4
 	uint32_t reactive;	  // with motion: whose marks have the reactive one. Those of the passes that end between the haze's draws and the view model's
-	uint32_t reactive1;	  // with one sample: a pass more (depth read); and V5u clears the bits that it shares, after the haze when that is late
+	uint32_t reactive1;	  // with one sample: a pass more (depth read)
 } ask_t;
 
 static const char *Asked (const ask_t *a) { return va ("%s%s%s%s", a->motion ? " motion" : "", a->shade ? " shade" : "", a->rate && test.rate.id ? " rate" : "", a->ghost ? " ghost" : ""); }
@@ -466,11 +447,6 @@ static void TryChain (int samples, int eyes, const ask_t *a)
 			ExpectOne ("the half-size sun volume", v.halfsun, e, NULL, CELL_HALFSUN, 0.75f, 0.f, false);
 		if (want >> R_IN_HALFPARTICLES & 1)
 			ExpectOne ("the half-size particles", v.halfparticles, e, NULL, CELL_HALFPARTICLES, 0.75f, 0.f, false);
-		if (want >> R_IN_UNDER & 1 && samples == 1)
-		{
-			ExpectOne ("the reverse-order particles", drawn.under, e, &v.area, CELL_UNDER, 0.75f, 0.f, false);
-			ExpectOne ("the reverse-order particles, behind", drawn.under, e, &v.area, 0, 0.f, 0.f, false);
-		}
 		if (want >> R_IN_BLOOM & 1)
 			ExpectOne ("the last bloom pass", drawn.bloom[BLOOM_PASSES - 1], e, NULL, CELL_BLOOM, 0.75f, 0.25f, false);
 		if (samples == 1 && !qvk_device ()->tiler)
@@ -694,7 +670,7 @@ static void Run (void)
 		{.want = 1u << R_IN_HAZE, .oit = true, .motion = true, .ghost = true},
 		{.want = ALL_BETWEEN & ~(1u << R_IN_BLOOM), .oit = true, .wash = true, .motion = true, .shade = true, .reactive = 1u << 2, .reactive1 = 1u << 2 | 1u << 3 | 1u << 4},
 		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .rate = true},
-		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .motion = true, .reactive = 1u << 3 | 1u << 4, .reactive1 = 1u << 5}};
+		{.want = ALL_BETWEEN, .foam = true, .late = true, .oit = true, .wash = true, .motion = true, .reactive = 1u << 3 | 1u << 4, .reactive1 = 1u << 3 | 1u << 4 | 1u << 5}};
 	const float		mode = vid_fsaamode.value;
 	int				samples, eyes, k, frustumpoints = 0, frustumwrong = 0;
 	const r_passtest_t *was = r_passtest;

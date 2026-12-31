@@ -259,9 +259,7 @@ def main():
             elif fails:
                 verdict, why = "FAIL", f"{len(fails)} FAIL line(s)"
             else:
-                # (the port to Vulkan: Misc/quakevr/vulkan/not_drawn.txt)
-                skips = len(re.findall(r"skipped: not drawn until the port", text))
-                verdict, why = "PASS", f"{skips} skipped: not drawn until the port" if skips else ""
+                verdict, why = "PASS", ""
         if verdict == "FAIL" and a.allow_flaky and name in flaky:
             verdict = "FLAKY"
         with lock:

@@ -293,7 +293,7 @@ def check_registration(rows):
     # Pin names, test membership and the implicit self argument, not C++ implementation details.
     abi = [f"{name} {int('QVR_TEST_FN' in line)} {int('::entrySelf<' in line)}" for name, line, _ in rows[:25229]]
     digest = hashlib.sha256("\n".join(abi).encode()).hexdigest()
-    if digest != "5ec4408c78d2f58ce8f1a2f3fd14f02273f6af504a9ffd9f2a7126949c292956":
+    if digest != "b3062660bf13f4ce3e1229b159bdab8b0b00136c8f42e3603550677ed1aa84c7":
         sys.exit("game_gview.py: a converted function changed number, name, test status or implicit self. "
                  "Check declaration order inside QCPP_FUNCTIONS and QCPP_TESTS. Append new functions to qcpp_functions.")
 

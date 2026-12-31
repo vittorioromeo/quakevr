@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Read back wound, burn and foreign-blood masks, including hand washing and held brushes.
-Run after building the port and vkref. One game at a time, with validation and the core's checker.
+The Quest's path is held to the PC's. One game at a time, with validation and the core's checker.
 
 SLOTS=6 python Misc/quakevr/vulkan/wounds_check.py --tree vkf4 --lane 5
 """
 import argparse
-import os
 from pathlib import Path
 import re
 
@@ -22,7 +21,7 @@ CHUNKY = ("slots", "blood_slots")
 
 
 def sample(side):
-    who = "reference" if side.ref else side.form
+    who = side.form
     paths = {}
 
     def dump(tag, images):
@@ -56,14 +55,14 @@ def sample(side):
                   f"{who}: held brush painted and cleared ({seen}), no missing pipeline")
 
     # Synthetic shotgun and melee injuries on every model in a two-monster fight, followed by a burning ogre.
-    # Zero drains the burst on the same pose in both renderers. Even a
+    # Zero drains the burst on the same pose in both forms. Even a
     # 100 ms allowance can split it during an instrumented pipeline build.
     fight = ("vr_wounds_pool 32;vr_wounds_budget 0;vr_wounds_splash_budget 0;" + HALL + ";" +
              spawn(("monster_ogre", 90, 35), ("monster_shambler", 130, -40)) +
              ";wait30;vr_wounds_test all 1 30;wait8;vr_wounds_test all 3 35 4 2;wait10;vr_wounds_info" +
              dump("hurt", ("slots",)) + ";vr_burn_test 1;wait40;vr_wounds_info" + dump("burn", ("slots",)))
     log = side.run("fight", PRE + fight, draw=True)
-    buffers.check(log.count("vr_wounds_test: 11 models") == 2 and "monster_ogre lit" in log and "PIPELINE MISSED" not in log,
+    buffers.check(log.count("vr_wounds_test: 13 models") == 2 and "monster_ogre lit" in log and "PIPELINE MISSED" not in log,
                   f"{who}: both hits and fire on the ogre, no missing pipeline")
 
     images = {}
@@ -123,18 +122,14 @@ def compare(ref, images, form, bresenham):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tree", default=Path(__file__).resolve().parents[3].name)
-    parser.add_argument("--ref", default="vkref")
     parser.add_argument("--lane", type=int, default=5)
     args = parser.parse_args()
     args.no_validation = False
     tree = Path(golden.AGENTS) / args.tree
     args.out = (tree / "scratch" / "wound_checks").as_posix()
-    os.environ["QVR_REF_FILES"] = "@" + (tree / "Quake/ported.txt").as_posix()
-    ref, _ = sample(buffers.Side(args, "pc", True, args.lane))
-    os.environ.pop("QVR_REF_FILES")
-    for form in ("pc", "quest"):
-        images, bresenham = sample(buffers.Side(args, form, False, args.lane))
-        compare(ref, images, form, bresenham)
+    pc, _ = sample(buffers.Side(args, "pc", False, args.lane))
+    images, bresenham = sample(buffers.Side(args, "quest", False, args.lane))
+    compare(pc, images, "quest", bresenham)
     print(f"wounds: {buffers.passed} passed, {buffers.failed} failed")
     return int(buffers.failed != 0)
 

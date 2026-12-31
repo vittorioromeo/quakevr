@@ -217,13 +217,6 @@ program alias_lean vs=alias/alias.vert fs=alias/alias.frag   # alias lean
     define ALPHATEST 0
     define QVR_ALIAS_OPAQUE 1
     define QVR_ALIAS_LEAN 1
-program alias_min vs=alias/alias.vert fs=alias/alias.frag   # alias min
-    axis MODE 0 1 2
-    axis POSEVERTTYPE 0 1 2
-    define OIT 0
-    define ALPHATEST 0
-    define QVR_ALIAS_OPAQUE 1
-    define QVR_PROBE_AMIN 1
 program alias_depth vs=alias/alias.vert   # alias depth
     define QVR_DEPTH_ONLY 1
     axis POSEVERTTYPE 0 1 2
@@ -306,8 +299,6 @@ program vr_particles vs=gfx/particles.vert fs=gfx/shade.frag   # vr particles, v
     define HALFRES 1 if PARTICLE_HALF=1
     define PARTICLE_TRIM 1 if PARTICLE_TRIMMED=1
     define PARTICLE_WASTE 1 if PARTICLE_WASTED=1
-program vr_particles_under_mark vs=gfx/composite.vert fs=gfx/under_mark.frag   # vr particles (reverse order, opaque marked)
-program vr_particles_under vs=gfx/composite.vert fs=gfx/under.frag   # vr particles (reverse order, blended in)
 program vr_particles_half_depth vs=gfx/composite.vert fs=gfx/half_depth.frag   # vr particles (half size, depth-aware)
 program vr_particles_half vs=gfx/composite.vert fs=gfx/half.frag   # vr particles (half size, blended in)
 
@@ -352,8 +343,6 @@ program envmap vs=lighting/envmap.vert fs=lighting/envmap.frag   # vr envmap
 program scene_distances vs=common/fullscreen.vert fs=scene/distances.frag   # vr scene distances
     axis SAMPLES one many
     define MULTISAMPLED 1 if SAMPLES=many
-# Reserved for numbering and conversion tests. Frame readback now copies from the depth image.
-program depth_bits vs=common/depth_bits.vert fs=common/depth_bits.frag   # readback depth bits
 
 # ---- the whole picture
 

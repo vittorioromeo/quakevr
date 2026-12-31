@@ -9,7 +9,7 @@ bool R_TestAliasOIT (void);
 #endif
 
 // What runs between the scene's passes, each with a hook of its own in r_passes.h.
-typedef enum { R_IN_DISTANCES, R_IN_OPAQUE, R_IN_HALFSUN, R_IN_HALFPARTICLES, R_IN_HAZE, R_IN_TRAILS, R_IN_UNDER, R_IN_TEMPORAL, R_IN_BLOOM, R_IN_COUNT } r_between_t;
+typedef enum { R_IN_DISTANCES, R_IN_OPAQUE, R_IN_HALFSUN, R_IN_HALFPARTICLES, R_IN_HAZE, R_IN_TRAILS, R_IN_TEMPORAL, R_IN_BLOOM, R_IN_COUNT } r_between_t;
 // Whose turn it is to draw a mark: the scene's passes and a direct view's steps by their number from 0 on, then these.
 enum { R_MARK_OIT = 8, R_MARK_WASH, R_MARK_POST };
 
