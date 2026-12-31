@@ -4022,9 +4022,10 @@ namespace
 // it is, pouch reloading too.
 void setupPouches(const SeatStep* own, const hands::State& s)
 {
-    const bool              hidden = body::gearHiddenForDeath();
-    qmodel_t* const         pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
-    qmodel_t* const         ammo = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    const bool      hidden = body::gearHiddenForDeath();
+    qmodel_t* const pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
+    qmodel_t* const ammo   = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    QVR_PROFILE("gear pouches");
     const body::PouchPlaces gear = body::pouchPlaces(s, pouch != nullptr, ammo != nullptr);
     setupPouch(s, pouch, gear);
     setupAmmoPouch(own, s, ammo, gear);
@@ -7457,9 +7458,16 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         entities().gearMount[0].visible = entities().gearMount[1].visible = false;
         if (own)
         {
-            flashlight::setupView(*own, s, entities().flashlight);
-            lighter::update(*own, s);
-            lighterpose::setupView(*own, s, entities().lighter);
+            {
+                QVR_PROFILE("gear flashlight");
+                flashlight::setupView(*own, s, entities().flashlight);
+            }
+            {
+                QVR_PROFILE("gear lighter");
+                lighter::update(*own, s);
+                lighterpose::setupView(*own, s, entities().lighter);
+            }
+            QVR_PROFILE("gear chainsaw");
             chainsaw::setupView(*own, s); // the chainsaw's starter cord (vr_chainsaw.cpp)
         }
         drill::viewFrame(); // the drill grinding a wall: its debris (vr_drill.cpp)
