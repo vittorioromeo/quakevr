@@ -217,7 +217,7 @@ missiles too, if you like). Throws stay true in it. Combat > *Bullet Time*.
 
 - **Ragdolls** (Carrying and Throwing > Gibs and Corpses > *Ragdolls*): corpses go limp as physical bodies, every
   kind of monster from the grunt to the shambler and the vore, and the mission packs' gremlin, centroid and mummy,
-  each with its own masses (Ragdoll Settings *(Developer)* has a page for each). Grab a
+  each with its own mass (Ragdoll Settings > Mass *(Developer)*). Grab a
   limb to drag them, throw them with one or two hands, pile them up; they bleed and burn.
 - **Knockdowns:** a hard shove can knock a monster down as a live ragdoll that struggles and gets up again; a shove
   that carries it over a ledge always knocks it down (Combat > *Knockdowns*).

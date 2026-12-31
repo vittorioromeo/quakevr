@@ -68,11 +68,11 @@ void monster_death_use ()
 		QSETF (G->self, fld::flags, 186681, self->flags - qk::FL_SWIM);
 	}
 	// if(!self.target && /* HONEY ./ !self.killtarget)
-	if (QCPP_SNOT (self->target) && QCPP_SNOT (self->killtarget))
+	if (QCPP_SNOT (self->target) && QCPP_SNOT (self->killtarget) && !qc::VR_CU_MoreTargets (self))
 	{
 		return;
 	}
-	G->activator = self->enemy;
+	G->activator = qc::CU_Rules () ? qc::VR_CU_PlayerBehind (self) : Ent (self->enemy);
 	qc::SUB_UseTargets ();
 }
 

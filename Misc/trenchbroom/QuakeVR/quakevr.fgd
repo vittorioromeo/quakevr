@@ -3068,6 +3068,7 @@ When the player touches this, he gets sent to the map listed in the 'map' variab
 	spawnflags(flags) =
 	[
 		1 : "No intermission" : 0
+		4 : "Trigger first" : 0
 	]
 ]
 

@@ -178,12 +178,15 @@ players on remote clients. Gate traversal remains host-only. A server dispatcher
 for server world queries, with an explicit edict or slot where needed. Exercise both sides of each new
 interaction in a listen-server and a dedicated-client test.
 
-Extend `vr_move_fields.hpp` and the raw and delta visitors together. The aggregate bindings check member
-count and the compiler checks visited addresses, including nested arrays. Field order, quantisation and
-meaning still require round trips and a compatibility decision. Run `move_fields_test.py` after generating
-the clang-cl compilation database. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
+Use plain aggregates and `za::Array` for move records. Zancle reflection in `vr_move_fields.hpp` checks
+each member and nested array element against both codecs at compile time. Extend the raw and delta
+visitors together. For a conditional block, enable it in `movefields::populate` and account for any
+deliberately omitted values in each codec. Field order, quantisation and meaning still require round
+trips and a compatibility decision. Run `move_fields_test.py` after generating the clang-cl compilation
+database to exercise native and fallback reflection. Register body-carried lights in `vr_gear_net.hpp` with seat ownership,
 VR and flat capture, hand occupancy, interpolation fields, a remote draw callback and a persistence route.
 Each entry must supply a reset and a pair of codecs for a stable `savefx::Section` tag.
+Use [the reflected player records](SAVE_STATE_AUDIT.md#adding-gameplay-state) for durable fields.
 Add paired player field callbacks when a level transition also needs them. Each local seat
 and remote player uses the same registration in manual saves and autosaves.
 Restore runs once the loaded player's hands are valid. Rebuild transient poses and input edges locally.

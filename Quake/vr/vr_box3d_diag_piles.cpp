@@ -1,11 +1,10 @@
 // vr_box3d_diag_piles.cpp -- the physics commands that make things to test with: a loose object, stacks,
-// pyramids, piles and the stress tests' big piles (and taking them away), a blast. Moved out of vr_box3d_diag.cpp;
+// piles and the stress tests' big piles (and taking them away), a blast. Moved out of vr_box3d_diag.cpp;
 // what they share with it is vr_box3d_diag_internal.hpp.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
-#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
@@ -15,8 +14,6 @@
 #include "server.h"
 #include "console.h"
 #include "world.h"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_server.hpp"
 #include "vr_progs.hpp"
@@ -105,47 +102,6 @@ void stack_f()
                    e->v.origin[1],
                    e->v.origin[2]);
         at.z += hi.z - lo.z + gap;
-    }
-}
-
-// vr_physics_pyramid <number | classname | props> <rows> <x> <y> <z> [<yaw>]: a pyramid along the yaw's side, `rows`
-// at the bottom (rows (rows + 1) / 2 of them), its middle at x y, standing on z.
-void pyramid_f()
-{
-    if (!sv.active || Cmd_Argc() < 6)
-    {
-        Con_Printf("usage: vr_physics_pyramid <number | classname | props> <rows> <x> <y> <z> [<yaw>]\n");
-        return;
-    }
-    const progs::ServerVm vm;
-    za::Vector<edict_t*>  list = entitiesNamed(Cmd_Argv(1));
-    const int             rows = za::max(1, Q_atoi(Cmd_Argv(2)));
-    const glm::vec3       centre{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5))};
-    const float           yaw = Cmd_Argc() > 6 ? Q_atof(Cmd_Argv(6)) : 0.f;
-    const glm::vec3       side{za::cos(glm::radians(yaw + 90.f)), za::sin(glm::radians(yaw + 90.f)), 0.f};
-    za::SizeT             next = 0;
-    float                 z    = centre.z;
-    for (int row = 0; row < rows && next < list.size(); row++)
-    {
-        const int n      = rows - row;
-        float     height = 0.f;
-        for (int k = 0; k < n && next < list.size(); k++)
-        {
-            edict_t*  e = list[next++];
-            glm::vec3 lo, hi;
-            localBox(e, modelOf(e), lo, hi);
-            const float     width = (hi.y - lo.y) + 1.f;
-            const glm::vec3 at    = centre + side * ((static_cast<float>(k) - (n - 1) * 0.5f) * width);
-            placeStill(e, glm::vec3{at.x, at.y, z - lo.z + 0.25f}, yaw);
-            height = za::max(height, hi.z - lo.z);
-            Con_Printf("vr_physics_pyramid: %d %s at %.1f %.1f %.1f\n",
-                       NUM_FOR_EDICT(e),
-                       PR_GetString(e->v.classname),
-                       e->v.origin[0],
-                       e->v.origin[1],
-                       e->v.origin[2]);
-        }
-        z += height + 0.5f;
     }
 }
 

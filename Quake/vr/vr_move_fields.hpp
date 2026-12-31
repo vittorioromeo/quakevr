@@ -1,14 +1,9 @@
-// vr_move_fields.hpp -- compile-time coverage of the two move codecs.
-//
-// A structured binding has exactly as many names as the aggregate has data
-// members, including fields added in padding. Check every bound object (and
-// every element of an array) against the addresses actually consumed by the
-// raw and delta visitors. No layout arithmetic, object bytes or runtime work.
-// A new member must be bound here AND reached by BOTH codecs.
+// Check each leaf against the addresses consumed by each move codec.
+// Vectors and rotations travel as units. Visit za::Array elements directly
+// so even the fallback reflection path sees nested arrays one member at a time.
 #pragma once
-
 #include "vr_move.hpp"
-#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Reflection/Rfl.hpp"
 
 namespace qvr::movefields
 {
@@ -22,88 +17,37 @@ struct Coverage
         seen[count++] = &leaf;
     }
 
-    constexpr bool complete(const auto& leaf) const
-    {
-        for (int i = 0; i < count; ++i)
-            if (seen[i] == &leaf)
-                return true;
-        return false;
-    }
-
+    // A raw array could compare equal to its first element by address.
+    // Use za::Array for move members so every element is checked.
     template <class T, za::SizeT N>
-    constexpr bool complete(const T (&array)[N]) const
+    constexpr bool complete(const T (&)[N]) const = delete;
+
+    template <class T>
+    constexpr bool complete(const T& value) const
     {
-        for (const auto& element : array)
-            if (!complete(element))
+        if constexpr (__is_class(T) && !__is_same(T, glm::vec3) && !__is_same(T, glm::quat))
+        {
+            static_assert(__is_aggregate(T) && za::rfl::numFields<T> > 0);
+            bool ok = true;
+            za::rfl::forEachField(value, [&](const auto& member) { ok &= complete(member); });
+            return ok;
+        }
+        else
+        {
+            for (int i = 0; i < count; ++i)
+                if (seen[i] == &value)
+                    return true;
+            return false;
+        }
+    }
+    template <class T, za::SizeT N>
+    constexpr bool complete(const za::Array<T, N>& array) const
+    {
+        for (const auto& item : array)
+            if (!complete(item))
                 return false;
         return true;
     }
-
-    template <class... Ts>
-    constexpr bool all(const Ts&... fields) const
-    {
-        return (complete(fields) && ...);
-    }
-
-#define QVR_CHECK_FIELDS(Type, ...)                   \
-    constexpr bool complete(const Type& record) const \
-    {                                                 \
-        const auto& [__VA_ARGS__] = record;           \
-        return all(__VA_ARGS__);                      \
-    }
-
-    QVR_CHECK_FIELDS(VrHandMove, pos, rot, vel, throwVel, velMag, angVel, throwFlick, throwPos, throwAge, tracked, ownVel)
-    QVR_CHECK_FIELDS(VrDrawnHand, flags, handOrigin, handAngles, curl, thumb, weaponModel, weaponFrame, weaponSkin, weaponOrigin, weaponAngles)
-    QVR_CHECK_FIELDS(bodyaction::State, kind, flags, since, speed, aimRel, normal, ahead)
-    QVR_CHECK_FIELDS(VrKick, flags, hip, foot)
-    QVR_CHECK_FIELDS(VrLegs::Part, at, rot, length)
-    QVR_CHECK_FIELDS(VrLegs, shown, part, shape, revision)
-    QVR_CHECK_FIELDS(VrBodyPose, valid, yaw, headHeight, standingHeight, leanHold, action)
-    QVR_CHECK_FIELDS(VrDrawnHolsters, valid, at, weapons, mirrored, model, frame, skin, origin, angles)
-    QVR_CHECK_FIELDS(VrDrawnGear, shown, mirrored, model, frame, skin, scale, origin, angles, pouchKind, pouchCount, pouchKind2, pouchCount2, wrist)
-    QVR_CHECK_FIELDS(VrDrawnLamp, lid, size16, lighterAt, lighterRot, flags, origin, rot, range)
-    QVR_CHECK_FIELDS(
-        VrMove,
-        headAngles,
-        vrYaw,
-        hands,
-        headVel,
-        muzzlePos,
-        armStroke,
-        vrBits0,
-        teleportTarget,
-        hotspots,
-        roomscaleMove,
-        buttons,
-        sawCord,
-        handDrop,
-        handSynth,
-        origin,
-        headPos,
-        shotRot,
-        loadPort,
-        loadPortAxis,
-        loadPortFace,
-        launchOfs,
-        magBox,
-        ammoPouch,
-        lampLit,
-        poseClock,
-        lampLens,
-        lampDir,
-        lampRange,
-        lampCos,
-        light,
-        drawn,
-        body,
-        holsters,
-        lamp,
-        gear,
-        pressButton,
-        pressHand,
-        kick,
-        legs)
-#undef QVR_CHECK_FIELDS
 };
 
 // A fully populated move exercises every optional branch which sends fields.

@@ -13395,11 +13395,6 @@ QVR_TOGGLE(vr_grapple_front_button,
            "Front Button",
            "The gun's second button, near the muzzle: press it with the other hand's finger and the hook comes "
            "straight back into the gun (through anything). The back button, over the grip, only detaches it.")
-QVR_TOGGLE(vr_grapple_rope_sim,
-           "Physical Rope",
-           "The rope wraps round the world and the props (a pillar's edge, a box's top), never through them, and "
-           "pulls along where it lies; slack, it is drawn hanging from the corners it wraps and lying on the "
-           "world. Off: a straight line, drawn sagging.")
 QVR_TOGGLE(vr_grapple_unreel_airborne,
            "Unreel Button Only When Airborne",
            "On: a button that jumps (A) unreels only in the air: on the ground it jumps as ever, and a press that "
@@ -13425,7 +13420,6 @@ QVR_SLIDER(vr_grapple_haptics,
            "%.1f",
            noExt,
            "The hook biting, the reel's buzz (stronger with a heavier load), the rope snapping taut.")
-QVR_TOGGLE(vr_grapple_sag, "Slack Rope Hangs", "A slack rope is drawn hanging (off: always straight).")
 QVR_TOGGLE(vr_hull_edge_probe,
            "Ledge Test Fix",
            "Quake slows you more when the floor ahead of you drops away (an edge). On: that test looks down from "

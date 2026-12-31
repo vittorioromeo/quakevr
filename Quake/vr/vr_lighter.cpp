@@ -27,7 +27,8 @@
 #include "host.h"
 #include "vr_move.hpp"
 #include "vr_lighter.hpp"
-#include "vr_savefx.hpp"
+#include "vr_gear_save.hpp"
+#include "vr_player_state.hpp"
 #include "vr_lighter_pose.hpp"
 #include "vr_lighter_fx.hpp"
 #include "vr_magholster.hpp"
@@ -53,31 +54,16 @@ namespace qvr::lighter
 {
 namespace
 {
-// Both trips use the same reach. At the clip, change ownership once and
-// let the normal hand pose (including a newly selected weapon) take over.
-struct Trip
+struct LighterTransient
 {
-    int    hand{-1};
-    bool   stow{}, returning{};
-    float  reach{};
-    double last{};
-    int    impulse{}, wheelHand{-1}, key{};
-};
-struct State
-{
-    Trip               trip;
-    double             swapGrace{-1};
-    magholster::Flight flight;
-    bool               loose{};
-    bool               hover[2]{};
-    int                hand{-1};
-    bool               open{}, fire{}, strike{}, armed{};
-    bool               consumed[2][2]{};
-    double             changed{-1}, last{-1};
-    float              lid{};
+    bool               hover[2]{}, armed{}, consumed[2][2]{};
+    double             changed{-1}, last{-1}, swapGrace{-1}, tripLast{};
     glm::vec3          at{};
     glm::quat          rot{1.f, 0.f, 0.f, 0.f};
+    magholster::Flight flight; // has its own record, only when loose
 };
+using State = player::State<LighterPersistent, LighterTransient>;
+
 State& state()
 {
     return seat::part<State>(seat::current(), seat::Part::Lighter);
@@ -214,23 +200,9 @@ void save(savefx::Writer& w)
     if (t.hand < 0 && !t.loose && t.trip.hand < 0)
         return;
     w.u8(1);
-    w.u8(static_cast<za::U8>(t.hand + 1));
-    w.u8(t.open);
-    w.u8(t.fire);
-    w.u8(t.strike);
-    w.f32(t.lid);
-    w.f32(static_cast<float>(za::max(0., t.swapGrace - vr_gametime)));
-    w.u8(static_cast<za::U8>(t.trip.hand + 1));
-    if (t.trip.hand >= 0)
-    {
-        w.u8(t.trip.stow);
-        w.u8(t.trip.returning);
-        w.f32(t.trip.reach);
-        w.i32(t.trip.impulse);
-        w.i32(t.trip.wheelHand);
-        w.i32(t.trip.key);
-    }
-    w.u8(t.loose);
+    auto saved = t.persistent();
+    saved.wait = static_cast<float>(za::max(0., t.swapGrace - vr_gametime));
+    savefx::fields(w, saved);
     if (t.loose)
         t.flight.save(w);
 }
@@ -240,24 +212,10 @@ void restore(savefx::Reader& r)
     if (r.u8() != 1 || !enabled())
         return;
     State t{};
-    t.hand           = r.u8() - 1;
-    t.open           = r.u8() != 0;
-    t.fire           = r.u8() != 0;
-    t.strike         = r.u8() != 0;
-    t.lid            = r.f32();
-    const float wait = r.f32();
-    t.trip.hand      = r.u8() - 1;
-    if (t.trip.hand >= 0)
-    {
-        t.trip.stow      = r.u8() != 0;
-        t.trip.returning = r.u8() != 0;
-        t.trip.reach     = r.f32();
-        t.trip.impulse   = r.i32();
-        t.trip.wheelHand = r.i32();
-        t.trip.key       = r.i32();
-        t.trip.last      = vr_gametime;
-    }
-    t.loose = r.u8() != 0;
+    savefx::fields(r, t.persistent());
+    if (!r.ok || t.trip.wheelHand < -1 || t.trip.wheelHand > 1 ||
+        !(t.lid >= 0 && t.lid <= 1 && t.trip.reach >= 0 && t.trip.reach <= 1 && t.wait >= 0 && t.wait <= 0.35f))
+        return;
     if (t.loose)
     {
         if (t.hand >= 0 || !t.flight.restore(r))
@@ -265,8 +223,7 @@ void restore(savefx::Reader& r)
         t.at  = t.flight.at;
         t.rot = t.flight.rot;
     }
-    if (!r.ok || t.hand > 1 || t.trip.hand > 1 || t.trip.wheelHand < -1 || t.trip.wheelHand > 1 ||
-        !(t.lid >= 0 && t.lid <= 1 && t.trip.reach >= 0 && t.trip.reach <= 1 && wait >= 0 && wait <= 0.35f))
+    if (r.p != r.end)
         return;
     if (!flatplay::active())
     {
@@ -274,9 +231,9 @@ void restore(savefx::Reader& r)
         if (t.hand >= 0)
             t.consumed[t.hand][1] = true;
     }
-    t.last      = vr_gametime;
-    t.swapGrace = wait > 0 ? vr_gametime + wait : -1;
-    state()     = t;
+    t.tripLast = t.last = vr_gametime;
+    t.swapGrace         = t.wait > 0 ? vr_gametime + t.wait : -1;
+    state()             = t;
 }
 
 bool busy(int h)
@@ -308,7 +265,7 @@ void flatStow()
     t.trip.hand      = t.hand;
     t.trip.stow      = true;
     t.trip.returning = false;
-    t.trip.last      = vr_gametime;
+    t.tripLast       = vr_gametime;
     t.open = t.strike = t.fire = false;
     lighterfx::clear(seat::currentCtx());
 }
@@ -361,7 +318,7 @@ void flatKey()
         {
             state().trip      = {};
             state().trip.hand = h;
-            state().trip.last = vr_gametime;
+            state().tripLast  = vr_gametime;
             return;
         }
 }
@@ -371,13 +328,13 @@ void flatFrame()
     auto& trip = t.trip;
     if (trip.hand < 0)
         return;
-    if (!usable() || vr_gametime < trip.last)
+    if (!usable() || vr_gametime < t.tripLast)
     {
         home();
         return;
     }
-    const float step = static_cast<float>((vr_gametime - trip.last) / 0.135);
-    trip.last        = vr_gametime;
+    const float step = static_cast<float>((vr_gametime - t.tripLast) / 0.135);
+    t.tripLast       = vr_gametime;
     if (trip.returning)
     {
         trip.reach -= step;

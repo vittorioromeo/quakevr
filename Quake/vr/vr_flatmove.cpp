@@ -115,20 +115,19 @@ constexpr float lookPoleCos = 0.25f;
 
 // -------------------------------------------------------------------------------------------------------------- client
 
-struct Lean
+struct LeanTransient
 {
     bool      keyL{false}; // the keys, last frame
     bool      keyR{false};
     bool      cmdL{false}; // +flatleanleft / +flatleanright held (the console's, the tests')
     bool      cmdR{false};
-    int       toggled{0}; // vr_flat_lean_toggle 1: the side asked for (-1, 0, 1)
-    float     lin{0.f};   // the signed share's even progress -1..1
     float     dist{0.f};  // the eye's move sideways now (signed units, + right): the clamp in it
     float     roll{0.f};  // the view's roll now (degrees, + right)
     float     full{0.f};  // a full lean's eye move now (leanFullDist: smaller lying down)
     glm::vec3 shift{0.f}; // the eye's move in the world this frame
     double    lastTime{-1e9};
 };
+using Lean = player::State<LeanState, LeanTransient>;
 
 struct SlideView
 {
@@ -4449,22 +4448,22 @@ bool mantleTestRunning()
     return mantleTestOn();
 }
 
-void saveControls(savefx::Writer& w)
+LeanState LeanState::capture()
 {
-    const Lean& l = seatView().lean;
-    w.u8(static_cast<za::U8>(1 + (vr_flat_lean_toggle.value != 0.f ? l.toggled : 0)));
-    w.f32(l.lin);
+    auto saved = seatView().lean.persistent();
+    if (vr_flat_lean_toggle.value == 0.f)
+        saved.toggled = 0;
+    return saved;
 }
 
-void restoreControls(savefx::Reader& r)
+void LeanState::apply() const
 {
-    const int   side   = r.u8() - 1;
-    const float amount = r.f32();
-    if (!r.ok || side > 1 || !(amount >= -1 && amount <= 1))
+    if (lin < -1 || lin > 1)
         return;
-    Lean& l   = seatView().lean;
-    l.toggled = vr_flat_lean_toggle.value != 0.f ? side : 0;
-    l.lin     = amount;
+    auto& l        = seatView().lean;
+    l.persistent() = *this;
+    if (vr_flat_lean_toggle.value == 0.f)
+        l.toggled = 0;
 }
 
 } // namespace qvr::flatmove

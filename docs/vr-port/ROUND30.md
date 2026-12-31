@@ -607,6 +607,51 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
   tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
   each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.
+## physclean, 1: ragdoll sliders for each monster, only the mass stays (agent/physclean, 2026-12-31)
+
+- **The player**: nothing plays differently. Ragdoll Settings' fourteen pages, one a monster, are one, Mass, with a slider for each (developer rows).
+- **Gone** (the author: "Yes, keep only the mass"): the start, friction, joint friction, joint stiffness, limits, damping, blast and inherited speed of each
+  monster, 112 settings and 120 lines of `monsters.txt`, all -1 (the general value) since they were made. An old config's line is dropped quietly (`VR_RetiredCvar`).
+- **Kept**: every general `vr_ragdoll_*` setting, read directly now, and `vr_ragdoll_<class>_mass` (`classMass`, `vr_ragdoll_settings.cpp`; AD's monsters as their nearest).
+- **Proof**: 84 deaths with fixed seeds (grunt, knight, ogre, enforcer; shots, falls, fire, cuts, crawls) lie where they did, to the last digit.
+
+## physclean, 2: rigs can no longer share one set of studio poses (agent/physclean, 2026-12-31)
+
+- **The player**: nothing plays, looks or saves differently. Every rig already had its own poses, override tracks and sequences.
+- **Gone** (the author: "Remove it"): the `poses_from` line of a rig file and all that served it: the files looked up by another model's
+  name, edits passed on to the sharers, the Rig Studio's "poses shared with", `vr_rigdata_share_test`, `make_rig2.py`'s key. No rig had
+  the line since AD's crossbow knight got his own files on 3 December. An old rig file with the line still loads: it is skipped.
+- **Kept**: `rig2::peek` (the grip base, the monster mods and the reach use it) and `vr_adunshare_test` (the AD knights' keys and grips, another matter).
+- **Files**: `vr_rigdata.cpp`, `vr_rig2_files.cpp`, `vr_rigstudio.cpp`, `vr_rigstudio_ui.cpp`, RIGSTUDIO.md.
+
+## physclean, 3a: five physics tests that nothing ran (agent/physclean, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (the physics review's findings B9-03, B9-11, B9-07).
+- **Gone**: `vr_physics_portal_sleep_test`, `vr_physics_gun_shapes_test` (`vr_box3d_portaltest.cpp`), `vr_prop_strike_test`
+  (`vr_box3d_striketest.cpp`, with the client view's `strikeHand` hook that only it read), `vr_physics_pyramid`, `vr_physics_forcegrab`.
+- **Gone**: six settings of the trigger test `vr_kdtrig_test` that no script, menu or doc set: `_damage`, `_health`, `_yaw`, `_dist`,
+  `_face`, `_aware`. It does what it did at their defaults.
+- **Kept**: `vr_ragbody_soak` until its night run; the game globals `vr_kdt_test_dist` and `vr_kdt_test_strength`, unused now: without
+  them every later global would have another number.
+
+## physclean, 3b: October's tools for comparing the two grunt rigs (agent/physclean, 2026-12-31)
+
+- **The player**: nothing changes. The author's decision (finding C5-06). One row less: Debug > Views > Print the Authored Rig's Drawing.
+- **Gone**: `vr_rig2_record` (its hooks in the ragdolls' publishing and the armed ones' drawing, `vr_rig2_check`'s `recorded`),
+  `vr_rig2_frames`, `vr_rig2_live_check`, `vr_rig2_parts`, `vr_rig2_draw_info` (its count of drawings), and what only they used:
+  `unswapped`, `stretchChain`, `stretchedPlace`, `rig2::skin`'s stretch.
+- **Kept**: `vr_rig2_check`, `_info`, `_reload`, `_arms`, `_motion_test`, `_reach`, `vr_rig2anim_check`. The help of Print the Authored Rig's
+  Arms named two of the removed commands; it says now what it prints.
+- `vr_rig2_check` on e1m1 (the grunt) says the same before and after, line for line: 22 passed, 13 failed.
+
+## physclean, 4: the grappling hook's rope is always the physical one (agent/physclean, 2026-12-31)
+
+- **The player**: two rows less in Movement > Grappling Hook: Physical Rope and Slack Rope Hangs. Both were on by default, and the rope is
+  always as it was with them on: round corners, never through a wall, hanging when slack. The author's decision (finding C2-04).
+- **Gone**: `vr_grapple_rope_sim`, `vr_grapple_sag` (retired names: an old config's line is ignored) and the code only their 0 reached:
+  the straight rope through walls, its drawn curve (`ropePoints`) with its floor traces and six constants, the slack rope drawn straight.
+- **Kept**: the straight way back of a hook called back in its flight, and the straight line to a hook still flying: both are today's rope.
+- The console's `grapple: rope .. drawn` line (`vr_grapple_debug 2`) has no `sag` any more: only the old curve set it.
 
 ## vkclean: what the move to Vulkan left behind (agent/vkclean, 2026-12-31)
 
@@ -635,3 +680,18 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   `archive/<NAME>_LOG.md`; a section that a comment names and the page no longer has is there. 23 guides were corrected against today's code.
 - **Tried and dropped**: renaming those section mentions in 195 source files. The page's third line already says where they are.
 - The plan and what comes next: SLIMMING_PLAN_2026-12-31.md.
+## copperkeys: what a Copper map asks of our monsters, items and keys (agent/copperkeys, 2026-12-31)
+
+- **Player**: d1m9's way out opens after its four doors, d1m5's after its last fight, udob6's only once its boss is dead. Dwell's keys can be seen,
+  its zombies lie down, its ambushes come in full. Nothing changes in another map.
+- **Shub-Niggurath** is Copper's own in a Copper map (`copperOwnedClashes`, vr_rules.cpp): ours ended the game at her first blow and fired no target.
+  Chthon stays ours: Copper's `event_lightning` hands him the current (`boss_shocked`), its own pain never killed him (udob6).
+- **`target2`..`target4`** of our monsters, items, keys and weapons fire where Copper's `cu_SUB_UseTargets` would, also after a `delay`.
+- **Second names**: Copper's `defs.qc` gives eight fields two names (`rand` is `healamount`), and maps use both. The entity parser knows them in a
+  Copper map only.
+- **Spawners**: `count`, `wait`, `rand`, `netname`, `movedir`, `rmovedir` (`VR_SF_Spawner*`, vr_rules_monsters.cpp). One of several is an entity of its
+  own, `vr_spawner`; its next monster waits, made. `killtarget` removes a monster without firing its targets.
+- **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
+  dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
+- **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
+- **Tests**: `vr_pickup_test` 33 to 43, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.

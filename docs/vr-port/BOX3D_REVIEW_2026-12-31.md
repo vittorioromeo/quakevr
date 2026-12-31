@@ -320,12 +320,12 @@ These remove something you may still want, or change how the game plays. With ev
 
 | Question | Lines | My advice |
 |---|---|---|
-| **Do you still want ragdoll sliders for each monster?** Of nine columns only the mass is set for anyone; the other eight are -1 for all 14 kinds. 112 settings | 850 | Keep the mass, delete the rest |
+| **Do you still want ragdoll sliders for each monster?** Of nine columns only the mass is set for anyone; the other eight are -1 for all 14 kinds. 112 settings | 850 | Keep the mass, delete the rest (the author: yes; done, ROUND30.md "physclean, 1") |
 | **May five test commands go that no script runs any more?** A sixth, `vr_ragbody_soak`, waits for its night run in QUEUE.md. Then it can go too, 770 more lines | 860 | Yes |
 | **May October's tools for comparing the derived with the authored rig go?** Five `vr_rig2_*` commands; one has a debug menu row | 620 | Yes |
 | **May the mode in which a downed monster's gun has weight and meets the level go?** `vr_knockdown_gun_level` ships at 0, so it never runs, but BACKLOG.md:153 still wants the arm retuned for it | 600 | Yes, if you have given up on that entry |
 | **The game's QuakeC-style calls into the ragdoll, limb and physics code**: 19 number codes in `tugRagdoll` alone. A large job | 570 | In slices, tug first; no speed in it |
-| **May `poses_from` go**, two rigs sharing one set of studio poses? No rig has used it since you separated the only pair on 3 December | 500 | Yes |
+| **May `poses_from` go**, two rigs sharing one set of studio poses? No rig has used it since you separated the only pair on 3 December | 500 | Yes (the author: yes; done, ROUND30.md "physclean, 2") |
 | **Four diagnostics of closed investigations** (wall glue, gun check, look modes, draw info) | 420 | The first two yes; the last two only if the fullbright difference in ROUND22 is settled |
 | **The migration of held-prop settings from older configs.** Three of its steps still serve players who come from 1.1.0. The same rule would free about 2,000 more lines of migration | 255 | Your rule of 25 December allows it. If those three steps stay, only 35 lines go |
 | **May 'Physical Rope' and 'Slack Rope Hangs' leave the menu**, with the older straight rope behind them? | 135 | Yes |

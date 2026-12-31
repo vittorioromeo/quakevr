@@ -9171,6 +9171,26 @@ def levelkeeps(s):
     lit = lamp_until(lambda f: f & 4, "B's torch on his head, lit")
     down = crouch("B crouched", lambda on, eased: on and eased > 0.98)
     s.check("B: his torch lit on his head, his crouch toggled", lit & 4 and down[0], "flags %d, crouch %s" % (lit, down))
+
+    # A dedicated save restores the guest's choices. Change both first so stale
+    # local state cannot make this pass. A later reliable command also gives
+    # the server a chance to receive the guest's completed snapshot.
+    b.cmd("give n 43")
+    inventories_until(srv, lambda inv, _: inv.get(eb - 1, {}).get("nails") == 43)
+    mark = srv.mark()
+    srv.cmd("save levelkeeps")
+    srv.wait("Saving game to .*levelkeeps", 10, mark)
+    b.cmd("vr_flashlight_toggle; vr_crouch_toggle")
+    off = lamp_until(lambda f: not f & 4, "B's lamp switched off")
+    up = crouch("B standing", lambda on, eased: not on and eased < 0.02)
+    s.check("guest changed lamp and posture after saving", not off & 4 and not up[0])
+    since_a, since_b = a.mark(), b.mark()
+    srv.cmd("load levelkeeps")
+    a.wait(r"mp_event: .*joined map=e1m1", 120, since_a)
+    b.wait(r"mp_event: .*joined map=e1m1", 120, since_b)
+    restored = lamp_until(lambda f: f & 4, "B's restored lamp")
+    down = crouch("B's restored crouch", lambda on, eased: on and eased > 0.98)
+    s.check("dedicated load restores the guest's lit torch and crouch", restored & 4 and down[0] and down[1] > 0.98)
     since_a, since_b = a.mark(), b.mark()
     srv.cmd("changelevel e1m2")
     a.wait(r"mp_event: .*joined map=e1m2", 120, since_a, "A on e1m2")

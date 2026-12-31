@@ -27,6 +27,7 @@
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"
+#include "vr_predict_wire.hpp"
 #include "vr_moveguard.hpp"
 #include "vr_units.hpp"
 #include "vr_api_host.h"
@@ -1127,14 +1128,13 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     MSG_WriteByte(msg,
                   (sl.on ? 1 : 0) | (sl.held ? 2 : 0) | (sl.grounded ? 4 : 0) | (sl.airborne ? 8 : 0) |
                       (r.slide ? 16 : 0) | (s.slideSeen ? 32 : 0) | (slideTimes ? 64 : 0) | (s.heldNow ? 128 : 0));
+    const auto writeFloat = [msg](float v) { MSG_WriteFloat(msg, v); };
     if (s.slideSeen)
     {
         const slide::Tuning& t = r.slideTuning;
-        for (const float f :
-             {sl.lastZ, s.staminaLeft, t.least, t.top, t.boost, t.end, t.slope, t.steer, t.friction, t.cooldown, t.staminaPart, t.staminaStep})
-        {
-            MSG_WriteFloat(msg, f);
-        }
+        writeFloat(sl.lastZ);
+        writeFloat(s.staminaLeft);
+        wire::slide(writeFloat, t);
         MSG_WriteByte(msg, t.staminaParts);
     }
     if (slideTimes)
@@ -1154,37 +1154,12 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     }
     if (wjState)
     {
-        for (const float f :
-             {wj.pressAgo,
-              wj.wallAgo,
-              wj.cooldown,
-              wj.normal[0],
-              wj.normal[1],
-              wj.inVel[0],
-              wj.inVel[1],
-              wj.lastNormal[0],
-              wj.lastNormal[1]})
-        {
-            MSG_WriteFloat(msg, f);
-        }
+        wire::wallJump(writeFloat, wj);
         MSG_WriteByte(msg, za::clamp(wj.used, 0, 255));
     }
     if (mantling)
     {
-        for (const float* p : {mantle.from, mantle.mid, mantle.to})
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                MSG_WriteFloat(msg, p[i]);
-            }
-        }
-        MSG_WriteFloat(msg, mantle.at);
-        MSG_WriteFloat(msg, mantle.time);
-        MSG_WriteFloat(msg, mantle.zoneFrom); // (mantleanim)
-        MSG_WriteFloat(msg, mantle.zoneTo);
-        MSG_WriteFloat(msg, mantle.zoneShare);
-        MSG_WriteFloat(msg, mantle.hold); // (mantle4)
-        MSG_WriteFloat(msg, mantle.easeIn);
+        wire::mantle(writeFloat, mantle);
     }
     if (hanging)
     {
@@ -1207,45 +1182,9 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         }
         for (const pmove::HangGrip& g : hang.grips)
         {
-            for (const float* v : {g.hold, g.lastRel})
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    MSG_WriteFloat(msg, v[i]);
-                }
-            }
-            MSG_WriteFloat(msg, g.top);
-            // (the mantle's test, B8j: the ledge, the pull down's start, the depths; the search that found no room)
-            for (const float f :
-                 {g.out[0], g.out[1], g.relAtGrabZ, g.depth[0], g.depth[1], g.depth[2], g.depth[3], g.depth[4]})
-            {
-                MSG_WriteFloat(msg, f);
-            }
-            if (g.missed)
-            {
-                for (const float f :
-                     {g.missAge,
-                      g.missOrigin[0],
-                      g.missOrigin[1],
-                      g.missOrigin[2],
-                      g.missHold[0],
-                      g.missHold[1],
-                      g.missHold[2],
-                      g.missTop})
-                {
-                    MSG_WriteFloat(msg, f);
-                }
-            }
+            wire::grip(writeFloat, g);
         }
-        for (int i = 0; i < 3; i++)
-        {
-            MSG_WriteFloat(msg, hang.owed[i]);
-        }
-        for (const float f :
-             {hang.minsZ, hang.maxsXY[0], hang.maxsXY[1], hang.mantleTime, hang.mantleHeight, hang.mantleSlope})
-        {
-            MSG_WriteFloat(msg, f);
-        }
+        wire::hang(writeFloat, hang);
     }
     if (takes)
     {
@@ -1256,44 +1195,16 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
                           (take.pushHands[1] ? 64 : 0));
         MSG_WriteLong(msg, static_cast<int>(take.holster[0]));
         MSG_WriteLong(msg, static_cast<int>(take.holster[1]));
-        for (const float f :
-             {takeMem.missAge[0],
-              takeMem.missAge[1],
-              take.noGrabLeft,
-              take.airGrabTime,
-              take.leniency,
-              take.leniencyAir,
-              take.minHeight,
-              take.propMinHeight,
-              take.minsZ,
-              take.maxsX,
-              take.maxsY,
-              take.mantleTime,
-              take.mantleHeight,
-              take.mantleSlope,
-              take.pushStrict})
-        {
-            MSG_WriteFloat(msg, f);
-        }
+        wire::take(writeFloat, takeMem, take);
     }
     if (grappled)
     {
         // (B8j part 4: his replay holds and reels him as his moves do on the server, on these)
         const pmove::Grapple& g = s.grapple;
         MSG_WriteByte(msg, g.drivers | ((g.hand + 1) << 2) | (g.taut ? 16 : 0));
-        for (const float f : {g.at[0], g.at[1], g.at[2], g.beyond, g.len, g.speed, g.reelAge, g.shortest, g.payout})
-        {
-            MSG_WriteFloat(msg, f);
-        }
+        wire::grapple(writeFloat, g);
     }
-    for (const float f :
-         {r.maxspeed,    r.stickScale,   r.accelerate,     r.friction,  r.stopspeed, r.edgefriction, r.gravity,
-          r.maxvelocity, r.stepsize,     r.roomscaleScale, r.jumpSpeed, r.boxHeight, r.feetZ,        r.waistZ,
-          r.eyeZ,        r.shallowStick, r.wadeStick,      r.swimStick, r.swimMax,   r.glide,        r.swimMost,
-          r.maxsZ,       r.crawlTop,     r.crawlFriction,  r.crawlMost, r.minsZ,     r.crouchStick})
-    {
-        MSG_WriteFloat(msg, f);
-    }
+    wire::rules(writeFloat, r);
     MSG_WriteFloat(msg, vr_hull_width.value > 0.f ? vr_hull_width.value : 0.f);
     // The movers near him in motion (B8e): their velocity and the time to their stop (SV_PushMove ends a move at its
     // think: SUB_CalcMove's), so his replay meets a lift or door where it will be, and no further than it goes.

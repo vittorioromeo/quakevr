@@ -471,6 +471,7 @@ Quake/game/vr_wpnany_test.cpp|wa TestFixture Only the server wpnany test.cpp|wa 
 Quake/game/vr_wpnstate_test.cpp|ws TestFixture Only the server wpnstate test.cpp|ws test owns this fixture during its run.
 Quake/game/vr_fgaim_test.cpp|fa TestFixture Only the server fgaim test owns this fixture during its run.
 Quake/game/vr_itemrespawn_test.cpp|rs TestFixture Only the server itemrespawn test owns this fixture during its run.
+Quake/game/vr_copperkeys_test.cpp|ck TestFixture Only the server copperkeys test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|st TestFixture Only the server weaponident test.cpp|st test owns this fixture during its run.
 Quake/game/weaponident_test.cpp|holsterIds TestFixture Only the server weaponident test.cpp|holsterIds test owns this fixture during its run.
 Quake/game/vr_flatreload.cpp|prlFireUps PerMapConnection Trigger releases belong to the reloading player and hand until a map or connection reset.

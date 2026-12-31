@@ -1,5 +1,4 @@
 #pragma once
-#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::box3d
 {
@@ -13,21 +12,7 @@ namespace qvr::box3d
 namespace detail
 {
 inline constexpr float headShare = 0.07f;
-// Each class can override the global setting. A negative value selects the global default.
-enum class Tune : za::U8
-{
-    Start,
-    Mass,
-    Friction,
-    JointFriction,
-    JointStiffness,
-    Limits,
-    Damping,
-    Blast,
-    Inherit,
-    Count
-};
-
-[[nodiscard]] float classSetting(const char* classname, Tune t);
+// A monster's ragdoll's whole mass, kg (at least 1): its class's own, a negative one the global vr_ragdoll_mass.
+[[nodiscard]] float classMass(const char* classname);
 } // namespace detail
 } // namespace qvr::box3d

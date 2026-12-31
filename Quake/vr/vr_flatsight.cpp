@@ -145,9 +145,8 @@ namespace
 using flatplay::ease;
 
 // The state for the session (no function-local statics: CODE_STYLE.md).
-struct Sight
+struct SightTransient
 {
-    bool ads{false};       // the ironsight is asked for (the right mouse button with one weapon held, vr_flat_aim)
     bool keyWas{false};    // that button, as the ironsight's, last frame: a press edge
     bool keyWaits = false; // ... pressed in a reload that blocks the ironsight, held since: on as it ends
     int  toggles{0};
@@ -308,6 +307,7 @@ struct Sight
     float     baseFov{90.f};    // the view's own field of view before the ironsight's narrowing (fov's last call)
     glm::vec3 sightMuzzle{0.f}; // where the sight's place has the muzzle, this pose (world; the travel's share of it)
 };
+using Sight = player::State<AimState, SightTransient>;
 
 // The crosshair's stop within one pose (apply): its line traced once, asked for again (aimAtPoint, the shot's point,
 // the stance) with the same line and nothing in the world moved since: the same point. Each pose begins it afresh.
@@ -4188,19 +4188,18 @@ float shoulderBend(const glm::vec3& from,
     return b >= 0.f ? za::max(0.f, need - b) : need * geom::smooth01(1.f + b / k);
 }
 
-void saveControls(savefx::Writer& w)
+AimState AimState::capture()
 {
-    w.u8(vr_flat_aim_mode.value != 0.f && st().ads);
+    auto saved = st().persistent();
+    saved.ads &= vr_flat_aim_mode.value != 0.f;
+    return saved;
 }
 
-void restoreControls(savefx::Reader& r)
+void AimState::apply() const
 {
-    const auto aim = r.u8();
-    if (r.ok && aim <= 1)
-    {
-        forget();
-        st().ads = aim && vr_flat_aim_mode.value != 0.f;
-    }
+    forget();
+    st().persistent() = *this;
+    st().ads &= vr_flat_aim_mode.value != 0.f;
 }
 
 } // namespace qvr::flatsight

@@ -358,45 +358,9 @@ PhysJoint physJoint(const Rig& rig, int b)
     return j;
 }
 
-void stretchChain(const Rig& rig, rigpose::Rigid* F, const Stretches& st)
+void skin(const Rig& rig, const rigpose::Rigid* F, const glm::vec3* rest, int numVerts, glm::vec3* out, bool dq)
 {
-    for (int i = 0; i < st.n; i++)
-    {
-        const BoneStretch& s = st.b[i];
-        if (s.bone < 0 || s.bone >= rig.numBones || s.by == 1.f)
-        {
-            continue;
-        }
-        const glm::vec3 shift = F[s.bone].rot * (((s.by - 1.f) * s.length) * s.axis);
-        for (int d = 0; d < rig.numBones; d++)
-        {
-            int p = rig.bones[d].parent;
-            while (p >= 0 && p != s.bone)
-            {
-                p = rig.bones[p].parent;
-            }
-            if (p == s.bone)
-            {
-                F[d].pos += shift;
-            }
-        }
-    }
-}
-
-void skin(const Rig& rig, const rigpose::Rigid* F, const glm::vec3* rest, int numVerts, glm::vec3* out, bool dq, const Stretches* st)
-{
-    const int  nw        = static_cast<int>(rig.weights.size());
-    const auto stretchOf = [st](int bone) -> const BoneStretch*
-    {
-        for (int i = 0; st && i < st->n; i++)
-        {
-            if (st->b[i].bone == bone && st->b[i].by != 1.f)
-            {
-                return &st->b[i];
-            }
-        }
-        return nullptr;
-    };
+    const int nw = static_cast<int>(rig.weights.size());
     for (int v = 0; v < numVerts; v++)
     {
         const glm::vec3 p = rest[v];
@@ -411,8 +375,7 @@ void skin(const Rig& rig, const rigpose::Rigid* F, const glm::vec3* rest, int nu
             glm::vec3 q{0.f};
             for (int i = 0; i < w.n; i++)
             {
-                const BoneStretch* s = st ? stretchOf(w.bone[i]) : nullptr;
-                q += rigpose::apply(F[w.bone[i]], s ? stretchedPlace(*s, p) : p) * w.w[i];
+                q += rigpose::apply(F[w.bone[i]], p) * w.w[i];
             }
             out[v] = q;
             continue;

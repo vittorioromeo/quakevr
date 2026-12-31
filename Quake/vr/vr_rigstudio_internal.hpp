@@ -220,17 +220,16 @@ struct Studio
     float keepFreeze{0.f}, keepViewsize{100.f}, keepCrosshair{0.f}, keepViewmodel{1.f};
     bool  keptSettings{false};
     // The model edited
-    const qmodel_t*        model{nullptr};
-    const ragdoll::Rig*    rig{nullptr};
-    int                    numBones{0};
-    rigdata::ModelData     doc;     // the working copy (published to the game on each edit)
-    za::Vector<za::String> sharers; // the other models on its files (shared poses: rigdata::filesBase), by name
-    bool                   dirtyRig{false};
-    za::Vector<za::U8>     dirtySeq; // per sequence
-    za::Vector<Snapshot>   undo, redo;
-    Snapshot               preEdit; // the data as the frame began, no widget held: a widget's edit's undo (its first
-                                    // frame's change already made when it reports itself activated)
-    bool dragUndone{false};         // a drag's snapshot taken (one an edit, not one a frame)
+    const qmodel_t*      model{nullptr};
+    const ragdoll::Rig*  rig{nullptr};
+    int                  numBones{0};
+    rigdata::ModelData   doc; // the working copy (published to the game on each edit)
+    bool                 dirtyRig{false};
+    za::Vector<za::U8>   dirtySeq; // per sequence
+    za::Vector<Snapshot> undo, redo;
+    Snapshot             preEdit; // the data as the frame began, no widget held: a widget's edit's undo (its first
+                                  // frame's change already made when it reports itself activated)
+    bool dragUndone{false};       // a drag's snapshot taken (one an edit, not one a frame)
     // The pose under edit: Rest: each bone's local; Anim, Seq: a delta after the keys (not keyed yet)
     rigdata::Local live[maxBones];
     // Selection

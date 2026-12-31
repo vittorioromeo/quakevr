@@ -70,9 +70,6 @@
 
 namespace box3d::detail
 {
-using qvr::box3d::detail::Tune;
-[[nodiscard]] float tune(const edict_t* ent, Tune t);
-
 // A blast of `damage` at `at` (box3d::blast) on a ragdoll's parts: each thrown as a prop of the whole ragdoll's mass
 // would be (thrown together, the nearer parts harder: it tumbles), if the blast sees its middle.
 void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown)
@@ -88,7 +85,7 @@ void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm
     {
         total += partCut(r, b) ? 0.f : b3Body_GetMass(r.body[static_cast<za::SizeT>(b)]);
     }
-    const float strength = za::max(tune(EDICT_NUM(r.num), Tune::Blast), 0.f); // (one class lookup per blast)
+    const float strength = za::max(vr_ragdoll_blast.value, 0.f);
     for (int b = 0; b < r.count; b++)
     {
         if (partCut(r, b))
@@ -3844,7 +3841,7 @@ glm::vec3 limbPiece(edict_t* ent, int bone, int what)
     {
         share += (bones & (1u << b)) ? limbMassShare(*rig, b) : 0.f;
     }
-    const float mass = za::max(tune(ent, Tune::Mass), 1.f);
+    const float mass = qvr::box3d::detail::classMass(PR_GetString(ent->v.classname));
     return glm::vec3{mass * share, mass, share};
 }
 

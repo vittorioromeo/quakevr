@@ -245,7 +245,7 @@ void restartVr()
     return slider(label, settingByName(cvar), min, max, step, format); // (or a tuning constant: Ragdoll Tool)
 }
 
-// A monster class's own setting (Gibs and Corpses > Ragdolls > Grunt): its leftmost step -1, the global one ("Global");
+// A monster class's own setting (Ragdoll Settings > Mass): its leftmost step -1, the global one ("Global");
 // then from `from` to `max`.
 [[nodiscard]] Item classSlider(const char* label, cvar_t& cvar, float from, float max, float step, const char* format)
 {
@@ -1225,9 +1225,6 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
             .help("Up (model units)."),
         row(opt::vr_grapple_front_button),
 
-        header("Rope"),
-        row(opt::vr_grapple_rope_sim),
-
         header("Reel"),
         row(opt::vr_grapple_unreel_airborne),
 
@@ -1237,7 +1234,6 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
 
         header("Feel"),
         row(opt::vr_grapple_haptics),
-        row(opt::vr_grapple_sag),
     };
 }
 

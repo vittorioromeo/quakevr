@@ -20,7 +20,6 @@ constexpr int stressTagBit = 1 << 20;
 // The commands (registerCommands).
 void loose_f();
 void stack_f();
-void pyramid_f();
 void pile_f();
 void bigPile_f();
 void clearPiles_f();

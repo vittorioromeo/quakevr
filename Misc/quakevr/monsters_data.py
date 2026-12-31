@@ -4,7 +4,7 @@ archive/ROUND23.md, "Monsters as data"). The monsters' twin of weapons_data.py a
 
   python Misc/quakevr/monsters_data.py convert
       Once (done 2026-11-01): took the per-monster cvar families out of vr_cvars.inc (vr_mhull_<m>,
-      vr_smallgibs_mult_<m>, vr_smallgibs_brains_mult_<m>, vr_ragdoll_<m>_<key>), wrote quakevr/data/monsters.txt (a
+      vr_smallgibs_mult_<m>, vr_smallgibs_brains_mult_<m>, vr_ragdoll_<m>_mass), wrote quakevr/data/monsters.txt (a
       block per classname, their defaults and comments carried along) and Quake/vr/vr_monsterdata.inc (each value's
       old cvar name, its classname and its key). Run on a tree that still has them.
 
@@ -56,14 +56,12 @@ CLASS_ORDER = ["monster_army", "monster_enforcer", "monster_dog", "monster_demon
                "monster_hell_knight", "monster_shalrath", "monster_shambler", "monster_wizard", "monster_fish",
                "monster_zombie", "monster_tarbaby", "monster_gremlin", "monster_scourge", "monster_eel",
                "monster_mummy"]
-RAGDOLL_KEYS = ["start", "mass", "friction", "joint_friction", "joint_stiffness", "limits", "damping", "blast",
-                "inherit"]
-KEY_ORDER = ["hull", "smallgibs", "smallgibs_brains"] + ["ragdoll_" + k for k in RAGDOLL_KEYS]
-FAMILIES = [  # (old name's pattern: group 1 the token, group 2 the ragdoll key; the data file's key)
-    (re.compile(r"^vr_mhull_(\w+)()$"), "hull"),
-    (re.compile(r"^vr_smallgibs_brains_mult_(\w+)()$"), "smallgibs_brains"),
-    (re.compile(r"^vr_smallgibs_mult_(\w+)()$"), "smallgibs"),
-    (re.compile(r"^vr_ragdoll_(\w+?)_(" + "|".join(RAGDOLL_KEYS) + r")$"), "ragdoll_"),
+KEY_ORDER = ["hull", "smallgibs", "smallgibs_brains", "ragdoll_mass"]
+FAMILIES = [  # (old name's pattern: group 1 the token; the data file's key)
+    (re.compile(r"^vr_mhull_(\w+)$"), "hull"),
+    (re.compile(r"^vr_smallgibs_brains_mult_(\w+)$"), "smallgibs_brains"),
+    (re.compile(r"^vr_smallgibs_mult_(\w+)$"), "smallgibs"),
+    (re.compile(r"^vr_ragdoll_(\w+)_mass$"), "ragdoll_mass"),
 ]
 CVAR_RE = re.compile(r'^QVR_CVAR\((\w+), "([^"]*)", (\w+)\)\s*(//.*)?$')
 ENTRY_RE = re.compile(r"^QVR_MONSTER_VALUE\((\w+), (\w+), (\w+)\)")
@@ -84,9 +82,8 @@ INC_SECTIONS = {
     "smallgibs": "// Small gibs per enemy (Gore > Small Gibs > Per Enemy; QC vr_smallgibs.qc VR_SmallGib_Mult): a monster's small gibs\n"
                  "// (smallgibs) and brain chunks (smallgibs_brains), times these. 1 as now, 0 none, 2 twice as many (a hit's, a\n"
                  "// gibbing's, and a head's bursts).",
-    "ragdoll_": "// Ragdolls per monster class (Gibs and Corpses > Ragdolls > Grunt, ...; vr_box3d_internal.hpp ragdollClasses): -1\n"
-                "// (Global) is the vr_ragdoll_ setting, any other value replaces it for that class. Each class's mass is its own\n"
-                "// (kg; the author, 2026-10-03: archive/ROUND21.md, \"Ragdoll masses per monster\").",
+    "ragdoll_mass": "// A ragdoll's mass per monster class (Ragdoll Settings > Mass; vr_ragdoll_settings.cpp ragdollClasses):\n"
+                    "// kg, -1 (Global) is vr_ragdoll_mass (the author, 2026-10-03: archive/ROUND21.md, \"Ragdoll masses per monster\").",
 }
 
 DATA_HEADER = """\
@@ -100,7 +97,7 @@ DATA_HEADER = """\
 //   hull              its width against walls (vr_mhull_<m>): -1 its own box's, 0 Quake's hull, or 16 up
 //   smallgibs         its small gibs, times this (vr_smallgibs_mult_<m>)
 //   smallgibs_brains  its brain chunks, times this (vr_smallgibs_brains_mult_<m>)
-//   ragdoll_<key>     its ragdoll's (vr_ragdoll_<m>_<key>): -1 the global vr_ragdoll_<key>; mass in kg
+//   ragdoll_mass      its ragdoll's mass in kg (vr_ragdoll_<m>_mass): -1 the global vr_ragdoll_mass
 """
 
 
@@ -108,7 +105,7 @@ def classify(name):
     for pat, key in FAMILIES:
         m = pat.match(name)
         if m and m.group(1) in CLASSNAMES:
-            return CLASSNAMES[m.group(1)], key + m.group(2) if key == "ragdoll_" else key, key
+            return CLASSNAMES[m.group(1)], key, key
     return None
 
 
@@ -128,7 +125,7 @@ def convert():
     if not entries:
         sys.exit("convert: no per-monster QVR_CVAR in vr_cvars.inc (converted already?)")
     inc = [INC_HEADER]
-    for section in ("hull", "smallgibs", "ragdoll_"):
+    for section in ("hull", "smallgibs", "ragdoll_mass"):
         inc.append(INC_SECTIONS[section])
         for name, cls, key, sec, _, _ in entries:
             if sec == section or (section == "smallgibs" and sec == "smallgibs_brains"):
@@ -141,7 +138,7 @@ def convert():
     defaults = {}
     for key in KEY_ORDER:
         seen = [v[key][0] for v in values.values() if key in v]
-        defaults[key] = "-1" if key.startswith("ragdoll_") else max(set(seen), key=seen.count)
+        defaults[key] = "-1" if key == "ragdoll_mass" else max(set(seen), key=seen.count)
     out = [DATA_HEADER, "defaults", "{"]
     out += [f'    {k} "{defaults[k]}"' for k in KEY_ORDER]
     out.append("}")

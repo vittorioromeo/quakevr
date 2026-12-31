@@ -280,7 +280,7 @@ void restoreLegs(int slot, VrLegs& legs)
         legs = {}; // an unreliable move can precede its calibration
         return;
     }
-    ZA_MEMCPY(legs.shape, fit.shape, sizeof(legs.shape));
+    legs.shape = fit.shape;
 }
 
 void printReceived()

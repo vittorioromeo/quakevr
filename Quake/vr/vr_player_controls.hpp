@@ -1,82 +1,86 @@
-// Durable player choices owned by the local client. Each owner supplies
-// a pair of codecs. Input edges and held keys always come from live input.
+// Durable choices are live members of their owning feature. The whole
+// record crosses the save boundary. Capture and apply handle feature rules.
 #pragma once
-
-#include "vr_savefx.hpp"
+#include "vr_player_state.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr
 {
-namespace chainsaw
-{
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
-} // namespace chainsaw
 namespace flatplay
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct ProneState
+{
+    bool              prone{}, riseWanted{}; // stand when the ceiling permits it
+    float             proneLin{}, lin{};     // linear progress of prone and crouch, before easing
+    static ProneState capture();
+    void              apply() const;
+};
 } // namespace flatplay
 namespace flatmove
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct LeanState
+{
+    za::I8           toggled{}; // left, neutral or right
+    float            lin{};
+    static LeanState capture();
+    void             apply() const;
+};
 } // namespace flatmove
 namespace flatsight
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct AimState
+{
+    bool            ads{};
+    static AimState capture();
+    void            apply() const;
+};
 } // namespace flatsight
 namespace seated
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct CrouchState
+{
+    bool               on{};
+    float              eased{};
+    static CrouchState capture();
+    void               apply() const;
+};
 } // namespace seated
 namespace bullettime
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct BulletTimeState
+{
+    bool                   active{};
+    float                  cooldown{};
+    static BulletTimeState capture();
+    void                   apply() const;
+};
 } // namespace bullettime
 namespace gearlights
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct GearLightsState
+{
+    bool                   on{true};
+    static GearLightsState capture();
+    void                   apply() const;
+};
 } // namespace gearlights
 namespace input
 {
-void saveControls(savefx::Writer&);
-void restoreControls(savefx::Reader&);
+struct SprintState
+{
+    bool               on{}, moved{};
+    float              idle{-1.f}; // elapsed still time, negative while moving
+    static SprintState capture();
+    void               apply() const;
+};
 } // namespace input
-
-namespace savefx
+namespace chainsaw
 {
-struct Control
+struct SawCordState
 {
-    enum Mode
-    {
-        Flat,
-        Headset,
-        Both
-    };
-    Section tag;
-    Mode    mode;
-    void (&save)(Writer&);
-    void (&restore)(Reader&);
-
-    bool applies(bool flat) const
-    {
-        return mode == Both || mode == (flat ? Flat : Headset);
-    }
+    bool                pulledHere{};
+    static SawCordState capture();
+    void                apply() const;
 };
-
-inline constexpr Control controls[]{
-    {Section::Prone, Control::Flat, flatplay::saveControls, flatplay::restoreControls},
-    {Section::Lean, Control::Flat, flatmove::saveControls, flatmove::restoreControls},
-    {Section::Aim, Control::Flat, flatsight::saveControls, flatsight::restoreControls},
-    {Section::Crouch, Control::Headset, seated::saveControls, seated::restoreControls},
-    {Section::BulletTime, Control::Both, bullettime::saveControls, bullettime::restoreControls},
-    {Section::GearLights, Control::Both, gearlights::saveControls, gearlights::restoreControls},
-    {Section::Sprint, Control::Both, input::saveControls, input::restoreControls},
-    {Section::SawCord, Control::Both, chainsaw::saveControls, chainsaw::restoreControls},
-};
-} // namespace savefx
+} // namespace chainsaw
 } // namespace qvr

@@ -513,6 +513,7 @@ float VR_RunEnemyRandom_Check (float mode)
 void VR_Run_KindRefused ()
 {
 	QCPP_FN (VR_Run_KindRefused);
+	qc::VR_SF_SpawnerGone (game::self ());
 	if (G->vr_run_er_lastrow < 0.0f)
 	{
 		return;

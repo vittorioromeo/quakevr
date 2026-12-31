@@ -142,7 +142,7 @@ server authoritative game/vr_bayonet game/vr_bayonet3_test game/vr_bayothrow_tes
 server authoritative game/vr_blade_test game/vr_bladedrop_test game/vr_bladeprop_test game/vr_blades_test
 server authoritative game/vr_botgrab_test game/vr_botnav_test game/vr_bots_test game/vr_bulletorigin_test
 server authoritative game/vr_burning game/vr_burning_test game/vr_burnmark_test game/vr_carry game/vr_chainsaw
-server authoritative game/vr_cheats game/vr_copper_bridge game/vr_copper_defs game/vr_corpsegun_test
+server authoritative game/vr_cheats game/vr_copper_bridge game/vr_copper_defs game/vr_copperkeys_test game/vr_corpsegun_test
 server authoritative game/vr_crates game/vr_crates_test game/vr_crouch_test game/vr_crowbar game/vr_crucified
 server authoritative game/vr_crucified_test game/vr_crush game/vr_crush_test game/vr_cvars
 server authoritative game/vr_dagger_test game/vr_deadanim game/vr_deadleap_test game/vr_deathdoll
@@ -224,7 +224,7 @@ server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoint
 server authoritative game/weaponident_test game/weapons game/weapons_test game/world
 server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail vr/vr_box3d_legs vr/vr_box3d_limb
-server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_gundropstest vr/vr_box3d_doortest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
+server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_gundropstest vr/vr_box3d_doortest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_ragbody vr/vr_box3d_ragbodytest
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag vr/vr_foegrab_rip
@@ -308,7 +308,7 @@ client local vr/vr_propose_defaults vr/vr_shells vr/vr_slipseer vr/vr_still vr/v
 client local vr/vr_weaponfx
 server authoritative vr/vr_box3d_bladebody vr/vr_box3d_carve vr/vr_box3d_climb vr/vr_box3d_contacts
 server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_ragtool vr/vr_box3d_step
-server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
+server authoritative vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_ragclear vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check

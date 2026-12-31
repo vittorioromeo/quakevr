@@ -2,7 +2,6 @@
 #pragma once
 #include "vr_clientprefs.hpp"
 #include "vr_move.hpp"
-#include "Zancle/Base/Memcpy.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -145,7 +144,7 @@ struct LegFit
 
     void save(const VrLegs& legs)
     {
-        ZA_MEMCPY(shape, legs.shape, sizeof(shape));
+        shape    = legs.shape;
         revision = legs.revision;
     }
 };

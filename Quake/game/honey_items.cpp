@@ -84,7 +84,11 @@ void itemTouch ()
 			return;
 		item.set (&qfields::vr_coop_pickup, -1.0f);
 	}
-	if (E (G->self)->wait && (E (G->self)->solid == qk::SOLID_NOT))
+	if (item->solid == qk::SOLID_NOT && qc::CU_Rules () != 0.0f)
+	{
+		qc::VR_CU_ItemTaken (item);
+	}
+	else if (E (G->self)->wait && (E (G->self)->solid == qk::SOLID_NOT))
 	{
 		game::self ().set (&qfields::nextthink2, G->time + E (G->self)->wait);
 		game::self ().set (&qfields::think2, game::Fn (fnum::SUB_regen));

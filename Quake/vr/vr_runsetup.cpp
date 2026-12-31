@@ -1310,6 +1310,21 @@ extern "C" int VR_Run_MonsterSpawning(edict_t* ent)
     return n < 0 ? 0 : n > 2 ? 2 : n;
 }
 
+// ED_CallSpawn (pr_edict.c), before a map entity's spawn function: a Copper map's monster that comes when triggered
+// (its spawnflag 16) and more than once (`count`): QC VR_SF_SpawnerKeys keeps its keys for the next ones.
+extern "C" void VR_Rules_SpawnerKeys(edict_t* ent)
+{
+    if (!(static_cast<int>(ent->v.spawnflags) & 16) || ZA_STRNCMP(PR_GetString(ent->v.classname), "monster_", 8) != 0)
+    {
+        return;
+    }
+    const eval_t* const count = GetEdictFieldValueByName(ent, "count");
+    if (count && count->_float != 0.f && count->_float != 1.f)
+    {
+        qvr::runsetup::qcOnEdict("VR_SF_SpawnerKeys", ent, nullptr, 0.f);
+    }
+}
+
 // ... a swapped-in kind whose spawn function left nothing (removed itself, no model): QC VR_Run_KindRefused refuses it
 // on the map and puts the monster count back; ED_LoadFromFile spawns the monster's keys again.
 extern "C" void VR_Run_MonsterRefused(edict_t* ent)

@@ -13,7 +13,7 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
-#include "vr_savefx.hpp"
+#include "vr_gear_save.hpp"
 
 namespace qvr::gearNet
 {
@@ -32,6 +32,7 @@ struct Persistence
     void (*saveField)(bool levelChange);
     void (*restoreField)();
     savefx::Section section;
+    int             maxBytes;
     void (&save)(savefx::Writer&);
     void (&restore)(savefx::Reader&);
 };
@@ -71,6 +72,7 @@ inline constexpr Entry
                    flashlight::saveState,
                    flashlight::restoreState,
                    savefx::Section::Lamp,
+                   maxPayload<flashlight::LampPersistent>,
                    flashlight::savePlayer,
                    flashlight::restorePlayer}},
                  {seat::Part::Lighter,
@@ -82,7 +84,13 @@ inline constexpr Entry
                   &VrDrawnLamp::lighterAt,
                   &VrDrawnLamp::lighterRot,
                   VrDrawnLamp::loose,
-                  {lighter::reset, nullptr, nullptr, savefx::Section::Lighter, lighter::save, lighter::restore}}};
+                  {lighter::reset,
+                   nullptr,
+                   nullptr,
+                   savefx::Section::Lighter,
+                   maxPayload<lighter::LighterPersistent>,
+                   lighter::save,
+                   lighter::restore}}};
 
 static_assert(
     []
@@ -94,7 +102,7 @@ static_assert(
             !e.present || (flags & e.present) || !e.state.reset)
             return false;
         const auto& s = e.state;
-        if (!!s.saveField != !!s.restoreField)
+        if (s.maxBytes <= 0 || !!s.saveField != !!s.restoreField)
             return false;
         flags |= e.present;
     }

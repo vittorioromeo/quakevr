@@ -5,6 +5,7 @@
 #include "decls/copper_cu_m_boss.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
+#include "decls/orig_mon_boss.h"
 #include "gview/copper/cu_m_boss.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -441,6 +442,12 @@ void cu_lightning_use ()
 	}
 	if (E (cu_le1)->state == qk::STATE_TOP && E (G->self)->health > 0.0f)
 	{
+		if (!E (G->self)->cu_th_pain)
+		{
+			// (QVR: ours, with its own frames and death: Copper's pain counts by a max_health it doesn't have)
+			qc::boss_shocked (game::self ());
+			return;
+		}
 		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
 		qc::cu_boss_pain (game::self (), G->cu_activator, 1.0f);
 	}

@@ -26,6 +26,7 @@
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
 #include "vr_pmove.hpp"
+#include "vr_predict_wire.hpp"
 #include "vr_seat.hpp"
 #include "vr_move_limits.hpp"
 #include "vr_units.hpp"
@@ -87,6 +88,36 @@ struct Past
     int     on{0};                 // the mover he stood on after it (0: none) ...
     vec3_t  liftAt{0.f, 0.f, 0.f}; // ... where the replay had it
     bool    contact{false};        // this move landed him on a moving mover or one pushed him (B18)
+};
+
+// Report totals span connections. The replay and active probe belong to one connection.
+struct PredictionStats
+{
+    int       states{0}, frames{0}, unpredicted{0}, unWalked{0};
+    long long depthSum{0};
+    int       corrN{0}, flatN{0}, airN{0}, rideN{0};      // (rideN: states a lift under him moved since the last)
+    int       contactN{0};                                // (B18: corrections of a move that met a mover, apart) ...
+    float     contactMax{0.f};                            // ... the longest
+    int       swimN{0}, wjN{0}, landMovingN{0}, pushN{0}; // (states swimming, in a water jump; replays landing him on a
+                                                    // brush model still moving; replayed moves a mover pushed him)
+    int   crawlN{0};                  // (states lying down: the lying box, B8g)
+    int   slideN{0};                  // (states sliding: a headset's slide, B14)
+    int   grappleN{0};                // (states with the grapple's rope in his moves: B8j part 4) ...
+    float grappleMax{0.f};            // ... the longest correction of one
+    int   grappleOffN{0};             // (corrections at the hook's coming off) ...
+    float grappleOffMax{0.f};         // ... the longest
+    int   mantleN{0};                 // (states mantling: B8h)
+    int   hangN{0};                   // (states hanging, walked move by move: B8i) ...
+    float hangZ0{0.f}, hangRise{0.f}; // ... the first one's height since the reset, the most above it
+    int   transN{0};                  // (corrections at a hang's mantle starting: B8i) ...
+    float transMax{0.f};              // ... the longest
+    float swimMax{0.f}, liftMax{0.f}; // (liftMax: the lift's own predicted place moved under him, a state)
+    float corrMax{0.f}, corrSum{0.f}, flatMax{0.f}, airMax{0.f}, errMax{0.f};
+    // B14: the determinism of his moves -- his replay's result for the move a new state is after, against the server's,
+    // bit for bit (origin; velocity apart: the server's frame may change it after his moves), and FNV-1a hashes of both.
+    int     exactN{0}, exactMiss{0}, velMiss{0}, exactHeld{0};
+    float   exactMax{0.f}; // (the farthest a result missed by)
+    za::U64 hashSv{14695981039346656037ull}, hashCl{14695981039346656037ull};
 };
 
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (one per seat)
@@ -159,32 +190,7 @@ struct ClientPredict
     vec3_t  liftError{0.f, 0.f, 0.f}; // the part of `error` that is the lift's own (its place's prediction moved): it
                                       // eases in under him with him, the lift drawn with it
 
-    // vr_mp_predict_report.
-    int       states{0}, frames{0}, unpredicted{0}, unWalked{0};
-    long long depthSum{0};
-    int       corrN{0}, flatN{0}, airN{0}, rideN{0};      // (rideN: states a lift under him moved since the last)
-    int       contactN{0};                                // (B18: corrections of a move that met a mover, apart) ...
-    float     contactMax{0.f};                            // ... the longest
-    int       swimN{0}, wjN{0}, landMovingN{0}, pushN{0}; // (states swimming, in a water jump; replays landing him on a
-                                                    // brush model still moving; replayed moves a mover pushed him)
-    int   crawlN{0};                  // (states lying down: the lying box, B8g)
-    int   slideN{0};                  // (states sliding: a headset's slide, B14)
-    int   grappleN{0};                // (states with the grapple's rope in his moves: B8j part 4) ...
-    float grappleMax{0.f};            // ... the longest correction of one
-    int   grappleOffN{0};             // (corrections at the hook's coming off) ...
-    float grappleOffMax{0.f};         // ... the longest
-    int   mantleN{0};                 // (states mantling: B8h)
-    int   hangN{0};                   // (states hanging, walked move by move: B8i) ...
-    float hangZ0{0.f}, hangRise{0.f}; // ... the first one's height since the reset, the most above it
-    int   transN{0};                  // (corrections at a hang's mantle starting: B8i) ...
-    float transMax{0.f};              // ... the longest
-    float swimMax{0.f}, liftMax{0.f}; // (liftMax: the lift's own predicted place moved under him, a state)
-    float corrMax{0.f}, corrSum{0.f}, flatMax{0.f}, airMax{0.f}, errMax{0.f};
-    // B14: the determinism of his moves -- his replay's result for the move a new state is after, against the server's,
-    // bit for bit (origin; velocity apart: the server's frame may change it after his moves), and FNV-1a hashes of both.
-    int     exactN{0}, exactMiss{0}, velMiss{0}, exactHeld{0};
-    float   exactMax{0.f}; // (the farthest a result missed by)
-    za::U64 hashSv{14695981039346656037ull}, hashCl{14695981039346656037ull};
+    PredictionStats stats;
 
     // vr_mp_predict_probe.
     bool    probing{false};
@@ -607,8 +613,8 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
     }
     if (cp.fresh)
     {
-        cp.swimN += cp.waterLevel >= 2 ? 1 : 0;
-        cp.crawlN += cp.bits & bitLying ? 1 : 0;
+        cp.stats.swimN += cp.waterLevel >= 2 ? 1 : 0;
+        cp.stats.crawlN += cp.bits & bitLying ? 1 : 0;
     }
     pmove::MoveNotes notes;
     const float      upm          = moveguard::unitsPerMetre(units::worldScale());
@@ -702,7 +708,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         b.pushedBy       = 0;
         const float step = cp.serverTick > 0.f ? cp.serverTick : in.dt; // (B24: the movers go on by the server's tick)
         const int   on   = b.moversAfter(step, liftAt);
-        cp.pushN += b.pushedNow && cp.fresh ? 1 : 0;
+        cp.stats.pushN += b.pushedNow && cp.fresh ? 1 : 0;
         vec3_t      onVel;
         const float onLeft = moverVel(cp, on, onVel); // (0 and still: none)
         landedMoving       = landedMoving || (inAir && on > 0 && onLeft > b.moveTime && VectorLength(onVel) > 0.f);
@@ -747,7 +753,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
     }
     VectorCopy(b.origin, out);
     VectorCopy(b.velocity, cp.velocity1);
-    cp.depthSum += depth;
+    cp.stats.depthSum += depth;
     const int ridden = (b.flags & FL_ONGROUND) && b.ground < ctx.client().num_entities ? b.ground : 0;
     // The lift he stands on, drawn where his replay has it at his newest move (B8e: it goes on in the replay, carrying
     // him; B8d's carry between states, its newest place since the last, is that replay's own now).
@@ -762,19 +768,19 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         cp.riddenAfter  = b.moveTime;
         cp.riddenBefore = b.moveTime - lastDt;
     }
-    cp.landMovingN += cp.fresh && landedMoving ? 1 : 0;
+    cp.stats.landMovingN += cp.fresh && landedMoving ? 1 : 0;
 
     if (cp.fresh)
     {
         // His move's result against the server's (B14): the last replay's for the move this state is after, bit for bit.
         const Past& mine = cp.past[cp.seq % pastRing];
-        cp.exactHeld += cp.slideBits & 128 ? 1 : 0; // (a move held to the server's clock: his time, not his moves')
+        cp.stats.exactHeld += cp.slideBits & 128 ? 1 : 0; // (a move held to the server's clock: his time, not his moves')
         if (mine.seq == cp.seq && (cp.bits & bitWalked) && !(cp.slideBits & 128))
         {
             const bool same = ZA_MEMCMP(mine.org, cp.origin, sizeof(vec3_t)) == 0;
-            cp.exactN += same ? 1 : 0;
-            cp.exactMiss += same ? 0 : 1;
-            cp.exactMax = q_max(cp.exactMax, dist(mine.org, cp.origin));
+            cp.stats.exactN += same ? 1 : 0;
+            cp.stats.exactMiss += same ? 0 : 1;
+            cp.stats.exactMax = q_max(cp.stats.exactMax, dist(mine.org, cp.origin));
             if (!same && vr_mp_watch.value != 0.f)
             {
                 Con_Printf("mp_predict_exact_miss: seq=%u mine=%.6f %.6f %.6f sv=%.6f %.6f %.6f states=%d\n",
@@ -785,10 +791,10 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                            cp.origin[0],
                            cp.origin[1],
                            cp.origin[2],
-                           cp.states);
+                           cp.stats.states);
             }
             const bool velSame = ZA_MEMCMP(mine.vel, cp.velocity, sizeof(vec3_t)) == 0;
-            cp.velMiss += velSame ? 0 : 1;
+            cp.stats.velMiss += velSame ? 0 : 1;
             if (!velSame && vr_mp_watch.value != 0.f)
             {
                 Con_Printf(
@@ -810,8 +816,8 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                     cp.groundNormal[1],
                     cp.groundNormal[2]);
             }
-            cp.hashSv = hashOf(cp.hashSv, cp.origin);
-            cp.hashCl = hashOf(cp.hashCl, mine.org);
+            cp.stats.hashSv = hashOf(cp.stats.hashSv, cp.origin);
+            cp.stats.hashCl = hashOf(cp.stats.hashCl, mine.org);
         }
         // The correction: the newest move both this replay and the last one predicted, where each put him.
         for (za::U32 s = newest; s > cp.seq; s--)
@@ -829,7 +835,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
             if (was.on > 0 && was.on == now.on)
             {
                 VectorSubtract(was.liftAt, now.liftAt, lift);
-                cp.liftMax = q_max(cp.liftMax, VectorLength(lift));
+                cp.stats.liftMax = q_max(cp.stats.liftMax, VectorLength(lift));
             }
             vec3_t rel;
             for (int i = 0; i < 3; i++)
@@ -867,13 +873,13 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 // grapple's hook come off, B8j part 4: the server's trigger, quick release or loosening)
                 if (cp.grappleOffNow)
                 {
-                    cp.grappleOffN++;
-                    cp.grappleOffMax = q_max(cp.grappleOffMax, c);
+                    cp.stats.grappleOffN++;
+                    cp.stats.grappleOffMax = q_max(cp.stats.grappleOffMax, c);
                 }
                 else
                 {
-                    cp.transN++;
-                    cp.transMax = q_max(cp.transMax, c);
+                    cp.stats.transN++;
+                    cp.stats.transMax = q_max(cp.stats.transMax, c);
                 }
                 if (c < snapAt)
                 {
@@ -885,8 +891,8 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 }
                 break;
             }
-            cp.corrN++;
-            cp.corrSum += c;
+            cp.stats.corrN++;
+            cp.stats.corrSum += c;
             if (c >= hudCorrectionMin)
             {
                 totals(ctx).n++;
@@ -899,33 +905,33 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
             const bool contact = was.contact || now.contact;
             if (contact)
             {
-                cp.contactN++;
-                cp.contactMax = q_max(cp.contactMax, c);
+                cp.stats.contactN++;
+                cp.stats.contactMax = q_max(cp.stats.contactMax, c);
             }
-            cp.corrMax = contact ? cp.corrMax : q_max(cp.corrMax, c);
+            cp.stats.corrMax = contact ? cp.stats.corrMax : q_max(cp.stats.corrMax, c);
             if (cp.grapple.on)
             {
-                cp.grappleMax = q_max(cp.grappleMax,
-                                      c); // (the grapple's rope in his moves: B8j part 4)
+                cp.stats.grappleMax = q_max(cp.stats.grappleMax,
+                                            c); // (the grapple's rope in his moves: B8j part 4)
             }
             const bool flat = !notes.wall && !notes.stepped && !notes.air && !notes.slope && (cp.bits & bitOnGround);
             if (flat)
             {
-                cp.flatN++;
-                cp.flatMax = q_max(cp.flatMax, c);
+                cp.stats.flatN++;
+                cp.stats.flatMax = q_max(cp.stats.flatMax, c);
             }
             if (notes.air)
             {
-                cp.airN++;
-                cp.airMax = contact ? cp.airMax : q_max(cp.airMax, c);
+                cp.stats.airN++;
+                cp.stats.airMax = contact ? cp.stats.airMax : q_max(cp.stats.airMax, c);
             }
             if (liftMoved)
             {
-                cp.rideN++;
+                cp.stats.rideN++;
             }
             if (notes.swim)
             {
-                cp.swimMax = q_max(cp.swimMax, c);
+                cp.stats.swimMax = q_max(cp.stats.swimMax, c);
             }
             if (c >= snapAt)
             {
@@ -1018,24 +1024,12 @@ void parseState()
     sl.lastZ                  = o[2];
     slide::Tuning slideTuning = slide::cvarTuning(); // (none sent yet: his own settings', no stamina)
     float         staminaLeft = 1e9f;
+    const auto    readFloat   = [](float& v) { v = MSG_ReadFloat(); };
     if (slideBits & 32)
     {
         sl.lastZ    = MSG_ReadFloat();
         staminaLeft = MSG_ReadFloat();
-        for (float* f :
-             {&slideTuning.least,
-              &slideTuning.top,
-              &slideTuning.boost,
-              &slideTuning.end,
-              &slideTuning.slope,
-              &slideTuning.steer,
-              &slideTuning.friction,
-              &slideTuning.cooldown,
-              &slideTuning.staminaPart,
-              &slideTuning.staminaStep})
-        {
-            *f = MSG_ReadFloat();
-        }
+        wire::slide(readFloat, slideTuning);
         slideTuning.staminaParts = MSG_ReadByte();
     }
     if (slideBits & 64)
@@ -1052,39 +1046,14 @@ void parseState()
     const float wjStamina = ((wjBits & 1) && !(slideBits & 32)) ? MSG_ReadFloat() : staminaLeft;
     if (wjBits & 4)
     {
-        for (float* f :
-             {&wj.pressAgo,
-              &wj.wallAgo,
-              &wj.cooldown,
-              &wj.normal[0],
-              &wj.normal[1],
-              &wj.inVel[0],
-              &wj.inVel[1],
-              &wj.lastNormal[0],
-              &wj.lastNormal[1]})
-        {
-            *f = MSG_ReadFloat();
-        }
+        wire::wallJump(readFloat, wj);
         wj.used = MSG_ReadByte();
     }
     pmove::Mantle mantle;
     if (bits & bitMantle)
     {
         mantle.on = true;
-        for (float* p : {mantle.from, mantle.mid, mantle.to})
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                p[i] = MSG_ReadFloat();
-            }
-        }
-        mantle.at        = MSG_ReadFloat();
-        mantle.time      = MSG_ReadFloat();
-        mantle.zoneFrom  = MSG_ReadFloat(); // (mantleanim: its push up's zone)
-        mantle.zoneTo    = MSG_ReadFloat();
-        mantle.zoneShare = MSG_ReadFloat();
-        mantle.hold      = MSG_ReadFloat(); // (mantle4: the catch's wait, the rise eased in)
-        mantle.easeIn    = MSG_ReadFloat();
+        wire::mantle(readFloat, mantle);
     }
     pmove::Hang hang;
     if (bits & bitHang)
@@ -1108,44 +1077,9 @@ void parseState()
             g.active           = (hb & (1 << (k * 2))) != 0;
             g.light            = (hb & (2 << (k * 2))) != 0;
             g.missed           = (hb & (32 << k)) != 0;
-            for (float* v : {g.hold, g.lastRel})
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    v[i] = MSG_ReadFloat();
-                }
-            }
-            g.top = MSG_ReadFloat();
-            for (float* f :
-                 {&g.out[0], &g.out[1], &g.relAtGrabZ, &g.depth[0], &g.depth[1], &g.depth[2], &g.depth[3], &g.depth[4]})
-            {
-                *f = MSG_ReadFloat();
-            }
-            if (g.missed)
-            {
-                for (float* f :
-                     {&g.missAge,
-                      &g.missOrigin[0],
-                      &g.missOrigin[1],
-                      &g.missOrigin[2],
-                      &g.missHold[0],
-                      &g.missHold[1],
-                      &g.missHold[2],
-                      &g.missTop})
-                {
-                    *f = MSG_ReadFloat();
-                }
-            }
+            wire::grip(readFloat, g);
         }
-        for (int i = 0; i < 3; i++)
-        {
-            hang.owed[i] = MSG_ReadFloat();
-        }
-        for (float* f :
-             {&hang.minsZ, &hang.maxsXY[0], &hang.maxsXY[1], &hang.mantleTime, &hang.mantleHeight, &hang.mantleSlope})
-        {
-            *f = MSG_ReadFloat();
-        }
+        wire::hang(readFloat, hang);
     }
     climb::TakeRules  take; // (not enabled: no take block)
     climb::TakeMemory takeMem;
@@ -1162,25 +1096,7 @@ void parseState()
         take.pushHands[1]      = (tb & 64) != 0;
         take.holster[0]        = static_cast<unsigned>(MSG_ReadLong());
         take.holster[1]        = static_cast<unsigned>(MSG_ReadLong());
-        for (float* f :
-             {&takeMem.missAge[0],
-              &takeMem.missAge[1],
-              &take.noGrabLeft,
-              &take.airGrabTime,
-              &take.leniency,
-              &take.leniencyAir,
-              &take.minHeight,
-              &take.propMinHeight,
-              &take.minsZ,
-              &take.maxsX,
-              &take.maxsY,
-              &take.mantleTime,
-              &take.mantleHeight,
-              &take.mantleSlope,
-              &take.pushStrict})
-        {
-            *f = MSG_ReadFloat();
-        }
+        wire::take(readFloat, takeMem, take);
     }
     pmove::Grapple grapple; // (not on: no grapple block; B8j part 4)
     if (climbBits & 8)
@@ -1190,29 +1106,10 @@ void parseState()
         grapple.drivers = gb & 3;
         grapple.hand    = ((gb >> 2) & 3) - 1;
         grapple.taut    = (gb & 16) != 0;
-        for (float* f :
-             {&grapple.at[0],
-              &grapple.at[1],
-              &grapple.at[2],
-              &grapple.beyond,
-              &grapple.len,
-              &grapple.speed,
-              &grapple.reelAge,
-              &grapple.shortest,
-              &grapple.payout})
-        {
-            *f = MSG_ReadFloat();
-        }
+        wire::grapple(readFloat, grapple);
     }
     pmove::Rules r;
-    for (float* f :
-         {&r.maxspeed,    &r.stickScale,   &r.accelerate,     &r.friction,  &r.stopspeed, &r.edgefriction, &r.gravity,
-          &r.maxvelocity, &r.stepsize,     &r.roomscaleScale, &r.jumpSpeed, &r.boxHeight, &r.feetZ,        &r.waistZ,
-          &r.eyeZ,        &r.shallowStick, &r.wadeStick,      &r.swimStick, &r.swimMax,   &r.glide,        &r.swimMost,
-          &r.maxsZ,       &r.crawlTop,     &r.crawlFriction,  &r.crawlMost, &r.minsZ,     &r.crouchStick})
-    {
-        *f = MSG_ReadFloat();
-    }
+    wire::rules(readFloat, r);
     const float          width = MSG_ReadFloat();
     ClientPredict::Mover movers[maxMovers];
     const int            sentMovers = MSG_ReadByte(); // (q_min is a macro: read once)
@@ -1263,12 +1160,12 @@ void parseState()
     cp.slideBits   = slideBits;
     cp.staminaLeft = wjStamina;
     cp.walkLeft    = walkLeft;
-    cp.slideN += sl.on ? 1 : 0;
+    cp.stats.slideN += sl.on ? 1 : 0;
     cp.have     = true;
     cp.crawl[0] = crawl[0];
     cp.crawl[1] = crawl[1];
     cp.mantle   = mantle;
-    cp.mantleN += mantle.on ? 1 : 0;
+    cp.stats.mantleN += mantle.on ? 1 : 0;
     // (a hold taken, or the hang's mantle begun: the server's searches, once a frame: the replay learns of them now)
     // (B19: until a replay takes it -- two states read in one frame, the second already hanging, lost the take's)
     cp.transNow = cp.transNow || (mantle.on && cp.hang.on) || (hang.on && !cp.hang.on);
@@ -1277,12 +1174,12 @@ void parseState()
     cp.takeMem  = takeMem;
     cp.grappleOffNow = cp.grappleOffNow || (cp.grapple.on && !grapple.on); // (the hook come off: the server's, once a frame)
     cp.grapple = grapple;
-    cp.grappleN += grapple.on ? 1 : 0;
+    cp.stats.grappleN += grapple.on ? 1 : 0;
     if (hang.on && (bits & bitWalked))
     {
-        cp.hangZ0 = cp.hangN == 0 ? o[2] : cp.hangZ0;
-        cp.hangN++;
-        cp.hangRise = q_max(cp.hangRise, o[2] - cp.hangZ0);
+        cp.stats.hangZ0 = cp.stats.hangN == 0 ? o[2] : cp.stats.hangZ0;
+        cp.stats.hangN++;
+        cp.stats.hangRise = q_max(cp.stats.hangRise, o[2] - cp.stats.hangZ0);
     }
     cp.holdLeft   = q_max(static_cast<float>(teleportTime - ctx.client().mtime[0]), -1.f);
     cp.jumpDir[0] = jumpDir[0];
@@ -1294,7 +1191,7 @@ void parseState()
     cp.serverTick = serverTick > 0.f && serverTick < 0.1f ? serverTick : 0.f;
     if (bits & bitWaterJump)
     {
-        cp.wjN++;
+        cp.stats.wjN++;
     }
     cp.seq  = seq;
     cp.bits = bits;
@@ -1305,53 +1202,15 @@ void parseState()
     cp.rules     = r;
     cp.hullWidth = width;
     cp.fresh     = true;
-    cp.states++;
+    cp.stats.states++;
 }
 
 static void clientClear(const SeatCtx& ctx)
 {
-    auto&               cp   = prediction(ctx);
-    const ClientPredict keep = cp; // (the report's counts and a probe span connections)
-    cp                       = ClientPredict{};
-    cp.states                = keep.states;
-    cp.frames                = keep.frames;
-    cp.unpredicted           = keep.unpredicted;
-    cp.unWalked              = keep.unWalked;
-    cp.depthSum              = keep.depthSum;
-    cp.corrN                 = keep.corrN;
-    cp.flatN                 = keep.flatN;
-    cp.corrMax               = keep.corrMax;
-    cp.corrSum               = keep.corrSum;
-    cp.flatMax               = keep.flatMax;
-    cp.airN                  = keep.airN;
-    cp.rideN                 = keep.rideN;
-    cp.airMax                = keep.airMax;
-    cp.contactN              = keep.contactN;
-    cp.contactMax            = keep.contactMax;
-    cp.errMax                = keep.errMax;
-    cp.swimN                 = keep.swimN;
-    cp.swimMax               = keep.swimMax;
-    cp.liftMax               = keep.liftMax;
-    cp.wjN                   = keep.wjN;
-    cp.landMovingN           = keep.landMovingN;
-    cp.pushN                 = keep.pushN;
-    cp.crawlN                = keep.crawlN;
-    cp.slideN                = keep.slideN;
-    cp.exactN                = keep.exactN;
-    cp.exactMiss             = keep.exactMiss;
-    cp.velMiss               = keep.velMiss;
-    cp.exactHeld             = keep.exactHeld;
-    cp.exactMax              = keep.exactMax;
-    cp.hashSv                = keep.hashSv;
-    cp.hashCl                = keep.hashCl;
-    cp.mantleN               = keep.mantleN;
-    cp.hangN                 = keep.hangN;
-    cp.hangZ0                = keep.hangZ0;
-    cp.hangRise              = keep.hangRise;
-    cp.transN                = keep.transN;
-    cp.transMax              = keep.transMax;
-    cp.grappleN              = keep.grappleN;
-    cp.grappleMax            = keep.grappleMax;
+    auto&      cp    = prediction(ctx);
+    const auto stats = cp.stats;
+    cp               = ClientPredict{};
+    cp.stats         = stats;
 }
 
 namespace
@@ -1370,8 +1229,9 @@ void correctionTotals(za::U64& n, double& sum)
 
 void report()
 {
-    const auto ctx = predictionContext();
-    auto&      cp  = prediction(ctx);
+    const auto ctx   = predictionContext();
+    auto&      cp    = prediction(ctx);
+    auto&      stats = cp.stats;
     Con_Printf(
         "mp_predict: on=%d plain=%d states=%d frames=%d unpredicted=%d unwalked=%d depth_mean=%.1f corr_n=%d "
         "corr_max=%.3f corr_mean=%.3f flat_n=%d flat_max=%.3f air_n=%d air_max=%.3f ride_n=%d err=%.3f "
@@ -1382,53 +1242,53 @@ void report()
         "hash_sv=%016llx hash_cl=%016llx seq=%u newest=%u view_drop_max=%.2f\n",
         vr_net_predict.value != 0.f && netmove::clientUses() ? 1 : 0,
         cp.bits & bitWalked ? 1 : 0,
-        cp.states,
-        cp.frames,
-        cp.unpredicted,
-        cp.unWalked,
-        cp.frames > 0 ? static_cast<double>(cp.depthSum) / cp.frames : 0.0,
-        cp.corrN,
-        cp.corrMax,
-        cp.corrN > 0 ? cp.corrSum / cp.corrN : 0.f,
-        cp.flatN,
-        cp.flatMax,
-        cp.airN,
-        cp.airMax,
-        cp.rideN,
+        stats.states,
+        stats.frames,
+        stats.unpredicted,
+        stats.unWalked,
+        stats.frames > 0 ? static_cast<double>(stats.depthSum) / stats.frames : 0.0,
+        stats.corrN,
+        stats.corrMax,
+        stats.corrN > 0 ? stats.corrSum / stats.corrN : 0.f,
+        stats.flatN,
+        stats.flatMax,
+        stats.airN,
+        stats.airMax,
+        stats.rideN,
         VectorLength(cp.error),
-        cp.errMax,
+        stats.errMax,
         cp.rules.maxspeed,
         cp.rules.boxHeight,
         cp.rules.jumpSpeed,
-        cp.swimN,
-        cp.swimMax,
-        cp.wjN,
-        cp.landMovingN,
-        cp.liftMax,
-        cp.pushN,
+        stats.swimN,
+        stats.swimMax,
+        stats.wjN,
+        stats.landMovingN,
+        stats.liftMax,
+        stats.pushN,
         cp.bits & bitLying ? 1 : 0,
         cp.rules.crawl ? 1 : 0,
-        cp.crawlN,
-        cp.slideN,
-        cp.mantleN,
-        cp.hangN,
-        cp.hangRise,
-        cp.transN,
-        cp.transMax,
+        stats.crawlN,
+        stats.slideN,
+        stats.mantleN,
+        stats.hangN,
+        stats.hangRise,
+        stats.transN,
+        stats.transMax,
         cp.grapple.on ? 1 : 0,
-        cp.grappleN,
-        cp.grappleMax,
-        cp.grappleOffN,
-        cp.grappleOffMax,
-        cp.exactN,
-        cp.exactMiss,
-        cp.exactMax,
-        cp.velMiss,
-        cp.exactHeld,
-        cp.contactN,
-        cp.contactMax,
-        static_cast<unsigned long long>(cp.hashSv),
-        static_cast<unsigned long long>(cp.hashCl),
+        stats.grappleN,
+        stats.grappleMax,
+        stats.grappleOffN,
+        stats.grappleOffMax,
+        stats.exactN,
+        stats.exactMiss,
+        stats.exactMax,
+        stats.velMiss,
+        stats.exactHeld,
+        stats.contactN,
+        stats.contactMax,
+        static_cast<unsigned long long>(stats.hashSv),
+        static_cast<unsigned long long>(stats.hashCl),
         cp.seq,
         netmove::clientNewest(),
         slide::viewDropMax());
@@ -1436,15 +1296,7 @@ void report()
     {
         // (vr_mp_predict_report reset: the counts from here, a test's setup left out; the states read go on)
         slide::viewDropMaxReset();
-        cp.frames = cp.unpredicted = cp.unWalked = cp.corrN = cp.flatN = cp.airN = cp.rideN = 0;
-        cp.swimN = cp.wjN = cp.landMovingN = cp.pushN = cp.crawlN = cp.slideN = cp.mantleN = cp.hangN = cp.grappleN = cp.grappleOffN = 0;
-        cp.hangRise = cp.transMax = cp.grappleMax = cp.grappleOffMax = 0.f;
-        cp.transN = cp.exactN = cp.exactMiss = cp.velMiss = cp.exactHeld = cp.contactN = 0;
-        cp.contactMax                                                                  = 0.f;
-        cp.hashSv = cp.hashCl = 14695981039346656037ull;
-        cp.exactMax           = 0.f;
-        cp.depthSum           = 0;
-        cp.corrMax = cp.corrSum = cp.flatMax = cp.airMax = cp.errMax = cp.swimMax = cp.liftMax = 0.f;
+        stats = {.states = stats.states};
     }
 }
 
@@ -1544,8 +1396,8 @@ extern "C" void VR_PredictRelink(int num, float* origin)
     {
         if (netmove::clientUses() && cls.signon == SIGNONS)
         {
-            cp.unpredicted++;
-            cp.unWalked += cp.have && !(cp.bits & bitWalked) ? 1 : 0; // (the server's frame not run move by move)
+            cp.stats.unpredicted++;
+            cp.stats.unWalked += cp.have && !(cp.bits & bitWalked) ? 1 : 0; // (the server's frame not run move by move)
         }
         VectorCopy(vec3_origin, cp.error);
         VectorCopy(vec3_origin, cp.transError);
@@ -1557,7 +1409,7 @@ extern "C" void VR_PredictRelink(int num, float* origin)
         probeCheck(cp, origin);
         return;
     }
-    cp.frames++;
+    cp.stats.frames++;
     // Frames drawn faster than moves are made (a 90 Hz headset on 72 Hz ticks, an uncapped window): between the place
     // before the newest move and after it, by the time since it was made over its frame's (no step a move, no
     // overshoot at a stop; a move's time behind).
@@ -1572,7 +1424,7 @@ extern "C" void VR_PredictRelink(int num, float* origin)
     vec3_t own; // (his offset on what he stands on, less a mantle's start: the transition's, counted apart)
     VectorSubtract(cp.error, cp.liftError, own);
     VectorSubtract(own, cp.transError, own);
-    cp.errMax = q_max(cp.errMax, VectorLength(own));
+    cp.stats.errMax = q_max(cp.stats.errMax, VectorLength(own));
     for (int i = 0; i < 3; i++)
     {
         // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): before: filled by replay(ctx, cp) above

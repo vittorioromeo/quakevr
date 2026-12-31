@@ -2194,13 +2194,10 @@ extern "C" void VR_PhysicsFrameEnd(void)
     ragtest::frame();       // (the ragdoll tests under way, vr_ragdoll_act: their next steps, whether each began)
     {
         const progs::ServerVm vm;
-        pressTestFrame();       // (vr_prop_press_test under way: the hand's next target)
-        strikeTestFrame();      // (vr_prop_strike_test under way: the hand's next move)
-        portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
-        gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
-        gunDropsTestFrame();    // (vr_gun_drops_test under way: its next gun)
-        waterTestFrame();       // (vr_box3d_water_test under way: its floaters, its throws)
-        floatTestFrame();       // (vr_box3d_float_test under way: its stacks, its crate in the air)
+        pressTestFrame();    // (vr_prop_press_test under way: the hand's next target)
+        gunDropsTestFrame(); // (vr_gun_drops_test under way: its next gun)
+        waterTestFrame();    // (vr_box3d_water_test under way: its floaters, its throws)
+        floatTestFrame();    // (vr_box3d_float_test under way: its stacks, its crate in the air)
 #ifndef QVR_NO_TESTS
         doorTestFrame(); // (vr_box3d_door_test under way: its platform, its throws)
 #endif

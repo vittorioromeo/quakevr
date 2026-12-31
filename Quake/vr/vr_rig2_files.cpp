@@ -172,7 +172,6 @@ bool read(const char* text, Rig& out, za::String& error)
     Words words;
     out.numBones = 0;
     out.weights.clear();
-    out.posesFrom.clear();
     const char* p      = text;
     int         line   = 0;
     bool        header = false;
@@ -196,10 +195,6 @@ bool read(const char* text, Rig& out, za::String& error)
         else if (w.is(0, "model") && w.n >= 2)
         {
             out.model = w.w[1];
-        }
-        else if (w.is(0, "poses_from") && w.n >= 2)
-        {
-            out.posesFrom = w.w[1];
         }
         else if (w.is(0, "bone") && w.n >= 4)
         {
@@ -325,12 +320,6 @@ void write(const Rig& rig, za::String& out)
     out += "#   ball: neutral <xyz> fwd <xyz> side <xyz> swingx <min max> swingy <min max> twist <min max>\n";
     out += "#   hinge: axis <xyz> range <min max> (its bend from straight; the rest pose's own bend measured)\n";
     out += "# w <vertex> <bone> <weight> ... (up to 4, summing to 1)\n";
-    if (!rig.posesFrom.empty())
-    {
-        out += "poses_from ";
-        out += rig.posesFrom;
-        out += "\n";
-    }
     for (int b = 0; b < rig.numBones; b++)
     {
         const Bone& bone = rig.bones[b];
@@ -410,24 +399,6 @@ bool save(Rig& rig, za::String& pathOut)
 Rig* rigFor(const qmodel_t* model)
 {
     return model ? rigForName(model->name) : nullptr;
-}
-
-bool sameBones(const Rig& a, const Rig& b)
-{
-    if (a.numBones != b.numBones)
-    {
-        return false;
-    }
-    for (int i = 0; i < a.numBones; i++)
-    {
-        const Bone& x = a.bones[i];
-        const Bone& y = b.bones[i];
-        if (ZA_STRCMP(x.name, y.name) != 0 || x.parent != y.parent || x.joint != y.joint)
-        {
-            return false;
-        }
-    }
-    return true;
 }
 
 bool peek(const char* modelName, Rig& out)

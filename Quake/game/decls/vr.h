@@ -283,6 +283,10 @@ void VR_FgAimTest_Frame ();
 // (vr_itemrespawn_test.cpp: vr_pickup_test 32; C++ only, no table line)
 void VR_ItemRespawnTest_Start (game::Ent);
 void VR_ItemRespawnTest_Frame ();
+// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 43; the last two C++ only, no table line)
+void VR_CK_Count (game::Ent self);
+void VR_CopperKeysTest_Start (game::Ent, float);
+void VR_CopperKeysTest_Frame ();
 float VR_Forcegrab_Flicked (game::Ent self, float, game::Ent);
 void VR_Forcegrab_Restore (game::Ent);
 float VR_Forcegrab_FlatFree (game::Ent self, float);
@@ -2815,6 +2819,24 @@ float VR_CU_DamageOurs (game::Ent, game::Ent, game::Ent, float);
 float CU_Damage (game::Ent, game::Ent, game::Ent, float);
 void VR_CU_PostHit (game::Ent, game::Ent, game::Ent, float); // (sysdmg, vr_copper_bridge.cpp; C++ only, no table line)
 int VR_CU_PostHits (); // (its count: the systems test)
+void VR_CU_Intermission (float, float, game::Str); // (C++ only, no table line, as the next three)
+void VR_CU_ShareActivator ();
+bool VR_CU_MoreTargets (game::Ent);
+game::Ent VR_CU_PlayerBehind (game::Ent);
+// (vr_rules_monsters.cpp: a Copper map's spawner of several monsters)
+void VR_SF_MonsterAppear (game::Ent self);
+void VR_SF_SpawnerKeys (game::Ent self);
+void VR_SF_SpawnerUse (game::Ent self);
+void VR_SF_SpawnerGone (game::Ent monster); // (C++ only, no table line)
+float VR_CU_Players (); // (C++ only, no table line)
+// (vr_copper_bridge.cpp: Copper's rules for our items; the two uses have table lines, the others are C++ only)
+void VR_CU_ItemAppear (game::Ent self);
+void VR_CU_ItemUse (game::Ent self);
+bool VR_CU_ItemFloats (game::Ent self);
+bool VR_CU_ItemDrops (game::Ent self, float wasZ);
+bool VR_CU_ItemWaits (game::Ent self);
+void VR_CU_ItemTaken (game::Ent item);
+void VR_CU_ItemFall (game::Ent item);
 void CU_WorldSpawn (game::Ent self);
 void CU_Frame ();
 void CU_SpawnTargets_Think ();

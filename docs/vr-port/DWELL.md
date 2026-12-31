@@ -160,7 +160,8 @@ Summarised from Copper's source; the point is that it is one coherent set:
   `impulse` 20-39 key makes an entity usable by impulse.
 - **Keys read on shared classnames**: worldspawn `fog`, `fog_density`, `fog_color`, `fog_sky`, `sky`, `gravity`; monster
   spawner keys `count`, `wait`, `rand`, `netname`, `movedir`, `rmovedir`, plus `deathtype`, `target2-4`, `delay`, `alpha`,
-  `armortype/armorvalue`, powerup timers, `type` (infight group); items `wait`/`count` (respawn), `message`.
+  `armortype/armorvalue`, powerup timers, `type` (infight group); items `wait`/`count` (respawn), `message`. Ours follow
+  the spawner keys, the targets, the item keys and flags and the lying zombie: ROUND30.md, copperkeys.
 
 Which become **Copper rules** (gated per map, as AD's are): all of the spawnflag and key meanings (they are the
 map's language), the world rules, and the monsters' and items' numbers. The weapons are the player's: **Quake VR's
@@ -455,7 +456,7 @@ a map without deathmatch starts uses the coop ones; the Kamikaze no longer burst
 
 - Copper's behaviour rules for our monsters in Copper maps: the ogre's rocket drop, nightmare refire, the end of
   infighting (section 2.4).
-- Items' respawn by `wait` and `count` on our items in Copper maps.
+- Copper drops no monster that comes by a trigger to the floor; ours are dropped, unless the map throws them.
 - The storybook camera's flight (`info_storycamera` only prints its pages).
 - Dwell's weapons have no shell ejection port or magazine mounts of their own.
 - The Awoken's scale was never reviewed in the headset.

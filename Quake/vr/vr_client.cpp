@@ -725,7 +725,7 @@ void poseMove(VrMove& move)
     {
         // The beam and model capture below replace these offsets when present.
         move.lampLens = move.lamp.origin = move.origin;
-        view::netHands(move.drawn);
+        view::netHands(move.drawn.data());
         // (and how his body is posed under them: B2d)
         move.body.valid          = hs.valid;
         move.body.yaw            = hs.bodyYaw;
@@ -760,7 +760,7 @@ void poseMove(VrMove& move)
     move.headVel = hs.headVel;
     // The ammo pouch's rounds as placed last frame (pouch reloading; all zero: no pouch). It goes with the body, not
     // the hands: no move since it was placed.
-    if (!view::ammoPouchRounds(move.ammoPouch))
+    if (!view::ammoPouchRounds(move.ammoPouch.elements))
     {
         for (glm::vec3& v : move.ammoPouch)
         {

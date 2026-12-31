@@ -799,16 +799,6 @@ bool drawnHandFromHead(int num, int side, glm::vec3& out, int& frame)
 
 namespace physicsview
 {
-bool strikeHand(StrikeHand& out)
-{
-    if (const auto* h = clientview::viewSink.get(); h && h->strikeHand)
-    {
-        h->strikeHand(out);
-        return true;
-    }
-    return false;
-}
-
 float scale(int num)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->physicsviewScale)

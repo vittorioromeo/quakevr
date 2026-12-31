@@ -29,6 +29,8 @@ extern "C"
 	void VR_EdictIndex_Address (int ofs, int watched); // (vr_api.h, which C++ includes with glm)
 	void VR_EdictIndex_Stored (int ofs);
 	void VR_EdictIndex_Thinks (edict_t* ed); // QCPP_STATE's .nextthink (SV_Physics's awake edicts)
+	void VR_EdictIndex_Touch (edict_t* ed); // an edict's fields written at once (vr_rules_monsters.cpp's spawners)
+	void VR_ED_SpawnKeys (edict_t* ent); // pr_edict.c: ... and its spawn function run, as for the map's own
 
 	// pr_exec_run.c: the game code's own entry, exit and builtin call
 	void QCCpp_EnterFn (qcvm_t* vm, int fnum);

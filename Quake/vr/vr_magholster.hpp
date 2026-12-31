@@ -40,16 +40,30 @@ class Cord;
 namespace qvr::magholster
 {
 // A deliberate throw moves in world space before reeling back to the moving belt.
-struct Flight
+struct FlightPersistent
 {
     glm::vec3 at{}, vel{}, spin{}, launch{};
     glm::quat rot{1.f, 0.f, 0.f, 0.f}, from{1.f, 0.f, 0.f, 0.f};
-    double    last{}, landed{-1}, recall{-1}, released{};
-    unsigned  called{};
-    void      save(savefx::Writer&) const;
-    bool      restore(savefx::Reader&);
-    void      release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow);
-    bool      step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp);
+};
+// Only elapsed durations survive a save. Game time and the manual recall
+// counter are local to the running client.
+struct SavedFlight
+{
+    FlightPersistent motion;
+    float            age, rest, returning;
+};
+
+struct FlightTransient
+{
+    double   last{}, landed{-1}, recall{-1}, released{};
+    unsigned called{};
+};
+struct Flight final : FlightPersistent, FlightTransient
+{
+    void save(savefx::Writer&) const;
+    bool restore(savefx::Reader&);
+    void release(int hand, const glm::vec3& pos, const glm::quat& turn, bool allowThrow);
+    bool step(const glm::vec3& mount, const glm::quat& turn, float radius, bool lamp);
 };
 bool returningToBelt(float ratio);
 void gearHover(int hand, bool active, bool& previous);

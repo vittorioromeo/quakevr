@@ -60,16 +60,44 @@ retains its legacy name matching.
 
 ## Adding gameplay state
 
-Use the game fields for authoritative state. For a local choice, add a
-stable section tag and register both codecs and the mode in the controls
-table. For wearable equipment, declare its owner, reset and persistence
-callbacks in the gear table. Both tables are checked at compile time. The
-save path samples each owner directly, so a console command, key binding
-and controller action all save the same result.
+Keep authoritative state on the server in game fields. For client-owned
+player state use `player::State<Persistent, Transient>`. The final type
+combines two plain structs so gameplay can access their members directly.
+Keep input edges, pointers, live clocks and derived poses in the transient
+struct. Only `persistent()` enters the player record.
 
-Save stable values and remaining durations. Rebuild pointers, render models
-and physics handles after their owners exist again. Test an explicit off
-value, a changed session, a new map, and an older save missing the section.
+For example, the headset crouch toggle and eased height live together in
+`seated::CrouchState`. The transient struct owns the controller gesture,
+last update time and test counters. Adding a supported value to the
+persistent struct includes it in both directions in all game modes that
+use that section. Zancle's `za::rfl::forEachField` walks the members in
+declaration order. `vr_save_fields.hpp` defines their on-disk encodings
+and rejects unsupported types such as pointers at compile time.
+
+Moss burns, strand cuts and web cuts use the same visitor. Their encoded
+sizes are checked at compile time. The owner still validates counts, shifts
+times and restores damage to the map.
+
+For a new control, declare the persistent struct in `vr_player_controls.hpp`.
+Its `capture()` copies the whole persistent state and normalizes values such
+as elapsed time. Its `apply()` validates the record, assigns the persistent
+state and rebuilds any derived values. Register the type, stable section
+tag and input mode once in `vr_savefx.cpp`. Equipment uses the same member
+visitor inside the gear table's versioned sections. Optional trip and
+flight records are present only when the corresponding action is active.
+
+The compiler runs the writer against a byte counter for both input modes.
+Each total includes section headers, versions and optional gear data. A
+conditional field must visit its longest form for `savefx::MaxBytes`, as
+the lighter trip does in `vr_gear_save.hpp`. Both totals must fit
+`PlayerSnapshot::capacity`. The runtime bounds check remains in place.
+
+Every player tag must have exactly one registration. The compiler checks
+coverage across both tables. Choosing which state persists and preserving
+disk compatibility still require review. Changing the field order, types
+or count changes the layout. Version the section and keep a reader for
+old layouts when needed. The flashlight illustrates this with its current
+reflected record and its two earlier encodings.
 
 ## Regression coverage
 
@@ -83,5 +111,5 @@ value, a changed session, a new map, and an older save missing the section.
 * `Misc/quakevr/lighter_test.sh` covers the flatscreen lighter in either hand.
 * `Misc/quakevr/toolgun_preview_test.sh` compares burnt cells before preview,
   during preview and after placement for a torch and a large flame.
-* `vr_savefx_test` checks world marks across map changes and a save without
-  client sections.
+* `vr_savefx_test` checks nested player fields, byte order, transient state,
+  malformed booleans and world marks across map changes.

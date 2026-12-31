@@ -309,7 +309,8 @@ float VR_RPK_HeldMask (float items)
 float VR_RPK_Protected (Ent e)
 {
 	QCPP_FN (VR_RPK_Protected);
-	if (QCPP_SNE (E (e)->targetname, QS ("")) || QCPP_SNE (E (e)->target, QS ("")) || QCPP_SNE (E (e)->killtarget, QS ("")))
+	if (QCPP_SNE (E (e)->targetname, QS ("")) || QCPP_SNE (E (e)->target, QS ("")) ||
+	    QCPP_SNE (E (e)->killtarget, QS ("")) || qc::VR_CU_MoreTargets (e))
 	{
 		return 1.0f;
 	}

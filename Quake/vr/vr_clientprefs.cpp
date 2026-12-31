@@ -249,7 +249,7 @@ static bool readyToSend()
 void sendLegs(const SeatCtx& ctx, VrLegs& legs)
 {
     auto& sent = outgoingLegs.get(ctx);
-    if (sent.revision && !ZA_MEMCMP(sent.shape, legs.shape, sizeof(sent.shape)))
+    if (sent.revision && !ZA_MEMCMP(sent.shape.data(), legs.shape.data(), sizeof(sent.shape)))
     {
         legs.revision = sent.revision;
         return;

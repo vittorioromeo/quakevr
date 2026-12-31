@@ -27,7 +27,6 @@
 #include "vr_ragdoll.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_ragdoll_server.hpp"
-#include "vr_ragdoll_settings.hpp"
 #include "vr_units.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
@@ -295,9 +294,7 @@ void makeParts(Limb& l, edict_t* ent, const LimbPose& root, const glm::vec3& vel
         def.position       = world->toM(at.pos);
         def.rotation       = toB3(at.rot);
         def.linearDamping  = 0.05f;
-        def.angularDamping = za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
-                                                                      qvr::box3d::detail::Tune::Damping),
-                                     0.f);
+        def.angularDamping = za::max(vr_ragdoll_damping.value, 0.f);
         def.gravityScale   = gravity;
         def.sleepThreshold = za::max(smallPropSleepThreshold, vr_box3d_gib_sleep.value); // (as the root's, a small gib)
         def.linearVelocity = world->toM(vel + glm::cross(spin, at.pos - middle));
@@ -326,10 +323,7 @@ void makeParts(Limb& l, edict_t* ent, const LimbPose& root, const glm::vec3& vel
 void joinParts(Limb& l, edict_t* ent, b3BodyId base)
 {
     l.base             = base;
-    const float limits = za::clamp(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
-                                                                    qvr::box3d::detail::Tune::Limits),
-                                   0.05f,
-                                   3.f);
+    const float limits = za::clamp(vr_ragdoll_limits.value, 0.05f, 3.f);
     const float heavy  = massOf(ent);
     const float k      = l.scale / world->m2u;
     for (int b = 1; b < l.rig->numBones; b++)
@@ -624,7 +618,7 @@ bool addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held)
 // How a piece's parts are damped, set as it changes. Loose and every part of it slow, until it lies still: its joints
 // kept a heap of them creeping, all of it awake, longer than one rigid piece each did. Held or on a blade: what hangs
 // from it, or a foot went round its ball joint's limit without end, the hand still.
-void dampLimb(Limb& l, edict_t* ent)
+void dampLimb(Limb& l)
 {
     LimbDamp damp = LimbDamp::Hanging;
     if (l.loose)
@@ -646,9 +640,7 @@ void dampLimb(Limb& l, edict_t* ent)
         return;
     }
     l.damp            = damp;
-    const float asGib = za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
-                                                                 qvr::box3d::detail::Tune::Damping),
-                                0.f);
+    const float asGib = za::max(vr_ragdoll_damping.value, 0.f);
     for (int b = 0; b < l.rig->numBones; b++)
     {
         const b3BodyId body = partBody(l, b);
@@ -822,7 +814,7 @@ void syncLimbs(float dt, double now)
         syncGripHand(l, ent, dt);
         if (!l.asleep)
         {
-            dampLimb(l, ent);
+            dampLimb(l);
         }
     }
 }

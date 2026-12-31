@@ -125,9 +125,8 @@ struct CheckState
     za::Vector<glm::vec3> pointsScratch;
     int                   restSeeThrough{0};
     int                   restSelfX[maxBones]{};
-    int                   detail{0};        // lines of detail left to print (vr_rig2_check <model> <lines>)
-    const Stretches*      stretch{nullptr}; // the pose measured's IK stretch (a recorded armed one's; the skin's)
-    const qmodel_t*       model{nullptr};   // made for (its rig's generation)
+    int                   detail{0};      // lines of detail left to print (vr_rig2_check <model> <lines>)
+    const qmodel_t*       model{nullptr}; // made for (its rig's generation)
     int                   generation{-1};
 };
 CheckState cs;
@@ -424,7 +423,7 @@ void rig2CheckMeasure(const rigpose::Rigid* F2, int focus, int focus2, Tally& t,
     const Rig&             rig = *cs.rig;
     za::Vector<glm::vec3>& p   = cs.posed;
     p.resize(static_cast<za::SizeT>(cs.s.nv));
-    skin(rig, F2, cs.s.rest.data(), cs.s.nv, p.data(), vr_rig2_dq.value != 0.f, cs.stretch);
+    skin(rig, F2, cs.s.rest.data(), cs.s.nv, p.data(), vr_rig2_dq.value != 0.f);
     triNormals(cs.s, p, cs.n, cs.area);
     t.poses++;
     const int nt    = static_cast<int>(cs.s.tris.size() / 3);
@@ -982,55 +981,6 @@ void check_f()
             printTally("new", s.name, tn);
         }
     }
-    // Poses from the game (vr_rig2_record: ragdolls' bodies from real deaths and knockdowns, armed ones' drawn arms):
-    // measured as they are (a ragdoll's joints a little past their limits too).
-    if (only && !ZA_STRCMP(only, "recorded"))
-    {
-        for (int set = 0; set < 2; set++)
-        {
-            const za::Vector<Pose>& rec = recordedPoses(set);
-            if (rec.empty())
-            {
-                continue;
-            }
-            Tally                        tn;
-            const za::Vector<Stretches>& recSt       = recordedStretches(set);
-            int                          stretched   = 0;
-            float                        stretchMost = 1.f;
-            for (za::SizeT i = 0; i < rec.size(); i++)
-            {
-                forward(rig, rec[i], F);
-                // (an armed pose's IK stretch: its arm bones lengthened, their children at their ends, the skin so)
-                const Stretches* st = i < recSt.size() && recSt[i].n > 0 ? &recSt[i] : nullptr;
-                if (st)
-                {
-                    stretchChain(rig, F, *st);
-                    stretched++;
-                    for (int k = 0; k < st->n; k++)
-                    {
-                        stretchMost = za::max(stretchMost, st->b[k].by);
-                    }
-                }
-                q_snprintf(what, sizeof(what), "%s %d", set == 0 ? "ragdoll" : "armed", static_cast<int>(i));
-                cs.stretch = st;
-                rig2CheckMeasure(F, -1, -1, tn, what);
-                cs.stretch = nullptr;
-            }
-            if (stretched > 0)
-            {
-                Con_Printf("rig2 check: %s recorded: %d poses with the IK stretch (at most %.3f)\n",
-                           set == 0 ? "ragdoll" : "armed",
-                           stretched,
-                           static_cast<double>(stretchMost));
-            }
-            q_snprintf(what,
-                       sizeof(what),
-                       "%s recorded (%d poses)",
-                       set == 0 ? "ragdoll" : "armed",
-                       static_cast<int>(rec.size()));
-            printTally("new", what, tn);
-        }
-    }
     // Ragdoll-like random poses within the limits
     if (!only || !ZA_STRCMP(only, "random"))
     {
@@ -1216,15 +1166,10 @@ void init()
     Cmd_AddCommand("vr_agpose_rigbase_perturb", perturb_f);
     Cmd_AddCommand("vr_rig2_check", check_f);
     Cmd_AddCommand("vr_rig2_info", info_f);
-    Cmd_AddCommand("vr_rig2_draw_info", drawInfo);
     Cmd_AddCommand("vr_rig2_reload", reload_f);
     Cmd_AddCommand("vr_rig2_arms", armsReport_f);
-    Cmd_AddCommand("vr_rig2_frames", framesCheck_f);
-    Cmd_AddCommand("vr_rig2_live_check", liveCheck_f);
     Cmd_AddCommand("vr_rig2anim_check", animCheck_f);
     animCheckInit();
-    Cmd_AddCommand("vr_rig2_parts", partsReport_f);
-    Cmd_AddCommand("vr_rig2_record", record_f);
     Cmd_AddCommand("vr_rig2_motion_test", motionTest_f);
 }
 
