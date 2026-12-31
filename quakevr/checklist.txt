@@ -47,6 +47,7 @@ VR: Kick the low wall button, with a tracked leg or the kick key: the kick press
 VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
 VR: Pick up the scarab key in front of you and turn it in your hand: it sits in your grip like the other keys do. {tags:vr,dwell} {test:dwell_scarab_key}
+VR: Run the drill, bring it close to one ear, sweep it past your face to the other ear and let go of the trigger: its sound crosses smoothly and ends without a click. {tags:vr,weapons,audio} {test:drill_range}
 
 [4. Bots and the wrist display]
 
