@@ -246,7 +246,7 @@ int maxSlots()
 // r_brush_runtime.c), else the lowest. Before the reserve is made for this map (a saved game's brushes made before the
 // client's load) or with none drawn here, any up to maxSlots (the map's load makes as many as were taken).
 
-[[nodiscard]] int takeSlot()
+[[nodiscard]] int takeSlot(int preferred = -1)
 {
     const auto* view = uploads.get();
     const int   room = view ? view->slots.available() : -1;
@@ -255,6 +255,16 @@ int maxSlots()
     {
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
         registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
+    }
+    if (preferred >= 0 && preferred < cap)
+    {
+        const auto k = static_cast<za::SizeT>(preferred);
+        if (!registry.slotUsed[k] && host_framecount - registry.slotFreedAt[k] >= slotRest)
+        {
+            ++registry.occupied;
+            registry.slotUsed[k] = 1;
+            return preferred;
+        }
     }
     int resting = -1;
     for (int i = 0; i < cap; i++)
@@ -917,10 +927,10 @@ namespace
 {
 // A brush made ready to be made (a swap's, its id `id` then): its model built, a slot taken (its light and slot
 // written by writeSlots over the frames); 0 when no slot is free (made the plain way then).
-[[nodiscard]] za::U32 stage(const Brush& b, int id, Prebuilt* pre = nullptr)
+[[nodiscard]] za::U32 stage(const Brush& b, int id, Prebuilt* pre, int preferred)
 {
     QVR_CARVE_PERF(Create);
-    const int slot = takeSlot();
+    const int slot = takeSlot(preferred);
     if (slot < 0)
     {
         return 0;
@@ -1561,6 +1571,7 @@ void swapDrop(Swap& s)
     }
     s.keys.clear();
     s.ids.clear();
+    s.preferredSlots.clear();
     s.next     = 0;
     s.waited   = 0;
     s.waitFrom = 0.0;
@@ -1626,7 +1637,11 @@ bool swapPrepare(Swap& s, double budgetMs, double until)
     {
         if (s.ids[s.next])
         {
-            s.keys[s.next] = stage(s.made[s.next], s.ids[s.next], s.built.size() == s.made.size() ? &s.built[s.next] : nullptr);
+            const int slot = s.next < s.preferredSlots.size() ? s.preferredSlots[s.next] : -1;
+            s.keys[s.next] = stage(s.made[s.next],
+                                   s.ids[s.next],
+                                   s.built.size() == s.made.size() ? &s.built[s.next] : nullptr,
+                                   slot);
         }
         ++s.next;
         if (s.next < s.made.size() && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
@@ -1709,6 +1724,72 @@ struct AheadUse
     AheadUse& operator=(const AheadUse&) = delete;
 };
 } // namespace
+
+// Unlike swapBegin, this set was already validated on the pool and includes its final ids.
+// Check that the ids are still free before reserving any slots.
+bool beginPrepared(Swap& s)
+{
+    if (!drawing() || !canMake() || registry.journal || registry.replica || !VR_HostsWorld() || !s.ids.empty())
+        return false;
+    const int          cap = capacity();
+    za::Vector<za::U8> used(static_cast<za::SizeT>(cap + 1), 0);
+    for (const Brush& b : s.made)
+    {
+        const int id = b.id;
+        if (id <= 0 || id > cap || entryOf(id) || used[static_cast<za::SizeT>(id)])
+            return false;
+        used[static_cast<za::SizeT>(id)] = 1;
+        s.ids.pushBack(id);
+    }
+    // Keep the staged path's atlas coordinates. Even a translation to another rectangle can
+    // change filtered samples through float rounding. Skip the discarded slots without taking
+    // them or growing the reserve. Each preference is checked again when staging the brush.
+    int last = -1;
+    for (const int rank : s.preferredSlots)
+        last = za::max(last, rank);
+    za::Vector<int> slots;
+    for (int i = 0; i < cap && static_cast<int>(slots.size()) <= last; ++i)
+    {
+        const auto k = static_cast<za::SizeT>(i);
+        if (k >= registry.slotUsed.size() ||
+            (!registry.slotUsed[k] && host_framecount - registry.slotFreedAt[k] >= slotRest))
+            slots.pushBack(i);
+    }
+    for (int& rank : s.preferredSlots)
+        rank = static_cast<za::SizeT>(rank) < slots.size() ? slots[static_cast<za::SizeT>(rank)] : -1;
+    s.serial = editSerial();
+    s.keys.resize(s.ids.size(), 0);
+    return true;
+}
+
+bool publishPrepared(Swap& s)
+{
+    // These ids can have gaps where an intermediate brush would have been removed.
+    // Validate the entire set before changing the registry. Never rebuild a missing slot on this path.
+    if (s.serial != editSerial() || s.keys.size() != s.made.size() || !s.remove.empty() || !canMake() ||
+        registry.journal || registry.replica)
+        return false;
+    for (const auto key : s.keys)
+    {
+        const auto* e = key ? stagedOf(key) : nullptr;
+        if (!e || e->uploaded != e->revision || entryOf(e->brush.id))
+            return false;
+    }
+    const AheadUse   use{s, true};
+    const GroupBatch batch;
+    const GameEdit   edit;
+    for (za::SizeT i = 0; i < s.keys.size(); ++i)
+    {
+        if (!install(unstage(s.keys[i])))
+        {
+            for (za::SizeT j = 0; j < i; ++j)
+                (void)remove(s.ids[j]);
+            return false;
+        }
+    }
+    swapDrop(s);
+    return true;
+}
 
 int swapCommit(Swap& s)
 {

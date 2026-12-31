@@ -9,7 +9,17 @@ namespace qvr::geomod
 // The worker receives the exact ordered brushes that advance will install.
 struct Preview
 {
-    static constexpr int          limit = 64;
+    static constexpr int limit       = 64;
+    static constexpr int directLimit = 192;
+    enum class Result
+    {
+        Fallback,
+        Waiting,
+        Published
+    };
+    bool                          direct{}, published{};
+    brushes::Swap                 finalPieces;
+    virtual bool                  unchanged() const = 0;
     brushes::TextureTable         textures;
     brushes::detail::LayoutInput  input;
     const brushview::Uploads*     view{};

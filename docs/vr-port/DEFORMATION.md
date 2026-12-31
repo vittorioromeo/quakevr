@@ -551,6 +551,102 @@ matched pixel for pixel with weather, particles and dynamic lights disabled. The
 compares a staged vrstart reference with the same rocket saved at impact and reloaded.
 The three uninstrumented vrstart rocket runs went from seven ticks to two every time.
 
+### Building only the brushes left by a rocket (2026-12-31)
+
+The map now indexes usable BSP surfaces once during classification. Promotion, texture
+selection and nearest-surface queries visit candidates in BSP order and use the same
+double-precision tests as before. If the nearest hit is too far to prove that the local
+search found the winner, the query repeats the full scan.
+
+For an isolated single-player impact the worker runs promotion, merge, cut, island
+removal and the final merge on brush data. It simulates the staged path's ID allocation
+and picks the debris texture before cutting. Only the surviving brushes get models,
+lighting and uploads. The renderer requests the same free slots the staged path would
+have used, including gaps. Moving lightmaps within the atlas changed filtered pixels
+even when all the baked texels matched. The ordinary allocator still handles unavailable
+slots. Large merges probe independent pairs on the pool, cache failed comparisons in
+operand order and invalidate them when either piece grows. The serial sweep still
+chooses the merges.
+
+The combined path requires the local renderer, a blast slice of at least 0.3 ms,
+5–192 source brushes, at most 1,024 nearby surfaces and at most 192 promoted and
+192 final pieces. Existing brushes in the surrounding region, extra outside pieces,
+dark fixtures, a stale snapshot or insufficient room keep the staged path available.
+Multiplayer still records the individual edits. Uploads share the existing deadline.
+The server checks the map, edit serial, settings, IDs and uploads before publishing
+the final brushes and carved hull. No early placeholder and no increase to the budget.
+
+Windows Release mock against `1c27eb0ed7`, fixed frames, 256-pixel eyes, `vr_mock_fast 1`,
+default budgets. As above, timing starts on impact and includes the first host frame
+ending with a committed hole and no pending group commands. Flight and headset display
+time are excluded. Both builds used the same temporary timer. The table gives medians
+over six pairs in three ABBA blocks. Ticks count through the last hole. Peak carve is
+the median of each run's worst frame of destruction work.
+
+| Workload | First hole (ms) before / after | Last hole (ms) | Ticks | Peak carve (ms) |
+|---|---:|---:|---:|---:|
+| vrstart, one rocket | 16.81 / 10.32 | 16.81 / 10.32 | 3 / 2 | 1.04 / 0.48 |
+| vrstart, three rockets | 11.51 / 9.99 | 105.02 / 56.48 | 17 / 8.5 | 1.49 / 1.47 |
+| e1m1, one rocket | 5.89 / 5.66 | 5.89 / 5.66 | 2 / 2 | 0.87 / 0.87 |
+| e1m1, ten rockets | 14.87 / 13.09 | 191.73 / 173.92 | 37.5 / 36 | 1.01 / 0.99 |
+
+All six standard vrstart singles took two ticks. The three-rocket runs split between
+five ticks (three runs), twelve (two) and thirteen (one). Across these four workloads,
+whole-frame CPU p99 on frames with carve work was 8.54 / 7.66 ms and the peak was
+31.03 / 15.31 ms. Nine of 2,353 frames versus three of 2,286 exceeded 11.1 ms.
+
+Eight more pairs (four ABBA blocks) each tested 12 fresh vrstart walls with
+`vr_geomodx_test find 12` and `blastat`, allowing 120 frames per wall. Wall 1 never
+carved on either build. Across the 88 matched holes, median impact-to-hole time fell
+from 22.30 to 11.42 ms. Median host frames, counted from the blast through the final
+promotion or cut inclusive, fell from four to two. The number finishing within two
+frames rose from 36 to 61. The median time in main-thread brush creation fell from
+0.74 to 0.15 ms per case.
+
+| Wall | Final brushes | Median ms before / after | Median frames before / after | New range |
+|---|---:|---:|---:|---:|
+| 0 | 26 | 13.59 / 10.05 | 2.5 / 2 | 2 |
+| 2 | 87 | 43.62 / 10.67 | 8 / 2 | 2 |
+| 3 | 25 | 12.48 / 10.71 | 2 / 2 | 2 |
+| 4 | 69 | 28.99 / 12.75 | 5 / 2 | 2–3 |
+| 5 | 39 | 45.12 / 15.56 | 9.5 / 3 | 3–4 |
+| 6 | 69 | 22.30 / 11.76 | 4 / 2 | 2 |
+| 7 | 79 | 29.02 / 15.73 | 5 / 3 | 2–3 |
+| 8 | 174 | 71.82 / 23.65 | 13 / 4 | 3–5 |
+| 9 | 20 | 9.80 / 8.68 | 2 / 2 | 2 |
+| 10 | 14 | 10.76 / 8.99 | 2 / 2 | 2 |
+| 11 | 22 | 9.24 / 8.61 | 2 / 2 | 2–3 |
+
+Across wall frames with blast, promotion, merge or cut work, the worst main-thread
+carve dropped from 3.43 to 1.17 ms and peak whole-frame CPU went from 9.63 to
+9.61 ms. Including subsequent work such as baking and physics, carve p99 fell from
+1.02 to 0.61 ms, but whole-frame CPU p99 rose from 7.64 to 8.51 ms. Frames over
+11.1 ms went from 8/6,610 to 18/6,287. Sixteen of the latter were in one run.
+The worst frame (49.64 ms) had 0.09 ms of measured carve work. In the last four
+pairs the peaks were 14.15 / 13.35 ms. The mock cannot establish spike-free display.
+
+Wall 8 still spent a median 8.80 ms in the combined worker job. Uploading and
+publishing 174 brushes can take separate frames under the deadline. The median
+worst carve frame there increased from 1.41 to 1.61 ms. In all eight new runs it
+contained body and bake work after the hole opened.
+
+All timed rocket hashes matched. The wall pairs also matched the ordered server
+brush and box hashes and the saved brush and carve records byte for byte. Separate
+Release runs without the timer matched these records on all four workloads, a
+repeated impact, mid-carve saves and reloads, a map switch and changes to upload,
+island and light settings. Model light grid, world light, brush light and face checks
+agreed. Rebaking all 351 brushes changed none. Normal and lightmap screenshots from
+a fixed vrstart camera matched pixel for pixel with weather, dynamic lights and
+particles disabled. The save regression compares walls 5 and 8 at 0.2 ms and 1 ms
+blast budgets (server hashes `ca808543` and `c368ab11` respectively).
+
+The drill shares the surface queries and face measurements but uses staged edits.
+In four uninstrumented pairs the 40-sphere e1m1 sweep took a median 1,563.5 / 999
+frames to complete. Its 573 brushes, hash `1e4a0387665664d7` and saved brush and
+carve records matched. Median total main-thread carve time was 140.25 / 142.51 ms.
+One optimized sweep recorded a 26.82 ms wait in a 37.15 ms frame. The other three
+peaked at 5.36 ms or less.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as

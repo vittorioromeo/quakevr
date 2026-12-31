@@ -15,6 +15,7 @@
 #               three rockets fired before the player is in (its spawn_tdeath's force_retouch): no Host_Error, all carved.
 #   scorch      a rocket's mark survives a quick promotion, cut and save/load on e1m1.
 #   complex     vrstart's first wall, saved on impact and reloaded, compared to the ordinary staged path.
+#   dense       compare the final pieces on two larger walls with and without intermediate brush construction.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -48,6 +49,11 @@ S="$S;$FRESH;impulse 9;$T find;$T view 0;wait30;$T blastat 0;wait240;$SL;vr_perm
 WALL="map vrstart;wait45;god;notarget;impulse 9;$T find 12;$T blastat 0"
 S="$S;vr_geomod_protect 1;vr_geomod_lights 1;vr_geomod_blast_ms 0.2;$WALL;wait180;vr_geomod_net hash"
 S="$S;vr_geomod_blast_ms 1;$WALL;wait5;save qvr_geomodsave;vr_geomod_net hash;load qvr_geomodsave;wait30;vr_geomod_net hash"
+for wall in 5 8; do
+    for budget in 0.2 1; do
+        S="$S;vr_geomod_blast_ms $budget;map vrstart;wait45;god;notarget;impulse 9;$T find 12;$T blastat $wall;wait180;vr_geomod_net hash"
+    done
+done
 S="$S;echo geomodx: notice done;toggleconsole;quit"
 log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^geomodnet_hash:|^deform|^geomod:|^permdecals:|Host_Error" \
 	-QuitOn "geomodx: notice done|^Host_Error:" -Timeout 300 2>&1 | tr -d '\r')
@@ -65,9 +71,11 @@ expect_verdict "$log" "geomodx_savehidden" "a crater's hidden pieces not solid"
 expect_verdict "$log" "geomodx_perf_notice" "blasts before the player is in, behind the loading notice: all carved"
 expect_verdict "$log" "geomodx_blastat" "rocket into the original wall"
 check $(grep -q "^permdecals: 1 stamps kept (0 on brush models)" <<<"$log" && echo 1 || echo 0) "wall scorch restored after the cut"
-hashes=$(grep -aE '^geomodnet_hash: side=server pieces=[1-9][0-9]* boxes=1 hash=' <<<"$log" | sed -E 's/.* hash=([^ ]+).*/\1/')
-check $([ "$(grep -c . <<<"$hashes")" = 3 ] && [ "$(sort -u <<<"$hashes" | grep -c .)" = 1 ] && echo 1 || echo 0) \
+mapfile -t hashes < <(grep -aE '^geomodnet_hash: side=server pieces=[1-9][0-9]* boxes=1 hash=' <<<"$log" | sed -E 's/.* hash=([^ ]+).*/\1/')
+check $([ "${#hashes[@]}" = 7 ] && [ "${hashes[0]}" = "${hashes[1]}" ] && [ "${hashes[1]}" = "${hashes[2]}" ] && echo 1 || echo 0) \
     "vrstart: saving at impact and loading match the staged crater"
+check $([ "${#hashes[@]}" = 7 ] && [ "${hashes[3]}" = "${hashes[4]}" ] && [ "${hashes[5]}" = "${hashes[6]}" ] && echo 1 || echo 0) \
+    "vrstart: large craters on walls 5 and 8 match the staged path"
 check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 verdict
 exit $fail

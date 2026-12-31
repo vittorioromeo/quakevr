@@ -228,6 +228,7 @@ struct Swap
     // (swapBegin's: each made's id to be, 0 refused; its prepared brush's key, 0 none: made the plain way)
     za::Vector<int>     ids;
     za::Vector<za::U32> keys;
+    za::Vector<int>     preferredSlots; // combined promotion only: staged allocation order, resolved by beginPrepared
     za::SizeT           next{0};
     za::U32             serial{0};
     int                 waited{0};
@@ -247,6 +248,9 @@ void swapBegin(Swap& s);
 bool swapPrepare(Swap& s, double budgetMs, double until);
 // The removes and creates made (prepared or not: without a swapBegin, the plain way); how many brushes were made.
 int swapCommit(Swap& s);
+// Install a completely staged set at preselected free ids. A stale or incomplete set is discarded by the caller.
+bool beginPrepared(Swap& s);
+bool publishPrepared(Swap& s);
 // What it prepared let go (a swap given up).
 void swapDrop(Swap& s);
 // carvefast4: the groups' models a swap's commit took ready-made from the pool (used), those it had to merge itself

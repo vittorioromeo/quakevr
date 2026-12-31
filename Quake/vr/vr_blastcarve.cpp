@@ -74,6 +74,7 @@ struct MergeItem
     glm::dvec3     lo{0.0}, hi{0.0};
     bool           alive{true}, changed{false};
     bool           cutPiece{false}; // carvefast6: a piece of the cut under way (no brush yet: made grown or not)
+    int            slotOrder{};     // position in the staged path's sequence of lightmap allocations
     // carvefast: its corners and volume (shapeOf), made at its first pair with a facing plane and kept until it grows
     bool                   shaped{false};
     double                 vol{0.0};
@@ -136,6 +137,14 @@ struct Forecast : geomod::Preview
     za::Vector<MergeItem> initial, mergedPieces;
     za::Vector<int>       freeIds;
     bool                  solved{};
+    unsigned              worldVersion{};
+    char                  texture[16]{};
+    bool                  unchanged() const override
+    {
+        return brushes::editSerial() == first.serial && worldVersion == geomod::version() &&
+               settled.world.model == hull::carvedWorldModel() && settled.islandMax == vr_geomod_island_max.value;
+    }
+    void survivors(int nextSlot);
     explicit Forecast(const Plan& p) : plan{p}
     {
     }
@@ -221,6 +230,30 @@ mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::Res
 }
 
 // The texture of the face the crater opens: of the brushes it reaches, the face nearest its centre that faces it.
+void considerTexture(const Plan&           p,
+                     const brushes::Brush& b,
+                     const glm::dvec3&     lo,
+                     const glm::dvec3&     hi,
+                     double&               best,
+                     char (&out)[16])
+{
+    const glm::dvec3 q = glm::clamp(p.centre, lo, hi);
+    if (glm::length(q - p.centre) > p.shape.radius)
+    {
+        return;
+    }
+    for (const brushes::Face& f : b.faces)
+    {
+        const double s = glm::dot(f.normal, p.centre) - f.dist;  // >= 0: the face looks at the centre
+        const double w = s - glm::dot(f.normal, p.normal) * 4.0; // (facing the way the surface does: preferred)
+        if (s >= -1.0 && w < best && f.texture[0] && f.texture[0] != '*' && q_strncasecmp(f.texture, "sky", 3))
+        {
+            best = w;
+            q_strlcpy(out, f.texture, sizeof(out));
+        }
+    }
+}
+
 void pickTexture(const Plan& p, char (&out)[16])
 {
     out[0]      = '\0';
@@ -237,21 +270,7 @@ void pickTexture(const Plan& p, char (&out)[16])
             continue;
         }
         const brushes::Brush& b = *bp;
-        const glm::dvec3      q = glm::clamp(p.centre, lo, hi);
-        if (glm::length(q - p.centre) > p.shape.radius)
-        {
-            continue;
-        }
-        for (const brushes::Face& f : b.faces)
-        {
-            const double s = glm::dot(f.normal, p.centre) - f.dist;  // >= 0: the face looks at the centre
-            const double w = s - glm::dot(f.normal, p.normal) * 4.0; // (facing the way the surface does: preferred)
-            if (s >= -1.0 && w < best && f.texture[0] && f.texture[0] != '*' && q_strncasecmp(f.texture, "sky", 3))
-            {
-                best = w;
-                q_strlcpy(out, f.texture, sizeof(out));
-            }
-        }
+        considerTexture(p, b, lo, hi, best, out);
     }
 }
 
@@ -317,7 +336,7 @@ void pickTexture(const Plan& p, char (&out)[16])
 }
 
 // A brush's corners, and its volume (each face's area times its distance, over three).
-[[nodiscard]] double shapeOf(const brushes::Brush& b, za::Vector<glm::dvec3>* corners)
+[[nodiscard]] double shapeOf(const brushes::Brush& b, za::Vector<glm::dvec3>& corners, brushes::Brush* kept = nullptr)
 {
     double vol = 0.0;
     brushes::forEachPolygon(b,
@@ -329,13 +348,10 @@ void pickTexture(const Plan& p, char (&out)[16])
             area += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
         }
         vol += glm::length(area) * 0.5 * b.faces[static_cast<za::SizeT>(face)].dist / 3.0; // (closed: any origin)
-        if (corners)
-        {
-            for (int k = 0; k < cnt; ++k)
-            {
-                corners->pushBack(pts[k]);
-            }
-        }
+        if (kept)
+            kept->faces.pushBack(b.faces[static_cast<za::SizeT>(face)]);
+        for (int k = 0; k < cnt; ++k)
+            corners.pushBack(pts[k]);
     });
     return vol;
 }
@@ -371,7 +387,7 @@ void pickTexture(const Plan& p, char (&out)[16])
         if (!it->shaped)
         {
             it->corners.clear();
-            it->vol    = shapeOf(it->b, &it->corners);
+            it->vol    = shapeOf(it->b, it->corners);
             it->shaped = true;
         }
     }
@@ -425,23 +441,26 @@ void pickTexture(const Plan& p, char (&out)[16])
     {
         return false; // (as below, before its polygons are built)
     }
-    // Only the planes with area (a plane touching the union at an edge goes).
+    // Keep the measurements from the face-area pass unless a redundant plane actually
+    // dropped out. In that case clip again against exactly the remaining planes.
     brushes::Brush kept;
     kept.group = c.group;
-    brushes::forEachPolygon(c, [&](int face, const glm::dvec3*, int) {
-        kept.faces.pushBack(c.faces[static_cast<za::SizeT>(face)]);
-    });
-    c = kept;
-    if (c.faces.size() < 4 || c.faces.size() > brushes::maxFaces || brushes::invalid(c))
-    {
+    za::Vector<glm::dvec3> cc;
+    double                 vc = shapeOf(c, cc, &kept);
+    if (kept.faces.size() < 4 || kept.faces.size() > brushes::maxFaces)
         return false;
+    if (kept.faces.size() != c.faces.size())
+    {
+        c = ZA_MOVE(kept);
+        cc.clear();
+        vc = shapeOf(c, cc);
     }
+    if (!(glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 1e-3))
+        return false;
     // geomodslot: every corner of the one a corner of A or B (two of a small carve's slivers round its hole, their
     // union not convex, made one whose planes met past them: a spike into the hole), and the volumes the same -- the
     // slack relative, and a hair (it was half a unit cubed, more than such slivers hold).
-    za::Vector<glm::dvec3> cc;
-    const double           vc       = shapeOf(c, &cc);
-    const auto             isCorner = [](const glm::dvec3& p, const za::Vector<glm::dvec3>& pts)
+    const auto isCorner = [](const glm::dvec3& p, const za::Vector<glm::dvec3>& pts)
     {
         for (const glm::dvec3& q : pts)
         {
@@ -459,7 +478,7 @@ void pickTexture(const Plan& p, char (&out)[16])
             return false;
         }
     }
-    return glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 1e-3;
+    return !brushes::invalid(c);
 }
 
 } // namespace
@@ -495,14 +514,63 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
 }
 
 // Pure data (the pool's): the gathered pieces merged where they can be, in memory.
-void mergeSolve(MergeWork& w)
+jobs::Site mergeShapes{"crater merge shapes"};
+jobs::Site mergePairs{"crater merge pairs"};
+
+// Probe independent candidate pairs in parallel. Only cache failures and only in this
+// operand order. The serial sweep below still decides every merge. Growing either
+// operand invalidates the result, even if its bounds happen to stay the same.
+void probePairs(za::Vector<MergeItem>& near, const za::Vector<za::SizeT>& items, double e, za::Vector<za::U8>& rejected)
+{
+    if (rejected.empty())
+        rejected.resize(near.size() * near.size(), 0);
+    jobs::parallelFor(mergeShapes,
+                      items.size(),
+                      4,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (auto k = begin; k < end; ++k)
+        {
+            auto& it = near[items[k]];
+            it.corners.clear();
+            it.vol    = shapeOf(it.b, it.corners);
+            it.shaped = true;
+        }
+    });
+    jobs::parallelFor(mergePairs,
+                      items.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (auto p = begin; p < end; ++p)
+        {
+            const auto i = items[p];
+            auto&      a = near[i];
+            for (auto q = p + 1; q < items.size(); ++q)
+            {
+                const auto j = items[q];
+                auto&      b = near[j];
+                if (b.lo.x > a.hi.x + e)
+                    break;
+                if (a.lo.y > b.hi.y + e || b.lo.y > a.hi.y + e || a.lo.z > b.hi.z + e || b.lo.z > a.hi.z + e)
+                    continue;
+                brushes::Brush c;
+                if (!merged(a, b, c))
+                    rejected[i * near.size() + j] = 1;
+            }
+        }
+    });
+}
+
+void mergeSolve(MergeWork& w, bool parallel = false)
 {
     za::Vector<MergeItem>& near = w.near;
     if (near.size() < 2)
     {
         return;
     }
-    constexpr double e = 0.05;
+    za::Vector<za::U8> rejected;
+    constexpr double   e = 0.05;
     // Partition by brush group (different groups never merge) and run X-axis sweep-and-prune per group so distant
     // pairs break early instead of O(N^2)/O(N^3) all-pairs scanning.
     za::Vector<za::SizeT> order;
@@ -537,6 +605,7 @@ void mergeSolve(MergeWork& w)
         {
             za::Vector<za::SizeT> items(order.begin() + static_cast<za::PtrDiffT>(start),
                                         order.begin() + static_cast<za::PtrDiffT>(end));
+            bool                  probe     = parallel && items.size() >= 24 && near.size() <= 384;
             bool                  mergedAny = true;
             while (mergedAny && items.size() >= 2)
             {
@@ -544,6 +613,11 @@ void mergeSolve(MergeWork& w)
                 za::quickSort(items.begin(), items.end(), [&](za::SizeT a, za::SizeT b) {
                     return near[a].lo.x < near[b].lo.x;
                 });
+                if (probe)
+                {
+                    probePairs(near, items, e, rejected);
+                    probe = false;
+                }
                 for (za::SizeT p = 0; p < items.size(); ++p)
                 {
                     const za::SizeT i = items[p];
@@ -567,10 +641,20 @@ void mergeSolve(MergeWork& w)
                         {
                             continue;
                         }
+                        if (!rejected.empty() && rejected[i * near.size() + j])
+                            continue;
                         brushes::Brush c;
                         if (!merged(near[i], near[j], c))
                         {
+                            if (!rejected.empty())
+                                rejected[i * near.size() + j] = 1;
                             continue;
+                        }
+                        if (!rejected.empty())
+                        {
+                            // j is dead. Clear both orientations involving the growing i.
+                            for (za::SizeT k = 0; k < near.size(); ++k)
+                                rejected[i * near.size() + k] = rejected[k * near.size() + i] = 0;
                         }
                         for (MergeItem* it : {&near[i], &near[j]})
                         {
@@ -581,7 +665,7 @@ void mergeSolve(MergeWork& w)
                             }
                         }
                         near[j].alive    = false;
-                        near[i].b.faces  = c.faces;
+                        near[i].b.faces  = ZA_MOVE(c.faces);
                         near[i].changed  = true;
                         near[i].cutPiece = near[i].cutPiece || near[j].cutPiece;
                         near[i].shaped   = false; // (grown: its corners and volume made again when next needed)
@@ -804,7 +888,7 @@ jobs::Site settleSite{"blast carve settled pieces' models"}; // seat-shared: a p
 
 // Pure data (the pool's): `c` solved (deform::cutSolve) and `m` gathered at the same serial. Nothing is cut (no
 // chunk): nothing out.
-void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::CutWork& c, MergeWork& m)
+void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::CutWork& c, MergeWork& m, bool models = true)
 {
     m.outRemove.clear();
     m.outMade.clear();
@@ -874,7 +958,7 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
             }
         }
     }
-    mergeSolve(m);
+    mergeSolve(m, !models);
     for (const int id : m.gone)
     {
         m.outRemove.pushBack(id);
@@ -895,6 +979,8 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     }
     m.near.clear();
     m.beyond.clear();
+    if (!models)
+        return; // the combined swap builds only its survivors, all together
     // Each made piece's model (carvefast2: the pool's; the main thread's stage only takes it).
     m.outBuilt.resize(m.outMade.size());
     jobs::parallelFor(settleSite,
@@ -918,12 +1004,18 @@ void Forecast::capture(const glm::dvec3& lo, const glm::dvec3& hi)
     za::Vector<int> ids;
     cells::listIn(cells::brushIndex(), glm::vec3{first.lo - shellMargin}, glm::vec3{first.hi + shellMargin}, ids);
     if (!ids.empty())
+    {
+        direct = false;
         return;
+    }
+    first.serial = brushes::editSerial();
+    worldVersion = geomod::version();
     carveislands::snapshot(first.lo - shellMargin, first.hi + shellMargin, settled.world);
     settled.world.boxes.pushBack(lo);
     settled.world.boxes.pushBack(hi);
     settled.islandMax = vr_geomod_island_max.value;
-    for (int id = 1; id <= 4 * limit && freeIds.size() < limit; ++id)
+    const int needed  = direct ? directLimit : limit;
+    for (int id = 1; id <= 4 * needed && freeIds.size() < static_cast<za::SizeT>(needed); ++id)
         if (!brushes::find(id))
             freeIds.pushBack(id);
 }
@@ -934,6 +1026,11 @@ void Forecast::solve(const za::Vector<brushes::Brush>& pieces)
 {
     if (pieces.empty())
         return;
+    if (direct)
+    {
+        solveRegion(pieces);
+        return;
+    }
     // The models and their seed lighting are independent of the CSG. Join both branches before
     // publishing the promotion result, including when a region was already occupied.
     auto models = jobs::async([&]
@@ -956,32 +1053,49 @@ void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
 {
     if (pieces.size() > freeIds.size())
         return;
-    for (za::SizeT i = 0; i < pieces.size(); ++i)
+    // The entire promotion must be the same ordered set that mergeGather and
+    // shellGather would see. Existing brushes anywhere in the shell ruled this out at capture.
+    first.near.resize(pieces.size());
+    jobs::parallelFor(previewSite,
+                      pieces.size(),
+                      4,
+                      [&](za::SizeT begin, za::SizeT end)
     {
-        MergeItem it;
-        it.b     = pieces[i];
-        it.b.id  = freeIds[i];
-        it.b.rev = 1;
-        if (!brushes::bounds(it.b, it.lo, it.hi))
+        for (auto i = begin; i < end; ++i)
+        {
+            auto& it = first.near[i];
+            it.b     = pieces[i];
+            it.b.id  = freeIds[i];
+            it.b.rev = 1;
+            it.alive = brushes::bounds(it.b, it.lo, it.hi) &&
+                       (!direct || (geomod::isWorldPiece(it.b.group) && !brushes::invalid(it.b) &&
+                                    it.lo.x <= first.hi.x && it.hi.x >= first.lo.x && it.lo.y <= first.hi.y &&
+                                    it.hi.y >= first.lo.y && it.lo.z <= first.hi.z && it.hi.z >= first.lo.z));
+        }
+    });
+    for (const auto& it : first.near)
+        if (!it.alive)
             return;
-        first.near.pushBack(ZA_MOVE(it));
-    }
-    initial = first.near;
-    mergeSolve(first);
-    first.built.resize(first.near.size());
+    if (!direct)
+        initial = first.near;
+    mergeSolve(first, direct);
+    if (!direct)
+        first.built.resize(first.near.size());
     // A swap reuses the lowest available ids. The next gather is in registry order.
     za::Vector<int> holes = first.gone;
     za::quickSort(holes.begin(), holes.end(), [](int a, int b) { return a < b; });
-    za::SizeT next = 0;
+    int       nextSlot = static_cast<int>(pieces.size());
+    za::SizeT next     = 0;
     for (za::SizeT i = 0; i < first.near.size(); ++i)
     {
         const MergeItem& it = first.near[i];
         if (!it.alive)
             continue;
         MergeItem copy;
-        copy.b  = it.b;
-        copy.lo = it.lo;
-        copy.hi = it.hi;
+        copy.b         = it.b;
+        copy.lo        = it.lo;
+        copy.hi        = it.hi;
+        copy.slotOrder = it.changed ? nextSlot++ : static_cast<int>(i);
         if (it.changed)
         {
             if (next >= holes.size())
@@ -993,26 +1107,33 @@ void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
     za::quickSort(settled.near.begin(), settled.near.end(), [](const MergeItem& a, const MergeItem& b) {
         return a.b.id < b.b.id;
     });
-    mergedPieces          = settled.near;
-    auto            grown = jobs::async([&]
-    {
-        jobs::parallelFor(previewSite,
-                          first.near.size(),
-                          1,
-                          [&](za::SizeT begin, za::SizeT end)
+    mergedPieces = settled.near;
+    jobs::Future<void> grown;
+    if (!direct)
+        grown = jobs::async([&]
         {
-            for (za::SizeT i = begin; i < end; ++i)
-                if (first.near[i].alive && first.near[i].changed)
-                    build(first.near[i].b, first.built[i]);
+            jobs::parallelFor(previewSite,
+                              first.near.size(),
+                              1,
+                              [&](za::SizeT begin, za::SizeT end)
+            {
+                for (za::SizeT i = begin; i < end; ++i)
+                    if (first.near[i].alive && first.near[i].changed)
+                        build(first.near[i].b, first.built[i]);
+            });
         });
-    });
     deform::CutWork cut{};
     for (const auto& it : mergedPieces)
         if (!geomod::isUncarvable(it.b.group) && deform::cutReaches(plan.shape, it.lo, it.hi))
             cut.chunks.pushBack(it.b);
     settled.textures = textures;
     deform::cutSolve(plan.facets, cut);
-    settleSolve(plan.facets, cut, settled);
+    settleSolve(plan.facets, cut, settled, !direct);
+    if (direct)
+    {
+        survivors(nextSlot);
+        return;
+    }
     jobs::parallelFor(previewSite,
                       settled.outMade.size(),
                       1,
@@ -1023,6 +1144,59 @@ void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
     });
     grown.wait();
     solved = true;
+}
+
+// Only isolated local promotions can take this path. Simulate the cut swap's lowest-free
+// allocation after the merge. A survivor keeps its original id even if that leaves a gap.
+void Forecast::survivors(int nextSlot)
+{
+    if (!settled.chunks)
+        return;
+    double          best      = 1e30;
+    za::Vector<int> available = freeIds;
+    for (const auto& it : mergedPieces)
+    {
+        considerTexture(plan, it.b, it.lo, it.hi, best, texture);
+        bool removed = false;
+        for (const int id : settled.outRemove)
+            removed |= id == it.b.id;
+        if (removed)
+            continue;
+        finalPieces.made.pushBack(it.b);
+        finalPieces.preferredSlots.pushBack(it.slotOrder);
+        for (int& id : available)
+            if (id == it.b.id)
+                id = 0;
+    }
+    if (finalPieces.made.size() + settled.outMade.size() > available.size())
+    {
+        finalPieces.made.clear();
+        return;
+    }
+    za::SizeT next = 0;
+    for (auto& b : settled.outMade)
+    {
+        while (!available[next])
+            ++next;
+        b.id = available[next++];
+        finalPieces.made.pushBack(ZA_MOVE(b));
+        finalPieces.preferredSlots.pushBack(nextSlot++);
+    }
+    finalPieces.built.resize(finalPieces.made.size());
+    jobs::parallelFor(previewSite,
+                      finalPieces.made.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+        {
+            auto& b = finalPieces.made[i];
+            if (brushes::invalid(b))
+                b.id = 0; // beginPrepared refuses the entire set
+            else
+                build(b, finalPieces.built[i]);
+        }
+    });
 }
 
 bool sameInputs(const MergeWork& actual, const za::Vector<MergeItem>& expected)
@@ -1083,6 +1257,25 @@ bool settleSwap(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fa
     return true;
 }
 
+void noteIslands(const MergeWork& m)
+{
+    // (carveislands: the islands it took away with it; their debris is the caller's: m.islandBits)
+    state.stats.islands += m.islands;
+    state.stats.islandPieces += static_cast<int>(m.islandBits.size());
+    state.stats.islandsLeft += m.islandsLeft;
+    carveperf::islands(m.islands, static_cast<int>(m.islandBits.size()), m.islandsLeft);
+    for (const carveislands::Found::Note& note : m.islandNotes)
+    {
+        Con_DPrintf("carveislands: island %s: %d pieces, %.1f units cubed, at (%.1f %.1f %.1f)\n",
+                    note.taken ? "taken" : "left",
+                    note.pieces,
+                    note.volume,
+                    note.at.x,
+                    note.at.y,
+                    note.at.z);
+    }
+}
+
 // The settled cut made (its swap: set again first if a brush changed since); how many chunks were cut, `made` the
 // brushes made in their place (-1: refused), `fewer` the brushes fewer by the merge.
 int settleCommit(const deform::Carve&                  s,
@@ -1106,21 +1299,7 @@ int settleCommit(const deform::Carve&                  s,
         geomodnet::Recorder rec; // (the remote clients cut and merge them again: vr_geomod_net.cpp)
         made = brushes::swapCommit(c.swap);
         rec.cutMerge(s, facets);
-        // (carveislands: the islands it took away with it; their debris is the caller's: m.islandBits)
-        state.stats.islands += m.islands;
-        state.stats.islandPieces += static_cast<int>(m.islandBits.size());
-        state.stats.islandsLeft += m.islandsLeft;
-        carveperf::islands(m.islands, static_cast<int>(m.islandBits.size()), m.islandsLeft);
-        for (const carveislands::Found::Note& note : m.islandNotes)
-        {
-            Con_DPrintf("carveislands: island %s: %d pieces, %.1f units cubed, at (%.1f %.1f %.1f)\n",
-                        note.taken ? "taken" : "left",
-                        note.pieces,
-                        note.volume,
-                        note.at.x,
-                        note.at.y,
-                        note.at.z);
-        }
+        noteIslands(m);
     }
     else
     {
@@ -1310,6 +1489,54 @@ void noteMs(double& stat, double ms)
     state.stats.worstMs = za::max(state.stats.worstMs, ms);
 }
 
+bool finishHole(Pending& job, int made, int cut, int fewer)
+{
+    if (!state.flush)
+    {
+        QVR_CARVE_PERF(Upload);
+        brushes::publishReadyGroups();
+    }
+    ++state.stats.carved;
+    state.stats.pieces += made - cut;
+    state.stats.cut += cut;
+    state.stats.made += made;
+    state.stats.merged += fewer; // (the cut's pieces merged where they make one: slivers of two leaves on one facet)
+    state.stats.lastHoleFrames = state.frame - job.queuedAt;
+    state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
+    state.stats.lastHoleMs     = (Sys_DoubleTime() - job.queuedTime) * 1000.0;
+    state.stats.holeMs         = za::max(state.stats.holeMs, state.stats.lastHoleMs);
+    state.stats.holeMsSum += state.stats.lastHoleMs;
+    state.stats.holeFramesSum += state.stats.lastHoleFrames;
+    ++state.stats.holes;
+    state.last    = job.p;
+    state.hasLast = true;
+    if (job.rubble && job.rubbleTexture[0])
+    {
+        // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
+        const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+        geomodnet::noteRubble(job.rubbleTexture,
+                              glm::vec3{open},
+                              glm::vec3{job.p.normal},
+                              static_cast<float>(job.p.radius),
+                              job.p.seed);
+    }
+    else if (!job.rubble)
+    {
+        // The bore breaks through on this commit, just as on a remote client's live replay.
+        const glm::vec3 centre{job.p.centre}, normal{job.p.normal};
+        const float     radius = static_cast<float>(job.p.radius);
+        geomodnet::noteRubble(job.rubbleTexture, centre, normal, radius, job.p.seed, true);
+        carveview::bore(centre, normal, radius, job.rubbleTexture, job.p.seed);
+        if (job.merge.islandBits.empty())
+        {
+            return true; // no rubble step left, release the held brush rebakes now
+        }
+    }
+    // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
+    job.step = Step::Rubble;
+    return false;
+}
+
 // One step of the queue's first crater; true when it is done (carved, or refused).
 bool step(Pending& job, double until)
 {
@@ -1363,6 +1590,17 @@ bool step(Pending& job, double until)
             }
             state.stats.pieces = ps.pieces;
             state.stats.promoted += ps.pieces;
+            if (job.forecast && job.forecast->published)
+            {
+                auto& f = *job.forecast;
+                noteIslands(f.settled);
+                job.merge.islandBits = ZA_MOVE(f.settled.islandBits);
+                q_strlcpy(job.rubbleTexture, f.texture, sizeof(job.rubbleTexture));
+                return finishHole(job,
+                                  static_cast<int>(f.settled.outMade.size()),
+                                  f.settled.chunks,
+                                  f.first.fewer + f.settled.fewer);
+            }
             startMerge(job, ps.pieces);
             job.step = Step::Merge;
             return false;
@@ -1431,50 +1669,7 @@ bool step(Pending& job, double until)
             {
                 return true; // nothing breakable reached (bedrock only)
             }
-            if (!state.flush)
-            {
-                QVR_CARVE_PERF(Upload);
-                brushes::publishReadyGroups();
-            }
-            ++state.stats.carved;
-            state.stats.pieces += made - cut;
-            state.stats.cut += cut;
-            state.stats.made += made;
-            state.stats.merged += fewer; // (the cut's pieces merged where they make one: slivers of two leaves on one facet)
-            state.stats.lastHoleFrames = state.frame - job.queuedAt;
-            state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
-            state.stats.lastHoleMs     = (Sys_DoubleTime() - job.queuedTime) * 1000.0;
-            state.stats.holeMs         = za::max(state.stats.holeMs, state.stats.lastHoleMs);
-            state.stats.holeMsSum += state.stats.lastHoleMs;
-            state.stats.holeFramesSum += state.stats.lastHoleFrames;
-            ++state.stats.holes;
-            state.last    = job.p;
-            state.hasLast = true;
-            if (job.rubble && job.rubbleTexture[0])
-            {
-                // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
-                const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
-                geomodnet::noteRubble(job.rubbleTexture,
-                                      glm::vec3{open},
-                                      glm::vec3{job.p.normal},
-                                      static_cast<float>(job.p.radius),
-                                      job.p.seed);
-            }
-            else if (!job.rubble)
-            {
-                // The bore breaks through on this commit, just as on a remote client's live replay.
-                const glm::vec3 centre{job.p.centre}, normal{job.p.normal};
-                const float     radius = static_cast<float>(job.p.radius);
-                geomodnet::noteRubble(job.rubbleTexture, centre, normal, radius, job.p.seed, true);
-                carveview::bore(centre, normal, radius, job.rubbleTexture, job.p.seed);
-                if (job.merge.islandBits.empty())
-                {
-                    return true; // no rubble step left, release the held brush rebakes now
-                }
-            }
-            // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
-            job.step = Step::Rubble;
-            return false;
+            return finishHole(job, made, cut, fewer);
         }
         case Step::Rubble:
         {

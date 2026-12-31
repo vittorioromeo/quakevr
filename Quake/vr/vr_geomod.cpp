@@ -474,13 +474,29 @@ struct Surf
     const msurface_t* s{nullptr};
     int               model{0}; // its model: 0 the world's own, else submodel *model's (geomodents)
 };
+// One immutable index per compiled map. Surface bounds originate as floats.
+// Always retain source order for equal distances and coincident texture matches.
+void indexSurfaces(const za::Vector<Surf>& surfaces, cells::Index& index)
+{
+    za::Vector<glm::vec3> lo, hi;
+    lo.reserve(surfaces.size());
+    hi.reserve(surfaces.size());
+    for (const Surf& u : surfaces)
+    {
+        lo.pushBack(glm::vec3{u.mins});
+        hi.pushBack(glm::vec3{u.maxs});
+    }
+    cells::build(index, lo, hi);
+}
+
 struct SurfTable
 {
+    cells::Index     index;
     const qmodel_t*  world{nullptr};
     za::Vector<Surf> usable;
     auto             members()
     {
-        return qvr::mem::list(world, usable);
+        return qvr::mem::list(world, usable, index.world, index.made, index.first, index.items, index.lo, index.hi);
     }
 };
 mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shared: the server's world (one world)
@@ -533,6 +549,8 @@ void ensureClassified(); // (below: prepare's job makes the surfaces too)
     {
         t.world  = world();
         t.usable = surfacesOf(world());
+        cells::ensureGrid();
+        indexSurfaces(t.usable, t.index);
     }
     return t.usable;
 }
@@ -556,6 +574,7 @@ struct Kinds
     za::Vector<za::U8> kind;
     int                bedrockCount = 0, skyCount = 0;
     double             ms = 0.0;
+    cells::Index       index;
     za::Vector<Surf>   surfaces; // the usable surfaces (prepare's job makes them too)
 };
 
@@ -724,6 +743,7 @@ void adopt(Kinds&& k)
         SurfTable& t = surfTable;
         t.world      = k.world;
         t.usable     = ZA_MOVE(k.surfaces);
+        t.index      = ZA_MOVE(k.index);
     }
 }
 
@@ -748,11 +768,13 @@ void startClassify()
     {
         return; // (worldSolidCount: the world's brushes built here, on the main thread, before the job reads them)
     }
+    cells::ensureGrid();
     (void)brushes::defaultTexture(); // Build the map's texture cache before the first explosion.
     preparing.job = jobs::async([]
     {
         Kinds k    = classifyWorld();
         k.surfaces = surfacesOf(k.world);
+        indexSurfaces(k.surfaces, k.index);
         return k;
     });
 }
@@ -781,14 +803,25 @@ NearSurfaces nearSurfaces; // seat-shared: the server's promote (one world)
 void nearScope(const glm::dvec3& lo, const glm::dvec3& hi)
 {
     nearSurfaces.list.clear();
-    for (const Surf& u : usableSurfaces())
+    const auto& surfaces = usableSurfaces();
+    const auto  add      = [&](const Surf& u)
     {
         if (u.mins.x <= hi.x + 16.0 && u.maxs.x >= lo.x - 16.0 && u.mins.y <= hi.y + 16.0 && u.maxs.y >= lo.y - 16.0 &&
             u.mins.z <= hi.z + 16.0 && u.maxs.z >= lo.z - 16.0)
         {
             nearSurfaces.list.pushBack(u);
         }
+    };
+    if (surfTable.index.valid())
+    {
+        za::Vector<za::U32> hits;
+        cells::listIn(surfTable.index, glm::vec3{lo - 16.0}, glm::vec3{hi + 16.0}, hits);
+        for (const auto i : hits)
+            add(surfaces[i]);
     }
+    else
+        for (const Surf& u : surfaces)
+            add(u);
     nearSurfaces.set = true;
 }
 
@@ -880,13 +913,14 @@ void nearUnscope()
 
 [[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p, int model)
 {
-    const msurface_t* best = nullptr;
-    double            near = 1e30;
-    for (const Surf& u : usableSurfaces())
+    const msurface_t* best     = nullptr;
+    double            near     = 1e30;
+    const auto&       surfaces = usableSurfaces();
+    const auto        consider = [&](const Surf& u)
     {
         if (u.model != model)
         {
-            continue;
+            return;
         }
         const double d = glm::length(glm::clamp(p, u.mins, u.maxs) - p);
         if (d < near)
@@ -894,7 +928,22 @@ void nearUnscope()
             near = d;
             best = u.s;
         }
+    };
+    // A hit strictly inside the search radius beats every surface outside the cube.
+    // Retry in original order if the nearest candidate is only in a corner of it.
+    if (surfTable.index.valid())
+    {
+        constexpr double    reach = 128.0;
+        za::Vector<za::U32> hits;
+        cells::listIn(surfTable.index, glm::vec3{p - reach}, glm::vec3{p + reach}, hits);
+        for (const auto i : hits)
+            consider(surfaces[i]);
+        if (near < reach)
+            return best;
+        near = 1e30;
     }
+    for (const Surf& u : surfaces)
+        consider(u);
     return best;
 }
 
@@ -1852,7 +1901,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
     hull::postCarved(promoted, boxes);
     // Tiny promotions often finish on the impact tick already. Bound both the snapshot and
     // the speculative work on more crowded walls, including zones which split a brush many ways.
-    if (preview && g.met.size() > 4 && g.met.size() <= Preview::limit && nearSurfaces.list.size() <= 1024)
+    if (preview && g.met.size() > 4 && g.met.size() <= Preview::directLimit && nearSurfaces.list.size() <= 1024)
     {
         preview->view         = brushview::current();
         const auto* materials = brushes::materialView();
@@ -1860,6 +1909,8 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
         {
             preview->view->captureLayout(preview->input);
             brushes::noteTexture(g.rockTex, preview->textures);
+            brushes::noteTexture(coreName, preview->textures);
+            brushes::noteTexture(brushes::defaultTexture(), preview->textures);
             for (const Surf& u : nearSurfaces.list)
             {
                 const char* name   = texOf(*u.s)->name;
@@ -1869,6 +1920,8 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
                     brushes::noteTexture(insideTexture(name), preview->textures);
             }
             g.preview = preview;
+            // Multiplayer still needs the individual promotion, merge and cut journals.
+            preview->direct = svs.maxclients == 1;
             preview->capture(lo, hi);
         }
     }
@@ -1893,12 +1946,61 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview)
             for (auto& piece : list)
                 j.made.pushBack(ZA_MOVE(piece));
         j.each.clear();
-        if (j.preview && j.made.size() <= Preview::limit)
+        if (j.preview && j.made.size() <= (j.preview->direct ? Preview::directLimit : Preview::limit))
             j.preview->solve(j.made);
     });
     g.ms  = (Sys_DoubleTime() - t0) * 1000.0;
     return true;
 }
+
+namespace
+{
+Preview::Result publishFinal(Preview& p, za::SizeT count, double budgetMs, double until)
+{
+    using Result = Preview::Result;
+    auto& swap   = p.finalPieces;
+    if (swap.made.empty() || !p.unchanged() || svs.maxclients != 1 ||
+        count + brushes::count() > static_cast<za::SizeT>(geomodnet::carveRoom()) ||
+        swap.made.size() + brushes::count() > static_cast<za::SizeT>(geomodnet::carveRoom()))
+        return Result::Fallback;
+    if (swap.ids.empty() && !brushes::beginPrepared(swap))
+        return Result::Fallback;
+    if (!brushes::swapPrepare(swap, budgetMs, until) ||
+        (budgetMs < 1e9 && (!hull::carvedReady() || (until > 0.0 && Sys_DoubleTime() >= until))))
+        return Result::Waiting;
+    return brushes::publishPrepared(swap) ? Result::Published : Result::Fallback;
+}
+
+void finishPromotion(Staged& g, PromoteStats& st, double t0, bool& ok)
+{
+    carveIndex.boxes.pushBack(g.lo);
+    carveIndex.boxes.pushBack(g.hi);
+    for (const int i : g.met)
+    {
+        addPromoted(i);
+    }
+    syncHull();
+    noteOwners(); // (geomodents: the entities whose pieces these are)
+    if (!g.preview || !g.preview->published)
+    {
+        geomodnet::Recorder rec; // (the remote clients make it again: vr_geomod_net.cpp)
+        rec.promote(g.lo, g.hi, g.log);
+    }
+    st          = PromoteStats{};
+    st.promoted = static_cast<int>(g.met.size());
+    st.pieces   = static_cast<int>(g.made.size());
+    st.bedrock  = g.bedrock;
+    for (const brushes::Brush& piece : g.made)
+    {
+        st.core += isUncarvable(piece.group) && piece.group != bedrockGroup ? 1 : 0;
+    }
+    st.ms              = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
+    st.frames          = g.frames + 1;
+    ok                 = true;
+    carveIndex.staging = false;
+    g                  = Staged{};
+}
+} // namespace
 
 bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
 {
@@ -1921,9 +2023,32 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
         {
             g.bedrock += g.rocks[k];
         }
-        g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
+        const auto predicted = g.made.size();
+        g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made);
+        if (g.preview && predicted != g.made.size())
+            g.preview->direct = false; // (geomodvoid: the region past the map's box)
     }
-    const double t0 = Sys_DoubleTime();
+    const double          t0 = Sys_DoubleTime();
+    const progs::ServerVm vm; // the brushes' entities spawn in the server's VM
+    if (g.preview && g.preview->direct && !g.preview->finalPieces.made.empty())
+    {
+        auto&      p      = *g.preview;
+        const auto result = p.current() ? publishFinal(p, g.made.size(), budgetMs, until) : Preview::Result::Fallback;
+        if (result == Preview::Result::Waiting)
+        {
+            g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+            ++g.frames;
+            return false;
+        }
+        if (result == Preview::Result::Published)
+        {
+            p.published = true;
+            finishPromotion(g, st, t0, ok);
+            return true;
+        }
+        brushes::swapDrop(p.finalPieces);
+        p.view = nullptr;
+    }
     if (g.preview && !g.preview->current())
     {
         g.preview->built.clear();
@@ -1935,7 +2060,6 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
         until = 0.0;
     }
     budgetMs = carve::remaining(budgetMs, until, t0);
-    const progs::ServerVm   vm; // (the brushes' entities spawn in the server's VM)
     const brushes::GameEdit edit;
     bool                    createdAny = false;
     if (g.next == 0 && brushes::count() + static_cast<int>(g.made.size()) > geomodnet::carveRoom())
@@ -2010,31 +2134,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
             brushes::show(id);
         }
     }
-    carveIndex.boxes.pushBack(g.lo);
-    carveIndex.boxes.pushBack(g.hi);
-    for (const int i : g.met)
-    {
-        addPromoted(i);
-    }
-    syncHull();
-    noteOwners(); // (geomodents: the entities whose pieces these are)
-    {
-        geomodnet::Recorder rec; // (the remote clients make it again: vr_geomod_net.cpp)
-        rec.promote(g.lo, g.hi, g.log);
-    }
-    st          = PromoteStats{};
-    st.promoted = static_cast<int>(g.met.size());
-    st.pieces   = static_cast<int>(g.ids.size());
-    st.bedrock  = g.bedrock;
-    for (const brushes::Brush& piece : g.made)
-    {
-        st.core += isUncarvable(piece.group) && piece.group != bedrockGroup ? 1 : 0;
-    }
-    st.ms              = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
-    st.frames          = g.frames + 1;
-    ok                 = true;
-    carveIndex.staging = false;
-    g                  = Staged{};
+    finishPromotion(g, st, t0, ok);
     return true;
 }
 
@@ -2234,12 +2334,19 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
     }
     // The world's own surface there: on its plane, facing the same way, `at` within its polygon (an L of two looks on
     // one plane: their bounds overlap); else the first whose bounds hold it.
-    const qmodel_t* m        = world();
-    const Surf*     fallback = nullptr;
-    for (const Surf& s : usableSurfaces())
+    const qmodel_t*     m        = world();
+    const Surf*         fallback = nullptr;
+    const auto&         surfaces = usableSurfaces();
+    za::Vector<za::U32> candidates;
+    const bool          indexed = surfTable.index.valid();
+    if (indexed)
+        cells::listIn(surfTable.index, glm::vec3{at - 2.0}, glm::vec3{at + 2.0}, candidates);
+    const auto count = indexed ? candidates.size() : surfaces.size();
+    for (za::SizeT j = 0; j < count; ++j)
     {
-        const bool other = s.model != 0 && (static_cast<za::SizeT>(s.model) >= state.entKind.size() ||
-                                            state.entKind[static_cast<za::SizeT>(s.model)] == 0);
+        const Surf& s     = surfaces[indexed ? candidates[j] : j];
+        const bool  other = s.model != 0 && (static_cast<za::SizeT>(s.model) >= state.entKind.size() ||
+                                             state.entKind[static_cast<za::SizeT>(s.model)] == 0);
         if (other || glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
             at.x < s.mins.x - 1.0 || at.y < s.mins.y - 1.0 || at.z < s.mins.z - 1.0 || at.x > s.maxs.x + 1.0 ||
             at.y > s.maxs.y + 1.0 || at.z > s.maxs.z + 1.0)
