@@ -377,7 +377,7 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
-#include "vr_eyecheck.h"
+#include "vr_eyecheck.hpp"
 #include "vk/qvk.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
@@ -3112,6 +3112,7 @@ extern "C" void VR_BeginFrame()
     }
 
     applySwapInterval();
+    eyecheck::frame(); // (the Quest: before the backend's, which takes the way of drawing)
 
     profile::begin("xr wait", false); // the runtime's pacing (xrWaitFrame) and the tracking
     gatetransition::holdFrame(); // (one the screen was never drawn for, behind a level's cover: not left to end black)

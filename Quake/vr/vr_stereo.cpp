@@ -1618,17 +1618,17 @@ void hideEarly(const EyeFrame& f)
             showRates(one, f, QVK_EYES, images[eye], f.layer(eye), direct && be.eyeImagesFoveated());
         }
     }
+    for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture? Copied with what draws it)
+    {
+        // (a read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
+        const bool runtime = !be.eyeImagesOurs();
+        const int  y       = runtime ? f.imageHeight - f.shownHeight : 0;
+        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight, runtime);
+    }
     qvk_submit(QVK_EYES);
     if (shot)
     {
         shootEyes(views, count, f, images, resampled);
-    }
-    for (int eye = 0; eye < 2; eye++) // (the Quest: is there a picture?)
-    {
-        // (qvk_read turns the rows of a runtime's image, ours it reads as they lie: the part is at the first ones)
-        const bool runtime = !be.eyeImagesOurs();
-        const int  y       = runtime ? f.imageHeight - f.shownHeight : 0;
-        eyecheck::lookAt(eye, images[eye], f.layer(eye), 0, y, f.shownWidth, f.shownHeight, runtime);
     }
     for (int eye = 0; eye < 2; eye++) // (after the submit that draws them)
     {
