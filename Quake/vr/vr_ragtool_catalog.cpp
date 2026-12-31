@@ -147,11 +147,6 @@ const Behaviour behaviours[] = {
      "vr_ragdoll_act swim_water: his paddle (forced on dry land).",
      6.f,
      {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act swim_water %d"}, {0.f, Op::End, 0.f, nullptr}}},
-    {"throw",
-     "Two-Hand Throw (Judo)",
-     "vr_ragdoll_act throw: thrown over, then on his feet again.",
-     8.f,
-     {{0.2f, Op::Cmd, 0.f, "vr_ragdoll_act throw %d"}, {0.f, Op::End, 0.f, nullptr}}},
 };
 constexpr int behaviourTotal = static_cast<int>(sizeof(behaviours) / sizeof(behaviours[0]));
 
