@@ -651,7 +651,12 @@ void onEdictFreed(int num)
 {
     if (num > 0 && num < static_cast<int>(state.bodies.size()))
     {
-        state.bodies[static_cast<za::SizeT>(num)] = Body{};
+        Body& b = state.bodies[static_cast<za::SizeT>(num)];
+        if (b.scraping)
+        {
+            stopScrape(num, b, "freed"); // (its last grain would sound on; frameEnd no longer finds it)
+        }
+        b = Body{};
     }
     for (za::SizeT i = 0; i < state.scraping.size();)
     {
