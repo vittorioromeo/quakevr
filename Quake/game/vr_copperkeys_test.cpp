@@ -6,17 +6,18 @@
 //   34 (d1m9) four doors shot open kill Shub (saved and loaded halfway), and the wall over the way out goes; (d2m6) each
 //      of its ten dies of one blow. Neither ends the game.
 //   35 (Underdark Overbright's end) her death shows the ending, a press leads to the start map.
-//   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob6) an exit
-//      closed until triggered; (d1end) an exit's message, a page after the statistics.
+//   36 the exits: (d2m8) target_changelevel's intermission ends at a press, in d2m9; (Underdark Overbright's udob2) a
+//      secret exit closed until its button is shot, (udob6) one closed until its Chthon dies, zapped three times;
+//      (d1end) an exit's message, a page after the statistics.
 //   37 (Underdark Overbright's udob3) its grenade launcher taken: the ambush its target2 names comes.
 //   38 keys that are a field's second name in Copper's code: (d1m1) a monster jump's `include` and `exclude`, and its
 //      melee-only flag for our monsters; (d2m4) a target_state's `include`; (d2m8) a secret door's `t_length`.
 //   39 Copper's spawners: (d1m5) its last fight, ten knights from two of them, up to its exit; one without end, its
 //      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`.
 //   40 (d1m7) its zombies with Copper's flag 4 lie down, shootable, and get up when woken; one comes so by a trigger.
-//   41 Copper's items: hidden until triggered (d1m9's keys, saved and loaded), hanging until a target_drop (d2m6), back
-//      after `wait` as often as `count` says (d1m5, d1m4), brought back by a trigger (d1m2), or kept away by one (udob6);
-//      (e1m1) none of it in another map.
+//   41 Copper's items: hidden until triggered (d1m9's keys, saved and loaded, and d1m3's, each by the map's own trigger),
+//      hanging until a target_drop (d2m6), back after `wait` as often as `count` says (d1m5, d1m4), brought back by a
+//      trigger (d1m2), or kept away by one (udob6); (e1m1) none of it in another map.
 //   42 Dwell's keys (worldspawn `worldtype` 3 to 5: d1m4, d2m4, d2m6): each in its model, and no locked door silent.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -339,6 +340,17 @@ void use (Ent e, Ent by)
 	QCALLD (e->use);
 }
 
+void fire (Ent p, const char* name)
+{
+	QG_VIEW& g = globals ();
+	const Ent relay = bi::spawn ();
+	relay.set (&qfields::target, Str::engine (name));
+	const game::SelfScope scope (relay);
+	g.activator = p;
+	qc::SUB_UseTargets ();
+	bi::remove (relay);
+}
+
 // a player's shot opens a tentacle's door: it hurts her
 void shootDoor (Ent p, const char* name)
 {
@@ -535,26 +547,94 @@ void walkInto (Ent p, Ent trigger)
 	QCALLD (trigger->touch);
 }
 
-void closedExitStep (Ent p)
+// a player's shot at the button that fires this
+void shootButton (Ent p, const char* target)
+{
+	const Ent button = bi::find (globals ().world, fld::target, Str::engine (target));
+	checkText (button != globals ().world && button->takedamage != 0.0f, "the button for %s can be shot", target);
+	const game::SelfScope scope (p);
+	qc::T_Damage (button, p, p, button->health + 1.0f);
+}
+
+Ent exitNamed (const char* targetname)
+{
+	Ent e = named (targetname);
+	while (e != globals ().world && e->classname != Str::engine ("trigger_changelevel"))
+		e = bi::find (e, fld::targetname, Str::engine (targetname));
+	return e;
+}
+
+// udob6's: its Chthon woken, three times both prongs raised and the current switched on, all by the map's own triggers
+void bossExitStep (Ent p)
 {
 	QG_VIEW& g = globals ();
-	const Ent out = ofClass ("trigger_changelevel");
+	const Ent out = exitNamed ("cthon_dead");
+	const Ent boss = ofClass ("monster_boss");
+	constexpr int zaps = 3;
+	constexpr int dead = 2 + 2 * zaps;
+	if (ck.step == 1)
+	{
+		check (out != g.world && out->solid == qk::SOLID_NOT, "udob6's exit is closed");
+		check (named ("cthon_dk") != g.world, "... there is what goes when its Chthon dies");
+		ck.monsters = g.killed_monsters;
+		fire (p, "showstart");
+		next (3.0f);
+	}
+	else if (ck.step < dead)
+	{
+		const int zapped = (ck.step - 2) / 2;
+		if (ck.step % 2 == 0)
+		{
+			checkText (boss != g.world && boss->health == (float)(zaps - zapped) && out->solid == qk::SOLID_NOT,
+			           "%d of %d zaps: he lives (health %g), the exit is closed",
+			           zapped,
+			           zaps,
+			           boss->health);
+			shootButton (p, "leftprong");
+			shootButton (p, "rightprong");
+		}
+		else
+		{
+			shootButton (p, "zappy");
+		}
+		next (4.0f);
+	}
+	else if (ck.step == dead)
+	{
+		check (boss == g.world, "the last zap: he dies");
+		checkText (g.killed_monsters == ck.monsters + 1.0f, "... one kill more (%g, was %g)", g.killed_monsters, ck.monsters);
+		check (named ("cthon_dk") == g.world, "... his killtarget is gone");
+		check (out->solid == qk::SOLID_TRIGGER, "... the exit is open");
+		walkInto (p, out);
+		next (4.0f);
+	}
+	else if (ck.step == dead + 1)
+	{
+		checkText (g.intermission_running == 1.0f, "taken: the intermission (stage %g)", g.intermission_running);
+		pressToLeave (p);
+	}
+	else
+	{
+		checkArrived ("start");
+	}
+}
+
+// udob2's secret one, opened by a hidden button, which takes the other away
+void secretExitStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	const Ent out = exitNamed ("obvious");
 	switch (ck.step)
 	{
 		case 1:
-		{
-			check (out != g.world && out->solid == qk::SOLID_NOT, "udob6's exit is closed");
-			const Ent boss = bi::spawn ();
-			boss.set (&qfields::classname, Str::engine ("vr_ck_boss"));
-			boss.set (&qfields::target, out->targetname);
-			const game::SelfScope scope (boss);
-			g.activator = p;
-			qc::SUB_UseTargets ();
-			next (0.5f);
+			check (out != g.world && out->solid == qk::SOLID_NOT, "udob2's secret exit is closed");
+			check (exitNamed ("normexit") != g.world, "... the other is there");
+			shootButton (p, "obvious");
+			next (1.5f);
 			return;
-		}
 		case 2:
-			check (out->solid == qk::SOLID_TRIGGER, "its boss dead: open");
+			check (out->solid == qk::SOLID_TRIGGER && exitNamed ("normexit") == g.world,
+			       "its button shot: open, and the other gone");
 			walkInto (p, out);
 			next (4.0f);
 			return;
@@ -563,7 +643,7 @@ void closedExitStep (Ent p)
 			pressToLeave (p);
 			return;
 		case 4:
-			checkArrived ("start");
+			checkArrived ("udob7");
 			return;
 	}
 }
@@ -703,17 +783,6 @@ void secretDoorStep (Ent)
 }
 
 // ---- 39: Copper's spawners
-
-void fire (Ent p, const char* name)
-{
-	QG_VIEW& g = globals ();
-	const Ent relay = bi::spawn ();
-	relay.set (&qfields::target, Str::engine (name));
-	const game::SelfScope scope (relay);
-	g.activator = p;
-	qc::SUB_UseTargets ();
-	bi::remove (relay);
-}
 
 // every monster waiting unseen
 int deferred ()
@@ -1003,8 +1072,8 @@ Seen seen (const char* name)
 	return s;
 }
 
-// one hidden until triggered: a silver key (d1m9: after a fight), and a gold one that hangs in the air. Saved and loaded
-// before they come.
+// ones hidden until triggered: d1m9's silver key, after a fight that a button begins, and its gold one, which hangs in the
+// air, after another begun by a Quad Damage. Saved and loaded before they come, and brought by the map's own triggers.
 void hiddenKeysStep (Ent p)
 {
 	const Ent silver = named ("dropsilverkey");
@@ -1019,18 +1088,52 @@ void hiddenKeysStep (Ent p)
 			return;
 		case 2:
 			check (!there (silver) && !there (gold), "... and in a loaded game");
-			fire (p, "dropsilverkey");
-			fire (p, "key2spawnreveal");
-			next (1.5f);
+			use (bi::find (globals ().world, fld::cu_target2, Str::engine ("lilextension")), p);
+			take (p, bi::find (globals ().world, fld::target, Str::engine ("slag")));
+			next (2.0f);
 			return;
 		case 3:
-			check (there (silver) && there (gold), "... triggered, they are there");
+			ck.kills = killThose (p, "defeated");
+			ck.later = killThose (p, "countoutdoor");
+			next (11.0f);
+			return;
+		case 4:
+			ck.later += killThose (p, "countoutdoor");
+			checkText (ck.kills == 2 && there (silver), "... the silver one comes after a fight (%d killed, 2)", ck.kills);
+			next (5.0f);
+			return;
+		case 5:
+			checkText (ck.later == 8 && there (gold), "... the gold one after another (%d killed, 8)", ck.later);
 			checkText (gold->origin.z == -936.0f && gold->movetype == qk::MOVETYPE_NONE,
-			           "... the gold one hangs where the map put it (%g, -936)",
+			           "... it hangs where the map put it (%g, -936)",
 			           gold->origin.z);
 			take (p, silver);
 			take (p, gold);
 			check (!there (silver) && !there (gold), "... and both can be taken");
+			finish ();
+			return;
+	}
+}
+
+// d1m3's: the gold key by a button, the silver one 20 seconds after its Quad Damage is taken
+void quadKeysStep (Ent p)
+{
+	const Ent silver = itemNamed ("silverkey");
+	const Ent gold = itemNamed ("goldkey");
+	switch (ck.step)
+	{
+		case 1:
+			check (silver && gold && !there (silver) && !there (gold), "d1m3: its silver key and its gold key are hidden");
+			use (bi::find (globals ().world, fld::target, Str::engine ("fbsilverbutton")), p);
+			take (p, bi::find (globals ().world, fld::target, Str::engine ("fbquadstart")));
+			next (2.0f);
+			return;
+		case 2:
+			check (there (gold) && !there (silver), "... its button brings the gold one");
+			next (19.5f);
+			return;
+		case 3:
+			check (there (silver), "... its Quad Damage the silver one");
 			finish ();
 			return;
 	}
@@ -1244,6 +1347,7 @@ struct Scene
 	void (*steps) (Ent);
 };
 constexpr Scene itemScenes[] = {{"d1m9", hiddenKeysStep},
+                                {"d1m3", quadKeysStep},
                                 {"d2m6", droppedKeyStep},
                                 {"d1m5", countedStep},
                                 {"d1m2", regenStep},
@@ -1277,7 +1381,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	         : ck.scene == 38                                                ? secretDoorStep
 	         : globals ().mapname == Str::engine ("d2m6")                    ? d2m6Step
 	         : globals ().mapname == Str::engine ("d2m8")                    ? changelevelStep
-	         : globals ().mapname == Str::engine ("udob6")                   ? closedExitStep
+	         : globals ().mapname == Str::engine ("udob6")                   ? bossExitStep
+	         : globals ().mapname == Str::engine ("udob2")                   ? secretExitStep
 	         : globals ().mapname == Str::engine ("d1end")                   ? messageStep
 	         : ck.scene == 33                                                ? targetsStep
 	         : ck.scene == 34                                                ? d1m9Step
