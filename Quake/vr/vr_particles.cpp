@@ -66,6 +66,7 @@
 #include "vr_lootbeams.hpp"
 #include "vr_hubmark.hpp"
 #include "vr_muzzlewisps.hpp"
+#include "vr_portals.hpp"
 #include "vr_profile.hpp"
 #include "vr_profile_systems.hpp"
 #include "vr_retro.hpp"
@@ -590,7 +591,7 @@ void simulate(float dt)
 
     // In the pool's order on this thread: the liquids' rise (water::surfaceRise fills a cache as it goes), the rings,
     // and the dead ones taken out.
-    const glm::vec3 eye  = geom::vec(r_refdef.vieworg);
+    const glm::vec3 eye  = portals::cameraOrigin(); // (a gate's view is drawn first: its camera's)
     za::SizeT       kept = 0;
     for (za::SizeT i = 0; i < pool.size(); i++)
     {
@@ -1405,7 +1406,7 @@ void shoreFoam()
     {
         return;
     }
-    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 eye = portals::cameraOrigin(); // (a gate's view is drawn first: its camera's)
     if (generation != shoreNear.generation || glm::length(eye - shoreNear.at) > kShoreRelist)
     {
         shoreNear.generation = generation;
