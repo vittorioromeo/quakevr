@@ -431,7 +431,7 @@ void PlaceItem ()
 	{
 		t0 = QI ((float)((int)self->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_FLOATING));
 	}
-	if (enableHoneyExtensions && QF (t0))
+	if ((enableHoneyExtensions && QF (t0)) || qc::VR_CU_ItemFloats (self))
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		bi::setorigin (G->self, self->origin);
@@ -440,7 +440,7 @@ void PlaceItem ()
 	{
 		QSETF (G->self, fld::origin_z, 97938, self->origin.z + 6.0f);
 		oldz = self->origin.z;
-		if (!QI (bi::droptofloor ()))
+		if (!QI (bi::droptofloor ()) && !qc::VR_CU_ItemDrops (self, oldz))
 		{
 			bi::dprint (QS ("Bonus item fell out of level!\n"));
 			bi::dprint (self->classname);
@@ -493,8 +493,9 @@ void PlaceItem ()
 		self.set (&qfields::th_die, self->handtouch);
 	}
 	self.set (&qfields::handtouch, game::Fn (fnum::itemTouch));
+	const bool waits = qc::VR_CU_ItemWaits (self); // (Copper's: hidden until triggered)
 	// (not the toolgun's ghost's probe: box3d::spawnClass)
-	if (G->vr_spawn_live != 2.0f)
+	if (G->vr_spawn_live != 2.0f && !waits)
 	{
 		qc::SpawnAmmoBoxWeapons (G->self);
 	}
@@ -507,6 +508,12 @@ void PlaceItem ()
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		qc::item_unspawn (self);
+		return;
+	}
+	if (waits)
+	{
+		qc::item_unspawn (self);
+		self.set (&qfields::use, game::Fn (fnum::VR_CU_ItemAppear));
 		return;
 	}
 	if (qc::MG3_Campaign () &&
@@ -1909,6 +1916,12 @@ void MakeItemGrabbable (Ent self)
 	setItemHome (self, true);
 	self.set (&qfields::rad_time, -999.0f);
 	qc::MakeGrabbable (self);
+	if (qc::VR_CU_ItemFloats (self))
+	{
+		// (Copper's: it hangs there until a hand takes it, and again when it is back)
+		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
+		self.set (&qfields::vr_wear_floats, 1.0f);
+	}
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE));
 	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	qc::SetThrownWeaponDealDamage (self, 0.0f);

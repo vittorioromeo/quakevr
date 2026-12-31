@@ -2231,6 +2231,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_SF_MonsterAppear", &game::entrySelf<qc::VR_SF_MonsterAppear>},
 	{"VR_SF_SpawnerKeys", &game::entrySelf<qc::VR_SF_SpawnerKeys>}, // (copperkeys: the engine's VR_Rules_SpawnerKeys calls it)
 	{"VR_SF_SpawnerUse", &game::entrySelf<qc::VR_SF_SpawnerUse>},
+	{"VR_CU_ItemAppear", &game::entrySelf<qc::VR_CU_ItemAppear>},
+	{"VR_CU_ItemUse", &game::entrySelf<qc::VR_CU_ItemUse>},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

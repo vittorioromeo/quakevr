@@ -14,6 +14,9 @@
 //   39 Copper's spawners: (d1m5) its last fight, ten knights from two of them, up to its exit; one without end, its
 //      `wait`; (d2end) knights thrown out of a pit; (dwelldm2) `netname`.
 //   40 (d1m7) its zombies with Copper's flag 4 lie down, shootable, and get up when woken; one comes so by a trigger.
+//   41 Copper's items: hidden until triggered (d1m9's keys, saved and loaded), hanging until a target_drop (d2m6), back
+//      after `wait` as often as `count` says (d1m5, d1m4), brought back by a trigger (d1m2), or kept away by one (udob6);
+//      (e1m1) none of it in another map.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -944,6 +947,260 @@ void zombiesStep (Ent p)
 	}
 }
 
+// ---- 41: the items
+
+bool there (Ent item)
+{
+	return item && item->model != Str {} && item->solid != qk::SOLID_NOT;
+}
+
+// taken by a touch, of a player who can use it
+void take (Ent p, Ent item)
+{
+	p.set (&qfields::health, 50.0f);
+	p.set (&qfields::ammo_shells, 0.0f);
+	p.set (&qfields::ammo_nails, 0.0f);
+	p.set (&qfields::ammo_rockets, 0.0f);
+	qc::VR_ITT_Touch (p, item);
+}
+
+// the item of this name (a trigger's flash may have it too)
+Ent itemNamed (const char* name)
+{
+	Ent e = named (name);
+	while (e != globals ().world && ((int)e->flags & (int)qk::FL_ITEM) == 0)
+		e = bi::find (e, fld::targetname, Str::engine (name));
+	return e;
+}
+
+// each item of this name: how many there are, how many of them can be seen
+struct Seen
+{
+	int all = 0;
+	int shown = 0;
+};
+
+Seen seen (const char* name)
+{
+	Seen s;
+	for (Ent e = named (name); e != globals ().world; e = bi::find (e, fld::targetname, Str::engine (name)))
+	{
+		if (((int)e->flags & (int)qk::FL_ITEM) == 0)
+			continue;
+		++s.all;
+		s.shown += there (e);
+	}
+	return s;
+}
+
+// one hidden until triggered: a silver key (d1m9: after a fight), and a gold one that hangs in the air. Saved and loaded
+// before they come.
+void hiddenKeysStep (Ent p)
+{
+	const Ent silver = named ("dropsilverkey");
+	const Ent gold = named ("key2spawnreveal");
+	switch (ck.step)
+	{
+		case 1:
+			check (silver && gold && !there (silver) && !there (gold), "d1m9: its silver key and its gold key are hidden");
+			bi::localcmd (Str::engine ("save copperkeys_items\nload copperkeys_items\n"));
+			next (1.5f);
+			return;
+		case 2:
+			check (!there (silver) && !there (gold), "... and in a loaded game");
+			fire (p, "dropsilverkey");
+			fire (p, "key2spawnreveal");
+			next (1.5f);
+			return;
+		case 3:
+			check (there (silver) && there (gold), "... triggered, they are there");
+			checkText (gold->origin.z == -936.0f && gold->movetype == qk::MOVETYPE_NONE,
+			           "... the gold one hangs where the map put it (%g, -936)",
+			           gold->origin.z);
+			take (p, silver);
+			take (p, gold);
+			check (!there (silver) && !there (gold), "... and both can be taken");
+			finish ();
+			return;
+	}
+}
+
+// d2m6's gold key hangs until a target_drop lets it fall
+void droppedKeyStep (Ent p)
+{
+	const Ent key = named ("goldkeydroop");
+	if (ck.step == 1)
+	{
+		checkText (there (key) && key->origin.z == -1964.0f, "d2m6's gold key hangs (%g, -1964)", key->origin.z);
+		fire (p, "droopkey");
+		next (3.0f);
+		return;
+	}
+	checkText (there (key) && key->origin.z < -1964.0f && qbi::vlen (key->velocity) < 1.0f,
+	           "... a target_drop lets it fall to what is under it (%g)",
+	           key->origin.z);
+	finish ();
+}
+
+// `count` of 2 and `wait`: it comes back once
+void countedStep (Ent p)
+{
+	if (ck.step == 1)
+	{
+		for (Ent e = ofClass ("item_health"); e != globals ().world && !ck.source;
+		     e = bi::find (e, fld::classname, Str::engine ("item_health")))
+		{
+			if (e->count == 2.0f)
+				ck.source = e;
+		}
+		check (there (ck.source) && ck.source->wait == 20.0f, "d1m5: a health box with `count` 2 and `wait` 20");
+		ck.source.set (&qfields::wait, 0.5f);
+	}
+	if (ck.step == 1 || ck.step == 3)
+	{
+		take (p, ck.source);
+		check (!there (ck.source), ck.step == 1 ? "... taken" : "... taken again");
+		next (1.0f);
+		return;
+	}
+	if (ck.step == 2)
+	{
+		check (there (ck.source), "... it comes back");
+		next (0.0f);
+		return;
+	}
+	check (!there (ck.source), "... but once");
+	finish ();
+}
+
+// d1m2's old trick, `use` "SUB_regen": there from the start, back when a relay it fires as it is taken triggers it
+void regenStep (Ent p)
+{
+	const Ent box = named ("h1");
+	if (ck.step == 1)
+	{
+		check (there (box), "d1m2: a health box that a trigger brings back is there at first");
+		take (p, box);
+		check (!there (box), "... taken");
+		fire (p, "h1");
+		next (0.5f);
+		return;
+	}
+	check (there (box), "... back when triggered");
+	finish ();
+}
+
+// d1m4's nails: two boxes that a trigger brings, each once (`count` 1, as -4, one a player, alone), though they have a `wait`
+void onceStep (Ent p)
+{
+	const Ent first = bi::find (named ("nails"), fld::targetname, Str::engine ("nails"));
+	const Ent boxes[] = {named ("nails"), first};
+	if (ck.step == 1)
+	{
+		const Seen s = seen ("nails");
+		checkText (s.all == 2 && s.shown == 0, "d1m4: %d of its %d boxes of nails to be seen (0 of 2)", s.shown, s.all);
+		fire (p, "nails");
+		next (1.0f);
+		return;
+	}
+	if (ck.step == 2)
+	{
+		checkText (seen ("nails").shown == 2, "... triggered, %d are there (2)", seen ("nails").shown);
+		boxes[1].set (&qfields::count, -4.0f);
+		for (Ent e : boxes)
+		{
+			e.set (&qfields::wait, 0.5f);
+			take (p, e);
+		}
+		checkText (seen ("nails").shown == 0, "... taken, %d are left (0)", seen ("nails").shown);
+		next (1.5f);
+		return;
+	}
+	checkText (seen ("nails").shown == 0, "... for good: %d came back (0)", seen ("nails").shown);
+	finish ();
+}
+
+// udob6's Pentagram: a trigger brings it, `wait` brings it back, another trigger ends that
+void switchedStep (Ent p)
+{
+	const Ent pent = itemNamed ("exitpent");
+	switch (ck.step)
+	{
+		case 1:
+			check (pent && !there (pent), "udob6's Pentagram is hidden");
+			fire (p, "exitpent");
+			next (1.0f);
+			return;
+		case 2:
+			checkText (there (pent) && pent->origin.z == 72.0f,
+			           "... triggered, it hangs where the map put it (%g, 72)",
+			           pent->origin.z);
+			pent.set (&qfields::wait, 0.5f);
+			take (p, pent);
+			check (!there (pent), "... taken");
+			next (1.0f);
+			return;
+		case 3:
+			check (there (pent), "... back after its `wait`");
+			take (p, pent);
+			fire (p, "exitpent");
+			next (1.0f);
+			return;
+		case 4:
+			check (!there (pent), "... triggered again, it stays away");
+			finish ();
+			return;
+	}
+}
+
+// in a map that isn't Copper's: flag 4, a `count` and a trigger's target change nothing
+void plainItemStep (Ent p)
+{
+	if (ck.step == 1)
+	{
+		const Ent e = bi::spawn ();
+		e.set (&qfields::classname, Str::engine ("item_health"));
+		e.set (&qfields::targetname, Str::engine (counters[0]));
+		e.set (&qfields::spawnflags, 4.0f);
+		e.set (&qfields::count, 1.0f);
+		e.set (&qfields::wait, 0.5f);
+		bi::setorigin (e, p->origin + glm::vec3 (0.0f, 0.0f, 40.0f));
+		ck.source = e;
+		ck.late = bi::spawn ();
+		ck.late.set (&qfields::classname, Str::engine ("trigger_relay"));
+		ck.late.set (&qfields::target, Str::engine (counters[0]));
+		const game::SelfScope scope (e);
+		qc::item_health (e);
+		next (2.0f);
+		return;
+	}
+	if (ck.step == 2)
+	{
+		checkText (there (ck.source) && ck.source->origin.z < p->origin.z + 20.0f,
+		           "not a Copper map: an item with Copper's keys is there, on the floor (%g over the player)",
+		           ck.source->origin.z - p->origin.z);
+		take (p, ck.source);
+		next (1.0f);
+		return;
+	}
+	check (there (ck.source), "... and comes back after its `wait`, whatever its `count`");
+	bi::remove (ck.source);
+	bi::remove (ck.late);
+	finish ();
+}
+
+struct Scene
+{
+	const char* map;
+	void (*steps) (Ent);
+};
+constexpr Scene itemScenes[] = {{"d1m9", hiddenKeysStep},
+                                {"d2m6", droppedKeyStep},
+                                {"d1m5", countedStep},
+                                {"d1m2", regenStep},
+                                {"d1m4", onceStep},
+                                {"udob6", switchedStep},
+                                {"e1m1", plainItemStep}};
 } // namespace
 
 namespace qc
@@ -977,6 +1234,11 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 	         : ck.scene == 34                                                ? d1m9Step
 	         : ck.scene == 37                                                ? ambushStep
 	                                                                         : endStep;
+	for (const Scene& s : itemScenes)
+	{
+		if (ck.scene == 41 && globals ().mapname == Str::engine (s.map))
+			ck.map = s.steps;
+	}
 	next (0.0f);
 }
 

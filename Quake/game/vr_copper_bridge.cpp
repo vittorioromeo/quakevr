@@ -4,8 +4,11 @@
 #include "game_consts.h"
 #include "vr/vr_server_counter.hpp"
 #include "decls/vr.h"
+#include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
+#include "decls/honey.h"
+#include "decls/items.h"
 #include "decls/vr_stealth.h"
 #include "decls/vr_util.h"
 #include "gview/vr_copper_bridge.h"
@@ -55,6 +58,147 @@ float VR_CU_Players ()
 		players = players + 1.0f;
 	}
 	return players;
+}
+
+// ---- Copper's items (cu_items.cpp), for ours in its maps: hidden until something triggers them, hanging where the map put
+// them (spawnflag 4, a rune's 16), back after `wait` as often as `count` says (0: always; -4: once for each player), and
+// what a trigger does to one that has been there.
+
+static bool copperFloats (Ent item)
+{
+	const int flag = item->classname == QS ("item_sigil") ? 16 : (int)qk::cu_ITEM_SUSPENDED;
+	return ((int)item->spawnflags & flag) != 0;
+}
+
+bool VR_CU_ItemFloats (Ent self)
+{
+	QCPP_VM ();
+	return qc::CU_Rules () != 0.0f && copperFloats (self);
+}
+
+// Dropped to the floor (PlaceItem) it found none. Copper's boxes are wider than ours and its biosuit's reaches less far
+// down, so a map may have put it on a ledge ours slips off, or with ours in the floor: with Copper's. A key or a rune stays
+// in the level whatever comes. False: it goes.
+bool VR_CU_ItemDrops (Ent self, float wasZ)
+{
+	QCPP_VM ();
+	if (!qc::CU_Rules ())
+	{
+		return false;
+	}
+	const glm::vec3 lo = self->mins;
+	const glm::vec3 hi = self->maxs;
+	const bool corner = lo.x == 0.0f;
+	const float down = corner ? lo.z : qbi::max_ (lo.z, -8.0f);
+	bi::setsize (self,
+	             corner ? glm::vec3 (0.0f, 0.0f, down) : glm::vec3 (-16.0f, -16.0f, down),
+	             corner ? glm::vec3 (32.0f, 32.0f, 56.0f) : glm::vec3 (16.0f, 16.0f, down + 56.0f));
+	const game::SelfScope scope (self);
+	const bool found = bi::droptofloor () != 0.0f;
+	bi::setsize (self, lo, hi);
+	glm::vec3 place = self->origin;
+	if (found)
+	{
+		place.z = place.z + down - lo.z;
+	}
+	else if (self->classname == QS ("item_key1") || self->classname == QS ("item_key2") ||
+	         self->classname == QS ("item_sigil"))
+	{
+		place.z = wasZ;
+	}
+	else
+	{
+		return false;
+	}
+	bi::setorigin (self, place);
+	return true;
+}
+
+// Whether something in the map triggers it: it is hidden until then. (`use` "SUB_regen", an old trick of maps: there from
+// the start, brought back by a trigger.)
+bool VR_CU_ItemWaits (Ent self)
+{
+	QCPP_VM ();
+	return qc::CU_Rules () != 0.0f && self->use != game::Fn (fnum::SUB_regen) && qc::cu_SUB_VerifyTriggerable (self) != 0.0f;
+}
+
+// a hidden item's trigger
+void VR_CU_ItemAppear (Ent self)
+{
+	QCPP_FN (VR_CU_ItemAppear);
+	if (self->solid != qk::SOLID_NOT)
+	{
+		return;
+	}
+	qc::item_spawn (self);
+	self.set (&qfields::use, game::Fn (self->wait != 0.0f ? fnum::VR_CU_ItemUse : fnum::VR_CU_ItemAppear));
+	qc::cu_ItemPiff (self);
+}
+
+// the trigger of one that has been there: it no longer comes back by itself, or it is back at once
+void VR_CU_ItemUse (Ent self)
+{
+	QCPP_FN (VR_CU_ItemUse);
+	if (self->wait > 0.0f)
+	{
+		self.set (&qfields::wait, 0.0f);
+		if (self->think2 == game::Fn (fnum::SUB_regen))
+		{
+			self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
+		}
+		return;
+	}
+	if (self->solid == qk::SOLID_NOT)
+	{
+		qc::SUB_regen (self);
+	}
+}
+
+// taken (itemTouch): when it comes back
+void VR_CU_ItemTaken (Ent item)
+{
+	QCPP_VM ();
+	if (item->wait > 0.0f)
+	{
+		item.set (&qfields::think2, game::Fn (fnum::SUB_regen));
+		item.set (&qfields::nextthink2, G->time + item->wait);
+	}
+	else if (item->wait < 0.0f || item->use == game::Fn (fnum::VR_CU_ItemAppear))
+	{
+		item.set (&qfields::use, game::Fn (fnum::VR_CU_ItemUse));
+	}
+	else if (item->use == game::Fn (fnum::VR_CU_ItemUse))
+	{
+		item.set (&qfields::use, game::Fn (fnum::SUB_Null));
+	}
+	if (item->count == -4.0f)
+	{
+		item.set (&qfields::count, qc::VR_CU_Players ());
+	}
+	if (item->count > 0.0f)
+	{
+		item.set (&qfields::count, item->count - 1.0f);
+		if (item->count == 0.0f)
+		{
+			item.set (&qfields::use, game::Fn (fnum::SUB_Null));
+			item.set (&qfields::think2, game::Fn (fnum::SUB_Null));
+		}
+	}
+}
+
+// Copper's target_drop: a hanging item falls (one in a hand does when it is let go)
+void VR_CU_ItemFall (Ent item)
+{
+	QCPP_VM ();
+	item.set (&qfields::spawnflags, (float)((int)item->spawnflags & ~(int)qk::cu_ITEM_SUSPENDED));
+	item.set (&qfields::vr_wear_floats, 0.0f);
+	if (item->carry_player)
+	{
+		return;
+	}
+	item.set (&qfields::flags, (float)((int)item->flags & ~(int)qk::FL_ONGROUND));
+	item.set (&qfields::movetype, qk::MOVETYPE_TOSS);
+	item.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 1.0f));
 }
 
 // vr_copper_bridge.qc:36

@@ -1641,7 +1641,7 @@ void VR_PickupTest_Frame ()
 	qc::VR_LMTest_Frame ();
 	qc::VR_FgAimTest_Frame (); // (27's next step: vr_fgaim_test.cpp)
 	qc::VR_ItemRespawnTest_Frame (); // (32's: vr_itemrespawn_test.cpp)
-	qc::VR_CopperKeysTest_Frame (); // (33's to 40's: vr_copperkeys_test.cpp)
+	qc::VR_CopperKeysTest_Frame (); // (33's to 41's: vr_copperkeys_test.cpp)
 	qc::VR_SLTest_Frame ();
 	if (G->keytip_step != 0.0f)
 	{
@@ -1708,7 +1708,7 @@ void VR_PickupTest_Frame ()
 		qc::VR_ItemRespawnTest_Start (Ent (p)); // (in every mode; VR_ItemRespawnTest_Frame runs it on)
 		return;
 	}
-	if (ask >= 33.0f && ask <= 40.0f && p != G->world.ofs ())
+	if (ask >= 33.0f && ask <= 41.0f && p != G->world.ofs ())
 	{
 		qc::VR_CopperKeysTest_Start (Ent (p), ask); // (VR_CopperKeysTest_Frame runs it on)
 		return;
