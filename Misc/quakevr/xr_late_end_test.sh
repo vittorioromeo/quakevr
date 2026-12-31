@@ -58,6 +58,7 @@ game restart "-vkmobile" "map start;wait400" FAKEXR_END=150:restart FAKEXR_IDLE_
 game loss "-vkmobile" "map start;wait300" FAKEXR_END=150:loss FAKEXR_END_MS=2
 game lostend "-vkmobile" "map start;wait300" FAKEXR_LOST=150:end:session
 game lostrelease "-vkmobile" "map start;wait300" FAKEXR_LOST=150:release:instance
+game lostpanel "-vkmobile" "map start;wait60;disconnect;wait400" FAKEXR_LOST=300:release:instance
 game retry "-vkmobile" "map start;wait100" FAKEXR_WAIT_RETRY=timeout
 game panel "-vkmobile" "wait60;map start;wait60" FAKEXR_FAIL_PANEL_IMAGES=fakexr_steam FAKEXR_END=100:restart
 game stall "-vkmobile" "map start;wait60;developer 1;vr_debug_frame_stall_ms 40;wait20;vr_debug_frame_stall_ms 0;wait60"
@@ -71,7 +72,7 @@ if wanted restart; then
     clean restart "the session ended and begun again" 1
     say "$(has "$OUT/restart_fake.log" "xrEndSession$")" "... ended once the last frame was"
 fi
-for c in loss:"LOSS_PENDING" lostend:"xrEndFrame: the session lost" lostrelease:"xrReleaseSwapchainImage: the runtime lost"; do
+for c in loss:"LOSS_PENDING" lostend:"xrEndFrame: the session lost" lostrelease:"xrReleaseSwapchainImage: the runtime lost" lostpanel:"the panel's release: the runtime lost"; do
     wanted "${c%%:*}" || continue
     clean "${c%%:*}" "${c#*:}" 1
     say "$(has "$OUT/${c%%:*}.log" "openxr session lost: playing flat")" "... flat, said why"

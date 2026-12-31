@@ -620,10 +620,16 @@ void OpenXrBackend::callEndFrame()
     {
         mirrorcap::debugEndWait();
     }
-    // SpaceWarp's images that could not be given back: a frame without them, as when they are not drawn.
+    // An image that could not be given back: a frame without the panel or SpaceWarp's, as when they are not drawn.
     for (int i = 0; i < numLateReleases; i++)
     {
-        if (XR_FAILED(lateReleases[i].result))
+        const LateRelease& r = lateReleases[i];
+        if (XR_FAILED(r.result) && r.handle == end.quad.subImage.swapchain)
+        {
+            end.quad.subImage.swapchain = XR_NULL_HANDLE;
+            end.info.layerCount--; // (the last layer)
+        }
+        else if (XR_FAILED(r.result))
         {
             end.projViews[0].next = end.projViews[1].next = nullptr;
         }
@@ -646,8 +652,18 @@ void OpenXrBackend::collectFrame()
     const bool ended = lateEnd;
     for (int i = 0; i < count; i++)
     {
-        results[i] = lateReleases[i].result;
-        addTime(CallRelease, lateReleases[i].ms);
+        const LateRelease& r = lateReleases[i];
+        results[i]           = r.result;
+        addTime(CallRelease, r.ms);
+        if (!ended && XR_FAILED(r.result)) // (collected within the frame: its end goes without them)
+        {
+            panelPending = panelPending && r.handle != panel.handle;
+            for (int eye = 0; eye < 2; eye++)
+            {
+                spaceWarpReleased[eye] = spaceWarpReleased[eye] && r.handle != spaceWarpMotion[eye].handle &&
+                                         r.handle != spaceWarpDepth[eye].handle;
+            }
+        }
     }
     latePlace       = 0;
     numLateReleases = 0;

@@ -1175,6 +1175,12 @@ XRAPI_ATTR XrResult XRAPI_CALL endFrame(XrSession, const XrFrameEndInfo* info)
         if(layer->type == XR_TYPE_COMPOSITION_LAYER_QUAD)
         {
             hs.quads++;
+            const FakeSwapchain* sc = findSwapchain(reinterpret_cast<const XrCompositionLayerQuad*>(layer)->subImage.swapchain);
+            if(!sc || !sc->everReleased || sc->acquired)
+            {
+                log("xrEndFrame: a quad without a released image: XR_ERROR_LAYER_INVALID");
+                return XR_ERROR_LAYER_INVALID;
+            }
             continue;
         }
         if(layer->type != XR_TYPE_COMPOSITION_LAYER_PROJECTION)
@@ -1237,6 +1243,12 @@ XRAPI_ATTR XrResult XRAPI_CALL createActionSpace(XrSession, const XrActionSpaceC
 
 XRAPI_ATTR XrResult XRAPI_CALL succeed()
 {
+    return XR_SUCCESS;
+}
+
+XRAPI_ATTR XrResult XRAPI_CALL applyHapticFeedback(XrSession, const XrHapticActionInfo*, const XrHapticBaseHeader*)
+{
+    const InCall inCall("xrApplyHapticFeedback");
     return XR_SUCCESS;
 }
 
@@ -1548,7 +1560,7 @@ const Entry headsetEntries[] = {
     {"xrGetActionStateBoolean", reinterpret_cast<PFN_xrVoidFunction>(getActionStateBoolean)},
     {"xrGetActionStateFloat", reinterpret_cast<PFN_xrVoidFunction>(getActionStateFloat)},
     {"xrGetActionStateVector2f", reinterpret_cast<PFN_xrVoidFunction>(getActionStateVector2f)},
-    {"xrApplyHapticFeedback", reinterpret_cast<PFN_xrVoidFunction>(succeed)},
+    {"xrApplyHapticFeedback", reinterpret_cast<PFN_xrVoidFunction>(applyHapticFeedback)},
     {"xrGetCurrentInteractionProfile", reinterpret_cast<PFN_xrVoidFunction>(getCurrentInteractionProfile)},
 };
 
