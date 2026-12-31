@@ -17,6 +17,7 @@
 #include "vr_trace_common.hpp"
 #include "vr_trace_hosted.hpp"
 #include "client.h"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 
@@ -89,6 +90,17 @@ private:
 // world's geometry alone, then `tr` (that part's) cut short by the moving brush models as world() does.
 // world(s, e) == withBrushEntities(worldOnly(s, e), s, e).
 [[nodiscard]] trace_t worldOnly(const glm::vec3& start, const glm::vec3& end);
+
+// What worldOnly's answer hangs on besides the line: the carves' boxes and the pieces in their place. A caller that keeps
+// an answer keeps this with it and traces again when it differs. It changes a few times a blast, not from frame to frame.
+struct WorldKey
+{
+    unsigned boxes{};
+    za::U32  pieces{};
+    bool     meetsPieces{};
+    bool     operator==(const WorldKey&) const = default;
+};
+[[nodiscard]] WorldKey worldKey();
 
 // For a caller with many lines while nothing moves (a frame's blob shadows: ~200 lines, each past every door and lift of
 // the map): the moving brush models world() meets, their boxes as they stand now, gathered once.
