@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "decls/vr.h"
+#include "decls/vr_ad.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -61,6 +63,7 @@ void MG_MonsterRunStart ()
 	QCPP_FN (MG_MonsterRunStart);
 	int oldact = G->activator.ofs ();
 	G->activator = E (G->self)->MG_monster_activator;
+	qc::AD_ShareActivator (); // (one of AD's kinds comes awake at him)
 	QCALLD (E (G->self)->MG_monster_start);
 	if (qc::MGH_Active () != 0.0f)
 	{
@@ -95,7 +98,7 @@ void MG_MonsterActivate (Ent self)
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	self.set (&qfields::MG_monster_activator, G->activator);
 	qc::spawn_tdeath (self->origin, self);
-	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
+	if ((qc::VR_SF_MapFlags (self) & 16) != 0)
 	{
 		qc::spawn_tfog (self->origin);
 	}
@@ -116,6 +119,13 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	{
 		return 0.0f;
 	}
+	qc::MG_MonsterWait (self, start);
+	return 1.0f;
+}
+
+void MG_MonsterWait (Ent self, game::Fn start)
+{
+	QCPP_VM ();
 	self.set (&qfields::MG_monster_start, start);
 	self.set (&qfields::MG_monster_model, self->model);
 	self.set (&qfields::MG_monster_mins, self->mins);
@@ -132,7 +142,6 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	// Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
 	bi::setmodel (self, QS (""));
-	return 1.0f;
 }
 
 // vr_mg_activation.qc:89

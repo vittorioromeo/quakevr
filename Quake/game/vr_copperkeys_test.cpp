@@ -21,6 +21,8 @@
 //   42 Dwell's keys (worldspawn `worldtype` 3 to 5: d1m4, d2m4, d2m6): each in its model, and no locked door silent.
 //   43 (d1m5, loaded again with Enemy Count) the copies of its monsters fire no target.
 //   44 (d1m1, d1m5, each loaded again with Randomized Enemies) the level's count, without the monsters for co-op only.
+//   45 (Dwell's maps and the re-release's, each loaded again with Randomized Enemies) what waits for its trigger still
+//      waits as another kind, nothing dies as the map starts, and each comes when called; (e1m1) Quake VR's own flag.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -48,6 +50,8 @@ using game::Ent;
 using game::Str;
 namespace bi = game::bi;
 
+constexpr int mostWaiting = 512;
+
 // the test's state (not saved: a test's run, which goes on after its own save and load)
 struct KeysState
 {
@@ -64,6 +68,7 @@ struct KeysState
 	int kills = 0;
 	int later = 0;
 	int waiting = 0;
+	int waitingOnes[mostWaiting] {}; // the monsters called, by their edicts
 	glm::vec3 lastPlace {0.0f, 0.0f, 0.0f};
 	char text[320] {};
 };
@@ -1609,6 +1614,140 @@ void totalsStep (Ent)
 	finish ();
 }
 
+// ---- 45: what waits for its trigger still does as another kind of Randomized Enemies', and comes by it
+
+// A monster that isn't there yet.
+bool waits (Ent e)
+{
+	return e->MG_deferred != 0.0f;
+}
+
+void waitsStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	if (ck.step == 1 || ck.step == 2)
+	{
+		int waiting = 0;
+		int kinds = 0;
+		for (Ent e = bi::nextent (g.world); e != g.world; e = bi::nextent (e))
+		{
+			waiting += waits (e);
+			kinds += waits (e) && e->ad_classtype != 0.0f;
+		}
+		if (ck.step == 1)
+		{
+			ck.waiting = waiting;
+			ck.monsters = g.total_monsters;
+			// (not in the re-release's: one or more of its maps' own aren't counted)
+			ck.kills = qc::VR_Run_EnemiesCheck (0.0f, 0.0f) != 0.0f;
+			q_snprintf (ck.text, sizeof ck.text, "vr_run_enemyrandom 1\nmap %s\n", g.mapname.c_str ());
+			bi::localcmd (Str::engine (ck.text));
+			ck.left = 1;
+			next (10.0f);
+			return;
+		}
+		checkText (waiting == ck.waiting && kinds > 0,
+		           "%s with Randomized Enemies: %d monsters wait for their triggers (%d), %d of them AD's kinds",
+		           g.mapname.c_str (),
+		           waiting,
+		           ck.waiting,
+		           kinds);
+		checkText (g.total_monsters == ck.monsters && g.killed_monsters == 0.0f,
+		           "... %g monsters to kill (%g), %g killed as the map starts (0)",
+		           g.total_monsters,
+		           ck.monsters,
+		           g.killed_monsters);
+		const bool asThere = qc::VR_Run_EnemiesCheck (0.0f, 1.0f) != 0.0f;
+		check (asThere || ck.kills == 0,
+		       ck.kills == 0 ? "(the map's own count isn't of all that are there)" : "... as many as are there");
+		// each called, as its trigger would (a spawner's by the spawner); he can be seen, for those that come awake
+		p.set (&qfields::flags, (float)((int)p->flags & ~(int)qk::FL_NOTARGET));
+		ck.later = 0;
+		for (Ent e = bi::nextent (g.world); e != g.world; e = bi::nextent (e))
+		{
+			if (waits (e) && !e->targetname.empty () && ck.later < mostWaiting)
+				ck.waitingOnes[ck.later++] = e.ofs ();
+		}
+		for (int i = 0; i < ck.later; ++i)
+		{
+			const Ent e (ck.waitingOnes[i]);
+			const game::SelfScope scope (e);
+			g.activator = p;
+			game::call (e->use);
+		}
+		next (8.0f);
+		return;
+	}
+	int still = 0;
+	int came = 0;
+	int dead = 0;
+	int angry[2] = {0, 0}; // (the map's own kinds and the expansions'; AD's)
+	int asleep[2] = {0, 0};
+	for (int i = 0; i < ck.later; ++i)
+	{
+		const Ent e (ck.waitingOnes[i]);
+		// (one that spares what stands in its place waits for that to leave)
+		if (waits (e))
+		{
+			const bool held = qc::cu_find_touching (e, 1.0f) != g.world;
+			still += !held;
+			if (!held)
+				Con_Printf ("copperkeys: still waiting: %s (the map's %s) at %g %g %g\n",
+				            e->classname.c_str (),
+				            e->vr_run_mapclass.c_str (),
+				            e->origin.x,
+				            e->origin.y,
+				            e->origin.z);
+			continue;
+		}
+		if (e->health <= 0.0f)
+		{
+			++dead;
+			continue;
+		}
+		++came;
+		if (qc::CU_Rules () && ((int)e->vr_run_kindflags & (int)qk::cu_SPAWN_INSTAWAKE) != 0)
+		{
+			const int ad = e->ad_classtype != 0.0f;
+			++angry[ad];
+			asleep[ad] += e->enemy == g.world;
+		}
+	}
+	checkText (still == 0 && came > 0, "... called: %d came, %d died where others came, %d still wait (0)", came, dead, still);
+	checkText (asleep[1] * 2 <= angry[1],
+	           "... of those that come awake, asleep by now: %d of %d of AD's kinds (at most half), %d of %d others",
+	           asleep[1],
+	           angry[1],
+	           asleep[0],
+	           angry[0]);
+	p.set (&qfields::flags, (float)((int)p->flags | (int)qk::FL_NOTARGET));
+	bi::localcmd (Str::engine ("vr_run_enemyrandom 0\n"));
+	finish ();
+}
+
+// (e1m1) Quake VR's own trigger-spawned monsters, by flags only its spawn functions of id's monsters know
+void ownWaitsStep (Ent)
+{
+	bi::cvar_set (Str::engine ("vr_run_enemyrandom"), Str::engine ("2"));
+	int swapped[2] = {0, 0};
+	for (int i = 0; i < 80; ++i)
+	{
+		const Ent e = bi::spawn ();
+		e.set (&qfields::classname, Str::engine ("monster_army"));
+		e.set (&qfields::origin, glm::vec3 ((float)i * 64.0f, 0.0f, 0.0f));
+		e.set (&qfields::spawnflags, i % 2 == 0 ? 0.0f : qk::SPAWNFLAG_TRIGGER_SPAWN);
+		qc::VR_Run_MonsterSpawning (e);
+		swapped[i % 2] += e->classname != Str::engine ("monster_army");
+		bi::remove (e);
+	}
+	bi::cvar_set (Str::engine ("vr_run_enemyrandom"), Str::engine ("0"));
+	checkText (swapped[0] > 20 && swapped[1] == 0,
+	           "Randomized Enemies: %d of 40 grunts are other kinds (over 20), %d of 40 that wait by Quake VR's flag (0)",
+	           swapped[0],
+	           swapped[1]);
+	finish ();
+}
+
 struct Scene
 {
 	const char* map;
@@ -1669,6 +1808,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 		ck.map = copiesStep;
 	if (ck.scene == 44)
 		ck.map = totalsStep;
+	if (ck.scene == 45)
+		ck.map = globals ().mapname == Str::engine ("e1m1") ? ownWaitsStep : waitsStep;
 	next (0.0f);
 }
 

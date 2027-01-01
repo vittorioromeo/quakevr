@@ -8,6 +8,7 @@
 #include "decls/ad_mon_zombie.h"
 #include "decls/ad_mon_zombiek.h"
 #include "decls/frikbot.h"
+#include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "gview/ad/ad_monsters.h"
 #include "game_fields.h"
@@ -1546,6 +1547,11 @@ void ad_monster_start ()
 	if (self->armorvalue || self->armortype)
 	{
 		bi::dprint (QS ("\333\315\301\320\310\301\303\313\323\335 Using armor on monsters, use health key instead!\n"));
+	}
+	// QVR: in the place of another map's monster, it waits by that map's flags
+	if (qc::VR_SF_ADKindWaits (self))
+	{
+		return;
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{

@@ -18,11 +18,24 @@ namespace bi = game::bi;
 namespace qc
 {
 
+// One of AD's monsters that another map has in its own one's place (Randomized Enemies'): AD's code reads its spawnflags, by
+// AD's bits, so those the map gave it, by the map's, are vr_run_kindflags.
+static bool keepsMapFlags (Ent e)
+{
+	QCPP_VM ();
+	return !e->vr_run_mapclass.empty () && qc::AD_Run (e) && !qc::AD_Rules ();
+}
+
+int VR_SF_MapFlags (Ent e)
+{
+	return (int)(keepsMapFlags (e) ? e->vr_run_kindflags : e->spawnflags);
+}
+
 // vr_spawnflags.qc:36
 float VR_SF_Ruleset (Ent e)
 {
 	QCPP_FN (VR_SF_Ruleset);
-	if (qc::AD_Run (e) != 0.0f)
+	if (qc::AD_Run (e) != 0.0f && !keepsMapFlags (e))
 	{
 		return qk::VR_RULES_AD;
 	}
@@ -136,7 +149,7 @@ float VR_SF_Has (Ent e, float m)
 {
 	QCPP_FN (VR_SF_Has);
 	float b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
-	return (b != 0.0f) && ((float)((int)E (e)->spawnflags & (int)b) != 0.0f);
+	return (b != 0.0f) && (qc::VR_SF_MapFlags (e) & (int)b) != 0;
 }
 
 // vr_spawnflags.qc:103

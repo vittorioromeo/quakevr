@@ -190,6 +190,9 @@ choices themselves are the engine's line.
   larger kind than the spot's (doors and lifts spawn after it: a hull test then would miss them). The map's health and
   skin keys and the class bits are dropped; a zombie's ambush (2) becomes everyone's (1). Armed Humanoids: a grunt,
   enforcer, knight or death knight swapped in is armed as the run says (its spawn function decides).
+- **Hidden until a trigger:** a swapped-in kind waits as the map's own would have, by the map's flags
+  (`vr_run_kindflags`; AD's kinds: `VR_SF_ADKindWaits`), and none kills its neighbour as the map starts. By Quake VR's own
+  flags (16384, 32768, id's rules) it is not swapped.
 - **Copies:** placed after the whole map spawned: a ring around the monster, reached in a straight line, clear of the
   world, entities and other monsters (their kinds' boxes, solid or not yet), in no trigger volume the monster is not in
   (closet teleporters), on a floor within 24 units of its monster's (walkers), in the same water (swimmers), and clear

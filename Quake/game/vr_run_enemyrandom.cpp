@@ -278,6 +278,12 @@ void VR_RunEnemyRandom_Swap (Ent self)
 	{
 		return;
 	}
+	// (one that waits for a trigger by Quake VR's own flags: only id's monsters' spawn functions know them)
+	if (!qc::VR_OtherFlags () &&
+	    ((int)self->spawnflags & ((int)qk::SPAWNFLAG_TRIGGER_SPAWN | (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) != 0)
+	{
+		return;
+	}
 	// (AD's placed it for its kind's own: a lying zombie, a ceiling spider)
 	t0 = qc::AD_Rules ();
 	t1 = t0 != 0.0f;

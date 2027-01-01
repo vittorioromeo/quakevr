@@ -233,4 +233,5 @@ void MGH_Unit ();
 void MGH_KillWave ();
 void MGH_TestMonitor ();
 void MGH_TestFrame ();
+void MG_MonsterWait (game::Ent self, game::Fn start); // (C++ only, no table line)
 } // namespace qc

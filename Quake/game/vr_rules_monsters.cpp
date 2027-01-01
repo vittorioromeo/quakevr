@@ -7,6 +7,7 @@
 #include "decls/base.h"
 #include "decls/copper_cu.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_mg.h"
 #include "decls/vr_util.h"
 #include "gview/vr_rules_monsters.h"
 #include "game_fields.h"
@@ -57,6 +58,7 @@ void VR_SF_MonsterRunStart ()
 	QCPP_FN (VR_SF_MonsterRunStart);
 	int oldact = G->activator.ofs ();
 	G->activator = E (G->self)->MG_monster_activator;
+	qc::AD_ShareActivator (); // (one of AD's kinds comes awake at him)
 	const glm::vec3 place = E (G->self)->origin;
 	bool playersOnly = qc::CU_Rules () && qc::VR_SF_Has (G->self, qk::VR_SF_MON_NOTELEFRAG);
 	if (playersOnly)
@@ -76,7 +78,7 @@ void VR_SF_MonsterRunStart ()
 		qc::spawn_tdeath (place, game::self ()).set (&qfields::nextthink, G->time + 0.0500000007f);
 	}
 	copperPush (game::self (), place);
-	if (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f)
+	if (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f && !qc::AD_Run (game::self ()))
 	{
 		qc::monster_use (game::self ());
 	}
@@ -318,6 +320,8 @@ float VR_Rules_PathCornerTouch ()
 	return 1.0f;
 }
 
+static void waitForTrigger (Ent self, game::Fn start);
+
 // vr_rules_monsters.qc:71
 float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 {
@@ -341,6 +345,13 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	{
 		return 0.0f;
 	}
+	waitForTrigger (self, start);
+	return 1.0f;
+}
+
+static void waitForTrigger (Ent self, game::Fn start)
+{
+	QCPP_VM ();
 	self.set (&qfields::MG_monster_start, start);
 	self.set (&qfields::MG_monster_model, self->model);
 	self.set (&qfields::MG_monster_mins, self->mins);
@@ -362,7 +373,47 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
 	bi::setmodel (self, QS (""));
-	return 1.0f;
+}
+
+// One of AD's monsters about to start in a map with another ruleset (ad_monster_start): its map's flags mean other things
+// to AD's code, which gets its own. True: it waits for its trigger as the map's own one would have.
+bool VR_SF_ADKindWaits (Ent self)
+{
+	QCPP_VM ();
+	if (qc::AD_Rules () || self->vr_run_mapclass.empty ())
+	{
+		return false;
+	}
+	// (AD's kill what touches them as they start: here the next one in a row of the map's, which has it stand there; what is
+	// in a waiting one's place dies as it appears)
+	self.set (&qfields::ad_nospawndamage, 1.0f);
+	if (!qc::VR_OtherFlags ())
+	{
+		return false;
+	}
+	const bool mg = qc::MG_WorldCampaign () != 0.0f;
+	const int flags = qc::VR_SF_MapFlags (self);
+	const bool waits = mg ? (flags & 4) != 0 : qc::VR_SF_Has (self, qk::VR_SF_MON_DELAYED) != 0.0f;
+	const bool angry = waits && (mg ? (flags & 8) != 0 : qc::VR_SF_Has (self, qk::VR_SF_MON_ANGRY) != 0.0f);
+	// (3: an ambush, a zombie's: VR_RunEnemyRandom_Swap's)
+	self.set (&qfields::spawnflags, (float)((flags & 3) | (angry ? (int)qk::ad_MON_SPAWN_ANGRY : 0)));
+	if (!waits)
+	{
+		return false;
+	}
+	bi::setmodel (self, self->mdl);
+	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
+	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
+	self.set (&qfields::movetype, self->ad_classmove == qk::ad_MON_MOVESTATIC ? qk::MOVETYPE_NONE : qk::MOVETYPE_STEP);
+	if (mg)
+	{
+		qc::MG_MonsterWait (self, game::Fn (fnum::ad_monster_spawn));
+	}
+	else
+	{
+		waitForTrigger (self, game::Fn (fnum::ad_monster_spawn));
+	}
+	return true;
 }
 } // namespace qc
 

@@ -705,7 +705,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
   dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
 - **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
-- **Tests**: `vr_pickup_test` 33 to 44, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
+- **Tests**: `vr_pickup_test` 33 to 45, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
 
 ## physbugs, 1: items, blades and boxes in the hands (agent/physbugs, 2027-01-01)
 
@@ -772,3 +772,20 @@ Section 2 of `BOX3D_REVIEW_2026-12-31.md`: every bug below was seen failing in a
 - **Now**: whether it was swapped is asked before it spawns, and one that isn't in this game is never swapped (`VR_SF_NotInThisGame`,
   vr_spawnflags.cpp, which `VR_SF_SpawnInhibited` and the spawners ask too).
 - **Test**: `vr_pickup_test` 44 (`copperkeys_test.sh` spawners), against the maps' own text.
+
+## swapwaits
+
+With Randomized Enemies, a monster that its map keeps hidden until a trigger came at once if it was swapped for one of AD's
+kinds: AD's code read the map's spawnflags by AD's bits (Copper waits by 16, the re-release by 4, AD by 64). In Dwell's d1m6
+22 of 50 were there from the start, in d1m3 35 of 129, in the re-release's mge1m1 8 of 20, and one that came where another
+stood killed it (counted as his kill).
+
+- **The map's flags:** `vr_run_kindflags`, read by `VR_SF_MapFlags`; AD's code gets its own (`VR_SF_ADKindWaits`, asked by
+  `ad_monster_start`). Such a one waits as the map's own would have: `waitForTrigger` (Copper's `wait`, `rand`, `netname`,
+  pushes, spawners, sparing what stands there) or `MG_MonsterWait`, then starts by `ad_monster_spawn`.
+- **Neighbours:** AD's monsters kill what touches them as they start (`ad_nospawndamage`); not in another map's place: d1m1
+  has them side by side.
+- **Quake VR's own trigger spawns** (spawnflags 16384, 32768, in maps by id's rules) are never swapped: only the spawn
+  functions of id's monsters know those flags (Promote Humanoids leaves them too).
+- **Test:** `copperkeys_test.sh <agent> waits mgwaits ownwaits` (`vr_pickup_test 45`).
+- **Seen, not changed:** mge1m1 has 111 monsters and counts 110, mge2m1 118 and 113, without any mutator.

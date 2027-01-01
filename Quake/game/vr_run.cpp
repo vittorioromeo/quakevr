@@ -123,6 +123,7 @@ float VR_Run_MonsterCopy (Ent self, float k)
 	}
 	self.set (&qfields::vr_run_promo, E (orig)->vr_run_promo); // (a promoted monster's copies keep its old kind's gun)
 	self.set (&qfields::vr_run_kind, self->classname);
+	self.set (&qfields::vr_run_kindflags, self->spawnflags);
 	return qc::VR_RunEnemyCount_Place (self, k, Ent (orig));
 }
 
