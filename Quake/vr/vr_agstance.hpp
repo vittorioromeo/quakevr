@@ -4,7 +4,7 @@
 // and the server moves the held weapons as far (placeProps): both by the turns below.
 //
 // The order of the turns on a bone: the pelvis's own (crouch, lunge: pelvisOf), the sway about the floor (lean, a share
-// of the pitch: swayOf), the chest's about the waist (the rest of both: chestTurn), the tumble of a roll (tumbleOf).
+// of the pitch: swayOf), the chest's about the waist (the rest of both: chestTurn), the tumble of a roll (rollShape, tumbleOf).
 
 #pragma once
 
@@ -90,9 +90,7 @@ constexpr float leapTwistMax = 28.f;
 constexpr float swayLean     = 12.f;  // degrees the whole body tips at a full lean, about the floor
 constexpr float chestLean    = 20.f;  // ... and its chest further, about its waist
 constexpr float swayPitch    = 0.3f;  // the pitch's share about the floor (the rest at the waist)
-constexpr float rollHeight   = 0.66f; // a rolling body's middle this high over the floor
-constexpr float rollSeat     = 0.36f; // ... and this high as it comes over its seat
-constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
+constexpr float rollMiddle = 0.3f; // a rolling body's middle this far over its pelvis, for the server (the client: as posed)
 
 [[nodiscard]] inline rigpose::Rigid about(const glm::quat& q, const glm::vec3& p)
 {
@@ -134,28 +132,106 @@ constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
     return lungeDrop * l - lungeRise * 4.f * l * (1.f - l);
 }
 
-// The roll's turn: the body turned the way it goes while it is down, then once over, its middle kept low.
-// `middle`: the body's middle as posed.
-[[nodiscard]] inline rigpose::Rigid tumbleOf(const Stance& s, const Body& b, const glm::vec3& middle)
+// The roll: a low dive the way it goes, then over its shoulder and its back, curled up, and up onto its feet. Its
+// phases, one row a moment of it (the share of its time first); between them smoothly, never past them (rollShape).
+struct RollShape
 {
-    if (s.roll <= 0.f || s.roll >= 1.f)
+    float over;   // degrees turned over, forward
+    float tuck;   // its legs drawn up (at the start: the squat it springs from)
+    float crouch; // down on its knee: what it comes up in
+    float pitch;  // degrees bent forward at the waist: curled up
+    float hop;    // its lowest point this high over the floor (of the hips' height)
+    float port;   // 0 .. 1: its weapon held up along its chest, out ahead of it in the dive
+    float twist;  // degrees round its own spine: over one shoulder, not over its neck
+    float nod;    // degrees its head is bent down (- up: it looks where it dives)
+    float middle; // its middle over the floor (of the hips' height), as the client found it: for the server's weapons
+};
+constexpr int   rollKeys         = 12;
+constexpr float rollAt[rollKeys] = {0.0f, 0.07f, 0.15f, 0.24f, 0.3f, 0.37f, 0.45f, 0.57f, 0.69f, 0.81f, 0.91f, 1.0f};
+constexpr RollShape rollShapes[rollKeys] = {
+    {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.36f},
+    {20.0f, 0.45f, 0.0f, 26.0f, 0.0f, 0.5f, 0.0f, -10.0f, 1.24f},
+    {50.0f, 0.22f, 0.0f, 12.0f, 0.05f, 1.0f, 0.0f, -24.0f, 1.05f},
+    {76.0f, 0.05f, 0.0f, 0.0f, 0.46f, 1.0f, 0.0f, -22.0f, 1.03f},
+    {88.0f, 0.06f, 0.0f, 5.0f, 0.46f, 1.0f, 4.0f, 4.0f, 0.98f},
+    {101.0f, 0.16f, 0.0f, 30.0f, 0.06f, 1.0f, 16.0f, 36.0f, 0.93f},
+    {138.0f, 0.75f, 0.0f, 78.0f, 0.0f, 1.0f, 32.0f, 50.0f, 0.8f},
+    {206.0f, 1.0f, 0.0f, 90.0f, 0.0f, 1.0f, 26.0f, 48.0f, 0.66f},
+    {274.0f, 1.0f, 0.0f, 88.0f, 0.0f, 1.0f, 10.0f, 36.0f, 0.79f},
+    {326.0f, 0.6f, 0.4f, 58.0f, 0.0f, 0.7f, 0.0f, 14.0f, 1.1f},
+    {352.0f, 0.1f, 0.85f, 24.0f, 0.0f, 0.25f, 0.0f, 0.0f, 1.1f},
+    {360.0f, 0.0f, 0.8f, 8.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.1f},
+};
+
+[[nodiscard]] inline RollShape rollShape(float roll)
+{
+    const float u = za::clamp(roll, 0.f, 1.f);
+    int         k = 0;
+    while (k < rollKeys - 2 && u > rollAt[k + 1])
     {
-        return rigpose::Rigid{};
+        k++;
     }
-    const auto ease = [](float lo, float hi, float x)
+    const float h  = rollAt[k + 1] - rollAt[k];
+    const float t  = (u - rollAt[k]) / h;
+    const auto  at = [&](float RollShape::* part)
     {
-        const float t = za::clamp((x - lo) / (hi - lo), 0.f, 1.f);
-        return t * t * (3.f - 2.f * t);
+        const auto slope = [part](int i)
+        { return (rollShapes[i + 1].*part - rollShapes[i].*part) / (rollAt[i + 1] - rollAt[i]); };
+        // (a key's speed: none at a peak, else the two sides' harmonic mean, so it never swings past a key)
+        const auto speed = [&](int i)
+        {
+            if (i <= 0 || i >= rollKeys - 1)
+            {
+                return 0.f;
+            }
+            const float a = slope(i - 1), b = slope(i);
+            return a * b <= 0.f ? 0.f : 2.f * a * b / (a + b);
+        };
+        const float p0 = rollShapes[k].*part, p1 = rollShapes[k + 1].*part;
+        const float t2 = t * t, t3 = t2 * t;
+        return p0 * (2.f * t3 - 3.f * t2 + 1.f) + p1 * (3.f * t2 - 2.f * t3) + speed(k) * h * (t3 - 2.f * t2 + t) +
+               speed(k + 1) * h * (t3 - t2);
     };
-    const float     over   = ease(0.06f, 0.9f, s.roll) * 2.f * 3.14159265f;
-    const float     turned = ease(0.f, 0.2f, s.roll) * (1.f - ease(0.78f, 1.f, s.roll));
-    const float     low    = ease(0.f, 0.22f, s.roll) * (1.f - ease(0.75f, 1.f, s.roll));
-    const float     yaw    = s.rollYaw * degToRad * turned;
-    const glm::quat q = glm::angleAxis(yaw, glm::vec3{0.f, 0.f, 1.f}) * glm::angleAxis(over, glm::vec3{0.f, 1.f, 0.f});
-    rigpose::Rigid  r = about(q, middle);
-    const float     seat = ease(3.3f, 4.6f, over) * (1.f - ease(5.5f, 6.28f, over));
-    r.pos.z += (b.sole + (rollHeight + (rollSeat - rollHeight) * seat) * b.hips - middle.z) * low;
-    return r;
+    return RollShape{at(&RollShape::over),
+                     at(&RollShape::tuck),
+                     at(&RollShape::crouch),
+                     at(&RollShape::pitch),
+                     at(&RollShape::hop),
+                     at(&RollShape::port),
+                     at(&RollShape::twist),
+                     at(&RollShape::nod),
+                     at(&RollShape::middle)};
+}
+
+[[nodiscard]] inline float rollEase(float lo, float hi, float x)
+{
+    const float t = za::clamp((x - lo) / (hi - lo), 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
+
+// Its turn: toward the way it goes as it springs, then over, about its middle.
+[[nodiscard]] inline glm::quat rollTurn(const Stance& s, const RollShape& r)
+{
+    const float yaw = s.rollYaw * degToRad * rollEase(0.f, 0.2f, s.roll) * (1.f - rollEase(0.78f, 1.f, s.roll));
+    return glm::angleAxis(yaw, glm::vec3{0.f, 0.f, 1.f}) * glm::angleAxis(r.over * degToRad, glm::vec3{0.f, 1.f, 0.f}) *
+           glm::angleAxis(r.twist * degToRad, glm::vec3{0.f, 0.f, 1.f});
+}
+
+// All of it: its middle `middle` (as posed) kept over its place on the floor, `height` up (model z).
+[[nodiscard]] inline rigpose::Rigid tumbleOf(const Stance& s, const glm::quat& turn, const glm::vec3& middle, float height)
+{
+    const float     over = rollEase(0.f, 0.15f, s.roll) * (1.f - rollEase(0.85f, 1.f, s.roll));
+    const float     up   = rollEase(0.f, 0.05f, s.roll) * (1.f - rollEase(0.95f, 1.f, s.roll));
+    const glm::vec3 to{middle.x * (1.f - over), middle.y * (1.f - over), middle.z + (height - middle.z) * up};
+    return rigpose::Rigid{turn, to - turn * middle};
+}
+
+// How its weapon is turned on its chest in a roll: with the chest, up along it and a little across.
+[[nodiscard]] inline glm::quat rollWeapon(const Stance& s, const RollShape& r)
+{
+    constexpr float up = 72.f, across = 18.f;
+    const glm::quat held = tip(s.pitch - up, 0.f) * glm::angleAxis(across * degToRad, glm::vec3{0.f, 0.f, 1.f});
+    return glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, held, za::clamp(r.port, 0.f, 1.f));
 }
 
 // How far its pelvis comes down in a crouch `depth` (of its hips' height) deep: the ogre's, its thighs short, till its
@@ -176,7 +252,12 @@ constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
     const glm::vec3      waist  = rigpose::apply(sway, b.waist + down);
     const glm::vec3      held   = waist + chestTurn(s) * (p - b.waist);
     const glm::vec3      middle = rigpose::apply(sway, b.pelvis + down) + glm::vec3{0.f, 0.f, rollMiddle * b.hips};
-    return rigpose::apply(tumbleOf(s, b, middle), held);
+    if (s.roll <= 0.f || s.roll >= 1.f)
+    {
+        return held;
+    }
+    const RollShape r = rollShape(s.roll);
+    return rigpose::apply(tumbleOf(s, rollTurn(s, r), middle, b.sole + r.middle * b.hips), held);
 }
 
 } // namespace qvr::agstance

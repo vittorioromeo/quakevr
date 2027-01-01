@@ -82,6 +82,8 @@ constexpr float onOut         = 0.2f;  // seconds: back to the frame's legs when
 constexpr float reachMost     = 60.f;  // degrees: the pelvis bent at most this much further for the hand's reach
 constexpr float reachShare    = 0.95f; // ... until its shoulder is within this share of its arm of the handle
 constexpr float reachRate     = 120.f; // ... changing at most so fast (degrees a second)
+constexpr float rollReach     = 20.f;  // ... and for a roll, over steps
+constexpr int   rollParts     = 20;    // (its numbers by the share of it)
 constexpr float floorReach    = 8.f;   // units (the model's): a floor traced this far above or below its soles at rest
 
 using namespace qvr::legskin;
@@ -111,14 +113,17 @@ struct Ent
 
 struct Stats
 {
-    int            frames{0};
-    float          drift{0.f};     // the planted foot's most drift once down (world units)
-    float          under{0.f};     // the most a leg vertex went under its floor (units)
-    float          drop{0.f};      // the pelvis's most drop (units)
-    float          kneeOver{1e9f}; // the kneeling knee's least height over its floor (units)
-    float          wild{0.f};      // the most a leg vertex is off its leg's joints' line (units), which
-    int            wildVert{-1};
-    agstance::Body body{}; // its sizes, once a stance was drawn (agstance::bodies has them for the server)
+    int   frames{0};
+    float drift{0.f};     // the planted foot's most drift once down (world units)
+    float under{0.f};     // the most a leg vertex went under its floor (units)
+    float drop{0.f};      // the pelvis's most drop (units)
+    float kneeOver{1e9f}; // the kneeling knee's least height over its floor (units)
+    float wild{0.f};      // the most a leg vertex is off its leg's joints' line (units), which
+    int   wildVert{-1};
+    float rollUnder{0.f}; // the most a rolling body went under the floor, and its head's least height over it (units)
+    float rollHead{1e9f};
+    float rollMiddle[rollParts]{}; // its middle over the floor through a roll (of the hips' height): RollShape::middle
+    agstance::Body body{};         // its sizes, once a stance was drawn (agstance::bodies has them for the server)
 };
 
 // The strafe lean (vr_agrunt_strafe_lean) of one armed humanoid: its sideways speed (eased) and its lean.
@@ -210,12 +215,12 @@ Ent* entOf(int ent, bool make)
 }
 
 // The floor under model point `p` (model z; `fallback` none within reach).
-[[nodiscard]] float floorAt(const glm::vec3& p, float fallback, const glm::vec3& origin, float yawDeg, float scale)
+[[nodiscard]] float floorAt(const glm::vec3& p, float fallback, const glm::vec3& origin, float yawDeg, float scale, float far = floorReach)
 {
     const float     c = za::cos(yawDeg * d2r), s = za::sin(yawDeg * d2r);
     const glm::vec3 w = origin + glm::vec3{c * p.x - s * p.y, s * p.x + c * p.y, p.z} * scale;
-    vec3_t          from{w.x, w.y, origin.z + (fallback + floorReach) * scale};
-    vec3_t          to{w.x, w.y, origin.z + (fallback - floorReach) * scale};
+    vec3_t          from{w.x, w.y, origin.z + (fallback + far) * scale};
+    vec3_t          to{w.x, w.y, origin.z + (fallback - far) * scale};
     vec3_t          hit;
     TraceLine(from, to, hit);
     if (hit[2] <= to[2] + 0.01f || !cl.worldmodel)
@@ -753,12 +758,101 @@ bool body(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int
     return true;
 }
 
-void tumble(const entity_t* e, const rigpose::Rigid& turn)
+rigpose::Rigid rollOver(
+    const entity_t*     e,
+    const ragdoll::Rig& rig,
+    int                 kind,
+    const int (&upper)[2],
+    const rigpose::Rigid*   posed,
+    const agstance::Stance& stance,
+    const agstance::Body&   sizes,
+    const glm::vec3&        origin,
+    float                   yawDeg,
+    float                   scale)
 {
-    if (Ent* st = entOf(client::entityNumber(e), false)) // (solve's, just now: it takes the turn off again)
+    const agstance::RollShape shape = agstance::rollShape(stance.roll);
+    const glm::quat           turn  = agstance::rollTurn(stance, shape);
+    Ent*                      st    = entOf(client::entityNumber(e), false);
+    const Model*              m     = modelFor(e->model);
+    const bool                legs  = st && m && st->on > 0.f; // (its legs as solved: no bone has those)
+    // Its body without its arms: each bone's points.
+    za::U32 skip = 0;
+    for (int b = 0; b < rig.numBones; b++)
     {
-        st->tumble = turn;
+        const int up = rig.bones[b].parent; // (parents come first)
+        const bool leg = legs &&
+                         (b == m->side[0].thigh || b == m->side[0].shin || b == m->side[1].thigh || b == m->side[1].shin);
+        if (b == upper[0] || b == upper[1] || leg || rig.bones[b].joint == ragdoll::Joint::Loose ||
+            (up >= 0 && ((skip >> up) & 1u)))
+        {
+            skip |= 1u << b;
+        }
     }
+    const auto each = [&](auto&& take)
+    {
+        for (int b = 0; b < rig.numBones; b++)
+        {
+            if ((skip >> b) & 1u)
+            {
+                continue;
+            }
+            for (const glm::vec3& p : rig.bones[b].points)
+            {
+                take(b, rigpose::apply(posed[b], p));
+            }
+        }
+        if (legs)
+        {
+            for (const int v : m->verts)
+            {
+                const int       b   = rig.vertBone[static_cast<za::SizeT>(v)];
+                const glm::vec3 was = rigpose::apply(posed[b], m->rest[static_cast<za::SizeT>(v)]);
+                take(b, glm::mix(was, skinned(*m, *st, v), st->on));
+            }
+        }
+    };
+    glm::vec3 middle{0.f};
+    int       count = 0;
+    each([&](int, const glm::vec3& p) { middle += p, count++; });
+    middle = count > 0 ? middle / static_cast<float>(count) : sizes.pelvis;
+    // The floor along its way, from three places of it: a slope's, a stair's.
+    const float     way = stance.rollYaw * d2r, reach = sizes.hips;
+    const glm::vec3 ahead{za::cos(way), za::sin(way), 0.f};
+    float           floors[3];
+    for (int i = 0; i < 3; i++)
+    {
+        const glm::vec3 p = ahead * (static_cast<float>(i - 1) * reach);
+        floors[i]         = floorAt(glm::vec3{p.x, p.y, sizes.sole}, sizes.sole, origin, yawDeg, scale, rollReach);
+    }
+    const auto floorUnder = [&](const glm::vec3& p)
+    {
+        const float t = za::clamp(glm::dot(p, ahead) / reach, -1.f, 1.f);
+        return t < 0.f ? floors[1] + (floors[0] - floors[1]) * -t : floors[1] + (floors[2] - floors[1]) * t;
+    };
+    float up = -1e9f; // its middle this high: nothing of it under the floor
+    each([&](int, const glm::vec3& p)
+    {
+        const glm::vec3 off = turn * (p - middle);
+        up                  = za::max(up, floorUnder(off) - off.z);
+    });
+    const float          height = up > -1e8f ? up + shape.hop * sizes.hips : middle.z;
+    const rigpose::Rigid over   = agstance::tumbleOf(stance, turn, middle, height);
+    if (st)
+    {
+        st->tumble = over; // (solve, just now, took the last one off)
+    }
+    // (the numbers: vr_aglegs_info)
+    Stats& t = aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)];
+    each([&](int b, const glm::vec3& p)
+    {
+        const glm::vec3 now   = rigpose::apply(over, p);
+        const float     clear = now.z - floorUnder(now);
+        t.rollUnder           = za::max(t.rollUnder, -clear);
+        t.rollHead            = b == rig.head ? za::min(t.rollHead, clear) : t.rollHead;
+    });
+    const int part     = za::clamp(static_cast<int>(stance.roll * static_cast<float>(rollParts)), 0, rollParts - 1);
+    t.rollMiddle[part] = (height - sizes.sole) / sizes.hips;
+    return over;
 }
 
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out)
@@ -1121,6 +1215,18 @@ void info_f()
                        static_cast<double>(b.waist.z),
                        static_cast<double>(b.sole),
                        static_cast<double>(b.hips));
+        }
+        if (s.rollHead < 1e8f)
+        {
+            Con_Printf("aglegs %s rolls: %.2f under the floor, its head at least %.2f over it, its middle:",
+                       agpose::kindName(k),
+                       static_cast<double>(s.rollUnder),
+                       static_cast<double>(s.rollHead));
+            for (const float m : s.rollMiddle)
+            {
+                Con_Printf(" %.2f", static_cast<double>(m));
+            }
+            Con_Printf("\n");
         }
         Con_Printf(
             "aglegs %s: %d frames posed, planted foot drift %.3f, legs under the floor %.2f, pelvis drop %.1f, "
