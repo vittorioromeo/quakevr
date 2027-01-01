@@ -1033,9 +1033,10 @@ void wrapTest_f()
 
 // vr_snd_mixcheck_test [fatal]: the checked reads of the channels (q_sound.h, development builds): a mix posted to the
 // pool (S_MixKick), a deliberate read of snd_channels on the main thread without S_MixJoin counted by S_MixCheckAt with
-// its line, the mix's own reads on a worker meanwhile not, a read after the join not. Needs sound and the thread pool
-// (snd_mixasync 1). Ends on "vr_snd_mixcheck_test: N passed, M failed"; `fatal` then makes the read again uncounted:
-// the game ends with the crash report naming this file and line (Sys_Error).
+// its line, the mix's own reads on a worker meanwhile not, a read after the join not; and a loop started, changed and
+// stopped with a mix on the pool (audio::LoopHandle), none waiting for it, each made at the join. Needs sound and the
+// thread pool (snd_mixasync 1). Ends on "vr_snd_mixcheck_test: N passed, M failed"; `fatal` then makes the read again
+// uncounted: the game ends with the crash report naming this file and line (Sys_Error).
 void mixCheckTest_f()
 {
     constexpr const char* N = "vr_snd_mixcheck_test";
@@ -1077,6 +1078,37 @@ void mixCheckTest_f()
     (void)joined;
     check(c.caught == caughtBefore + 1, "a read after S_MixJoin is not");
     c = MixCheckCount{};
+    {
+        constexpr int   ent = -0x140000, chan = 1; // (no entity's)
+        sfx_t* const    sfx = S_PrecacheSound("vr/burn_loop.wav");
+        const glm::vec3 ear{listener_origin[0], listener_origin[1], listener_origin[2]};
+        LoopHandle      loop;
+        // (`change` made with a mix on the pool: still there after it; the channel once joined)
+        const auto during = [&](const auto& change, const char* what)
+        {
+            S_MixKick();
+            const bool before = mixOnPool();
+            change();
+            check(before && mixOnPool(), va("a loop %s without waiting for the mix", what));
+            S_MixJoin();
+            return LoopHandle::find(nullptr, sfx, ent, chan);
+        };
+        const channel_t* ch = during([&] { loop.drive(sfx, ent, chan, 0.5f, 1.f, 1.2f, ear); }, "started");
+        check(ch && ch->master_vol == 127 && ch->pitch == 1.2f, "... playing at its volume and rate once the mix is done");
+        ch = during([&] { loop.drive(sfx, ent, chan, 0.25f, 1.f, 0.8f, ear + glm::vec3{0.f, 0.f, 8.f}); }, "changed");
+        check(ch && ch->master_vol == 63 && ch->pitch == 0.8f && ch->origin[2] == ear.z + 8.f,
+              "... at the new volume, rate and place");
+        ch = during([&] { loop.stop(sfx, ent, chan); }, "stopped");
+        check(!ch, "... and gone");
+        ch = during(
+            [&]
+        {
+            loop.drive(sfx, ent, chan, 0.5f, 1.f, 1.f, ear);
+            loop.stop(sfx, ent, chan);
+        },
+            "started and stopped");
+        check(!ch, "... and never left playing");
+    }
     tally.verdict(N);
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "fatal") && posted)
     {

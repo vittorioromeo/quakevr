@@ -54,11 +54,11 @@ struct Cord
 
 struct Prop
 {
-    int        number{};
-    Cord       seats[MAX_SPLITSEATS];
-    int        emitted{-1};
-    channel_t* channel{nullptr};
-    float      sparks{}, smoke{}, flames{};
+    int               number{};
+    Cord              seats[MAX_SPLITSEATS];
+    int               emitted{-1};
+    audio::LoopHandle hiss;
+    float             sparks{}, smoke{}, flames{};
 };
 
 struct State
@@ -74,10 +74,7 @@ void reset()
 {
     for (Prop& p : state.props)
     {
-        if (p.channel)
-        {
-            S_StopSound(audioBase - p.number, 1);
-        }
+        p.hiss.stop(state.loop, audioBase - p.number, 1);
     }
     state = State{};
 }
@@ -99,7 +96,6 @@ Prop& get(int number)
 }
 
 // Use the dry crackling loop already warmed by burnfx::prepare, pitched up to a hiss.
-// A stolen channel no longer belongs to us. Only move it while it still plays this prop's sound.
 void hiss(Prop& p, const glm::vec3& at)
 {
     if (!state.loop)
@@ -110,11 +106,7 @@ void hiss(Prop& p, const glm::vec3& at)
             return;
         }
     }
-    const int   ent  = audioBase - p.number;
-    const float o[3] = {at.x, at.y, at.z};
-    S_MixJoin();
-    audio::LoopHandle h{p.channel};
-    p.channel = h.drive(state.loop, ent, 1, 0.5f, 1.8f, 1.65f, o, false);
+    p.hiss.drive(state.loop, audioBase - p.number, 1, 0.5f, 1.8f, 1.65f, at);
 }
 
 void burn(Prop& p, const glm::vec3& tip, float dt, float scale, float pulse, bool caught)
@@ -500,10 +492,9 @@ void endFrame()
     for (za::SizeT i = state.props.size(); i > 0; --i)
     {
         Prop& p = state.props[i - 1];
-        if (p.channel && p.emitted != host_framecount)
+        if (p.emitted != host_framecount)
         {
-            S_StopSound(audioBase - p.number, 1);
-            p.channel = nullptr;
+            p.hiss.stop(state.loop, audioBase - p.number, 1);
         }
         bool seen = false;
         for (const Cord& c : p.seats)

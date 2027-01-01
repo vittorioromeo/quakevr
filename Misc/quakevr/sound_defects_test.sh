@@ -41,8 +41,8 @@ run_mix() {
     DRILL="$DRILL;echo sound_defects: taken;vr_test_give_wid 31;impulse 149;wait60;vr_snd_loops playing vr/drill/;snd_mixstats reset"
     # (viewsize 130: the screenshot's own picture, drawn in the frame that leaves the game)
     local LEFT="map e1m1;wait150;notarget;god;$GIVE;+attack;wait300;vr_snd_loops playing vr/drill/;viewsize 130;wait10;screenshot;disconnect;wait40;vr_snd_loops playing vr/drill/;viewsize 100"
-    game mix 1 "map e1m1;wait150;notarget;god;snd_mixstats reset;wait400;echo sound_defects: play;snd_mixstats reset;$DRILL;menu_vr;wait400;echo sound_defects: menu;snd_mixstats;togglemenu;wait20;vr_snd_stall_test;$LEFT" \
-        -RealTime -ExtraArgs "-nomapindex -noaddons" -Filter "$LOG|^snd_mixstats|^  joined|vr_snd_stall_test|^vr_snd_loops"
+    game mix 1 "map e1m1;wait150;notarget;god;snd_mixstats reset;wait400;echo sound_defects: play;snd_mixstats reset;$DRILL;menu_vr;wait400;echo sound_defects: menu;snd_mixstats;togglemenu;wait20;vr_snd_stall_test;vr_snd_mixcheck_test;$LEFT" \
+        -RealTime -ExtraArgs "-nomapindex -noaddons" -Filter "$LOG|^snd_mixstats|^  joined|vr_snd_stall_test|^vr_snd_loops|^vr_snd_mixcheck_test"
 }
 run_level() {
     game level 2 "map start;wait60;notarget;vr_soundmix_test;vr_waitprint 20000 passed,;wait2" -RealTime \
@@ -116,6 +116,7 @@ if wanted mix; then
     check $([ "${again:-0}" -gt 0 ] && [ "${left%% *}" = 0 ] && echo 1 || echo 0) \
         "mix: and don't start again as the game is left (${again:-?}, then ${left:-?})"
     check $(yes has mix "vr_snd_stall_test: 2 passed, 0 failed") "mix: nothing left in the ring to repeat after a long frame"
+    check $(yes has mix "vr_snd_mixcheck_test: [0-9]+ passed, 0 failed") "mix: a loop starts, changes and stops without waiting for it"
     ended mix
 fi
 if wanted level; then

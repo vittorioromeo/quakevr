@@ -41,10 +41,6 @@ void prepare();
 // Once a local player's view a frame, after its weapons are placed (vr_view.cpp, beside drill::viewFrame).
 void step(const WorldStep& world); // the frame's, before the seats': a drill nobody drove last time falls silent
 void frame(const SeatStep& own);
-// ... and what they ask for set on the sound channels, once the frame's mix is done (VR_LoopSounds). The mix is posted
-// before the screen is drawn, so what is set here is heard in the next one, as it was when frame() set it itself: that
-// waited for the mix in every frame with a drill running (1.5 ms a frame in ad_tears on a Quest 3, 12 at the worst).
-void soundFrame();
 
 // How hard the wall loads player entity `ent`'s drill in `hand` (0 free .. 1 pushed deep: the motor bogs down with it).
 [[nodiscard]] float loadOf(int ent, int hand);

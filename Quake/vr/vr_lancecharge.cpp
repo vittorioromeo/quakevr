@@ -70,18 +70,18 @@ const glm::vec3  paleViolet{0.88f, 0.75f, 1.f};
 // One player's charge in one hand.
 struct Charge
 {
-    bool        charging{false};
-    double      start{-1.0};  // cl.time it began
-    float       seconds{1.f}; // to full (the server's vr_dw_lance_charge)
-    float       level{0.f};   // drawn: 0 .. 1
-    float       fade{0.25f};  // s from full to none once let go
-    float       owed{0.f};    // sparks owed (a fraction carried to the next frame)
-    double      last{-1.0};   // the frame last drawn
-    channel_t*  ch{nullptr};
-    bool        logFired{false}; // vr_debug_gunfx: where it fired from to print (its bolt's start: boltStart)
-    double      fired{-1.0};     // cl.time it last fired (yours: shake's)
-    ClientStamp buzzed;          // yours: the charge's last buzz
-    double      lost{-1.0};      // cl.time its Lance was first found nowhere (-1: drawn)
+    bool              charging{false};
+    double            start{-1.0};     // cl.time it began
+    float             seconds{1.f};    // to full (the server's vr_dw_lance_charge)
+    float             level{0.f};      // drawn: 0 .. 1
+    float             fade{0.25f};     // s from full to none once let go
+    float             owed{0.f};       // sparks owed (a fraction carried to the next frame)
+    double            last{-1.0};      // the frame last drawn
+    audio::LoopHandle voice;           // its hum
+    bool              logFired{false}; // vr_debug_gunfx: where it fired from to print (its bolt's start: boltStart)
+    double            fired{-1.0};     // cl.time it last fired (yours: shake's)
+    ClientStamp       buzzed;          // yours: the charge's last buzz
+    double            lost{-1.0};      // cl.time its Lance was first found nowhere (-1: drawn)
 };
 
 // An armed humanoid's Lance charging: its prop's.
@@ -289,9 +289,7 @@ struct LancechargeState
 
 void stopHum(Charge& c, int ent, int hand)
 {
-    audio::LoopHandle h{c.ch};
-    h.stop(shared.hum, ent, humChannel + hand);
-    c.ch = nullptr;
+    c.voice.stop(shared.hum, ent, humChannel + hand);
 }
 
 // The hum at `at`, following the charge drawn (`k` eased).
@@ -304,10 +302,7 @@ void hum(Charge& c, int ent, int hand, const glm::vec3& at, float k)
         return;
     }
     const float pitch = humPitchLow + (humPitchHigh - humPitchLow) * k;
-    const float o[3]  = {at.x, at.y, at.z};
-    S_MixJoin();
-    audio::LoopHandle h{c.ch};
-    c.ch = h.drive(shared.hum, ent, humChannel + hand, volume, 1.f, pitch, o);
+    c.voice.drive(shared.hum, ent, humChannel + hand, volume, 1.f, pitch, at);
 }
 
 // Sparks gathering into the tip `at` (`sparks`), the light there (`k` the charge eased, `full` charged and held).
@@ -445,8 +440,7 @@ void parse()
         // channel clear for the original lightning hit. The hum last tracked the tip, even on a stuck Lance.
         if (shared.release && p < cl.num_entities)
         {
-            S_MixJoin();
-            const channel_t* ch = audio::LoopHandle{c.ch}.active(shared.hum, p, humChannel + hand);
+            const channel_t* ch = c.voice.playing(shared.hum, p, humChannel + hand);
             if (ch || cl_entities[p].model || p == cl.viewentity)
             {
                 vec3_t at;
@@ -501,7 +495,7 @@ void shake(int hand, float& kick, float& sideways)
 template <typename Drawn>
 static void chargeFrame(Charge& c, int p, int hand, const Drawn& drawn)
 {
-    if (!c.charging && c.level <= 0.f && !c.ch)
+    if (!c.charging && c.level <= 0.f && !c.voice.on)
     {
         c.last = -1.0;
         return;
@@ -620,7 +614,7 @@ void frame(const view::ViewEntity (&own)[2])
             debugPrint("let go short", q.ent, HAND_MAIN, c);
         }
         chargeFrame(c, q.ent, HAND_MAIN, [&] { return on ? propLance(q.ent) : nullptr; });
-        if (!c.charging && c.level <= 0.f && !c.ch && (since > propKept || since < 0.0))
+        if (!c.charging && c.level <= 0.f && !c.voice.on && (since > propKept || since < 0.0))
         {
             q = PropCharge{};
         }

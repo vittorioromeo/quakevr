@@ -39,6 +39,8 @@ static void S_RunDeferred (void)
 			CL_SeatSet (d->seat);
 		if (d->kind == SND_DEFER_MOVE)
 			S_MoveEntityChannels (d->entnum, d->origin);
+		else if (d->kind == SND_DEFER_LOOP)
+			S_SetLoopChannel (d->entnum, d->entchannel, d->sfx, d->origin, d->fvol, d->attenuation, d->pitch);
 		else
 			S_StartChannel (d->entnum, d->entchannel, d->sfx, d->origin, d->fvol, d->attenuation, d->pitch);
 	}
@@ -65,4 +67,39 @@ void S_MoveEntitySounds (int entnum, const vec3_t origin)
 		return;
 	S_MixJoin ();
 	S_MoveEntityChannels (entnum, origin);
+}
+
+// QVR: S_SetLoop's channel (the mix joined): found by its sound, entity and channel, as another sound may have taken it
+static void S_SetLoopChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch)
+{
+	int i;
+	for (i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+	{
+		channel_t *ch = &snd_channels[i];
+		if (ch->sfx != sfx || ch->entnum != entnum || ch->entchannel != entchannel)
+			continue;
+		if (fvol <= 0.f)
+			ch->sfx = NULL;
+		else
+		{
+			ch->master_vol = (int) (q_min (fvol, 1.f) * 255.f);
+			ch->pitch = pitch;
+			ch->resampled = 1; // (its end reckoned again at the new rate: snd_mix.c)
+			VectorCopy (origin, ch->origin);
+		}
+		return;
+	}
+	if (fvol > 0.f)
+		S_StartSoundPitch (entnum, entchannel, sfx, origin, q_min (fvol, 1.f), attenuation, pitch);
+}
+
+// QVR: a looping sound on a channel of its own started at this volume, rate and place, brought to them, or ended (fvol 0):
+// each frame it plays, from the view's set-up, so queued while the mix runs (snd_deferstarts). A drill's five waited for
+// the whole mix in every frame: 1.5 ms of each in ad_tears on a Quest 3, 12 at the worst.
+void S_SetLoop (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch)
+{
+	if (!sfx || S_Defer (SND_DEFER_LOOP, entnum, entchannel, sfx, origin, fvol, attenuation, pitch))
+		return;
+	S_MixJoin ();
+	S_SetLoopChannel (entnum, entchannel, sfx, origin, fvol, attenuation, pitch);
 }

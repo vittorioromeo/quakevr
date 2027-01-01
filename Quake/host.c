@@ -1071,8 +1071,7 @@ static void Host_SendPrespawn (void)
 // QVR END
 
 #ifndef QVR_DEDICATED
-// QVR: the weather's sounds, the music, the drill's loops and the channels for the picture just drawn. Joins the pool's
-// mix (S_MixKick).
+// QVR: the weather's sounds, the music and the channels for the picture just drawn. Joins the pool's mix (S_MixKick).
 static qboolean Host_InGame (void)
 {
 	return cls.signon == SIGNONS;
@@ -1082,7 +1081,6 @@ static void Host_UpdateSound (void)
 {
 	VR_WeatherSounds ();
 	BGM_Update (); // adds music raw samples and/or advances midi driver
-	VR_LoopSounds ();
 	if (Host_InGame ())
 		S_Update (r_origin, vpn, vright, vup);
 	else
