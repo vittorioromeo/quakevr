@@ -95,10 +95,11 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_xray", 1, true},
     {"vr_hum_look", 1, true},
     {"vr_wp_state", 1, true},
-    {"vr_stick_kind", 1, true},   // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
-    {"vr_rigseq", 1, true, true}, // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
-    {"vr_climb_ladder", 1, true}, // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
-    {"handtouch", 1, true, true}, // what a hand's touch does something to: each flatscreen player's button search
+    {"vr_stick_kind", 1, true},    // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
+    {"vr_rigseq", 1, true, true},  // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
+    {"vr_climb_ladder", 1, true},  // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
+    {"vr_monster_avoid", 1, true}, // the hurting fields: every monster's step asks for them (vr_hull.cpp)
+    {"handtouch", 1, true, true},  // what a hand's touch does something to: each flatscreen player's button search
     {"effects", EF_MUZZLEFLASH}, // the flashes, a tick long: SV_CleanupEnts (the engine's own stores report themselves)
     {"vr_blocksight", 1, true},  // fixed sight blockers among the crates and explosive boxes (vr_crates.cpp)
     {"vr_rigid", 1, true},       // the rigid props: Box3D's hulls made ahead (prebuildPropHulls; the engine's as well)

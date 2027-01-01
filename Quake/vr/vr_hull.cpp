@@ -33,6 +33,7 @@
 #include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_posture_queries.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_profile.h"
@@ -7465,8 +7466,7 @@ extern "C" int VR_HullFootprint(edict_t* ent, float* absmins, float* absmaxs)
 namespace
 {
 // How near a monster steps to a hurting field (QC .vr_monster_avoid: a togglewall that hurts), in units between boxes.
-static constexpr float fieldKeepOff   = 12.f;
-static constexpr int   fieldListSpace = 64;
+static constexpr float fieldKeepOff = 12.f;
 
 // The largest of the per-axis gaps between box [amin, amax] and edict e's box (0 overlapping on every axis).
 [[nodiscard]] float boxGap(const vec3_t amin, const vec3_t amax, const edict_t* e)
@@ -7508,18 +7508,10 @@ extern "C" int VR_MonsterAvoidsField(edict_t* ent, const float* from, const floa
     {
         return 0;
     }
-    vec3_t lo, hi;
-    for (int i = 0; i < 3; i++)
+    // (the map's hurting fields themselves, a few at most: one switched off is SOLID_NOT)
+    for (int n = qvr::edictindex::nextNonzero(0, ofs); n > 0; n = qvr::edictindex::nextNonzero(n, ofs))
     {
-        lo[i] = to[i] + ent->v.mins[i] - fieldKeepOff;
-        hi[i] = to[i] + ent->v.maxs[i] + fieldKeepOff;
-    }
-    edict_t* list[fieldListSpace];
-    int      count = 0;
-    SV_AreaEdicts(lo, hi, list, &count, fieldListSpace);
-    for (int k = 0; k < count; k++)
-    {
-        edict_t* e = list[k];
+        edict_t* e = EDICT_NUM(n);
         if (e == ent || e->free || static_cast<int>(e->v.solid) == SOLID_NOT || qvr::progs::fieldFloat(e, ofs) <= 0.f)
         {
             continue;
