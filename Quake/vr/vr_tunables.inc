@@ -1393,7 +1393,7 @@ QVR_TUNABLE(vr_foeai_crouch_depth, "0.42", SLIDER, "Crouch: How Deep", 0.1f, 0.7
 QVR_TUNABLE(vr_foeai_crouch_time, "0.36", SLIDER, "Crouch: Time Down and Up", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to go down on its knee, and to get up (vr_foeai_crouch_time).")
 QVR_TUNABLE(vr_foeai_lean_time, "0.3", SLIDER, "Lean: Time Out and Back", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to lean out of its cover, and back (vr_foeai_lean_time).")
 QVR_TUNABLE(vr_foeai_lunge_time, "0.16", SLIDER, "Lunge: Time to Its Stride", 0.05f, 0.6f, 0.01f, "%.2f s", 0.02f, 2.0f, "How long it takes to get into the long stride of a lunge, and out of it (vr_foeai_lunge_time).")
-QVR_TUNABLE(vr_foeai_roll_time, "0.72", SLIDER, "Roll: Time", 0.3f, 1.5f, 0.02f, "%.2f s", 0.2f, 3.0f, "How long a dodging roll takes, from its feet to its feet (vr_foeai_roll_time).")
+QVR_TUNABLE(vr_foeai_roll_time, "0.78", SLIDER, "Roll: Time", 0.3f, 1.5f, 0.02f, "%.2f s", 0.2f, 3.0f, "How long a dodging roll takes, from its feet to its feet (vr_foeai_roll_time).")
 
 // Combat > Foe Tactics - Crouch
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Crouch")

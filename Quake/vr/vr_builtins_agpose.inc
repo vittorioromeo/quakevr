@@ -2438,6 +2438,14 @@ agstance::Stance agStanceSend(edict_t* g, edict_t* p, edict_t* pL, bool taking)
     {
         s.roll    = za::clamp((now - at) / takes, 0.004f, 1.f);
         s.rollYaw = za::remainder(AF(g, vr_fa_roll_yaw) - g->v.angles[1], 360.f);
+        // (the roll's own shape, kept in what the parts are followed from: it gets up from its crouch after it at their rates)
+        const agstance::RollShape r = agstance::rollShape(s.roll);
+        AF(g, vr_fa_crouch_n) = za::max(AF(g, vr_fa_crouch_n) - dt / 0.12f, r.crouch); // (out of a crouch: at once)
+        AF(g, vr_fa_tuck_n)   = r.tuck;
+        pitch                 = r.pitch;
+        s.crouch              = eased(AF(g, vr_fa_crouch_n));
+        s.tuck                = eased(r.tuck);
+        s.pitch               = pitch;
     }
     if (taking || !s.any())
     {

@@ -1000,15 +1000,22 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     }
     if (stanced && s.stance.roll > 0.f)
     {
-        // Its roll: all of it turned over, its legs and its weapons with it.
-        int hips = spec.chest;
-        while (hips >= 0 && rig->bones[hips].parent >= 0)
+        // Its roll: its head bent, its weapon held up along its chest, then all of it turned over.
+        const agstance::RollShape shape = agstance::rollShape(s.stance.roll);
+        if (rig->head >= 0)
         {
-            hips = rig->bones[hips].parent;
+            const glm::vec3 neck = rigpose::apply(posed[rig->head], rig->bones[rig->head].pivot);
+            layOnChest(*rig, rig->head, agstance::about(agstance::tip(shape.nod, 0.f), neck), posed);
         }
-        const glm::vec3      middle = rigpose::apply(posed[za::max(hips, 0)], sizes.pelvis) +
-                                      glm::vec3{0.f, 0.f, agstance::rollMiddle * sizes.hips};
-        const rigpose::Rigid over   = agstance::tumbleOf(s.stance, sizes, middle);
+        const glm::quat held = agstance::rollWeapon(s.stance, shape);
+        for (int side = 0; side < 2; side++)
+        {
+            t.weapon[side].rot = held * t.weapon[side].rot;
+        }
+        float           yawDeg = 0.f;
+        const glm::vec3 origin = drawnOrigin(e, &yawDeg);
+        const float     scale  = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
+        const rigpose::Rigid over = aglegs::rollOver(e, *rig, spec.kind, spec.upper, posed, s.stance, sizes, origin, yawDeg, scale);
         for (int i = 0; i < rig->numBones; i++)
         {
             posed[i] = composeRigid(over, posed[i]);
@@ -1018,7 +1025,6 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             t.weapon[side] = composeRigid(over, t.weapon[side]);
             t.pole[side]   = over.rot * t.pole[side];
         }
-        aglegs::tumble(e, over);
     }
     posestudio::adjust(s.ent, t); // (the Pose Studio's drag: a weapon held at the controller)
     if (layerArms)
