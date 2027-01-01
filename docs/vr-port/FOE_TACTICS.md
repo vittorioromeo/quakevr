@@ -14,7 +14,6 @@ Their numbers are tunables, Tunables > Combat > Foe Tactics.
 | Blades: the lunge, the weave, the strike in passing, the jump slash | `vr_foeai_melee.cpp` |
 | The ogre's charge | `vr_foeai_charge.cpp` |
 | Fiends up a wall to you | `vr_foeai_climb.cpp`, `decls/vr_foeai_climb.h` |
-
 | The shambler through a wall | `vr_foeai_breach.cpp` |
 | The stance's turns, shared by server and client | `Quake/vr/vr_agstance.hpp` |
 | The stance's legs | `vr_aglegs.cpp` (`poseStance`), laid on the drawn rig by `legsOnRig` (`vr_rig2_game.cpp`) |

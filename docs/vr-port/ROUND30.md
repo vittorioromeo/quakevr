@@ -850,6 +850,20 @@ memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The 
   gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
   another way. Before anybody wakes, ad_sepulcher has the same entities.
 
+## Foe tactics: the crouch, the blades, the dodges
+
+What monsters do beside walking up to you and attacking: eight new habits, this section's three and the five below. Combat > Foe Tactics
+turns each on or off, `vr_foeai` is how often they use them (0: they fight as they used to). How each works: `FOE_TACTICS.md`.
+
+- **The crouch** (`vr_foeai_crouch`): armed humanoids with shells, nails or cells go down on one knee in the open, a smaller target and 30
+  percent more accurate. Never ogres. Test 319, scene `foe_crouch`.
+- **The blades** (`vr_foeai_lunge`, `_weave`, `_runby`, `_leap`): those with a melee weapon strike on the move. They weave on the way in, lunge
+  the last stretch, run past you with a slash, or jump at you with the weapon overhead. Once one has gone off it turns no more: step out of its line.
+  Never ogres, no chainsaws. Test 322, scenes `foe_lunge`, `foe_runby`, `foe_leap`, `foe_weave`.
+- **The dodges** (`vr_foeai_evade`): they roll off a grenade or run clear of it, and roll or lunge out of a rocket's way. Ogres take one heavy
+  step back, only off a blast that would hurt them badly, and not again for 8 seconds. Test 320, scenes `foe_evade`, `foe_evade_ogres`.
+- The stance (kneeling, leaning, rolling) is worked out by the engine on the drawn body, so shots meet what you see. Not in use, it costs nothing.
+
 ## Fiends climb walls to get to you (foeclimb)
 
 A ledge no longer saves you from fiends (e1m2's last room: its balcony). One with no way to you on foot runs to the wall
@@ -861,6 +875,7 @@ there and strikes at you.
 - `Quake/game/vr_foeai_climb.cpp`, one line in `VR_NAV_Step` (`vr_ai_props.cpp`). How it works: FOE_TACTICS.md.
 - `vr_agcam_ent` now takes any entity's number, not only an armed humanoid's.
 - Test `vr_agrunt_test 323` (e1m2), scenes `foe_climb` and `foe_climb_e1m2`.
+
 ## Foe tactics: ogres charge (foecharge)
 
 Armed ogres with a melee weapon (their chainsaw above all) now charge you from 170 to 500 units: a short lean back with the weapon up and a
@@ -869,6 +884,7 @@ parry or a wall stops it and it reels. Monsters in its way are shoved aside, pro
 
 - `vr_foeai_charge.cpp`, its numbers Tunables > Combat > Foe Tactics - Charge; `VR_FA_Level` can look through monsters and props.
 - Test 325 `ogrecharge`, scene `foe_charge`, notes in `FOE_TACTICS.md`.
+
 ## Foe tactics: cover
 
 Armed humanoids with a gun of shells, nails or cells (never ogres) fight from cover (`vr_foeai_cover`, `vr_foeai_cover_reload`; Combat > Foe Tactics).
@@ -879,6 +895,7 @@ Armed humanoids with a gun of shells, nails or cells (never ogres) fight from co
 - **An empty gun is loaded behind cover**, or on one knee where they stand when there is none and you are far enough off.
 - Their eyes go out with their lean, so they see you round the edge (`vr_foeai.cpp`, `FollowEyes`).
 - `Quake/game/vr_foeai_cover.cpp`, test 321 (`vr_foeai_cover_test.cpp`), scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`; how it searches: FOE_TACTICS.md.
+
 ## Foe tactics: a shambler with no way to you breaks a wall
 
 A shambler that hunts you and can't get to you on foot walks to a thin wall between you, roars and smashes it in three or four blows,
