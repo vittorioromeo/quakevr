@@ -315,6 +315,7 @@ qsocket_t *NET_NewQSocket (void);
 void NET_FreeQSocket(qsocket_t *);
 double SetNetTime(void);
 void NET_InitMessages(void); // QVR: shared transport in net_transport.c
+unsigned int NET_Random (unsigned int count); // QVR: 32 random bits no other host can predict (net_transport.c)
 
 
 #define HOSTCACHESIZE	32 // QVR: (B13) 8 before: the server browser's favourites and recent servers too

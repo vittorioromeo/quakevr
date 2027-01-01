@@ -1,28 +1,12 @@
-// QVR: the random source, the shared server socket and its queues, the room service and the NAT simulator (DgrmRandom, ReadShared, Room*, NatShim).
+// QVR: DgrmRandom, the shared server socket and its queues, the room service and the NAT simulator (ReadShared, Room*, NatShim).
 // Moved as it was out of net_dgrm.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-// QVR: (review 2026-11-18, finding 2) 32 random bits no other host can predict (a connection's first sequences, a room
-// request's nonce): the system's random source, with the clock and a counter mixed in (a failed call still differs)
-static unsigned int	dgrmRandomCount; // seat-shared: the process's one random source (was a function-local static)
+// QVR: NET_Random (net_transport.c) with a count of its calls here
+static unsigned int	dgrmRandomCount; // seat-shared: the process's calls of DgrmRandom (was a function-local static)
 static unsigned int DgrmRandom (void)
 {
-	unsigned int	r = 0;
-	unsigned long long	x;
-
-#if defined(_WIN32)
-	SystemFunction036 (&r, sizeof (r));
-#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
-	r = arc4random ();
-#else
-	if (getentropy (&r, sizeof (r)) != 0)
-		r = 0;
-#endif
-	x = (unsigned long long) (Sys_DoubleTime () * 1e9) ^ ((unsigned long long) ++dgrmRandomCount << 32) ^ r; // (splitmix64)
-	x += 0x9E3779B97F4A7C15ull;
-	x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
-	x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
-	return r ^ (unsigned int) (x ^ (x >> 31));
+	return NET_Random (++dgrmRandomCount);
 }
 
 // QVR: (B23) one server socket for every client (docs/vr-port/archive/MP_DESIGN.md "NAT traversal", step 1). NetQuake's server
