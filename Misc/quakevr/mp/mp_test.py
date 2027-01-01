@@ -236,13 +236,12 @@ Tests:
              backlog, his held commands); then his rejoin with his link up silent 6 s from his connect (a slow load).
     overflow_coop  (mpoverflow, not in the suite) coop e1m1 -> e1m3 with B's link up silent 8 s from the
              changelevel (a Quest's slow load): the host's backlog for him and his reliable bytes by kind.
-    shoot    (mpfast) real shots in a dedicated coop game, A and B flat-screen: B breaks a crate (the server's break,
-             both clients hear it and draw its planks), B kills a grunt (the server's damage and death, both clients'
-             kill counts, its death heard by both), A's rocket gibs one (gibs drawn and heard by both), A hurts B (B's
-             own health the server's, his pain heard by both) and kills him (B's client dead, heard by both).
+    shoot    Real shotgun hits on a dedicated co-op server. B kills a grunt, A breaks a crate and shoots B.
+             Hosts with death rules exercise normal and gib-strength shots under immediate respawn, incapacitation
+             and spectating. Older hosts check the original wait-for-input death.
              shoot_lag: the same with B 150 ms behind each way, give or take 20 (--jitter N: N; mpjitter: the sounds
              of a datagram overtaken on the way still played).
-    smoke    (mpfast) the ship-time subset, under a minute: netsafe, coop, shoot, shoot_lag (SMOKE).
+    smoke    (mpfast) the ship-time subset: netsafe, coop, shoot, shoot_lag (SMOKE).
     doorloop (doorloop, not in the suite) a remote client with his sound on: loops started and ended in bursts, and the
              yard's door taken off while it opens: he plays no loop after (vr_snd_loops client).
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
@@ -10126,9 +10125,7 @@ def hitflinch(s):
 # both clients. Both players flat-screen (their shots go where they look: setpos's pitch and yaw).
 SHOOT_GAP = 64.0          # A this far west of B, both facing north (out of each other's line of fire)
 SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108) this far ahead of A
-# (level shots only: a setpos pitch reaches a remote client's own aim a round trip late, and under B's lag his
-# shots still went level)
-SHOOT_GRUNT_DIST = 128.0  # B's grunt (vr_test_spawn 0) this far ahead of him
+SHOOT_GRUNT_DIST = 80.0   # keep the pellet spread on the grunt's torso
 SHOOT_FACE_DIST = 128.0   # B this far north of A, facing him, for A's shots at him
 SHOOT_NEAR = 400.0        # the clients' vr_mp_near radius round the shooter: everything ahead of him
 SHOOT_LAG = 150.0         # mp_shoot_lag: B's added delay each way, ms ...
@@ -10208,13 +10205,131 @@ def seen_by_both(s, a, b, ent, label, kind, names, seconds):
                 bool(got), ", ".join(got) or "none of them")
 
 
+def shoot_death_modes(srv):
+    """The original co-op host waits for a button. Only newer hosts have selectable death rules."""
+    mark = srv.mark()
+    srv.cmd("vr_mp_death_mode; echo mp_death_rules_done")
+    end, _ = srv.wait(r"^mp_death_rules_done", 10, mark, "server death rules")
+    for line in srv.lines[mark:end]:
+        if line.startswith('"vr_mp_death_mode" is "'):
+            return True
+        if line.strip() == "no cvars/commands contain 'vr_mp_death_mode'":
+            return False
+    raise StepFailed("Could not determine the server's co-op death rules")
+
+
+def shoot_health(s, srv, b, eb, expected, label, spawned_from=None):
+    """Wait for a specific server state and the connected victim's matching snapshot, never a missing stat."""
+    deadline = time.monotonic() + 6
+    while True:
+        rows = status(srv)
+        slot = next((fields(l) for l in rows if l.startswith("mp_client: slot=%d " % (eb - 1))), {})
+        client = status(b)
+        view = fields(next((l for l in client if l.startswith("mp_status:")), ""))
+        health = slot.get("inv", "").split(",")[0]
+        ok = (slot.get("spawned") == "1" and view.get("connected") == "1" and view.get("self") == str(eb)
+              and health == view.get("health") == str(expected))
+        detail = "server %s, B %s" % (health, view.get("health"))
+        if spawned_from is not None:
+            at = org_of(rows, "mp_client", "slot", eb - 1)
+            own = org_of(client, "mp_player", "ent", eb)
+            ok = ok and at and own and dist(at, own) <= 1 and dist(at, spawned_from) > 32
+            detail += ", origins %s / %s" % (at, own)
+        if ok or time.monotonic() >= deadline:
+            if not s.check(label + " (%d HP)" % expected, bool(ok), detail):
+                raise StepFailed(label + ": state never converged")
+            return
+
+
+def shoot_report_until(s, client, command, pattern, ready, label):
+    """Wait for a positive report. A missing teammate row cannot prove that a marker cleared."""
+    deadline = time.monotonic() + 6
+    while True:
+        mark = client.mark()
+        client.cmd(command + "; echo mp_shoot_report_done")
+        end, _ = client.wait(r"^mp_shoot_report_done", 10, mark, label)
+        lines = [l.strip() for l in client.lines[mark:end] if re.match(pattern, l)]
+        found = next((line for line in lines if ready(line)), None)
+        if found or time.monotonic() >= deadline:
+            s.check(label, found is not None, found or (lines[-1] if lines else "no matching report"))
+            return
+
+
+def shoot_deaths(s, srv, a, b, ea, eb, at_a, php, wait_s):
+    """Each shot hits a known living target. Incapacitation must intercept even gib-strength damage."""
+    target = (at_a[0], at_a[1] + SHOOT_FACE_DIST, at_a[2])
+    a.cmd("vr_coop_markers 1")
+    b.cmd("vr_death_view 0")
+    for gib in (False, True):
+        if gib:
+            # Spectate lasts for the map. Start the overkill cases with both players back in play.
+            ma, mb = a.mark(), b.mark()
+            srv.cmd("changelevel e1m1")
+            for c, mark in ((a, ma), (b, mb)):
+                c.wait(r"mp_event: .*joined map=e1m1", 60, mark, "return from spectating")
+        # Six pellets at 5 cannot gib a 1 HP target. At 60 even a single pellet must gib.
+        srv.cmd("vr_positional_damage 0; vr_dmg_shotgun %d; vr_mp_spawn_health 87; vr_mp_downed_ragdoll 0" %
+                (60 if gib else 5))
+        for mode, name in enumerate(("immediate", "incapacitation", "spectate")):
+            label = "%s %s" % (name, "overkill" if gib else "normal")
+            srv.cmd("vr_mp_death_mode %d" % mode)
+            if int(cvar_value(srv, "vr_mp_death_mode")) != mode:
+                raise StepFailed(label + ": host did not select the requested rule")
+            put_at(srv, b, eb, target, 270)
+            put_at(srv, a, ea, at_a, 90)
+            a.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))
+            if weapon_until(s, srv, ea, SHOOT_WID_SHOTGUN)[-1] != SHOOT_WID_SHOTGUN:
+                raise StepFailed(label + ": A did not equip the shotgun")
+            b.cmd("give h 1")
+            shoot_health(s, srv, b, eb, 1, label + ": alive before shot")
+            mark = srv.mark()
+            hit = shoot_until(srv, a, php, lambda l: True, label)
+            if not hit:
+                raise StepFailed(label + ": no hit on B")
+            damage, left = map(float, re.search(php, hit).groups())
+            # PlayerDie gibs below -40 HP. A downed player reports zero instead of the raw result.
+            s.check(label + ": lethal shotgun hit in the requested damage range",
+                    damage >= 1 and left <= 0 and (1 - damage < -40) == gib, hit)
+            gibbed = srv.find(r"^gibbed: player ", mark) is not None
+            s.check(label + ": gib only on unprotected overkill", gibbed == (gib and mode != 1), "gibbed=%s" % gibbed)
+            sync_wait(srv, wait_s)
+            if mode != 1:
+                sounds = ("player/gib", "player/udeath") if gib else ("player/death",)
+                # Nearby gibs also make player/udeath sounds. Only B's own voice channel counts.
+                for c in (a, b):
+                    shoot_report_until(s, c, "vr_mp_near %d %g %g" % (eb, SHOOT_NEAR, wait_s + 0.6),
+                                       r"mp_near_snd: name=\S+ ent=%d chan=2 " % eb,
+                                       lambda line: fields(line)["name"].startswith(sounds),
+                                       label + ": " + c.name + " heard B die")
+            if mode == 0:
+                # A gib can respawn before even one dead snapshot reaches B. Require the new life instead.
+                shoot_health(s, srv, b, eb, 87, label + ": automatic respawn", spawned_from=target)
+            elif mode == 1:
+                shoot_health(s, srv, b, eb, 0, label + ": down")
+                marker = r"coopmarkers:   slot %d " % eb
+                shoot_report_until(s, a, "vr_coop_markers_report", marker, lambda l: "+ REVIVE" in l,
+                                   label + ": revive marker visible")
+                put_at(srv, a, ea, (target[0], target[1] - 48, target[2]), 90, pitch=30)
+                a.cmd("+flatcrouch")
+                try:
+                    shoot_health(s, srv, b, eb, 15, label + ": revived by A")
+                finally:
+                    a.cmd("-flatcrouch")
+                shoot_report_until(s, a, "vr_coop_markers_report", marker, lambda l: "+ REVIVE" not in l,
+                                   label + ": revive marker cleared")
+            else:
+                shoot_report_until(s, b, "vr_fallencam_status", r"fallencam: seat",
+                                   lambda l: "camera %d " % (ea + 1) in l, label + ": B watches A")
+                shoot_health(s, srv, b, eb, int(left), label + ": B remains dead")
+
+
 def shoot(s, lag=0.0, jitter=0.0):
     """(mpfast, his 2026-12-10 ask: "two players entering a networked game, shooting something, and verifying that the
     shot is correctly registered by both clients") A dedicated coop server on e1m1, A and B flat-screen (B through the
     proxy: `lag`, `jitter` each way). B kills a grunt both draw (the server's damage lines, its death; both clients'
     kill counts up, both hear its death; the gibs his hits burst from it drawn and heard by both); A breaks a large crate
     with his shotgun (the server's "crate breaks", both clients hear it and draw its planks); A shoots B (the server's damage, B's own
-    health stat the server's, A hears B's pain), then kills him (B's client dead, both hear it)."""
+    health stat the server's, A hears B's pain), then tests the host's death rules."""
     s.client_sound = True  # (vr_mp_near's sounds: each client's own, through SDL's dummy driver)
     # (nomonsters: e1m1's own monsters left out: its dog ran in among the shots)
     srv, a, b, ea, eb = join(s, flat="AB", lag=lag, jitter=jitter, srv_first="nomonsters 1; vr_mp_friendly_fire 1")
@@ -10232,7 +10347,8 @@ def shoot(s, lag=0.0, jitter=0.0):
     wait_s = 0.5 + 2 * (lag + jitter) / 1000.0  # (game seconds for an event to reach B and his answers to come back)
     ago = 3.0 + 2 * (lag + jitter) / 1000.0     # (vr_mp_near's window: the event, then the server's frames to see it)
     at_a = (OPEN_SPOT[0] - SHOOT_GAP, OPEN_SPOT[1], OPEN_SPOT[2])
-    put_at(srv, b, eb, OPEN_SPOT, 90)  # (first: off the coop start by at_a, where he may stand)
+    # Aim at the torso. Level shots can graze the head or trigger a head burst during the death sound check.
+    put_at(srv, b, eb, OPEN_SPOT, 90, pitch=14)
     put_at(srv, a, ea, at_a, 90)
 
     # (1) a monster: B's shotgun kills a grunt, on a clear floor (first: a crate's planks lying where it is made kept
@@ -10298,13 +10414,17 @@ def shoot(s, lag=0.0, jitter=0.0):
     s.check("player: B's own client has the server's health for him (%d)" % left, own == left, "B's client: %s" % own)
     sync_wait(srv, wait_s)
     seen_by_both(s, a, b, eb, "player", "sound", ("player/pain",), ago)
-    face = lambda: put_at(srv, b, eb, (at_a[0], at_a[1] + SHOOT_FACE_DIST, at_a[2]), 270)  # (each hit knocks him back)
-    dead = shoot_until(srv, a, php, lambda l: float(re.search(php, l).group(2)) <= 0, "B dead", before=face)
-    s.check("player: A's shots kill B on the server", dead is not None, dead or "B still alive")
-    own = client_stat_until(b, "health", lambda v: v <= 0)
-    s.check("player: B's own client has him dead", own is not None and own <= 0, "B's client: health %s" % own)
-    sync_wait(srv, wait_s)
-    seen_by_both(s, a, b, eb, "player", "sound", ("player/death", "player/udeath", "player/gib"), ago)
+    if shoot_death_modes(srv):
+        shoot_deaths(s, srv, a, b, ea, eb, at_a, php, wait_s)
+    else:
+        s.note("Host has no vr_mp_death_mode, checking legacy co-op death")
+        face = lambda: put_at(srv, b, eb, (at_a[0], at_a[1] + SHOOT_FACE_DIST, at_a[2]), 270)  # (each hit knocks him back)
+        dead = shoot_until(srv, a, php, lambda l: float(re.search(php, l).group(2)) <= 0, "B dead", before=face)
+        s.check("player: A's shots kill B on the server", dead is not None, dead or "B still alive")
+        if dead:
+            shoot_health(s, srv, b, eb, int(float(re.search(php, dead).group(2))), "player: B remains dead")
+        sync_wait(srv, wait_s)
+        seen_by_both(s, a, b, eb, "player", "sound", ("player/death", "player/udeath", "player/gib"), ago)
     srv.cmd("developer 0; vr_debug_shots 0")
     for client in (a, b):
         client.mark()
@@ -19148,7 +19268,7 @@ SUITE = [
 # --profile all (releases, nightly): adspose (screenshots for a person, measurements), fuzz (the corrupting proxy),
 # rejoin_keep, voice_lossy. The default profile is the rest. --only runs the names it gives whatever the profile.
 LONG = {"mp_adspose", "mp_fuzz", "mp_rejoin_keep", "mp_voice_lossy"}
-# `mp_test.py smoke` (mpfast, 2026-12-10): the ship-time subset, under a minute: mp_netsafe (always first), two players
+# `mp_test.py smoke` (mpfast, 2026-12-10): the ship-time subset: mp_netsafe (always first), two players
 # joining, walking and changing level, their shots registered (and with B's lag).
 SMOKE = ["mp_coop", "mp_shoot", "mp_shoot_lag"]
 
