@@ -31,8 +31,8 @@ string(STRIP "${QVR_VERSION}" QVR_VERSION)
 # or every includer of both fails with -Wmacro-redefined (beta8: a configured tree's first build after the bump).
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../../VERSION")
 target_compile_definitions(ironwail PRIVATE "QVR_VERSION=\"${QVR_VERSION}\"")
-# A release build's code (the PC's preset release-dist; the Quest's release APK, Android/build_native.sh
-# with QVR_ANDROID_RELEASE=1): QVR_RELEASE (the tuning constants folded in, no live tuning, no checked sound reads), and
+# A release build's code (the PC's preset release-dist; the Linux packages, Misc/linux/flatpak/build.sh; the Quest's
+# release APK, Android/build_native.sh with QVR_ANDROID_RELEASE=1): QVR_RELEASE (the tuning constants folded in, no live tuning, no checked sound reads), and
 # the version without "-dev" (qvr_buildinfo.cmake: QVR_VERSION_DEV 0). docs/vr-port/ANDROID_RELEASE.md.
 option(QVR_RELEASE "A release build's code: QVR_RELEASE, the version without -dev (OFF: a development build)" OFF)
 if (QVR_RELEASE)

@@ -22,7 +22,13 @@
 # mp_test.py mapcheck's companion files (one folder each for the server and its clients)
 /mapcheck_test/
 /toolsync_test/
-/anims/
+# (the animation studios write here too: only the taunts that ship are tracked)
+/anims/*
+!/anims/*/
+/anims/*/*
+!/anims/vrdcrossbow/taunt.anim2.txt
+!/anims/vrdguard/taunt.anim2.txt
+!/anims/vrgrunt/taunt.anim2.txt
 /proposed_defaults/
 /ragtool/
 /motions/*
@@ -45,6 +51,7 @@
 /cache/
 /cache_shipped/
 /bodycal/
+/poserec/
 /bodycal_history.txt
 /eyeshots/
 /agglitch/

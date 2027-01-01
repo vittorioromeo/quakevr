@@ -243,7 +243,7 @@ a blow lands: `vr_melee_speed`, `vr_melee_wrist_speed`, `vr_melee_pommel_wait`, 
   5: the client shows 5 at the next server frame, and its own value stays 2.5.
 - Each further rule (damage multipliers, stamina, grapple...) is one line in `rules[]`. The menu dims it the same way.
 
-**Since MP_PLAN B6 (2026-11-14): every balance setting is a rule** (1853 of them): the settings under the balance pages
+**Since MP_PLAN_LOG B6 (2026-11-14): every balance setting is a rule** (1853 of them): the settings under the balance pages
 (Advanced VR Options > Combat, Carrying and Throwing, Arcane Dimensions, World; Movement > Climbing, Grappling Hook,
 Swimming, Player and Monster Hitbox; VR Settings > Gameplay: `rulePages` in `vr_serverrules.cpp`, gathered from Search's
 index), the gameplay preset's switches and the melee timing above. Not rules: a player's preferences

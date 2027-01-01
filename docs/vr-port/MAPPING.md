@@ -66,14 +66,14 @@ With **Use map theme**, the editor previews the medieval key and the game choose
 | `quakevr/maps/vrexample.map` (`.bsp`, `.lit`, `.lux`) | the example map and its compiled files |
 | `quakevr/maps/vrclimb.map` (`.bsp`, `.lit`, `.lux`) | the climbing test map (`Misc/quakevr/climb/make_vrclimb_map.py`) |
 | `quakevr/maps/vrteleporters.map` (`.bsp`, `.lit`, `.lux`) | the teleporter test map, id's textures (`Misc/quakevr/teleporters/make_vrteleporters_map.py`; archive/ROUND21.md, "Teleporter test map") |
-| `quakevr/maps/vrstart.map` (`.bsp`, `.lit`, `.lux`) | the island hub at night (`Misc/quakevr/maps/vrstart_gen.py`, its geometry library `mapgeom.py`; the sky box `make_vs2_sky.py`, `quakevr/gfx/env/vs2night*.png`): below |
+| `quakevr/maps/vrstart.map` (`.bsp`, `.lit`, `.lux`) | the island hub at night (`Misc/quakevr/maps/vrstart_gen.py`, its geometry library `mapgeom.py`; the sky box `make_vs2_sky.py --hub`, `quakevr/gfx/env/vs2hub*.png`): below |
 | `quakevr/maps/vrtrailer.map` (`.bsp`, `.lit`, `.lux`) | the trailer's opening scene: a bridge across a night lake, the Super Axe on a pedestal, a grunt on the far islet (`Misc/quakevr/maps/vrtrailer_gen.py`, vrstart's parts; QC `vr_trailer.cpp`): below |
 | `quakevr/maps/vrtrailer2.map` (`.bsp`, `.lit`, `.lux`) | vrtrailer, shorter (the recording's timing): `vrtrailer_gen.py --variant 2`, below |
 
 ## The entities
 
 `quakevr.fgd` has every spawn function of the game code (id's Quake, the mission packs, the other packs Quake VR runs
-natively, Quake VR's own; `fgdgen.py --check` prints the count, 458 on 2026-12-22) and the compiler entities
+natively, Quake VR's own; `fgdgen.py --check` prints the count) and the compiler entities
 (func_group, func_detail and its ericw-tools variants, func_illusionary_visblocker, misc_external_map). Functions that
 look like spawn functions but are not entities have a `//! internal` line in `entities.fgd`, with the reason.
 
@@ -181,8 +181,8 @@ engine finds them when the map loads, `vr_debug_ledges 1` shows them):
 
 id's textures, models and maps are not distributed: nothing of them is committed. Maps reference them from your own
 install (models through the game path and the mods; textures from a WAD you add). A compiled `.bsp` **embeds** its
-textures, so a committed `.bsp` must only use textures we may distribute. Hence `quakevr/wads/quakevr_dev.wad`: 14
-textures drawn by `Misc/trenchbroom/make_assets.py` (grids at Quake VR's scale, trim, panel, a glowing strip, a
+textures, so a committed `.bsp` must only use textures we may distribute. Hence `quakevr/wads/quakevr_dev.wad`:
+textures drawn by `Misc/trenchbroom/make_assets.py` (among them grids at Quake VR's scale, trim, panel, a glowing strip, a
 button, water, the calibration spot `qvrc_pad`, and qbsp's clip, skip, trigger, hint and origin), mapped to Quake's palette read from your
 `id1/pak0.pak` (the palette itself is not committed; the WAD holds indices). `vrexample.bsp` embeds only these.
 A second one, `quakevr/wads/qvr_destruct.wad`, holds the destruction yard's 21 (brick, stone, concrete, steel, wood,
@@ -209,7 +209,7 @@ the map it came from (find names there; TrenchBroom shows them once the WAD is b
 
 **id's textures by name: a shipped map without id's pictures** (yardmaps, 2026-12-13). A map built with id's textures
 need not carry them: `python Misc/quakevr/maps/bsp_strip_textures.py <map.bsp>` zeroes the pixels of every texture that
-is not in our own WADs (`--keep <wad>`; default quakevr_dev.wad and qvr_destruct.wad) and leaves its name and size; the
+is not in our own WADs (`--keep <wad>`; default: all of ours) and leaves its name and size; the
 game fills each in at the map's load from the player's own Quake maps (Quake/vr/vr_maptex.cpp: the same name and size in
 any map it can load; not found: a plain check and one console line; `vr_maptex` counts them). The tool reports where a
 player will find each one: **use only textures of the shareware's pak0** (every install has them, the Quest's too; the
@@ -332,7 +332,7 @@ map entity's prefix (`info_`, `item_`, `weapon_`, `monster_`, `func_`, `trigger_
 
 ## Adding an arena map
 
-1. Name it in `arenaMapNames` (`Quake/vr/vr_arenawaves.cpp`): the one list. C++ asks `arenawaves::isArenaMap`, QC
+1. Name it in `arenaMapNames` (`Quake/vr/vr_arena_presets.cpp`): the one list. C++ asks `arenawaves::isArenaMap`, QC
    `isarenamap(mapname)`; the waves, the editor's map list and everything off `VR_ARENA_On` follow. A map named only in the
    editor's assignments, or with `vr_arena 1`, runs the waves too.
 2. Place its points: `info_arena_spawn`, `info_arena_item`, `info_arena_nav`.
@@ -396,9 +396,9 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
 
 - **Layout** (x east, y north, the water's surface at z 0): a lake 8000 units across ringed by cliffs and mountains,
   the island in its middle (about 3100 x 2200), and the path from the south-west: the pier (the player's start) ->
-  the arrival beach (welcome board, PLAY TUTORIAL and VR CALIBRATION buttons, a campfire; VR CALIBRATION's label starts `{vronly}`: greyed
+  the arrival beach (welcome board, PLAY TUTORIAL, VR CALIBRATION and CONTINUE buttons, a campfire; VR CALIBRATION's label starts `{vronly}`: greyed
   and not pressable on a flat screen, vr_msgtokens.hpp) -> a staircase up the bank ->
-  the campaign terrace (six lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (four menu
+  the campaign terrace (ten lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (four menu
   panels, `func_vr_worldui`: `SETTINGS_PANELS`) -> a staircase down -> the firing range (guns and
   ammunition on the benches; boards, crates, a dummy, an explosive box, rocks on a shelf) -> the shore path -> the
   lookout tower (a ladder of rungs at vrclimb's heights; a diving board over deep water). The places are dicts at the
@@ -417,18 +417,17 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   textures of one stone: worn flags, a border of setts, a way of dressed slabs to the arch and the bridge. They are dry
   stone, drawn to stand beside wswamp2_1 (its relief's slopes, near-black joints: `textures_quetoo/qvr_hub*`).
   Worldspawn `_qvr_moon` `"<yaw> <height>"`: the water's glints run towards a moon standing there (any map).
-- **Campaigns**: the lecterns (two rows of three either side of the way to the gate: id's Quake, Scourge of
-  Armagon and Dissolution of Eternity on the left, the rerelease's Dimension of the Past, Dimension of the Machine and
-  Dawn of the Machine on the right; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `5` (the teleporter, a
+- **Campaigns**: the lecterns (one row of ten, five either side of the way to the gate, west to east: Quake, Scourge of
+  Armagon, Dissolution of Eternity, Dimension of the Past, Dimension of the Machine, Dawn of the Machine, Arcane
+  Dimensions, Dwell, Quoth, ARENA MODE; `LECTERNS_X`) run `vr_activestartpaknameidx 0` to `8` (the teleporter, a
   `trigger_changelevel` to `start` without intermission, starts that one; ARENA MODE's runs `vr_activestartpaknameidx 100`, `VR_HUB_ARENA`: the teleporter starts the arena and
   the Next Run panel shows its choices). A ray of light stands on the chosen lectern, up to the sky: an `info_null` on each one's top,
   `_vr_choice` its number and `_vr_mark` `ray` (vr_hubmark.hpp). Its button stays in, glowing yellow, until another is chosen
   (a `func_button` whose command starts `vr_activestartpaknameidx `: buttons.cpp `VR_Buttons_ChoiceFrame`) (the labels:
-  QC buttons.cpp `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
-  folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
-  (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.
+  QC buttons.cpp `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3 to 8 have game
+  folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select <folder>` (an experimental one's: `vr_campaign_native`) instead
+  (`VR_CanChangeCampaignMap`), which starts the campaign's first map; one left over anywhere else is ignored.
 - **The hub**: it is `vrstart`, the hub VR starts in and the menus' VR Hub returns to (`VR_HubMap`).
-- **Checks**: `vr_menu_path_check maps/vrstart.map` (the boards' `{menu:...}` names: 4 found, 0 missing).
 
 ## vrtrailer: the trailer's opening scene (a generated map)
 
@@ -561,14 +560,14 @@ puts it).
 | | Rooms | What it teaches | Its gate |
 |---|---|---|---|
 | 1 | room1, the bending hall | moving, turning (a board, floor arrows, two curves) | none |
-| 2 | room2a, room2b | buttons (hand, held thing, body, thrown thing); the moving and turning settings (two menu panels on the north wall; the south wall bare) | a door opened by its button |
-| 3 | room3 (a courtyard) | jumping, climbing (a ladder), a ledge caught at a jump's top | barriers 32 and 40 high, a 144 block with rungs, a wall 112 higher; a CLIMBING button if it is off |
-| 4 | room4a, 4b, 4c | swimming (a SWIMMING button), falling | a passage under water (down, round a corner, up); a hole to the floor below (400: 5 damage) |
+| 2 | room2a, room2b | buttons (hand, held thing, body, thrown thing); the moving and turning settings and the keys (menu panels on the north wall); the force grab (a corner in the south) | a door opened by its button |
+| 3 | room3 (a courtyard) | jumping, mantling, climbing (a ladder), a ledge caught at a jump's top | barriers 32 and 40 high, a fence to climb over, a 156 block with rungs, a wall 100 higher |
+| 4 | room4a, 4b, 4c | swimming (its settings on a menu panel), falling | a passage under water (down, round a corner, up); a hole to the floor below (400: 5 damage) |
 | 5 | room5 | healing, grabbing, force grabbing, collecting | a door that opens only at full health (`trigger_vr_health_gate`) |
 | 6 | room6 | melee | the one crate, small, holding the keycard (`vr_crate` contents `item_key1`, `vr_hpscale` 0.7: 70% of a crate's health); the keycard door, a blue keycard sign (`key01_1`) either side |
 | 7 | room7 | a fist fight, the enemy's rifle; grabbing, shoving and parrying (two boards by the way out) | a grunt from the alcove (`func_vr_spawner`; ANOTHER ENEMY makes one more); three shootable buttons |
 | 8 | room8 | the shotgun, hand reloading, holsters and their chains, two hands; weapon settings | ten target boards (`func_vr_target`): more shots than a load |
-| 9 | room9v, room9 | the flashlight (taking it, switching it, flipping it, clipping it to a gun, the head torch) | a dark serpentine with blocks to jump and one (48) to climb |
+| 9 | room9v, room9 | the flashlight (taking it, switching it, flipping it, clipping it to a gun, the head torch) | a dark serpentine with blocks to jump and one (64) to climb |
 | 10 | room10 (a courtyard) | throwing; rockets, the grenade pouch | a button behind bars, pressed by a thrown rock |
 | 11 | room11a, 11b | fire (wall torches, burning crates; you burn too); lava nails | a passage stacked with crates to burn |
 | 12 | room12b | blades: a sword, a dagger, an axe on a table (restocked); cutting and stabbing a training dummy (`vr_dummy`), the reverse grip; bayonets: a second table (east wall) with a shotgun, a nailgun, two bayonets, two daggers and a board on putting them on and taking them off | an axe thrown into a button high on the wall (a thrown thing presses it) |
@@ -586,13 +585,12 @@ shutting until it is cleared (`target_vr_music`); a welcome in the middle of the
 
 **The start flow**: `vr_tutorial_started` (archived; 0 in a new install's config, 1 in any config from before
 vr_cfg_version 103) sends `vr_startgame` (and the first calibration's way out: QC changelevel_touch) to `skill 0; map
-vrtutorial`; the map sets it to 1 as it loads, so the hub is where VR starts from then on. The hub's and the main
-menu's VR TUTORIAL run `skill 0; map vrtutorial` too (vrstart.bsp's entity lump edited in place with
-`bsp_set_entities.py`; `vrstart_gen.py` says the same).
+vrtutorial`; the map sets it to 1 as it loads, so the hub is where VR starts from then on. The hub's PLAY TUTORIAL and
+the main menu's VR TUTORIAL run `skill 0; map vrtutorial` too.
 
 **Tests**: `python Misc/quakevr/maps/vrtutorial_playtest.py script [--god]` writes the headless playthrough
 (`quakevr/vrtut2play.cfg`: the mock autopilot `vr_mock_walk_to`, `vr_mock_turn_to`, `vr_mock_hand_aim`; punches,
-climbs, throws and loads with the mock hands), `bash <kit>/run.sh <agent> -Timeout 3600 -Script "exec vrtut2play.cfg"
--Full > out.txt`, then `... check < out.txt` prints the gate table. `--softlock`: the death, save and load, wasted
-rifle and restock checks; `--from <gate>`: from that gate. Debug > Tests > Tutorial: the map, the old one, First Start
+climbs, throws and loads with the mock hands) and prints the kit's command that runs it into `out.txt`, then
+`... check < out.txt` prints the gate table. `--softlock`: the death, save and load, wasted
+rifle and restock checks; `--from <gate>`: from that gate. Debug > Tests > Tutorial: the map, First Start
 Again, Go to a Lesson (`vr_tutorial_goto`).

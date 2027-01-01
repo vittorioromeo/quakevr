@@ -508,7 +508,7 @@ its texture (metal 0.5x, wood 1x, dirt 1.5x), all in a dedicated menu. All under
 His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
 - **The Quest's real cost was the GL writes, not the light:** each brush's slot went in with three `glBufferSubData`s
   into the world's whole vertex, index and command buffers, which Adreno copies whole while frames in flight use them
-  (QUEST_OPTIMISATIONS.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
+  (QUEST_OPTIMISATIONS_LOG.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
   (`r_brush_runtime.c` R_RuntimeBrushWrite; the PC keeps glBufferSubData); a freed slot is taken again only 4 frames
   later. The lightmap's `glTexSubImage2D` is ~1 ms (new perf step `lightmap`).
 - **Light laid out on the pool, uploads budgeted:** a hidden or staged brush's light goes to the job pool and is taken
@@ -16712,7 +16712,7 @@ Measured on next 96922f46d5's release APK (nothing in the game changed): vrstart
 - **Vertices:** `glvert_t` is 68 bytes, interleaved, so the depth pre-pass and the binning step over 56 they don't read. Every
   face has its own vertices, drawn as a fan: 1.8 a triangle.
 - **The depth pre-pass** is always on (its switch went on 2026-12-09) and can't simply go: the world feeds the GPU's early depth
-  rejection (LRZ) through it alone (QUEST_OPTIMISATIONS.md, qlrz2). Not measured in the hub.
+  rejection (LRZ) through it alone (QUEST_OPTIMISATIONS_LOG.md, qlrz2). Not measured in the hub.
 - **Multiview** is off in every preset: each eye is its own render pass, with no depth load or store.
 - **Main thread:** the slow frames are the dynamic lightmap's rebuild (36 Hz): +0.8 ms at the hills, +0.6 at the start, +2.0 in the hut.
 
@@ -18505,7 +18505,7 @@ the game had; before and after to listen to: the kit's `review/ropeswim/index.ht
 - **Blob shadows** (`7bddbd9294`): the doors' and lifts' boxes gathered once a frame.
 - **Searches by name** (`512dc6607b`): known strings, entity fields, a model's kind, a weapon's slot and key are
   remembered instead of searched for in every frame.
-- The numbers, and what was tried and dropped: QUEST_OPTIMISATIONS.md, "Scenes, marks and names (questperf28)".
+- The numbers, and what was tried and dropped: QUEST_OPTIMISATIONS_LOG.md, "Scenes, marks and names (questperf28)".
 ## progs.h split (agent/progsplit, 2026-12-22)
 
 An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the 1,932 first-party sources reach progs.h.

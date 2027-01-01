@@ -9,9 +9,9 @@ the next release replaces it in place; Setup's Quest copy never deletes a file).
 
 Each map is loaded alone by the game's preparation run (`-prepare <progress> -preparemaps <map>`: the installer's run,
 limited to that map; the mock headset, hidden, no config read from the player's nor written) with an empty
-vr_cache_dir and vr_cache_shipped 0, in a copy of the game folder (a package's quakevr, or with --git-root the files
-git tracks under it: package-quakevr.ps1's allowlist), so every file it makes is that map's and made
-with the shipped defaults. That run writes every product however quickly this PC made it (the trees' 25 ms bar, the light
+vr_cache_dir and vr_cache_shipped 0, in a copy of the game folder (a package's quakevr, or with --git-root the files a
+package of that checkout has: what git tracks, less what not_shipped.txt names), so every file it makes is that map's
+and made with the shipped defaults. That run writes every product however quickly this PC made it (the trees' 25 ms bar, the light
 grid's 0.1 s) and finishes every one still on the pool (the monsters' deferred trees, the navmesh's size classes) before
 the map ends, so any exe on any PC gives the same files, byte for byte (shipcachefix, 2026-11-26: a ThinLTO exe had left
 out vrtutorial's light grid and a tree near the bar). The products copied (--products):
@@ -41,7 +41,7 @@ import time
 
 DEFAULT_MAPS = ["vrcalibration", "vrtutorial", "vrstart", "vrropesdemo", "vrdestruct"]
 DEFAULT_PRODUCTS = ["hulls", "navmesh", "lightgrid"]
-DEV_ONLY = (".gitignore", "motions/")  # package-quakevr.ps1's $devOnly
+NOT_SHIPPED = "Misc/release/not_shipped.txt"  # git's ignore patterns, from the checkout's root
 KEY = re.compile(r"^[0-9a-f]{16}")
 
 
@@ -56,16 +56,25 @@ def empty_or_new(path, what):
     os.makedirs(path, exist_ok=True)
 
 
+def git_files(git_root, *options):
+    """The files under quakevr that `git ls-files` prints with the options, relative to quakevr."""
+    out = subprocess.run(["git", "-C", git_root, "-c", "core.quotepath=off", "ls-files", "-z", *options, "--", "quakevr"],
+                         capture_output=True, check=True).stdout.decode("utf-8")
+    return [p[len("quakevr/"):] for p in out.split("\0") if p]
+
+
+def shipped_files(git_root):
+    """The files a package's game folder has: what git tracks under quakevr, less what NOT_SHIPPED names."""
+    left_out = set(git_files(git_root, "-ci", "-X", NOT_SHIPPED))
+    return [r for r in git_files(git_root) if r not in left_out]
+
+
 def copy_game(game, git_root, dest):
-    """The game folder copied into dest: all of it, or (git_root) what git tracks under quakevr."""
+    """The game folder copied into dest: all of it, or (git_root) the files a package of that checkout has."""
     if not git_root:
         shutil.copytree(game, dest, ignore=shutil.ignore_patterns("cache_shipped"))
         return
-    out = subprocess.run(["git", "-C", git_root, "-c", "core.quotepath=off", "ls-files", "-z", "--", "quakevr"],
-                         capture_output=True, check=True).stdout.decode("utf-8")
-    rels = [p[len("quakevr/"):] for p in out.split("\0") if p.startswith("quakevr/")]
-    rels = [r for r in rels if not any(r == d or (d.endswith("/") and r.startswith(d)) for d in DEV_ONLY)]
-    for rel in rels:
+    for rel in shipped_files(git_root):
         src = os.path.join(game, rel)
         if not os.path.isfile(src):
             fail(f"{src} is missing (a tracked file)")

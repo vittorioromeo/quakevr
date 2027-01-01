@@ -1,0 +1,48 @@
+# The files under quakevr/ that git tracks and no package holds. git's ignore patterns, from the root of the repository.
+# Read by Windows/package-quakevr.ps1, Misc/linux/flatpak/build.sh (the tarball takes the Flatpak's files) and
+# Misc/release/make_shipped_cache.py. The Quest gets the Windows package's files.
+# A file belongs here when nothing in a shipped game opens it: not the engine, a menu row, a scene, the checklist, a
+# map's keys or Setup. What it matches:  git ls-files -ci -X Misc/release/not_shipped.txt -- quakevr
+
+# git's own files
+.gitignore
+
+# Recordings for development and tests, and the results expected of recordings (motions/: a player's game has none to evaluate)
+/quakevr/motions/
+/quakevr/poserec/
+/quakevr/scenarios/bodytrack/
+
+# Scenes taken off the checklist: the game lists only the files directly in scenarios/
+/quakevr/scenarios/retired/
+
+# The maps' sources and the textures they are compiled with: the game reads the .bsp, never these
+/quakevr/maps/*.map
+/quakevr/wads/
+
+# Maps that only tests, generators and recordings use, with the two scenes that load one
+/quakevr/maps/vrgeomodwater.*
+/quakevr/scenarios/pools_stacked.txt
+/quakevr/maps/vrreveal.*
+/quakevr/scenarios/vrreveal.txt
+/quakevr/maps/vrslopes.*
+/quakevr/maps/vrspawntest.*
+/quakevr/maps/vrtrailer2.*
+
+# What the PBR texture generator writes for its next run
+/quakevr/pbr-census.json*
+/quakevr/pbr-manifest.json*
+
+# Output of tools and of the studios' self-tests
+/quakevr/hull_holes_marks.txt
+/quakevr/data/*_gizmotest.txt
+/quakevr/data/*_studiotest.txt
+
+# Console scripts for tests and for recording the trailer
+/quakevr/adrigs_test_poses.cfg
+/quakevr/posepromote_test.cfg
+/quakevr/trailer.cfg
+
+# Sounds and a texture that nothing plays or draws (the drill's sounds are in sound/vr/drill/)
+/quakevr/sound/vr/bladeflesh.wav
+/quakevr/sound/vr/drill_*.wav
+/quakevr/textures/particle_blood.tga

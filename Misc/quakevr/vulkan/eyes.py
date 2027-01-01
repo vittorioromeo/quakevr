@@ -1,4 +1,4 @@
-"""eyes.py -- the headset's eyes, held against docs/vr-port/vulkan/MAP_FRAME.md and DESIGN.md, section 3.
+"""eyes.py -- the headset's eyes, held against docs/vr-port/archive/vulkan/MAP_FRAME.md and DESIGN.md, section 3.
 
   python Misc/quakevr/vulkan/eyes.py [--on plain,mobile] [--no-validation]
 

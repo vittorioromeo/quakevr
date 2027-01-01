@@ -1,4 +1,4 @@
-// probe_passes.cpp -- what the shape of a render pass costs on a tiler (the Quest 3), beside a desktop card (MAP_FRAME.md
+// probe_passes.cpp -- what the shape of a render pass costs on a tiler (the Quest 3), beside a desktop card (archive/vulkan/MAP_FRAME.md
 // section 13, DESIGN.md sections 3 and 12). Two eyes of the Quest preset's size, 8-bit colour, D24_S8 (--depth=32:
 // D32F_S8), and a scene of 300 opaque draws in 2.25 layers (probe_passes_kit.hpp).
 //

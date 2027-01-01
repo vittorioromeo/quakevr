@@ -82,7 +82,7 @@ uploaded is `release-body.md`: the notes plus the files' sizes and SHA-256.
 ### Tests before publishing (release only)
 
 `-RunTests` runs `Misc\release\run_test_suite.py` before anything is built: the Misc\quakevr test scripts that give a
-verdict (50: reloading, melee, carry and grabs, parry, throws, teleporter chase, stealth, the update notice, the OpenXR
+verdict (reloading, melee, carry and grabs, parry, throws, teleporter chase, stealth, the update notice, the OpenXR
 runtime choice...; `python Misc\release\run_test_suite.py --list`), in parallel lanes (`-TestJobs N`; default by the
 CPU count, at most 4; TESTING.md, "The release suite: lanes and profiles") through the kit's headless mock headset, on
 a **kit worktree** holding this commit's files: `-TestAgent <name>` (or `QVR_TEST_AGENT`; default this
@@ -337,9 +337,9 @@ PC (build and check only).
 | Source checks | `qvr_checks statics`, `fgdgen.py --check` (as `build.sh`) |
 | Release code | the preset `release-dist` defines `QVR_RELEASE` (CMakePresets.json, vr.cmake; its version is `VERSION`'s, checked against `-Version`): the tuning constants (`vr_tunables.inc`) constexpr with their defaults folded in, and no live tuning (no `tune`, Tunables page or `tunables.cfg`; CODE_STYLE.md, "Settings and the config"). After the build the exe is refused if it holds `tune_reset` or `tunables.cfg` (a development exe left by an incremental build). The author's tuned values reach a release only as defaults: `Misc/quakevr/tune_promote.py <their tunables.cfg>` on a worker's tree, committed; the script's checks stop on one not promoted (`tune_promote.py <file> --check --quiet`: exit 2). `cmake --preset release -DQVR_RELEASE=ON` (another folder: `-B build/win-relcode`) builds the release code without a version (a check that it compiles) |
 | Engine + game code | `python Misc\quakevr\qvr_paths.py build release-dist`: CMake + Ninja, the preset release-dist (ThinLTO, `QVR_RELEASE`, `QVR_NO_TESTS`) into `build\win-release-dist` (incremental; `-Rebuild` for a clean one); `Tools/qvr_checks` built the same way (its own CMake project) |
-| Package | `Windows\package-quakevr.ps1 -Dist out\release\<v>\package\QuakeVR -NoZip -Version "<v> (<date> <hash>)"`: the allowlist (tracked files under `quakevr\`, less development data; the game code is in the exe, no progs.dat is shipped), the engine files, the relighting tools, ericw-tools' light.exe, `manifest.json` |
+| Package | `Windows\package-quakevr.ps1 -Dist out\release\<v>\package\QuakeVR -NoZip -Version "<v> (<date> <hash>)"`: the allowlist (tracked files under `quakevr\`, less those `Misc\release\not_shipped.txt` names; the game code is in the exe, no progs.dat is shipped), the engine files, the relighting tools, ericw-tools' light.exe, `manifest.json` |
 | Installer | `dotnet publish` of `QuakeVR.Installer`, Release, win-x64, self-contained, single file (native libraries inside, compressed), `/p:Version=<version>`; fails if anything but `QuakeVR-Setup.exe` (and its .pdb) is left beside it; then the installer's self-tests (`tests\QuakeVR.Installer.SelfTest`) |
-| Shipped cache | `Misc\release\make_shipped_cache.py` (after the installer, as it needs the Quake folder; `-SkipShippedCache` skips it, a warning): the packaged `ironwail.exe` loads vrcalibration, vrtutorial and vrstart one at a time (`-prepare -preparemaps <map>`, a copy of the package's `quakevr` under `checks\shipped_cache`, an empty `vr_cache_dir`), and their hull trees and light grids go into the package's `quakevr\cache_shipped` with its `index.txt` (CACHES.md, "The shipped cache": ~183 MB, ~80 MB in the zip); `write-package-manifest.ps1` runs again. The Quest gets them with the game's files (Setup's Quest step) |
+| Shipped cache | `Misc\release\make_shipped_cache.py` (after the installer, as it needs the Quake folder; `-SkipShippedCache` skips it, a warning): the packaged `ironwail.exe` loads vrcalibration, vrtutorial, vrstart, vrropesdemo and vrdestruct one at a time (`-prepare -preparemaps <map>`, a copy of the package's `quakevr` under `checks\shipped_cache`, an empty `vr_cache_dir`), and their hull trees and light grids go into the package's `quakevr\cache_shipped` with its `index.txt` (CACHES.md, "The shipped cache": ~183 MB, ~80 MB in the zip); `write-package-manifest.ps1` runs again. The Quest gets them with the game's files (Setup's Quest step) |
 | Assets | `Misc\quakevr\make_release.py`: `QuakeVR.zip` (zipped from the package after checking every file against the manifest), `QuakeVR-Setup.exe`, `-Textures` / `-EricwSource` copies and `-Assets` if given, and `latest.json` (schema 1, the installer's `ReleaseFeed`; `hdtextures` the hosted pack of `support_assets.json` by default) |
 | Checks | the zip holds exactly `package-quakevr.ps1 -DryRun`'s list plus the shipped cache's files (and none of id's files: no `id1/`, `hipnotic/`, `rogue/`, `pak*.pak`, `gfx.wad`); `qvr-setup feed --file latest.json --assets <folder>` parses it as the installer does and checks each file's size and SHA-256; the packaged `QuakeVR-Setup.exe` installs the zip offline with its off-screen harness into `checks\setup` (no registry, no real shortcuts) and `qvr-setup verify` checks the install; the packaged `ironwail.exe`, unpacked from the zip, loads `start` with the mock headset (hidden window, `vr_mock_fast`), quits cleanly and names the build in its console |
 | Notes | `-Notes <file>`, else `out\release\<v>\release-notes.md` (`-DraftNotes`, edited), else a draft made now (`draft_release_notes.py`, "The release notes"); `release-body.md` = the notes without the DRAFT line plus a table of the files with their sizes and SHA-256 and the SmartScreen note; `SHA256SUMS.txt` is an asset too |
@@ -363,12 +363,14 @@ a prerelease as `MAJOR.MINOR.PATCH-beta.N` (or `-rc.N`). Every build reads it:
 - a package made by hand (`Windows\package-quakevr.ps1`, `write-package-manifest.ps1`): `manifest.json`'s version;
 - the release script: the version it releases and tags (`v<VERSION>`).
 
-**Dev and release builds.** Every build is a dev build except the release script's: `VR_BuildVersion` reads
+**Dev and release builds.** A build is a dev build unless it is configured with `QVR_RELEASE`, as the release script's
+are, the Quest's release APK (`Android/build_native.sh`) and the Linux packages. Of a dev build `VR_BuildVersion` reads
 `1.0.0-dev (2026-10-07 afd53921)` (the commit's date and short hash, `-dirty` with uncommitted changes), and the menus'
 corner label "Quake VR: UNLEASHED - v1.0-dev" (the "-dev" fainter). The release script builds the
 CMake preset `release-dist` (`QVR_RELEASE`; its version is `VERSION`'s): `1.0.0 (2026-10-07 afd53921)` and
 "v1.0"; `manifest.json` and `latest.json` carry the same text, the installer's version is `1.0.0`, and the annotated
-tag `v1.0.0` records it. Between releases `VERSION` names the last release (or the one being prepared): a dev build's
+tag `v1.0.0` records it. The Flatpak and the Linux tarball are release builds, made by GitHub at every push
+(`.github/workflows/flatpak.yml`, LINUX.md); the script attaches one only when it is given (`-Assets <file>`). Between releases `VERSION` names the last release (or the one being prepared): a dev build's
 `-dev` plus its commit tell it apart.
 
 **The corner label** (`vr_menu_version`, Advanced Settings > HUD and Menus > Menu > Version Label)
@@ -400,7 +402,7 @@ Setup started over an install opens on the Update screen (`qvr-setup update` fro
   in the install folder is the player's and is never opened: configs, saves, screenshots, voice notes, Map Library maps,
   relit maps, checklist ticks, caches.
 - **Marking a file as a program file** means shipping it: `Windows\package-quakevr.ps1`'s allowlist (git-tracked files
-  under `quakevr\`, less `$devOnly`, plus `$generated`; the engine's exe, DLLs, pak and pdb; `$toolFiles`; ericw-tools'
+  under `quakevr\`, less those `Misc\release\not_shipped.txt` names; the engine's exe, DLLs, pak and pdb; `$toolFiles`; ericw-tools'
   files) writes it into `manifest.json`. So:
   - **never ship a file the game writes** (the paths in `quakevr\.gitignore`: `ironwail.cfg`, `*.sav`,
     `checklist_ticks.txt`, `retro_overrides.txt`, `bodycal\`, `relit_custom\`, `cache\`...): it would become a program
@@ -408,7 +410,8 @@ Setup started over an install opens on the Update screen (`qvr-setup update` fro
     `quakevr.cfg`), which the player is not meant to edit;
   - a shipped file the player edited anyway, or the player's own file at a path a new release starts shipping, is copied
     into `<QVR>\backups\<date> update\` (listed with its SHA-256 in `backup.json`) before it is replaced;
-  - a file dropped from the allowlist is removed from installs at their next update (kept when the player changed it).
+  - a file dropped from the allowlist (a line in `not_shipped.txt` does it) is removed from installs at their next update
+    (kept when the player changed it).
 - **The relight's inputs** (`MaintenancePlanner.IsRelightInput`): `quakevr\tools\ericw-tools\*`,
   `quakevr\tools\vispatch\*` and `quakevr\relight_textures.cfg`. A release that changes one of them (or a new HD pack)
   makes the update ask the game for the first-start relight again (players who chose it at install); otherwise none. If

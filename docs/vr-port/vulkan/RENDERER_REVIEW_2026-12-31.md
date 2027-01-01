@@ -199,7 +199,7 @@ Dynamic resolution lowers the scale until the eyes fit 85 % of the display's per
 ### 1.12 Smaller ones
 
 - **Monsters near you before the world** (`vr_alias_near_first`, [vr_cvars.inc:866](../../../Quake/vr/vr_cvars.inc#L866)) was only ever timed with OpenGL, where the GPU's early rejection was dead. Time 160 against 0 in the frozen fight: 0–0.1 ms by count, and nothing to write. Its comment says that Standalone sets it, but no preset ever has.
-- **Half precision for the tone curve, the fog and the recolouring** ([scene_tone.glsl:5](../../../Quake/shaders/common/scene_tone.glsl#L5), [alias.frag:412](../../../Quake/shaders/alias/alias.frag#L412), [alias.frag:66–105](../../../Quake/shaders/alias/alias.frag#L66-L105)). Of the plain models' 531 scalar operations 22 run in 16 bits today, with these three places it would be 200, and 322 could. In OpenGL the marks that exist today gave 0.2 ms in a fight, once 0.57, and nothing in the hub ([QUEST_OPTIMISATIONS.md:2466–2488](../../../docs/vr-port/QUEST_OPTIMISATIONS.md#L2466-L2488)). Mark everything that can be marked in one trial pack and time that once. If it shows nothing, the question is closed.
+- **Half precision for the tone curve, the fog and the recolouring** ([scene_tone.glsl:5](../../../Quake/shaders/common/scene_tone.glsl#L5), [alias.frag:412](../../../Quake/shaders/alias/alias.frag#L412), [alias.frag:66–105](../../../Quake/shaders/alias/alias.frag#L66-L105)). Of the plain models' 531 scalar operations 22 run in 16 bits today, with these three places it would be 200, and 322 could. In OpenGL the marks that exist today gave 0.2 ms in a fight, once 0.57, and nothing in the hub ([QUEST_OPTIMISATIONS_LOG.md:2284–2306](../archive/QUEST_OPTIMISATIONS_LOG.md#L2284-L2306)). Mark everything that can be marked in one trial pack and time that once. If it shows nothing, the question is closed.
 - **Sprites run the full retro code**, because their draw gets no settings word ([r_sprite.c:175](../../../Quake/r_sprite.c#L175)): 651 → 163 instructions, 15 → 3 reads. Shows only with a sprite close to the eyes. Change the 17 warm lines with it.
 - **Moss carries its fire** while nothing burns ([moss.frag:35](../../../Quake/shaders/ambient/moss.frag#L35)): a few hundredths of a millisecond, up to 15 more pipelines.
 - **One tube shader for all patterns** ([shade.frag:810](../../../Quake/shaders/gfx/shade.frag#L810)): a wooden ladder held close pays for the metal pole's code. Worth it only if a measurement shows it.
@@ -209,7 +209,7 @@ Dynamic resolution lowers the scale until the eyes fit 85 % of the display's per
 
 On a Quest 3 the main thread sets the frame rate only on big maps. In live play at 90 Hz `e1m1` takes 3.2 ms of it, `ad_sepulcher` 7.4 and `ad_magna` 10.6, with 14.7 at the 99th percentile. That is 84.9 frames a second and 111 skipped intervals ([SPEED.md:73–80](../../../docs/vr-port/vulkan/SPEED.md#L73-L80)). So what counts here is what a change saves in `ad_magna`. In the hub and in an ordinary fight it only saves heat.
 
-The sizes come from the project's zone tables of 27 December, most of them from test builds without ThinLTO and without the compiler's profile. Take a quarter off for the shipped app in id's maps, a fifth in `ad_magna`. Later commits changed what the tables show, blob shadows most of all. **Take a new table before working on any single zone**, one frozen and one with `--live`, and correct [HANDOFF.md:96](../../../docs/vr-port/vulkan/HANDOFF.md#L96), which still lists the old numbers as work to do.
+The sizes come from the project's zone tables of 27 December, most of them from test builds without ThinLTO and without the compiler's profile. Take a quarter off for the shipped app in id's maps, a fifth in `ad_magna`. Later commits changed what the tables show, blob shadows most of all. **Take a new table before working on any single zone**, one frozen and one with `--live`, and correct [HANDOFF.md:96](../archive/vulkan/HANDOFF.md#L96), which still lists the old numbers as work to do.
 
 ### 2.1 The main thread waits for the headset's runtime at the end of the eyes
 
@@ -472,7 +472,7 @@ After that, the same maps can get the models' early sight test back, which any g
 
 To catch headsets that show nothing, the game reads both finished eyes back two seconds after a map is up. It reads both images whole, with a call that waits for the GPU and is meant for tests, and then looks at 24 rows. That frame is 10.8 ms longer than its neighbours in the median, and 86 % of them miss their picture, just when the player starts to look round. At 120 Hz and full scale it misses two or more.
 
-**Fix.** Copy a few strips before the eyes are submitted and read them some frames later with `qvk_read_later`, as [MAP_INTEROP.md:296](../../../docs/vr-port/vulkan/MAP_INTEROP.md#L296) planned. The answer only changes later frames anyway. A straight swap at today's place would come too late, after the image has gone back to the runtime. The ladder's own test needs its answer at once and keeps the waiting read.
+**Fix.** Copy a few strips before the eyes are submitted and read them some frames later with `qvk_read_later`, as [MAP_INTEROP.md:296](../archive/vulkan/MAP_INTEROP.md#L296) planned. The answer only changes later frames anyway. A straight swap at today's place would come too late, after the image has gone back to the runtime. The ladder's own test needs its answer at once and keeps the waiting read.
 
 ### 5.2 Pipelines that a player can reach but the list doesn't have
 
@@ -621,7 +621,7 @@ Counted, not guessed, in the pinned commit. None of these makes a frame faster i
 
 **about 9,800 lines in 76 files, and some 330 more in tools that stay** · medium effort · low risk
 
-[HANDOFF.md:114](../../../docs/vr-port/vulkan/HANDOFF.md#L114) · [DESIGN.md:992](../../../docs/vr-port/vulkan/DESIGN.md#L992) · [pack_check.py:564](../../../Misc/quakevr/vulkan/pack_check.py#L564) · [pack_check_all.py:17](../../../Misc/quakevr/vulkan/pack_check_all.py#L17) · [shaderforms_pack.py:41](../../../Misc/quakevr/vulkan/probe/shaderforms_pack.py#L41) · [small_checks.cpp:157](../../../Tools/qvr_checks/small_checks.cpp#L157)
+[HANDOFF.md:114](../archive/vulkan/HANDOFF.md#L114) · [DESIGN_LOG.md:197](../archive/vulkan/DESIGN_LOG.md#L197) · [pack_check.py:564](../../../Misc/quakevr/vulkan/pack_check.py#L564) · [pack_check_all.py:17](../../../Misc/quakevr/vulkan/pack_check_all.py#L17) · [shaderforms_pack.py:41](../../../Misc/quakevr/vulkan/probe/shaderforms_pack.py#L41) · [small_checks.cpp:158](../../../Tools/qvr_checks/small_checks.cpp#L158)
 
 They compare today's shaders and pictures with an OpenGL renderer that is gone: `merge_next.py`, `shader_same.py`, `shader_move.py`, `glsl_to_vk.py`, `shader_port.py` and ten more, `port_patches/`, `moved.txt`, `ported.txt`, `ledger.py` and `gl_inventory.py`. The project plans this itself. A plain deletion would break living things, though:
 
@@ -631,11 +631,11 @@ They compare today's shaders and pictures with an OpenGL renderer that is gone: 
 - Seventeen shell tests, `qvrtest.py` and [run_test_suite.py:255](../../../Misc/release/run_test_suite.py#L255) still read an empty list of things "not drawn until the port".
 - [constants.glsl:1](../../../Quake/shaders/common/constants.glsl#L1) promises a check that nothing runs. Put its numbers beside the `COMPILE_TIME_ASSERT`s at [gl_rmain.c:1145](../../../Quake/gl_rmain.c#L1145).
 
-Keep `lane_links.py`, `null_scenes.py`, `golden.py`, `golden_scenes.py` and `quest_rows.py`. Four documents still tell the reader to use what goes; [HANDOFF_BASELINE.md:212](../../../docs/vr-port/vulkan/HANDOFF_BASELINE.md#L212) is the longest.
+Keep `lane_links.py`, `null_scenes.py`, `golden.py`, `golden_scenes.py` and `quest_rows.py`. Four documents still tell the reader to use what goes; [HANDOFF_BASELINE.md:212](../archive/vulkan/HANDOFF_BASELINE.md#L212) is the longest.
 
 ### 7.2 Delete the Makefiles, or build those platforms with CMake
 
-[Makefile.w64:181](../../../Quake/Makefile.w64#L181) · [vr.mk:1](../../../Quake/vr/vr.mk#L1) · [README.md:333](../../../README.md#L333) · [BUILDING.md:97](../../../docs/BUILDING.md#L97)
+[Makefile.w64:181](../../../Quake/Makefile.w64#L181) · [vr.mk:1](../../../Quake/vr/vr.mk#L1) · [README.md:333](../../../README.md#L333)
 
 `Quake/Makefile`, `Makefile.w64`, `vr.mk` and four `build_cross` scripts name an object whose source went on 26 December, link OpenGL, and know no file of `Quake/vk`. They can't build, yet `vr.mk` was still being kept up on 30 December. The README promises macOS and MinGW through them. If you want either platform, it has to go through CMake, which already has a MinGW branch.
 
@@ -659,7 +659,7 @@ One bit is worth a last look before it goes: it shows the bug of [8.2](#82-a-mod
 
 ### 7.5 Two source checks of every build look at nothing
 
-[small_checks.cpp:499–883](../../../Tools/qvr_checks/small_checks.cpp#L499-L883) · [main.cpp:97](../../../Tools/qvr_checks/main.cpp#L97) · [common.hpp:131](../../../Tools/qvr_checks/common.hpp#L131)
+[small_checks.cpp:499–883](../../../Tools/qvr_checks/small_checks.cpp#L499-L883) · [main.cpp:98](../../../Tools/qvr_checks/main.cpp#L98) · [common.hpp:131](../../../Tools/qvr_checks/common.hpp#L131)
 
 `glsl_main` and `glsl_bindings` search C strings for shader text. The shaders moved to `Quake/shaders` in December, which both skip on purpose, because `pack.py` checks them. Run on today's tree they report "0 shader stages in 0 files" and "0 bindings in 2586 files", and pass.
 
@@ -675,7 +675,7 @@ One bit is worth a last look before it goes: it shows the bug of [8.2](#82-a-mod
 - [vk_thread.c:103](../../../Quake/vk/vk_thread.c#L103) `vk_thread_waited` with two clock reads a wait, once [2.1](#21-the-main-thread-waits-for-the-headsets-runtime-at-the-end-of-the-eyes) has been measured
 - [clusters.comp:78–82](../../../Quake/shaders/lighting/clusters.comp#L78-L82), a branch that can't be reached
 
-`R_SurfaceHoldsPointOf`, `Camera::generation` and `scr_passwindow` look alike and are used. [CODE_STYLE.md:292](../../../docs/vr-port/CODE_STYLE.md#L292) and [ARCHITECTURE.md:176](../../../docs/vr-port/ARCHITECTURE.md#L176) still tell authors to call `viewSize()`.
+`R_SurfaceHoldsPointOf`, `Camera::generation` and `scr_passwindow` look alike and are used. [CODE_STYLE.md:292](../../../docs/vr-port/CODE_STYLE.md#L292) and [ARCHITECTURE.md:177](../../../docs/vr-port/ARCHITECTURE.md#L177) still tell authors to call `viewSize()`.
 
 ### 7.7 Delete the brush reserve's second way to grow
 
@@ -805,14 +805,14 @@ The right column rests on one or two launches a build, so it shows the size of t
 
 ### 9.2 A trace's sum overstates the frame
 
-[CONTINUATION.md:277](../../../docs/vr-port/vulkan/CONTINUATION.md#L277)
+[CONTINUATION.md:277](../archive/vulkan/CONTINUATION.md#L277)
 
 In 74 archived traces that can be lined up with the runtime's own App time, the traced frame is 0.56 ms longer in the median, and the excess grows with the number of stages. The gaps between stages are therefore mostly the tracer's cost and not the game's. Use `ovrgpuprofiler` for the number of tiles, the kinds of stages and their clocks. Take milliseconds from the App time or from `quest_ab.py`. A change that removes stages, such as [1.1](#11-below-full-scale-the-headset-draws-empty-tiles-and-loads-tiles-nobody-asked-for), would otherwise look better than it is.
 
 ### Also needed before the next round
 
 - **A new set of traces and a new zone table.** The newest are from 27 December. Since then the player's own models are drawn before the world again (`45e982b86c`) and the body's depth pass is gone on headsets (`feb989e4ce`), so the shares of the models in a fight are upper bounds today. Trace a *live* fight as well: nobody has seen what baking the marks costs on a headset. And use the presets' foveation. The old traces ran at level 4, the presets have 3, which shades about 7 % fewer fragments.
-- **Notes that lead astray.** [QUEST_OPTIMISATIONS.md:1984](../../../docs/vr-port/QUEST_OPTIMISATIONS.md#L1984), [QUEST_OPTIMISATIONS.md:2062](../../../docs/vr-port/QUEST_OPTIMISATIONS.md#L2062) and [QUEST_OPTIMISATIONS.md:2354](../../../docs/vr-port/QUEST_OPTIMISATIONS.md#L2354) say that the body's depth pass pays on the headset; [SPEED.md:397](../../../docs/vr-port/vulkan/SPEED.md#L397) measured the opposite. The hub's list at [CONTINUATION.md:312](../../../docs/vr-port/vulkan/CONTINUATION.md#L312) leaves out about 3 ms: the world's geometry, the finish, clears, stores, and 0.6 ms of compute work outside the passes. The comment at [vr_cvars.inc:865](../../../Quake/vr/vr_cvars.inc#L865) says that Standalone sets "Near Models First", and no preset does.
+- **Notes that lead astray.** [QUEST_OPTIMISATIONS_LOG.md:1976](../archive/QUEST_OPTIMISATIONS_LOG.md#L1976), [QUEST_OPTIMISATIONS_LOG.md:2054](../archive/QUEST_OPTIMISATIONS_LOG.md#L2054) and [QUEST_OPTIMISATIONS_LOG.md:2172](../archive/QUEST_OPTIMISATIONS_LOG.md#L2172) say that the body's depth pass pays on the headset; [SPEED.md:397](../../../docs/vr-port/vulkan/SPEED.md#L397) measured the opposite. The hub's list at [CONTINUATION.md:312](../archive/vulkan/CONTINUATION.md#L312) leaves out about 3 ms: the world's geometry, the finish, clears, stores, and 0.6 ms of compute work outside the passes. The comment at [vr_cvars.inc:865](../../../Quake/vr/vr_cvars.inc#L865) says that Standalone sets "Near Models First", and no preset does.
 - **Three wrong labels in the profile's tables.** `near models` is in no table, so since `45e982b86c` the `alias` row looks 0.05–0.08 ms faster than it is ([vr_profile.cpp:203](../../../Quake/vr/vr_profile.cpp#L203), [vr_profile_systems.cpp:103](../../../Quake/vr/vr_profile_systems.cpp#L103), [profile_check.py:43](../../../Misc/quakevr/vulkan/profile_check.py#L43)). The grass's own work is booked under `shadow maps` when a light has shadows and under `scene` when none has: 0.11 ms in `ad_grendel`, up to 0.32 in the bench scenes ([vr_grass.cpp:7682](../../../Quake/vr/vr_grass.cpp#L7682)). Ropes and carved letters count as `ui/hud/menu`, 0.14 of its 0.24 ms in the hub ([vr_profile_systems.cpp:116](../../../Quake/vr/vr_profile_systems.cpp#L116)).
 - **Two misleading GPU zones on the PC.** `effects` shows about 0.1 ms even where no effect is drawn, because the 4× MSAA picture is resolved at the end of that pass ([r_passes.c:368](../../../Quake/r_passes.c#L368)). The sun's full-screen blend has no zone at all ([r_passes.c:458](../../../Quake/r_passes.c#L458)).
 - **Developer builds time uploads wrongly**, because the validity checker keeps a bit for every texel ([vk_check.c:271](../../../Quake/vk/vk_check.c#L271)). Use `-vknocheck` or a release.
@@ -857,7 +857,7 @@ These change what the player sees or what the project promises, so I only descri
 | --- | --- | --- |
 | **"Monsters lit flat" as a setting?** One light a monster instead of one a pixel. | 1.7–2.2 ms with grunts filling the view (OpenGL ES, the old headset build) | Muzzle flashes and torches no longer shape a monster. It needs no shader of its own: `goreFlat` ([vr_render.cpp:553](../../../Quake/vr/vr_render.cpp#L553)) already does it for wounded ones. |
 | **Antialiasing on the headset, now that the finish happens in the tile?** 2× and 4× were ruled out by OpenGL numbers, "about 100 ms". Nobody has timed them in the Vulkan tile path, because more than one sample leaves that path ([r_passes.c:648](../../../Quake/r_passes.c#L648), [vr_stereo.cpp:1339](../../../Quake/vr/vr_stereo.cpp#L1339)). | Clean edges. By the project's own probes 2× costs about 15 % more GPU time inside the tile, 4× about 40 % ([PROBES.md:20](../../../docs/vr-port/vulkan/PROBES.md#L20)). | The largest experiment in this table: resolve into a tile-only image, let the finish read that, and add the warm lines. |
-| **Sharpening by the headset's compositor?** `XR_FB_composition_layer_settings` is offered and unused ([QUEST_OPTIMISATIONS.md:770](../../../docs/vr-port/QUEST_OPTIMISATIONS.md#L770)). | A crisper picture at scale 0.55–0.75, where a headset spends its hard moments | About 15 lines, and GPU time that nobody has measured |
+| **Sharpening by the headset's compositor?** `XR_FB_composition_layer_settings` is offered and unused ([QUEST_OPTIMISATIONS_LOG.md:762](../archive/QUEST_OPTIMISATIONS_LOG.md#L762)). | A crisper picture at scale 0.55–0.75, where a headset spends its hard moments | About 15 lines, and GPU time that nobody has measured |
 | **Smaller pictures for the text boards?** Four texels a font pixel instead of more. | 199 → 56 MiB in `vrtutorial` | Slightly softer letters close up |
 | **The menu in the direct tile path near scale 1?** | About 1.3 ms and 38 MB while a menu is open ([1.12](#112-smaller-ones)) | A slightly softer menu |
 | **R11G11B10F for the flat game's scene,** as the eyes have it? | 41 MB at 1080p, 166 MB at 4K; time next to nothing | Coarser steps in bright smooth areas, blue most of all |
@@ -890,11 +890,11 @@ These came up, some of them more than once, and don't hold. They are listed so t
 - **Compute.** Skinning once into a buffer: the vertex shader cut down to nothing gave 0.1 of 1.6 ms. The light clusters cost 0.002 ms on the PC.
 - **Vulkan plumbing.** Merged or narrower barriers: all gaps between passes together are at most 0.07 ms on the PC. Sending only the changed push constants: 18 ns a draw. Real descriptor sets on the PC: slower than pushing. Pushed ones on the Quest: slower than written. Pipeline binaries work and gain nothing. The Quest's driver has neither pipeline libraries nor extended dynamic state 3.
 - **The warm list by kind of pass** ([6.7](#67-the-warm-list-by-kind-of-pass-not-now)), and a core that remembers which handle asked for an image: the right eye borrows the left eye's handles.
-- **The world's positions in a buffer of their own.** The headset's counters invite it: while the GPU sorts triangles into tiles it waits for vertex data 73–86 % of the time, and a world vertex is 68 bytes. The project built it and got 0.75 ms with it and without ([CONTINUATION.md:306](../../../docs/vr-port/vulkan/CONTINUATION.md#L306)). What that stage costs is the number of triangles.
+- **The world's positions in a buffer of their own.** The headset's counters invite it: while the GPU sorts triangles into tiles it waits for vertex data 73–86 % of the time, and a world vertex is 68 bytes. The project built it and got 0.75 ms with it and without ([CONTINUATION.md:306](../archive/vulkan/CONTINUATION.md#L306)). What that stage costs is the number of triangles.
 - **Smaller formats.** 16-bit shadow atlases: depth is stored as 1/distance, so one step would be 15 units at 1,000. Depth without stencil: five things need the stencil. R16F distances: a few microseconds.
 - **Conservative depth for parallax.** The project timed it: NVIDIA's driver shades every pixel of such a shader whatever it declares ([parallax_depth_out.glsl:7](../../../Quake/shaders/common/parallax_depth_out.glsl#L7)).
 - **Texture arrays.** Every texture into an array layer by default saves binds the renderer no longer makes.
-- **Particles.** Weighted translucency, depth sorting and quarter size were all decided in [PARTICLES.md](../../../docs/vr-port/PARTICLES.md).
+- **Particles.** Weighted translucency, depth sorting and quarter size were all decided in [PARTICLES.md](../archive/PARTICLES.md).
 - **Haze.** A half-size copy, a copy for each volume and an offset buffer were each tried or change what is drawn after it.
 - **Unseen armed monsters posed less often.** In single player their shots leave along the drawn weapon, so the line of fire would lag by up to five frames.
 - **A mask of the tiles with grass** for the bend map. Its texels aren't what costs, waking the threads is ([4.2](#42-the-grass-wakes-31-threads-for-a-job-that-needs-a-few)).

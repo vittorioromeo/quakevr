@@ -1,8 +1,9 @@
-# Quake VR as a Flatpak (docs/vr-port/LINUX.md, "Flatpak"): the engine (Release, clang), the compiled QuakeC and the
-# quakevr game folder (the files git tracks, as the Windows package: Windows/package-quakevr.ps1), the OpenXR loader,
-# and a launcher that finds the player's Quake. Vulkan's loader and drivers are the runtime's. No id, Arcane Dimensions or expansion data is in it: the player's
-# own Quake install is read in place.
+# Quake VR as a Flatpak (docs/vr-port/LINUX.md, "Flatpak"): the engine (a release's code, clang), the quakevr
+# game folder (the files git tracks, less Misc/release/not_shipped.txt, as Windows/package-quakevr.ps1), the OpenXR
+# loader, and a launcher that finds the player's Quake. Vulkan's loader and drivers are the runtime's. No id, Arcane
+# Dimensions or expansion data is in it: the player's own Quake install is read in place.
 #
+#   echo "$(git rev-list --count HEAD) $(git rev-parse --short=7 HEAD) $(git log -1 --date=format:%Y-%m-%d --format='%cd %h' --abbrev=8)" > .qvr-buildinfo
 #   flatpak-builder --user --install-deps-from=flathub --force-clean --repo=repo build-dir \
 #       Misc/linux/flatpak/io.github.vittorioromeo.QuakeVR.yml
 #   flatpak build-bundle repo QuakeVR.flatpak io.github.vittorioromeo.QuakeVR

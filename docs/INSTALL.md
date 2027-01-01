@@ -24,7 +24,10 @@ do when something goes wrong. The [README](../README.md#getting-started) has the
 ## Requirements
 
 - **Windows 10 or 11, 64-bit.** VR works in the Windows x64 build and on Linux (the Flatpak, or
-  the plain tarball `QuakeVR-linux-x86_64.tar.gz`: [LINUX.md](vr-port/LINUX.md)). There is no macOS build.
+  the plain tarball `QuakeVR-linux-x86_64.tar.gz`: [LINUX.md](vr-port/LINUX.md)). GitHub makes both, as release builds,
+  at every push: signed in to GitHub, open the newest finished run of the
+  [Flatpak workflow](https://github.com/vittorioromeo/quakevr/actions/workflows/flatpak.yml) and take one from its
+  Artifacts (kept for 30 days). There is no macOS build.
 - **A graphics card with Vulkan 1.3** and a current driver. For VR, get the fastest card you can. The shipped
   settings are tuned on an RTX 4090. The [graphics presets](#performance) scale down a long way.
 - **A PC VR headset and an OpenXR runtime.** QVR:U is tested mostly on a Meta Quest 3 through Virtual Desktop.
@@ -409,7 +412,8 @@ the same optional mission-pack set described above. Newer expansion save schemas
 Official campaign arguments such as `-game mg1` play the pack with QVR:U's own game code; the pack's original
 `progs.dat` is never run. Developer-only `vr_campaign_native <folder>` bypasses the readiness
 gate for testing and warns that gameplay/progression is incomplete. Use the normal selector for supported play.
-Current port coverage and outstanding mechanics are recorded in the [expansion audit](vr-port/EXPANSIONS.md).
+What is still open is in the [backlog](vr-port/BACKLOG.md); how each campaign was made and checked, in the
+[expansion audit](vr-port/archive/EXPANSIONS.md).
 
 ## Custom maps and mods
 

@@ -100,7 +100,7 @@ tile and retains the old one for retry.
 
 ## Reproduction
 
-Run [ai_regression.py](../../Misc/quakevr/multiplayer/ai_regression.py) with `python Misc/quakevr/multiplayer/ai_regression.py build/win-ai/ironwail.exe <private-basedir>` and an idle test install containing registered id1 data and quakevr assets including vrtesthall. It writes named logs, restores autoexec and fails on missing verdicts. Start with an empty navigation cache to exercise first population. The [multiplayer shell fixture](../../Misc/quakevr/multiplayer/stealth_mp_test.sh) drives the guest lamp and exit from the guest. The initial review has the stress commands.
+Run [ai_regression.py](../../../Misc/quakevr/multiplayer/ai_regression.py) with `python Misc/quakevr/multiplayer/ai_regression.py build/win-ai/ironwail.exe <private-basedir>` and an idle test install containing registered id1 data and quakevr assets including vrtesthall. It writes named logs, restores autoexec and fails on missing verdicts. Start with an empty navigation cache to exercise first population. The [multiplayer shell fixture](../../../Misc/quakevr/multiplayer/stealth_mp_test.sh) drives the guest lamp and exit from the guest. The initial review has the stress commands.
 
 Local evidence lives under `scratch/ai-review-0afb6d36`. See `verified.log` for the local suite and `verify-bots.log` for the rerun after adding the combined case and correcting the waypoint. See `coop2/fullshot.log`, `coop2/after-online.log`, `coop2/mixed-guest.log`, `coop2/mixed-host.log` and `trail/dedic3.log` for the other scenarios. The local script does not launch network peers.
 
@@ -108,7 +108,7 @@ The tests use software headset input and local UDP. Physical VR, standalone Ques
 
 ## Integrated stress replay
 
-Run [ai_bench.py](../../Misc/quakevr/multiplayer/ai_bench.py) against a private game install with
+Run [ai_bench.py](../../../Misc/quakevr/multiplayer/ai_bench.py) against a private game install with
 registered data and Arcane Dimensions. Each map runs for 1,152 frames with seed 7, a 90 Hz
 simulation, mock VR and no navigation disk cache. Both profilers run independently of the timed
 capture. The tick sample covers the first 280 ticks. Allocation tracing covers the full window.

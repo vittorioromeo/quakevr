@@ -1,0 +1,39 @@
+# The tracked files over the size limit (qvr_checks large_files: a data file over 2,000 lines, any text file over 20,000):
+# who writes each and who reads it. "leaves": docs/vr-port/SLIMMING_PLAN_2026-12-31.md proposes to take the file out; its row then goes too.
+# One a row: <path>  # why
+Misc/pak/maps/e1m2@0caa.ent  # upstream's entity list of an id map; read by nothing; leaves
+Misc/pak/maps/e1m4@958e.ent  # upstream's entity list of an id map; read by nothing; leaves
+Misc/pak/maps/e2m2@fbfe.ent  # upstream's entity list of an id map; read by nothing; leaves
+Misc/pak/maps/e2m3@237a.ent  # upstream's entity list of an id map; read by nothing; leaves
+Misc/pak/maps/e2m7@10a8.ent  # upstream's entity list of an id map; read by nothing; leaves
+Misc/quakevr/generated.json  # genguard.py's record of the generated files; read by it, blend_build.py, the Blender add-on and the game
+Misc/quakevr/menu_paths.txt  # menu_paths.py, from the game's own dump; read by checklist_tests_check.py and the game's vr_menu_path_check
+Misc/quakevr/seat_state_legacy.txt  # qvr_checks seat_state's ceilings, only ever lowered; also read by architecture_limits.py
+Misc/quakevr/slimelegs/takes.txt  # recorded takes, slimelegs_replay.py --cut; read by vr_slime_replay and slimelegs_test.py
+Misc/trenchbroom/QuakeVR/quakevr.fgd  # fgdgen.py, from the game code; read by TrenchBroom
+Quake/shaders/pipelines.txt  # vulkan/pipelines.py, then the game's -vkrecordpipelines; built into the program (vr.cmake), which makes these pipelines ahead of need
+Quake/vr/external/rnnoise/src/rnnoise_data.c  # third party: the noise suppressor's network, compiled in; leaves (binary instead)
+Quake/vr/external/vulkan/vulkan_core.h  # third party: Khronos' Vulkan header
+docs/vr-port/archive/ROUND22.md  # the notes of a closed round
+docs/vr-port/archive/ROUND26.md  # the notes of a closed round
+quakevr/data/weapons.txt  # every weapon's settings, by hand and weapons_data.py promote; read by the game
+quakevr/maps/vrarena.map  # maps/vrarena_gen.py; read by qbsp; leaves
+quakevr/maps/vrdestruct.map  # make_vrdestruct_map.py; read by qbsp; leaves
+quakevr/maps/vrliquidtest.map  # make_vrliquidtest_map.py; read by qbsp; leaves
+quakevr/maps/vrropesdemo.map  # make_vrropesdemo_map.py; read by qbsp; leaves
+quakevr/maps/vrspillway.map  # make_vrspillway_map.py; read by qbsp; leaves
+quakevr/maps/vrstart.map  # maps/vrstart_gen.py; read by qbsp; leaves
+quakevr/maps/vrteleporters.map  # teleporters/make_vrteleporters_map.py; read by qbsp; leaves
+quakevr/maps/vrtrailer.map  # maps/vrtrailer_gen.py; read by qbsp; leaves
+quakevr/maps/vrtrailer2.map  # maps/vrtrailer_gen.py --variant 2; read by qbsp; leaves
+quakevr/maps/vrtutorial.map  # maps/vrtutorial_gen.py; read by qbsp; leaves
+quakevr/pbr-manifest.json  # pbr_generate.py's record of its run; read by itself; leaves (packed instead)
+quakevr/poserec/2026-12-04_00-34-24.txt  # the Pose Data Recorder's output; read by nothing; leaves
+quakevr/progs/vrbody.md5mesh  # vrbody.blend; read by the game
+quakevr/progs/vrbody_bare.md5mesh  # make_vrbody.py; read by the game
+quakevr/progs/vrbody_brawny.md5mesh  # vrbody.blend; read by the game
+quakevr/progs/vrbody_brawny_bare.md5mesh  # make_vrbody.py; read by the game
+quakevr/progs/vrbody_fem.md5mesh  # vrbody.blend; read by the game
+quakevr/progs/vrbody_fem_bare.md5mesh  # make_vrbody.py; read by the game
+quakevr/progs/vrbody_lean.md5mesh  # vrbody.blend; read by the game
+quakevr/progs/vrbody_lean_bare.md5mesh  # make_vrbody.py; read by the game

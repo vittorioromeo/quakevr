@@ -1,4 +1,4 @@
-// probe_base.hpp -- what every Vulkan probe shares (docs/vr-port/vulkan/CAPS.md, MAP_*.md).
+// probe_base.hpp -- what every Vulkan probe shares (docs/vr-port/vulkan/CAPS.md, docs/vr-port/archive/vulkan/MAP_*.md).
 //
 // A probe is a small program without window, sound, engine or game. It turns a belief about the drivers into a number or
 // a yes or no, on Windows, on the Quest 3 (a native executable, started by adb shell) and on Linux (WSL, lavapipe).

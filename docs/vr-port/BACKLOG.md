@@ -52,8 +52,16 @@ change a test's limits before the cause is known.
 - **The builtins `clientpref` and `waterclimb`** have no code (developer 1 says so): dead rows in game_table.cpp?
 - **Linux Flatpak needed Steam folder access** (a tester) despite `--filesystem=home:ro`: why isn't known. The launcher
   prints the `flatpak override` to run.
+- **Dwell's Haste, Berserk and Wetsuit outlast a death in co-op**: the respawn leaves `dw_haste_finished` and its two sisters
+  as they are. See what Dwell does first. Small (archive/REVIEW_NEXT_1222.md, item 22).
+- **Not checked whether they are done** (the same review): effects past 512 drawn twice (32), things walked by name each frame
+  (61), a carved piece's first light as a lamp breaks (71), what is left of about 25 small faults (80).
 
 ### Quest
+- **Vulkan on a real headset, no check recorded**: the hand clock, `vr_eyecheck`, maps that need much memory, the loading
+  panel, suspend and resume, the sign of SpaceWarp's motion, a faint dotted line at ad_magna's edge
+  (archive/vulkan/HANDOFF.md 4, point 11).
+- **Performance's foveation**: look at text and fences outside the sharp 30 degrees (vulkan/SPEED.md "Foveation and headset rates").
 - **Thunder**: the ground and the walls flash too (archive/ROUND28.md "thunder").
 - **A burning player** costs up to 7 ms every half second.
 - **Big fights**, every monster awake (Quest 3, 12-25, main thread a frame): ad_magna 15.8 ms, ad_sepulcher 15.3, ad_tears
@@ -62,18 +70,22 @@ change a test's limits before the cause is known.
   another stretch of the fight. The ticks still hold it.
 - **Memory in ad_tears**, what is left to take (ROUND29 "memory"):
   - Hulls kept of the map just left, 187 MB: `vr_hull_keep 0` frees them; going back costs 1 s on the PC (Quest: not timed).
-  - World textures held twice, 91 MB: each a view of its array's layer (`glTextureView`, unproven there). Medium.
-  - The marks' page table, 23 MB on the CPU and 23 on the GPU: page runs made at a face's first mark would
-    take under 1 MB. A shader and baking change. Their atlas: 85 MB, 21 of 16,384 slots used.
+  - World textures held twice, 91 MB: each could be a view of its array's layer (vr_worldarrays.cpp copies them). Medium.
+  - The marks' page table, 23 MB: page runs made at a face's first mark would take under 1 MB. A shader and baking
+    change. Their atlas: 85 MB, 21 of 16,384 slots used.
   - The edicts, 79 MB calm and 138 with all awake: 18 KB each, free slots too.
 - **The sounds' mix** is untimed on the Quest since the samples are filtered as they are mixed: `vr_snd_bench`.
 - **A save's snapshot on the thread pool**: later saves in ad_tears 9 -> 4 ms on the PC. The patch is in the kit
   (scratch/review1222/ps_pool.patch); it needs one line in seat_state_allowlist.txt.
-- **A first start without a program cache** compiled 100 GL programs in 29 to 35 s (11-28).
 - **A torch's light on one pillar of the start map** looked weaker when the map was loaded with the eyes not drawn.
-- **Untested by us**: the Quest 3S; on the PC, the Intel HD 630 link fix.
+- **Untested by us**: the Quest 3S; on the PC, Vulkan on AMD's and Intel's chips (vulkan/CAPS.md).
 
 ### Tests that fail or flip
+- **`vulkan/portal_check.py`** and the desktop's teleporter pictures: not checked whether they pass (archive/vulkan/HANDOFF.md 4,
+  point 10).
+- **Enemy AI fixes that no test covers**: findings 7, 13, 15, 17, 19, 21, 23, and cases of 3 (the host's camera and seat
+  orders), 8 (a sound just before sight returns) and 22 (sneak damage, the Lance through a wall). Not run in a headset, on the
+  Quest or over a real network (archive/ENEMY_AI_REVIEW_2026-12-29.md, archive/ENEMY_AI_FOLLOWUP_2026-12-29.md).
 - **To write**: armed humanoids firing round a fresh crater for over 5 s; a teardown with a held worker beside
   `world_switch_test.sh`; a steep or drop spawn map; a drill bit hidden and shown again.
 - **`vr_wornpack_test` 21**: the death knight's pack box, and a shot through it. 33 once gave no verdict in 420 s.
@@ -102,6 +114,15 @@ change a test's limits before the cause is known.
 - **Reliable geometry traffic** isn't in the snapshots' budget: at rate 12000, 24,341 B/s, 11,942 of it reliable; 12,345
   without the geometry. Keep the collision's order and late joins right.
 - **Seat 2's crouched sights** (`vr_flatcrouchads_test seat` after `seat_join`): failed on 12-15; no script runs it.
+- **What a guest sees wrong**: blood streams fall through monsters (`worldtrace::move` meets none on a guest), ragdolls' limbs
+  don't bend the grass (`forEachNearbyBody` reads the host's physics). A hand drawn off a dragged prop: not checked whether it
+  is done. Medium (archive/REVIEW_NEXT_1222.md, items 33 to 35).
+- **Particles take the light of the first view drawn**: in split screen, or with a teleporter in sight, smoke can miss a blast's
+  light, as `R_PushDlights` leaves out what that view can't see. Medium (the same review, item 29).
+- **Leaving a game**: `kick # N` without a message prints an empty one (host_cmd.c); a player dropped while the connection is busy
+  learns it only at the timeout (`SV_DropClient`). Small (archive/MP_PLAN_LOG.md, "mpready results").
+- **Two headsets online**, no check recorded: voice, melee, parries, the other player's body and hands (the same log, "Ready for
+  next?").
 - **Several local seats joining a remote server** need their own identity and transport; `seat_join` needs a local host.
 - **Not run yet**: a remote player's drill seen by two local seats; six hands on one body at once.
 - **Known approximations, only if seen in play**: a remote prop's exact mass, a remote creature's health (its drips), the cut
@@ -140,6 +161,8 @@ change a test's limits before the cause is known.
 - **Teleporters** (16 to 18), scenes for: a teleporter a button opens; AD's `trigger_teleport` states (STARTOFF, estate); a
   hunter led through by the trail alone (`nav_tele`'s dog sees you go in). The debug view didn't show in a headless picture.
 - **The arena's towers** (27): `vr_arena_test 41`, what still doesn't arrive in 40 s and why: the end of NAVMESH.md 27.
+- **A broken wall may stay a wall for paths**: the mesh takes breakables as they stand at the map's load (`gatherSolids`). Read in
+  the code, not tried: a test scene first. Medium (archive/REVIEW_NEXT_1222.md, item 68).
 
 ## 5. Survival Arena (ARENA_DIRECTOR.md)
 - **Arena geometry that changes between waves** (the author's request, round 24), the navmesh following it.
@@ -152,6 +175,8 @@ change a test's limits before the cause is known.
 - **A downed grunt's gun against the level and its own body** (2026-12-07: "I sometimes see an active ragdoll's gun
   penetrating the nearby ground/Wall"). `vr_knockdown_gun_level` 1 fails test 280's corpse grips, 2 the arm's aim, tugs and
   get-up: retune the arm drive for a gun with weight. The feel is the author's call (ROUND26 "corpsegun9").
+- **Active ragdolls in a headset**: whether get-ups look right and a blade stays clear of the legs. Online, two limits were missed
+  beside other tests and met alone: profile the load (archive/ACTIVE_RAGDOLL_FIXES.md).
 - **Gremlins armed** (2026-11-02): Armagon's gremlin already steals and fires the player's gun. Check its rig first.
 - **Enemy behaviour ideas** (the author's, 2026-11-29): grenades with an arc and thrown back, dives, leading shots, lunges,
   charges, and more: ARMED_MONSTERS.md, "Enemy behaviour ideas".
@@ -175,6 +200,10 @@ change a test's limits before the cause is known.
 - **AD enemies' weapons for the player, the Deflector's gun, AD soldiers' gun models** (2026-10-15/23): ARCANE_DIMENSIONS.md.
 - **AD's weapon upgrades as the weapon's own**, not the player's (ARCANE_DIMENSIONS.md 16.14).
 - **AD inventory** (2026-10-12): the custom keys' names on the gadget's AD page, and the jump boots' power level.
+- **AD's cinematic cameras in VR**: they move the player to the camera and back. Wanted: a fade with the head free, or a panel in
+  the world. 2 to 3 days. AD's item keys (`no_item_offset`, `item_tossvel`) on our items (archive/ARCANE_DIMENSIONS_LOG.md 15.6).
+- **The expansions in a headset**, no check recorded: the Super Axe's contacts and burst, axe buttons by hand, the new monsters' hit
+  zones and gore, rune grips, the credits menu. One crash in a quick sweep of Dopa's maps has no known cause (archive/EXPANSIONS.md).
 - **The dagger's flight** (2026-11-16): fine as it is; left: its point-first settling, "the dagger is much like an arrow"
   (Tunables).
 - **Bloody shotguns' own look** (MG3 decision 4): skins for `v_shot`/`v_shot2` while `MG3_BloodyBits()` is set.
@@ -190,6 +219,10 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
   drop the changed SV_WalkMove/SV_AirMove. Proof: `vr_pmove_trace` compared frame by frame (the old scripts for it are gone).
 - **The object boundary** (archive/ARCHITECTURE_REVIEW_3.md): keep both directions at zero; fewer dual-use headers and less
   legacy state as modules change. The scanner can't prove replication, nor catch every macro or field added.
+- **`Weapondrawnpose`** answers about 60 questions by number: named functions, a few whenever its file is open. Large. About ten
+  rules written twice, for VR and flat: not checked whether they are merged (archive/REVIEW_NEXT_1222.md, items 81 and 82).
+- **Switches that wait for the author**: `vr_bot_navmesh` (off, to be tried), `vr_agarms_warm` and `vr_agarms_retarget` (off: adopt or
+  drop), `vr_bot_aim_error`, `vr_bot_reaction`, `vr_bot_swing_windup` (keep or retire), `vr_pmove_bots` (its scripts are gone) (archive/CLEANUP_FOLLOWUP_2026-12.md).
 
 ## 10. Big features (each needs its own decision)
 - **Climb fractured surfaces** (2026-12-16): handholds on the inner faces a blast exposes, also flat and online; the hold
@@ -209,8 +242,7 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
   visor." The lag on the helmet's shell only, never on the view.
 - **Pillar and pipe climbing** (2026-10-14): a hand braced each side, hand over hand. Research.
 - **Rendering**: TAA tuned for the headset, then DLSS/DLAA and FSR 3.1 there (TEMPORAL.md 8 and 12); `.rtlights`;
-  distance-field AO only if capsule and box AO leave gaps; a GL-call audit before any Vulkan decision (VULKAN_MIGRATION.md);
-  QuakeRay unreviewed (github.com/f1ames0ff/QuakeRay).
+  distance-field AO only if capsule and box AO leave gaps; QuakeRay unreviewed (github.com/f1ames0ff/QuakeRay).
 - **Renderer ideas from Hexenwail** (2026-11-15; github.com/hexenwail/hexenwail): bicubic lightmap filtering
   (`r_lightmap_bicubic`, their gutter fix #113; small); DDS/KTX textures (img_dds.c; desktop, medium); CI that compiles every
   shader with glslang (small); Hi-Z occlusion culling (gl_worldcull.c; large, risky in VR).
@@ -223,12 +255,14 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
 - **Multiplayer**: ideas left from Quakespasm-VR (GPL): archive/MP_DESIGN.md, "Open items moved from BACKLOG.md".
 
 ## 11. Performance and parked
+- **The renderer's next steps**, in order: vulkan/RENDERER_REVIEW_2026-12-31.md, "What I would do first" (row 1's script and
+  rows 2 to 4 and 13 are done; row 1's new traces are open). Mock stereo's slowest frames are longer than OpenGL's were in quiet e1m1 and in dense particles (vulkan/SPEED.md,
+  "Desktop comparison after integration").
+- **Renderer ideas left**: late latching, D16 shadow atlases; HDR on Vulkan still wants a look on an HDR screen
+  (archive/vulkan/HANDOFF.md, section 4).
 - **Hitches left** (12-25): r2m7 when the navmesh's tiles come in batches (vr_nav.cpp); 65 ms as a held limb is torn, 67 ms in heavy gore;
   `fileexists` reads the disk for each monster made in play (1 to 2 ms, an estimate): answer it from the load's listings.
-- **Timings that need the PC alone**: REVIEW_NEXT_1222.md, items 45, 46, 51, 53, 54, 59, 62, 63, and the gun effects in split-screen.
-- **Single-pass stereo as ONE render pass on the Quest (S2)** (the author's decision, 2026-12-07; STEREO.md stages 4-5): sky,
-  water, particles, text, translucency, view entities and the grade in the multiview pass. Expected 1 to 2 ms of GPU less
-  (now, hub: 11.9 ms against two passes' 8.67). Every pass pixel-equal (`stereo_single_es_test`).
+- **Timings that need the PC alone**: archive/REVIEW_NEXT_1222.md, items 45, 46, 51, 53, 54, 59, 62, 63, and the gun effects in split-screen.
 - **Frame drops close to active ragdolls** (a tester on a lower-end PC, 2026-11-18): cheaper since (ROUND29 "perfopt2_a").
   Left: the GPU close up, and a try on a lower-end PC.
 - **Armoured beasts' draw cost** (ROUND26 "pcperf"): 16 beasts cost 0.77 ms CPU and 0.34 ms GPU. Next: a beast's pieces in
@@ -243,13 +277,19 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
   BACKLOG.md". Pickup thinks: archive/PICKUP_THINKS.md (low priority).
 - **A relay for the joins hole punching can't make** (the author, 2026-11-21: low priority, not now):
   Misc/rendezvous/README.md, "When the punch fails".
+- **Multiplayer's older open points**, state not checked (archive/MP_PLAN_LOG.md): floods of name and colour changes, fuzzing of the
+  sign-on, the voice ring against the real mixer, a lost move run as the previous one, a room code between two real networks.
 - **Stealth AI: limits**: STEALTH.md, "Open items moved from BACKLOG.md".
-- **Dawn of the Machine's co-op and dm1** (MG3.md, decision 6): later.
+- **Co-op in Dopa, MG1, MG3 and AD** (`soloOnly`, vr_campaign_registry.cpp; MG3.md, decision 6), and MG3's dm1: later. It then needs a
+  session of two players: late joins, revival spots, Horde (archive/EXPANSIONS.md).
 - **Rogue's teamplay variants** don't work in VR: the item handling is commented out (archive/TECHDEBT_2026-10-09.md 10).
 
 ## 17. Other
+- **The magazines' anchors in three model tools**: `anchors.py`, `polish_weapons.py` and the Blender add-on's `mdl.py` look for
+  `magMounts` in vr_view.cpp, but the table is in vr_magmount.cpp, so they find none and don't say so. Small.
 - **A badge for the "Best Unique Twist" prize** the mod won, on ModDB and the other mod pages:
   https://www.moddb.com/groups/2026-mod-of-the-year-awards/features/editors-choice-mod-of-the-year-2026
 - **Leg trackers in Body Calibration**: capture neutral stance, floor height, hip width, thigh and shin lengths beside the
   Quest's upper body; show which joints are inferred; check left and right; save per-user profiles; usable without trackers.
-  SlimeVR legs with a one-second Align Legs are in (PCVR, SLIMEVR.md).
+  SlimeVR legs with a one-second Align Legs are in (PCVR, SLIMEVR.md). Not measured: latency in a headset, VR and flat seats
+  together, a guest under packet loss, the cost. A stomp missed under load has no known cause (archive/SLIMEVR_REVIEW.md).

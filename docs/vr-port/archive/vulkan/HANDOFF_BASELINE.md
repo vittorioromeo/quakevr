@@ -16,7 +16,7 @@ Contents: [Task](#task) - [Where it stands](#where-it-stands) - [Design in short
 The author's words, 2026-12-25: "Please migrate the entire codebase to use Vulkan instead of OpenGL, maintaining feature parity and aiming for better performance, supporting Windows, Linux, and
 Quest standalone."
 
-Decided by the author since then ([DECISIONS.md](DECISIONS.md); do not reopen):
+Decided by the author since then ([DECISIONS.md](../../vulkan/DECISIONS.md); do not reopen):
 
 - OpenGL goes away completely once Vulkan matches it; no fallback renderer. PC and Linux need Vulkan 1.3.
 - Quest 3, 3S, Pro and 2 stay supported. Say that the Quest 2 is untested until a real one has run it.
@@ -71,7 +71,7 @@ Not built or run since the joining: Linux, Android, any headset, the suite (`che
 
 ## Design in short
 
-The whole of it: [DESIGN.md](DESIGN.md), the contract that every piece is written against (section 2: the headers; 3: the frame; 9: "today's GL construct -> what to write now"; 11: the pieces; 12: open questions;
+The whole of it: [DESIGN.md](../../vulkan/DESIGN.md), the contract that every piece is written against (section 2: the headers; 3: the frame; 9: "today's GL construct -> what to write now"; 11: the pieces; 12: open questions;
 13: what was rejected). It was corrected at every landing. In short:
 
 - **A native port, not a layer that looks like GL.** Each file is written once, into its last form. Two of three judges preferred this to "a GL look-alike first"; the cost is that no whole game runs until late.
@@ -108,7 +108,7 @@ The order comes from who needs whom. The longest chains decide the date: **E2 ->
 | 6 | D4 sky, sprites, fog - E3 foveation, dynamic resolution - E6 lights and shadow maps - E7 reflections, retro look - E8 water, lava - E9 rain, weather, detail - F1 grass - F2 moss, motes, shafts, webs - F3 decals, dents, looks - F4 wounds, blood - F5 visor, crosshairs, panels - F6 gadget, world panels, carved text - G0 the Quest's build - G1 OpenXR - G3 HDR, Reflex - H1 tests that know GL | not begun; free as soon as the joined pieces they stand on are accepted |
 | 7 | G4 DLSS (after G3, E4) - G2 the Quest's direct path (after A3 G0 G1 E3 E5 E6 E10 F2) - G6 the Quest Pro's and 2's names (after G2, H1) - H2 speed (after nearly all) - H3 OpenGL leaves, merge to `next` | not begun |
 
-Every piece's files, needs and check: DESIGN.md, section 11. What its workers reported, word for word, with checks, refusals and design faults: [PIECES.md](PIECES.md). Notes written for a piece by the
+Every piece's files, needs and check: DESIGN_LOG.md, section 11. What its workers reported, word for word, with checks, refusals and design faults: [PIECES.md](PIECES.md). Notes written for a piece by the
 others: `mail/<ID>.md`. What each landing brought: [PROGRESS.md](PROGRESS.md).
 
 ## The twelve joined pieces: what each still needs
@@ -210,7 +210,7 @@ All twelve are on `agent/vulkan`, build together and draw. **None has been throu
 3. Finish the twelve, two to four at a time, **D1, E2, D3, D2 first**: nearly all others stand on them. Then E5, E10, E1, E4, C6, F7, G5, B6.
 4. Then wave 6, the chains first: **G1** (OpenXR), **E6** (shadows) and **F2**, then D4, E8, E7 (these three make the largest part of the picture that is missing), G0, E3, and the rest.
 5. Once `next` has moved: merge it on a piece's branch. It stood at `next` 7de6d55636; `next` had three commits more on 2026-12-26.
-6. At a quiet hour: OpenGL's speed on the PC, which nothing had measured then (since done: [GL_NUMBERS.md](GL_NUMBERS.md)).
+6. At a quiet hour: OpenGL's speed on the PC, which nothing had measured then (since done: [GL_NUMBERS.md](../../vulkan/GL_NUMBERS.md)).
 
 ## How a piece went
 
@@ -294,7 +294,7 @@ In `Misc/quakevr/vulkan/`; each says at its top what it does and how to call it.
 ## Quest Pro
 
 The author's private headset, lent for this port. It hung on 2026-12-26 at 04:00 (the GPU at 99 %; only a restart by the author's hand helps), and **the author unplugged it that day: it isn't there. Wait until they offer
-it again;** no piece needs it to land. What is known: [PROBES_QUESTPRO.md](PROBES_QUESTPRO.md), section 8. Not switched back on it, as far as known: the proximity sensor's override, our script file, the app
+it again;** no piece needs it to land. What is known: [PROBES_QUESTPRO.md](../../vulkan/PROBES_QUESTPRO.md), section 8. Not switched back on it, as far as known: the proximity sensor's override, our script file, the app
 `com.quakevr.vkprobe`, and a test build of the game.
 
 - When it is back and restarted: `python F:/QVR-Work/questpro/black/morning.py --tidy` alone puts that right. With time for the test of the mend, first without `--tidy` (25 to 35 minutes, nothing to press; the headset lies unworn

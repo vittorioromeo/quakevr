@@ -72,13 +72,13 @@ gun's way): `vr_agarms_info` prints all of these for a loaded model (and its ski
 
 | Part | Where |
 | --- | --- |
-| Where each weapon is held (its entity frame is the hand's, as your controller's is) | QC `vr_armedgrunt_pose.qc`: `VR_AGP_ArmsGun` (long guns from the rest pose's hold, raised by `vr_agarms_shoulder`; one-handed and dual out from the shoulder), `VR_AGP_BladeHand` (melee: the tip on the blade's line, the knuckles leading), fists and free hands as points, `VR_AGP_RunBob`, the reach clamp; flags `VR_AGP_ANCHOR` (64), `VR_AGP_REACH` (128) |
+| Where each weapon is held (its entity frame is the hand's, as your controller's is) | Game code `vr_armedgrunt_pose.cpp`: `VR_AGP_ArmsGun` (long guns from the rest pose's hold, raised by `vr_agarms_shoulder`; one-handed and dual out from the shoulder), `VR_AGP_BladeHand` (melee: the tip on the blade's line, the knuckles leading), fists and free hands as points, `VR_AGP_RunBob`, the reach clamp; flags `VR_AGP_ANCHOR` (64), `VR_AGP_REACH` (128) |
 | A weapon's own points (muzzle or tip, butt, second grip) in its frame | `weapondrawnpose(p, 0, 8..10)` (`view::weaponLocalGeometry`) |
 | The arms' IK, the hands' grip frames, the weapons drawn on the hands | `vr_agarms.cpp` `solve` (`vr_hitreact.cpp` `relinkSkinned` calls it) |
-| The skin (weights per vertex, once a model) | `vr_agarms.cpp` `skinOf`; the alias shader's `RigArm` (`vr_glsl.h`), rows from `kickInstance` |
+| The skin (weights per vertex, once a model) | `vr_agarms.cpp` `skinOf`; the alias shader's `RigArm` (`Quake/shaders/alias/vertex_functions.glsl`), rows from `kickInstance` |
 | Grips: one per kind and hand for every weapon, a weapon's own on top | `vr_aggrip.cpp` (`global`, `offset`); Options > Armed Grunts > Grip Editor (Edits: Every Weapon / This Weapon Only) |
 | Grips set by hand: the Pose Studio (Grip Editor > Drag Mode, `vr_posestudio`) | `vr_posestudio.cpp` (the boxes, the drag, the panel); `relinkSkinned` calls `posestudio::adjust` before the solve (a dragged weapon at the controller) and `note` after it (`agarms::Placed`'s hands, elbows, shoulders, chest); `aggrip::setPreview` / `set` |
-| Poses set by hand (Pose Studio stages 2-4): pose keys per kind, weapon class, pose and strike phase | `vr_agpose.cpp` (the keys: `vr_agrunt_poses`, the shipped table, copy between kinds, the dump); QC `vr_armedgrunt_pose.qc` `VR_AGK_*` (the classes, poses and off-hand modes, and the code's strides, are the
+| Poses set by hand (Pose Studio stages 2-4): pose keys per kind, weapon class, pose and strike phase | `vr_agpose.cpp` (the keys: `vr_agrunt_poses`, the shipped table, copy between kinds, the dump); game code `vr_armedgrunt_pose.cpp` `VR_AGK_*` (the classes, poses and off-hand modes, and the code's strides, are the
 engine's `agpose::Class`/`Pose`/`OffMode` from one header both include, `Quake/vr/vr_agpose_shared.h`, with the
 weapons' attack classes `VR_AG_CLASS_*`; read through `weapondrawnpose(world, code, 11..18)`, blended by the pose's weights, laid on the targets after the torso's turn; the blow's line moved with them in `VR_AGP_Strike`; the studio's hold `VR_AGK_Hold` through `weapondrawnpose(g, kind*100+class, 19)`); a pole past 0.8 weighed up in `solveArm`; frozen monsters can't be disarmed, tugged or struck |
 | The off hand per pose key (a single gun): its grip offset on the gun and its hold (Auto / On the Gun / Free) | `agpose::GripPos`, `GripTurn`, `OffHand` (parts 8-10, missing from older text: zero, Auto), read by QC through `weapondrawnpose(world, code, 25..27)`; QC `VR_AGK_Keys` blends the offset and picks the deciding key's hold (Pickup's if set, else Aim's while aimed, else Run's if set while running, else Carry's), the gun branch of `VR_AGP_Pose` turns it into `VR_AGP_FREE` / `VR_AGP_TWO`, and the pose message's off-hand block (both flags set: `parseArmPose`) carries the offset and the free hand's LPos/LTurn; `agarms::Targets::gripOff` / `freeOff` laid on the second grip, the cup, the hanging hand (`vr_agarms.cpp`) |
@@ -90,9 +90,9 @@ A new row needs only its row's fields above and its engine row's anchor: its ski
 
 ## Hooks in the monster's own code
 
-- Its death (`army_die`, `enf_die`): `if(!VR_AG_Dying()) { <its own gun drops> }` â€” an armed one's weapon falls.
-- Its loot (`SoldierDrop`, `EnforcerDrop`): `if(VR_AG_SoldierDrop()) return;` â€” its reserve's ammo in its backpack.
-- `CheckAnyAttack` (ai.qc) sends any `.vr_ag` monster to `VR_AG_CheckAttack` (no change needed).
+- Its death (`army_die`, `enf_die`): `if(!VR_AG_Dying()) { <its own gun drops> }` — an armed one's weapon falls.
+- Its loot (`SoldierDrop`, `EnforcerDrop`): `if(VR_AG_SoldierDrop()) return;` — its reserve's ammo in its backpack.
+- `CheckAnyAttack` (ai.cpp) sends any `.vr_ag` monster to `VR_AG_CheckAttack` (no change needed).
 - Its pains end in its own run (`enf_run1`, `army_run1`): `ai_run` -> `CheckAnyAttack` -> `VR_AG_CheckAttack` puts it
   back on the layer's run (no change needed).
 
@@ -128,8 +128,8 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - On a ragdoll its weapons ride the limb nearest their grip (`VR_AG_RagProp`); the client's kicks (a guard, a hit
   reaction) carry them with the forearms (vr_hitreact.cpp `relinkArms`).
 - Pickups: `VR_AG_TakeBegin` / `VR_AG_TakeGrab` (the weapon where it lay until the hand closes, then lifted:
-  vr_armedgrunt_pose.qc `VR_AGP_Pose`); a new row needs only a crouching or kneeling `vr_am_f_take`.
-- Parries: `T_Damage_VRMelee` runs `VR_Parry` for an armed monster's blow (combat.qc).
+  vr_armedgrunt_pose.cpp `VR_AGP_Pose`); a new row needs only a crouching or kneeling `vr_am_f_take`.
+- Parries: `T_Damage_VRMelee` runs `VR_Parry` for an armed monster's blow (combat.cpp).
 - A deliberate tug (archive/ROUND22.md, "Armed monsters: a deliberate tug-of-war"): the weapon is grabbed only by the fist on
   its drawn shape (vr_physics.cpp `handOn`, `armedWeapon`; `vr_agrunt_grab_slack`), not by a hand moving faster than
   `vr_agrunt_grab_speed` (`VR_AG_GrabSpeed`: against you or the weapon, the drawn one too); holding enemies (vr_foegrab.cpp `tryTake`) leaves a fist on such a
@@ -146,8 +146,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - Pickups: the row's `vr_am_f_take`, `vr_am_n_take` (down to the lowest frame, held there while the hand closes, back
   up: `vr_ag_takestep`); while it bends the hand reaches down with the bend and the weapon is sent as none (the client
   draws it where it lies).
-- Tests 31..38 (`Quake/game/vr_armedgrunt_play_test.cpp`); scenarios `agrunt_tug`, `agrunt_parry`, `agrunt_pickup`, `agrunt_guard`,
-  `agrunt_fall`.
+- Tests 31..38 (`Quake/game/vr_armedgrunt_play_test.cpp`); scenarios `agrunt_tug`, `agrunt_parry`, `agrunt_pickup`, `agrunt_guard`.
 
 ## Shooting the weapon out (archive/ROUND22.md, "Armed grunts: shooting the weapon out")
 
@@ -274,7 +273,7 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   axe (`.vr_ag_gunaxe`: `VR_AGR_GunAxe` swaps the slots by range and ammo; `VR_AG_PairsFor` lets such a one pick up the
   other kind; the pose `VR_AGP_LeftBlade` beside a one-handed gun). A map's own are rolled on the first frame with a
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
-- Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
+- Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scene `agrunt_repl_gunaxe`.
 
 ## The add-ons' ogres (ogrespecial)
 
@@ -355,7 +354,7 @@ play by AD's rules, so Quoth's too) calls `VR_HUM_Replace` (`Quake/game/vr_humre
 variant becomes the armed row of its build holding its gun, with its health (the map's `health`, else AD's). It becomes
 that row's monster (classname and spawn: the path AD's maps' plain grunts and knights already take), marked a
 replacement (`.vr_agr`: trigger-spawn keys kept), `.vr_hum_variant` the variant; it rolls nothing. Its gun is not native:
-the armed layer fires it (AD's guns as the player has them, `vr_ad_enemyguns.qc`).
+the armed layer fires it (AD's guns as the player has them, `vr_ad_enemyguns.cpp`).
 
 | Variant (placed: AD, Quoth) | What it is | Becomes | Lost | Gained |
 | --- | --- | --- | --- | --- |
@@ -402,7 +401,7 @@ an authored rig would be made on AD's mesh read in place (`make_rig2.py` reading
 modified AD file). About 2 days for the mechanism and the first model, half a day to a day each after.
 
 Builds measured on the first stand frame without the weapon (`Misc/quakevr/adhum_mdl.py`: height; shoulder band 72-86%
-up, width), placements from the maps' entity lumps in AD's and Quoth's paks (`adhum_census`; Quoth's sample maps
+up, width), placements from the maps' entity lumps in AD's and Quoth's paks (Quoth's sample maps
 from the phase 1 census). Our rows: grunt 50.6 tall, 23.6 wide; enforcer 58.9, 32.9; knight (`vrknight.mdl`) 49.2, 24.4;
 death knight (`vrhknight.mdl`) 62.8, 33.6. Screens (`Misc/quakevr/adhumaudit_shots.sh`, `vr_ad_test 222`; Debug > Tests,
 "Armed Humanoids: AD Model Beside Its Row"): `C:\OHWorkspace\qvr-kit\scratch\adhumaudit_<NN>_<name>.png` (ours, both
@@ -414,7 +413,7 @@ overlaid with AD's translucent, AD's, the overlay side-on) and `adhumaudit_all.p
 | `monster_dguard` (254 on 10) | mon_dguard 585, 256; 51.4, 25.0: the knight's build (+4%, +2%) | 4 swings in turn (slice, charge swing, smash, two-handed); melee only; **30 hp** (short box, knight class) | knight (row 2) | row swap: the Death Guard's Sword (`VR_ADMELEE_DGUARD`), 30 hp. Look kept: frames remapped (run 109-114: 6 frames) | look / sword, health kept | **convert (small)** |
 | `monster_death_guard`, `monster_deathguard` (Quoth's; 5 in Quoth's paks; 57 + 13 with the samples) | mon_dguardq 176, 166: **id's hell knight's frames, frame for frame**; 60.9, 31.9 (-3%, -5%) | overhead swing, charge B, a slow heavy fireball (magicb, sword pointed); 125 hp. Not AD's death guard: a hell knight reskin | death knight (row 3) | row swap: the hell knight's sword, 125 hp, its fireball as a variant spell (a short QC frame run on our magicb frames calling AD's launcher; `vr_am_spell` is one a row today: a per-variant pick). Look kept: no frame remap at all | look (row swap) / all carried | **convert (small)** |
 | `monster_death_lord` (missed by phase 1; Quoth: 1) | mon_dlord 245, 166: id's hell knight's frames; 63.4, 32.4 | overhead swing, a homing spike ball, two-speed run; 400 hp | death knight (row 3) | as Quoth's death guard (its spike ball the variant spell) | look / all carried but the two-speed run | **convert (small)**, with Quoth's death guard |
-| `monster_dfury` (69 on 15) | mon_dfury 1376, 255; **69.1** tall (+10%), 32.6 | two swords: dual slice, a leaping lunge, 24-frame charge, left/right swings, smash; magic A a 5-spike volley, magic B 3 rockets in an arc; 400 hp | death knight (row 3), dual wielding | row swap: two Death Fury's Swords (one-handed, pairs: dual wielding is there), its volley as the spell; its rocket arc a second spell (new: a choice of two) | its height (scale: the poses are fitted to a row's shoulders), the lunge (unless the leap `VR_Leap` is offered to armed humanoids), the rocket arc unless done | **convert with work** (about a day: the second spell, the lunge, a dual-sword stance check) |
+| `monster_dfury` (69 on 15) | mon_dfury 1376, 255; **69.1** tall (+10%), 32.6 | two swords: dual slice, a leaping lunge, 24-frame charge, left/right swings, smash; magic A a 5-spike volley, magic B 3 rockets in an arc; 400 hp | death knight (row 3), dual wielding | row swap: two Death Fury's Swords (one-handed, pairs: dual wielding is there), its volley as the spell; its rocket arc a second spell (new: a choice of two) | its height (scale: the poses are fitted to a row's shoulders), the lunge (unless a leap is offered to armed humanoids), the rocket arc unless done | **convert with work** (about a day: the second spell, the lunge, a dual-sword stance check) |
 | `monster_dsergeant` (30 on 10) | mon_dsergeant 1265 (the death knight's 870-vertex body + a 395-vertex flail), 255; 63.9, 31.1 | flail swings (chained head), 2 flail charges, a homing missile; 400 hp | death knight (row 3) | the flail: armed humanoids hold every AD melee weapon but it (`VR_AG_CODE_ADMELEE`: its head on its chain is only a hand's, `vr_box3d_flail.cpp`) | its flail (the point of it) unless a monster-held flail is built (1-2 days); a mace instead loses what it is | **not now** (30 placed; the flail first) |
 | `monster_hell_pointknight` (4 on 1) | mon_hknight 250, 166 (id's frames) | stands and streams lightning at its target from spawn: a scripted turret | death knight | none useful | everything that makes it | **not worth it** |
 | `monster_zombiek` (435 on 19) | mon_zombiek 161, 253; 50.5, **18.2** wide (-25%): a thin knight; its blade a loose piece of its rig, no weapon range | 2 stationary swings, a leap; 60 hp fixed, always in pain, falls and gets up, dies only gibbed (AD's zombie class) | knight (row 2) | its get-ups and gib-only death against the layer's disarms, tugs, falls and drops | the zombie (what it is) | **not worth it** (an undead that never dies; its rig keeps no weapon piece) |
@@ -474,7 +473,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   those three, the worn pack, h_guard). Checked (ROUND25 "backlog1122b"): were they ever drawn, mon_enforcer's and
   mon_pyro's masks keep their flesh (bare shoulders on row 7), mon_soldier's would dye its face's cheeks (rows 1 and 10:
   a `paint ... never` over its face then).
-- The dye (`vr_glsl_alias.h` `QVR_ALIAS_FS_RECOLOR`, after the skin is read, before the light): a clothes texel by the
+- The dye (`Quake/shaders/alias/alias.frag`, after the skin is read, before the light): a clothes texel by the
   clothes' row, a pack texel by the pack's (the enforcer's baked pack too), each keeping its own luminance in the row's
   colour (`HumDye`: a red stays red, never pink; clamped, not desaturated), or with `tint` its own colour times the
   colour, by `strength`, its lightness times `light`. On whatever the model draws (Quake's skin, a replacement, a retro
@@ -515,10 +514,9 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   weapons drawn (0), a backpack alone on a stand (`vr_humstudio_packstand` 1, its own look), turned
   (`vr_humstudio_turn`, `VR_HUM_LineupTurn`); Hold Still is `vr_agrunt_freeze`. No T/A pose: the stock models have no
   such frame (Hold Still's idle pose instead).
-- Tests: `humstudio2_test` (the shipped files read and written back the same; `vr_humstudio_picktest`:
-  each type, packs on, rays at the hands, forearm, back of the head and back beside the pack paint the texel there, a
-  stroke and its undo; "humstudio2_test: PASS"), `humrepl2_test` (each type lined up, a stroke and its undo, `vr_humstudio_check 5`: no mask
-  texel on the flesh or blood rows; "humrepl2_test: PASS"). Screens: `Misc/quakevr/humrepl_shots.sh [out] [overlay]`
+- Tests: `Misc/quakevr/humstudio_roundtrip.py` (the shipped files read and written back the same), `vr_humstudio_picktest`
+  (each type, packs on, rays at the hands, forearm, back of the head and back beside the pack paint the texel there, a
+  stroke and its undo), `vr_humstudio_check 5` (no mask texel on the flesh or blood rows). Screens: `Misc/quakevr/humrepl_shots.sh [out] [overlay]`
   (`vr_ad_test 221`: each type's row before and after, or the masks shown).
 
 ### Voice lip sync
@@ -560,9 +558,9 @@ Use `vr_scenario elite_marker` for an armoured elite beside two ordinary guards.
    frames, on its right (an analysis like archive/ROUND22.md's, "Armed monsters"); the gun's two farthest vertex pairs along
    it (which end is the muzzle: an attack frame), a top and a bottom near its middle.
 3. A row in `VR_AM_Row` (a `VR_AM_<NAME>` number, `VR_AM_COUNT` up one, `vr_am_spawnname` its spawn function: the
-   toolgun's Armed Humanoid page lists it by itself), its frames from its `$frame` lines.
-4. Its spawn function in `vr_armedgrunt.qc`: `void() monster_vr_<name> = { VR_AM_Spawn(VR_AM_<NAME>); };` with a QUAKED
-   comment, then `python Misc/trenchbroom/fgdgen.py`.
+   toolgun's Armed Humanoid page lists it by itself), its frames from its frame table (`{fnum::army_run1, 73, ...}, // $run1`).
+4. Its spawn function in `vr_armedgrunt.cpp`, as `monster_vr_knight`: `void monster_vr_<name> ()` calls
+   `qc::VR_AM_Spawn (qk::VR_AM_<NAME>)`, with a QUAKED comment, then `python Misc/trenchbroom/fgdgen.py`.
 5. The two hooks in its death and loot functions (above).
 6. The engine: its model id (`vr_modelmetadata.inc`), its monster file prefix (`vr_modelmetadata.cpp` `monsterFiles`),
    its ragdoll row (`vr_ragdoll.cpp`, the monster's seeds with the new id), its `armedRigs` row.

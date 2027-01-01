@@ -104,7 +104,7 @@ the same bit, so the first did nothing. Each has its own now, and two settings o
 Turning it off was the plan; measured on the headset, it is what makes a gib fight 0.2 to 0.6 ms a frame faster, with no
 difference at e1m1's start or in the hub and none to see in the pictures. So it stays, now as the default.
 Files: `vr_glsafe.cpp`, `vr_api_fs.h`, `iw/gl_shaders_async.c`, `iw/gl_shaders_strings.c`, `vr_tunables.inc`. Numbers:
-QUEST_OPTIMISATIONS.md "Medium precision".
+archive/QUEST_OPTIMISATIONS_LOG.md "Medium precision".
 
 ## packpull: an enemy held by its backpack stands its ground (agent/packpull, 2026-12-25)
 
@@ -589,7 +589,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   - The hub's armour shells cost its load 50 ms. What ad_tears' own load pays was not logged on the headset.
 ## deadgame: 14,100 lines of unreachable game code removed (agent/deadgame, 2026-12-31)
 
-- **The player**: nothing changes. The author's decision (questions page, `unreachable-game-code`), REVIEW_NEXT_1222.md item 93.
+- **The player**: nothing changes. The author's decision (questions page, `unreachable-game-code`), archive/REVIEW_NEXT_1222.md item 93.
 - **Gone**: 337 functions and 351 frame rows of `Quake/game` that nothing reached (no call, frame, think or touch, map entity, console command,
   engine lookup or save of a release): most of AD's and Copper's own client, player, weapon and impulse code, whose work Quake VR's does; with
   them their declarations, 71 constants and 2 builtin wrappers. Two files went whole: `ad_client_advinfo.cpp`, `cu_w_axe.cpp`.
@@ -667,6 +667,19 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Particles**: the full-size reverse order and its five `vr_particle_saturate` settings are gone; Ultra's row too. Config version 236 puts a stored
   `vr_particle_halfres 0` back to 1 once, as Ultra's can't be told from one set by hand.
 
+## slimwave0: smaller packages, Linux as a release build, searches without old papers (agent/slimwave0, 2026-12-31)
+
+- **The player**: 77 files (39 MB) that nothing in the game opens are no longer in a package: map sources, recordings, tests' output. The Linux
+  packages are release builds now, and have the three taunts only Windows had. Settings carry over from 1.0.1 on: both release texts say so.
+- **One list of what stays out**: `Misc/release/not_shipped.txt`, read by the Windows, Linux and shipped-cache packagers.
+- **Linux**: `build.sh` sets `QVR_RELEASE` and stops without `.qvr-buildinfo`, which now also holds the commit's date (LINUX.md has the command).
+- **A new check, `qvr_checks large_files`**, part of every build: a tracked data file over 2,000 lines, or any text file over 20,000, needs a
+  row with its reason in `Misc/quakevr/large_files.txt`; a row whose file has gone or shrunk fails too.
+- **Searches** skip the libraries, the map sources and `docs/vr-port/archive/` (three `.ignore` files); name the folder to search it.
+- **Documents**: 71 closed papers went to `archive/`, their open points to BACKLOG.md. Seven pages kept their rules and gave their history to
+  `archive/<NAME>_LOG.md`; a section that a comment names and the page no longer has is there. 23 guides were corrected against today's code.
+- **Tried and dropped**: renaming those section mentions in 195 source files. The page's third line already says where they are.
+- The plan and what comes next: SLIMMING_PLAN_2026-12-31.md.
 ## steady_xr: a headset's frame is ended by the recording thread (agent/steady_xr, 2026-12-31)
 
 - **The player**: a standalone headset has more room before a frame is late; the picture is the same. The review's 2.1. Not measured on a headset yet.

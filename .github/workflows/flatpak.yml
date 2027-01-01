@@ -44,8 +44,9 @@ jobs:
           short="${GITHUB_SHA::7}"
           # The bundle's name: the branch (any "/" made "-") and the commit.
           name="QuakeVR-${GITHUB_REF_NAME//\//-}-${short}"
-          # The engine's build number and hash (the Flatpak builds a copy without .git: Quake/vr/qvr_buildinfo.cmake).
-          echo "$(git rev-list --count HEAD) ${short}" > .qvr-buildinfo
+          # The engine's build number, hash and commit (the Flatpak builds a copy without .git:
+          # Quake/vr/qvr_buildinfo.cmake; build.sh stops without this file).
+          echo "$(git rev-list --count HEAD) ${short} $(git log -1 --date=format:%Y-%m-%d --format='%cd %h' --abbrev=8)" > .qvr-buildinfo
           echo "name=${name}" >> "$GITHUB_OUTPUT"
           echo "Bundle ${name}.flatpak, build $(cat .qvr-buildinfo)"
 

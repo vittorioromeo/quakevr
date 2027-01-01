@@ -3,7 +3,7 @@
 Tree: `C:/OHWorkspace/qvr-agents/vulkan`, branch `agent/vulkan`, 2026-12-25. Paths are relative to it; `vr/` means `Quake/vr/`.
 Read from the sources, nothing built or run for this map except two read-only probes (`scratch/map_platform_probe.py`: DLL exports and
 versions; `scratch/map_platform_wsl.sh`: WSL packages). Marks: no mark = read in the tree or measured; **[S]** = from the Vulkan/OpenXR
-specifications as remembered, not tried here; **[?]** = open. What was not read is in section 8. Device features: [CAPS.md](CAPS.md).
+specifications as remembered, not tried here; **[?]** = open. What was not read is in section 8. Device features: [CAPS.md](../../vulkan/CAPS.md).
 
 ## 0. The shape in ten lines
 
@@ -161,11 +161,11 @@ D3D/DXGI lines by grep: d3dbridge 239, dlssfg 61, flathdr 43, DLSS module 35, re
 | Intel's 16 storage blocks a stage as the target; `-gllimits`; optional blocks dropped (`QVR_NO_SSBO_BARRELMASK`, `_HUMMASK`) | `vr/vr_gllimits.cpp:60-71, 150-164` | Small limits | See 2.3 |
 | Quest 2: 4 storage blocks a stage: read-only arrays become buffer textures (`QVR_FEW_STORAGE_BLOCKS`) | `vr_gllimits.cpp:8-9, 191-238`, `vr/vr_gltexels.cpp` | Adreno 650's ES driver | **[?]** the 650's Vulkan limits are unmeasured |
 | Adreno: persistent buffers kept even in safe mode (`glBufferSubData` into a used buffer copies it whole) | `gl_vidsdl.c:1344`, `vr_glsafe.cpp:1431-1440` | 34% of the main thread, 19 of 72 fps | No: mapped memory is the only way |
-| Adreno: struct copies in shaders split; `centroid` removed (it breaks the other inputs' interpolation, driver 0837.0.9) | `-glesdebug structcopy, centroid`; QUEST_OPTIMISATIONS.md 6n | Compiler bugs of the ES driver | **[?]** the same compiler back end may be under Vulkan: test `centroid` first on the device |
+| Adreno: struct copies in shaders split; `centroid` removed (it breaks the other inputs' interpolation, driver 0837.0.9) | `-glesdebug structcopy, centroid`; ../QUEST_OPTIMISATIONS_LOG.md 6n | Compiler bugs of the ES driver | **[?]** the same compiler back end may be under Vulkan: test `centroid` first on the device |
 | Adreno: retro textures compiled out made 0837 read the smallest mip | `vr_glsafe.cpp:844-848` | ES compiler | **[?]** test |
 | Quest: sRGB write encoding off (`GL_FRAMEBUFFER_SRGB_EXT`) | `vr_backend_openxr.cpp:1044-1076` | Colours encoded twice | Yes in another form: 3.4 |
 | Quest: runtime crash in `xrEndFrame` (SIGSEGV 0x30 in `libGLESv2_adreno`) when foveated images are acquired late or invalidated | `vr/vr_stereo.cpp:2235-2249` | GL driver + runtime | The library is gone; keep the early order until measured |
-| Quest: final eye image reads back as zeros | QUEST_OPTIMISATIONS.md 6m | ES driver | **[?]** |
+| Quest: final eye image reads back as zeros | ../QUEST_OPTIMISATIONS_LOG.md 6m | ES driver | **[?]** |
 | ES format substitutes RG32UI to RGBA32UI, R8UI to R32UI, R8 to RGBA8 | `vr_glsafe.cpp:1383-1400` | ES image formats | No (CAPS.md: all storable on the Quest 3) |
 | ES: no clip control, no polygon mode, depth clamp by extension | `vr_glsafe.cpp:1402, 1758` | ES | Features `depthClamp`, `fillModeNonSolid`; Quest 2 [?] |
 | Linux: SteamVR takes GLX only: SDL forced to X11, not EGL | `vr/vr_xr_runtime.cpp:2006-2037` | SteamVR's GL path | No: goes, and with it the X11 socket's reason |
@@ -202,7 +202,7 @@ driver's own `VK_LAYER_NV_optimus` and `VK_LAYER_NV_present` that makes the 10 o
 
 | File | GL knowledge |
 |---|---|
-| `vr/vr_backend.hpp` (396 lines) | Raw names: `start()` 172, `setEyeImageRect` 226 (lower left), `acquireEyeImage` 235, `eyeImagesSerial` 238, `eyeImagesFoveated` 247, `eyeImageLayers` 254, SpaceWarp images 264-289, `acquirePanelImage` 304. **No `GraphicsImage` type here**: that is kblood's PR #75 (VULKAN_MIGRATION.md:51) |
+| `vr/vr_backend.hpp` (396 lines) | Raw names: `start()` 172, `setEyeImageRect` 226 (lower left), `acquireEyeImage` 235, `eyeImagesSerial` 238, `eyeImagesFoveated` 247, `eyeImageLayers` 254, SpaceWarp images 264-289, `acquirePanelImage` 304. **No `GraphicsImage` type here**: that is kblood's PR #75 (../VULKAN_MIGRATION.md:51) |
 | `vr/vr_backend_openxr_internal.hpp` (772) | Platform macros 49-82; `SwapchainImageGl` 94-100; `QuestExtensions` 107-167; GL error drain 175; context put back after a caught crash 562-595; `Swapchain` 307-313; retired swapchains, 8 slots, 4 frames 353-366; `glDC/glRC` or `xrgl::Binding` 447-453; `contextReady` 677-696 |
 | `vr/vr_backend_openxr.cpp` (1539) | Extension choice 572-839; requirements 957-987; `contextReady` 992-1134; `createSession` 1161-1307 |
 | `vr/vr_backend_openxr_frame.cpp` (1403) | Formats 1000-1055, 1093-1126, 1216-1398; image struct arrays; `imageRect` 484-491 |
@@ -338,7 +338,7 @@ written as the runtime's Vulkan path reads them **[?]**: check against Meta's Vu
 | Clean build, 32 threads | 35-50 s, 12 s from a warm cache (`docs/vr-port/BUILD_SPEED.md:15-16`) | glslang from source is ~60-100 C++ files: a cached static library like `qvr_box3d`/`qvr_recast` (`vr.cmake:364-405`), about as long as they take together. Build-time SPIR-V: a step per shader variant, run in parallel, cached by text |
 | `ironwail.exe` | 78.6 MB, pdb 160.9 MB (measured) | SPIR-V of all variants embedded may be tens of MB before compression: ship it in the `.pak`, or `spirv-opt -Os` + strip |
 | Run-time glslang | | Order of 3-8 MB (glslang.dll 8.5 MB, glslangValidator.exe 5.1 MB, NDK glslc.exe 6.1 MB, measured) |
-| Quest APK | 11.6 MB without Steam Audio (QUEST_OPTIMISATIONS.md 729, an old build) | As above |
+| Quest APK | 11.6 MB without Steam Audio (../QUEST_OPTIMISATIONS_LOG.md 723, an old build) | As above |
 
 ### 5.4 Packages
 

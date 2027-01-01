@@ -16,7 +16,7 @@ Output, in scratch/probe/build/<platform>/pipelines/shaders/: <set>.bin, all mod
   output <location> <scalar><components>
 
 The state is a plausible one, by the program's name: the game's own states aren't in the pack. The class says which pass
-it draws in (docs/vr-port/vulkan/MAP_FRAME.md section 2); probe_pipelines knows the formats and samples of each.
+it draws in (docs/vr-port/archive/vulkan/MAP_FRAME.md section 2); probe_pipelines knows the formats and samples of each.
 """
 import argparse
 import re

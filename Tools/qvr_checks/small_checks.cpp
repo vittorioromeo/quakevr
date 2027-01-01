@@ -3,6 +3,7 @@
 #include "common.hpp"
 #include "maps.hpp"
 
+#include <cstdio>
 #include <regex>
 
 namespace qvrc
@@ -871,6 +872,114 @@ int checkGlslBindings(const Ctx& ctx, const Args& args, Out& out)
              glslStorageBindings,
              glslUniformBindings,
              glslImageUnits);
+    return 0;
+}
+
+// large_files: a tracked data file over 2,000 lines, or any tracked text file over 20,000, has a row with the reason in
+// Misc/quakevr/large_files.txt: a tool's output or a stray copy is easily committed, and the history keeps it for good.
+// A row that no such file needs fails too. Tracked is what git's index holds: a new file counts from `git add` on.
+namespace
+{
+
+// Program text and documents: only the larger limit is theirs.
+constexpr za::StringView sourceEndings =
+    " .c .cc .cpp .cppm .cxx .h .hh .hpp .inc .inl .ipp .m .asm .s .qc .glsl .vert .frag .comp .py .sh .ps1 .bat .cmake "
+    ".cs .xaml .java .js .ts .html .css .md ";
+
+// A text file's lines; 0 when it can't have more than `limit` (it has no more bytes), isn't there or is binary (a NUL
+// in it, and not UTF-16's mark, as Windows PowerShell's `>` writes). A binary file is left at its first piece: they
+// are four fifths of all bytes, and read whole they made this the slowest check on a tree the disk's cache didn't hold.
+int countLines(const fs::path& p, int limit)
+{
+    std::error_code error;
+    if (fs::file_size(p, error) <= static_cast<za::SizeT>(limit))
+    {
+        return 0;
+    }
+    FILE* f     = _wfopen(p.c_str(), L"rb");
+    int   lines = 0;
+    char  buf[4096];
+    for (bool first = true, utf16 = false; const za::SizeT got = f ? fread(buf, 1, sizeof(buf), f) : 0; first = false)
+    {
+        const za::StringView piece(buf, got);
+        utf16 = first ? startsWith(piece, "\xff\xfe") : utf16;
+        if (!utf16 && piece.find('\0') != npos)
+        {
+            lines = 0;
+            break;
+        }
+        lines += lineAt(piece, got) - 1;
+    }
+    if (f)
+    {
+        fclose(f);
+    }
+    return lines;
+}
+
+} // namespace
+
+int checkLargeFiles(const Ctx& ctx, const Args&, Out& out)
+{
+    const char*            listPath = "Misc/quakevr/large_files.txt";
+    const za::String       list     = readText(ctx.tree / listPath);
+    za::Vector<za::String> rows, needed;
+    int                    files = 0, bad = 0;
+    for (const za::StringView line : splitLines(list))
+    {
+        const za::SizeT      hash = line.find('#');
+        const za::StringView name = trim(line.substrByPosLen(0, hash));
+        if (!name.empty())
+        {
+            rows.emplaceBack(name);
+            if (hash == npos || trim(line.substrByPosLen(hash + 1)).empty())
+            {
+                out.line("large_files: {}: {}: say why it is that large (<path>  # why)", listPath, name);
+                ++bad;
+            }
+        }
+    }
+    const ProcResult git = runProcess({"git", "ls-files", "-z"}, ctx.tree, false);
+    if (git.rc != 0 || git.out.empty())
+    {
+        throw Stop{fmt("git ls-files names no file in {} {}", genericStr(ctx.tree), git.err)};
+    }
+    const za::StringView names(git.out);
+    for (za::SizeT at = 0, end = 0; (end = names.find('\0', at)) != npos; at = end + 1, ++files)
+    {
+        const za::String rel{names.substrByPosLen(at, end - at)};
+        const auto*      utf8 = reinterpret_cast<const char8_t*>(rel.data()); // (git's names, whatever the code page)
+        const int limit = sourceEndings.find(fmt(" {} ", pathStr(toPath(rel).extension()))) == npos ? 2000 : 20000;
+        const int lines = countLines(ctx.tree / fs::path(utf8, utf8 + rel.size()), limit);
+        if (lines > limit && has(rows, rel))
+        {
+            needed.pushBack(rel);
+        }
+        else if (lines > limit)
+        {
+            out.line(
+                "large_files: {}: {} lines, the limit is {}: make it in the build, pack it as binary or leave it "
+                "out of git; if it must stay, give it a row with the reason in {}",
+                rel,
+                lines,
+                limit,
+                listPath);
+            ++bad;
+        }
+    }
+    for (const za::String& row : rows)
+    {
+        if (!has(needed, row))
+        {
+            out.line("large_files: {}: {}: no tracked file that large: take the row out", listPath, row);
+            ++bad;
+        }
+    }
+    if (bad)
+    {
+        return 1;
+    }
+    out.line("large_files: {} tracked files, {} large ones by the list", files, needed.size());
     return 0;
 }
 

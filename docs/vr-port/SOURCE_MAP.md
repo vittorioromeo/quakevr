@@ -1,7 +1,7 @@
 # Source map: which file holds what (the split files)
 
 The biggest Quake/vr files were split by pure moves (archive/ROUND22.md, "Source splits"): the same code, the same symbols,
-in files by area. This map lists the parts; each part's first comment says the same.
+in files by area. This map lists the main parts; each part's first comment says what it holds.
 
 ## How a split file is put together
 
@@ -11,7 +11,7 @@ in files by area. This map lists the parts; each part's first comment says the s
   are declared there and defined in the part that owns them. Included by the module's own parts alone.
 - What one part alone uses stays in that part's anonymous namespace (in box3d's parts nested inside
   `box3d::detail`, so its lookups find the shared names first, as in the one file).
-- `.inc` parts (vr_menu): a run of the file `#include`d where it was: the same translation unit, the same order.
+- `.inc` parts (vr_menu): a run of a file, `#include`d by vr_menu.cpp or one of the `vr_menu_pages_<area>.cpp`.
 - `*_diag.cpp`: a module's diagnostics, tests and debug commands; it registers its own commands.
 
 ## vr_box3d (the rigid bodies in Box3D; vr_box3d.hpp is the API)
@@ -48,7 +48,8 @@ in files by area. This map lists the parts; each part's first comment says the s
 
 | file | holds |
 |---|---|
-| vr_view.cpp | the view's state, models, entities, finger frames, holsters, posing, magazines and pouches (magMounts: the anchor scripts read it here), body, gadget, buttons, VR_SetupViewEntities |
+| vr_view.cpp | the view's state, models, entities, finger frames, holsters, posing, magazines and pouches (magMounts: vr_magmount.cpp), gadget, VR_SetupViewEntities |
+| vr_view_body.cpp | the skinned body, the wrist info, blood dripping from the wounds, the pauldrons, the weapons' buttons |
 | vr_view_internal.hpp | the shared state and declarations (view_detail) |
 | vr_view_weapon.cpp | the held weapon's set-up (setupWeapon) and its helpers |
 | vr_view_hands.cpp | fingers and grasps, pushing against walls and props, the rigged hand, ground and free spots, limb holds, setupHand, drawHand |
@@ -60,22 +61,21 @@ Pure moves, same pattern: the module's test, bench, report and recorder commands
 out of the gameplay file; no command renamed, no behaviour changed. Each has a `vr_<module>_internal.hpp` with what
 the two files share (namespace `<module>::detail`, brought in with a using-directive; variables `inline`; functions
 declared there, defined where they were) and a `registerDiagCommands()` called from the module's own registration
-(vr_main.cpp calls `hitmodel::`, `wounds::` and `qza::registerDiagCommands`).
+(vr_main.cpp calls `view::`, `closeup::` and `wounds::registerDiagCommands`, vr_host_lifecycle.cpp `hitmodel::` and `mem::`).
 
 | file | holds |
 |---|---|
 | vr_hull_diag.cpp | vr_hull_cachetest/_preloadtest/_stats/_keeptest/_bench/_walktest/_probe/_leafdebug/_approach/_hittest, vr_mhull_walktest, the walk drivers (walkTestFrame, monsterWalkFrame); vr_hull.cpp keeps vr_hull_warmcache, vr_mhull_reset, vr_crouch_status |
 | vr_wounds_diag.cpp | vr_wounds_test/_dump/_info, vr_gore_hands_test/_info, vr_wrist_blood_test, vr_gore_wash_test, vr_gore_rain_test, vr_gore_spatter_test |
 | vr_jobs_diag.cpp | vr_jobs_info/_sites/_bench/_test |
-| vr_weight_diag.cpp | vr_weight_test, vr_weight_table, vr_throw_table |
-| vr_hitmodel_diag.cpp | vr_hitmodel_stats/_check/_bench, vr_hitzones_check |
+| vr_weight_diag.cpp | vr_weight_test, vr_throw_table |
+| vr_hitmodel_diag.cpp | vr_hitmodel_stats/_bench (vr_hitmodel_view.cpp has vr_hitmodel_check, vr_hitzones_check) |
 | vr_brushes_diag.cpp | vr_brush_selftest, vr_brush_trace |
 | vr_animsmooth_diag.cpp | vr_anim_smooth_pin/_info/_check/_trace |
 | vr_mem_diag.cpp | vr_resets (the registered resets: list, trace, record, check, test; not a move: new with them, 2026-11-19; vr_mem.hpp's own functions, no internal header) |
-| vr_ragdoll_diag.cpp | vr_drawn_motion_test (its recorder, recordMotion, and report) and vr_ragdoll_info; still registered in vr_box3d_diag.cpp |
+| vr_ragdoll_diag.cpp | vr_drawn_motion_test (its recorder, recordMotion, and report) and vr_ragdoll_info; registered in vr_main.cpp |
 
-The build takes the new files by wildcard (vr.cmake globs `vr/*.cpp`), so nothing lists them. Test and bench registrations still in vr_main.cpp belong to modules not in
-this pass (modelcollide, selfcollide, modelmetadata, gore, decals, ...).
+The build takes the new files by wildcard (vr.cmake globs `vr/*.cpp`); each needs its line in `Quake/vr/modules.txt`, or configure stops.
 
 ## The cvar and tunable headers (what was vr_cvars.hpp; build speed, 2026-11-10)
 
@@ -84,21 +84,21 @@ vr_tunables.inc recompiled them all. Each part now has its header; a file includ
 
 | Header | Holds | Includes the table |
 |---|---|---|
-| vr_cvars.hpp | the cvars by name (`extern cvar_t vr_x`), `vr_backend`, `recordingClean()`, `reloadModeBest()`, `weaponSlotCount` | vr_cvars.inc |
-| vr_tunables.hpp | the tuning constants by name (`TunableId`, `tunables[]` or the release's constexpr ones) | vr_tunables.inc |
-| vr_tunables_api.hpp | `Tunable`, `tunableValue`, `tunableFind`, `settingByName`, the Tunables page's API (`TunableRow`, `tunableSet`, ...) | none |
+| vr_cvars.hpp | the cvars by name (`extern cvar_t vr_x`), `vr_backend`, `recordingClean()`, `weaponSlotCount` | vr_cvars.inc |
+| vr_tunables.hpp | the tuning constants by name (`TunableId`, `tunables[]` or the release's constexpr ones) | what the build makes from vr_tunables.inc |
+| vr_tunables_api.hpp | `tunableFind`, `settingByName`, the Tunables page's API (`TunableRow`, `tunableSet`, ...); `Tunable`, `tunableValue`: vr_tunable_type.hpp | none |
 | vr_monstervalues.hpp | the monsters' per-class values by name (`monsterValues[]`) | vr_monsterdata.inc |
 | vr_weaponvalues.hpp | the named per-weapon values (`weaponStandIns[]`) | vr_weapons.inc, vr_weaponvalues.inc |
 | vr_cvars_util.hpp | `cvars::forEach`, `cvars::Override`, `cvars::Snapshot` | none |
 | vr_config.hpp | `registerCvars`, `sameSettingValue`, `saveConfigNow`, `configFrame`, the tracking's checks (`configChangedCount`, `configChangedCountByMap`, `configTrackCheck`, `configTrackAgain`), `standInTables`, `registerConfigDiag` | none |
 
-The engine hooks (vr_api.h, vr_api_render.h) left quakedef.h and vr_engine.hpp (so the PCHs) the same way: each
-Ironwail and VR file that calls or defines a hook includes them.
+The engine hooks (`vr_api_<area>.h`) are not in quakedef.h or vr_engine.hpp (so not in the PCHs): each
+Ironwail and VR file that calls or defines a hook includes its area's.
 
 ## vr_menu (the VR menu; pages as builder functions)
 
-vr_menu.cpp keeps the menu's machinery (page table, presets, navigation, rows, drawing, commands). Its page builders
-are in `.inc` files included where they were:
+vr_menu.cpp keeps the menu's machinery (presets, navigation, rows, drawing, commands). The page builders
+are in `.inc` files, most of them included by `vr_menu_pages_<area>.cpp`:
 
 | file | pages |
 |---|---|

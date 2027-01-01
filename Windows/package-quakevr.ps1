@@ -12,8 +12,8 @@
 # the zip, and -Version is manifest.json's version (default: the build's own, write-package-manifest.ps1):
 # Misc\release\make_release.ps1 uses all three.
 #
-# The game folder is an allowlist: the files git tracks under quakevr\ (less the development
-# data in $devOnly). Nothing untracked ever ships: custom
+# The game folder is an allowlist: the files git tracks under quakevr\, less those that
+# Misc\release\not_shipped.txt names. Nothing untracked ever ships: custom
 # maps, mod folders, saves, configs, screenshots, notes, caches and test dumps stay out however
 # they got into the folder. Tracked binaries ship the same way: quakevr\xr_layers is Khronos' OpenXR core validation
 # layer (loaded in diagnostics mode only; its LICENSE.txt and NOTICE.txt beside it).
@@ -56,19 +56,18 @@ if (-not $DryRun) {
     }
 }
 
-# The game folder's files, relative to quakevr\ with forward slashes: what git tracks, less the
-# development data.
+# The game folder's files, relative to quakevr\ with forward slashes: what git tracks, less what
+# Misc\release\not_shipped.txt names (git's ignore patterns; it says why each stays out).
 $game = Join-Path $root "quakevr"
-# Tracked but for development only: git's own file, and the motion recorder's verdicts for the
-# author's archived melee takes (docs/vr-port/MOTIONS.md).
-$devOnly = @(".gitignore", "motions/*")
 $tracked = & git -C $root -c core.quotepath=off ls-files -z -- quakevr
 if ($LASTEXITCODE -ne 0) { throw "git ls-files failed in $root (packaging needs a git checkout)" }
+$listed = & git -C $root -c core.quotepath=off ls-files -z -ci -X Misc/release/not_shipped.txt -- quakevr
+if ($LASTEXITCODE -ne 0 -or -not $listed) { throw "Misc\release\not_shipped.txt in $root is missing or names no tracked file" }
+$notShipped = [System.Collections.Generic.HashSet[string]]::new([string[]]($listed -split "`0"))
 $gameFiles = New-Object System.Collections.Generic.List[string]
 foreach ($path in ($tracked -split "`0")) {
-    if (-not $path) { continue }
+    if (-not $path -or $notShipped.Contains($path)) { continue }
     $rel = $path.Substring("quakevr/".Length)
-    if ($devOnly | Where-Object { $rel -like $_ }) { continue }
     if (-not (Test-Path -LiteralPath (Join-Path $game $rel) -PathType Leaf)) { throw "tracked file missing from the working tree: quakevr/$rel" }
     $gameFiles.Add($rel)
 }

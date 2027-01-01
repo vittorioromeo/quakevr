@@ -1,0 +1,3 @@
+/external/*
+!/external/zancle/
+!/external/box3d/

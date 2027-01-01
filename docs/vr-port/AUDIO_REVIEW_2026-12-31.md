@@ -225,7 +225,7 @@ Steam Audio crossfades between two filters whenever its gains differ from the la
 
 [`vr_audio.cpp:1004–1011`](../../Quake/vr/vr_audio.cpp#L1004) · [`vr_audio.cpp:1155–1238`](../../Quake/vr/vr_audio.cpp#L1155)
 
-With more than one block in a paint, the reverb's decode is a task of its own that spins until the convolution has finished each block. The project's Quest notes give 0.86–0.90 ms for the convolution, 0.35–0.38 for the decode and 1.03–1.14 for both side by side ([`QUEST_OPTIMISATIONS.md:3231`](QUEST_OPTIMISATIONS.md#L3231)). So the split saves 0.1–0.2 ms of the mix's time and burns 0.5–0.6 ms of a worker. The split dates from when the mix still ran on the main thread.
+With more than one block in a paint, the reverb's decode is a task of its own that spins until the convolution has finished each block. The project's Quest notes give 0.86–0.90 ms for the convolution, 0.35–0.38 for the decode and 1.03–1.14 for both side by side ([`QUEST_OPTIMISATIONS_LOG.md:3049`](archive/QUEST_OPTIMISATIONS_LOG.md#L3049)). So the split saves 0.1–0.2 ms of the mix's time and burns 0.5–0.6 ms of a worker. The split dates from when the mix still ran on the main thread.
 
 **Fix.** Convolve and decode each block in one task. The result is the same bit for bit, and about 40 lines of ordering rules go. Do it with finding 11. In the same function, turning the room's sound to the head with our own 3 × 3 matrix instead of Steam Audio's rotation saves another 1.5–2 ms per second on the PC.
 
@@ -431,7 +431,7 @@ The audio tests also repeat their room set-up and loaders, 150 / 60 lines.
 | `sounds_ours_check.py` reports no problem, though eight files are in no row of `SOUNDS_OURS.md`: a range there covers whatever sorts between its ends. Make ranges exact and let the build run it | [`sounds_ours_check.py`](../../Misc/quakevr/sounds_ours_check.py) | 4 / 16 |
 | Wrong rates, 12 wrong lengths and 82 rows naming `.qc` files in that document, and about a dozen comments that describe the sound path of before 30 December | [`SOUNDS_OURS.md:6`](SOUNDS_OURS.md#L6) | 30 / 25 |
 
-**Beyond audio.** Looking for the callers of these sounds turned up some **13,000 lines of game code that nothing can reach**: 353 functions, most of them *Arcane Dimensions*' and *Copper*'s own player, impulse and weapon code, which yours replaced. Two separate scans agree on 327 of them. The list is `scratch/audio-review-1231/dead_game_code.txt` (not in git). This code costs no frame time, only source, build time and size. [`REVIEW_NEXT_1222.md:218`](REVIEW_NEXT_1222.md#L218) recommended leaving such code because old saves may name it, and [that reason is gone](CODE_STYLE.md#L467) since 25 December. It is a job of its own.
+**Beyond audio.** Looking for the callers of these sounds turned up some **13,000 lines of game code that nothing can reach**: 353 functions, most of them *Arcane Dimensions*' and *Copper*'s own player, impulse and weapon code, which yours replaced. Two separate scans agree on 327 of them. The list is `scratch/audio-review-1231/dead_game_code.txt` (not in git). This code costs no frame time, only source, build time and size. [`REVIEW_NEXT_1222.md:218`](archive/REVIEW_NEXT_1222.md#L218) recommended leaving such code because old saves may name it, and [that reason is gone](CODE_STYLE.md#L467) since 25 December. It is a job of its own.
 
 ## Questions for you
 

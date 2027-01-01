@@ -2,7 +2,7 @@
 
 Question: would compiling QuakeC to native code (a JIT at load time, or AOT: progs.dat translated to C at build time)
 pay on the Quest and PC, and is there existing work or a library to build on? Research only: no engine change.
-Companions: QC_VM.md (the interpreter loop, vr_qcexec, computed goto since 2026-10), QUEST_OPTIMISATIONS.md ("hip1m1's
+Companions: QC_VM.md (the interpreter loop, vr_qcexec, computed goto since 2026-10), QUEST_OPTIMISATIONS_LOG.md ("hip1m1's
 fights: QuakeC"), ROUND26 "questopt2" / "qcnative".
 
 **Answer, short:** no JIT. The interpreted part of QuakeC is about half of QuakeC's time (the rest is builtins, already

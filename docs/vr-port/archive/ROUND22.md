@@ -8825,7 +8825,7 @@ For him in VR: maps with his texture packs load faster the first time; the first
 ## Single-pass stereo, stages 1-3 (worktree `flatfist`, branch `agent/stereo1`, 2026-10-16)
 
 His decision: single-pass (instanced) stereo, staged, behind `vr_stereo_single` (default 0). Design, stages and what is
-left: `docs/vr-port/STEREO.md`. Done: GL_OVR_multiview2 (the driver has it, and GL_EXT_multiview_texture_multisample for
+left: `docs/vr-port/archive/STEREO_LOG.md`. Done: GL_OVR_multiview2 (the driver has it, and GL_EXT_multiview_texture_multisample for
 MSAA); every ported program gets a multiview twin compiled from the same sources with `QVR_MULTIVIEW` (gl_shaders.c);
 the views' block (binding 5) replaces `ViewProj`/`EyePos` in the twins only; both eyes' light clusters, AO tiles and
 foveation rates; a frustum holding both eyes, both eyes' PVS and backface cull; a 2-layer colour and depth/stencil array
@@ -8843,7 +8843,7 @@ per pass.
   the kit's game folder): combat_48 draw calls 385 -> 317, alias models drawn 738 -> 589, but CPU busy 2.68 -> 2.90 ms
   (p99 5.2 -> 8.6: the twins compile on first use, mid-run), GPU 4.41 -> 6.63 ms (eyes 4.38 -> 3.96, the pass 2.67).
   play_e1m1_fight: CPU 1.45 -> 1.49 ms, GPU 3.56 -> 5.54 ms. Single-pass is slower as it stands.
-- **Why** (STEREO.md, "What the first measurement says"): the world's draws are GPU-built indirect commands (0.02 ms of
+- **Why** (STEREO_LOG.md, "What the first measurement says"): the world's draws are GPU-built indirect commands (0.02 ms of
   CPU an eye) and alias models are instanced (0.41 -> 0.34 ms with the pass), so halving them saves under 0.1 ms; the
   pass adds a third `R_SetupView` (each eye still sets up its own for its own passes); copying the depth/stencil into each
   eye's target loses its compression and hierarchical Z for all that follows (the eyes' particles 0.82 -> 1.22 ms GPU).
@@ -9078,7 +9078,7 @@ No behaviour change intended anywhere; one commit per item. QC still compiles wi
   (electric bolts' crackle, shock and FLYMISSILE; the pyro's flames, its poison with the attacker credited) and the
   toolgun's live torches (`vr_spawn_live`), as `FUNC_PATCHES`/`PATCHES`; the Quake VR names they call are listed in
   `QVR_NAMES` (never renamed). New `--check [DIR]` writes to `scratch/ad_check` and diffs against QC/ad and progs.src
-  (ARCANE_DIMENSIONS.md 14 says to run it before committing a QC/ad change). The Steam AD 1.80p1 folder holds the
+  (ARCANE_DIMENSIONS_LOG.md 14 says to run it before committing a QC/ad change). The Steam AD 1.80p1 folder holds the
   pinned paks: QC/ad regenerated from it, `--check` says 0 of 142 files differ, progs.dat byte-identical (the only
   text change: `VR_MeleeArc_Hits(FALSE)` reads AD's `ad_FALSE`, both 0). `// AD support` marker added at
   vr_gunprep.qc's AD gun row.
@@ -9203,7 +9203,7 @@ green as you leave it, and do blows land only while it is red? Tune the two grow
 
 ## Single-pass stereo, second run: no copy, setup reused, twins ahead (worktree `flatfist`, branch `agent/stereo2`, 2026-10-16)
 
-His decision: continue only if single-pass can become competitive. Details and numbers: `docs/vr-port/STEREO.md`, "The
+His decision: continue only if single-pass can become competitive. Details and numbers: `docs/vr-port/archive/STEREO_LOG.md`, "The
 second run". Done, all behind `vr_stereo_single` (default 0; toggle off unchanged):
 - **No copy:** each eye renders on into its layer of the arrays through texture views (`glTextureView`, MSAA too) put
   into `framebufs` in its `R_SetupGL` (`VR_StereoSingleEyeTargets`); the mirror reads the eye's own targets. Three

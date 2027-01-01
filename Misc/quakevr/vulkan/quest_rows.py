@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""quest_rows.py -- are an eye's last rows drawn at every render scale on a Quest? (CONTINUATION.md, "An older frame's rows")
+"""quest_rows.py -- are an eye's last rows drawn at every render scale on a Quest? (archive/vulkan/CONTINUATION.md, "An older frame's rows")
 
   python quest_rows.py script <out.txt>    the game's commands: each height drawn over two different older pictures, an eye shot of each
   python quest_rows.py judge <folder>...   the folders with those eye shots: rows that differ between the two weren't drawn

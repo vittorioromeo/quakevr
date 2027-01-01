@@ -6288,14 +6288,14 @@ rewrite. "Yes, add the rule."
 
 - **The rule:** CODE_STYLE.md, "Rendering stays multiview-ready" (per-view values through `QvrStereoUBO` / `QVR_VIEW`;
   every new graphics program in gl_shaders.c with a twin that builds; every new pass placed against the multiview pass
-  in `R_RenderScene`; no new desktop-only GL without its GLES/Vulkan way). Pointed to from STEREO.md ("Both paths
+  in `R_RenderScene`; no new desktop-only GL without its GLES/Vulkan way). Pointed to from STEREO_LOG.md ("Both paths
   kept"), ARCHITECTURE.md (sections 5-7) and TESTING.md.
 - **The check:** `vr_multiview_check` (Debug > Profiling and Memory; gl_shaders.c `GL_MultiviewCheck`): every graphics
   program's twin compiled and linked (thrown away after), FAIL for each one not on `multiviewExceptions`
   (vr_stereo_single.cpp, empty today) and for programs made with `gl_progsources` full. Run by
   `Misc/quakevr/selfchecks_test.sh` (release suite `selfchecks`), which now ends on its verdict (`-QuitOn`).
 - **The programs outside it:** `check_canonical.py` family `gl-program-no-twin` (build): today's `gfx::glProgram` /
-  `linkProgram` sites, each with why (STEREO.md's table); a new one fails the build.
+  `linkProgram` sites, each with why (STEREO_LOG.md's table); a new one fails the build.
 - **Test:** 99 of 99 twins build (60 a ported pass's), `100 passed, 0 failed`; selfchecks 4/4 PASS. Proven to catch a
   break: a sprites shader broken under `QVR_MULTIVIEW` gave two FAIL lines; allow-listed, a pass with its `allowed` line.
   No rendering change, no default changed.

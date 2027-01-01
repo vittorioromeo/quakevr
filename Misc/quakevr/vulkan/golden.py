@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """golden.py -- the golden image set of the Vulkan migration: every renderer feature drawn in fixed scenes
-(golden_scenes.py), saved as PNGs, and two such sets compared (docs/vr-port/vulkan/MAP_TESTS.md).
+(golden_scenes.py), saved as PNGs, and two such sets compared (docs/vr-port/archive/vulkan/MAP_TESTS.md).
 
   python golden.py list [--only RE]             the scenes, what each exercises
   python golden.py record --label vk --extra-args "-vulkan" [--only RE] [--jobs 4] [--tree vulkan] [--env K=V ...] [--pre "cmd;cmd"]

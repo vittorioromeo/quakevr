@@ -167,7 +167,7 @@ Trace `vr1`: 75 binds and breakers, **420 draws (284 calls)**, 87 switches **[T]
 
 Refused with a teleporter's view in sight (629-637), MSAA with a direct 2-layer image (638), TAA, twins still compiling. Cost on
 the RTX 4090: GPU 0.1-0.3 ms worse than two-pass: the depth written layered loses the coarse early-Z for the passes after it
-(STEREO.md:160-172 **[D]**).
+(../STEREO_LOG.md:166-178 **[D]**).
 
 ## 5. Path C: the flat screen
 
@@ -245,19 +245,19 @@ Trace `es` on the PC (`-glescompat -glesclipcontrol`, preset 1): 38 binds and br
 | E'4 | Scene again, 0 draws | | nothing (the driver may skip it) |
 | E'5 | Sun volume (1) | RGBA16F half | |
 | E'6 | Scene again (2) | **load both, store colour** | a load + store |
-| E'7 | Post-process + UI (2) | swapchain image | reads the whole scene from memory: 1.0 ms **[D]** QUEST_OPTIMISATIONS.md ledger 2233-2323 |
+| E'7 | Post-process + UI (2) | swapchain image | reads the whole scene from memory: 1.0 ms **[D]** ../../QUEST_OPTIMISATIONS.md ledger 76-164 |
 
 ### 7.3 E-single: multiview into a 2-layer swapchain (off)
 
 `vr_stereo_single 1` + `vr_xr_eye_array 1`: one array image acquired once, a multiview FBO (both layers), then each eye's layer
-(vr/vr_stereo.cpp:2317-2332). GL cannot foveate it (the 2-layer depth texture has no foveation: QUEST_OPTIMISATIONS.md:3392-3398
+(vr/vr_stereo.cpp:2317-2332). GL cannot foveate it (the 2-layer depth texture has no foveation: ../QUEST_OPTIMISATIONS_LOG.md:3236-3240
 **[D]**) and each eye's leftovers load the layer back. Result in section 12.4.
 
 ### 7.4 What ends a render pass mid-eye, by name
 
 | Breaker | Where | On the Quest today | Cost known **[D]** |
 |---|---|---|---|
-| The gather compute between draws | r_world.c:631 | gone in ES (`vr_gl_one_pass 1`); still on PC, 4 an eye | ~0.25 ms each split (QUEST_OPTIMISATIONS.md:979-1027) |
+| The gather compute between draws | r_world.c:631 | gone in ES (`vr_gl_one_pass 1`); still on PC, 4 an eye | ~0.25 ms each split (../QUEST_OPTIMISATIONS_LOG.md:973-1021) |
 | Array merges | iw/r_world_arrays.c:47 | dispatched before the clear, **planned from the last frame's calls** | |
 | Bmodel overflow flush (more than 4096 calls: glquake.h:597) | r_world.c:795 | falls to the gather | |
 | Water, shaft, foam distances | vr/vr_water.cpp:781-876 | not on direct; 1 on E-post | |
@@ -304,7 +304,7 @@ Trace `es` on the PC (`-glescompat -glesclipcontrol`, preset 1): 38 binds and br
 | **The rect's origin**: GL's lower left. Vulkan's images start at the top left: the drawn corner, `imageRect` and every `glx/gly` sum flip (note by the critic: only under way B of MAP_GL_API.md section 4; way A keeps the sums, see MAP_GAPS.md 1.3) | gl_rmain.c:1015-1036, iw/gl_screen_seattiles.c:171 |
 
 Vulkan: `renderArea` = the drawn part; the attachments keep their size. On the Quest the 864 x 448 bins of the foveated image make
-the part's placement matter: the corner was 1.0-2.8 ms faster than the middle (QUEST_OPTIMISATIONS.md:2450 **[D]**).
+the part's placement matter: the corner was 1.0-2.8 ms faster than the middle (../QUEST_OPTIMISATIONS_LOG.md:2270 **[D]**).
 
 ## 10. Frames in flight, waits, synchronisation
 
@@ -315,10 +315,10 @@ the part's placement matter: the corner was 1.0-2.8 ms faster than the middle (Q
 | Wait 1 | `glWaitSync` on the previous frame, then `glClientWaitSync` up to 1 s on this slot's fence, `glFinish` on a timeout | gl_rmisc.c:1114-1127 |
 | Wait 2 | `xrWaitFrame` (vr/vr_backend_openxr_frame.cpp:200) | the pace |
 | Wait 3 | `xrWaitSwapchainImage`, infinite timeout; PC: after the scene is submitted ("late"), so it overlaps the GPU's work | frame.cpp:1128-1158, vr/vr_stereo.cpp:2286, 2457 |
-| Wait 4 | `xrEndFrame`: ~1 ms of CPU on Virtual Desktop's GL path (an estimate, VULKAN_MIGRATION.md:171 **[D]**) | frame.cpp:433-608 |
+| Wait 4 | `xrEndFrame`: ~1 ms of CPU on Virtual Desktop's GL path (an estimate, ../VULKAN_MIGRATION.md:171 **[D]**) | frame.cpp:433-608 |
 | Wait 5 | swap: SDL, or the bridge's DXGI present | gl_vidsdl.c:1794-1796 |
 | `glFinish` | r_speeds/`gl_finish` only (gl_rmain.c:2361, 2369); `timerefresh` (gl_rmisc.c:697); resource deletion (gl_rmisc.c:1064); mesh pool growth (iw/gl_mesh_pools.c:122); bridge tear-down (vr/vr_d3dbridge.cpp:2222). Corrected by the critic: three more, all measuring aids (vr/vr_lighting.cpp:2116 and 2133 only with `vr_shadow_stats`, 2407 in `layeredCheck`); 10 calls in all, and gl_rmisc.c:1127 is the time-out of wait 1 | |
-| Synchronous read-backs in play | none by default: 1.00 sync a frame, the ring's fence (QUEST_OPTIMISATIONS.md:1689-1693 **[D]**; `vr_gl_sync_count`) | |
+| Synchronous read-backs in play | none by default: 1.00 sync a frame, the ring's fence (../QUEST_OPTIMISATIONS_LOG.md:1683-1687 **[D]**; `vr_gl_sync_count`) | |
 | At map load | reflection averages (vr/vr_envmap.cpp:385), prewarm's timers | |
 
 `glMemoryBarrier`, complete (12 sites): gl_rlight.c:275; gl_texmgr.c:2637, 2685; r_world.c:225, 246, 632;
@@ -369,10 +369,10 @@ timestamps read later (BENCHMARKS.md:23-107). GPU = `gpu_3d_ms`, all views.
 
 | Scenario, eyes, build | CPU p50 / p95 / p99 | GPU p50 / p95 / p99 | Source **[D]** |
 |---|---|---|---|
-| combat_48, 2048, two-pass | 2.60-2.67 / 4.42-4.45 / 4.87-5.19 | 4.15-4.38 / 5.46-5.85 / 6.37-6.74 | STEREO.md:153 |
-| combat_48, 2048, single-pass | 2.51-2.55 / 4.27-4.31 / 4.86-4.91 | 4.45-4.46 / 5.95-6.20 / 7.13-7.27 | STEREO.md:155 |
-| play_e1m1_fight, two-pass | 1.51 / 1.96-1.98 / 2.76-2.82 | 3.41-3.42 / 4.48-4.81 / 4.90-5.27 | STEREO.md:156 |
-| the same scenes' passes, 2026-12-07 | | single-pass 3.90 against two-pass 3.79 | STEREO.md:246-252 |
+| combat_48, 2048, two-pass | 2.60-2.67 / 4.42-4.45 / 4.87-5.19 | 4.15-4.38 / 5.46-5.85 / 6.37-6.74 | ../STEREO_LOG.md:159 |
+| combat_48, 2048, single-pass | 2.51-2.55 / 4.27-4.31 / 4.86-4.91 | 4.45-4.46 / 5.95-6.20 / 7.13-7.27 | ../STEREO_LOG.md:161 |
+| play_e1m1_fight, two-pass | 1.51 / 1.96-1.98 / 2.76-2.82 | 3.41-3.42 / 4.48-4.81 / 4.90-5.27 | ../STEREO_LOG.md:162 |
+| the same scenes' passes, 2026-12-07 | | single-pass 3.90 against two-pass 3.79 | ../STEREO_LOG.md:252-258 |
 
 At Virtual Desktop's Ultra (2688x2784), 120 Hz (budget 8.33 ms), 2026-10-25, with the spectator camera at 1.5
 (archive/BENCHMARKS_LOG.md:403-543 **[D]**):
@@ -388,7 +388,7 @@ At Virtual Desktop's Ultra (2688x2784), 120 Hz (budget 8.33 ms), 2026-10-25, wit
 | combined | 7.73 | 11.90 | 9.00 |
 
 Where it goes, `combined`: world 2.66, alias 2.27, particles 1.39, spectator 1.26, haze 0.53, shadows 0.31, translucent 0.18, bloom
-0.13, post-process 0.10. The world is 54-62% of a normal frame (VULKAN_MIGRATION.md:29). **The passes that Vulkan can merge or
+0.13, post-process 0.10. The world is 54-62% of a normal frame (../VULKAN_MIGRATION.md:29). **The passes that Vulkan can merge or
 drop cost little on this card** (bloom + post + water + translucent ~0.5 ms): the PC gain must come from the CPU side
 and from world shading, not from pass structure.
 
@@ -405,7 +405,7 @@ and from world shading, not from pass structure.
 ### 12.3 Quest 3, 72 Hz (13.89 ms), shipped preset, on the device
 
 Method: measurement APK, unworn, fixed seeds, 216- or 432-frame blocks, `vr_profile 1`; whole-frame GPU timestamps. **GPU scopes
-inside one render pass mean nothing there: a cost is found by leaving the thing out** (QUEST_OPTIMISATIONS.md:3159-3165).
+inside one render pass mean nothing there: a cost is found by leaving the thing out** (../QUEST_OPTIMISATIONS_LOG.md:3003-3004).
 
 | Scene (2026-12-01, dynres free) **[D]** 3167-3176 | CPU busy / period | GPU at scale | Late |
 |---|---|---|---|
@@ -434,7 +434,7 @@ at a fixed scale. `xr submit` 0.47-0.52 ms of CPU a frame.
 | World geometry (vertices walked per bin and per eye): ad_magna's world 11.4 of 19.2 ms, a constant fragment shader saves 0.2 | | 3231-3248 |
 | Single-pass into the 2-layer image, unfoveated, leftovers per layer: hub +2.0, ad_magna +0.3, ad_tears +0.2 GPU; CPU -1.0 to -1.3 | | 3400-3418 |
 | A bin costs ~0.25-0.3 ms however few its fragments | | ROUND25.md:11539 |
-| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | measured under Vulkan: a pass without it x1.72; `blendEnable` with ONE and ZERO keeps it, a stencil write that later draws don't repeat ends it ([PROBES.md](PROBES.md), 4.4) | ROUND25.md:11616-11658 |
+| LRZ kills nothing: `GL_BLEND` is always enabled, a depth write with blending on ends LRZ for the pass; the opaque pass's models end it again | measured under Vulkan: a pass without it x1.72; `blendEnable` with ONE and ZERO keeps it, a stencil write that later draws don't repeat ends it ([PROBES.md](../../vulkan/PROBES.md), 4.4) | ROUND25.md:11616-11658 |
 
 ## 13. Proposal: the Vulkan scopes **[P]**
 

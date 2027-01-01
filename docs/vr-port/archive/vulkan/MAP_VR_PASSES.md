@@ -96,7 +96,7 @@ Taken 2026-12-25 from branch `agent/vulkan` by reading the code and by scripts i
 | Temporal block | 1648 | UBO 7: every scene program takes the jitter |
 | Static buffers | 1944-2015 | orphaned with `glBufferData`; `update` writes in place while frames in flight may read (2007): GL hides the hazard, Vulkan does not |
 | 2D targets | 2926-3120 | swaps the engine's `glcanvas`, calls its `Draw_*`, `GL_GenerateMipmap` at the end (2964, 3105); anisotropy and LOD bias set on the texture (3079-3085; none on ES) |
-| Multiview | | **no gfx program has a multiview twin** (docs STEREO.md 174-223): with single-pass stereo they are drawn once a layer |
+| Multiview | | **no gfx program has a multiview twin** (../STEREO_LOG.md 180-229): with single-pass stereo they are drawn once a layer |
 
 ## 3. The order inside one view, and where the scene's render pass breaks
 
@@ -421,7 +421,7 @@ Order that keeps a running game: 1 -> 2 (mock, two passes, no foveation) -> 10 a
 ## 9. Not read, not known
 
 * Read in full: the two headers, CAPS.md. Read in long parts: vr_gfx_gl, glutil, water, lighting, wounds, temporal, haze, bttrails, sunvol, grass, text3d, particles. The other files by their GL call
-  lines with context (`sk_a.txt` to `sk_d.txt`), the `gfx::`-only ones by those lines alone. Not read: `vr_glsl*.h` beyond layout lines and the quoted functions, QUEST_OPTIMISATIONS.md beyond lines 2205-2313.
+  lines with context (`sk_a.txt` to `sk_d.txt`), the `gfx::`-only ones by those lines alone. Not read: `vr_glsl*.h` beyond layout lines and the quoted functions, ../../QUEST_OPTIMISATIONS.md beyond lines 50-155.
 * No run of mine: the trace is another mapper's, on the PC, GLES path included. Nothing here was measured on a Quest.
 * The two "bugs of today" (section 6: unit 6's sampler, block 2) come from reading; no picture shows them.
 * The Quest 2's limits (4 storage blocks a stage in GLES, the reason for vr_gltexels) are not known for Vulkan.

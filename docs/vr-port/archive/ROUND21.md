@@ -4555,7 +4555,7 @@ benchmark figures stay.
 
 ## Dimension of the Machine (MG1): headless acceptance (2026-10-07)
 
-What [EXPANSIONS.md](../EXPANSIONS.md) ("Dimension of the Machine acceptance") records in full: entity coverage
+What [EXPANSIONS.md](EXPANSIONS.md) ("Dimension of the Machine acceptance") records in full: entity coverage
 (`check_mg1_entities.py`: 25 maps, 128 classes, 0 missing, 0 unknown keys), the whole campaign route through the
 real exits at skill 1 and Nightmare (`mg1_route_test.sh`: 46/46 each), every MG1 monster in the MG1 context
 (`mg1_monsters_test`), the coop arena exit and intermission with two processes (`mg1_coop_exit_test`), and the

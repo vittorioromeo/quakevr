@@ -15,13 +15,13 @@ implementation notes.
 This source license covers the QuakeC code. Commercial PAKs, maps, models, sounds and localization tables
 come from the player's owned Quake installation and are not included in the VR distribution.
 
-Implementation status and validation are tracked in [EXPANSIONS.md](EXPANSIONS.md), with player setup in
+Implementation status and validation are tracked in [EXPANSIONS.md](archive/EXPANSIONS.md), with player setup in
 [INSTALL.md](../INSTALL.md).
 
 The native Machine Horde implementation in Quake/game/vr_mg_horde.cpp adapts the approved quakec_mg1/horde.qc source,
 retaining its original license header. Narrow Hunger, healing, death, key spending, item and intermission hooks adapt
 the same snapshot's MG1 game code to the existing native VR inventory and monster constructors. Tests and the
-contemporary seven-arena rotation are VR-port additions documented in EXPANSIONS.md.
+contemporary seven-arena rotation are VR-port additions documented in archive/EXPANSIONS.md.
 
 Dawn of the Machine (MG3) native port: Quake/game/vr_mg3_upgrades.cpp adapts the snapshot's quakec_mg3/mg3_upgrades.qc
 (capacity upgrades), retaining its original license header; the capacity constants in Quake/game/vr_mg3_defs.cpp come

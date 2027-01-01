@@ -51,7 +51,7 @@ an input attachment (MAP_FRAME.md 13.4, Q2) keeps the pixel's position, so it ca
 | `XR_FB_composition_layer_image_layout`, vertical flip bit (`Windows/OpenXR/include/openxr/openxr.h:2801-2808`) | none in shaders | does the Quest's runtime offer it, and is its foveation centre then mirrored? (With an asymmetric field of view it is not the image's middle) |
 | `XrFovf` with up and down swapped | none in shaders | whether each runtime takes it [S]; the same foveation question |
 
-Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. **Settled by drawing it on three drivers: so it is** ([PROBES.md](PROBES.md), 6).
+Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.c:1551) is `COUNTER_CLOCKWISE` with a positive viewport, `CLOCKWISE` with a negative one. **Settled by drawing it on three drivers: so it is** ([PROBES.md](../../vulkan/PROBES.md), 6).
 
 ### 1.4 "Multiview by default" has no form for half of the scene
 
@@ -60,7 +60,7 @@ Winding, from both specifications' area formulas, not run: GL's `CW` (gl_vidsdl.
 | TAA and DLSS motion are off with single-pass stereo | `wanted()` vr_temporal.cpp:797-800, 832 |
 | SpaceWarp, or any scene effect, takes single-pass off the direct path | vr_stereo.cpp:2261-2263 |
 | Only the world, brush and alias models are in the multiview pass; sky, liquids, particles, world text, translucency, decals and view entities are drawn once a layer | MAP_FRAME.md section 4, B2 and B3 |
-| The engine's programs have multiview forms that build (99 of 99, `docs/vr-port/STEREO.md:197`); the `gfx::` ones have none | MAP_VR_PASSES.md:99, STEREO.md:201 |
+| The engine's programs have multiview forms that build (99 of 99, `docs/vr-port/archive/STEREO_LOG.md:203`); the `gfx::` ones have none | MAP_VR_PASSES.md:99, ../STEREO_LOG.md:207 |
 | The spectator, portal views, seats and the flat window are one view | so each program needs a one-view form too |
 
 Vulkan: `viewMask` is fixed for a pass and in each pipeline; a pass of both eyes needs **all** its pipelines in that form. Proposal: every scene shader takes its matrices as `View[ViewIndex]` from the first port on, the one-view pass uses `viewMask` 0b1,
@@ -142,7 +142,7 @@ Pictures are compared with GL, so each must be fixed under GL first, or excused 
 
 | Bug, by reading (none seen in a picture) | Where |
 |---|---|
-| Mended on `next` 2026-12-25: Quest shaders ran at medium precision because `vr_gl_alias_nofb` set the bit that `QVR_MP` tests. Medium measured faster and is the default now, with its own bit | vr_glsafe.cpp; QUEST_OPTIMISATIONS.md "Medium precision" |
+| Mended on `next` 2026-12-25: Quest shaders ran at medium precision because `vr_gl_alias_nofb` set the bit that `QVR_MP` tests. Medium measured faster and is the default now, with its own bit | vr_glsafe.cpp; ../QUEST_OPTIMISATIONS_LOG.md "Medium precision" |
 | Uniform block 2 (the AO's occluders) overwritten by grass, moss and carved text, never bound again in the view | vr_ao.cpp:2441, vr_grass.cpp:7758, vr_text3d.cpp:2563-2579 |
 | A linear, clamped sampler left on unit 6 | vr_water.cpp:682-696 |
 | The reactive stencil mark ends at the first `State::once` or reverse-order draw | vr_gfx_gl.cpp:1904, 2300 |
