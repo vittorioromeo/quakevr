@@ -33,8 +33,10 @@ constexpr float kHeard = 150.0f; // units: one this near is heard, whichever way
 constexpr float kOwn = 0.8f; // s its own grenade is left alone as it leaves the gun
 constexpr float kRocketFar = 1600.0f; // units of a rocket's way looked at
 constexpr float kRocketNear = 100.0f; // a rocket fired nearer than this: no time
-constexpr float kDirect = 40.0f; // units: one that would hit it
+constexpr float kDirect = 64.0f; // units: one that would hit it
+constexpr float kPace = 76.0f; // units a second it gets away running, its turn in it, at vr_foeai_evade_run 1
 constexpr float kRollShare = 0.8f; // of a roll: down; the rest: getting up
+constexpr float kRollFrom = 0.3f; // of a roll: a rocket there sooner than this, a lunge is quicker
 constexpr float kGlideShare = 0.86f; // of a roll: over the floor
 constexpr float kStep = 18.0f;
 constexpr int kTries = 3; // ways looked at for a roll, then as many for a lunge
@@ -85,11 +87,11 @@ glm::vec3 RestOf (Ent t, Ent g)
 	return t->origin + v * (qbi::min_ (qbi::max_ (along, 0.0f), speed * qbi::min_ (kFlight, left)) / speed);
 }
 
-// Is `g` in reach of what grenade `t` is about to do.
-bool InReach (Ent t, const glm::vec3& at, Ent g)
+// Is `g` in reach of what grenade `t` is about to do, or within `more` units of it.
+bool InReach (Ent t, const glm::vec3& at, Ent g, float more = 0.0f)
 {
 	const float reach = qbi::vlen (Flat (t->velocity)) < kFlying ? kBlast + kClear : kPasses;
-	return qbi::vlen (Flat (g->origin - at)) <= reach;
+	return qbi::vlen (Flat (g->origin - at)) <= reach + more;
 }
 
 // May it notice anything now: after somebody, on its feet, in nothing it can't break off.
@@ -147,6 +149,29 @@ void Notice (Ent t, Ent g, float soonest, float latest)
 	g.set (&qfields::vr_fa_ev_at, G->time + qbi::max_ (react, soonest));
 }
 
+// At the steps of its run, no shot or reload under way.
+bool Running (Ent g)
+{
+	const game::Fn thinks[] = {
+	    game::Fn (fnum::vr_ag_run1),
+	    game::Fn (fnum::vr_ag_run2),
+	    game::Fn (fnum::vr_ag_run3),
+	    game::Fn (fnum::vr_ag_run4),
+	    game::Fn (fnum::vr_ag_run5),
+	    game::Fn (fnum::vr_ag_run6),
+	    game::Fn (fnum::vr_ag_run7),
+	    game::Fn (fnum::vr_ag_run8),
+	};
+	for (const game::Fn& f : thinks)
+	{
+		if (g->think == f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
 // Nothing else has hold of it: no tug of war, no weapon being picked up or gone for, no stroke under way, no pain.
 bool Free (Ent g)
 {
@@ -155,15 +180,27 @@ bool Free (Ent g)
 	{
 		return false;
 	}
+	if (Running (g))
+	{
+		return true;
+	}
 	const game::Fn thinks[] = {
-	    game::Fn (fnum::vr_ag_run1),    game::Fn (fnum::vr_ag_run2),    game::Fn (fnum::vr_ag_run3),
-	    game::Fn (fnum::vr_ag_run4),    game::Fn (fnum::vr_ag_run5),    game::Fn (fnum::vr_ag_run6),
-	    game::Fn (fnum::vr_ag_run7),    game::Fn (fnum::vr_ag_run8),    game::Fn (fnum::vr_ag_atk2),
-	    game::Fn (fnum::vr_ag_atk3),    game::Fn (fnum::vr_ag_atk4),    game::Fn (fnum::vr_ag_atk5),
-	    game::Fn (fnum::vr_ag_atk6),    game::Fn (fnum::vr_ag_atk7),    game::Fn (fnum::vr_ag_atk8),
-	    game::Fn (fnum::vr_ag_atk9),    game::Fn (fnum::vr_ag_reload2), game::Fn (fnum::vr_ag_reload3),
-	    game::Fn (fnum::vr_ag_reload4), game::Fn (fnum::vr_ag_reload5), game::Fn (fnum::vr_ag_reload6),
-	    game::Fn (fnum::vr_ag_reload7), game::Fn (fnum::vr_ag_reload8), game::Fn (fnum::vr_ag_reload9),
+	    game::Fn (fnum::vr_ag_atk2),
+	    game::Fn (fnum::vr_ag_atk3),
+	    game::Fn (fnum::vr_ag_atk4),
+	    game::Fn (fnum::vr_ag_atk5),
+	    game::Fn (fnum::vr_ag_atk6),
+	    game::Fn (fnum::vr_ag_atk7),
+	    game::Fn (fnum::vr_ag_atk8),
+	    game::Fn (fnum::vr_ag_atk9),
+	    game::Fn (fnum::vr_ag_reload2),
+	    game::Fn (fnum::vr_ag_reload3),
+	    game::Fn (fnum::vr_ag_reload4),
+	    game::Fn (fnum::vr_ag_reload5),
+	    game::Fn (fnum::vr_ag_reload6),
+	    game::Fn (fnum::vr_ag_reload7),
+	    game::Fn (fnum::vr_ag_reload8),
+	    game::Fn (fnum::vr_ag_reload9),
 	};
 	for (const game::Fn& f : thinks)
 	{
@@ -242,16 +279,23 @@ bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, glm:
 	return false;
 }
 
-// Off it goes: its shot or its reload broken off, as by pain.
-void Go (Ent g, bool roll, const glm::vec3& way, float dist, float takes, float rest)
+// Its shot or its reload broken off, as by pain, and none begun for `seconds`.
+void BreakOff (Ent g, float seconds)
 {
 	QCPP_VM ();
-	qc::VR_FA_End (g);
 	qc::VR_ADGun_MonsterStreamEnd (g, g->vr_ag_wid, 0.0f);
 	g.set (&qfields::vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f));
 	g.set (&qfields::think, game::Fn (fnum::vr_ag_run1));
 	g.set (&qfields::nextthink, G->time + 0.1f);
-	g.set (&qfields::attack_finished, qbi::max_ (g->attack_finished, G->time + takes + 0.25f));
+	g.set (&qfields::attack_finished, qbi::max_ (g->attack_finished, G->time + seconds));
+}
+
+// Off it goes.
+void Go (Ent g, bool roll, const glm::vec3& way, float dist, float takes, float rest)
+{
+	QCPP_VM ();
+	qc::VR_FA_End (g);
+	BreakOff (g, takes + 0.25f);
 	qc::VR_FA_Begin (g, roll ? foeai::roll : foeai::sidestep, takes);
 	qc::VR_FA_Glide (g, way, dist / (takes * kGlideShare), takes * kGlideShare);
 	if (roll)
@@ -260,7 +304,9 @@ void Go (Ent g, bool roll, const glm::vec3& way, float dist, float takes, float 
 		g.set (&qfields::vr_fa_roll_for, takes);
 		g.set (&qfields::vr_fa_roll_yaw, bi::vectoyaw (way));
 	}
+	const Ent t = g->vr_fa_ev_from;
 	Forget (g, takes + rest * (0.8f + 0.4f * qbi::random ()));
+	g.set (&qfields::vr_fa_ev_from, t); // (VR_FA_EvadeStep: it doesn't walk back to it)
 }
 
 // What it has noticed is still there, its reaction time over: out of its way, if there is a way.
@@ -294,7 +340,7 @@ void Act (Ent g)
 		// (across its way, to the side it is on already)
 		const glm::vec3 left = qbi::normalize (glm::vec3 (0.0f - dir.y, dir.x, 0.0f));
 		base = miss > 1.0f ? left * (qdot (off, left) < 0.0f ? -1.0f : 1.0f) : left * (g->lefty != 0.0f ? 1.0f : -1.0f);
-		roll = miss < kDirect && along / speed > rollFor * 0.5f;
+		roll = miss < kDirect && along / speed > rollFor * kRollFrom;
 	}
 	else
 	{
@@ -303,13 +349,20 @@ void Act (Ent g)
 		const float far = qbi::vlen (off);
 		if (!InReach (t, at, g))
 		{
-			Forget (g, 0.0f); // (it has gone by, or not come yet)
+			Forget (g, 0.0f); // (it has gone by, or not come yet, or it has run far enough)
+			g.set (&qfields::vr_fa_ev_from, t);
 			return;
 		}
 		const float left = t->vr_gren_fuse - G->time;
-		if (!Ogre (g) && left > qvr::vr_foeai_evade_run_fuse.value && qbi::vlen (Flat (t->velocity)) < kFlying)
+		const float runs = (kBlast + kClear - far) / (kPace * qbi::max_ (0.5f, qvr::vr_foeai_evade_run.value));
+		if (!Ogre (g) && left > runs + qvr::vr_foeai_evade_run_spare.value && qbi::vlen (Flat (t->velocity)) < kFlying)
 		{
-			return; // (time enough to run: VR_FA_EvadeStep)
+			// (time enough to run out of its reach: VR_FA_EvadeStep, once its shot is broken off)
+			if (!Running (g) && Free (g))
+			{
+				BreakOff (g, runs + 0.25f);
+			}
+			return;
 		}
 		const glm::vec3 v = Flat (t->velocity);
 		if (far > 8.0f)
@@ -341,6 +394,7 @@ void Act (Ent g)
 			qc::VR_AG_Log (QS ("foeai: an ogre steps off a grenade"));
 			return;
 		}
+		qc::VR_AG_Log (QS ("foeai: nowhere to go from a blast"));
 		Forget (g, 1.0f);
 		return;
 	}
@@ -464,6 +518,15 @@ bool VR_FA_EvadeStep (Ent self, float d)
 		return true;
 	}
 	const Ent t = self->vr_fa_ev_from;
+	if (self->vr_fa_ev_at == 0.0f && act == foeai::none && t && !Rocket (t) && LiveGrenade (t) &&
+	    qbi::vlen (Flat (t->velocity)) < kFlying && InReach (t, RestOf (t, self), self, 30.0f))
+	{
+		// (off it, its way back to you past it: it waits for the blast)
+		self.set (&qfields::ideal_yaw, bi::vectoyaw (self->enemy->origin - self->origin));
+		bi::ChangeYaw ();
+		self.set (&qfields::frame, qc::VR_AM_StandFrame (self, qbi::floor (G->time * 10.0f)));
+		return true;
+	}
 	if (self->vr_fa_ev_at == 0.0f || G->time < self->vr_fa_ev_at || Ogre (self) || !t || Rocket (t) ||
 	    !LiveGrenade (t) || qbi::vlen (Flat (t->velocity)) >= kFlying)
 	{
@@ -475,6 +538,8 @@ bool VR_FA_EvadeStep (Ent self, float d)
 		qc::VR_FA_End (self);
 	}
 	qc::VR_FA_Stand (self);
+	self.set (&qfields::attack_finished, qbi::max_ (self->attack_finished, G->time + 0.25f)); // (no shot meanwhile)
+	qc::VR_AG_Log (QS ("foeai: runs from a grenade"));
 	const float yaw = bi::vectoyaw (self->origin - RestOf (t, self));
 	self.set (&qfields::ideal_yaw, yaw);
 	bi::ChangeYaw ();

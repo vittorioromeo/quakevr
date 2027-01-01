@@ -67,8 +67,8 @@ What it does, by where the thing is by then (`Act`):
 | What comes | What it does |
 | --- | --- |
 | a grenade | a roll of 170 units away from it; no room for one: a lunge of 95 |
-| a grenade with more than 1.5 s on its fuse | runs from it, and rolls the last of it |
-| a rocket that would hit it, far enough off | a roll across its way |
+| a grenade on the floor it can run clear of with 0.4 s to spare | runs out of its reach, then waits there, facing you, for the blast |
+| a rocket that comes within 64 units of it, 0.2 s off or more | a roll across its way |
 | a rocket nearer, or a near miss | a lunge to the side it is on already |
 | an ogre, a grenade not its own side's that would take 0.3 of its health | a heavy step of 110 units, half the time, then 8 s none |
 

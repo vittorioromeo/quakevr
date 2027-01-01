@@ -1,5 +1,6 @@
 // vr_foeai_evade_test.cpp -- foeevade's test (vr_agrunt_test 320), hand-written C++. It ends on `agtest: test 320 over`.
-//   320 evade: a grenade among three grunts, one with its back to a wall, one behind a grunt that neither sees nor hears
+//   320 evade: a grenade fresh from the gun at a grunt's feet (it runs, and rolls the last of it if it must), a rocket from
+//       afar (it rolls across its way), a grenade among three grunts, one with its back to a wall, one behind a grunt that neither sees nor hears
 //       it, a rocket at a grunt, at a knight, and from up close, your grenade and its own side's at an armed ogre: who
 //       rolls, lunges or steps off it, how far, how hurt, on its feet again after it.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -19,8 +20,6 @@
 
 #ifdef QVR_TESTS
 
-	#include <stdio.h>
-
 namespace
 {
 namespace bi = game::bi;
@@ -29,7 +28,16 @@ using game::Str;
 
 constexpr int kFoes = 3;
 constexpr float kWarm = 0.9f; // s it is after you before the blast is on its way
-constexpr float kWatch = 2.6f; // s watched then
+constexpr float kWatch = 2.6f; // s watched then, at least
+constexpr float kRan = 60.0f; // units it runs at least, off a long fuse
+
+enum class Does : unsigned char
+{
+	stays,
+	evades, // a roll or a lunge
+	rolls,
+	runs,
+};
 
 struct Case
 {
@@ -43,31 +51,24 @@ struct Case
 	float fuse;
 	bool monsters; // its own side's
 	float health;
-	bool evades; // what it should do
-	float hurt; // ... and be hurt by at most (evades), at least (not)
+	Does does; // what it should do
+	float hurt; // ... and be hurt by at most; at least, if it stays
 };
 
 const Case kCases[] = {
-    {"a grenade among three grunts", 0, WID_SHOTGUN, 3, 340.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, true, 60.0f},
-    {"a grenade, its back to a wall", 0, WID_NAILGUN, 1, 0.0f, 0.0f, 60.0f, 1.35f, false, 400.0f, true, 60.0f},
-    {"a grenade behind it", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, -70.0f, 1.2f, false, 400.0f, false, 40.0f},
-    {"a rocket at a grunt", 0, WID_SHOTGUN, 1, 460.0f, 420.0f, 0.0f, 0.0f, false, 400.0f, true, 60.0f},
-    {"a rocket at a knight", 2, WID_SWORD, 1, 0.0f, 600.0f, 0.0f, 0.0f, false, 400.0f, true, 60.0f},
-    {"a rocket from up close", 0, WID_SHOTGUN, 1, 340.0f, 130.0f, 0.0f, 0.0f, false, 400.0f, false, 90.0f},
-    {"your grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, false, 200.0f, true, 75.0f},
-    {"your grenade at a tough ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, false, 2000.0f, false, 40.0f},
-    {"an ogre's grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, true, 200.0f, false, 0.0f},
+    {"a fresh grenade at its feet", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, 50.0f, 2.5f, false, 400.0f, Does::runs, 60.0f},
+    {"a rocket from afar", 0, WID_SHOTGUN, 1, 520.0f, 640.0f, 0.0f, 0.0f, false, 400.0f, Does::rolls, 60.0f},
+    {"a grenade among three grunts", 0, WID_SHOTGUN, 3, 340.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::evades, 60.0f},
+    {"a grenade, its back to a wall", 0, WID_NAILGUN, 1, 0.0f, 0.0f, 60.0f, 1.35f, false, 400.0f, Does::evades, 60.0f},
+    {"a grenade behind it", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, -70.0f, 1.2f, false, 400.0f, Does::stays, 40.0f},
+    {"a rocket at a grunt", 0, WID_SHOTGUN, 1, 460.0f, 420.0f, 0.0f, 0.0f, false, 400.0f, Does::evades, 60.0f},
+    {"a rocket at a knight", 2, WID_SWORD, 1, 0.0f, 600.0f, 0.0f, 0.0f, false, 400.0f, Does::evades, 60.0f},
+    {"a rocket from up close", 0, WID_SHOTGUN, 1, 340.0f, 130.0f, 0.0f, 0.0f, false, 400.0f, Does::stays, 90.0f},
+    {"your grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 85.0f, 1.3f, false, 200.0f, Does::evades, 75.0f},
+    {"your grenade at a tough ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, false, 2000.0f, Does::stays, 40.0f},
+    {"an ogre's grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, true, 200.0f, Does::stays, 0.0f},
 };
 constexpr int kCount = sizeof kCases / sizeof kCases[0];
-
-struct Foe
-{
-	float act; // the manoeuvre it did
-	glm::vec3 from;
-	float far; // how far it took it
-	float high; // the most it left the floor it stood on by
-	float took; // s from the blast's start to its manoeuvre's
-};
 
 // What the test sets, and how it was.
 cvar_t* const kSet[] = {
@@ -86,70 +87,53 @@ cvar_t* const kSet[] = {
 constexpr float kTo[] = {1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 constexpr int kSets = sizeof kSet / sizeof kSet[0];
 
-struct Evade
+void Tune (const Str& name, float value)
 {
-	int cs;
-	int bad;
-	float t0;
-	float yaw;
-	glm::vec3 home;
-	Ent foe[kFoes] {};
-	Foe did[kFoes];
-	Ent other {}; // the ogre's friend that threw it
-	float was[kSets];
-	float tuned[3];
-	char num[3][32]; // (the engine's string keeps the pointer)
-	char say[512];
-};
-Evade run;
-
-void Tune (int slot, const char* name, float value)
-{
-	snprintf (run.num[slot], sizeof run.num[slot], "%g", value);
-	bi::tune_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (run.num[slot])));
+	bi::tune_set (name, bi::sprintf (QS ("%g"), value));
 }
 
 void Begin (QG_VIEW* G, const Ent p)
 {
-	run.home = E (p)->origin;
-	run.yaw = 90.0f * qbi::rint (E (p)->angles.y / 90.0f);
-	run.bad = 0;
+	static_assert (kFoes == (int)Q_COUNTOF (G->vr_fet_foe) && kSets == (int)Q_COUNTOF (G->vr_fet_keep));
+	G->vr_fet_home = E (p)->origin;
+	G->vr_fet_yaw = 90.0f * qbi::rint (E (p)->angles.y / 90.0f);
+	G->vr_fet_cs = 0.0f;
+	G->vr_fet_bad = 0.0f;
 	for (int i = 0; i < kSets; i++)
 	{
-		run.was[i] = kSet[i]->value;
+		G->vr_fet_keep[i] = kSet[i]->value;
 		Cvar_SetValueQuick (kSet[i], kTo[i]);
 	}
-	run.tuned[0] = qvr::vr_foeai_evade_chance.value;
-	run.tuned[1] = qvr::vr_foeai_evade_ogre_chance.value;
-	run.tuned[2] = qvr::vr_foeai_evade_heard.value;
-	Tune (0, "vr_foeai_evade_chance", 2.0f); // (each that may)
-	Tune (1, "vr_foeai_evade_ogre_chance", 2.0f);
-	Tune (2, "vr_foeai_evade_heard", 0.0f);
+	G->vr_fet_tuned = glm::vec3 (qvr::vr_foeai_evade_chance.value,
+	                             qvr::vr_foeai_evade_ogre_chance.value,
+	                             qvr::vr_foeai_evade_heard.value);
+	Tune (QS ("vr_foeai_evade_chance"), 2.0f); // (each that may)
+	Tune (QS ("vr_foeai_evade_ogre_chance"), 2.0f);
+	Tune (QS ("vr_foeai_evade_heard"), 0.0f);
 	G->vr_agt_step = 1.0f;
 }
 
-void Over ()
+void Over (QG_VIEW* G)
 {
 	for (int i = 0; i < kSets; i++)
 	{
-		Cvar_SetValueQuick (kSet[i], run.was[i]);
+		Cvar_SetValueQuick (kSet[i], G->vr_fet_keep[i]);
 	}
-	Tune (0, "vr_foeai_evade_chance", run.tuned[0]);
-	Tune (1, "vr_foeai_evade_ogre_chance", run.tuned[1]);
-	Tune (2, "vr_foeai_evade_heard", run.tuned[2]);
+	Tune (QS ("vr_foeai_evade_chance"), G->vr_fet_tuned.x);
+	Tune (QS ("vr_foeai_evade_ogre_chance"), G->vr_fet_tuned.y);
+	Tune (QS ("vr_foeai_evade_heard"), G->vr_fet_tuned.z);
 	Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
-	run.cs = 0;
 }
 
 void Place (QG_VIEW* G, const Ent p, const Case& c)
 {
-	const float a = run.yaw * 0.0174532925f;
+	const float a = G->vr_fet_yaw * 0.0174532925f;
 	const glm::vec3 fw (qbi::cos (a), qbi::sin (a), 0.0f), side (-fw.y, fw.x, 0.0f);
 	float ahead = c.ahead;
 	if (ahead == 0.0f)
 	{
-		bi::traceline (run.home, run.home + fw * 2000.0f, 1.0f, p);
-		ahead = qbi::vlen (G->trace_endpos - run.home) - 22.0f;
+		bi::traceline (G->vr_fet_home, G->vr_fet_home + fw * 2000.0f, 1.0f, p);
+		ahead = qbi::vlen (G->trace_endpos - G->vr_fet_home) - 22.0f;
 	}
 	constexpr float aside[kFoes] = {0.0f, 75.0f, -75.0f};
 	for (int i = 0; i < c.foes; i++)
@@ -157,26 +141,30 @@ void Place (QG_VIEW* G, const Ent p, const Case& c)
 		const Ent was = G->self;
 		const Ent g = bi::spawn ();
 		G->self = g;
-		const glm::vec3 at = run.home + fw * ahead + side * aside[i];
+		const glm::vec3 at = G->vr_fet_home + fw * ahead + side * aside[i];
 		bi::setorigin (g, at);
-		E (g)->angles = glm::vec3 (0.0f, bi::vectoyaw (run.home - at), 0.0f);
+		E (g)->angles = glm::vec3 (0.0f, bi::vectoyaw (G->vr_fet_home - at), 0.0f);
 		E (g)->weapon = c.wid;
 		qc::VR_AM_Spawn ((float)c.kind);
 		G->self = was;
 		qc::VR_AGT_Hunt (g);
-		run.foe[i] = g;
-		run.did[i] = Foe {};
+		G->vr_fet_foe[i] = g;
+		G->vr_fet_act[i] = 0.0f;
+		G->vr_fet_far[i] = 0.0f;
+		G->vr_fet_ran[i] = 0.0f;
+		G->vr_fet_took[i] = 0.0f;
 	}
 }
 
 void Send (QG_VIEW* G, const Ent p, const Case& c)
 {
-	const Ent g = run.foe[0];
+	const Ent g = G->vr_fet_foe[0];
 	const float a = E (g)->angles.y * 0.0174532925f;
 	const glm::vec3 fw (qbi::cos (a), qbi::sin (a), 0.0f);
 	for (int i = 0; i < c.foes; i++)
 	{
-		E (run.foe[i])->health = c.health;
+		E (G->vr_fet_foe[i])->health = c.health;
+		G->vr_fet_from[i] = E (G->vr_fet_foe[i])->origin;
 	}
 	if (c.rocket > 0.0f)
 	{
@@ -192,7 +180,7 @@ void Send (QG_VIEW* G, const Ent p, const Case& c)
 	{
 		by = bi::spawn ();
 		E (by)->flags = qk::FL_MONSTER;
-		run.other = by;
+		G->vr_fet_other = by;
 	}
 	E (t)->owner = by;
 	E (t)->classname = QS ("grenade");
@@ -211,51 +199,74 @@ void Watch (QG_VIEW* G, const Case& c)
 {
 	for (int i = 0; i < c.foes; i++)
 	{
-		const Ent g = run.foe[i];
-		Foe& did = run.did[i];
+		const Ent g = G->vr_fet_foe[i];
 		if (g.ed ()->free || E (g)->health <= 0.0f)
 		{
 			continue;
 		}
-		if (E (g)->vr_fa_act != 0.0f && did.act == 0.0f)
+		glm::vec3 gone = E (g)->origin - G->vr_fet_from[i];
+		gone.z = 0.0f;
+		if (G->vr_fet_act[i] == 0.0f)
 		{
-			did.act = E (g)->vr_fa_act;
-			did.from = E (g)->origin;
-			did.took = G->time - run.t0;
+			// (away from you: as it comes at you this is less than nothing)
+			const float a = G->vr_fet_yaw * 0.0174532925f;
+			G->vr_fet_ran[i] = qbi::max_ (G->vr_fet_ran[i], gone.x * qbi::cos (a) + gone.y * qbi::sin (a));
+			if (E (g)->vr_fa_act == 0.0f)
+			{
+				continue;
+			}
+			G->vr_fet_act[i] = E (g)->vr_fa_act;
+			G->vr_fet_from[i] = E (g)->origin;
+			G->vr_fet_took[i] = G->time - G->vr_fet_t0;
 		}
-		if (E (g)->vr_fa_act != 0.0f)
+		else if (E (g)->vr_fa_act != 0.0f)
 		{
-			const glm::vec3 gone = E (g)->origin - did.from;
-			did.far = qbi::max_ (did.far, qbi::sqrt (gone.x * gone.x + gone.y * gone.y));
-			did.high = qbi::max_ (did.high, qbi::fabs (gone.z));
+			G->vr_fet_far[i] = qbi::max_ (G->vr_fet_far[i], qbi::vlen (gone));
 		}
 	}
 }
 
-void Judge (const Case& c)
+void Judge (QG_VIEW* G, const Case& c)
 {
-	int evaded = 0, standing = 0;
-	float most = 0.0f, least = 9999.0f;
-	int n = 0;
-	char each[256];
-	each[0] = 0;
+	bool ok = true;
+	Str say = bi::sprintf (QS ("evade: %s:"), Str (PR_SetEngineString (c.name)));
 	for (int i = 0; i < c.foes; i++)
 	{
-		const Ent g = run.foe[i];
+		const Ent g = G->vr_fet_foe[i];
 		const bool alive = !g.ed ()->free && E (g)->health > 0.0f;
 		const float hurt = alive ? c.health - E (g)->health : c.health;
-		const Foe& did = run.did[i];
-		evaded += did.act != 0.0f ? 1 : 0;
-		standing += alive && E (g)->vr_fa_act == 0.0f && E (g)->vr_fa_tuck_n < 0.05f ? 1 : 0;
-		most = qbi::max_ (most, hurt);
-		least = qbi::min_ (least, hurt);
-		const char* const what = did.act == (float)foeai::roll ? "rolls" : did.act != 0.0f ? "lunges" : "stays";
-		n += snprintf (each + n, sizeof each - n, "%s%s %.0f after %.2f s, hurt by %.0f", i ? "; " : "", what, did.far, did.took, hurt);
+		const bool standing = alive && E (g)->vr_fa_act == 0.0f && E (g)->vr_fa_tuck_n < 0.05f;
+		const bool rolled = G->vr_fet_act[i] == (float)foeai::roll;
+		switch (c.does)
+		{
+			case Does::stays:
+				ok &= G->vr_fet_act[i] == 0.0f && hurt >= c.hurt;
+				break;
+			case Does::evades:
+				ok &= G->vr_fet_act[i] != 0.0f && standing && hurt <= c.hurt;
+				break;
+			case Does::rolls:
+				ok &= rolled && standing && hurt <= c.hurt;
+				break;
+			case Does::runs:
+				ok &= G->vr_fet_ran[i] >= kRan && standing && hurt <= c.hurt;
+				break;
+		}
+		say = bi::sprintf (QS ("%s runs %.0f,"), say, G->vr_fet_ran[i]);
+		say = bi::sprintf (QS ("%s %s %.0f after %.2f s, hurt by %.0f%s;"),
+		                   say,
+		                   rolled ? QS ("rolls") : (G->vr_fet_act[i] != 0.0f ? QS ("lunges") : QS ("stays")),
+		                   G->vr_fet_far[i],
+		                   G->vr_fet_took[i],
+		                   hurt,
+		                   standing ? QS ("")
+		                            : bi::sprintf (QS (", not on its feet (act %g, tuck %.2f, down %g)"),
+		                                           E (g)->vr_fa_act,
+		                                           E (g)->vr_fa_tuck_n,
+		                                           E (g)->vr_knockdown));
 	}
-	const bool ok = c.evades ? evaded == c.foes && standing == c.foes && most <= c.hurt : evaded == 0 && least >= c.hurt;
-	snprintf (run.say, sizeof run.say, "evade: %s: %s", c.name, each);
-	qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), ok ? 1.0f : 0.0f);
-	run.bad += ok ? 0 : 1;
+	qc::VR_AGT_Check (say, ok ? 1.0f : 0.0f);
+	G->vr_fet_bad += ok ? 0.0f : 1.0f;
 }
 } // namespace
 
@@ -275,50 +286,50 @@ void VR_AGEvade_Frame ()
 	}
 	if (G->vr_agt_step == 1.0f)
 	{
-		if (run.cs >= kCount)
+		if ((int)G->vr_fet_cs >= kCount)
 		{
-			snprintf (run.say, sizeof run.say, "evade: %d of %d cases failed", run.bad, kCount);
-			qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), run.bad == 0 ? 1.0f : 0.0f);
-			Over ();
+			qc::VR_AGT_Check (bi::sprintf (QS ("evade: %g of %g cases failed"), G->vr_fet_bad, (float)kCount),
+			                  G->vr_fet_bad == 0.0f ? 1.0f : 0.0f);
+			Over (G);
 			return;
 		}
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
-		bi::setorigin (p, run.home);
-		Place (G, p, kCases[run.cs]);
-		run.t0 = G->time;
+		bi::setorigin (p, G->vr_fet_home);
+		Place (G, p, kCases[(int)G->vr_fet_cs]);
+		G->vr_fet_t0 = G->time;
 		G->vr_agt_step = 2.0f;
 		return;
 	}
-	const Case& c = kCases[run.cs];
+	const Case& c = kCases[(int)G->vr_fet_cs];
 	if (G->vr_agt_step == 2.0f)
 	{
-		if (G->time > run.t0 + kWarm)
+		if (G->time > G->vr_fet_t0 + kWarm)
 		{
 			Send (G, p, c);
-			run.t0 = G->time;
+			G->vr_fet_t0 = G->time;
 			G->vr_agt_step = 3.0f;
 		}
 		return;
 	}
 	Watch (G, c);
-	if (G->time < run.t0 + kWatch)
+	if (G->time < G->vr_fet_t0 + qbi::max_ (kWatch, c.fuse + 1.3f))
 	{
 		return;
 	}
-	Judge (c);
+	Judge (G, c);
 	for (int i = 0; i < c.foes; i++)
 	{
-		if (!run.foe[i].ed ()->free)
+		if (!G->vr_fet_foe[i].ed ()->free)
 		{
-			qc::VR_AGT_Remove (run.foe[i]);
+			qc::VR_AGT_Remove (G->vr_fet_foe[i]);
 		}
 	}
 	if (c.monsters)
 	{
-		bi::remove (run.other);
+		bi::remove (G->vr_fet_other);
 	}
-	run.cs++;
+	G->vr_fet_cs += 1.0f;
 	G->vr_agt_step = 1.0f;
 }
 
