@@ -1,14 +1,14 @@
 // vr_physbugs_items_test.cpp -- vr_physbugs_items_test <n>: the item and gib bugs of the physics review
 // (docs/vr-port/BOX3D_REVIEW_2026-12-31.md), one number a bug; Misc/quakevr/physbugs_items_test.sh runs them all.
 //   1. A pickup buzzes the hand that took it; so do a gib gripped on a blade, one bursting on it, and a cut-off head
-//      staying on it. Counted in what leaves the server for the player.
+//      staying on it; an item walked over buzzes both. Counted in what leaves the server for the player.
 //   2. A gib stuck on a wall, stabbed off it, stays on the blade past the time it would have fallen from the wall; one
-//      stabbed in its flight doesn't stick to a wall from the blade.
+//      stabbed in its flight doesn't stick to a wall from the blade, and let off it falls.
 //   3. A crate's board carried for longer than boards last lies about for its full time once let go of, then fades.
 //   4. Flat-screen: a health box that an Arcane Dimensions map keeps hidden doesn't heal who walks over it, after a load
 //      neither; its trigger shows it and then it does, and a box of shells the same.
 //   5. A health box held in both hands stays with the hand held still when the other is yanked away, whichever hand and
-//      whichever way round the box lies.
+//      whichever way round the box lies; pushed into a wall by both it stays in both.
 //   6. A weapon's settings changed in the running game are its blade's at once: an axe thrown at a wall sticks, with its
 //      blade set not to stick it bounces off, set back it sticks again; a shotgun's point moves with its bayonet's offset.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
@@ -153,6 +153,7 @@ void startBuzz (Ent p)
 	const glm::vec3 far_ = p->origin + glm::vec3 (0.0f, 0.0f, 80.0f);
 	pb.box = qc::VR_ITT_Spawn (Str::engine ("item_health"), far_, 0.0f);
 	pb.shells = qc::VR_ITT_Spawn (Str::engine ("item_shells"), far_, 0.0f);
+	pb.victim = qc::VR_ITT_Spawn (Str::engine ("item_health"), far_, 0.0f);
 	bi::cvar_set (QS ("vr_embed"), QS ("1"));
 	bi::localcmd (QS ("+grabmain\n"));
 }
@@ -180,6 +181,12 @@ void stepBuzz (Ent p)
 			checkf (buzzes (p, from, qk::cVR_MainHand) == 1,
 			        QS ("... and that hand buzzes (%g buzzes sent to the player)"),
 			        (float)buzzes (p, from, qk::cVR_MainHand));
+			from = sentBytes (p);
+			touch (p, pb.victim, qk::cVR_FakeHand);
+			checkf (buzzes (p, from, qk::cVR_MainHand) == 1 && buzzes (p, from, qk::cVR_OffHand) == 1,
+			        QS ("a health box walked over buzzes both hands (main %g, off %g)"),
+			        (float)buzzes (p, from, qk::cVR_MainHand),
+			        (float)buzzes (p, from, qk::cVR_OffHand));
 			giveBlade (p, WID_SWORD);
 			next ();
 			return;
@@ -380,6 +387,16 @@ void stepWallGib (Ent p)
 			if (since () < 5.0f)
 				return;
 			checkf (pb.most < 2.0f, QS ("it stays there, by the wall (at most %.1f units off its place)"), pb.most);
+			pb.spot = pb.gib->origin;
+			qc::VR_Skewer_Off (pb.gib);
+			next ();
+			return;
+		case 8:
+			if (since () < 1.0f)
+				return;
+			checkf (pb.gib->vr_skewer_p == g.world && pb.gib->origin.z < pb.spot.z - 10.0f,
+			        QS ("let off the blade, it falls (%.1f units)"),
+			        pb.spot.z - pb.gib->origin.z);
 			finish ();
 			return;
 	}
@@ -539,6 +556,8 @@ void stepHidden (Ent p)
 			if (since () < 1.0f)
 				return;
 			check (pb.box->model != Str {} && pb.shells->model != Str {}, "their trigger shows them");
+			check (((int)pb.box->flags & (int)qk::FL_FORCEGRABBABLE) && ((int)pb.shells->flags & (int)qk::FL_FORCEGRABBABLE),
+			       "... as objects that the hands can take");
 			next ();
 			return;
 		case 8:
@@ -553,21 +572,23 @@ void stepHidden (Ent p)
 	}
 }
 
-// case 5's round (pb.n): 0, 1: the main hand yanked, the off hand; 2, 3: the same, the box turned round
-constexpr float yankRounds = 4.0f;
+// case 5's round (pb.n): 0, 1: the main hand yanked, the off hand; 2, 3: the same, the box turned round; 4: both hands
+// push it into the wall ahead
+constexpr float yankRounds = 5.0f;
+constexpr float pushRound = 4.0f;
 
 float yanked ()
 {
 	return ((int)pb.n & 1) ? qk::cVR_OffHand : qk::cVR_MainHand;
 }
 
-// a hand on its side of the box, `away` units further out
-void handBeside (float hand, float away)
+// a hand on its side of the box, `away` units further out, `ahead` units further on
+void handBeside (float hand, float away, float ahead = 0.0f)
 {
 	const bool off = hand == qk::cVR_OffHand;
 	bi::localcmd (bi::sprintf (QS ("vr_mock_hand_to %s %v\n"),
 	                           off ? QS ("off") : QS ("main"),
-	                           pb.spot + pb.way * ((off ? -1.0f : 1.0f) * (4.0f + away))));
+	                           pb.spot + pb.way * ((off ? -1.0f : 1.0f) * (4.0f + away)) + pb.home * ahead));
 }
 
 void startYank (Ent p)
@@ -582,8 +603,15 @@ void startYank (Ent p)
 		pb.home = g.v_forward;
 		pb.spot = p->origin + g.v_forward * 20.0f + glm::vec3 (0.0f, 0.0f, 12.0f);
 	}
+	if (pb.n == pushRound) // (the wall 12 units past the box)
+	{
+		bi::traceline (pb.spot, pb.spot + pb.home * 4000.0f, 1.0f, p);
+		const glm::vec3 on = pb.home * (4000.0f * g.trace_fraction - 12.0f);
+		bi::setorigin (p, p->origin + on);
+		pb.spot = pb.spot + on;
+	}
 	pb.box = bi::spawn ();
-	bi::setorigin (pb.box, p->origin + pb.home * 40.0f);
+	bi::setorigin (pb.box, p->origin + pb.home * (pb.n == pushRound ? 10.0f : 40.0f));
 	pb.box.set (&qfields::classname, Str::engine ("item_health"));
 	const SelfScope scope (pb.box);
 	qc::item_health (pb.box);
@@ -636,6 +664,22 @@ void stepYank (Ent p)
 			next ();
 			return;
 		case 6:
+			if (pb.n == pushRound)
+			{
+				handBeside (qk::cVR_MainHand, 0.0f, qbi::min_ (since () / 0.3f, 1.0f) * 20.0f);
+				handBeside (qk::cVR_OffHand, 0.0f, qbi::min_ (since () / 0.3f, 1.0f) * 20.0f);
+				if (since () < 0.8f)
+					return;
+				checkf (qc::VR_Carry_Held (p, qk::cVR_MainHand) == pb.box && qc::VR_Carry_Held (p, qk::cVR_OffHand) == pb.box,
+				        QS ("pushed into a wall by both hands, it stays in both (main hand has it: %g, off hand: %g; it is %.1f "
+				            "units on)"),
+				        float (qc::VR_Carry_Held (p, qk::cVR_MainHand) == pb.box),
+				        float (qc::VR_Carry_Held (p, qk::cVR_OffHand) == pb.box),
+				        qdot (pb.box->origin - pb.spot, pb.home));
+				bi::localcmd (QS ("-grabmain\n-graboff\n"));
+				next ();
+				return;
+			}
 			handBeside (yanked (), qbi::min_ (since () / 0.2f, 1.0f) * 24.0f);
 			if (since () < 0.6f)
 				return;
