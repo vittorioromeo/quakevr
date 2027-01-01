@@ -52,38 +52,6 @@ void VR_Knockdown_Test (float xMode)
 		qc::VR_RagImpact_Test (xMode);
 		return;
 	}
-	if (xMode == 20.0f)
-	{
-		float removed = 0.0f;
-		int next = G->world.ofs ();
-		int mon = bi::nextent (G->world).ofs ();
-		while (frame.turn () && mon)
-		{
-			next = bi::nextent (Ent (mon)).ofs ();
-			if ((float)((int)E (mon)->flags & (int)qk::FL_MONSTER) != 0.0f)
-			{
-				t0 = E (mon)->vr_shove != G->world;
-				if (QI (t0))
-				{
-					t4 = QCPP_SEQ (E (E (mon)->vr_shove)->classname, QS ("vr_shove"));
-				}
-				t0 = t0 && t4;
-				if (QI (t0))
-				{
-					t4 = E (E (mon)->vr_shove)->owner.ofs () == mon;
-				}
-				if (t0 && t4)
-				{
-					bi::remove (E (mon)->vr_shove);
-				}
-				qc::VR_Knockdown_RemoveBody (Ent (mon));
-				removed = removed + 1.0f;
-			}
-			mon = next;
-		}
-		bi::dprint (bi::sprintf (QS ("knockdown test: %g monsters removed\n"), removed));
-		return;
-	}
 	if (xMode == 25.0f)
 	{
 		int hm = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();

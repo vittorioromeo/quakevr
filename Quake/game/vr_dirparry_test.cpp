@@ -778,7 +778,8 @@ float VR_DRPT_BMark (Ent g_, float k)
 	}
 	if (k == 0.0f)
 	{
-		ternary = 0.75f;
+		// (its $attackb8 and $attackb9, shown 0.6 and 0.7 s into its swing)
+		ternary = 0.65f;
 		return ternary;
 	}
 	if (k == 1.0f)

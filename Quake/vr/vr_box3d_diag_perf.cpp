@@ -18,6 +18,7 @@
 #include "vr_jobs.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_stats.hpp"
+#include "vr_testkit.hpp"
 
 #include "vr_box3d_diag_internal.hpp"
 #include "vr_box3d_internal.hpp"
@@ -35,6 +36,7 @@ namespace box3d::detail
 // F/m and torque/I. A hit is an impulse, so only the sustained drive should be repeated.
 void driveCheck_f()
 {
+    testkit::Tally tally;
     for (const int hz : {10, 20, 30, 45, 72, 90, 120})
     {
         b3WorldDef wd      = b3DefaultWorldDef();
@@ -77,14 +79,11 @@ void driveCheck_f()
         b3World_Step(id, dt, 2);
         const float linear  = glm::length(glmv(b3Body_GetLinearVelocity(body)) - glm::vec3{3.f, 1.f, 0.f});
         const float angular = glm::length(glmv(b3Body_GetAngularVelocity(body)) - glm::vec3{0.f, 0.f, 2.f});
-        Con_Printf("drivecheck: %d Hz, %d pieces, errors %.7f m/s %.7f rad/s %s\n",
-                   hz,
-                   pieces,
-                   linear,
-                   angular,
-                   linear < 0.0001f && angular < 0.0001f ? "PASS" : "FAIL");
+        const bool  ok      = tally.check(linear < 0.0001f && angular < 0.0001f);
+        Con_Printf("drivecheck: %d Hz, %d pieces, errors %.7f m/s %.7f rad/s %s\n", hz, pieces, linear, angular, ok ? "PASS" : "FAIL");
         b3DestroyWorld(id);
     }
+    tally.verdict("vr_ragdrive_test");
 }
 #endif
 

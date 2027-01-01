@@ -569,7 +569,8 @@ static void aliasPosesLoaded(const char* name, void* aliashdr, const stvert_t* s
 // progs/mon_dcrossbow.mdl (nothing of AD's is written anywhere): their meshes, skins and vertex numbering AD's, the
 // weapon's triangles dropped (its vertices kept: QC reads its line in every frame), and their frames laid out as the
 // knight's (QC orig_mon_knight.qc's $frame macros: stand 0-8, runb 9-16, runattack 17-27, pain 28-30, painb 31-41,
-// attackb 42-51, walk 52-65, kneel 66-70, standing 71-74, death 75-84, deathb 85-95, 96 the last), each taken from AD's
+// attackb 42-52 with its first twice (43 is never played), walk 53-66, kneel 67-71, standing 72-75, death 76-85, deathb
+// 86-96: Misc/quakevr/monster_frames_check.py), each taken from AD's
 // nearest action and blended between AD's frames where the counts differ. So the knight's own code (its health, sounds,
 // AI, pains, deaths) plays them, and the armed knight's frame numbers serve their rows. The living frames are turned
 // about the vertical so their bodies are square to the way they face (AD's crossbow knight stands 40 degrees
@@ -601,7 +602,7 @@ struct ArmedAdModel
     int         shoulderR, shoulderL;
     float       headYaw, legYaw[2];
     const char* rigName;
-    ArmedSeg    segs[11];
+    ArmedSeg    segs[12];
 };
 constexpr int armedFrames = 97;
 // (AD's frames: Quake/game/ad/ad_mon_dguard.cpp, ad_mon_dcrossbow.cpp $frame lists. Neither has a kneel: the take bends
@@ -625,12 +626,13 @@ constexpr ArmedAdModel armedAdModels[] = {
       {17, 11, 183, 12, false, true},    // char_a1-12
       {28, 3, 167, 5, false, true},      // painA1-5
       {31, 11, 172, 11, false, true},    // painD1-11
-      {42, 10, 115, 15, false, true},    // slice1-15
-      {52, 14, 95, 14, true, true},      // walk1-14
-      {66, 5, 227, 5, false, true},      // deathC1-5 (forward, a stoop)
-      {71, 4, 179, 4, false, true},      // painD8-11 (getting up)
-      {75, 10, 195, 12, false, false},   // deathA1-12
-      {85, 12, 207, 20, false, false}}}, // deathB1-20
+      {42, 1, 115, 1, false, true},      // slice1
+      {43, 10, 115, 15, false, true},    // slice1-15
+      {53, 14, 95, 14, true, true},      // walk1-14
+      {67, 5, 227, 5, false, true},      // deathC1-5 (forward, a stoop)
+      {72, 4, 179, 4, false, true},      // painD8-11 (getting up)
+      {76, 10, 195, 12, false, false},   // deathA1-12
+      {86, 11, 207, 20, false, false}}}, // deathB1-20
     {qvr::modelmeta::Id::VrDcrossbow,
      "progs/mon_dcrossbow.mdl",
      1120,
@@ -649,12 +651,13 @@ constexpr ArmedAdModel armedAdModels[] = {
       {17, 11, 146, 15, false, true},    // smash1-15
       {28, 3, 209, 5, false, true},      // painA1-5
       {31, 11, 214, 11, false, true},    // painD1-11
-      {42, 10, 134, 12, false, true},    // slice1-12
-      {52, 14, 114, 14, true, true},     // walk1-14
-      {66, 5, 226, 5, false, true},      // death2-6 (a stoop)
-      {71, 4, 221, 4, false, true},      // painD8-11 (getting up)
-      {75, 10, 225, 11, false, false},   // death1-11
-      {85, 12, 236, 20, false, false}}}, // deathb1-20
+      {42, 1, 134, 1, false, true},      // slice1
+      {43, 10, 134, 12, false, true},    // slice1-12
+      {53, 14, 114, 14, true, true},     // walk1-14
+      {67, 5, 226, 5, false, true},      // death2-6 (a stoop)
+      {72, 4, 221, 4, false, true},      // painD8-11 (getting up)
+      {76, 10, 225, 11, false, false},   // death1-11
+      {86, 11, 236, 20, false, false}}}, // deathb1-20
 };
 
 [[nodiscard]] int readInt(const byte* p)

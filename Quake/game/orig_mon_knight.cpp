@@ -285,20 +285,20 @@ static constexpr game::Frame frames_orig_mon_knight[] = {
 	{fnum::knight_stand9, 8, fnum::knight_stand1, [] (Ent) { qc::ai_stand (); }}, // $stand9
 
 	// orig_mon_knight.qc:71
-	{fnum::knight_walk1, 52, fnum::knight_walk2, [] (Ent self) { qc::kn_idle_sound (self); qc::ai_walk (3.0f); }}, // $walk1
-	{fnum::knight_walk2, 53, fnum::knight_walk3, [] (Ent) { qc::ai_walk (2.0f); }}, // $walk2
-	{fnum::knight_walk3, 54, fnum::knight_walk4, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk3
-	{fnum::knight_walk4, 55, fnum::knight_walk5, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk4
-	{fnum::knight_walk5, 56, fnum::knight_walk6, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk5
-	{fnum::knight_walk6, 57, fnum::knight_walk7, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk6
-	{fnum::knight_walk7, 58, fnum::knight_walk8, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk7
-	{fnum::knight_walk8, 59, fnum::knight_walk9, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk8
-	{fnum::knight_walk9, 60, fnum::knight_walk10, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk9
-	{fnum::knight_walk10, 61, fnum::knight_walk11, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk10
-	{fnum::knight_walk11, 62, fnum::knight_walk12, [] (Ent) { qc::ai_walk (2.0f); }}, // $walk11
-	{fnum::knight_walk12, 63, fnum::knight_walk13, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk12
-	{fnum::knight_walk13, 64, fnum::knight_walk14, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk13
-	{fnum::knight_walk14, 65, fnum::knight_walk1, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk14
+	{fnum::knight_walk1, 53, fnum::knight_walk2, [] (Ent self) { qc::kn_idle_sound (self); qc::ai_walk (3.0f); }}, // $walk1
+	{fnum::knight_walk2, 54, fnum::knight_walk3, [] (Ent) { qc::ai_walk (2.0f); }}, // $walk2
+	{fnum::knight_walk3, 55, fnum::knight_walk4, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk3
+	{fnum::knight_walk4, 56, fnum::knight_walk5, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk4
+	{fnum::knight_walk5, 57, fnum::knight_walk6, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk5
+	{fnum::knight_walk6, 58, fnum::knight_walk7, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk6
+	{fnum::knight_walk7, 59, fnum::knight_walk8, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk7
+	{fnum::knight_walk8, 60, fnum::knight_walk9, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk8
+	{fnum::knight_walk9, 61, fnum::knight_walk10, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk9
+	{fnum::knight_walk10, 62, fnum::knight_walk11, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk10
+	{fnum::knight_walk11, 63, fnum::knight_walk12, [] (Ent) { qc::ai_walk (2.0f); }}, // $walk11
+	{fnum::knight_walk12, 64, fnum::knight_walk13, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk12
+	{fnum::knight_walk13, 65, fnum::knight_walk14, [] (Ent) { qc::ai_walk (4.0f); }}, // $walk13
+	{fnum::knight_walk14, 66, fnum::knight_walk1, [] (Ent) { qc::ai_walk (3.0f); }}, // $walk14
 
 	// orig_mon_knight.qc:88
 	{fnum::knight_run1, 9, fnum::knight_run2, [] (Ent self) { qc::kn_idle_sound (self); qc::ai_run (16.0f); }}, // $runb1
@@ -325,15 +325,15 @@ static constexpr game::Frame frames_orig_mon_knight[] = {
 
 	// orig_mon_knight.qc:118
 	{fnum::knight_atk1, 42, fnum::knight_atk2, knight_atk1_act}, // $attackb1
-	{fnum::knight_atk2, 43, fnum::knight_atk3, [] (Ent self) { qc::ai_charge (self, 7.0f); }}, // $attackb2
-	{fnum::knight_atk3, 44, fnum::knight_atk4, [] (Ent self) { qc::ai_charge (self, 4.0f); }}, // $attackb3
-	{fnum::knight_atk4, 45, fnum::knight_atk5, [] (Ent self) { qc::ai_charge (self, 0.0f); }}, // $attackb4
-	{fnum::knight_atk5, 46, fnum::knight_atk6, [] (Ent self) { qc::ai_charge (self, 3.0f); }}, // $attackb5
-	{fnum::knight_atk6, 47, fnum::knight_atk7, [] (Ent self) { qc::ai_charge (self, 4.0f); qc::ai_melee (); }}, // $attackb6
-	{fnum::knight_atk7, 48, fnum::knight_atk8, [] (Ent self) { qc::ai_charge (self, 1.0f); qc::ai_melee (); }}, // $attackb7
-	{fnum::knight_atk8, 49, fnum::knight_atk9, [] (Ent self) { qc::ai_charge (self, 3.0f); qc::ai_melee (); }}, // $attackb8
-	{fnum::knight_atk9, 50, fnum::knight_atk10, [] (Ent self) { qc::ai_charge (self, 1.0f); }}, // $attackb9
-	{fnum::knight_atk10, 51, fnum::knight_run1, [] (Ent self) { qc::ai_charge (self, 5.0f); }}, // $attackb10
+	{fnum::knight_atk2, 44, fnum::knight_atk3, [] (Ent self) { qc::ai_charge (self, 7.0f); }}, // $attackb2
+	{fnum::knight_atk3, 45, fnum::knight_atk4, [] (Ent self) { qc::ai_charge (self, 4.0f); }}, // $attackb3
+	{fnum::knight_atk4, 46, fnum::knight_atk5, [] (Ent self) { qc::ai_charge (self, 0.0f); }}, // $attackb4
+	{fnum::knight_atk5, 47, fnum::knight_atk6, [] (Ent self) { qc::ai_charge (self, 3.0f); }}, // $attackb5
+	{fnum::knight_atk6, 48, fnum::knight_atk7, [] (Ent self) { qc::ai_charge (self, 4.0f); qc::ai_melee (); }}, // $attackb6
+	{fnum::knight_atk7, 49, fnum::knight_atk8, [] (Ent self) { qc::ai_charge (self, 1.0f); qc::ai_melee (); }}, // $attackb7
+	{fnum::knight_atk8, 50, fnum::knight_atk9, [] (Ent self) { qc::ai_charge (self, 3.0f); qc::ai_melee (); }}, // $attackb8
+	{fnum::knight_atk9, 51, fnum::knight_atk10, [] (Ent self) { qc::ai_charge (self, 1.0f); }}, // $attackb9
+	{fnum::knight_atk10, 52, fnum::knight_run1, [] (Ent self) { qc::ai_charge (self, 5.0f); }}, // $attackb10
 
 	// orig_mon_knight.qc:139
 	{fnum::knight_pain1, 28, fnum::knight_pain2}, // $pain1
@@ -354,41 +354,41 @@ static constexpr game::Frame frames_orig_mon_knight[] = {
 	{fnum::knight_painb11, 41, fnum::knight_run1}, // $painb11
 
 	// orig_mon_knight.qc:184
-	{fnum::knight_bow1, 66, fnum::knight_bow2, [] (Ent) { qc::ai_turn (); }}, // $kneel1
-	{fnum::knight_bow2, 67, fnum::knight_bow3, [] (Ent) { qc::ai_turn (); }}, // $kneel2
-	{fnum::knight_bow3, 68, fnum::knight_bow4, [] (Ent) { qc::ai_turn (); }}, // $kneel3
-	{fnum::knight_bow4, 69, fnum::knight_bow5, [] (Ent) { qc::ai_turn (); }}, // $kneel4
-	{fnum::knight_bow5, 70, fnum::knight_bow5, [] (Ent) { qc::ai_turn (); }}, // $kneel5
-	{fnum::knight_bow6, 69, fnum::knight_bow7, [] (Ent) { qc::ai_turn (); }}, // $kneel4
-	{fnum::knight_bow7, 68, fnum::knight_bow8, [] (Ent) { qc::ai_turn (); }}, // $kneel3
-	{fnum::knight_bow8, 67, fnum::knight_bow9, [] (Ent) { qc::ai_turn (); }}, // $kneel2
-	{fnum::knight_bow9, 66, fnum::knight_bow10, [] (Ent) { qc::ai_turn (); }}, // $kneel1
-	{fnum::knight_bow10, 52, fnum::knight_walk1, [] (Ent) { qc::ai_turn (); }}, // $walk1
+	{fnum::knight_bow1, 67, fnum::knight_bow2, [] (Ent) { qc::ai_turn (); }}, // $kneel1
+	{fnum::knight_bow2, 68, fnum::knight_bow3, [] (Ent) { qc::ai_turn (); }}, // $kneel2
+	{fnum::knight_bow3, 69, fnum::knight_bow4, [] (Ent) { qc::ai_turn (); }}, // $kneel3
+	{fnum::knight_bow4, 70, fnum::knight_bow5, [] (Ent) { qc::ai_turn (); }}, // $kneel4
+	{fnum::knight_bow5, 71, fnum::knight_bow5, [] (Ent) { qc::ai_turn (); }}, // $kneel5
+	{fnum::knight_bow6, 70, fnum::knight_bow7, [] (Ent) { qc::ai_turn (); }}, // $kneel4
+	{fnum::knight_bow7, 69, fnum::knight_bow8, [] (Ent) { qc::ai_turn (); }}, // $kneel3
+	{fnum::knight_bow8, 68, fnum::knight_bow9, [] (Ent) { qc::ai_turn (); }}, // $kneel2
+	{fnum::knight_bow9, 67, fnum::knight_bow10, [] (Ent) { qc::ai_turn (); }}, // $kneel1
+	{fnum::knight_bow10, 53, fnum::knight_walk1, [] (Ent) { qc::ai_turn (); }}, // $walk1
 
 	// orig_mon_knight.qc:199
-	{fnum::knight_die1, 75, fnum::knight_die2}, // $death1
-	{fnum::knight_die2, 76, fnum::knight_die3}, // $death2
-	{fnum::knight_die3, 77, fnum::knight_die4, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $death3
-	{fnum::knight_die4, 78, fnum::knight_die5}, // $death4
-	{fnum::knight_die5, 79, fnum::knight_die6}, // $death5
-	{fnum::knight_die6, 80, fnum::knight_die7}, // $death6
-	{fnum::knight_die7, 81, fnum::knight_die8}, // $death7
-	{fnum::knight_die8, 82, fnum::knight_die9}, // $death8
-	{fnum::knight_die9, 83, fnum::knight_die10}, // $death9
-	{fnum::knight_die10, 84, fnum::knight_die10, [] (Ent) { qc::monster_check_remove_corpse (); }}, // $death10
+	{fnum::knight_die1, 76, fnum::knight_die2}, // $death1
+	{fnum::knight_die2, 77, fnum::knight_die3}, // $death2
+	{fnum::knight_die3, 78, fnum::knight_die4, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $death3
+	{fnum::knight_die4, 79, fnum::knight_die5}, // $death4
+	{fnum::knight_die5, 80, fnum::knight_die6}, // $death5
+	{fnum::knight_die6, 81, fnum::knight_die7}, // $death6
+	{fnum::knight_die7, 82, fnum::knight_die8}, // $death7
+	{fnum::knight_die8, 83, fnum::knight_die9}, // $death8
+	{fnum::knight_die9, 84, fnum::knight_die10}, // $death9
+	{fnum::knight_die10, 85, fnum::knight_die10, [] (Ent) { qc::monster_check_remove_corpse (); }}, // $death10
 
 	// orig_mon_knight.qc:212
-	{fnum::knight_dieb1, 85, fnum::knight_dieb2}, // $deathb1
-	{fnum::knight_dieb2, 86, fnum::knight_dieb3}, // $deathb2
-	{fnum::knight_dieb3, 87, fnum::knight_dieb4, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $deathb3
-	{fnum::knight_dieb4, 88, fnum::knight_dieb5}, // $deathb4
-	{fnum::knight_dieb5, 89, fnum::knight_dieb6}, // $deathb5
-	{fnum::knight_dieb6, 90, fnum::knight_dieb7}, // $deathb6
-	{fnum::knight_dieb7, 91, fnum::knight_dieb8}, // $deathb7
-	{fnum::knight_dieb8, 92, fnum::knight_dieb9}, // $deathb8
-	{fnum::knight_dieb9, 93, fnum::knight_dieb10}, // $deathb9
-	{fnum::knight_dieb10, 94, fnum::knight_dieb11}, // $deathb10
-	{fnum::knight_dieb11, 95, fnum::knight_dieb11, [] (Ent) { qc::monster_check_remove_corpse (); }}, // $deathb11
+	{fnum::knight_dieb1, 86, fnum::knight_dieb2}, // $deathb1
+	{fnum::knight_dieb2, 87, fnum::knight_dieb3}, // $deathb2
+	{fnum::knight_dieb3, 88, fnum::knight_dieb4, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $deathb3
+	{fnum::knight_dieb4, 89, fnum::knight_dieb5}, // $deathb4
+	{fnum::knight_dieb5, 90, fnum::knight_dieb6}, // $deathb5
+	{fnum::knight_dieb6, 91, fnum::knight_dieb7}, // $deathb6
+	{fnum::knight_dieb7, 92, fnum::knight_dieb8}, // $deathb7
+	{fnum::knight_dieb8, 93, fnum::knight_dieb9}, // $deathb8
+	{fnum::knight_dieb9, 94, fnum::knight_dieb10}, // $deathb9
+	{fnum::knight_dieb10, 95, fnum::knight_dieb11}, // $deathb10
+	{fnum::knight_dieb11, 96, fnum::knight_dieb11, [] (Ent) { qc::monster_check_remove_corpse (); }}, // $deathb11
 };
 // clang-format on
 extern const game::FrameTable orig_mon_knight_frames {frames_orig_mon_knight, (int)Q_COUNTOF (frames_orig_mon_knight)};

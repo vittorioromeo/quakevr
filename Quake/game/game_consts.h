@@ -1453,6 +1453,7 @@ inline constexpr float VR_CRUSH_GIB_DAMAGE = 500.0f;
 inline constexpr float VR_CRUSH_SPEED = 60.0f;
 inline constexpr float VR_CST_GIRTH = 3.0f;
 inline constexpr float VR_CST_GIVEUP = 900.0f;
+inline constexpr float VR_CST_TRIES = 60.0f; // (about one in four has an arm clear of his body)
 inline constexpr float VR_CST_WEAPON = 19.0f;
 inline constexpr float VR_DA_AGAIN = 0.5f;
 inline constexpr float VR_DA_SETTLE = 3.0f;

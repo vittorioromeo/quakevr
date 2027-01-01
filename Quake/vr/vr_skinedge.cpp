@@ -240,16 +240,17 @@ void addEntry(const char* model, int width, int height, const za::U32* pairs, za
 }
 
 // The model's name for texture `name`: an 8-bit skin's "progs/v_shot.mdl:frame0" (its group's "..._1", its
-// fullbrights' "..._glow"), a full-colour replacement's "progs/v_shot.mdl_0" (and its "_glow" / "_luma"; not a normal
-// map's "_norm" / "_bump"). False for any other texture.
+// fullbrights' "..._glow"; a cut limb's "progs/ogre.mdl#limb3:frame0": that limb's), a full-colour replacement's
+// "progs/v_shot.mdl_0" (and its "_glow" / "_luma"; not a normal map's "_norm" / "_bump"). False for any other texture.
 [[nodiscard]] bool modelOf(const char* name, int bpp, char (&model)[MAX_QPATH])
 {
-    const char* at = ZA_STRSTR(name, bpp == 1 ? ".mdl:frame" : ".mdl_");
-    if (!at || (bpp != 1 && (qvr::strings::endsWith(name, "_norm") || qvr::strings::endsWith(name, "_bump"))))
+    const char* mdl = ZA_STRSTR(name, bpp == 1 ? ".mdl" : ".mdl_");
+    const char* end = !mdl ? nullptr : bpp == 1 ? ZA_STRSTR(mdl, ":frame") : mdl + 4;
+    if (!end || (bpp != 1 && (qvr::strings::endsWith(name, "_norm") || qvr::strings::endsWith(name, "_bump"))))
     {
         return false;
     }
-    q_strlcpy(model, name, za::min(sizeof(model), static_cast<za::SizeT>(at - name) + 5)); // up to ".mdl"
+    q_strlcpy(model, name, za::min(sizeof(model), static_cast<za::SizeT>(end - name) + 1));
     return true;
 }
 

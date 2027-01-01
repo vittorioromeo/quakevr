@@ -78,7 +78,7 @@ za::Vector<za::UniquePtr<KeptName>> keptNames;
     }
     return nullptr;
 }
-constexpr int stripRows     = 32;  // the flesh strip under each skin (texels): its left square the cap's
+constexpr int stripRows     = 32;  // the flesh strip under each skin (texels): its left squares the caps'
 constexpr int minStripRows  = 8;   // (less room under a tall skin: as many rows as fit, at least these)
 constexpr int maxSkinHeight = 480; // Mod_LoadAliasModel's MAX_LBM_HEIGHT
 constexpr float capTexelsPerUnit = 2.5f; // the cap's flesh as fine as the body stump's (StumpFlesh in shaders/alias/functions.glsl)
@@ -264,7 +264,7 @@ struct Built
     za::Vector<byte> file;
     int              tris{0}, cap{0}, verts{0};
     glm::vec3        size{0.f};
-    za::Vector<int>  source; // each vertex's on the monster's model (-1: the cap's middle)
+    za::Vector<int>  source; // each vertex's on the monster's model (-1: the root end's cap's middle)
 };
 
 // The limb model of `bone` of `rig`'s .mdl (its file `src`, `srcSize` bytes) into `out`. False: it can't be.
@@ -345,7 +345,8 @@ struct Built
         return false;
     }
 
-    const za::U32 bones  = ragdoll::limbBones(rig, bone) & (only ? only : ~0u);
+    const za::U32 taken  = ragdoll::limbBones(rig, bone);
+    const za::U32 bones  = taken & (only ? only : ~0u);
     const auto    onLimb = [&](int v)
     {
         return v >= 0 && v < numVerts && (bones & (1u << rig.vertBone[static_cast<za::SizeT>(v)])) != 0 &&
@@ -357,7 +358,19 @@ struct Built
         return glm::vec3{t[0], t[1], t[2]} * scale + origin;
     };
 
-    // The vertices kept (their own st and normal), and the cap's: the crossing triangles' limb corners again, in blood.
+    // The end of the limb that a vertex off it is beyond: the joint of what was cut off there before (a forearm's, off
+    // an upper arm), or the limb's own (its root end: the body, or gear left off it).
+    const auto endOf = [&](int v)
+    {
+        int b = rig.vertBone[static_cast<za::SizeT>(v)];
+        while (b != bone && (taken & ~bones & (1u << b)) && !(bones & (1u << rig.bones[b].parent)))
+        {
+            b = rig.bones[b].parent;
+        }
+        return taken & ~bones & (1u << b) ? b : bone;
+    };
+
+    // The vertices kept (their own st and normal), and the caps': the crossing triangles' limb corners again, in blood.
     struct OutVert
     {
         glm::vec3 p{0.f};
@@ -367,12 +380,19 @@ struct Built
     };
     za::Vector<OutVert> verts;
     za::Vector<int>     keptIndex(static_cast<za::SizeT>(numVerts), -1);
-    za::Vector<int>     capIndex(static_cast<za::SizeT>(numVerts), -1);
-    za::Vector<int>     tris;     // facesfront, v0, v1, v2 (output indices)
-    za::Vector<int>     capTris;  // two output indices each (the third: the cap's middle, added last)
-    za::Vector<int>     capVerts; // the cap's vertices (output indices)
-    glm::vec3           capSum{0.f};
-    int                 capCorners = 0;
+    za::Vector<int>     tris; // facesfront, v0, v1, v2 (output indices)
+    // An open end's cap.
+    struct Cap
+    {
+        int             joint{-1};
+        za::Vector<int> index; // by the model's vertex: its corner's output index (-1 none)
+        za::Vector<int> tris;  // two output indices each (the third: its middle, added last)
+        za::Vector<int> verts; // its corners (output indices), then its middle
+        glm::vec3       sum{0.f};
+        int             mid{-1};
+        float           texels{1.f}; // its radius on the strip (texels): its rim, for the bone in its middle
+    };
+    za::Vector<Cap> caps;
     for (int t = 0; t < numTris; t++)
     {
         const za::SizeT o     = trisAt + static_cast<za::SizeT>(t) * 16;
@@ -418,10 +438,23 @@ struct Built
             {
                 r++;
             }
+            const int joint = endOf(v[(r + 2) % 3]);
+            za::SizeT e     = 0;
+            while (e < caps.size() && caps[e].joint != joint)
+            {
+                e++;
+            }
+            if (e == caps.size())
+            {
+                Cap& made  = caps.emplaceBack();
+                made.joint = joint;
+                made.index.resize(static_cast<za::SizeT>(numVerts), -1);
+            }
+            Cap& cap = caps[e];
             for (int c = 0; c < 2; c++)
             {
                 const int ov = v[(r + c) % 3];
-                int&      k  = capIndex[static_cast<za::SizeT>(ov)];
+                int&      k  = cap.index[static_cast<za::SizeT>(ov)];
                 if (k < 0)
                 {
                     OutVert cv;
@@ -429,11 +462,10 @@ struct Built
                     cv.source = ov;
                     k         = static_cast<int>(verts.size());
                     verts.pushBack(cv);
-                    capVerts.pushBack(k);
-                    capSum += cv.p;
-                    capCorners++;
+                    cap.verts.pushBack(k);
+                    cap.sum += cv.p;
                 }
-                capTris.pushBack(k);
+                cap.tris.pushBack(k);
             }
         }
     }
@@ -442,40 +474,57 @@ struct Built
         why = "no triangle of its own";
         return false;
     }
-    const int            rows      = za::min(za::min(stripRows, maxSkinHeight - skinH), skinW);
-    const bool           strip     = rows >= minStripRows;
-    const ragdoll::Bone& root      = rig.bones[bone];
-    const glm::vec3      axis      = root.pivot - root.end;
-    const glm::vec3      capOut    = glm::length(axis) > 1e-3f ? glm::normalize(axis) : glm::vec3{0.f, 0.f, -1.f};
-    const byte           capNormal = qvr::mdlbuild::nearestNormal(capOut);
-    int                  capMid    = -1;
-    float                capTexels = 1.f; // the cap's radius on the strip (texels): its rim, for the bone in its middle
-    if (capCorners > 0)
+    const int  rows  = za::min(za::min(stripRows, maxSkinHeight - skinH), skinW);
+    const bool strip = rows >= minStripRows;
+    const int squares = skinW / za::max(rows, 1); // the strip's, side by side from its left: a cap each (the last shared)
+    for (za::SizeT e = 0; e < caps.size(); e++)
     {
-        OutVert m;
-        m.p    = capSum / static_cast<float>(capCorners);
-        capMid = static_cast<int>(verts.size());
+        Cap&                 cap    = caps[e];
+        const ragdoll::Bone& root   = rig.bones[bone];
+        const ragdoll::Bone& capped = rig.bones[cap.joint];
+        const glm::vec3 axis = cap.joint == bone ? root.pivot - root.end : capped.pivot - rig.bones[capped.parent].pivot;
+        const glm::vec3 capOut    = glm::length(axis) > 1e-3f ? glm::normalize(axis) : glm::vec3{0.f, 0.f, -1.f};
+        const byte      capNormal = qvr::mdlbuild::nearestNormal(capOut);
+        OutVert         m;
+        m.p     = cap.sum / static_cast<float>(cap.verts.size());
+        cap.mid = static_cast<int>(verts.size());
+        if (cap.joint != bone) // (it goes with the bone it closes: as that end's corner nearest it on that bone)
+        {
+            float nearest = 1e30f;
+            for (const int i : cap.verts)
+            {
+                const OutVert& cv   = verts[static_cast<za::SizeT>(i)];
+                const bool     own  = rig.vertBone[static_cast<za::SizeT>(cv.source)] == capped.parent;
+                const float    dist = glm::length(cv.p - m.p) + (own ? 0.f : 1e6f);
+                if (dist < nearest)
+                {
+                    nearest  = dist;
+                    m.source = cv.source;
+                }
+            }
+        }
         verts.pushBack(m);
-        // The cap's texels: laid flat on the strip's left square (seen down the limb's axis), its middle the square's,
+        // The cap's texels: laid flat on its square of the strip (seen down the limb's axis), its middle the square's,
         // as fine as the body stump's flesh (capTexelsPerUnit) unless it is wider than the square.
-        capVerts.pushBack(capMid);
+        cap.verts.pushBack(cap.mid);
         const glm::vec3 side = glm::normalize(glm::abs(capOut.z) < 0.9f ? glm::cross(capOut, glm::vec3{0.f, 0.f, 1.f})
                                                                         : glm::cross(capOut, glm::vec3{1.f, 0.f, 0.f}));
         const glm::vec3 up   = glm::cross(capOut, side);
         float           reach = 1e-3f;
-        for (const int i : capVerts)
+        for (const int i : cap.verts)
         {
             reach = za::max(reach, glm::length(verts[static_cast<za::SizeT>(i)].p - m.p));
         }
         const float half = static_cast<float>(rows) * 0.5f;
+        const float left = static_cast<float>(rows * za::min(static_cast<int>(e), squares - 1));
         const float k    = strip ? za::min(capTexelsPerUnit, (half - 1.f) / reach) : 0.f;
-        capTexels        = za::max(reach * k, 1.f);
-        for (const int i : capVerts)
+        cap.texels       = za::max(reach * k, 1.f);
+        for (const int i : cap.verts)
         {
             OutVert&        cv = verts[static_cast<za::SizeT>(i)];
             const glm::vec3 d  = cv.p - m.p;
             cv.onseam          = 0;
-            cv.s               = strip ? static_cast<int>(za::lround(half + glm::dot(d, side) * k)) : skinW / 2;
+            cv.s               = strip ? static_cast<int>(za::lround(left + half + glm::dot(d, side) * k)) : skinW / 2;
             cv.t               = strip ? skinH + static_cast<int>(za::lround(half + glm::dot(d, up) * k)) : skinH / 2;
             cv.normal          = capNormal;
         }
@@ -505,7 +554,11 @@ struct Built
     f.clear();
     // A cut variant can wait on a worker for the rest of the map. Reserve its MDL once so a
     // nearly full skin does not double the retained file buffer as we append the first vertex.
-    const za::SizeT triangles = tris.size() / 4 + (capMid >= 0 ? capTris.size() / 2 : 0);
+    za::SizeT triangles = tris.size() / 4;
+    for (const Cap& cap : caps)
+    {
+        triangles += cap.tris.size() / 2;
+    }
     const za::SizeT skinData = skinsEnd + images * static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(outH - skinH);
     const za::SizeT frameBytes = 28 + verts.size() * 4;
     f.reserve(skinData + verts.size() * 12 + triangles * 16 + static_cast<za::SizeT>(frames) * frameBytes);
@@ -532,8 +585,8 @@ struct Built
     limbmodelPut(f, zombie ? EF_ZOMGIB : EF_GIB);
     limbmodelPutf(f, qvr::bytes::lef32(src, 80));
 
-    // The skins, each with the strip under it: the cut's flesh (fleshColour), the bone in the left square's middle (the
-    // cap's), the palette's nearest to each colour (looked up once a colour).
+    // The skins, each with the strip under it: the cut's flesh (fleshColour), the bone in the middle of each cap's
+    // square, the palette's nearest to each colour (looked up once a colour).
     za::Vector<byte> flesh;
     if (strip)
     {
@@ -545,7 +598,11 @@ struct Built
         {
             for (int x = 0; x < skinW; x++)
             {
-                const float r = x < rows ? glm::length(glm::vec2{x + 0.5f - half, y + 0.5f - half}) / capTexels : 2.f;
+                const za::SizeT sq = static_cast<za::SizeT>(x / rows);
+                const float r = sq < caps.size()
+                                    ? glm::length(glm::vec2{static_cast<float>(x % rows) + 0.5f - half, y + 0.5f - half}) /
+                                          caps[sq].texels
+                                    : 2.f;
                 const glm::vec3 c   = fleshColour(glm::vec3{static_cast<float>(x),
                                                             static_cast<float>(y),
                                                             static_cast<float>(bone * 7 + 3)},
@@ -611,14 +668,14 @@ struct Built
         limbmodelPut(f, tris[i + 2]);
         limbmodelPut(f, tris[i + 3]);
     }
-    if (capMid >= 0)
+    for (const Cap& cap : caps)
     {
-        for (za::SizeT i = 0; i < capTris.size(); i += 2)
+        for (za::SizeT i = 0; i < cap.tris.size(); i += 2)
         {
             limbmodelPut(f, 1);
-            limbmodelPut(f, capTris[i]);
-            limbmodelPut(f, capTris[i + 1]);
-            limbmodelPut(f, capMid);
+            limbmodelPut(f, cap.tris[i]);
+            limbmodelPut(f, cap.tris[i + 1]);
+            limbmodelPut(f, cap.mid);
         }
     }
     za::Vector<byte> packed;
@@ -651,7 +708,7 @@ struct Built
     }
 
     out.tris  = static_cast<int>(tris.size() / 4);
-    out.cap   = capMid >= 0 ? static_cast<int>(capTris.size() / 2) : 0;
+    out.cap   = static_cast<int>(triangles) - out.tris;
     out.verts = static_cast<int>(verts.size());
     out.size  = hi - lo;
     return true;

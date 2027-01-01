@@ -83,16 +83,26 @@ bool defines(za::StringView text, za::StringView name)
     return false;
 }
 
-// A file's module: its name to the second '_' ("vr_walljump_view.cpp": "vr_walljump"), its directory with it.
+// A file's module: its name to the second '_' ("vr_walljump_view.cpp": "vr_walljump"), its directory with it. The
+// physics' many files are a module each to their third ("vr_box3d_diag_perf.cpp": "vr_box3d_diag").
 za::StringView moduleOf(za::StringView rel)
 {
     const za::SizeT slash = rel.rfind('/');
     const za::SizeT start = slash == npos ? 0 : slash + 1;
     za::SizeT       end   = rel.find('_', start);
     end                   = end == npos ? npos : end + 1;
-    while (end != npos && end < rel.size() && rel[end] != '_' && rel[end] != '.')
+    const auto toNext     = [&]
+    {
+        while (end != npos && end < rel.size() && rel[end] != '_' && rel[end] != '.')
+        {
+            ++end;
+        }
+    };
+    toNext();
+    if (rel.substrByPosLen(start).startsWith("vr_box3d_"))
     {
         ++end;
+        toNext();
     }
     return end == npos ? rel : rel.substrByPosLen(0, end);
 }

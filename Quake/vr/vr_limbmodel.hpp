@@ -3,10 +3,11 @@
 //
 // "<monster model>#limb<bone>" (progs/soldier.mdl#limb4): the triangles whose three corners are on the bones a cut at
 // <bone> takes off (ragdoll::limbBones: the bone and every bone on it), in the ragdoll rig's rest pose (the .mdl's
-// first frame), centred on ragdoll::limbMiddle; the cut capped in blood: each triangle that crossed the cut with two
-// corners on the limb gives a cap triangle from those two to the cap's middle, its texels a strip of blood reds
-// appended under each skin. Flags EF_GIB (a blood trail; a zombie's EF_ZOMGIB). One pose; a jointed limb's as many
-// frames of it as it has bones: the entity's .frame says which bone is at its origin (vr_box3d_limb.cpp).
+// first frame), centred on ragdoll::limbMiddle; each cut (its own, and where a part of it went before) capped in blood:
+// each triangle that crossed the cut with two corners on the limb gives a cap triangle from those two to that cap's
+// middle, its texels a strip of blood reds appended under each skin. Flags EF_GIB (a blood trail; a zombie's
+// EF_ZOMGIB). One pose; a jointed limb's as many frames of it as it has bones: the entity's .frame says which bone is
+// at its origin (vr_box3d_limb.cpp).
 
 #pragma once
 
@@ -34,7 +35,7 @@ bool name(const char* base, int bone, za::U32 bones, char* out, za::SizeT size);
 [[nodiscard]] bool available(const char* base, int bone, za::U32 bones = 0);
 
 // What a limb's model was made of: its monster's rig, the joint cut and the bones it took (bits), and each of its
-// vertices' on the monster's model (-1: the cap's middle). False: not a limb's name, or it can't be made.
+// vertices' on the monster's model (-1: the middle of its own cut's cap). False: not a limb's name, or it can't be made.
 struct Piece
 {
     const ragdoll::Rig* rig{nullptr};

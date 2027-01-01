@@ -514,8 +514,8 @@ void shockCheck_f()
 
 // vr_knockdown_test <mode>: QC's VR_Knockdown_Test, as the first player: 0 knocks the nearest monster down (whatever
 // the chance), 1 gets the knocked-down ones up now, 2 hits the nearest knocked-down one, 3 kills it, 4 gibs it, 5 lists
-// the monsters, 21 and 22 shove the nearest with one hand and two (its chance: vr_knockdown_chance 100 for sure; its
-// topple, foegrab::shoveTopple). For tests.
+// the monsters, 20 removes them all (in a release too), 21 and 22 shove the nearest with one hand and two (its chance:
+// vr_knockdown_chance 100 for sure; its topple, foegrab::shoveTopple). For tests.
 void knockdownTest_f()
 {
     if (!sv.active || svs.maxclients < 1)
@@ -527,7 +527,6 @@ void knockdownTest_f()
     edict_t*              player = progs::placementPlayer(Cmd_LocalSeat());
     if (!player)
         return;
-    dfunction_t* fn = nullptr;
 #ifndef QVR_NO_TESTS
     // Cover a grounded body and the entire forced get-up search, then remove the roof.
     if (Cmd_Argc() == 2 && Q_atof(Cmd_Argv(1)) == 31 && world)
@@ -688,20 +687,19 @@ void knockdownTest_f()
         wiggleCheck.time = qcvm->time;
         return;
     }
-    for (int i = 1; i < qcvm->progs->numfunctions && !fn; i++)
-    {
-        // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): qcvm is bound here (the test runs on the server's VM)
-        fn = !ZA_STRCMP(PR_GetString(qcvm->functions[i].s_name), "VR_Knockdown_Test") ? &qcvm->functions[i] : nullptr;
-    }
+    // (20 is the menus' clean slate too, so it runs the game's own function: a release has no VR_Knockdown_Test)
+    const float  mode = Cmd_Argc() >= 2 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 0.f;
+    const char*  name = mode == 20.f ? "VR_KdTrig_TestClear" : "VR_Knockdown_Test";
+    const func_t fn   = progs::findFunction(name);
     if (!fn || player->free)
     {
-        Con_Printf("vr_knockdown_test: no VR_Knockdown_Test in the progs, or no player\n");
+        Con_Printf("vr_knockdown_test: no %s in the progs, or no player\n", name);
         return;
     }
     pr_global_struct->time = qcvm->time;
     pr_global_struct->self = EDICT_TO_PROG(player);
-    G_FLOAT(OFS_PARM0)     = Cmd_Argc() >= 2 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 0.f;
-    PR_ExecuteProgram(static_cast<func_t>(fn - qcvm->functions));
+    G_FLOAT(OFS_PARM0)     = mode;
+    PR_ExecuteProgram(fn);
 }
 
 } // namespace box3d::detail

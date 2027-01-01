@@ -69,7 +69,7 @@ shove2 (the game's own one- and two-hand shove from Push From), knockdown, getup
 his face, then up at once: the get-up's roll over), crawl, crawl_legless, death, stumble, flinch, knee, hit_stagger (a
 strong blow's stagger), parry (`VR_Parry_Ragdoll`), struggle / lift / drag (knocked down, then held by the virtual
 hand at Hold; lift raises it 40 units, drag pulls it 64 towards Push From: Hold Arm for the arm drag's upright), flail
-(taken by the chest and lifted: the flail in the hands), guard, lava (the dying flail), drown, throw.
+(taken by the chest and lifted: the flail in the hands), guard, lava (the dying flail), drown.
 
 The virtual hand is the toolgun physgun's hold (a spring from a kinematic point to the part); while the tool runs the
 struggle takes it as the player's hand, and it keeps the subject down as a player's hand does (its knockdown timer pushed

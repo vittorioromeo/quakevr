@@ -117,6 +117,12 @@ namespace qvr::outside
 {
 void test_f();
 }
+    #ifndef QVR_DEDICATED
+namespace qvr::physbugs
+{
+void toolsTest_f();
+}
+    #endif
 #endif
 namespace qvr::held
 {
@@ -172,6 +178,9 @@ extern "C" void VR_ServerInit()
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_contact_test", playerhit::contactTest_f);
     Cmd_AddCommand("vr_outside_test", outside::test_f);
+    #ifndef QVR_DEDICATED
+    Cmd_AddCommand("vr_physbugs_tools_test", physbugs::toolsTest_f);
+    #endif
 #endif
     catalog::publishPackStatus();
 

@@ -50,7 +50,7 @@ struct Gait
 {
     Frames run, walk, pain, kneel;
 };
-inline constexpr Gait knightGait{{9, 16}, {52, 65}, {28, 41}, {66, 74}};
+inline constexpr Gait knightGait{{9, 16}, {53, 66}, {28, 41}, {67, 75}};
 inline constexpr Gait gaits[7] = {
     {{73, 80}, {90, 113}, {40, 72}, {}},      // grunt (painb drops to one knee)
     {{23, 30}, {7, 22}, {66, 101}, {}},       // enforcer
