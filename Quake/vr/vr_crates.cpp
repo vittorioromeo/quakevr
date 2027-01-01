@@ -955,12 +955,18 @@ int plan()
         {
             break;
         }
+        // Most spots lose whether in a corner or not: rolled before the traces that tell.
+        const float roll = pl.rng.uniform();
+        if (roll >= chance * za::max(cornerMult, 1.f))
+        {
+            continue;
+        }
         // A corner: a wall beside the spot, along its own wall (either way), and how far.
         const glm::vec3 side   = s.at + glm::vec3{s.out * 8.f, 6.f};
         const trace_t   plus   = worldtrace::serverLine(side, side + glm::vec3{s.along * 36.f, 0.f});
         const trace_t   minus  = worldtrace::serverLine(side, side - glm::vec3{s.along * 36.f, 0.f});
         const bool      corner = plus.fraction < 1.f || minus.fraction < 1.f;
-        if (pl.rng.uniform() >= chance * (corner ? cornerMult : 1.f))
+        if (roll >= chance * (corner ? cornerMult : 1.f))
         {
             continue;
         }
@@ -1009,9 +1015,18 @@ int plan()
                 reason = RBacked;
                 continue;
             }
-            const float clear    = Planner::clearance(o, c, floorZ, s);
-            int         ringFree = 0;
-            const int   ways     = Planner::arcs(o, {c.x, c.y, floorZ}, floorZ, ringFree);
+            const float clear = Planner::clearance(o, c, floorZ, s);
+            if (clear < needClear)
+            {
+                reason = RPassage;
+                if (vr_debug_crates.value >= 3)
+                {
+                    Con_Printf("crates: (%.0f %.0f %.0f) would leave %.0f units in front\n", c.x, c.y, floorZ, clear);
+                }
+                continue;
+            }
+            int       ringFree = 0;
+            const int ways     = Planner::arcs(o, {c.x, c.y, floorZ}, floorZ, ringFree); // (many traces: last)
             if (ways > 1)
             {
                 reason = RSplits;
@@ -1023,15 +1038,6 @@ int plan()
                                floorZ,
                                ways,
                                ringFree);
-                }
-                continue;
-            }
-            if (clear < needClear)
-            {
-                reason = RPassage;
-                if (vr_debug_crates.value >= 3)
-                {
-                    Con_Printf("crates: (%.0f %.0f %.0f) would leave %.0f units in front\n", c.x, c.y, floorZ, clear);
                 }
                 continue;
             }

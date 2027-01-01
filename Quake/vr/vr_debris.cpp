@@ -1161,15 +1161,21 @@ int plan()
             break;
         }
         const float weight = za::max(s.rockWeight, s.brickWeight);
+        // Fewer where it is dark (where nobody sees them: the foot of a wall is often the darkest of a room).
+        const float dark       = za::clamp(vr_debris_dark.value, 0.f, 1.f);
+        const float lit        = dark + (1.f - dark) * za::clamp((s.light - 8.f) / 32.f, 0.f, 1.f);
+        const float cornerMult = za::max(vr_debris_corner.value, 0.f);
+        // Most spots lose whether in a corner or not: rolled before the traces that tell.
+        const float roll = pl.rng.uniform();
+        if (roll >= chance * weight * lit * za::max(cornerMult, 1.f))
+        {
+            continue;
+        }
         // A corner: a wall beside the spot, along its own wall (either way).
         const glm::vec3 side   = s.at + glm::vec3{s.out * 6.f, 5.f};
         const bool      corner = worldtrace::serverLine(side, side + glm::vec3{s.along * 20.f, 0.f}).fraction < 1.f ||
                                  worldtrace::serverLine(side, side - glm::vec3{s.along * 20.f, 0.f}).fraction < 1.f;
-        // Fewer where it is dark (where nobody sees them: the foot of a wall is often the darkest of a room).
-        const float dark = za::clamp(vr_debris_dark.value, 0.f, 1.f);
-        const float lit  = dark + (1.f - dark) * za::clamp((s.light - 8.f) / 32.f, 0.f, 1.f);
-        const float roll = pl.rng.uniform();
-        if (roll >= chance * weight * lit * (corner ? za::max(vr_debris_corner.value, 0.f) : 1.f))
+        if (roll >= chance * weight * lit * (corner ? cornerMult : 1.f))
         {
             continue;
         }
