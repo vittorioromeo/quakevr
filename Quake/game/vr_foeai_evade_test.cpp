@@ -313,6 +313,12 @@ void VR_AGEvade_Frame ()
 		return;
 	}
 	Watch (G, c);
+	if (c.rocket > 0.0f && c.does == Does::stays && G->time < G->vr_fet_t0 + 0.15f)
+	{
+		// (held where it was aimed at: one step aside in its ordinary fight and the rocket goes by between its arm and its
+		// body. What it does about the rocket is what is asked, and its act tells that)
+		bi::setorigin (G->vr_fet_foe[0], G->vr_fet_from[0]);
+	}
 	if (G->time < G->vr_fet_t0 + qbi::max_ (kWatch, c.fuse + 1.3f))
 	{
 		return;
