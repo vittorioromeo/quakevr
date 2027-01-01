@@ -1535,7 +1535,7 @@ void syncReach(float dt)
 // are kinematic (of no give), so a hand, a gun or a plank pressed lightly down on a crate lying on the floor pushed it
 // into the floor, Box3D's contacts squeezing it between the two until it sank through, shot out sideways or broke. A
 // prop with nowhere to go along the push (braced: it rests against the level, a door or lift, a fixture, or a prop
-// braced so, the other way: noteBraces, before each step) is not pushed by a hand's body there (preSolve: pressHit) and
+// braced so, the other way: noteNearHands, before each step) is not pushed by a hand's body there (preSolve: pressHit) and
 // holds the hand back instead: after the frame's steps, how deep each of the hand's bodies would be in it (the
 // contact's separation, moved on by the step's motion) is taken out of the hand, which the next frame's bodies (and the
 // drawn hand: VR_SetupViewEntities) are moved back by. Clear of it, the hand goes back to where it is tracked (gently:
@@ -1640,12 +1640,33 @@ void handBodies(const World::HandBody& hb, b3BodyId (&out)[3])
     out[1] = hb.reach;
     out[2] = held && held->kind == Kind::Held ? held->body : b3_nullBodyId;
 }
+
+// Prop `num` near a hand's body (noteNearHands), once a step: what it rests against that won't give, for pressHit.
+void noteBrace(int num)
+{
+    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
+    {
+        return;
+    }
+    Slot& s = world->slots[static_cast<za::SizeT>(num)];
+    if (s.kind != Kind::Prop || s.braceStep == world->steps || !b3Body_IsValid(s.body))
+    {
+        return;
+    }
+    s.braceStep  = world->steps;
+    s.braceCount = 0;
+    supportsOf(s.body, s.braces, s.braceCount, braceDepth);
+}
 } // namespace
 
-void noteBraces(float dt)
+void noteNearHands(float dt)
 {
     world->pressHitCount.storeRelaxed(0);
-    if (!vr_box3d_press_back.value)
+    world->pushed.clear();
+    world->pushedParts.clear();
+    const bool push  = vr_box3d_hand_mass.value > 0.f || vr_box3d_weapon_arm_mass.value > 0.f;
+    const bool brace = vr_box3d_press_back.value != 0.f;
+    if (!push && !brace)
     {
         return;
     }
@@ -1661,34 +1682,47 @@ void noteBraces(float dt)
                 {
                     continue;
                 }
-                // The props near it: its box grown by how far it goes this step (and 5 cm).
-                b3AABB      box      = b3Body_ComputeAABB(body);
-                const float reach    = 0.05f + glm::length(glmv(b3Body_GetLinearVelocity(body))) * dt;
-                box.lowerBound       = b3v(glmv(box.lowerBound) - glm::vec3{reach});
-                box.upperBound       = b3v(glmv(box.upperBound) + glm::vec3{reach});
-                b3QueryFilter filter = b3DefaultQueryFilter();
-                filter.maskBits      = catProp;
-                b3World_OverlapAABB(world->id,
-                                    box,
-                                    filter,
-                                    [](b3ShapeId shape, void*)
+                // What is near it: its box grown by how far it goes this step (and 5 cm).
+                const b3AABB    box = b3Body_ComputeAABB(body);
+                const glm::vec3 lo = glmv(box.lowerBound), hi = glmv(box.upperBound);
+                const float     speed = glm::length(glmv(b3Body_GetLinearVelocity(body)));
+                const auto      query = [&](float reach, za::U64 mask, b3OverlapResultFcn* note, void* context)
                 {
-                    const int num = numOf(shape);
-                    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
+                    b3QueryFilter filter = b3DefaultQueryFilter();
+                    filter.maskBits      = mask;
+                    b3World_OverlapAABB(world->id,
+                                        b3AABB{b3v(lo - glm::vec3{reach}), b3v(hi + glm::vec3{reach})},
+                                        filter,
+                                        note,
+                                        context);
+                };
+                bool prop = !push; // a prop may be near
+                if (push)
+                {
+                    const float turn = glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo);
+                    query(0.05f + (speed + turn) * dt,
+                          catProp | catCorpse,
+                          [](b3ShapeId shape, void* context)
                     {
+                        notePushed(numOf(shape));
+                        *static_cast<bool*>(context) |= (b3Shape_GetFilter(shape).categoryBits & catProp) != 0;
                         return true;
-                    }
-                    Slot& s = world->slots[static_cast<za::SizeT>(num)];
-                    if (s.kind != Kind::Prop || s.braceStep == world->steps || !b3Body_IsValid(s.body))
+                    },
+                          &prop);
+                }
+                // The braces without the turn's share: a fast prop that only it takes in can still meet the hand in
+                // this step (Box3D's continuous collision asks preSolve too); noted here, the hand no longer stops it.
+                if (brace && prop)
+                {
+                    query(0.05f + speed * dt,
+                          catProp,
+                          [](b3ShapeId shape, void*)
                     {
+                        noteBrace(numOf(shape));
                         return true;
-                    }
-                    s.braceStep  = world->steps;
-                    s.braceCount = 0;
-                    supportsOf(s.body, s.braces, s.braceCount, braceDepth);
-                    return true;
-                },
-                                    nullptr);
+                    },
+                          nullptr);
+                }
             }
         }
     }

@@ -2304,8 +2304,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
                 limbsInLiquids(dt / static_cast<float>(pieces));
             }
             feedPortalCopies();
-            notePushed(dt / static_cast<float>(pieces));
-            noteBraces(dt / static_cast<float>(pieces));
+            noteNearHands(dt / static_cast<float>(pieces));
             pressStanding(dt / static_cast<float>(pieces));
             pressClimbing();
             noteFallSpeeds(dt / static_cast<float>(pieces));

@@ -1051,81 +1051,33 @@ namespace
 }
 } // namespace
 
-// Before a step: the props near the hands' bodies (the reach bodies, the fists, the carried props) and their motion.
-void notePushed(float dt)
+// Before a step: prop `num` near a hand's body (noteNearHands), once: its motion then, for limitPushes.
+void notePushed(int num)
 {
-    world->pushed.clear();
-    world->pushedParts.clear();
-    if (vr_box3d_hand_mass.value <= 0.f && vr_box3d_weapon_arm_mass.value <= 0.f)
+    if (num <= 0 || num >= static_cast<int>(world->slots.size()) || !pushedByMass(world->slots[num]))
     {
         return;
     }
-    const auto gather = [dt](b3BodyId body)
+    auto& out = world->pushed;
+    if (za::anyOf(out.begin(), out.end(), [num](const Pushed& p) { return p.num == num; }))
     {
-        if (B3_IS_NULL(body) || !b3Body_IsValid(body))
-        {
-            return;
-        }
-        // Its box, grown by how far it goes this step (and 5 cm).
-        b3AABB          box = b3Body_ComputeAABB(body);
-        const glm::vec3 lo = glmv(box.lowerBound), hi = glmv(box.upperBound);
-        const float reach = 0.05f + (glm::length(glmv(b3Body_GetLinearVelocity(body))) +
-                                     glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo)) *
-                                        dt;
-        box.lowerBound    = b3v(lo - glm::vec3{reach});
-        box.upperBound    = b3v(hi + glm::vec3{reach});
-        b3QueryFilter filter = b3DefaultQueryFilter();
-        filter.maskBits      = catProp | catCorpse;
-        b3World_OverlapAABB(world->id,
-                            box,
-                            filter,
-                            [](b3ShapeId shape, void*)
-        {
-            const int num = numOf(shape);
-            if (num <= 0 || num >= static_cast<int>(world->slots.size()) || !pushedByMass(world->slots[num]))
-            {
-                return true;
-            }
-            auto& out = world->pushed;
-            if (!za::anyOf(out.begin(), out.end(), [num](const Pushed& p) { return p.num == num; }))
-            {
-                const b3BodyId prop = world->slots[num].body;
-                Pushed         p{num, glmv(b3Body_GetLinearVelocity(prop)), glmv(b3Body_GetAngularVelocity(prop))};
-                // (A ragdoll: every part's motion, struck by mass as one body: limitRagdollPush.)
-                if (const RagdollBodies* r = world->slots[num].ragdoll >= 0 ? ragdollOf(num) : nullptr)
-                {
-                    p.parts = static_cast<int>(world->pushedParts.size());
-                    for (int b = 0; b < r->count; b++)
-                    {
-                        const b3BodyId part = r->body[static_cast<za::SizeT>(b)];
-                        const bool     ok   = !partCut(*r, b) && b3Body_IsValid(part);
-                        world->pushedParts.pushBack(ok ? glmv(b3Body_GetLinearVelocity(part)) : glm::vec3{0.f});
-                        world->pushedParts.pushBack(ok ? glmv(b3Body_GetAngularVelocity(part)) : glm::vec3{0.f});
-                    }
-                }
-                out.pushBack(p);
-            }
-            return true;
-        },
-                            nullptr);
-    };
-    for (const auto& player : world->hands)
+        return;
+    }
+    const b3BodyId prop = world->slots[num].body;
+    Pushed         p{num, glmv(b3Body_GetLinearVelocity(prop)), glmv(b3Body_GetAngularVelocity(prop))};
+    // (A ragdoll: every part's motion, struck by mass as one body: limitRagdollPush.)
+    if (const RagdollBodies* r = world->slots[num].ragdoll >= 0 ? ragdollOf(num) : nullptr)
     {
-        for (const World::HandBody& hb : player)
+        p.parts = static_cast<int>(world->pushedParts.size());
+        for (int b = 0; b < r->count; b++)
         {
-            gather(hb.reach);
-            gather(hb.body);
+            const b3BodyId part = r->body[static_cast<za::SizeT>(b)];
+            const bool     ok   = !partCut(*r, b) && b3Body_IsValid(part);
+            world->pushedParts.pushBack(ok ? glmv(b3Body_GetLinearVelocity(part)) : glm::vec3{0.f});
+            world->pushedParts.pushBack(ok ? glmv(b3Body_GetAngularVelocity(part)) : glm::vec3{0.f});
         }
     }
-    // (the slots with a body only: World::slotsActive)
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()); num = nextActiveSlot(num))
-    {
-        const Slot& s = world->slots[static_cast<za::SizeT>(num)];
-        if (s.kind == Kind::Held)
-        {
-            gather(s.body);
-        }
-    }
+    out.pushBack(p);
 }
 
 // After a step: what a hand's body pushed (a contact that pushed, the body moving into it at 0.3 m/s or more) keeps

@@ -119,7 +119,7 @@ struct Box3dScratch
     za::Vector<glm::vec4> palmPatch; // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
     za::Vector<glm::vec4> fistPatch; // and its closed hand's spheres (held::fist), the same
     za::Vector<glm::vec3> magVerts;  // a gun's seated magazine's drawn vertices (magazineHull)
-    // A prop's contacts, all of them (supportsOf, noteBraces: a drawn fist touches in dozens; its recursion asks after
+    // A prop's contacts, all of them (supportsOf, noteBrace: a drawn fist touches in dozens; its recursion asks after
     // its loop, when the buffer is free again).
     za::Vector<b3ContactData> braceContacts;
     za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
@@ -280,7 +280,7 @@ struct Slot // what one edict is in the world (by its number)
     double              born{0.0};  // the server's time its body was made (a prop: thrown, let go of, launched)
     float               still{0.f}; // movers: s since it last moved (follow)
     int pushedStep{-100};           // props: the last step a hand's body pushed it (limitPushes: a hit, then a shove)
-    // Props near the hands (noteBraces, before each step): the normals (into it) of what it rests against that won't
+    // Props near the hands (noteNearHands, before each step): the normals (into it) of what it rests against that won't
     // give (the level, a door, a prop braced so), for preSolve: a hand's body pressing it the other way doesn't push.
     za::Array<glm::vec3, 4> braces{};
     int                     braceCount{0};
@@ -620,7 +620,7 @@ struct Impact
     int       swinger{0};
 };
 
-// A prop near a hand's body before a step, and its motion then (notePushed, limitPushes).
+// A prop near a hand's body before a step, and its motion then (noteNearHands, limitPushes).
 struct Pushed
 {
     int       num{0};
@@ -656,7 +656,7 @@ enum FramePhase
     PhaseBox3D,         // VR_PhysicsFrameEnd, all of it
     PhaseSync,          // the entities into their bodies (syncEntities, hands, reach)
     PhaseBefore,        // the water and the hit boxes before the step (beforeStep, standing, shoves)
-    PhaseStep,          // the step's pieces with their touches (notePushed .. traceGibContacts)
+    PhaseStep,          // the step's pieces with their touches (noteNearHands .. traceGibContacts)
     PhaseSolver,        // b3World_Step alone
     PhaseWrite,         // the bodies into their entities (writeProp, writeRagdoll, writeCorpse)
     PhaseAfter,         // the touches' QC (SV_Impact), the shocks, watchInside, the sounds
@@ -1992,7 +1992,7 @@ void                carryCorpses();
 void                feedPortalCopies();
 void                finishPortalCopies();
 [[nodiscard]] float pusherMass(b3ShapeId shape);
-void                notePushed(float dt);
+void                notePushed(int num);
 void                limitPushes(float dt);
 void                updateSettings();
 void                destroyWorld();
@@ -2007,7 +2007,8 @@ void playerOverProp(edict_t* p); // (below, with the players' shape against prop
 void watchInside();
 void printVersion(); // Box3D's version line: once, at the first reset/toss/physics frame (the configs read by then)
 void startup();      // at startup (box3d::init): Box3D's allocator, the vr_physics_* commands (vr_scenario validate)
-void noteBraces(float dt); // before each step: what the props near the hands rest against
+// Before each step: the props near the hands' bodies, how they move (limitPushes) and what they rest against (pressHit).
+void noteNearHands(float dt);
 // preSolve: a hand's body `hand` meeting `prop` (`n` from it to the prop) pressing it into what holds it: noted, no push.
 [[nodiscard]] bool pressHit(b3ShapeId hand, b3ShapeId prop, const glm::vec3& n, float separation);
 void               notePress(float dt); // after a frame's steps (vr_box3d_hands.cpp)
