@@ -28,7 +28,7 @@
 #include "vr_agpose.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_tunables_api.hpp"
-#include "tunables/vr_tunables_misc_f.hpp"
+#include "tunables/vr_tunables_foeai.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
 #include "vr_client_scene.hpp"

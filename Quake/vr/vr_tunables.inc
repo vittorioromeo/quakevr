@@ -1388,6 +1388,7 @@ QVR_TUNABLE(vr_ogre_friendly_spread, "4", SLIDER, "Ogres: Shot Check Spread", 0.
 // Combat > Foe Tactics - Stance
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Stance")
 QVR_TUNABLE(vr_foeai_show, "0", CYCLE, "Show a Stance", "Every armed humanoid holds this stance, for a look at it: freeze nothing, just notarget and look.", {0.0f, "Off"}, {1.0f, "Crouch"}, {2.0f, "Crouch, Lean Left"}, {3.0f, "Crouch, Lean Right"}, {4.0f, "Lean Left"}, {5.0f, "Lean Right"}, {6.0f, "Lunge"}, {7.0f, "Leap"}, {8.0f, "Roll Ahead"}, {9.0f, "Roll Left"}, {10.0f, "Roll Right"}, {11.0f, "Charge"}, {12.0f, "Wind-up"}) // every armed humanoid in this stance (vr_foeai.cpp ShowStance)
+QVR_TUNABLE(vr_foeai_hunt, "0", CYCLE, "Monsters Hunt You at Once", "Every monster that has nobody to chase is after you, wherever it stands: for a look at what it does to get to you (vr_foeai_hunt).", {0.0f, "Off"}, {1.0f, "On"}) // (a debug aid: the scenes of monsters that do not see you)
 QVR_TUNABLE(vr_foeai_crouch_depth, "0.42", SLIDER, "Crouch: How Deep", 0.1f, 0.7f, 0.02f, "%.2f", 0.0f, 0.9f, "How far a crouching armed humanoid's hips come down, as a share of their height (vr_foeai_crouch_depth).")
 QVR_TUNABLE(vr_foeai_crouch_time, "0.36", SLIDER, "Crouch: Time Down and Up", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to go down on its knee, and to get up (vr_foeai_crouch_time).")
 QVR_TUNABLE(vr_foeai_lean_time, "0.3", SLIDER, "Lean: Time Out and Back", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to lean out of its cover, and back (vr_foeai_lean_time).")

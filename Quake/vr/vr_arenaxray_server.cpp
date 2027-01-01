@@ -6,6 +6,7 @@
 
 #include "vr_api_content.h"
 #include "cvars/vr_cvars_arena.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "common.h"
 #include "mathlib.h"
 #include "cvar.h"
@@ -114,10 +115,14 @@ void serverWriteAll(sizebuf_t* msg)
 extern "C" int VR_SV_AnyPastPVS(void)
 {
     const int ofs = qvr::progs::fields().vr_xray;
-    return ofs >= 0 && qvr::edictindex::nextNonzero(0, ofs) > 0 ? 1 : 0;
+    return (ofs >= 0 && qvr::edictindex::nextNonzero(0, ofs) > 0) || qvr::vr_agcam.value != 0.f ? 1 : 0;
 }
 // sv_main.c SV_WriteEntitiesToClient: a marked foe goes to the clients wherever it stands (its outline is the point).
 extern "C" int VR_SV_SendPastPVS(edict_t* ent)
 {
-    return ent && qvr::arenaxray::stateOf(ent) != 0 ? 1 : 0;
+    // (and the one the debug camera looks at: vr_agcam_ent)
+    return ent && (qvr::arenaxray::stateOf(ent) != 0 ||
+                   (qvr::vr_agcam.value != 0.f && qvr::vr_agcam_ent.value == static_cast<float>(NUM_FOR_EDICT(ent))))
+               ? 1
+               : 0;
 }

@@ -849,3 +849,15 @@ memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The 
 - **The level's Box3D mesh is built once** (`vr_box3d_mesh.cpp`, `vr_box3d_carve.cpp`), in chunks only; `vr_box3d_level_chunk` and the one-shape mode are
   gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
   another way. Before anybody wakes, ad_sepulcher has the same entities.
+
+## Foe tactics: a shambler with no way to you breaks a wall
+
+A shambler that hunts you and can't get to you on foot walks to a thin wall between you, roars and smashes it in three or four blows,
+each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; what it never breaks and when it gives up: `FOE_TACTICS.md`.
+
+- `Quake/game/vr_foeai_breach.cpp` (and `_test.cpp`, `vr_agrunt_test 324`), hooks in `orig_mon_shambler.cpp` and `fight.cpp`.
+- `vr_hull.cpp`: a monster marked `.vr_fb_hull` moves by a hull made of the map's brushes: the map's own is solid in rooms no big monster
+  could reach.
+- `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
+- Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
+- Scenes `foe_breach`, `foe_breach_e3m4`.

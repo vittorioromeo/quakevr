@@ -71,7 +71,9 @@ bool view(const SeatCtx& ctx, float* eye, float* angles)
         return false;
     }
     const int asked = static_cast<int>(vr_agcam_ent.value);
-    const int ent = asked > 0 && asked < ctx.client().num_entities && armed(ctx, asked) ? asked : find(ctx, eye, -asked);
+    const int ent   = asked > 0 && asked < ctx.client().num_entities && ctx.entities()[asked].model
+                          ? asked
+                          : find(ctx, eye, -asked);
     if (ent <= 0)
     {
         return false;

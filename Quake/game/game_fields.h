@@ -3490,5 +3490,9 @@ struct qfields
 	game::Ent vr_fb_mark; // 4537: a mark at the wall, for its way there
 	float vr_fb_traces; // 4538: the most traces a step of its search took (the test's)
 	float vr_fb_hull; // 4539: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
+	float vr_fb_gap; // 4540: ... from its box before the wall to the wall
+	glm::vec3 vr_fb_bad; // 4541: ... a place before a wall it could not get to
+	glm::vec3 vr_fb_aside; // 4544: ... its search starts so far aside of a place its body does not fit
+	float vr_fb_asidefor; // 4547: ... for this try
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

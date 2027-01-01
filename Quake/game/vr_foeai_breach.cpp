@@ -14,6 +14,7 @@
 #include "decls/vr_armedgrunt.h"
 
 #include "decls/vr.h"
+#include "decls/vr_util.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -44,7 +45,7 @@ enum Phase : int
 
 constexpr int kTries = 9; // walls looked at in one search
 constexpr float kNone = 99999.0f; // .vr_fb_score: no wall yet
-constexpr float kGap = 10.0f; // units it stands off the wall
+constexpr float kGap = 10.0f; // units it stands off the wall, with room for it behind it
 constexpr float kLift = 6.0f; // what it needs free begins this far over its feet
 constexpr float kStep = 18.0f; // what it steps up, and what its steps need free over its head
 constexpr float kRoom = 6.0f; // units of room round its body in the last hole
@@ -179,6 +180,7 @@ struct Wall
 {
 	glm::vec3 near; // its origin as it stands before it
 	glm::vec3 way; // level, into the wall
+	float gap; // from its box there to the wall
 	float thick;
 	float floor; // the hole's lowest edge
 };
@@ -195,7 +197,7 @@ const char* Refused (Ent self, const Wall& w)
 	QCPP_VM ();
 	const float half = Wide (self, w.way), tall = self->maxs.z - self->mins.z + kStep + 2.0f;
 	const glm::vec3 side (-w.way.y, w.way.x, 0.0f);
-	const glm::vec3 mid = w.near + w.way * (kGap + HalfAlong (self, w.way) + w.thick * 0.5f);
+	const glm::vec3 mid = w.near + w.way * (w.gap + HalfAlong (self, w.way) + w.thick * 0.5f);
 	const float deep = w.thick * 0.5f + 8.0f;
 	const glm::vec3 ext (qbi::fabs (side.x) * half + qbi::fabs (w.way.x) * deep,
 	                     qbi::fabs (side.y) * half + qbi::fabs (w.way.y) * deep,
@@ -283,12 +285,19 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	dir = qbi::normalize (dir);
 	if (!box (from, from + dir * kRay))
 	{
-		// (you against the wall it would come through: its box, wider than yours, a little back)
-		from = from - dir * 20.0f;
-		if (!box (from, from + dir * kRay))
+		// (you against a wall, or round a corner from it: its box, wider than yours, a little aside; this wall again then)
+		for (int i = 0; i < 8 && self->vr_fb_aside == glm::vec3 (0.0f); ++i)
 		{
-			return "its start is in something";
+			const float a = (float)i * 0.785398f;
+			const glm::vec3 aside = glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * 24.0f;
+			if (box (from + aside, from + aside))
+			{
+				self.set (&qfields::vr_fb_aside, aside);
+				self.set (&qfields::vr_fb_try, self->vr_fb_try - 1.0f);
+				return "a little aside";
+			}
 		}
+		return "its start is in something";
 	}
 	if (G->trace_fraction >= 1.0f || qbi::fabs (G->trace_plane_normal.z) > 0.2f ||
 	    (G->trace_ent != G->world && !qvr::geomod::carvableEntity (NUM_FOR_EDICT (G->trace_ent.ed ()))))
@@ -320,15 +329,26 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	Wall w;
 	w.thick = thick;
 	w.way = back ? -way : way;
-	const glm::vec3 here = hit - way * kGap, there = hit + way * (body + thick + kGap);
-	w.near = back ? there : here;
-	const glm::vec3 far = back ? here : there;
+	const glm::vec3 behind = hit + way * (body + thick);
+	w.gap = kGap;
+	if (!back)
+	{
+		// (a rock or another wall right behind it)
+		box (hit, hit - way * kGap);
+		w.gap = qbi::vlen (G->trace_endpos - lift - hit);
+	}
+	w.near = (back ? behind : hit) - w.way * w.gap;
+	const glm::vec3 far = back ? hit : behind;
 	float floorNear = 0.0f, floorFar = 0.0f;
 	if (!under (w.near, floorNear) || !under (far, floorFar) || qbi::fabs (floorNear - floorFar) > kStep)
 	{
 		return "the floors differ";
 	}
 	w.floor = qbi::max_ (floorNear, floorFar);
+	if (self->vr_fb_bad != glm::vec3 (0.0f) && Flat (w.near - self->vr_fb_bad) < 64.0f)
+	{
+		return "it could not get there before";
+	}
 	w.near.z = floorNear - self->mins.z;
 
 	float walk = 0.0f, on = 0.0f;
@@ -348,6 +368,7 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	}
 	self.set (&qfields::vr_fb_score, score);
 	self.set (&qfields::vr_fb_near, w.near);
+	self.set (&qfields::vr_fb_gap, w.gap);
 	self.set (&qfields::vr_fb_way, w.way);
 	self.set (&qfields::vr_fb_thick, w.thick);
 	self.set (&qfields::vr_fb_floor, w.floor);
@@ -357,6 +378,7 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 // One wall of its search, and what came of it (vr_agrunt_debug 2).
 void Tried (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 {
+	from = from + self->vr_fb_aside;
 	const char* what = Try (self, from, dir, back);
 	if (qvr::vr_agrunt_debug.value >= 2.0f)
 	{
@@ -378,6 +400,11 @@ void Look (Ent self)
 	const Ent foe = self->enemy;
 	const int k = (int)self->vr_fb_try;
 	self.set (&qfields::vr_fb_try, (float)(k + 1));
+	if (k <= 3 && self->vr_fb_asidefor != (float)k)
+	{
+		self.set (&qfields::vr_fb_aside, glm::vec3 (0.0f)); // (each start its own; from the fourth on it is you)
+	}
+	self.set (&qfields::vr_fb_asidefor, (float)k);
 	const glm::vec3 up (0.0f, 0.0f, -self->mins.z);
 	const glm::vec3 you = Feet (foe) + up;
 	if (k == 0)
@@ -442,7 +469,9 @@ void Think (Ent self)
 		return;
 	}
 	const float eager = qbi::max_ (0.3f, qvr::vr_foeai.value * qc::VR_AGAI_Skill (0.7f, 1.0f, 1.3f));
-	if (G->time - self->vr_fb_noway >= qvr::vr_foeai_breach_wait.value / eager)
+	float lo[3], hi[3]; // (its hull made of the brushes is there: every place inside is solid to the map's own)
+	if (G->time - self->vr_fb_noway >= qvr::vr_foeai_breach_wait.value / eager &&
+	    qvr::hull::moveBox (self.ed (), &self->mins.x, &self->maxs.x, lo, hi))
 	{
 		self.set (&qfields::vr_fb_state, (float)looking);
 		self.set (&qfields::vr_fb_try, 0.0f);
@@ -484,19 +513,6 @@ void GoStep (Ent self, float d)
 	const float yaw = left < 64.0f || !self->vr_fb_mark ? -1.0f : bi::navsteer (self, self->vr_fb_mark);
 	const bool stepped = yaw < 0.0f ? StepTo (self, near, d)
 	                                : qc::VR_NAV_Follow (self, yaw, qc::VR_HitReact_Dist (self, d)) != 0.0f;
-	if (qvr::vr_agrunt_debug.value >= 2.0f)
-	{
-		Con_Printf ("foeai: step at %.0f %.0f %.0f to %.0f %.0f %.0f yaw %.0f link %.0f made %d\n",
-		            self->origin.x,
-		            self->origin.y,
-		            self->origin.z,
-		            near.x,
-		            near.y,
-		            near.z,
-		            yaw,
-		            bi::navlink (self),
-		            stepped);
-	}
 	if (left < 6.0f || (!stepped && left < 24.0f))
 	{
 		qc::sound (self, qk::CHAN_VOICE, QS ("shambler/ssight.wav"), 1.0f, qk::ATTN_NORM);
@@ -511,7 +527,8 @@ void GoStep (Ent self, float d)
 	}
 	else if (G->time > self->vr_fb_until + 2.0f)
 	{
-		GiveUp (self, "it gets no nearer to the wall", 4.0f);
+		self.set (&qfields::vr_fb_bad, near);
+		GiveUp (self, "it gets no nearer to the wall", 2.0f);
 	}
 }
 
@@ -520,7 +537,7 @@ bool Fits (Ent self, glm::vec3 far)
 {
 	QCPP_VM ();
 	const glm::vec3 lift (0.0f, 0.0f, kLift);
-	bi::tracebox (self->vr_fb_near + lift, self->mins, self->maxs, far + lift, (float)MOVE_NOMONSTERS, self);
+	bi::tracebox (self->origin + lift, self->mins, self->maxs, far + lift, (float)MOVE_NOMONSTERS, self);
 	return G->trace_startsolid == 0.0f && G->trace_fraction >= 1.0f;
 }
 
@@ -548,14 +565,20 @@ void StandStep (Ent self)
 		{
 			return;
 		}
-		const glm::vec3 far = self->vr_fb_near +
-		                      self->vr_fb_way * (self->vr_fb_thick + 2.0f * HalfAlong (self, self->vr_fb_way) + 2.0f * kGap);
+		const glm::vec3 far = self->vr_fb_near + self->vr_fb_way * (self->vr_fb_gap + self->vr_fb_thick +
+		                                                            2.0f * HalfAlong (self, self->vr_fb_way));
 		if (Fits (self, far))
 		{
 			self.set (&qfields::vr_fb_state, (float)through);
 			self.set (&qfields::vr_fb_to, far);
 			self.set (&qfields::vr_fb_until, G->time + 3.0f);
 			Say (self, "through the wall");
+			if (qvr::vr_agrunt_debug.value >= 2.0f)
+			{
+				Con_Printf ("foeai: its search took %.0f traces a step at most, the worst step of a hole %.2f ms\n",
+				            self->vr_fb_traces,
+				            qvr::blastcarve::stats ().worstMs);
+			}
 			return;
 		}
 		if (blow >= 2.0f + qbi::ceil (self->vr_fb_thick / 32.0f) + (float)kExtra)
@@ -565,7 +588,7 @@ void StandStep (Ent self)
 		}
 		self.set (&qfields::vr_fb_blows, blow + 1.0f);
 	}
-	else if (bi::navreach (self, self->enemy) > 0.0f)
+	else if (blow == 0.0f && bi::navreach (self, self->enemy) > 0.0f)
 	{
 		Stop (self, 1.0f);
 		return;
@@ -587,7 +610,7 @@ bool Hole (Ent self, float n, float of, qvr::blastcarve::Plan& p)
 	const float low = self->vr_fb_floor + (1.0f - s) * 44.0f, high = self->vr_fb_floor + tall - (1.0f - s) * 26.0f;
 	const bool opens = last || s * 1.6f >= 1.0f;
 	const float front = -6.0f, rear = opens ? thick + 6.0f : thick * s * 1.6f;
-	glm::vec3 face = self->vr_fb_near + way * (kGap + body);
+	glm::vec3 face = self->vr_fb_near + way * (self->vr_fb_gap + body);
 	face.z = (low + high) * 0.5f;
 	const glm::vec3 mid = face + way * ((front + rear) * 0.5f);
 	const float deep = (rear - front) * 0.5f, half = (high - low) * 0.5f;
@@ -652,6 +675,27 @@ bool Hole (Ent self, float n, float of, qvr::blastcarve::Plan& p)
 namespace qc
 {
 
+void VR_FA_HuntFrame ()
+{
+	QCPP_VM ();
+	const Ent you = qc::VR_Player ();
+	if (!you || you->health <= 0.0f || ((int)you->flags & (int)qk::FL_NOTARGET))
+	{
+		return;
+	}
+	for (Ent e = bi::nextent (you); e; e = bi::nextent (e))
+	{
+		// (on its feet: its start is over)
+		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && !e->enemy && e->th_run &&
+		    ((int)e->flags & (int)qk::FL_ONGROUND))
+		{
+			const game::SelfScope selfScope (e);
+			e.set (&qfields::enemy, you);
+			qc::FoundTarget (e);
+		}
+	}
+}
+
 bool VR_FA_BreachStep (Ent self, float d)
 {
 	QCPP_VM ();
@@ -684,9 +728,9 @@ bool VR_FA_BreachStep (Ent self, float d)
 		GiveUp (self, "it took too long", qvr::vr_foeai_breach_again.value);
 		return false;
 	}
-	// you within its reach, or in sight for its lightning on the way: its own fight first
-	const bool at = phase != through && Flat (foe->origin - self->origin) < 110.0f &&
-	                qbi::fabs (foe->origin.z - self->origin.z) < 64.0f;
+	// you within its reach, or in sight for its lightning on the way: its own fight first (a wall it has begun, it ends)
+	const bool at = (phase == going || (phase == standing && self->vr_fb_blow == 0.0f)) &&
+	                Flat (foe->origin - self->origin) < 110.0f && qbi::fabs (foe->origin.z - self->origin.z) < 64.0f;
 	const bool bolt = phase == going && G->time >= self->vr_fb_next && G->time >= self->attack_finished;
 	if (at || bolt)
 	{
@@ -762,12 +806,26 @@ bool VR_FA_BreachBlow (Ent self)
 		self.set (&qfields::vr_fb_holes, self->vr_fb_holes + 1.0f);
 		G->vr_fb_level += 1.0f;
 	}
+	if (!opens)
+	{
+		// (nothing to see of it on your side yet: the blow shakes dust off the wall there)
+		const glm::vec3 way = self->vr_fb_way, side (-way.y, way.x, 0.0f);
+		const glm::vec3 back = self->vr_fb_near + way * (self->vr_fb_gap + HalfAlong (self, way) + self->vr_fb_thick + 2.0f);
+		const float wide = Wide (self, way);
+		for (int i = 0; i < 8; ++i)
+		{
+			glm::vec3 at = back + side * (wide * (2.0f * qbi::random () - 1.0f));
+			at.z = self->vr_fb_floor + 24.0f + 64.0f * qbi::random ();
+			bi::particle2 (at, way * 1.5f, qk::QVR_PARTICLE_PRESET_BULLETPUFF, 24.0f);
+			bi::particle2 (at, way * 0.6f, qk::QVR_PARTICLE_PRESET_SMOKE, 3.0f);
+		}
+	}
 	const float hurt = qvr::vr_foeai_breach_hurt.value;
 	if (opens && hurt > 0.0f)
 	{
 		// the rubble it throws: you right behind the wall
 		const glm::vec3 behind = self->vr_fb_near +
-		                         self->vr_fb_way * (kGap + HalfAlong (self, self->vr_fb_way) + self->vr_fb_thick);
+		                         self->vr_fb_way * (self->vr_fb_gap + HalfAlong (self, self->vr_fb_way) + self->vr_fb_thick);
 		RadiusList round (behind, 72.0f);
 		for (int i = round.next (); i; i = round.next ())
 		{

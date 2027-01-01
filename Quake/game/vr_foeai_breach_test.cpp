@@ -140,17 +140,15 @@ void VR_FABT_Frame ()
 	                (c.breaks ? G->vr_fbt_here_at > 0.0f && G->vr_fbt_open_at > 0.0f && carved >= 3 && st.refused == 0
 	                          : G->vr_fbt_here_at == 0.0f && carved == 0);
 	Verdict (G,
-	         va ("foebreach: %s: %.0f blows, %d holes cut, the first after %.1f s, open %.1f s, at you %.1f s; %.0f traces a step, a "
-	             "carve's worst step %.2f ms",
+	         va ("foebreach: %s: %.0f blows, %d holes cut, the first after %.1f s, open %.1f s, at you %.1f s",
 	             c.name,
 	             G->vr_fbt_blows,
 	             carved,
 	             G->vr_fbt_blow_at,
 	             G->vr_fbt_open_at,
-	             G->vr_fbt_here_at,
-	             G->vr_fbt_traces,
-	             st.worstMs),
+	             G->vr_fbt_here_at),
 	         ok);
+	Con_Printf ("foebreach: %.0f traces a step at most, the worst step of a hole %.2f ms\n", G->vr_fbt_traces, st.worstMs);
 	if (!g.ed ()->free)
 	{
 		qc::VR_AGT_Remove (g);

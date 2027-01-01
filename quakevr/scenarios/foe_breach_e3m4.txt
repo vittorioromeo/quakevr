@@ -1,0 +1,17 @@
+# foe_breach_e3m4: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". foe_breach on one of Quake's own maps (docs/vr-port/FOE_TACTICS.md).
+title A shambler breaks through a wall of E3M4 (god)
+map e3m4
+start 784 -692 -232 270
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_foeai_breach_wait 0.5
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_foeai_hunt 1
+cvar nomonsters 1
+cmd vr_flashlight 1
+spawn "Shambler" 212 0 0 180
+hint A shambler behind the wall before you has no way round to you. It roars and smashes the wall in three or four blows, then comes through. Step back: what flies off it stings.
