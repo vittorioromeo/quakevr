@@ -7,6 +7,8 @@
 //   3. A crate's board carried for longer than boards last lies about for its full time once let go of, then fades.
 //   4. Flat-screen: a health box that an Arcane Dimensions map keeps hidden doesn't heal who walks over it, after a load
 //      neither; its trigger shows it and then it does, and a box of shells the same.
+//   5. A health box held in both hands stays with the hand held still when the other is yanked away, whichever hand and
+//      whichever way round the box lies.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -546,6 +548,117 @@ void stepHidden (Ent p)
 			return;
 	}
 }
+
+// case 5's round (pb.n): 0, 1: the main hand yanked, the off hand; 2, 3: the same, the box turned round
+constexpr float yankRounds = 4.0f;
+
+float yanked ()
+{
+	return ((int)pb.n & 1) ? qk::cVR_OffHand : qk::cVR_MainHand;
+}
+
+// a hand on its side of the box, `away` units further out
+void handBeside (float hand, float away)
+{
+	const bool off = hand == qk::cVR_OffHand;
+	bi::localcmd (bi::sprintf (QS ("vr_mock_hand_to %s %v\n"),
+	                           off ? QS ("off") : QS ("main"),
+	                           pb.spot + pb.way * ((off ? -1.0f : 1.0f) * (4.0f + away))));
+}
+
+void startYank (Ent p)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	if (pb.n == 0.0f)
+	{
+		qc::VRSetHandEmpty (p, qk::cVR_MainHand);
+		qc::VRSetHandEmpty (p, qk::cVR_OffHand);
+		bi::makevectors (glm::vec3 (0.0f, p->v_viewangle.y, 0.0f));
+		pb.way = g.v_right;
+		pb.home = g.v_forward;
+		pb.spot = p->origin + g.v_forward * 20.0f + glm::vec3 (0.0f, 0.0f, 12.0f);
+	}
+	pb.box = bi::spawn ();
+	bi::setorigin (pb.box, p->origin + pb.home * 40.0f);
+	pb.box.set (&qfields::classname, Str::engine ("item_health"));
+	const SelfScope scope (pb.box);
+	qc::item_health (pb.box);
+}
+
+void stepYank (Ent p)
+{
+	const float other = yanked () == qk::cVR_MainHand ? qk::cVR_OffHand : qk::cVR_MainHand;
+	const auto name = [] (float hand) { return hand == qk::cVR_MainHand ? QS ("main") : QS ("off"); };
+	switch (pb.step)
+	{
+		case 0: // (set up for the hands 0.75 s after it spawns)
+			if (since () < 1.0f)
+				return;
+			handBeside (qk::cVR_MainHand, 0.0f);
+			handBeside (qk::cVR_OffHand, 8.0f);
+			next ();
+			return;
+		case 1:
+			if (since () < 0.3f)
+				return;
+			bi::localcmd (QS ("+grabmain\n"));
+			next ();
+			return;
+		case 2:
+			if (!grabbing (p, qk::cVR_MainHand))
+				return;
+			pb.box.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (pb.way) + (pb.n >= 2.0f ? 180.0f : 0.0f), 0.0f));
+			bi::setorigin (pb.box, pb.spot);
+			qc::VR_Carry_Start (p, qk::cVR_MainHand, pb.box);
+			next ();
+			return;
+		case 3:
+			if (since () < 0.3f)
+				return;
+			handBeside (qk::cVR_OffHand, 0.0f);
+			next ();
+			return;
+		case 4:
+			if (since () < 0.3f)
+				return;
+			bi::localcmd (QS ("+graboff\n"));
+			next ();
+			return;
+		case 5:
+			if (since () < 0.5f)
+				return;
+			check (qc::VR_Carry_Held (p, qk::cVR_MainHand) == pb.box && qc::VR_Carry_Held (p, qk::cVR_OffHand) == pb.box,
+			       "a health box is held in both hands");
+			next ();
+			return;
+		case 6:
+			handBeside (yanked (), qbi::min_ (since () / 0.2f, 1.0f) * 24.0f);
+			if (since () < 0.6f)
+				return;
+			checkf (qc::VR_Carry_Held (p, other) == pb.box && qc::VR_Carry_Held (p, yanked ()) != pb.box,
+			        QS ("the %s hand yanked off it%s: it stays in the other (main hand has it: %g, off hand: %g)"),
+			        name (yanked ()),
+			        pb.n >= 2.0f ? QS (", the box turned round") : QS (""),
+			        float (qc::VR_Carry_Held (p, qk::cVR_MainHand) == pb.box),
+			        float (qc::VR_Carry_Held (p, qk::cVR_OffHand) == pb.box));
+			bi::localcmd (QS ("-grabmain\n-graboff\n"));
+			next ();
+			return;
+		case 7:
+			if (since () < 0.5f)
+				return;
+			bi::remove (pb.box);
+			if (++pb.n == yankRounds)
+			{
+				finish ();
+				return;
+			}
+			startYank (p);
+			next ();
+			pb.step = 0;
+			return;
+	}
+}
 } // namespace
 
 namespace qc
@@ -581,6 +694,10 @@ void VR_PhysbugsItemsTest_Frame ()
 			case 4:
 				startHidden (p);
 				pb.run = stepHidden;
+				return;
+			case 5:
+				startYank (p);
+				pb.run = stepYank;
 				return;
 		}
 		check (false, "no such number");

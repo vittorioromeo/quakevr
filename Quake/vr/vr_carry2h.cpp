@@ -165,7 +165,9 @@ void sampleGrips(const Hold& hold, const Frame& object, const Frame hands[2])
     return model && model->type == mod_brush;
 }
 
-// Whether point `at` is inside `ent`'s own box (a brush model's, else its entity's) where `object` has it, grown by
+[[nodiscard]] bool drawnBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi);
+
+// Whether point `at` is inside `ent`'s own box (a brush model's as drawn, else its entity's) where `object` has it, grown by
 // `grow` units (with vr_carry_two_hands_solid: a hand pushing it against a wall passes into it, or slides along its side).
 [[nodiscard]] bool inside(edict_t* ent, const Frame& object, const glm::vec3& at, float grow)
 {
@@ -173,11 +175,12 @@ void sampleGrips(const Hold& hold, const Frame& object, const Frame hands[2])
     {
         return false;
     }
-    const int       index = static_cast<int>(ent->v.modelindex);
-    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const bool      brush = model && model->type == mod_brush;
-    const glm::vec3 lo    = brush ? geom::vec(model->mins) : geom::vec(ent->v.mins);
-    const glm::vec3 hi    = brush ? geom::vec(model->maxs) : geom::vec(ent->v.maxs);
+    glm::vec3 lo, hi;
+    if (!brushModel(ent) || !drawnBox(ent, lo, hi))
+    {
+        lo = geom::vec(ent->v.mins);
+        hi = geom::vec(ent->v.maxs);
+    }
     const glm::vec3 local = glm::inverse(object.rot) * (at - object.pos);
     return glm::all(glm::greaterThanEqual(local, lo - glm::vec3{grow})) &&
            glm::all(glm::lessThanEqual(local, hi + glm::vec3{grow}));
@@ -1348,7 +1351,7 @@ extern "C" float VR_CarryMoveScale(edict_t* player)
     {
         // Two springs can keep a live foe with the player at a quicker
         // pace. Keep its mass penalty and halve the extra keyboard brake.
-        const int  off = qvr::foegrab::heldBy(player, 0);
+        const int  off  = qvr::foegrab::heldBy(player, 0);
         const bool pair = off && off == qvr::foegrab::heldBy(player, 1);
         return speed * (1.f - (pair ? 0.5f : 1.f) * extra);
     }

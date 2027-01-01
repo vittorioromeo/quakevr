@@ -19,6 +19,7 @@ one buzz 1 e1m1 1
 one wallgib 2 e1m1 2
 one board 3 e1m1 3
 one hidden 4 e1m1 4 -flatscreenmode
+one yank 5 e1m1 5
 wait
 for c in $CASES; do
     grep -aE "PASS|FAIL|ENGINE CRASH|_Error|TIMEOUT" "$OUT/$c.log" | sed "s/^/  $c: /"
