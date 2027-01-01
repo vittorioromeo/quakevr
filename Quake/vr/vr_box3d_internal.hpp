@@ -113,7 +113,7 @@ struct Box3dScratch
     za::Vector<glm::vec3>     corners;       // a body's shapes' corners (floorDepth)
     za::Vector<int>           untried;       // the props to wake (wakeUntried)
     za::Vector<b3BodyId>      sleepers;      // the bodies to wake (wakeAround)
-    za::Vector<b3ContactData> moverContacts; // a brush entity's touching contacts (setMoverType)
+    za::Vector<b3ContactData> moverContacts; // a brush entity's touching contacts (setMoverType, noteBrushTouches)
     za::Vector<za::U8>        carried;       // by edict: carried by a player (syncEntities)
     za::Vector<b3ContactData> pushContacts;  // a pushed prop's touching contacts, all of them (limitPushes)
     za::Vector<glm::vec4> palmPatch; // a hand's palm, points on its skin (handFit: a limb taken; in the world, w: -radius)
@@ -539,6 +539,7 @@ struct RagdollBodies
     // Each part's squeeze between a brush entity and the level (vr_box3d_crush.cpp): s it has held so far; negative,
     // its crush handed to the QC, s left before it counts again.
     za::Array<float, ragdoll::maxBones> crushFor{};
+    za::U32 brushTouched{0}; // its parts (bits) a brush of World::brushesMoved touches (noteCrushes: this tick's)
     // Its body in a player's way (vr_box3d_ragbody.cpp): fitted to its rig once, placed as of World::steps `bodyStep`.
     qvr::ragbody::Fit   bodyFit{};
     qvr::ragbody::Shape bodyShape{};
@@ -840,6 +841,9 @@ struct World
     // The props touching a brush entity whose body changed type this frame (prop, mover): Box3D makes their contacts
     // again, which is no new touch (touches).
     za::Vector<za::Pair<int, int>> stillTouching;
+    // The brush entities whose bodies may have a speed in this frame's step (by edict; syncEntities): every other one's
+    // is still, so no squeeze begins on it (noteCrushes).
+    za::Vector<int>    brushesMoved;
     za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
     za::Vector<Shock>  falls;  // knocked-down monsters' ragdolls hitting the level this frame (the hardest, vertically)
     za::Vector<Impact> ragImpacts; // ragdolls' parts striking the level this frame (the hardest each: callRagImpacts)

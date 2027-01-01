@@ -36,6 +36,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_ragdoll.hpp"
 #include "vr_region_shared.h"
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
@@ -57,6 +58,7 @@ struct CrushSide
     float     depth{0.f};   // units sunk into the part (0: only touching, or speculative)
     float     closing{0.f}; // units/s: its brush's speed into the part (the world: 0)
     int       num{0};       // its edict (0 the world)
+    bool      brush{false}; // a brush entity's
 };
 
 // The squeeze of a part now (crushed): the two sides' depths and closing speed, the brush's side's point and push.
@@ -113,6 +115,7 @@ struct Squeeze
             s.num              = numOf(other);
             if (cat & catMover)
             {
+                s.brush           = true;
                 const b3BodyId mb = b3Shape_GetBody(other);
                 if (b3Body_GetType(mb) != b3_staticBody)
                 {
@@ -141,12 +144,8 @@ struct Squeeze
         const CrushSide& a = sides[static_cast<za::SizeT>(i)];
         for (int j = i + 1; j < n; j++)
         {
-            const CrushSide& b     = sides[static_cast<za::SizeT>(j)];
-            const bool       brush = (a.num > 0 && a.num < static_cast<int>(world->slots.size()) &&
-                                      world->slots[a.num].kind == Kind::Mover) ||
-                                     (b.num > 0 && b.num < static_cast<int>(world->slots.size()) &&
-                                      world->slots[b.num].kind == Kind::Mover);
-            if (!brush || glm::dot(a.n, b.n) > -crushOppose)
+            const CrushSide& b = sides[static_cast<za::SizeT>(j)];
+            if ((!a.brush && !b.brush) || glm::dot(a.n, b.n) > -crushOppose)
             {
                 continue;
             }
@@ -156,9 +155,7 @@ struct Squeeze
             {
                 continue;
             }
-            const bool       aBrush = a.num > 0 && a.num < static_cast<int>(world->slots.size()) &&
-                                      world->slots[a.num].kind == Kind::Mover;
-            const CrushSide& pusher = (a.closing > b.closing || (a.closing == b.closing && aBrush)) ? a : b;
+            const CrushSide& pusher = (a.closing > b.closing || (a.closing == b.closing && a.brush)) ? a : b;
             best.on                 = true;
             best.depth              = depth;
             best.closing            = closing;
@@ -258,6 +255,48 @@ constexpr int                 crushesMost = 32;
 za::Array<Crush, crushesMost> crushes{};      // seat-shared: server-side (the Box3D step), no seat's
 int                           crushCount = 0; // seat-shared: server-side (the Box3D step), no seat's
 
+// The ragdolls' parts that the brushes which moved this frame touch (RagdollBodies::brushTouched). A squeeze begins
+// only on one of them: it needs a brush going into the part at crushClosing at least.
+void noteBrushTouches()
+{
+    for (RagdollBodies& r : world->ragdolls)
+    {
+        r.brushTouched = 0u;
+    }
+    za::Vector<b3ContactData>& contacts = scratch.moverContacts;
+    for (const int num : world->brushesMoved)
+    {
+        const b3BodyId brush = world->slots[static_cast<za::SizeT>(num)].body;
+        if (B3_IS_NULL(brush) || !b3Body_IsValid(brush))
+        {
+            continue;
+        }
+        // (every contact of it: a part left out would never be crushed)
+        contacts.resize(static_cast<za::SizeT>(b3Body_GetContactCapacity(brush)));
+        const int count = b3Body_GetContactData(brush, contacts.data(), static_cast<int>(contacts.size()));
+        for (int i = 0; i < count; i++)
+        {
+            const b3ContactData& c     = contacts[static_cast<za::SizeT>(i)];
+            const b3ShapeId      other = B3_ID_EQUALS(b3Shape_GetBody(c.shapeIdA), brush) ? c.shapeIdB : c.shapeIdA;
+            const int            n     = numOf(other);
+            if (n <= 0 || n >= static_cast<int>(world->slots.size()) || world->slots[n].ragdoll < 0)
+            {
+                continue;
+            }
+            RagdollBodies& r    = world->ragdolls[static_cast<za::SizeT>(world->slots[n].ragdoll)];
+            const b3BodyId part = b3Shape_GetBody(other);
+            for (int b = 0; b < r.count; b++)
+            {
+                if (B3_ID_EQUALS(r.body[static_cast<za::SizeT>(b)], part))
+                {
+                    r.brushTouched |= 1u << b;
+                    break;
+                }
+            }
+        }
+    }
+}
+
 void addCrush(const Crush& c)
 {
     for (int i = 0; i < crushCount; i++)
@@ -285,14 +324,21 @@ void noteCrushes(float dt)
     const float needDepth  = za::max(vr_ragdoll_crush_depth.value, 0.1f);
     const float needTime   = za::max(vr_ragdoll_crush_time.value, 0.f);
     const float wholeShare = vr_ragdoll_crush_whole.value > 0.f ? vr_ragdoll_crush_whole.value : 2.f;
+    noteBrushTouches();
     for (RagdollBodies& r : world->ragdolls)
     {
         if (r.num <= 0 || !r.rig)
         {
             continue;
         }
-        float                               mass = 0.f, crushedMass = 0.f;
-        bool                                trunk = false;
+        // (a part squeezed or rearming goes on whatever touches it)
+        if (r.brushTouched == 0u &&
+            !za::anyOf(r.crushFor.begin(), r.crushFor.begin() + r.count, [](float held) { return held != 0.f; }))
+        {
+            continue;
+        }
+        float                               crushedMass = 0.f;
+        bool                                trunk       = false;
         za::Array<Crush, ragdoll::maxBones> parts;
         int                                 partCount = 0;
         for (int b = 0; b < r.count; b++)
@@ -303,14 +349,16 @@ void noteCrushes(float dt)
                 held = 0.f;
                 continue;
             }
-            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
-            const float    m    = b3Body_GetMass(body);
-            mass += m;
             if (held < 0.f)
             {
                 held = za::min(held + dt, 0.f); // (rearming after a crush handed on)
                 continue;
             }
+            if (held == 0.f && !(r.brushTouched & (1u << b)))
+            {
+                continue;
+            }
+            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
             if (!b3Body_IsAwake(body)) // (a brush moving into it wakes it)
             {
                 if (held > 0.f && vr_debug_ragdoll.value >= 2.f)
@@ -358,7 +406,7 @@ void noteCrushes(float dt)
                 continue;
             }
             held = crushRearm;
-            crushedMass += m;
+            crushedMass += b3Body_GetMass(body);
             if (trunkCore(*r.rig, b))
             {
                 trunk = true;
@@ -374,6 +422,14 @@ void noteCrushes(float dt)
         if (partCount == 0)
         {
             continue;
+        }
+        float mass = 0.f;
+        for (int b = 0; b < r.count; b++)
+        {
+            if (!partCut(r, b))
+            {
+                mass += b3Body_GetMass(r.body[static_cast<za::SizeT>(b)]);
+            }
         }
         if (trunk || (mass > 0.f && crushedMass >= wholeShare * mass))
         {

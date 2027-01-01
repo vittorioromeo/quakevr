@@ -1347,6 +1347,10 @@ void follow(edict_t* ent, Slot& s, float dt)
             b3Body_SetTransform(s.body, world->toM(from), rot);
         }
         b3Body_SetTargetTransform(s.body, b3WorldTransform{world->toM(origin), rot}, dt, true);
+        if (s.kind == Kind::Mover)
+        {
+            world->brushesMoved.pushBack(NUM_FOR_EDICT(ent));
+        }
     }
     s.origin = origin;
     s.angles = angles;
@@ -1750,6 +1754,7 @@ void syncEntities(float dt)
     int          newProps   = 0;
     bool         propsWait  = false; // (some left for the next frame)
     world->syncingEntities  = true;
+    world->brushesMoved.clear();
     // questopt5-19: the next edict's fields this visit reads asked for ahead (the edicts are pages apart: each visit's
     // reads missed the caches one after another; a hint only, the order and the results as before). sv_perf_off 32768: none.
     const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32768);
@@ -1792,6 +1797,10 @@ void syncEntities(float dt)
                 QVR_CARVE_PERF(Body); // (carvefast5: a group made again by a carve: its body updated in place)
                 if (updateMoverBody(ent, num, s))
                 {
+                    if (b3Body_GetType(s.body) != b3_staticBody)
+                    {
+                        world->brushesMoved.pushBack(num); // (its body keeps the last frame's speed)
+                    }
                     continue;
                 }
             }
