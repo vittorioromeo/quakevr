@@ -92,7 +92,8 @@ float VR_Run_Respawn ()
 float VR_Run_MonsterSpawning (Ent self)
 {
 	QCPP_FN (VR_Run_MonsterSpawning);
-	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
+	// (one that won't be there stays the map's: its spawn function removes it, as another kind's would, or wouldn't)
+	if (qc::VR_GameUtil_InTutorialMap () != 0.0f || qc::VR_SF_NotInThisGame (self))
 	{
 		return 0.0f;
 	}

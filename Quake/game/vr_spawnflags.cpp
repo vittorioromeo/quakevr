@@ -106,35 +106,24 @@ float VR_SF_Bit (float r, float m)
 	return 0.0f;
 }
 
+// An entity of the map that isn't in this game: for co-op only, in a single-player one, or the other way round.
+bool VR_SF_NotInThisGame (Ent e)
+{
+	QCPP_VM ();
+	const float flag = qc::VR_SF_Bit (qc::VR_Ruleset (), G->coop ? qk::VR_SF_NOT_COOP : qk::VR_SF_COOP_ONLY);
+	return ((int)e->spawnflags & (int)flag) != 0;
+}
+
 // vr_spawnflags.qc:77
 float VR_SF_SpawnInhibited (Ent self)
 {
 	QCPP_FN (VR_SF_SpawnInhibited);
-	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	// (MG3's campaign only)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
-	float r = qc::VR_Ruleset ();
-	bool t0 = !G->coop;
-	if (t0)
-	{
-		t1 = self->spawnflags;
-		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, qk::VR_SF_COOP_ONLY));
-	}
-	t0 = t0 && t1;
-	if (!t0)
-	{
-		t1 = G->coop != 0.0f;
-		if (QI (t1))
-		{
-			t1 = self->spawnflags;
-			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, qk::VR_SF_NOT_COOP));
-		}
-		t1 = G->coop && t1;
-	}
-	if (t0 || t1)
+	if (qc::VR_SF_NotInThisGame (self))
 	{
 		bi::remove (self);
 		return 1.0f;

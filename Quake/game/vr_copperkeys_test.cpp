@@ -20,6 +20,7 @@
 //      trigger (d1m2), or kept away by one (udob6); (e1m1) none of it in another map.
 //   42 Dwell's keys (worldspawn `worldtype` 3 to 5: d1m4, d2m4, d2m6): each in its model, and no locked door silent.
 //   43 (d1m5, loaded again with Enemy Count) the copies of its monsters fire no target.
+//   44 (d1m1, d1m5, each loaded again with Randomized Enemies) the level's count, without the monsters for co-op only.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -29,6 +30,7 @@
 #include "decls/combat.h"
 #include "decls/copper_cu.h"
 #include "decls/items.h"
+#include "decls/vr_run.h"
 #include "decls/vr_util.h"
 #include "gview/vr_copperkeys_test.h"
 #include "game_fields.h"
@@ -1568,6 +1570,45 @@ void copiesStep (Ent)
 	finish ();
 }
 
+// ---- 44: with monsters for co-op only among them, the level's count is of those that are there, whatever Randomized
+// Enemies makes of them
+
+struct Total
+{
+	const char* map;
+	float monsters; // (in the map's own text: Normal, one player, a spawner's with its `count`)
+	const char* again;
+};
+constexpr Total totals[] = {{"d1m1", 89.0f, "vr_run_enemyrandom 1\nmap d1m1\n"},
+                            {"d1m5", 120.0f, "vr_run_enemyrandom 1\nmap d1m5\n"}};
+
+void totalsStep (Ent)
+{
+	QG_VIEW& g = globals ();
+	const bool swapped = ck.step == 2;
+	for (const Total& t : totals)
+	{
+		if (g.mapname != Str::engine (t.map))
+			continue;
+		checkText (g.total_monsters == t.monsters,
+		           "%s%s: %g monsters to kill (%g)",
+		           t.map,
+		           swapped ? " with Randomized Enemies" : "",
+		           g.total_monsters,
+		           t.monsters);
+		check (qc::VR_Run_EnemiesCheck (0.0f, swapped ? 1.0f : 0.0f) != 0.0f, "... as many as are there");
+		if (!swapped)
+		{
+			bi::localcmd (Str::engine (t.again));
+			ck.left = 1;
+			next (10.0f);
+			return;
+		}
+	}
+	bi::localcmd (Str::engine ("vr_run_enemyrandom 0\n"));
+	finish ();
+}
+
 struct Scene
 {
 	const char* map;
@@ -1626,6 +1667,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 		ck.map = dwellKeysStep;
 	if (ck.scene == 43)
 		ck.map = copiesStep;
+	if (ck.scene == 44)
+		ck.map = totalsStep;
 	next (0.0f);
 }
 

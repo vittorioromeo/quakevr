@@ -1645,6 +1645,7 @@ void ED_LoadFromFile (const char *data)
 	int		inhibit = 0;
 	// QVR BEGIN: Enemy Count's copies to spawn after the map
 	int		copies, k;
+	qboolean	swapped; // QVR: this entity isn't of the map's class
 	string_t	mapclass;
 	edcopy_t	*pending = NULL; // QVR: Enemy Count's copies to spawn after the map
 	int		npending = 0, maxpending = 0;
@@ -1799,6 +1800,7 @@ void ED_LoadFromFile (const char *data)
 		}
 
 		// QVR BEGIN: the start-up trace notes a slow spawn function (startupfast)
+		swapped = ent->v.classname != mapclass;
 		{
 			double spawnstart = Sys_DoubleTime (); // QVR: the start-up trace notes a slow spawn function (startupfast)
 			ED_CallSpawn (ent, func); // QVR: was SV_ReserveSignonSpace and the spawn function's run (ED_CallSpawn: its hooks)
@@ -1809,14 +1811,16 @@ void ED_LoadFromFile (const char *data)
 
 		// QVR BEGIN: a swapped-in kind whose spawn function removed it (its data short of what its probe said: AD's kinds set
 		// their model later, so a missing model is no sign) is refused on this map (QC VR_Run_KindRefused: the monster count as before it) and the
-		// monster's keys spawn again, swapped without that kind (or as the map's own): a counted monster never goes
-		for (k = 0; k < 4 && ent->v.classname != mapclass && ent->free; k++)
+		// monster's keys spawn again, swapped without that kind (or as the map's own): a counted monster never goes. (Asked
+		// before the spawn: a removed entity has no class. The map's own may remove itself, and then isn't there.)
+		for (k = 0; k < 4 && swapped && ent->free; k++)
 		{
 			VR_Run_MonsterRefused (ent);
 			if (!ent->free)
 				ED_Free (ent);
 			ent = ED_Alloc ();
 			ED_ParseEdict (entkeys, ent);
+			mapclass = ent->v.classname; // (the same text, parsed again)
 			copies = k < 3 ? VR_Run_MonsterSpawning (ent) : 0; // (the last try: the map's own kind)
 			if (k == 3)
 				ent->v.classname = mapclass;
@@ -1831,6 +1835,7 @@ void ED_LoadFromFile (const char *data)
 				ED_Free (ent);
 				break;
 			}
+			swapped = ent->v.classname != mapclass;
 			ED_CallSpawn (ent, func);
 		}
 		if (ent->free)

@@ -705,7 +705,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
   dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
 - **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
-- **Tests**: `vr_pickup_test` 33 to 43, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
+- **Tests**: `vr_pickup_test` 33 to 44, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
 
 ## physbugs, 1: items, blades and boxes in the hands (agent/physbugs, 2027-01-01)
 
@@ -761,3 +761,14 @@ Section 2 of `BOX3D_REVIEW_2026-12-31.md`: every bug below was seen failing in a
 - **Tests**: `monster_frames_check.py` holds every `orig_mon_*.cpp` table against an owned id1's models and progs; `physbugs_tools_test.sh`; the verdict
   check sees each `vr_box3d_*` test; `vr_crush_test` uses limp grunts, and a piece squeezed out of the doors is another try; the directional parry (`vr_agrunt_test 78`) reads the
   knight's chop at 0.65 s, the same two pictures as before.
+
+## monstertotal: the level's monster count without the monsters for co-op only (agent/monstertotal, 2027-01-01)
+
+- **Player**: in single player, Dwell's d1m1 counts 89 monsters to kill (it said 8) and d1m5 120 (it said 0). With Randomized Enemies, monsters
+  placed for co-op only no longer turn up in a single-player game (41 in d1m1, 13 in d1m5). Any map with such monsters had this.
+- **Why**: a map's monster that removed itself for its co-op flag was taken for a kind Randomized Enemies had swapped in and the map refused, even
+  with that off: the count went back to an old one, and its spot was spawned four times more (`ED_LoadFromFile`, pr_edict.c). And some of the
+  swapped-in kinds don't ask for the co-op flags, so they stayed.
+- **Now**: whether it was swapped is asked before it spawns, and one that isn't in this game is never swapped (`VR_SF_NotInThisGame`,
+  vr_spawnflags.cpp, which `VR_SF_SpawnInhibited` and the spawners ask too).
+- **Test**: `vr_pickup_test` 44 (`copperkeys_test.sh` spawners), against the maps' own text.

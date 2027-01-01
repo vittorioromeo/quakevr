@@ -181,9 +181,7 @@ static void addToTotal (float more)
 void VR_SF_SpawnerKeys (Ent self)
 {
 	QCPP_FN (VR_SF_SpawnerKeys);
-	const int flags = (int)self->spawnflags;
-	if (!qc::CU_Rules () || G->deathmatch ||
-	    (flags & (int)(G->coop ? qk::cu_SPAWN_NOTCOOP : qk::cu_SPAWN_COOPONLY)) != 0) // (it won't be there)
+	if (!qc::CU_Rules () || G->deathmatch || qc::VR_SF_NotInThisGame (self))
 	{
 		return;
 	}

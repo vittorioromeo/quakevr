@@ -285,7 +285,7 @@ void VR_ItemRespawnTest_Start (game::Ent);
 void VR_ItemRespawnTest_Frame ();
 // (vr_physbugs_items_test.cpp; C++ only, no table line)
 void VR_PhysbugsItemsTest_Frame ();
-// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 43; the last two C++ only, no table line)
+// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 44; the last two C++ only, no table line)
 void VR_CK_Count (game::Ent self);
 void VR_CopperKeysTest_Start (game::Ent, float);
 void VR_CopperKeysTest_Frame ();
@@ -2830,6 +2830,7 @@ void VR_SF_MonsterAppear (game::Ent self);
 void VR_SF_SpawnerKeys (game::Ent self);
 void VR_SF_SpawnerUse (game::Ent self);
 void VR_SF_SpawnerGone (game::Ent monster); // (C++ only, no table line)
+bool VR_SF_NotInThisGame (game::Ent); // (C++ only, no table line)
 float VR_CU_Players (); // (C++ only, no table line)
 // (vr_copper_bridge.cpp: Copper's rules for our items; the two uses have table lines, the others are C++ only)
 void VR_CU_ItemAppear (game::Ent self);
