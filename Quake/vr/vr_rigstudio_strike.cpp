@@ -1137,7 +1137,6 @@ void strikeTimelineUi()
         "where a Pose Keys drag puts it). Drag on the bar to scrub; drag a strike's key (a diamond: the "
         "in-betweens blue) to retime it. Let Go: the subject no longer held in the act "
         "(outside the Pose Keys tool). The subject must be of this kind and class (Follow the Subject).");
-#ifndef QVR_NO_TESTS // (vr_agrunt_test: the tests' builds only)
     if (st.pdPose == agpose::Bayonet)
     {
         // (thrusttune: the thrust in the world, looping at a dummy side on; Debug > Tests' Bayonet Thrust Loop)
@@ -1157,7 +1156,6 @@ void strikeTimelineUi()
             "the studio again to edit while it loops (with Hold Still off). Here, Loop and Speed above play the "
             "held subject's thrust over and over, slowed.");
     }
-#endif
     if (st.subject > 0 && (st.subjKind != st.pdKind || st.subjClass != st.pdClass))
     {
         ImGui::TextDisabled("Timeline: the subject holds another kind or class");
