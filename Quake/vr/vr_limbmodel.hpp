@@ -5,7 +5,8 @@
 // <bone> takes off (ragdoll::limbBones: the bone and every bone on it), in the ragdoll rig's rest pose (the .mdl's
 // first frame), centred on ragdoll::limbMiddle; each cut (its own, and where a part of it went before) capped in blood:
 // each triangle that crossed the cut with two corners on the limb gives a cap triangle from those two to that cap's
-// middle, its texels a strip of blood reds appended under each skin. Flags EF_GIB (a blood trail; a zombie's
+// middle, its texels a square of blood reds (one for each joint) appended under each skin. All limb models of a monster
+// draw with one set of textures: "<monster model>#limbs"'s (wholeSuffix). Flags EF_GIB (a blood trail; a zombie's
 // EF_ZOMGIB). One pose; a jointed limb's as many frames of it as it has bones: the entity's .frame says which bone is
 // at its origin (vr_box3d_limb.cpp).
 
@@ -22,6 +23,10 @@ namespace qvr::limbmodel
 {
 
 inline constexpr const char* suffix = "#limb";
+
+// "<base>#limbs": the whole monster with the flesh of every joint's cut under its skins, never drawn nor precached: the
+// owner of the textures that the monster's limb models draw with (VR_SharedSkinsSource loads it with the first of them).
+inline constexpr const char* wholeSuffix = "#limbs";
 
 // "<base>#limb<bone>" into `out` ("<base>#limb<bone>m<bones>" when `bones`, bits, is not all a cut at <bone> takes: a
 // limb whose own end was cut off before, the hand gone from the forearm); false if it doesn't fit.

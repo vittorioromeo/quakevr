@@ -300,8 +300,8 @@ static void UploadSprite (qmodel_t *loadmodel, mspriteframe_t *pspriteframe, int
 // QVR BEGIN: Mod_SharedSkins (startupfast2)
 /*
 =================
-Mod_SharedSkins -- QVR: the loaded model whose skins are the loading one's, byte for byte (VR_SharedSkinsSource: an
-armed humanoid's plate, made from vragarmor.mdl's file), when its skins match in number, size and kind: its textures
+Mod_SharedSkins -- QVR: the loaded model whose skins are the loading one's (VR_SharedSkinsSource: an armed humanoid's
+plate, made from vragarmor.mdl's file; a monster's cut limb), when its skins match in number, size and kind: its textures
 (and their normal maps) serve instead of uploading the same ones again; else NULL. The textures stay its own: freed
 with it (Mod_ReloadAliasModel reloads the models sharing them).
 =================

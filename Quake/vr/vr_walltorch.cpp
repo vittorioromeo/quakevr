@@ -32,6 +32,7 @@
 // docs/vr-port/archive/ROUND21.md, "Wall torches you can take").
 
 #include "vr_agarmor.hpp"
+#include "vr_limbmodel.hpp"
 #include "vr_adguns.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_walltorch.hpp"
@@ -69,6 +70,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "vr_api_core.h"
 #include "vr_api_fs.h"
 #include "vr_model_file.h"
@@ -475,6 +477,12 @@ extern "C" const char* VR_ModelSkinName(const char* name)
 
 extern "C" qmodel_t* VR_SharedSkinsSource(const char* name)
 {
+    // (a monster's cut limb, "<base>#limb3": "<base>#limbs"'s, vr_limbmodel.hpp)
+    const char* limb = ZA_STRSTR(name, limbmodel::suffix);
+    if (limb && ZA_STRCMP(limb, limbmodel::wholeSuffix) != 0)
+    {
+        return Mod_ForName(va("%.*s%s", static_cast<int>(limb - name), name, limbmodel::wholeSuffix), false);
+    }
     return agarmor::skinSource(name); // (an armed humanoid's plate: vragarmor.mdl's skins, vr_agarmor.cpp)
 }
 

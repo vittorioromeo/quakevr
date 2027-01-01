@@ -3543,7 +3543,7 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer, qmodel_t *skinSourc
 	pskintype = (daliasskintype_t *)&pinmodel[1];
 	if (pheader->numskins < 1 || pheader->numskins > MAX_SKINS) // QVR: before walking the skin records
 		Sys_Error ("Mod_LoadAliasModel: Invalid # of skins: %d", pheader->numskins); // QVR
-	if (view) // QVR: edge masks are only used by uploads
+	if (view && !skinSource) // QVR: edge masks are only used by uploads (a sharer's textures: its source's own)
 	{ // QVR BEGIN: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
 		const byte *p = (const byte *) pskintype;
 		int		mark = Hunk_LowMark (), *st, *tr, sz = pheader->skinwidth * pheader->skinheight;

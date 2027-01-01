@@ -24,6 +24,8 @@
 #include "vr_mdlbuild.hpp"
 #include "vr_geom.hpp"
 #include "vr_edictindex.hpp"
+#include "vr_strings.hpp"
+#include "host.h"
 #include "vr_bytes.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_box3d.hpp"
@@ -78,9 +80,11 @@ za::Vector<za::UniquePtr<KeptName>> keptNames;
     }
     return nullptr;
 }
-constexpr int stripRows     = 32;  // the flesh strip under each skin (texels): its left squares the caps'
-constexpr int minStripRows  = 8;   // (less room under a tall skin: as many rows as fit, at least these)
+constexpr int capSquare     = 32;  // the flesh under each skin: a square (texels a side) for each joint's cap
+constexpr int minCapSquare  = 8;   // (less room under a tall skin: as large as fits, at least this)
 constexpr int maxSkinHeight = 480; // Mod_LoadAliasModel's MAX_LBM_HEIGHT
+constexpr int wholeBody     = -1;  // the bone of "<base>#limbs"
+constexpr int noBone        = -2;
 constexpr float capTexelsPerUnit = 2.5f; // the cap's flesh as fine as the body stump's (StumpFlesh in shaders/alias/functions.glsl)
 
 // The cut's flesh (the same recipe as the body stump's, StumpFlesh in shaders/alias/functions.glsl: keep them alike),
@@ -232,11 +236,12 @@ void limbmodelPutf(za::Vector<byte>& out, float v)
         return false;
     }
     const char* digits = at + ZA_STRLEN(suffix);
-    if (*digits < '0' || *digits > '9')
+    const bool  whole  = !ZA_STRCMP(at, wholeSuffix);
+    if (!whole && (*digits < '0' || *digits > '9'))
     {
         return false;
     }
-    bone                = atoi(digits);
+    bone                = whole ? wholeBody : atoi(digits);
     const char* m       = ZA_STRCHR(digits, 'm');
     bones               = m ? static_cast<za::U32>(strtoul(m + 1, nullptr, 10)) : 0u;
     const za::SizeT len = static_cast<za::SizeT>(at - name);
@@ -259,6 +264,48 @@ void limbmodelPutf(za::Vector<byte>& out, float v)
     return ragdoll::rigFor(src);
 }
 
+// The flesh under each skin of a monster's limb models: a square for each joint that can be cut, in the joints' order.
+// The same in every limb model of the monster: they draw with one set of textures (wholeSuffix).
+struct Flesh
+{
+    int side{0}; // a square's (texels; 0: no room, no flesh)
+    int perRow{0};
+    int rows{0}; // texels
+
+    Flesh(const ragdoll::Rig& rig, int skinW, int skinH)
+    {
+        // (the largest whose rows all fit under the skin)
+        for (int fits = za::min(za::min(capSquare, maxSkinHeight - skinH), skinW); fits >= minCapSquare; fits--)
+        {
+            const int across = skinW / fits;
+            const int under  = (squareOf(rig, rig.numBones) + across - 1) / across * fits;
+            if (skinH + under <= maxSkinHeight)
+            {
+                side   = fits;
+                perRow = across;
+                rows   = under;
+                return;
+            }
+        }
+    }
+
+    [[nodiscard]] static int squareOf(const ragdoll::Rig& rig, int joint)
+    {
+        int n = 0;
+        for (int b = 0; b < joint; b++)
+        {
+            n += ragdoll::limbJoint(rig, b) ? 1 : 0;
+        }
+        return n;
+    }
+
+    // Texels to a unit on a cap that reaches `reach` units from its middle.
+    [[nodiscard]] float scale(float reach) const
+    {
+        return za::min(capTexelsPerUnit, (static_cast<float>(side) * 0.5f - 1.f) / reach);
+    }
+};
+
 struct Built
 {
     za::Vector<byte> file;
@@ -267,7 +314,8 @@ struct Built
     za::Vector<int>  source; // each vertex's on the monster's model (-1: the root end's cap's middle)
 };
 
-// The limb model of `bone` of `rig`'s .mdl (its file `src`, `srcSize` bytes) into `out`. False: it can't be.
+// The limb model of `bone` of `rig`'s .mdl (its file `src`, `srcSize` bytes) into `out` (wholeBody: every triangle and
+// the cap of every joint's cut: the skins' normal maps are made within what the triangles cover). False: it can't be.
 [[nodiscard]] bool build(const ragdoll::Rig& rig,
                          int                 bone,
                          za::U32             only,
@@ -345,11 +393,12 @@ struct Built
         return false;
     }
 
-    const za::U32 taken  = ragdoll::limbBones(rig, bone);
-    const za::U32 bones  = taken & (only ? only : ~0u);
-    const auto    onLimb = [&](int v)
+    const bool    whole   = bone == wholeBody;
+    const za::U32 taken   = whole ? ~0u : ragdoll::limbBones(rig, bone);
+    const za::U32 bones   = taken & (only ? only : ~0u);
+    const auto    onBones = [&](int v, za::U32 which)
     {
-        return v >= 0 && v < numVerts && (bones & (1u << rig.vertBone[static_cast<za::SizeT>(v)])) != 0 &&
+        return v >= 0 && v < numVerts && (which & (1u << rig.vertBone[static_cast<za::SizeT>(v)])) != 0 &&
                !isLeftOff(rig, v);
     };
     const auto posOf = [&](int v)
@@ -390,9 +439,49 @@ struct Built
         za::Vector<int> verts; // its corners (output indices), then its middle
         glm::vec3       sum{0.f};
         int             mid{-1};
-        float           texels{1.f}; // its radius on the strip (texels): its rim, for the bone in its middle
+        float           texels{1.f}; // its radius on its square (texels): its rim, for the bone in its middle
     };
     za::Vector<Cap> caps;
+
+    // A triangle crossing the cut of what is on the bones `which`, two of its corners on them: into that end's cap.
+    const auto addToCap = [&](const int (&v)[3], za::U32 which, int cutAt)
+    {
+        // The corner off the limb last, the winding kept: the cap triangle has the cap's middle in its place.
+        int r = 0;
+        while (onBones(v[(r + 2) % 3], which))
+        {
+            r++;
+        }
+        const int joint = whole ? cutAt : endOf(v[(r + 2) % 3]);
+        za::SizeT e     = 0;
+        while (e < caps.size() && caps[e].joint != joint)
+        {
+            e++;
+        }
+        if (e == caps.size())
+        {
+            Cap& made  = caps.emplaceBack();
+            made.joint = joint;
+            made.index.resize(static_cast<za::SizeT>(numVerts), -1);
+        }
+        Cap& cap = caps[e];
+        for (int c = 0; c < 2; c++)
+        {
+            const int ov = v[(r + c) % 3];
+            int&      k  = cap.index[static_cast<za::SizeT>(ov)];
+            if (k < 0)
+            {
+                OutVert cv;
+                cv.p      = posOf(ov);
+                cv.source = ov;
+                k         = static_cast<int>(verts.size());
+                verts.pushBack(cv);
+                cap.verts.pushBack(k);
+                cap.sum += cv.p;
+            }
+            cap.tris.pushBack(k);
+        }
+    };
     for (int t = 0; t < numTris; t++)
     {
         const za::SizeT o     = trisAt + static_cast<za::SizeT>(t) * 16;
@@ -407,9 +496,17 @@ struct Built
                 why = "bad triangle";
                 return false;
             }
-            on += onLimb(v[c]) ? 1 : 0;
+            on += onBones(v[c], bones) ? 1 : 0;
         }
-        if (on == 3)
+        for (int joint = 0; whole && joint < rig.numBones; joint++)
+        {
+            const za::U32 limb = ragdoll::limbJoint(rig, joint) ? ragdoll::limbBones(rig, joint) : 0u;
+            if (onBones(v[0], limb) + onBones(v[1], limb) + onBones(v[2], limb) == 2)
+            {
+                addToCap(v, limb, joint);
+            }
+        }
+        if (whole || on == 3)
         {
             tris.pushBack(front);
             for (int c = 0; c < 3; c++)
@@ -432,41 +529,7 @@ struct Built
         }
         else if (on == 2)
         {
-            // The corner off the limb last, the winding kept: the cap triangle has the cap's middle in its place.
-            int r = 0;
-            while (onLimb(v[(r + 2) % 3]))
-            {
-                r++;
-            }
-            const int joint = endOf(v[(r + 2) % 3]);
-            za::SizeT e     = 0;
-            while (e < caps.size() && caps[e].joint != joint)
-            {
-                e++;
-            }
-            if (e == caps.size())
-            {
-                Cap& made  = caps.emplaceBack();
-                made.joint = joint;
-                made.index.resize(static_cast<za::SizeT>(numVerts), -1);
-            }
-            Cap& cap = caps[e];
-            for (int c = 0; c < 2; c++)
-            {
-                const int ov = v[(r + c) % 3];
-                int&      k  = cap.index[static_cast<za::SizeT>(ov)];
-                if (k < 0)
-                {
-                    OutVert cv;
-                    cv.p      = posOf(ov);
-                    cv.source = ov;
-                    k         = static_cast<int>(verts.size());
-                    verts.pushBack(cv);
-                    cap.verts.pushBack(k);
-                    cap.sum += cv.p;
-                }
-                cap.tris.pushBack(k);
-            }
+            addToCap(v, bones, bone);
         }
     }
     if (tris.empty())
@@ -474,21 +537,20 @@ struct Built
         why = "no triangle of its own";
         return false;
     }
-    const int  rows  = za::min(za::min(stripRows, maxSkinHeight - skinH), skinW);
-    const bool strip = rows >= minStripRows;
-    const int squares = skinW / za::max(rows, 1); // the strip's, side by side from its left: a cap each (the last shared)
-    for (za::SizeT e = 0; e < caps.size(); e++)
+    const Flesh flesh{rig, skinW, skinH};
+    const bool  strip = flesh.side > 0;
+    for (Cap& cap : caps)
     {
-        Cap&                 cap    = caps[e];
-        const ragdoll::Bone& root   = rig.bones[bone];
+        const int            from   = whole ? cap.joint : bone; // the joint of the cut
+        const ragdoll::Bone& root   = rig.bones[from];
         const ragdoll::Bone& capped = rig.bones[cap.joint];
-        const glm::vec3 axis = cap.joint == bone ? root.pivot - root.end : capped.pivot - rig.bones[capped.parent].pivot;
+        const glm::vec3 axis = cap.joint == from ? root.pivot - root.end : capped.pivot - rig.bones[capped.parent].pivot;
         const glm::vec3 capOut    = glm::length(axis) > 1e-3f ? glm::normalize(axis) : glm::vec3{0.f, 0.f, -1.f};
         const byte      capNormal = qvr::mdlbuild::nearestNormal(capOut);
         OutVert         m;
         m.p     = cap.sum / static_cast<float>(cap.verts.size());
         cap.mid = static_cast<int>(verts.size());
-        if (cap.joint != bone) // (it goes with the bone it closes: as that end's corner nearest it on that bone)
+        if (cap.joint != from) // (it goes with the bone it closes: as that end's corner nearest it on that bone)
         {
             float nearest = 1e30f;
             for (const int i : cap.verts)
@@ -504,8 +566,8 @@ struct Built
             }
         }
         verts.pushBack(m);
-        // The cap's texels: laid flat on its square of the strip (seen down the limb's axis), its middle the square's,
-        // as fine as the body stump's flesh (capTexelsPerUnit) unless it is wider than the square.
+        // The cap's texels: laid flat on its joint's square of the flesh (seen down the limb's axis), its middle the
+        // square's, as fine as the body stump's flesh (capTexelsPerUnit) unless it is wider than the square.
         cap.verts.pushBack(cap.mid);
         const glm::vec3 side = glm::normalize(glm::abs(capOut.z) < 0.9f ? glm::cross(capOut, glm::vec3{0.f, 0.f, 1.f})
                                                                         : glm::cross(capOut, glm::vec3{1.f, 0.f, 0.f}));
@@ -515,17 +577,19 @@ struct Built
         {
             reach = za::max(reach, glm::length(verts[static_cast<za::SizeT>(i)].p - m.p));
         }
-        const float half = static_cast<float>(rows) * 0.5f;
-        const float left = static_cast<float>(rows * za::min(static_cast<int>(e), squares - 1));
-        const float k    = strip ? za::min(capTexelsPerUnit, (half - 1.f) / reach) : 0.f;
-        cap.texels       = za::max(reach * k, 1.f);
+        const int   square = Flesh::squareOf(rig, cap.joint);
+        const float half   = static_cast<float>(flesh.side) * 0.5f;
+        const float left   = strip ? static_cast<float>(square % flesh.perRow * flesh.side) + half : 0.f;
+        const float top    = strip ? static_cast<float>(skinH + square / flesh.perRow * flesh.side) + half : 0.f;
+        const float k      = strip ? flesh.scale(reach) : 0.f;
+        cap.texels         = za::max(reach * k, 1.f);
         for (const int i : cap.verts)
         {
             OutVert&        cv = verts[static_cast<za::SizeT>(i)];
             const glm::vec3 d  = cv.p - m.p;
             cv.onseam          = 0;
-            cv.s               = strip ? static_cast<int>(za::lround(left + half + glm::dot(d, side) * k)) : skinW / 2;
-            cv.t               = strip ? skinH + static_cast<int>(za::lround(half + glm::dot(d, up) * k)) : skinH / 2;
+            cv.s               = strip ? static_cast<int>(za::lround(left + glm::dot(d, side) * k)) : skinW / 2;
+            cv.t               = strip ? static_cast<int>(za::lround(top + glm::dot(d, up) * k)) : skinH / 2;
             cv.normal          = capNormal;
         }
     }
@@ -546,10 +610,10 @@ struct Built
     int frames = 0; // (one a bone: the same pose)
     for (int b = 0; b < rig.numBones; b++)
     {
-        frames += (bones & (1u << b)) && bone != rig.head ? 1 : 0;
+        frames += (bones & (1u << b)) && bone != rig.head && !whole ? 1 : 0;
     }
     frames                 = za::max(frames, 1);
-    const int         outH = skinH + (strip ? rows : 0);
+    const int         outH = skinH + flesh.rows;
     za::Vector<byte>& f    = out.file;
     f.clear();
     // A cut variant can wait on a worker for the rest of the map. Reserve its MDL once so a
@@ -585,52 +649,49 @@ struct Built
     limbmodelPut(f, zombie ? EF_ZOMGIB : EF_GIB);
     limbmodelPutf(f, qvr::bytes::lef32(src, 80));
 
-    // The skins, each with the strip under it: the cut's flesh (fleshColour), the bone in the middle of each cap's
-    // square, the palette's nearest to each colour (looked up once a colour).
-    za::Vector<byte> flesh;
+    // The skins, each with the flesh under it (fleshColour), the bone in the middle of each joint's square, the
+    // palette's nearest to each colour (looked up once a colour). A limb paints only its own caps' squares: what it
+    // draws is the whole body's (wholeSuffix), whose textures it uses.
+    za::Vector<byte> painted(static_cast<za::SizeT>(flesh.rows * skinW), byte{73});
     if (strip)
     {
         za::Vector<za::U32> seen;
         za::Vector<byte>    seenIndex;
-        flesh.reserve(static_cast<za::SizeT>(rows * skinW));
-        const float half = static_cast<float>(rows) * 0.5f;
-        for (int y = 0; y < rows; y++)
+        const float         half = static_cast<float>(flesh.side) * 0.5f;
+        for (const Cap& cap : caps)
         {
-            for (int x = 0; x < skinW; x++)
+            const int       square = Flesh::squareOf(rig, cap.joint);
+            const za::SizeT corner = static_cast<za::SizeT>(
+                (square / flesh.perRow * skinW + square % flesh.perRow) * flesh.side);
+            for (int y = 0; y < flesh.side; y++)
             {
-                const za::SizeT sq = static_cast<za::SizeT>(x / rows);
-                const float r = sq < caps.size()
-                                    ? glm::length(glm::vec2{static_cast<float>(x % rows) + 0.5f - half, y + 0.5f - half}) /
-                                          caps[sq].texels
-                                    : 2.f;
-                const glm::vec3 c   = fleshColour(glm::vec3{static_cast<float>(x),
-                                                            static_cast<float>(y),
-                                                            static_cast<float>(bone * 7 + 3)},
-                                                  r);
-                const za::U32   key = static_cast<za::U32>(c.x) | static_cast<za::U32>(c.y) << 8 |
-                                      static_cast<za::U32>(c.z) << 16;
-                za::SizeT       i   = 0;
-                while (i < seen.size() && seen[i] != key)
+                for (int x = 0; x < flesh.side; x++)
                 {
-                    i++;
+                    const float     fx = static_cast<float>(x), fy = static_cast<float>(y);
+                    const float     r   = glm::length(glm::vec2{fx + 0.5f - half, fy + 0.5f - half}) / cap.texels;
+                    const glm::vec3 c   = fleshColour(glm::vec3{fx, fy, static_cast<float>(cap.joint * 7 + 3)}, r);
+                    const za::U32   key = static_cast<za::U32>(c.x) | static_cast<za::U32>(c.y) << 8 |
+                                          static_cast<za::U32>(c.z) << 16;
+                    za::SizeT       i   = 0;
+                    while (i < seen.size() && seen[i] != key)
+                    {
+                        i++;
+                    }
+                    if (i == seen.size())
+                    {
+                        const float want[3] = {c.x, c.y, c.z};
+                        seen.pushBack(key);
+                        seenIndex.pushBack(nearestPalette(want));
+                    }
+                    painted[corner + static_cast<za::SizeT>(y * skinW + x)] = seenIndex[i];
                 }
-                if (i == seen.size())
-                {
-                    const float want[3] = {c.x, c.y, c.z};
-                    seen.pushBack(key);
-                    seenIndex.pushBack(nearestPalette(want));
-                }
-                flesh.pushBack(seenIndex[i]);
             }
         }
     }
     const auto image = [&](const byte* pixels)
     {
         f.emplaceBackRange(pixels, skinBytes);
-        if (strip)
-        {
-            f.emplaceBackRange(flesh.data(), static_cast<za::SizeT>(flesh.size()));
-        }
+        f.emplaceBackRange(painted.data(), painted.size());
     };
     at = limbmodelHeaderSize;
     for (int s = 0; s < numSkins; s++)
@@ -726,7 +787,7 @@ struct Built
         return false;
     }
     const ragdoll::Rig* rig = rigOf(base);
-    if (!rig || !ragdoll::limbJoint(*rig, bone))
+    if (!rig || (bone != wholeBody && !ragdoll::limbJoint(*rig, bone)))
     {
         why = "no rig, or not a limb";
         return false;
@@ -824,8 +885,9 @@ void newMap()
 
 bool name(const char* base, int bone, za::U32 bones, char* out, za::SizeT size)
 {
-    const int n = bones ? q_snprintf(out, size, "%s%s%dm%u", base, suffix, bone, bones)
-                        : q_snprintf(out, size, "%s%s%d", base, suffix, bone);
+    const int n = bone == wholeBody ? q_snprintf(out, size, "%s%s", base, wholeSuffix)
+                  : bones           ? q_snprintf(out, size, "%s%s%dm%u", base, suffix, bone, bones)
+                                    : q_snprintf(out, size, "%s%s%d", base, suffix, bone);
     return n > 0 && static_cast<za::SizeT>(n) < size;
 }
 
@@ -986,7 +1048,7 @@ bool pieceOf(const char* name, Piece& out)
 {
     char    base[MAX_QPATH];
     za::U32 only = 0;
-    if (!limbmodelParse(name, base, sizeof(base), out.bone, only))
+    if (!limbmodelParse(name, base, sizeof(base), out.bone, only) || out.bone == wholeBody)
     {
         return false;
     }
@@ -1262,7 +1324,7 @@ namespace
         Part p;
         if (!limbmodelParse(name, b, sizeof(b), p.bone, p.only))
         {
-            p.bone = -1;
+            p.bone = noBone;
         }
         parts.pushBack(p);
     }
@@ -1270,7 +1332,7 @@ namespace
     {
         Built       b;
         const char* why = "";
-        if (p.bone < 0 || !build(src->rig, p.bone, p.only, src->bytes, src->size, src->zombie, b, why))
+        if (p.bone == noBone || !build(src->rig, p.bone, p.only, src->bytes, src->size, src->zombie, b, why))
             b.file.clear();
         return b;
     };
@@ -1309,7 +1371,18 @@ void startKind(edict_t* ent, int index)
             kind.names.pushBack(name);
         }
     }
-    if (kind.names.empty() || !postBuild(kind, index, false))
+    if (kind.names.empty())
+    {
+        return;
+    }
+    char    base[MAX_QPATH];
+    int     bone = 0;
+    za::U32 only = 0;
+    if (!isDedicated && limbmodelParse(kind.names[0], base, sizeof(base), bone, only))
+    {
+        kind.names.pushBack(keptName(base, wholeBody, 0)); // (loaded with the first of them)
+    }
+    if (!postBuild(kind, index, false))
     {
         return;
     }
@@ -1446,7 +1519,7 @@ void spawnFrame()
     if (!late.ready.empty())
     {
         const char* name = late.ready.front().name;
-        if (!precached(name))
+        if (!precached(name) && !strings::endsWith(name, wholeSuffix)) // (the textures' owner: never precached)
         {
             VR_LatePrecacheModel(name); // (derivedFile takes its file)
         }
