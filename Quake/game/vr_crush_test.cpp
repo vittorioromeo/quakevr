@@ -11,6 +11,8 @@
 #include "game_ent.h"
 #include "game_test.h"
 
+#include <glm/common.hpp>
+
 #ifdef QVR_TESTS
 
 namespace
@@ -154,6 +156,27 @@ glm::vec3 VR_CST_Across (Ent g_, float j)
 	return glm::vec3 (0.0f, 1.0f, 0.0f);
 }
 
+// Where the double door shuts on joint `j`'s hand: 3 units past its middle, clear of the body it lies beside.
+static glm::vec3 VR_CST_PastHand (Ent g_, float j)
+{
+	const glm::vec3 hand = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	glm::vec3 along = hand - bi::ragdollpoint (g_, j, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	along = along * (glm::vec3 (1.0f, 1.0f, 0.0f) - qc::VR_CST_Across (g_, j));
+	return hand + (qbi::normalize (along) * 3.0f);
+}
+
+// Whether joint `j`'s hand is between the double door's two slabs.
+static bool VR_CST_HandInDoors (Ent g_, float j)
+{
+	const Ent a = qc::VR_CST_Mover (QS ("crush_pair_a"));
+	const Ent b = qc::VR_CST_Mover (QS ("crush_pair_b"));
+	const glm::vec3 lo = glm::min (E (a)->absmin, E (b)->absmin), hi = glm::max (E (a)->absmax, E (b)->absmax);
+	const glm::vec3 hand = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	qc::VR_Test_Print (
+	    Str (QI (bi::sprintf (QS ("crushtest: the hand at %v, the doors %v to %v\n"), hand, lo, hi).bits ())));
+	return hand.x > lo.x && hand.x < hi.x && hand.y > lo.y && hand.y < hi.y && hand.z < hi.z;
+}
+
 // vr_crush_test.qc:130
 float VR_CST_Forearm (Ent g_)
 {
@@ -171,8 +194,9 @@ float VR_CST_Forearm (Ent g_)
 			if (G->vr_cst_case == 6.0f)
 			{
 				glm::vec3 side = qc::VR_CST_Across (g_, j);
-				// (between the two slabs' inner faces as they start)
-				half = (side * 10.0f) + ((glm::vec3 (1.0f, 1.0f, 0.0f) - side) * 8.0f);
+				at = VR_CST_PastHand (g_, j);
+				// (to the two slabs' outer faces as they start: they are put there, onto whatever lies there)
+				half = (side * 26.0f) + ((glm::vec3 (1.0f, 1.0f, 0.0f) - side) * 8.0f);
 			}
 			at.z = 0.0f;
 			glm::vec3 v0 = (at - half) - glm::vec3 (0.0f, 0.0f, 2.0f);
@@ -194,6 +218,7 @@ void VR_CST_Finish ()
 {
 	QCPP_FN (VR_CST_Finish);
 	qc::VR_CST_ParkAll ();
+	bi::cvar_set (QS ("vr_ragdoll_active"), Str (QI (bi::ftos (G->vr_cst_active).bits ())));
 	G->vr_cst_state = 0.0f;
 	qc::VR_Test_Verdict ();
 }
@@ -252,6 +277,9 @@ void VR_CST_Begin (Ent, float xFirst, float xLast)
 		qc::VR_Test_Verdict ();
 		return;
 	}
+	// (limp bodies: a dying grunt staggers off his spot, off the lift's platform or against a wall, before the doors move)
+	G->vr_cst_active = qvr::vr_ragdoll_active.value;
+	bi::cvar_set (QS ("vr_ragdoll_active"), QS ("0"));
 	G->vr_cst_case = xFirst - 1.0f;
 	G->vr_cst_last = xLast;
 	qc::VR_CST_Next ();
@@ -265,10 +293,13 @@ void VR_CST_Again ()
 	qc::VR_Test_Print (Str (QI (
 	    bi::sprintf (QS ("crushtest: %s: grunt %g lies with the piece too near the rest of it: another\n"), QF (t90), G->vr_cst_tries)
 	        .bits ())));
-	if (G->vr_cst_tries >= 12.0f)
+	if (G->vr_cst_tries >= qk::VR_CST_TRIES)
 	{
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
-		game::checkf (0.0f, QS ("%s: a grunt lying with the piece clear of the rest of it (12 tries)"), F (OFS_RETURN));
+		game::checkf (0.0f,
+		              QS ("%s: a grunt lying with the piece clear of the rest of it (%g tries)"),
+		              F (OFS_RETURN),
+		              G->vr_cst_tries);
 		qc::VR_CST_Next ();
 		return;
 	}
@@ -310,7 +341,7 @@ void VR_CST_Doors ()
 			glm::vec3 side = qc::VR_CST_Across (Ent (g_), G->vr_cst_joint);
 			int a = qc::VR_CST_Mover (QS ("crush_pair_a")).ofs ();
 			int b = qc::VR_CST_Mover (QS ("crush_pair_b")).ofs ();
-			glm::vec3 base = at;
+			glm::vec3 base = VR_CST_PastHand (Ent (g_), G->vr_cst_joint);
 			base.z = 1.0f;
 			qc::VR_CST_Put (Ent (a), base - (side * 18.0f));
 			qc::VR_CST_Put (Ent (b), base + (side * 18.0f));
@@ -389,6 +420,12 @@ void VR_CST_Judge ()
 	                 E (g_)->origin.z,
 	                 G->vr_cst_z0)
 	        .bits ())));
+	if (G->vr_cst_case == 6.0f && calls == 0.0f && cut == 0.0f && !gibbed && !VR_CST_HandInDoors (Ent (g_), G->vr_cst_joint))
+	{
+		// (squeezed out as they shut, not caught: nothing to judge; one still between them uncut fails below)
+		qc::VR_CST_Again ();
+		return;
+	}
 	if ((G->vr_cst_case == 1.0f) || (G->vr_cst_case == 6.0f))
 	{
 		float arm = G->vr_cst_arm;
