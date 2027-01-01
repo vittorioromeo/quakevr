@@ -2265,6 +2265,18 @@ void idleAttachments(
     return centre + bodyPreviewTurn() * (pos - root);
 }
 
+// legholster.mdl's frame with `gun` drawn in it (null: none), `upper`: a chest holster (make_holster.py): 0 its loops
+// round the gun, 1 flat against the plate, as soft leather lies, 2 drawn in round a gun, 3 round a melee weapon's haft,
+// out of the way of the arm hanging beside it. A gun put in or drawn: the frames' blend is the loops' move.
+[[nodiscard]] int sheathFrame(const qmodel_t* gun, bool upper)
+{
+    if (!gun || !upper)
+    {
+        return gun ? 0 : 1;
+    }
+    return weapons::hands(weapons::slotForModel(gun)).melee ? 3 : 2;
+}
+
 [[gnu::noinline]] void setupHolsters(const hands::State& s, bool queueTexts)
 {
     const float yaw = body::gearYaw(s); // (Equipment Anchor Headset: the gear's yaw)
@@ -2419,7 +2431,8 @@ void idleAttachments(
 
         if (slotModel && !shoulder)
         {
-            place(entities().holsterSlot[h], slotModel, pose.slotPos, pose.slotAngles, 0, mirrored);
+            const int slotFrame = sheathFrame(model, h == LeftUpper || h == RightUpper);
+            place(entities().holsterSlot[h], slotModel, pose.slotPos, pose.slotAngles, slotFrame, mirrored);
             entities().holsterSlot[h].scale = glm::vec3{zones::size(stat)}; // (Holster Setup's size: vr_holster_size_*)
             highlight(entities().holsterSlot[h], hover || holstersetup::highlighted(stat));
         }
@@ -6212,6 +6225,7 @@ qmodel_t* holsterOnOther(
     sheath.origin   = pose.slotPos;
     sheath.angles   = pose.slotAngles;
     sheath.mirrored = mirrored;
+    sheath.frame    = sheathFrame(handModel(weapon) ? nullptr : weapon, upper);
     gun.origin      = pose.weaponPos;
     gun.angles      = pose.weaponAngles;
     gun.mirrored    = mirrored;
