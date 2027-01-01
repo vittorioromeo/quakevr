@@ -1400,6 +1400,14 @@ QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f
 QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
 QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
 
+// Combat > Foe Tactics - Blades
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Blades")
+QVR_TUNABLE(vr_foeai_lunge_chance, "0.7", SLIDER, "Lunge: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it lunges each time it thinks of it, two or three times a second while you are in reach of a lunge (vr_foeai_lunge_chance).")
+QVR_TUNABLE(vr_foeai_lunge_far, "175", SLIDER, "Lunge: From at Most", 80.0f, 400.0f, 5.0f, "%.0f u", 60.0f, 800.0f, "How far away you may be for it to lunge; further while you back off (vr_foeai_lunge_far).")
+QVR_TUNABLE(vr_foeai_lunge_windup, "0.42", SLIDER, "Lunge: Wind-Up", 0.1f, 1.5f, 0.02f, "%.2f s", 0.05f, 4.0f, "How long it crouches with its weapon drawn back before it goes: your warning. Times the difficulty's (vr_foeai_lunge_windup).")
+QVR_TUNABLE(vr_foeai_lunge_speed, "380", SLIDER, "Lunge: Speed", 150.0f, 800.0f, 10.0f, "%.0f u/s", 50.0f, 1500.0f, "How fast its long stride carries it (vr_foeai_lunge_speed).")
+QVR_TUNABLE(vr_foeai_lunge_recover, "0.4", SLIDER, "Lunge: Stays Down After", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 4.0f, "How long it stays in its stride with its weapon spent: your chance (vr_foeai_lunge_recover).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)

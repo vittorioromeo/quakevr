@@ -189,7 +189,7 @@ bool VR_FA_Hold (Ent self)
 	QCPP_VM ();
 	if (self->vr_ag == 0.0f || (self->vr_fa_crouch == 0.0f && self->vr_fa_act != (float)foeai::inCover))
 	{
-		return false;
+		return qc::VR_FA_MeleeWeave (self);
 	}
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	bi::ChangeYaw ();

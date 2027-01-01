@@ -1,0 +1,16 @@
+# foe_lunge: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' lunge (docs/vr-port/FOE_TACTICS.md), as often as it goes: a knight, a sword grunt and an axe grunt.
+title Armed humanoids with blades lunge at you, striking as they come: a sword grunt, a knight, an axe grunt
+map vrtesthall
+god
+give "Knight's Sword" main
+cvar vr_foeai 1
+cvar vr_foeai_lunge 1
+cvar vr_foeai_lunge_chance 1
+cvar vr_foeai_weave 0
+cvar vr_foeai_runby 0
+cvar vr_foeai_leap 0
+cvar vr_foeai_evade 0
+spawnarmed monster_vr_knight 13 0 420 0 0 180
+spawn "Armed Grunt: Sword" 620 -140 0 180
+spawn "Armed Grunt: Axe" 620 140 0 180
+hint A short crouch with the blade drawn back, then a long stride at you with the blow in it. Back off: they still reach you. Step out of their line, or parry: they stand spent in their stride for a moment.

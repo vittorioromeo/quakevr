@@ -8,6 +8,7 @@
 #include "decls/combat.h"
 #include "decls/orig_mon_knight.h"
 #include "decls/vr.h"
+#include "decls/vr_foeai.h"
 #include "gview/fight.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -331,6 +332,7 @@ float VR_MeleeArc_Angle (Ent self, float wide)
 	float t1 = qvr::vr_enemy_melee_arc_size.value;
 	float a = t0 * (1.0f + (t1 * qc::VR_MeleeArc_SizeMore (self)));
 	a = (a * kind.x) + (wide != 0.0f ? qvr::vr_enemy_melee_arc_wide.value : 0.0f);
+	a = a * qc::VR_FA_BlowArc (self); // (1 but for a blow on the move)
 	if (a < 0.0f)
 	{
 		return 0.0f;

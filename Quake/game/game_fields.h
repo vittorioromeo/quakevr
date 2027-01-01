@@ -3469,5 +3469,15 @@ struct qfields
 	float vr_fa_glide_till; // 4509: its glide's end
 	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
 	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
+	// foe tactics, blades (vr_foeai_melee.cpp)
+	float vr_fm_phase; // 4512: how far its lunge, its strike in passing or its leap is (its Phase)
+	float vr_fm_till; // 4513: ... that phase's end
+	float vr_fm_next; // 4514: when it next thinks of one
+	float vr_fm_let; // 4515: its blow on the move: when it was let go; 0 still held back
+	float vr_fm_ran; // 4516: ... its run's frames under it: the units it has run; 0 its legs stand
+	float vr_fm_yaw; // 4517: ... the yaw it turns to
+	float vr_fm_straight; // 4518: it comes straight on till then, no weaving (a wall, a ledge)
+	float vr_fm_struck; // 4519: a player: when a foe last began one of these at them
+	glm::vec3 vr_fm_at; // 4520: where it means to be as its blow lands
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)
