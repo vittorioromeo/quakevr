@@ -310,6 +310,10 @@ void VR_FA_Frame (Ent g)
 			qc::VR_FA_Stand (g); // (picking up a weapon)
 		}
 	}
+	if (g->vr_fa_ev_at > 0.0f)
+	{
+		qc::VR_FA_EvadeWatch (g); // (a grenade or a rocket noticed: vr_foeai_evade.cpp)
+	}
 	switch ((int)g->vr_fa_act)
 	{
 		case foeai::roll:

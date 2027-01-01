@@ -120,6 +120,34 @@ run; Copper's own walk doesn't go through it. Its states are `.vr_fc_state`:
 A wall that moves (a door, a lift) is never climbed. All of it is in fields, so a save in mid-climb goes on. Test:
 `vr_agrunt_test 323` on e1m2. Scenes: `foe_climb`, `foe_climb_e1m2`.
 
+## Off a grenade or a rocket
+
+The grenade and the rocket do the looking. A rocket tells the armed humanoids near its way once, as it is fired
+(`VR_FA_RocketFlies`); a live grenade nobody holds tells those in reach ten times a second (`VR_FA_GrenadeLive`): one that
+flies, those it will pass within 90 units; one that rolls, those its blast would reach. A humanoid that has found an enemy and sees
+the thing in front of it, or hears a grenade within 150 units, may notice (`vr_foeai_evade_chance`, one luck for each
+pair of them). It acts after its reaction time, shorter for a rocket and by skill. One from up close, or from behind, still
+gets it.
+
+What it does, by where the thing is by then (`Act`):
+
+| What comes | What it does |
+| --- | --- |
+| a grenade | a roll of 170 units away from it; no room for one: a lunge of 95 |
+| a grenade on the floor it can run clear of with 0.4 s to spare | runs out of its reach, then waits there, facing you, for the blast |
+| a rocket that comes within 64 units of it, 0.2 s off or more | a roll across its way |
+| a rocket nearer, or a near miss | a lunge to the side it is on already |
+| an ogre, a grenade not its own side's that would take 0.3 of its health | a heavy step of 110 units, half the time, then 8 s none |
+
+The way is the best of seven, by how far it ends from every live grenade about; it needs a level floor, no lava, no slime.
+Nothing in reach will do: it stays. Its shot or its reload is broken off, as by pain. It never dodges while knocked down, in a tug of war,
+after or taking a weapon, in pain or in the middle of a stroke. Ogres ignore rockets.
+
+Cost: nothing while nothing flies. A grenade: one search ten times a second. To notice: one trace. To dodge: 18 traces at
+worst, once a dodge.
+
+Test 320 (`vr_foeai_evade_test.cpp`). Scenes: `foe_evade`, `foe_evade_ogres`.
+
 ## Looking at it
 
 `vr_foeai_show` (Tunables > Combat > Foe Tactics - Stance > Show a Stance) holds every armed humanoid in one stance. Scenes:

@@ -144,6 +144,7 @@
 #include "tunables/vr_tunables_agrunt.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "tunables/vr_tunables_foeai.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "vr_agstance.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "tunables/vr_tunables_misc_q.hpp"

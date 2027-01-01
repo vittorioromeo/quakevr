@@ -405,6 +405,7 @@ void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_AGOT_Frame (); // (vr_ogretough_test.cpp: hand-written)
 void VR_AGHO_Frame (); // (vr_ogrepress_test.cpp: hand-written)
 void VR_AGPress_Frame ();
+void VR_AGEvade_Frame (); // (vr_foeai_evade_test.cpp: hand-written)
 void VR_AGGive_Frame ();
 void VR_AGShots_Frame ();
 void VR_AGPG_Frame ();

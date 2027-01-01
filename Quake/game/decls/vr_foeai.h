@@ -83,6 +83,9 @@ void VR_AGP_Whoosh (game::Ent g); // its swing's sound (there too)
 // Each tactic's own: a step of its run (true: made), its manoeuvre's server frame.
 bool VR_FA_EvadeStep (game::Ent self, float d);
 void VR_FA_EvadeFrame (game::Ent g);
+void VR_FA_EvadeWatch (game::Ent g); // it has noticed a grenade or a rocket (.vr_fa_ev_at)
+void VR_FA_GrenadeLive (game::Ent t); // a grenade's tick, nobody holding it: it tells those it is near
+void VR_FA_RocketFlies (game::Ent t); // ... a rocket, as it is fired
 bool VR_FA_CoverStep (game::Ent self, float d);
 void VR_FA_CoverFrame (game::Ent g);
 bool VR_FA_CoverReload (game::Ent self);

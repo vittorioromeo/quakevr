@@ -24,6 +24,7 @@
 #include "decls/vr_agarmor.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_carry.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_mg3.h"
@@ -3069,6 +3070,7 @@ Ent VR_LaunchRocket (Ent shooter, glm::vec3 org, glm::vec3 dir)
 	bi::setmodel (Ent (missile), QS ("progs/missile.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), org);
+	qc::VR_FA_RocketFlies (Ent (missile));
 	return Ent (missile);
 }
 
@@ -3099,6 +3101,7 @@ Ent VR_FireRocketMissile (float xHand)
 	qc::VR_ShotLaunched (self, Ent (missile), xHand);
 	// QVR: its line passing near a monster alerts it (vr_stealth.qc)
 	qc::VR_Stealth_GrazeMissile (Ent (missile));
+	qc::VR_FA_RocketFlies (Ent (missile)); // (armed humanoids in its way: vr_foeai_evade.cpp)
 	return Ent (missile);
 }
 
