@@ -1657,6 +1657,52 @@ void noteBrace(int num)
     s.braceCount = 0;
     supportsOf(s.body, s.braces, s.braceCount, braceDepth);
 }
+
+// What is near a hand's body before a step: how it moves (`push`: notePushed) and what it rests against (`brace`).
+void noteNear(b3BodyId body, float dt, bool push, bool brace)
+{
+    if (B3_IS_NULL(body) || !b3Body_IsValid(body) || !b3Body_IsEnabled(body))
+    {
+        return;
+    }
+    // Its box grown by how far it goes this step (and 5 cm).
+    const b3AABB    box = b3Body_ComputeAABB(body);
+    const glm::vec3 lo = glmv(box.lowerBound), hi = glmv(box.upperBound);
+    const float     speed = glm::length(glmv(b3Body_GetLinearVelocity(body)));
+    const auto      query = [&](float reach, za::U64 mask, b3OverlapResultFcn* note, void* context)
+    {
+        b3QueryFilter filter = b3DefaultQueryFilter();
+        filter.maskBits      = mask;
+        b3World_OverlapAABB(world->id, b3AABB{b3v(lo - glm::vec3{reach}), b3v(hi + glm::vec3{reach})}, filter, note, context);
+    };
+    bool prop = !push; // a prop may be near
+    if (push)
+    {
+        const float turn = glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo);
+        query(0.05f + (speed + turn) * dt,
+              catProp | catCorpse,
+              [](b3ShapeId shape, void* context)
+        {
+            notePushed(numOf(shape));
+            *static_cast<bool*>(context) |= (b3Shape_GetFilter(shape).categoryBits & catProp) != 0;
+            return true;
+        },
+              &prop);
+    }
+    // The braces without the turn's share: a fast prop that only it takes in can still meet the hand in this step
+    // (Box3D's continuous collision asks preSolve too); noted here, the hand no longer stops it.
+    if (brace && prop)
+    {
+        query(0.05f + speed * dt,
+              catProp,
+              [](b3ShapeId shape, void*)
+        {
+            noteBrace(numOf(shape));
+            return true;
+        },
+              nullptr);
+    }
+}
 } // namespace
 
 void noteNearHands(float dt)
@@ -1678,52 +1724,24 @@ void noteNearHands(float dt)
             handBodies(hb, bodies);
             for (const b3BodyId body : bodies)
             {
-                if (B3_IS_NULL(body) || !b3Body_IsValid(body) || !b3Body_IsEnabled(body))
-                {
-                    continue;
-                }
-                // What is near it: its box grown by how far it goes this step (and 5 cm).
-                const b3AABB    box = b3Body_ComputeAABB(body);
-                const glm::vec3 lo = glmv(box.lowerBound), hi = glmv(box.upperBound);
-                const float     speed = glm::length(glmv(b3Body_GetLinearVelocity(body)));
-                const auto      query = [&](float reach, za::U64 mask, b3OverlapResultFcn* note, void* context)
-                {
-                    b3QueryFilter filter = b3DefaultQueryFilter();
-                    filter.maskBits      = mask;
-                    b3World_OverlapAABB(world->id,
-                                        b3AABB{b3v(lo - glm::vec3{reach}), b3v(hi + glm::vec3{reach})},
-                                        filter,
-                                        note,
-                                        context);
-                };
-                bool prop = !push; // a prop may be near
-                if (push)
-                {
-                    const float turn = glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo);
-                    query(0.05f + (speed + turn) * dt,
-                          catProp | catCorpse,
-                          [](b3ShapeId shape, void* context)
-                    {
-                        notePushed(numOf(shape));
-                        *static_cast<bool*>(context) |= (b3Shape_GetFilter(shape).categoryBits & catProp) != 0;
-                        return true;
-                    },
-                          &prop);
-                }
-                // The braces without the turn's share: a fast prop that only it takes in can still meet the hand in
-                // this step (Box3D's continuous collision asks preSolve too); noted here, the hand no longer stops it.
-                if (brace && prop)
-                {
-                    query(0.05f + speed * dt,
-                          catProp,
-                          [](b3ShapeId shape, void*)
-                    {
-                        noteBrace(numOf(shape));
-                        return true;
-                    },
-                          nullptr);
-                }
+                noteNear(body, dt, push, brace);
             }
+        }
+    }
+    if (!push)
+    {
+        return;
+    }
+    // A carried prop that no hand has: its player died in this tick and lets go in the next, it still moves and pushes.
+    for (int num = nextActiveSlot(0, slotsHeld); num > 0 && num < static_cast<int>(world->slots.size());
+         num     = nextActiveSlot(num, slotsHeld))
+    {
+        const bool inHand = za::anyOf(world->hands.begin(), world->hands.end(), [num](const auto& player) {
+            return za::anyOf(player.begin(), player.end(), [num](const World::HandBody& hb) { return hb.held == num; });
+        });
+        if (!inHand)
+        {
+            noteNear(world->slots[static_cast<za::SizeT>(num)].body, dt, true, false);
         }
     }
 }
