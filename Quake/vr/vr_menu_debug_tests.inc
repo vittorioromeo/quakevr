@@ -564,6 +564,8 @@ za::Vector<Item> pageDebugTests()
                   "them; then a dead grunt is thrown at slabs 4, 8 and 16 units thick, at up to 1200 units a second: no "
                   "part of it gets beyond them. On any other map: at its closed doors without openings. Console "
                   "verdict."),
+        command("Bodies Bugs Test", "vr_physbugs_bodies_test")
+            .help("vr_physbugs_bodies_test (map vrtesthall): the bodies' mended bugs, a case each. Console verdict."),
         command("Clear the Piles", "vr_physics_clearpiles")
             .help("vr_physics_clearpiles: every prop these put there taken away, and every broken crate's pieces."),
         command("Physics Step Time", "vr_physics_steptime")

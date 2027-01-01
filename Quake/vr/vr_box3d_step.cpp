@@ -669,8 +669,9 @@ void beforeStep(float dt)
         }
         // Floating, it bobs: never asleep. Sunk, it may sleep once it rests on something (the pool's floor, another
         // prop): there its lift and drag only hold it still, as on land (a pool full of rocks no longer stepped every
-        // frame); not while it sinks (a slow one would fall asleep half way down).
-        const bool sleepless = wet && (floats ? !rests : !touching);
+        // frame); not while it sinks (a slow one would fall asleep half way down). A cut-off limb may lie on another
+        // part than this, its root.
+        const bool sleepless = wet && (floats ? !rests : !touching && !limbTouches(num));
         if (sleepless != s.sleepless)
         {
             b3Body_EnableSleep(s.body, !sleepless);
@@ -2199,7 +2200,8 @@ extern "C" void VR_PhysicsFrameEnd(void)
         waterTestFrame();    // (vr_box3d_water_test under way: its floaters, its throws)
         floatTestFrame();    // (vr_box3d_float_test under way: its stacks, its crate in the air)
 #ifndef QVR_NO_TESTS
-        doorTestFrame(); // (vr_box3d_door_test under way: its platform, its throws)
+        doorTestFrame();   // (vr_box3d_door_test under way: its platform, its throws)
+        bodiesTestFrame(); // (vr_physbugs_bodies_test under way: its case)
 #endif
         const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
@@ -2400,9 +2402,9 @@ extern "C" void VR_PhysicsFrameEnd(void)
 
     // The props into their entities (the awake ones, and those that just fell asleep), and the awake ones' slides (the
     // physics sounds' scrapes).
-    QVR_PROFILE("box3d write");
     const double tWrite = Sys_DoubleTime();
     {
+        QVR_PROFILE("box3d write");
         QVR_TRACY_SCOPE(tracyScope, "box3d publish bodies");
         QVR_TRACY_CALL("box3d recoveries", updateRecoveries()); // (knocked-down monsters getting up: Knockdowns)
         const bool scrapes     = physsound::scrapesWanted();
@@ -2449,6 +2451,8 @@ extern "C" void VR_PhysicsFrameEnd(void)
         QVR_TRACY_CALL("box3d limb write", writeLimbs(now + host_frametime));
         QVR_TRACY_CALL("box3d ride standing", rideStanding());
     }
+    const double tAfter = Sys_DoubleTime();
+    QVR_PROFILE("box3d callbacks"); // (the rest: what it calls of the game's, and the knocks' sounds)
     // A live monster knocked down meets the trigger_hurt brushes its ragdoll lies in (fixes1206: one shoved into a
     // deadly pit died only when it got up); no other trigger (a teleporter or a push would move it from under its
     // ragdoll). After the writes: the QC it runs may kill it, gib it and free its ragdoll (nothing of it held here).
@@ -2466,7 +2470,6 @@ extern "C" void VR_PhysicsFrameEnd(void)
             SV_TouchHurtLinks(ent);
         }
     }
-    const double tAfter = Sys_DoubleTime();
 
     {
         QVR_TRACY_SCOPE(tracyScope, "box3d after callbacks");

@@ -449,6 +449,7 @@ void localPose(int num, const NetPose& step, int heldBy)
         p.prevRot = p.rot;
         p.prevPos = p.pos;
     }
+    p.stepped = true;
     // Only holders need a client sample. Keep the two hand histories of different
     // seats independent, even when both grabbed the same body.
     p.heldBy = 0;
@@ -492,6 +493,7 @@ void localStill(int num, const NetPose& step, double time)
     }
     p.prevTime = p.time;
     p.time     = time;
+    p.stepped  = true;
 }
 } // namespace
 
@@ -803,10 +805,11 @@ void drawnPose(int num)
 {
     Published& p         = draw.pose(num);
     const int  seatIndex = CL_SeatIndex();
-    if (p.drawnFrame == host_framecount && p.drawnSeat == seatIndex)
+    if (p.drawnFrame == host_framecount && p.drawnSeat == seatIndex && !p.stepped)
     {
         return;
     }
+    p.stepped        = false;
     p.drawnSeat      = seatIndex;
     p.drawnFrame     = host_framecount;
     p.drawLead       = glm::vec3{0.f};
@@ -1980,11 +1983,13 @@ extern "C" int VR_SyntheticModel(qmodel_t* mod)
     mod->synctype  = src->synctype;
     mod->flags     = src->flags;
     mod->path_id   = src->path_id;
-    // Its bounds: everything it can reach lying about (the renderer doesn't cull a posed entity by them).
+    // Its bounds: everything it can reach lying about (the renderer doesn't cull a posed entity by them; what a hand
+    // may meet is looked for by them: a shambler's stretched claws lie past 64 units).
     for (int i = 0; i < 3; i++)
     {
-        mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -64.f;
-        mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = 64.f;
+        const float reach = za::max(64.f, za::max(-src->rmins[i], src->rmaxs[i]));
+        mod->mins[i] = mod->ymins[i] = mod->rmins[i] = -reach;
+        mod->maxs[i] = mod->ymaxs[i] = mod->rmaxs[i] = reach;
     }
     Hunk_MoveToCache(start, &mod->cache, hdr, mod->name); // its hunk blocks, without a copy (archive/ROUND25.md, "nohunk")
     Con_DPrintf("ragdoll: %s made (%d vertices, %d bones)\n", mod->name, numVerts, numBones);

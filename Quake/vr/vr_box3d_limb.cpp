@@ -589,6 +589,22 @@ const Limb* limbFor(int num)
     return limbOf(num);
 }
 
+// Whether a part of jointed limb `num` other than its root lies on something (its parts don't meet each other).
+bool limbTouches(int num)
+{
+    const Limb* l = limbOf(num);
+    for (int b = 0; l && l->made && b < l->rig->numBones; b++)
+    {
+        const b3BodyId body = l->body[static_cast<za::SizeT>(b)];
+        b3ContactData  contact{};
+        if (b != l->root && B3_IS_NON_NULL(body) && b3Body_IsValid(body) && b3Body_GetContactData(body, &contact, 1) > 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The shapes of a limb's prop body (addPropShapes): its root part's hull; stiff (over the cap), every part's as it is bent.
 bool addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held)
 {

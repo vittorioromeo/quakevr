@@ -309,6 +309,11 @@ void partIn(const RagdollBodies& r, int b, PartsQuery& q)
     const b3WorldTransform              xf    = b3Body_GetTransform(body);
     for (int k = 0; k < count && (q.in || q.left > 0); k++)
     {
+        const b3Filter own = b3Shape_GetFilter(shapes[k]);
+        if (!(own.categoryBits & own.maskBits & catCorpse))
+        {
+            continue; // (its held gun, a blade stuck in it: they never meet another body)
+        }
         za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
         int                                         n      = 0;
         float                                       radius = 0.f;
@@ -3499,11 +3504,11 @@ void writeRagdoll(edict_t* ent, Slot& s)
     if (r.knocked && ent->v.health <= 0.f)
     {
         r.knocked = false;
-        // A body killed while down keeps its original living joints; enable its shoulder contact now too.
+        // A body killed while down keeps its original living joints; enable its shoulder contact now too (createRagdollJoints).
         for (int b = 0; b < r.count; b++)
         {
             const ragdoll::Bone& bone = rig.bones[b];
-            if (partCut(r, b) || bone.parent < 0 || ZA_STRNCMP(bone.name, "upperarm", 8) != 0)
+            if (partCut(r, b) || bone.framed || bone.parent < 0 || ZA_STRNCMP(bone.name, "upperarm", 8) != 0)
             {
                 continue;
             }
