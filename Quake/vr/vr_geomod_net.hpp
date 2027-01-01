@@ -67,9 +67,10 @@ void serverFrame();
 #endif
 #if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 // Client: QVR_SVC_GEOMOD; the ask at the signon; the replica's pieces drawn (each frame, with the scene's entities).
-void parse();
-void ask();
-void addToScene();
+void               parse();
+void               ask();
+[[nodiscard]] bool historyReady();
+void               addToScene();
 // Client prediction (vr_predict.cpp): a remote client's box (`mins`..`maxs`; zero: a point) from `start` to `end` in
 // its replica of the carved world -- the map less the promoted brushes inside the boxes, and the pieces -- into
 // `trace`; false (trace untouched) when it reaches no carved box (or this is the server: SV_Move has it).

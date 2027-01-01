@@ -1566,11 +1566,12 @@ static void ejectPiece(const carveview::Burst& h, bool second)
     if (slot < 0)
         return;
 
-    const auto& model    = w.models[brick ? 7 + (h.seed & 1u) : h.seed % 5u];
-    const char* name     = wood ? "progs/vr_plank3.mdl" : model.name();
-    const auto& precache = sv.model_precache;
-    const auto& models   = sv.models;
-    int         index    = 1;
+    const za::U32 seed     = h.seed ^ (second ? 1u : 0u);
+    const auto&   model    = w.models[brick ? 7 + (seed & 1u) : seed % 5u];
+    const char*   name     = wood ? "progs/vr_plank3.mdl" : model.name();
+    const auto&   precache = sv.model_precache;
+    const auto&   models   = sv.models;
+    int           index    = 1;
     while (index < MAX_MODELS && precache[index] && q_strcasecmp(precache[index], name))
         ++index;
     if (index >= MAX_MODELS || !precache[index] || !models[index])
@@ -1608,7 +1609,7 @@ static void ejectPiece(const carveview::Burst& h, bool second)
         if (!h.through())
             return;
         normal = -normal;
-        at     = h.tip + normal * 20.f;
+        at     = h.tip + normal * 20.f + offset;
         if (!fits(h.tip))
             return;
     }
@@ -1627,7 +1628,7 @@ static void ejectPiece(const carveview::Burst& h, bool second)
     qc::VR_Loose_Setup(e, wood ? 0 : model.kind);
     // The impact cannot score a second hit. Only a subsequent deliberate throw arms damage.
     geom::store(normal * 82.f + offset * 3.f + glm::vec3{0.f, 0.f, 53.f}, e->v.velocity);
-    progs::setFieldVec(e, fields().vr_spin, {3.f, h.seed & 1u ? -5.f : 5.f, 1.5f});
+    progs::setFieldVec(e, fields().vr_spin, {3.f, seed & 1u ? -5.f : 5.f, 1.5f});
     SV_LinkEdict(e, false);
     w.loose[slot] = EntRef{e};
     w.cursor      = (slot + 1) % limit;

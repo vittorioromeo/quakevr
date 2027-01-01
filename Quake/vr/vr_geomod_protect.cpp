@@ -224,6 +224,25 @@ void staticEntities(const ::qmodel_s* world, za::Vector<StaticEntity>& out)
         {
             continue;
         }
+        // The hub packs several pines per illusionary model. Their cut-out
+        // cards have no solid interior to remesh. treeboughs moves them and
+        // their supporting twigs as one crown when the real trunk is severed.
+        if (ghost && world->surfaces && world->textures && !q_strcasecmp(world->name, "maps/vrstart.bsp"))
+        {
+            const auto& sub  = world->submodels[e.model];
+            bool        pine = false;
+            for (int i = 0; i < sub.numfaces; ++i)
+            {
+                const auto* t = world->textures[world->surfaces[sub.firstface + i].texinfo->texnum];
+                if (t && (!q_strcasecmp(t->name, "{qvr_pinebough") || !q_strcasecmp(t->name, "{qvr_pinetwig")))
+                {
+                    pine = true;
+                    break;
+                }
+            }
+            if (pine)
+                continue;
+        }
         out.pushBack(StaticEntity{e.model, ghost});
     }
 }

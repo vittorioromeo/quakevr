@@ -1,6 +1,7 @@
 // vr_treeboughs.cpp -- the trees' boughs pushed, cut and burnt (vr_treeboughs.hpp).
 
 #include "vr_treeboughs.hpp"
+#include "vr_geomod_net.hpp"
 
 #include "vr_api_render.h"
 #include "vr_burnfx.hpp"
@@ -8,6 +9,9 @@
 #include "vr_device.hpp"
 #include "vr_framestep.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod.hpp"
+#include "vr_brush_draw.h"
+#include <glm/trigonometric.hpp>
 #include "vr_geom_closest.hpp"
 #include "vr_grasscut.hpp"
 #include "vr_grasshands.hpp"
@@ -129,6 +133,7 @@ struct Bough
     glm::vec3           bend{0.f}; // added to each point's way from the root, in that way's length (the length kept)
     glm::vec3           vel{0.f};
     bool                moving{false};
+    bool                detached{};
     za::UniquePtr<Grid> grid;
     za::UniquePtr<Grid> ready; // its cells made at the load (prepare), untouched: `grid` when something first touches it
 };
@@ -144,8 +149,19 @@ struct FaceOf
     int bough, face;
 };
 
+struct Crown
+{
+    za::Vector<int> faces;
+    glm::vec3       foot{}, direction{};
+    float           age{}, drop{};
+    bool            done{};
+};
+
 struct State
 {
+    bool                  sawWorld{};
+    za::Vector<Crown>     crowns;
+    za::Vector<glvert_t>  falling;
     za::Vector<Bough>     boughs;
     za::Vector<Tree>      trees;
     za::Vector<FaceOf>    faces;     // by bough, in the map's order within each
@@ -239,7 +255,7 @@ void boughsMeeting(const Meets& boxMeets, const Fn& fn)
         for (const int i : t.boughs)
         {
             Bough& b = state().boughs[static_cast<za::SizeT>(i)];
-            if (boxMeets(b.lo, b.hi, slack(b)))
+            if (!b.detached && boxMeets(b.lo, b.hi, slack(b)))
             {
                 fn(i, b);
             }
@@ -675,7 +691,7 @@ void jump(const Bough& from, const int number, const glm::vec3& at)
     for (const int i : t.boughs)
     {
         const Bough& b = state().boughs[static_cast<za::SizeT>(i)];
-        if (i == number || !meets(lo, hi, slack(b), b.lo, b.hi))
+        if (b.detached || i == number || !meets(lo, hi, slack(b), b.lo, b.hi))
         {
             continue;
         }
@@ -791,7 +807,7 @@ void fires(const float dt)
         const int number = state().grids[k];
         Bough&    b      = state().boughs[static_cast<za::SizeT>(number)];
         Grid&     g      = *b.grid;
-        if (g.alight == 0)
+        if (b.detached || g.alight == 0)
         {
             continue;
         }
@@ -1239,10 +1255,159 @@ void shake(const glm::vec3& pos, const float radius, const float strength)
     });
 }
 
+// One func_illusionary contains a grove, so moving its entity would
+// uproot neighbouring trees. Match only this pine's cards, twigs and
+// opaque crown. Keep the low wedges of bark buried in the ground.
+static void detach(Crown& c, qmodel_t& m, const geomod::Pine& p)
+{
+    State& st = state();
+    c.foot    = (p.lo + p.hi) * 0.5f;
+    c.foot.z  = p.split;
+    c.drop    = p.split - p.lo.z;
+    glm::vec2 lean{};
+    for (auto& b : st.boughs)
+    {
+        const glm::vec2 delta{b.root - c.foot};
+        if (b.root.z < p.split || glm::dot(delta, delta) > 32.f * 32.f)
+            continue;
+        b.detached = true;
+        b.moving   = false;
+        b.bend = b.vel = glm::vec3{0.f};
+        lean += delta;
+        if (b.grid && b.grid->alight)
+        {
+            st.stats.alight -= b.grid->alight;
+            b.grid->alight = 0;
+            for (auto& fire : b.grid->fire)
+                if (fire == Alight)
+                    fire = Burnt;
+            b.grid->dirty = true;
+        }
+    }
+    c.direction = glm::length(lean) > 0.1f ? glm::vec3{glm::normalize(lean), 0.f} : glm::vec3{1.f, 0.f, 0.f};
+    for (int i = treesway::firstFace(); i < m.numsurfaces; ++i)
+    {
+        const auto& f = m.surfaces[i];
+        const int   n = treesway::boughOf(m, i);
+        if (n >= 0 && static_cast<za::SizeT>(n) < st.boughs.size())
+        {
+            const auto& b = st.boughs[static_cast<za::SizeT>(n)];
+            if (!b.detached || glm::length(glm::vec2{b.root - c.foot}) > 32.f)
+                continue;
+        }
+        else
+        {
+            const auto* t = m.textures[f.texinfo->texnum];
+            if (!t || (q_strcasecmp(t->name, "qvr_pinebark") && q_strcasecmp(t->name, "qvr_pineneedle")))
+                continue;
+            const auto mid = (geom::vec(f.mins) + geom::vec(f.maxs)) * 0.5f;
+            if (mid.z < p.split || mid.z < p.lo.z + 18.f || glm::length(glm::vec2{mid - c.foot}) > 39.f)
+                continue;
+        }
+        c.faces.pushBack(i);
+    }
+    Con_DPrintf("pine: crown falling at %.1f %.1f, %d faces\n", c.foot.x, c.foot.y, static_cast<int>(c.faces.size()));
+}
+
+// Use the existing map vertices for all passes and both eyes. Each range
+// is rebuilt only during the fall. The last write degenerates the triangles.
+static void fall(Crown& c, qmodel_t& m, float dt)
+{
+    c.age += dt;
+    const float t     = c.age;
+    const float angle = za::min(1.43f, t * t * 1.35f);
+    const float co = glm::cos(angle), si = glm::sin(angle);
+    // Drop to the foot of the trunk while tipping, then settle below the
+    // terrain. Keep the crown rigid, including its cut and burnt areas.
+    const float sink     = za::max(0.f, t - 1.3f);
+    const float down     = za::min(c.drop, 400.f * t * t) + 180.f * sink * sink;
+    const bool  finished = t >= 2.3f;
+    auto&       vertices = state().falling;
+    int         first    = 0;
+    const auto  flush    = [&]()
+    {
+        if (vertices.empty())
+            return;
+        qvk_buffer_write(gl_bmodel_vbo,
+                         static_cast<uint32_t>(first * sizeof(glvert_t)),
+                         vertices.data(),
+                         static_cast<uint32_t>(vertices.size() * sizeof(glvert_t)));
+        vertices.clear();
+    };
+    for (int i : c.faces)
+    {
+        const auto& f = m.surfaces[i];
+        if (first + static_cast<int>(vertices.size()) != f.vbo_firstvert)
+            flush();
+        if (vertices.empty())
+            first = f.vbo_firstvert;
+        const auto start = vertices.size();
+        vertices.resize(start + static_cast<za::SizeT>(f.numedges));
+        if (finished)
+        {
+            for (auto k = start; k < vertices.size(); ++k)
+                vertices[k] = glvert_t{};
+            continue;
+        }
+        VR_BrushFaceVertices(&m, i, vertices.data() + start);
+        for (auto k = start; k < vertices.size(); ++k)
+        {
+            auto&       v     = vertices[k];
+            auto        pos   = geom::vec(v.pos) - c.foot;
+            const float along = glm::dot(pos, c.direction);
+            pos += c.direction * (along * (co - 1.f) + pos.z * si);
+            pos.z = pos.z * co - along * si - down;
+            geom::store(c.foot + pos, v.pos);
+            if (v.swellpin < 0.f)
+                geom::store(c.foot + pos, v.centre); // no wind lever arm, keep the bough's tile index
+        }
+    }
+    flush();
+    if (finished)
+    {
+        c.done = true;
+        c.faces.clear();
+    }
+}
+
+static void stepCrowns(qmodel_t& m, float dt)
+{
+    if (!geomod::boxCount() || !gl_bmodel_vbo.id)
+        return;
+    auto&       st    = state();
+    const auto& pines = geomod::hubPines();
+    if (st.crowns.size() != pines.size())
+        st.crowns.resize(pines.size());
+    for (za::SizeT i = 0; i < pines.size(); ++i)
+    {
+        const auto& p = pines[i];
+        auto&       c = st.crowns[i];
+        if (c.done || p.split >= p.hi.z)
+            continue;
+        if (c.faces.empty())
+        {
+            detach(c, m, p);
+            if (c.faces.empty())
+            {
+                c.done = true;
+                continue;
+            }
+            if (!st.sawWorld)
+                c.age = 2.3f; // already down in the initial map snapshot
+        }
+        fall(c, m, dt);
+    }
+}
+
 void frame(const WorldStep& step, const SeatCtx& ctx)
 {
     State& st     = state();
     st.stats.live = false;
+    if (!st.trees.empty() && ctx.client().worldmodel)
+    {
+        stepCrowns(*ctx.client().worldmodel, step.seconds(0.1));
+        st.sawWorld |= geomodnet::historyReady();
+    }
     if (!any())
     {
         st.blazes.clear();

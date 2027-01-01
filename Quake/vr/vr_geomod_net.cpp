@@ -437,6 +437,7 @@ mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientWorld, 
 
 void throwRubble(const Rubble& r)
 {
+    rubble::published(r);
     if (r.effect == carveview::Effect::Drill)
     {
         drillfx::carved(r.at, r.normal, r.radius, r.texture, r.seed); // (its own settings: vr_drill_fx)
@@ -855,6 +856,11 @@ void ask()
     {
         runtime().prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
     }
+}
+
+bool historyReady()
+{
+    return !isReplica() || (replica.live && !replica.waiting && !replica.receiving);
 }
 
 void addToScene()

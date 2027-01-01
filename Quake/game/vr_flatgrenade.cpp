@@ -416,7 +416,7 @@ void VR_FlatGrenade_Key ()
 		bi::dprint (bi::sprintf (QS ("flat grenade: G: the %s hand is busy with one (phase %g)\n"), QF (t90), ph));
 		return;
 	}
-	if (self->ammo_rockets < 1.0f)
+	if (self->ammo_rockets < 1.0f && self->ammo_multi_rockets < 1.0f)
 	{
 		qc::sprint (G->self, QS ("No rockets for a grenade.\n"));
 		bi::dprint (QS ("flat grenade: G: the pouch is empty (no rockets)\n"));
@@ -434,8 +434,8 @@ void VR_FlatGrenade_Key ()
 	}
 	self.set (&qfields::vr_flatgren_hand, h);
 	self.set (&qfields::vr_flatgren_ent, G->world);
-	// (the pouch's own choice)
-	self.set (&qfields::vr_hgren_want, 0.0f);
+	// Keep the usual pouch choice unless only cluster rounds remain.
+	self.set (&qfields::vr_hgren_want, self->ammo_rockets < 1.0f ? qk::VR_HGREN_WANT_MULTI : 0.0f);
 	qc::VR_FlatGrenade_Set (self, qk::VR_FLATGREN_FETCH);
 	float t3 = qc::VR_FlatGrenade_HandName (h).bits ();
 	bi::dprint (

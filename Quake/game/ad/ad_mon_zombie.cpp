@@ -257,6 +257,10 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	}
 	// Reset axe
 	self.set (&qfields::ad_axhitme, 0.0f);
+	if (qc::VR_Attr_ShrugsPain (self))
+	{
+		return;
+	}
 	if ((ad_take < qk::ad_MONAI_ZOMBIELOW_DAM) || (self->ad_inpain == 2.0f))
 	{
 		return;

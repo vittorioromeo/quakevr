@@ -8,6 +8,7 @@
 #include "decls/ad_client.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
+#include "decls/vr.h"
 #include "gview/ad/ad_mon_zombiek.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -302,6 +303,10 @@ void ad_zombiek_pain (Ent, Ent ad_attacker, float ad_take)
 	}
 	// Reset axe
 	self.set (&qfields::ad_axhitme, 0.0f);
+	if (qc::VR_Attr_ShrugsPain (self))
+	{
+		return;
+	}
 	if ((ad_take < qk::ad_MONAI_ZOMBIELOW_DAM) || (self->ad_inpain == 2.0f))
 	{
 		return;

@@ -72,7 +72,7 @@ namespace box3d::detail
 {
 // A blast of `damage` at `at` (box3d::blast) on a ragdoll's parts: each thrown as a prop of the whole ragdoll's mass
 // would be (thrown together, the nearer parts harder: it tumbles), if the blast sees its middle.
-void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown)
+bool blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown)
 {
     // (An active one blasted: its muscles mostly gone, its hands letting go of what they hold (a ledge's lip too:
     // ledgebreak). Only one the blast reaches: once every active ragdoll on the level was weakened by any blast,
@@ -124,6 +124,7 @@ void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm
     {
         ragactive::weaken(r.active, 0.35f);
     }
+    return reached;
 }
 
 // The part of edict `num`'s ragdoll nearest `at` (units); a null body if it isn't one.

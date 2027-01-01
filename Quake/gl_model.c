@@ -391,7 +391,7 @@ Mod_FindName
 
 ==================
 */
-static qmodel_t *Mod_FindName (const char *name)
+static qmodel_t *Mod_LookupName (const char *name, qboolean create) // QVR: also query without allocating a slot
 {
 	int		i;
 	qmodel_t	*mod;
@@ -426,6 +426,8 @@ static qmodel_t *Mod_FindName (const char *name)
 
 	if (i == mod_numknown)
 	{
+		if (!create)
+			return NULL;
 		// QVR BEGIN: a slot emptied by a campaign switch that kept the models around it (Mod_ResetAll), else a new one
 		for (i = 0, mod = mod_known; i < mod_numknown; i++, mod++)
 		{
@@ -447,6 +449,19 @@ static qmodel_t *Mod_FindName (const char *name)
 
 	return mod;
 }
+
+// QVR BEGIN: reuse an alias only when Mod_LoadModelRun would also find its data.
+static qmodel_t *Mod_FindName (const char *name)
+{
+	return Mod_LookupName (name, true);
+}
+
+qboolean Mod_AliasResident (const char *name)
+{
+	qmodel_t *mod = Mod_LookupName (name, false);
+	return mod && !mod->needload && mod->type == mod_alias && Cache_Check (&mod->cache) != NULL;
+}
+// QVR END
 
 /*
 ==================
@@ -3121,11 +3136,10 @@ Mod_LoadAllSkins
 */
 // QVR BEGIN: decode skin groups once. Remappable indexed pixels belong to the model
 // on every host. The view uploads each frame before the file buffer is released.
-static void *Mod_LoadAllSkins (aliashdr_t *hdr, qmodel_t *source, daliasskintype_t *type)
+static void *Mod_LoadAllSkins (aliashdr_t *hdr, const aliashdr_t *shared, daliasskintype_t *type)
 {
 	const model_view_t *view = Mod_View ();
 	const int size = hdr->skinwidth * hdr->skinheight;
-	const aliashdr_t *shared = view ? view->beginSkins (loadmodel, source, hdr) : NULL;
 	for (int i = 0; i < hdr->numskins; i++)
 	{
 		const qboolean single = type->type == ALIAS_SKIN_SINGLE;
@@ -3544,37 +3558,56 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer, qmodel_t *skinSourc
 	pskintype = (daliasskintype_t *)&pinmodel[1];
 	if (pheader->numskins < 1 || pheader->numskins > MAX_SKINS) // QVR: before walking the skin records
 		Sys_Error ("Mod_LoadAliasModel: Invalid # of skins: %d", pheader->numskins); // QVR
-	if (view && !skinSource) // QVR: edge masks are only used by uploads (a sharer's textures: its source's own)
-	{ // QVR BEGIN: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
-		const byte *p = (const byte *) pskintype;
-		int		mark = Hunk_LowMark (), *st, *tr, sz = pheader->skinwidth * pheader->skinheight;
-		for (i = 0; i < pheader->numskins; i++)
+	{
+		const aliashdr_t *shared = view ? view->beginSkins (mod, skinSource, pheader) : NULL;
+		qboolean needEdges = !shared;
+		if (view && !needEdges)
 		{
-			if (LittleLong (((const daliasskintype_t *) p)->type) == ALIAS_SKIN_SINGLE)
-				p += sizeof (daliasskintype_t) + sz;
-			else
+			const byte *p = (const byte *) pskintype;
+			const int sz = pheader->skinwidth * pheader->skinheight;
+			for (i = 0; i < pheader->numskins; i++)
 			{
-				int n = LittleLong (((const daliasskingroup_t *) (p + sizeof (daliasskintype_t)))->numskins);
-				p += sizeof (daliasskintype_t) + sizeof (daliasskingroup_t) + n * (sizeof (daliasskininterval_t) + sz);
+				if (LittleLong (((const daliasskintype_t *) p)->type) == ALIAS_SKIN_SINGLE)
+					p += sizeof (daliasskintype_t) + sz;
+				else
+				{
+					needEdges = true;
+					break;
+				}
 			}
 		}
-		st = (int *) Hunk_Alloc (pheader->numverts * 3 * sizeof (int));
-		tr = (int *) Hunk_Alloc (pheader->numtris * 4 * sizeof (int));
-		for (i = 0; i < pheader->numverts * 3; i++)
-			st[i] = LittleLong (((const int *) p)[i]);
-		p += pheader->numverts * sizeof (stvert_t);
-		for (i = 0; i < pheader->numtris * 4; i++)
-			tr[i] = LittleLong (((const int *) p)[i]);
-		{ VR_TRACY_SCOPE ("alias skin edges"); // QVR: Tracy builds only
-		VR_TIMED ("  their skin edges", view->skinEdges (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris)); // QVR: load timing
+		if (view && needEdges) // QVR: edge masks are only used by uploads (a sharer's single skins reuse its source's)
+		{ // QVR BEGIN: the skin's texels the triangles touch only at an edge, filled as the skins upload (vr/vr_skinedge.cpp)
+			const byte *p = (const byte *) pskintype;
+			int		mark = Hunk_LowMark (), *st, *tr, sz = pheader->skinwidth * pheader->skinheight;
+			for (i = 0; i < pheader->numskins; i++)
+			{
+				if (LittleLong (((const daliasskintype_t *) p)->type) == ALIAS_SKIN_SINGLE)
+					p += sizeof (daliasskintype_t) + sz;
+				else
+				{
+					int n = LittleLong (((const daliasskingroup_t *) (p + sizeof (daliasskintype_t)))->numskins);
+					p += sizeof (daliasskintype_t) + sizeof (daliasskingroup_t) + n * (sizeof (daliasskininterval_t) + sz);
+				}
+			}
+			st = (int *) Hunk_Alloc (pheader->numverts * 3 * sizeof (int));
+			tr = (int *) Hunk_Alloc (pheader->numtris * 4 * sizeof (int));
+			for (i = 0; i < pheader->numverts * 3; i++)
+				st[i] = LittleLong (((const int *) p)[i]);
+			p += pheader->numverts * sizeof (stvert_t);
+			for (i = 0; i < pheader->numtris * 4; i++)
+				tr[i] = LittleLong (((const int *) p)[i]);
+			{ VR_TRACY_SCOPE ("alias skin edges"); // QVR: Tracy builds only
+			VR_TIMED ("  their skin edges", view->skinEdges (mod->name, (mod->flags & MF_HOLEY) != 0, pheader->skinwidth, pheader->skinheight, st, pheader->numverts, tr, pheader->numtris)); // QVR: load timing
+			}
+			Hunk_FreeToLowMark (mark);
 		}
-		Hunk_FreeToLowMark (mark);
-	}
-	{
-		VR_TRACY_SCOPE("alias skins");
-		VR_ProfileBegin ("alias skins"); // QVR (geomodquest2): a model loaded in play (a rubble's) in the hitch log
-		VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader, skinSource, pskintype)); // QVR: load timing
-		VR_ProfileEnd ();
+		{
+			VR_TRACY_SCOPE("alias skins");
+			VR_ProfileBegin ("alias skins"); // QVR (geomodquest2): a model loaded in play (a rubble's) in the hitch log
+			VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader, shared, pskintype)); // QVR: load timing
+			VR_ProfileEnd ();
+		}
 	}
 	// QVR END
 

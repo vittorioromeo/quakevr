@@ -14,7 +14,7 @@
 // light that reaches it (else up). Hipnotic's low-resolution bullet hole sprites become chips too
 // (VR_BulletHoleSprite). The gore's marks (vr_gore.cpp) can show late, spread over seconds and darken
 // as they dry. At most vr_decal_max are kept (the oldest go first; drops at most a quarter of them),
-// each fading out at the end of vr_decal_life seconds. Drawn in each eye in the opaque pass
+// fading at vr_decal_life except for the persistent edges of breaches. Drawn in each eye in the opaque pass
 // (VR_DrawSceneOpaque), depth-tested: the marks that don't change from a buffer kept between frames,
 // the others rebuilt each frame.
 
@@ -25,6 +25,8 @@
 #include "Zancle/Container/Vector.hpp"
 
 #include <glm/vec3.hpp>
+
+struct qmodel_s;
 
 namespace qvr::decals
 {
@@ -50,7 +52,7 @@ void drop(const glm::vec3& org, float size);
 // A bullet's chip on the surface nearest `org` (Hipnotic's bullet hole sprites, VR_BulletHoleSprite).
 void chip(const glm::vec3& org);
 // Clip the crack field or soot to what is still standing around a real hole.
-void rimChip(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& outward, float width);
+void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now);
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born);
 
 // Atlas 2 reuses the last chip tile for cracks. Saved marks refer to the tile by number.

@@ -7,11 +7,47 @@ run() {
     shift
     log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 180 \
         -Script "$script;echo flat_checks_done;quit" -QuitOn '^flat_checks_done' \
-        -Filter '^flat_checks_done|^vr_mock_mouse|^Death menu|^flatkeys:|^force grab:|^AUD|^SOLO_START|^L:.*vr/gore/pour|^SCNPLACED|^humlook:|^client elite|^vr_attr_set:|^runarmed|^agrunt: replacement|^vr_run_armed_check: grunts|^flat dual reload:' \
+        -Filter '^flat_checks_done|^vr_mock_mouse|^Death menu|^flatkeys:|^force grab:|^AUD|^SOLO_START|^L:.*vr/gore/pour|^SCNPLACED|^humlook:|^client elite|^vr_attr_set:|^runarmed|^agrunt: replacement|^vr_run_armed_check: grunts|^flat dual reload:|^nav: class .*radius|^meleearc:|^brush trace:|^health |^origin |^barrelmask draw|^barrelmask slot|^grenade: hand|^flat grenade: G|^burning: (monster_army|test 3:)' \
         "$@" 2>&1 | tr -d '\r')
     check $(grep -q '^flat_checks_done' <<<"$log" && echo 1 || echo 0) "finished $label"
 }
 has() { grep -Eq "$1" <<<"$log" && echo 1 || echo 0; }
+
+label="fiend at the E1M2 alcove"
+# Stand on the button while the train clears the saved position. Only release
+# the fiend once navigation is ready and the player is 40 units below it.
+run "vr_freeze_monsters 1;vr_scenario fiend_alcove;wait440;vr_nav_info;\
+vr_brush_trace -236.46 352.29 320 -211.93 326.93 305;vr_brush_trace -236.46 352.29 320 -211.93 326.93 280;\
+setpos -211.934 326.935 280.03125 -20 135 0;noclip 0;wait20;vr_enemy_melee_arc_debug 1;god 0;vr_freeze_monsters 0;wait120;edict 1"
+check $(awk '/^nav: class .*radius 16 height 56: ready/ {nav=1}
+    /^brush trace:/ {if (++n==1) head=($4=="1.000,"); else waist=($4!="1.000,")}
+    /^meleearc: monster_demon1 blow .*lands/ {hit=1}
+    /^origin / {low=($5==280)}
+    /^health / {hurt=($2>0 && $2<100)}
+    END {print (nav && head && waist && hit && low && hurt) ? 1 : 0}' <<<"$log") "fiend damages the player below the lip"
+
+label="corpse fire spreading and burning out"
+run "developer 1;vr_scenario corpse_burnout;wait430;vr_burn_test 4;wait8;vr_burn_test 3;wait15;save qvr_burnout;wait15;load qvr_burnout;wait55;vr_burn_test 3;wait15"
+check $(awk '/^burning: monster_army lit / {lit++} /^burning: monster_army out \(burnt out\)/ {out++}
+    /charred 1: not burning/ {charred=1} /^burning: test 3: monster_army can.*t burn/ {blocked++}
+    END {print (lit==2 && out==2 && charred && blocked==2) ? 1 : 0}' <<<"$log") "two bodies burn once and stay charred across reload"
+
+label="desktop barrel painter"
+run "developer 1;vr_scenario barrel_quench;wait140;vr_barrelpaint main;wait15;vr_barrelmask_report 4;vr_barrelpaint_press 1;wait4;vr_barrelpaint_mouse 0;wait;vr_barrelpaint_mouse 1;wait;vr_barrelpaint_mouse 0;wait4;vr_barrelmask_report 4;vr_barrelpaint_mouse 0;wait;vr_barrelpaint_mouse 2;wait;vr_barrelpaint_mouse 0;wait4;vr_barrelmask_report 4;vr_barrelpaint_press 0;vr_barrelmask_report 4;vr_barrelpaint_cancel;wait5;vr_barrelmask_report 4"
+check $(awk '/^barrelmask slot 4 / {marks[++n]=$NF}
+    END {print (n==5 && marks[1]>1 && marks[2]==1 && marks[3]==0 && marks[4]==1 && marks[5]==marks[1]) ? 1 : 0}' <<<"$log") \
+    "left paints one visible triangle, right erases, undo and cancel restore"
+
+label="grenade fallback and nailgun heat"
+g="vr_mock_key g down;wait2;vr_mock_key g up;wait55"
+run "developer 1;vr_scenario axe_corpse;wait120;vr_barrelmask_report 4 16.25 -10 -10 25 10 10;vr_barrelmask_report 12 16.25 -10 -10 25 10 10;\
+give r 0;give m 3;wait5;$g;$g;$g;$g;give r 2;wait5;$g;$g;give m 0;give r 0;wait5;$g"
+check $(awk '/^grenade: hand multi-grenade taken .* 2 multi-rockets left/ {multi++}
+    /^grenade: hand grenade taken .* 1 rockets left/ {plain++} /^flat grenade: G: the pouch is empty/ {empty++}
+    END {print (multi==2 && plain==1 && empty==1) ? 1 : 0}' <<<"$log") "G draws and returns clusters, keeps normal priority and handles empty"
+check $(awk '/^barrelmask draw slot .* 0 mismatches after/ {good++} END {print good==2 ? 1 : 0}' <<<"$log") "both nailgun masks match every uploaded triangle"
+check $(awk '/^barrelmask slot .* box [1-9][0-9]* marked / {if ($(NF-2)==$NF) covered++}
+    END {print covered==2 ? 1 : 0}' <<<"$log") "both nailgun variants heat every muzzle triangle"
 
 label="contextual grab"
 base="map vrtesthall;god;notarget;developer 1;vr_flat_grab_reach 1.25;wait45"
@@ -20,6 +56,9 @@ run "$base;setpos 0 -200 25 19 90 0;noclip 0;wait5;vr_physics_spawn item_shells 
 $base;setpos 0 -200 25 28 90 0;noclip 0;wait5;vr_physics_spawn vr_crate 28;wait20;$press;wait20;vr_flatkeys_test 4;wait5"
 check "$(has '^force grab: caught item_shells')" "E pulls highlighted shells"
 check "$(has '^flatkeys: held main vr_crate .* off vr_crate .* grab 3')" "E grips a nearby crate with both hands"
+
+run "$base;vr_flat_grab_preview 0;setpos 0 -200 25 19 90 0;noclip 0;wait5;vr_physics_spawn item_shells 100;wait30;$press;wait95"
+check "$(has '^force grab: caught item_shells')" "E still pulls shells with preview hidden"
 
 label="compact death menu"
 run "developer 1;vr_death_menu 1;vr_death_menu_delay 0.5;map e1m1;wait120;notarget;vr_mock_key enter down;vr_hurt 500;wait160;\

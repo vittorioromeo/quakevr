@@ -729,6 +729,8 @@ extern "C"
     // The boughs of its trees (vr_treesway.cpp): found before the brush models' vertices are made; a vertex's pin and
     // centre (glvert_t), changed on a bough's; whether the map has any (the cut-outs' draws read the two then).
     struct qmodel_s;
+    struct glvert_s;
+    void VR_BrushFaceVertices(struct qmodel_s* m, int face, struct glvert_s* vertices);
     void VR_TreeSwayPrepare(void);
     void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
     int  VR_TreeSwayOn(void);

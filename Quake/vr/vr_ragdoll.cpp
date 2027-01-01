@@ -835,22 +835,6 @@ void drawnPose(int num)
     }
     if (p.drawn)
         finishAnimation(p, now);
-    if (!p.rig->piece && p.trailFrame != p.drawnFrame)
-    {
-        p.trailFrame = p.drawnFrame; // one trail for this pose across all seat draws
-        // Its limbs' ends: blood trails when flung (vr_ragdoll_blood), a corpse's or a wounded one's (not shoved down unhurt).
-        for (int b = 0; b < p.bodies; b++) // (a cut-off limb's trail: its model's EF_GIB)
-        {
-            const Bone& bone = p.rig->bones[b];
-            if (bone.joint != Joint::Loose && bone.parent >= 0 && !(p.cut & (1u << b)))
-            {
-                decals::limbTrail(num * maxBones + b,
-                                  p.drawRot[static_cast<za::SizeT>(b)] * (bone.end * p.scale) +
-                                      p.drawPos[static_cast<za::SizeT>(b)],
-                                  p.bleeds);
-            }
-        }
-    }
     if (vr_ragdoll_held_local.value != 0.f && p.heldBy)
         leadWithHands(p, f, seatIndex, hands::current());
     stretchTugArms(num, p, seatIndex);
@@ -1317,6 +1301,22 @@ void swapModels()
             }
         }
         drawnPose(num);
+        if (!p.rig->piece && p.trailFrame != p.drawnFrame)
+        {
+            p.trailFrame = p.drawnFrame; // one trail for this pose across all seat draws
+            // Its limbs' ends: blood trails when flung (vr_ragdoll_blood), a corpse's or a wounded one's (not shoved down unhurt).
+            for (int b = 0; b < p.bodies; b++) // (a cut-off limb's trail: its model's EF_GIB)
+            {
+                const Bone& bone = p.rig->bones[b];
+                if (bone.joint != Joint::Loose && bone.parent >= 0 && !(p.cut & (1u << b)))
+                {
+                    decals::limbTrail(num * maxBones + b,
+                                      p.drawRot[static_cast<za::SizeT>(b)] * (bone.end * p.scale) +
+                                          p.drawPos[static_cast<za::SizeT>(b)],
+                                      p.bleeds);
+                }
+            }
+        }
         if (gunChecks)
         {
             gunCheck(num, p);

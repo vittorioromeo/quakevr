@@ -48,5 +48,6 @@ struct Burst
         return effect == Effect::Hot || effect == Effect::HotExit;
     }
 };
+void published(const Burst& burst);
 void rubbleFx(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst);
 } // namespace qvr::carveview

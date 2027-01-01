@@ -37,7 +37,7 @@ struct TripPayload
 };
 struct Trip final : TripPayload
 {
-    za::I8 hand{-1};
+    savefx::SignedIndex hand{-1};
 };
 
 // A stowed lighter has no trip payload on disk. Both directions visit
@@ -52,11 +52,11 @@ constexpr void fields(Stream& io, Trip& trip)
 
 struct LighterPersistent
 {
-    za::I8 hand{-1};
-    bool   open{}, fire{}, strike{};
-    float  lid{}, wait{};
-    Trip   trip;
-    bool   loose{};
+    savefx::SignedIndex hand{-1};
+    bool                open{}, fire{}, strike{};
+    float               lid{}, wait{};
+    Trip                trip;
+    bool                loose{};
 };
 } // namespace qvr::lighter
 

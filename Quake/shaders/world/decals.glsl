@@ -128,6 +128,50 @@ float CarveSample(vec2 q, vec4 k, vec2 rot, float e, bool facet, bool snap, mat2
 	return floor(CarveHeight(CarveSnap(q, true, toB, fromB, b0), k, rot, e, false) / st + 0.5) * st;
 }
 
+// Distance to the closest exposed polygon edge. A world-space grain keeps
+// facets continuous across T-junctions and unchanged when a cut is widened.
+float RimGrain(vec3 p)
+{
+	vec3 a = fract(floor(p) * vec3(0.1031,0.11369,0.13787));
+	a += dot(a,a.yzx + 19.19);
+	return fract((a.x + a.y) * a.z);
+}
+
+float RimHeight(vec3 p, float d, float width, float scale)
+{
+	vec3 skew = p + 0.48 * p.zxy - 0.33 * p.yzx;
+	float rock = RimGrain(skew * (2.1 / scale));
+	float grit = RimGrain(skew * (8.0 / scale));
+	float t = d / width + 0.37 * (rock - 0.5) + 0.14 * (grit - 0.5);
+	float lip = smoothstep(0.34,0.55,t) * (1.0-smoothstep(0.55,0.73,t));
+	return (1.0-smoothstep(0.38,0.68,t)) * (0.95 - 0.72 * t + (grit - 0.5) * 0.19) - lip * 0.11;
+}
+
+// vr_decals.cpp RimField. The hash is by tile in the dominant projection.
+// Resolve the actual plane against the owning strip (overlapping floors, the
+// opposite side of a wall). Zero means no coverage. Entries are one-based.
+uint BakedRim(uint base, vec3 q, vec3 facing)
+{
+    vec3 a=abs(facing);
+    int z=a.x>=a.y && a.x>=a.z ? 0 : a.y>=a.z ? 1 : 2;
+    ivec2 pixel=ivec2(floor(vec2(q[(z+1)%3],q[(z+2)%3])));
+    ivec2 tile=pixel>>4;
+    uint h=uint(tile.x)*73856093u ^ uint(tile.y)*19349663u ^ uint(z)*83492791u;
+    uint cell=uint((pixel.y&15)*16+(pixel.x&15));
+    for(uint i=DecalGrid[base+(h&2047u)]; i!=0u; i=DecalGrid[base+i])
+    {
+        if(DecalGrid[base+i+1u]!=uint(tile.x) || DecalGrid[base+i+2u]!=uint(tile.y)) continue;
+        uint pair=DecalGrid[base+i+4u+(cell>>1)];
+        uint id=(pair>>((cell&1u)*16u))&65535u;
+        if(id==0u) continue;
+        uint k=DecalGrid[base-id];
+        vec4 n=Decals[k].n;
+        if(dot(n.xyz,facing)>0.99 && abs(dot(q-Decals[k].centre.xyz,n.xyz))<=n.w)
+            return k+1u;
+    }
+    return 0u;
+}
+
 // The first carved decal at p (where the parallax mapping put the surface; q its own point, facing its normal, dpdx and
 // dpdy its derivatives across the screen): the eye's ray marched into its crater (parallax occlusion: steps down from
 // its rim's top to its floor, the hit refined between the last two), as many steps as the ray crosses pixels (fewer far
@@ -137,8 +181,9 @@ float CarveSample(vec2 q, vec4 k, vec2 rot, float e, bool facet, bool snap, mat2
 // beyond DecalCarve.w, or one spanning a pixel or two (it flattens as it shrinks, and as it fades out). tuv: the
 // texture's coordinates at p, duvdx and duvdy their derivatives, grid: its texel blocks across it (the retro style's;
 // DecalCarve.z's 128s: the style, 0 smooth, 1 retro, 2 faceted, 3 retro on retro textures' blocks, else smooth).
-bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 duvdx, vec2 duvdy, vec2 grid, out vec3 shift, out vec3 bend, out float dark, out vec3 light)
+bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 duvdx, vec2 duvdy, vec2 grid, out vec3 shift, out vec3 bend, out float dark, out vec3 light, out float spall)
 {
+	spall = 0.0;
 	shift = vec3(0.0);
 	bend = vec3(0.0);
 	dark = 1.0;
@@ -148,9 +193,10 @@ bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 d
 	mask &= 0xffffffu;
 	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint bucket = DecalGrid[1u + (h & mask)];
-	uint first = 2u + mask + (bucket >> 8), count = bucket & 255u;
-	if (count == 0u)
-		return false;
+	uint first = 3u + mask + (bucket >> 8), count = bucket & 255u;
+	uint field=DecalGrid[2u+mask];
+    if(count==0u && field==0u)
+        return false;
 	vec3 eye = p - EyePos;
 	float dist = length(eye);
 	float fade = 1.0 - smoothstep(0.5 * DecalCarve.w, DecalCarve.w, dist);
@@ -162,6 +208,37 @@ bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 d
 	if (style > 2.5)
 		style = Retro > 0 && RetroP0.w > 0.0 && RetroFar < 1.0 ? 1.0 : 0.0;
 	bool facet = style > 1.5, retro = style > 0.5 && style < 1.5 && grid.x > 0.0 && grid.y > 0.0;
+	float nearest = 1.0;
+	uint rimIndex = 0u;
+    if(field==0xffffffffu)
+    {
+        for(uint k=0u;k<count;++k)
+        {
+            uint at=DecalGrid[first+k];
+            vec4 c4=Decals[at].centre;
+            if(c4.w>=0.0) continue;
+            vec4 n4=Decals[at].n;
+            vec3 delta=q-c4.xyz;
+            if(dot(facing,n4.xyz)<0.99 || abs(dot(delta,n4.xyz))>n4.w) continue;
+            vec4 cv=Decals[at].carve;
+            float along=max(abs(dot(delta,Decals[at].u.xyz))-cv.z,0.0);
+            float d=length(vec2(along,dot(delta,Decals[at].v.xyz)))/cv.y;
+            if(d<nearest) {nearest=d; rimIndex=at;}
+        }
+    }
+    else if(field!=0u)
+    {
+        uint id=BakedRim(field,q,facing);
+        if(id!=0u)
+        {
+            rimIndex=id-1u;
+            Decal edge=Decals[rimIndex];
+            vec3 delta=q-edge.centre.xyz;
+            float along=max(abs(dot(delta,edge.u.xyz))-edge.carve.z,0.0);
+            nearest=length(vec2(along,dot(delta,edge.v.xyz)))/edge.carve.y;
+        }
+    }
+    if(nearest<0.76) count=0u;
 	for (uint k = 0u; k < count; k++)
 	{
 		uint at = DecalGrid[first + k];
@@ -172,6 +249,7 @@ bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 d
 		if (dot(facing, n4.xyz) < 0.5 || abs(dot(c4.xyz - q, facing)) > n4.w)
 			continue;
 		vec4 u4 = Decals[at].u, v4 = Decals[at].v;
+		if (c4.w < 0.0) continue;
 		vec3 off = p - c4.xyz;
 		vec2 q0 = vec2(dot(off, u4.xyz), dot(off, v4.xyz));
 		float R = cv.y;
@@ -241,6 +319,71 @@ bool CarveAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, vec2 tuv, vec2 d
 		light = normalize(n * 0.6 + v4.xyz * 0.8);
 		return true;
 	}
+	if (nearest < 1.0)
+	{
+		Decal rim = Decals[rimIndex];
+		vec3 n = rim.n.xyz, u = rim.u.xyz, v = rim.v.xyz;
+		// Irregular bite along the perimeter. Sample in world space once,
+		// so adjacent segments and both eyes agree even at a corner.
+		vec3 phase = q * (1.0 / rim.carve.y);
+		float ridge = 0.42*sin(dot(phase,vec3(2.62,3.83,2.15)))
+		            + 0.28*sin(dot(phase,vec3(6.43,-4.79,7.91)))
+		            + 0.17*sin(dot(phase,vec3(-12.2,15.31,9.6)));
+		float span = clamp(0.73 + ridge + 0.29*(RimGrain(phase*5.7)-0.5),0.22,1.31);
+		float width = rim.carve.y * span;
+		float strength = fade * smoothstep(0.8, 3.0, width/foot);
+		float depth = width * min(1.6, DecalCarve.x) * strength;
+		vec3 ray = (view - n * dot(view,n)) / max(-dot(view,n),0.45);
+		vec3 rel = q - rim.centre.xyz;
+		vec3 across = rel - u * clamp(dot(rel,u),-rim.carve.z,rim.carve.z);
+		float d = length(across);
+		vec3 side = d > 0.02 ? across / d : v;
+		// Intersect a stepped bevel, then interpolate the last interval.
+		float s = -0.12, prev = s;
+		for (int j=0; j<9; ++j)
+		{
+			float stepDepth = s * depth;
+			float gap = s - RimHeight(q + ray*stepDepth, max(0.0,d+dot(ray,side)*stepDepth),width,rim.carve.y);
+			if (gap >= 0.0)
+			{
+				s -= 0.15 * clamp(gap / max(0.0001,gap-prev),0.0,1.0);
+				break;
+			}
+			prev=gap;
+			s+=0.15;
+		}
+		shift = q-p + ray * (s * depth);
+		vec3 hit = p+shift;
+		float t = max(0.0,d+dot(ray,side)*s*depth);
+		float h = RimHeight(hit,t,width,rim.carve.y);
+		float e = width * 0.07;
+		float gu = RimHeight(hit+u*e,t+dot(side,u)*e,width,rim.carve.y)-h;
+		float gv = RimHeight(hit+v*e,t+dot(side,v)*e,width,rim.carve.y)-h;
+		float mask = 1.0-smoothstep(0.72,0.98,nearest);
+		bend = (normalize(n+(u*gu+v*gv)*(depth/e))-n)*mask;
+		shift *= mask;
+		float grain = RimGrain(hit * 1.45);
+		float face = mix(1.68,0.34,smoothstep(0.34,1.0,h)) * (0.78 + grain*0.44);
+		spall = strength * mask * smoothstep(0.01,0.085,abs(h));
+		// Thin fractures radiate past the lip. Stable coordinates along
+		// the wall keep the fissures in place between the two views.
+		float x = dot(q,u)/rim.carve.y;
+		float y = dot(q,v)/rim.carve.y;
+		float lane = floor(x);
+		float seed = RimGrain(vec3(lane, floor(dot(q,n)), 3.0));
+		float fork = fract(seed*31.71);
+		float reach = 0.43 + 0.57*fract(seed*17.53);
+		float r = nearest;
+		float kink = abs(fract(y*3.1+seed)-0.5)*0.109 + abs(fract(y*7.7-seed)-0.5)*0.042;
+		float line = fract(x)-0.5 + (seed-0.5)*(r-0.38)*0.95 + kink-0.038;
+		float branch = abs(line + (r-0.45)*(fork-0.5)*1.24 + 0.013*sin(y*42.0));
+		float crack = min(abs(line), fork>0.45 && r>0.45 && r<reach*0.87 ? branch*1.65 : 1.0);
+		float aa = max(0.004,foot/rim.carve.y*0.5);
+		float ink = (1.0-smoothstep(0.0,0.018*(1.0-r)+aa,crack))*(1.0-smoothstep(reach-0.12,reach,r));
+		dark = mix(1.0, face, spall) * (1.0 - ink * mask * strength * min(0.78,0.018/aa));
+		light = normalize(n*0.80 - v*0.60);
+		return true;
+	}
 	return false;
 }
 
@@ -258,7 +401,7 @@ vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_bl
 	mask &= 0xffffffu;
 	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);
 	uint bucket = DecalGrid[1u + (h & mask)];
-	uint first = 2u + mask + (bucket >> 8), count = bucket & 255u;
+	uint first = 3u + mask + (bucket >> 8), count = bucket & 255u;
 	const vec2 inset = vec2(0.5 / 2048.0, 0.5 / 1280.0);
 	const vec2 cellsize = vec2(1.0 / 8.0, 1.0 / 5.0);
 	const vec2 span = cellsize - 2.0 * inset;
@@ -270,7 +413,7 @@ vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_bl
 		Decal d;
 		d.n = Decals[di].n;
 		d.centre = Decals[di].centre;
-		if (dot(facing, d.n.xyz) < 0.5 || abs(dot(d.centre.xyz - q, facing)) > d.n.w) // its middle within n.w of this face's plane
+		if (d.centre.w < 0.0 || dot(facing, d.n.xyz) < 0.5 || abs(dot(d.centre.xyz - q, facing)) > d.n.w) // its middle within n.w of this face's plane
 			continue;
 		// outside its rectangle at its full size (it only spreads to it; a little larger, for rounding): no more worked out
 		vec3 off = p - d.centre.xyz;

@@ -28,7 +28,6 @@
 #include "vr_api_host.h"
 #include "vr_client_scene.hpp"
 #include "vr_asset_cache.hpp"
-#include "vr_dynamite_fx.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
 #include "vr_monster_voices.hpp"

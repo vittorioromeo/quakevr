@@ -79,11 +79,15 @@ static void S_SetLoopChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t ori
 		if (ch->sfx != sfx || ch->entnum != entnum || ch->entchannel != entchannel)
 			continue;
 		if (fvol <= 0.f)
+		{
+			ch->end = 0;
 			ch->sfx = NULL;
+		}
 		else
 		{
 			ch->master_vol = (int) (q_min (fvol, 1.f) * 255.f);
-			ch->pitch = pitch;
+			ch->dist_mult = attenuation / sound_nominal_clip_dist;
+			ch->pitch = CLAMP (SND_PITCH_MIN, pitch, SND_PITCH_MAX);
 			ch->resampled = 1; // (its end reckoned again at the new rate: snd_mix.c)
 			VectorCopy (origin, ch->origin);
 		}

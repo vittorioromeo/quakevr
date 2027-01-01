@@ -3922,7 +3922,13 @@ extern "C" int VR_WorldUnlitDecalTwin(void)
 
 extern "C" int VR_WorldGroupsLit(void)
 {
-    return worldUnlit && r_framedata.numlights && qvr::dlightmap::frame() && VR_GeomodBoxesCount() > 0;
+    if (!worldUnlit || !qvr::dlightmap::frame() || VR_GeomodBoxesCount() <= 0)
+        return false;
+    // Rig-only lights are skipped by the world shader (vr_rig_lights_world 0).
+    for (int i = 0; i < r_framedata.numlights; ++i)
+        if (r_lightbuffer.lights[i].shadow2[3] >= 0.f)
+            return true;
+    return false;
 }
 
 extern "C" int VR_WorldUnlit(void)

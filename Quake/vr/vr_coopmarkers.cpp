@@ -306,9 +306,9 @@ struct FlatBox
     float x0, y0, x1, y1; // the view's rectangle in the canvas
 };
 
-[[nodiscard]] float labelHeight(float cs)
+[[nodiscard]] float labelHeight(float cs, bool down = false)
 {
-    return cs * 1.95f;
+    return cs * (down ? 2.1f : 1.95f);
 }
 
 // nameicons: an icon's height and width, and its gap to the name, for characters `cs` (the flat label's and the headset's)
@@ -350,7 +350,7 @@ void flatLabel(const glm::vec2& centre, const char* name, const char* dist, floa
     const glm::vec3& rgb = m.rgb;
     const float      ds  = cs * (m.down ? 0.9f : 0.75f);
     const float      wn = static_cast<float>(ZA_STRLEN(name)) * cs, wd = static_cast<float>(ZA_STRLEN(dist)) * ds;
-    const float      wt = za::max(wn, wd), h = labelHeight(cs), pad = cs * 0.25f;
+    const float      wt = za::max(wn, wd), h = labelHeight(cs, m.down), pad = cs * 0.25f;
     const float      wi = m.down || m.scheme ? iconWide(cs) + iconGap(cs) : 0.f;
     const float      w  = wi + wt;
     const float      x0 = za::clamp(centre.x - w * 0.5f, box.x0 + pad, za::max(box.x0 + pad, box.x1 - w - pad));
@@ -409,7 +409,7 @@ void flatMarkers(const SeatCtx& seat)
             const glm::vec2 s{centre.x + m.ndc.x * half.x, centre.y - m.ndc.y * half.y};
             const float     a = cs * 0.55f;
             flatArrow(glm::vec2{s.x - a, s.y - 1.3f * a}, glm::vec2{s.x + a, s.y - 1.3f * a}, s, m.rgb, alpha);
-            flatLabel(glm::vec2{s.x, s.y - 1.3f * a - cs * 0.45f - labelHeight(cs) * 0.5f}, m.name, dist, cs, m, alpha, box);
+            flatLabel(glm::vec2{s.x, s.y - 1.3f * a - cs * 0.45f - labelHeight(cs, m.down) * 0.5f}, m.name, dist, cs, m, alpha, box);
             recordEntry(rec, m, (s - glm::vec2{box.x0, box.y0}) / (half * 2.f));
             continue;
         }
@@ -431,8 +431,12 @@ void flatMarkers(const SeatCtx& seat)
 
 extern "C" void VR_CoopMarkersDraw(void)
 {
-    const int mine    = CL_SeatIndex();
-    drawn[mine].count = 0; // (none drawn: in a headset, or no level yet)
+    if (VR_IsActive())
+    {
+        return;
+    }
+    const int mine    = CLAMP(0, CL_SeatIndex(), MAX_SPLITSEATS - 1);
+    drawn[mine].count = 0; // (none drawn: no level yet)
     seat::withLocalSeat(mine, flatMarkers);
 }
 

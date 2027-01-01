@@ -2049,11 +2049,11 @@ QVR_CVAR(vr_gore_spread, "1", CVAR_ARCHIVE)           // blood over your arms (a
 // Gore: blood mist (vr_particles.cpp): large, faint clouds wherever something bleeds (every blood particle effect).
 QVR_CVAR(vr_gore_mist, "1", CVAR_ARCHIVE)             // how many clouds a bleed makes (0 none)
 QVR_CVAR(vr_gore_mist_size, "1", CVAR_ARCHIVE)        // how big they are (1: about 1.5 m across as they fade)
-QVR_CVAR(vr_gore_mist_alpha, "0.06", CVAR_ARCHIVE)    // how opaque they start (0..1)
-QVR_CVAR(vr_gore_mist_life, "2.5", CVAR_ARCHIVE)      // seconds they take to fade
+QVR_CVAR(vr_gore_mist_alpha, "0.05", CVAR_ARCHIVE)    // how opaque they start (0..1)
+QVR_CVAR(vr_gore_mist_life, "3", CVAR_ARCHIVE)      // seconds they take to fade
 QVR_CVAR(vr_gore_mist_grow, "1", CVAR_ARCHIVE)        // how fast they spread as they fade
 QVR_CVAR(vr_gore_mist_speed, "1", CVAR_ARCHIVE)       // how fast they drift along the blow and apart
-QVR_CVAR(vr_gore_mist_rise, "-2", CVAR_ARCHIVE)       // units/s they rise (negative: sink)
+QVR_CVAR(vr_gore_mist_rise, "-4", CVAR_ARCHIVE)       // units/s they rise (negative: sink)
 QVR_CVAR(vr_gore_mist_dark, "0.4", CVAR_ARCHIVE)      // how dark their red is (0 bright, 1 nearly black)
 QVR_CVAR(vr_gore_mist_near, "0", CVAR_ARCHIVE)        // none made closer to the eyes than this many units (0, the default since 2026-11-10: always made, his note "I would like them to always spawn"; 40 was 1.5 m: no mist from a blow in arm's reach). Drawn near the eyes: vr_particle_near_fade, _near_cull
 // Revamped dynamic gore: blood flow propagation, ledge wrapping, branching rivulets, smearing, glossy wet blood sheen, and lingering impact mist haze.
@@ -2839,10 +2839,10 @@ QVR_CVAR(vr_bench_profiler, "0", CVAR_NONE)          // an external CPU profiler
 QVR_CVAR(vr_dlight_models, "1", CVAR_ARCHIVE)          // dynamic lights light models per pixel, by angle and shadowed (0: Quake's flat)
 QVR_CVAR(vr_dlight_angle, "1", CVAR_ARCHIVE)           // dynamic lights fall off with the angle they reach surfaces at (0: Quake's)
 QVR_CVAR(vr_dlight_uncapped, "1", CVAR_ARCHIVE)        // dynamic lights add fully to bright walls (Quake caps them)
-QVR_CVAR(vr_light_contrast, "2.5", CVAR_ARCHIVE)         // lightmap contrast about Quake's full light: shade darker, lamps as bright (1: Quake's)
+QVR_CVAR(vr_light_contrast, "2.2", CVAR_ARCHIVE)         // lightmap contrast about Quake's full light: shade darker, lamps as bright (1: Quake's)
 QVR_CVAR(vr_light_cap, "1.75", CVAR_ARCHIVE)                // a ceiling for the baked light (relit maps too), in Quake's full light (1: Quake's full, 2: its brightest; 0 off): world and models alike, live (qvr::lighting::lightCap)
 QVR_CVAR(vr_light_cap_soft, "0.5", CVAR_ARCHIVE)         // how softly the ceiling is reached: 0 a hard clamp, 1 a roll-off that starts at nothing (the light above the knee eased into the cap)
-QVR_CVAR(vr_ambient_light, "0.1", CVAR_ARCHIVE)          // the room's own fill light: the baked light's floor, as a share of Quake's full light (0 none; the same curve as vr_light_contrast, which still shapes the shade: qvr::lighting::lightCurve)
+QVR_CVAR(vr_ambient_light, "0.13", CVAR_ARCHIVE)          // the room's own fill light: the baked light's floor, as a share of Quake's full light (0 none; the same curve as vr_light_contrast, which still shapes the shade: qvr::lighting::lightCurve)
 QVR_CVAR(vr_decals, "1", CVAR_ARCHIVE)                 // blood and scorch marks on the world
 QVR_CVAR(vr_decal_max, "512", CVAR_ARCHIVE)            // how many are kept (the oldest go first; each pixel of the world walks its cell's: PERF_DECISIONS 15)
 QVR_CVAR(vr_decal_bucket_max, "128", CVAR_ARCHIVE)    // how many marks one 32-unit spot of the world lists (1-255; past it the oldest of a pile go whole: each pixel walks its spot's list, PERF_DECISIONS 15; 128 the author's, 2026-10-20: 24 lost marks mid-fight)
@@ -3654,8 +3654,8 @@ QVR_CVAR(vr_humlook_mouth, "1", CVAR_ARCHIVE | QVR_OWN)        // grunts' and og
 QVR_CVAR(vr_elite_eyes, "1", CVAR_ARCHIVE | QVR_OWN)          // emissive eyes instead of the gold dye, trim and rim
 QVR_CVAR(vr_elite_eye_hue, "0", CVAR_ARCHIVE | QVR_OWN)       // eyes and drifting embers, in degrees (0 red, 220 blue)
 QVR_CVAR(vr_elite_eye_flames, "1", CVAR_ARCHIVE | QVR_OWN)    // short rising trails from each eye or visor lens
-QVR_CVAR(vr_elite_eye_pulse, "0.12", CVAR_ARCHIVE | QVR_OWN)  // brightness variation of the eyes and their flames (0 steady)
-QVR_CVAR(vr_elite_motes, "10", CVAR_ARCHIVE | QVR_OWN)        // embers per second per living elite in eye mode (0 off)
+QVR_CVAR(vr_elite_eye_pulse, "0.24", CVAR_ARCHIVE | QVR_OWN)  // brightness variation of the eyes and their flames (0 steady)
+QVR_CVAR(vr_elite_motes, "36", CVAR_ARCHIVE | QVR_OWN)        // embers per second per living elite in eye mode (0 off)
 QVR_CVAR(vr_elite_mote_size, "1.5", CVAR_ARCHIVE | QVR_OWN)   // body ember size multiplier
 QVR_CVAR(vr_humlook_known, "0", CVAR_ROM)                    // (read-only: the entities whose recolour the client knows; vr_ad_test 219 reads it)
 QVR_CVAR(vr_humlook_file, "humlook.txt", CVAR_NONE)          // debug (vr_humlook.cpp): the recolours' table, in quakevr/ (the tests point it elsewhere)
@@ -3839,9 +3839,9 @@ QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ...
 QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
 QVR_CVAR(vr_adgun_tank_worn_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // ... rolled (degrees)
 QVR_CVAR(vr_adgun_tank_worn_ogre_back, "-1", CVAR_ARCHIVE | QVR_RULE) // the armed ogre's worn tank (its own too, ogresaw): this many units farther out from its back (in: negative)
-QVR_CVAR(vr_adgun_tank_worn_ogre_side, "10", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side), beside its pack
-QVR_CVAR(vr_adgun_tank_worn_ogre_up, "7", CVAR_ARCHIVE | QVR_RULE) // ... this many units up along its back
-QVR_CVAR(vr_adgun_tank_worn_ogre_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
+QVR_CVAR(vr_adgun_tank_worn_ogre_side, "8.25", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side), beside its pack
+QVR_CVAR(vr_adgun_tank_worn_ogre_up, "9.75", CVAR_ARCHIVE | QVR_RULE) // ... this many units up along its back
+QVR_CVAR(vr_adgun_tank_worn_ogre_pitch, "15", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
 QVR_CVAR(vr_adgun_tank_worn_ogre_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
 QVR_CVAR(vr_adgun_tank_worn_ogre_roll, "0", CVAR_ARCHIVE | QVR_RULE) // ... rolled (degrees)
 QVR_CVAR(vr_adgun_hosecut, "1", CVAR_ARCHIVE | QVR_RULE) // ... a blade (a sword's, an axe's, a knife's, the chainsaw's) swung across the hose between a gun and its tank lying about cuts it: the gun spent, the tank a prop of its own (QC vr_ad_enemyguns.qc "Cutting the hose"); 0 never
@@ -4212,7 +4212,7 @@ QVR_CVAR(vr_worn_backpack_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // worn 
 QVR_CVAR(vr_worn_backpack_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: turned (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: rolled (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_mass, "5", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its pack's weight on a ragdoll's chest (kg)
-QVR_CVAR(vr_worn_backpack_ogre_scale, "0.7", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: the pack's size on the back (times the backpack model's)
+QVR_CVAR(vr_worn_backpack_ogre_scale, "0.8", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: the pack's size on the back (times the backpack model's)
 QVR_CVAR(vr_worn_backpack_ogre_x, "3", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved forward (into the back; out: negative), units
 QVR_CVAR(vr_worn_backpack_ogre_y, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved left, units
 QVR_CVAR(vr_worn_backpack_ogre_z, "1", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved up, units
@@ -5358,6 +5358,7 @@ QVR_CVAR(vr_toolgun_armed_infected, "0", CVAR_ARCHIVE | QVR_OWN)  // ... what it
 QVR_CVAR(vr_toolgun_armed_elite, "0", CVAR_ARCHIVE | QVR_OWN)  // ... 1: an elite (QC vr_attrs.qc: much faster fire, reaction, aim and melee, 1.25x steps, shrugs pains; its own dye)
 QVR_CVAR(vr_toolgun_armed_altammo, "0", CVAR_ARCHIVE | QVR_OWN) // ... 1: its weapons loaded with their alternative ammo where they have one (lava nails, multi rockets and grenades, plasma: vr_armedgrunt_altammo.cpp); 0: never (no roll)
 QVR_CVAR(vr_toolgun_armed_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its armour's pieces: 0 the cuirass and the helmet, 1 all ten, 2 random (the cuirass, the helmet and some of the rest)
+QVR_CVAR(vr_toolgun_monster_elite, "0", CVAR_ARCHIVE | QVR_OWN) // Monsters page, independent of Armed Humanoid
 QVR_CVAR(vr_toolgun_beast_armor, "5", CVAR_ARCHIVE | QVR_OWN)     // the spawn panel's Monsters page: a beast's armour (the rottweiler, ogre, scrag, fiend: VR_AgArmor_Toolgun's 0-4 as vr_toolgun_armed_armor; 5 as the skill rolls, the skill's roll held otherwise)
 QVR_CVAR(vr_toolgun_beast_pieces, "1", CVAR_ARCHIVE | QVR_OWN)    // ... its pieces: 0 the core (its cuirass group and its helmet), 1 all its pieces, 2 random (the core and some of the rest)
 QVR_CVAR(vr_toolgun_armed_tiles,"0", CVAR_ARCHIVE | QVR_OWN)    // 1: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles for each weapon (the page replaces them)
@@ -5414,7 +5415,7 @@ QVR_CVAR(vr_handsource_force, "0", CVAR_NONE)         // test aid: 1 marks both 
 QVR_CVAR(vr_handsource_debug, "0", CVAR_NONE)         // 1: prints each hand's motion source as it changes (vr_handsource.cpp: tracked, synthesized, action; motion-triggered gestures read tracked and action motion only)
 QVR_CVAR(vr_flat_key_bullettime, "z RSHOULDER_ALT", CVAR_ARCHIVE)     // the key that starts and stops bullet time (the gadget tap's rules: vr_bullettime_trigger_cooldown, the meter, the cooldown), by its bind name; "" none
 QVR_CVAR(vr_flat_key_grab, "mouse4 DPAD_RIGHT", CVAR_ARCHIVE)      // the key that force-grabs what the view is pointed at (impulse 46: the dominant hand when both are empty, else the empty one), by its bind name; "" none (mouse 4: the side button the shove (mouse 5) leaves; was R, before that E)
-QVR_CVAR(vr_flat_grab_preview, "1", CVAR_ARCHIVE)      // flatscreen play: 1 what the grab key (mouse 4) would take now glows with the force grab's outline, as an open hand's aim shows it in the headset (QC VR_Forcegrab_FlatPreview); 0 no preview
+QVR_CVAR(vr_flat_grab_preview, "1", CVAR_ARCHIVE | QVR_OWN)      // flatscreen play: 1 what the grab key (mouse 4) would take now glows with the force grab's outline, as an open hand's aim shows it in the headset (QC VR_Forcegrab_FlatPreview); 0 no preview
 QVR_CVAR(vr_flat_key_reload, "r XBUTTON", CVAR_ARCHIVE)         // the key that reloads (impulse 55: every hand whose gun's clip has room and whose ammo has rounds; vr_flatreload.cpp, QC vr_flatreload.qc), by its bind name; "" none
 QVR_CVAR(vr_flat_key_ammo, "n XBUTTON_ALT", CVAR_ARCHIVE)           // flat-screen (N; B until 2026-11-25, his words): the key that switches the main hand's weapon to its other ammo (impulse 43, as the headset's weapon button: QC ToggleSecondaryAmmo: the rocket and grenade launchers' multi-rockets and -grenades, the thunderbolt's plasma, the hell knight's sword...; nothing for one without); not with the toolgun in hand (N is its adjust key there), by its bind name; "" none
 QVR_CVAR(vr_flat_key_context, "e", CVAR_ARCHIVE) // Prefer highlighted force grabs, otherwise use the nearby grab.
@@ -5451,8 +5452,8 @@ QVR_CVAR(vr_flat_revolver_eject, "1", CVAR_ARCHIVE | QVR_PREF)     // the same: 
 QVR_CVAR(vr_flat_autoreload, "0", CVAR_ARCHIVE | QVR_PREF)        // flat-screen play: 1: a gun whose clip is empty reloads by itself (when its ammo has rounds); 0 (default since 2026-11-09, his call): only R reloads
 QVR_CVAR(vr_flat_proc_reload, "1", CVAR_ARCHIVE | QVR_RULE)       // flat-screen play (flatprocreload, his words 2026-11-28): 1: the shotgun held in one hand, the other empty, reloads as a headset does: the free hand takes taped pairs from the ammo pouch (shown) to its port until it is full (vr_flatprocreload.cpp, QC vr_flatreload.qc; Tunables > Flatscreen > Procedural Reload); 0: the timed trip to the hip (vr_flat_reload_*). Dual wielding: vr_flat_dual_reload. The host's value holds (the server decides, the client follows its bit)
 QVR_CVAR(vr_flat_dual_reload_test_cut, "0", 0)                  // dualreload's tests: the dual reload's step N (1 put, 2 first reload, 3 pause, 4 swap, 5 second reload, 6 pause, 7 draw back, 8 draw the other back) interrupted once as it runs (its reload cancelled as a punch cancels it; a trip or pause as a shot), then back to 0 (QC vr_flatdualreload.qc)
-QVR_CVAR(vr_flat_dual_reload_down, "0.25", CVAR_ARCHIVE | QVR_RULE) // seconds to reach the holster, before reload speed
-QVR_CVAR(vr_flat_dual_reload_up, "0.25", CVAR_ARCHIVE) // seconds for the local return pose
+QVR_CVAR(vr_flat_dual_reload_down, "0.175", CVAR_ARCHIVE | QVR_RULE) // seconds to reach the holster, before reload speed
+QVR_CVAR(vr_flat_dual_reload_up, "0.175", CVAR_ARCHIVE) // seconds for the local return pose
 QVR_CVAR(vr_flat_dual_reload, "1", CVAR_ARCHIVE | QVR_RULE)       // flat-screen play (dualreload, his words 2026-11-28): 1: R with a gun in each hand (the procedural reload and the holsters on) holsters one gun, the free hand reloads the other by the procedural reload, then the other the same way, each gun back in its own hand (QC vr_flatdualreload.qc); needs a free holster (else refused, a word); 0: both guns' timed trips to the hip as before. The host's value holds
 QVR_CVAR(vr_flat_proc_reload_debug, "0", CVAR_NONE)  // 1: the flat-screen procedural reload's hand printed step by step (flatprocreload: ...; vr_flatprocreload.cpp); 2: and the gun as drawn each frame (fprl_trace: ...)
 QVR_CVAR(vr_flat_prl_lock, "0", CVAR_NONE)           // the procedural reload held at a keyframe's pose to tune it (prlfix; reloadsys: any key): N the end of key N of the gun's reload (vr_reloadsys.hpp), -1 the scrub (vr_flat_prl_scrub), 0 off

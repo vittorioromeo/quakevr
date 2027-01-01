@@ -658,6 +658,8 @@ void Simulation::buildScene(Mesh&& world, za::Vector<SubMesh>&& subs)
     {
         return;
     }
+    finishTasks();
+    waitParts();
     if (building.valid())
     {
         Built old = building.get(); // (a newer map: the older build dropped)

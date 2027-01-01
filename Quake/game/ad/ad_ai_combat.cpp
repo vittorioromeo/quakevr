@@ -345,7 +345,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	ad_targ.set (&qfields::health, E (ad_targ)->health - ad_take);
 	// VR: killed by an explosion: limp at once, as id's (vr_box3d_corpses.cpp blastLimp). AD's own (an explosive box, a
 	// monster's rocket or grenade) are no kind VR_Corpse_DamageKind knows. (A player's own splash: lightning in water.)
-	if (E (ad_targ)->health <= 0.0f)
+	if (E (ad_targ)->health < 1.0f)
 	{
 		const bool own = ad_inflictor == ad_attacker && ((int)E (ad_attacker)->flags & (int)qk::FL_CLIENT) != 0;
 		const float group = E (ad_inflictor)->ad_classgroup;
@@ -569,7 +569,9 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	t0 = E (G->self)->ad_th_pain.bits ();
 	if (QI (t0))
 	{
-		t1 = E (G->self)->ad_pain_finished < G->time && !qc::VR_Attr_ShrugsPain (ad_targ);
+		const bool keepPain = E (ad_targ)->ad_classgroup == qk::ad_CG_ZOMBIE ||
+		                      E (ad_targ)->ad_classtype == qk::ad_CT_MONJUDGE;
+		t1 = E (G->self)->ad_pain_finished < G->time && (keepPain || !qc::VR_Attr_ShrugsPain (ad_targ));
 	}
 	if (t0 && t1)
 	{

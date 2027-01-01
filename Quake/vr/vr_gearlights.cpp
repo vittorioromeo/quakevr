@@ -68,7 +68,7 @@ void setLights(float value)
     if (usesArchivedSwitch())
         Cvar_SetValueQuick(&vr_gear_lights, value);
     else
-        lights().on = value;
+        lights().on = value != 0.f;
 }
 
 // Its hit volume, as button()'s (the same tuning: vr_gadget_button_x/y/z, _pitch, _yaw, _size).

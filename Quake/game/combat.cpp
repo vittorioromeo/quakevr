@@ -2416,7 +2416,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		t0 = E (G->self)->th_pain.bits ();
 		if (QI (t0))
 		{
-			t1 = react && !qc::VR_Attr_ShrugsPain (G->self);
+			t1 = react && (E (G->self)->th_pain == game::Fn (fnum::zombie_pain) || !qc::VR_Attr_ShrugsPain (G->self));
 		}
 		if (t0 && t1)
 		{

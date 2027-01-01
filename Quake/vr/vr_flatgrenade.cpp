@@ -146,7 +146,7 @@ struct GrenadeState
     // The Grab key (H).
     bool grabHeld[2]{false, false}; // server reports this hand holds an H-grabbed prop or ragdoll
     bool grabHoldPose{false};       // server reports 2H prop or ragdoll held (extended hold-out pose)
-    bool pullKeyDown{false};
+    bool pullKeyDown{false}, pullFromContext{};
     bool contextDown{}, contextForce{};
     int  pullPresses{0};
     int  pullResend{0}; // frames to resend impulse 38 in hold mode if server still holds
@@ -427,6 +427,7 @@ void pullKey(int stat)
 
     if (down && !gs().pullKeyDown)
     {
+        gs().pullFromContext = context && !gs().contextForce;
         gs().pullPresses++;
         gs().pullRetry = pullRetryFrames;
         if (holdMode || !serverHeld)
@@ -444,7 +445,7 @@ void pullKey(int stat)
         if (vr_flat_grenade_debug.value || vr_flatplay_debug.value)
         {
             Con_Printf("flatgrab: %s down (%s)\n",
-                       vr_flat_key_pull.string,
+                       gs().pullFromContext ? vr_flat_key_context.string : vr_flat_key_pull.string,
                        holdMode ? "hold grab" : (serverHeld ? "toggle release" : "toggle grab"));
         }
     }
@@ -461,7 +462,8 @@ void pullKey(int stat)
             gs().pullResend = throwResendFrames;
             if (vr_flat_grenade_debug.value || vr_flatplay_debug.value)
             {
-                Con_Printf("flatgrab: %s up (hold release)\n", vr_flat_key_pull.string);
+                Con_Printf("flatgrab: %s up (hold release)\n",
+                           gs().pullFromContext ? vr_flat_key_context.string : vr_flat_key_pull.string);
             }
         }
     }

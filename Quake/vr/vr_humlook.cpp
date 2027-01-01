@@ -53,7 +53,9 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "vr_mem.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fmod.hpp"
@@ -2125,16 +2127,27 @@ namespace
 
 // Creatures have no clothing mask. Use its two unused rows for eye coordinates in the
 // source skin, so posed models follow their animation without any new instance data.
+namespace
+{
+struct CreatureEyes
+{
+    ankerl::unordered_dense::map<const qmodel_t*, int> byModel;
+};
+mem::Cache<CreatureEyes> creatureEyeCache{"creature eye faces", mem::ModelSlots | mem::GameDirChange};
+} // namespace
+
 static bool creatureEyes(const entity_t& e, float (*rows)[4])
 {
+    if (!e.model || e.model->type != mod_alias)
+        return false;
     struct Face
     {
         const char* name;
         float       width, height, x, y, separation, rx, ry;
     };
     static constexpr Face faces[] = {
-        {"progs/dog.mdl", 256, 256, 49, 19, 0, 3, 2},
-        {"progs/mon_dog.mdl", 256, 256, 49, 19, 0, 3, 2},
+        {"progs/dog.mdl", 256, 256, 44.5f, 23.5f, 0, 2.4f, 1.65f},
+        {"progs/mon_dog.mdl", 256, 256, 44.5f, 23.5f, 0, 2.4f, 1.65f},
         {"progs/zombie.mdl", 256, 256, 64, 24, 6, 2.8f, 2},
         {"progs/wizard.mdl", 256, 256, 66, 14, 4, 2.4f, 1.4f},
         {"progs/demon.mdl", 308, 177, 75, 29, 11, 3.2f, 1.7f},
@@ -2146,13 +2159,14 @@ static bool creatureEyes(const entity_t& e, float (*rows)[4])
         {"progs/scor.mdl", 308, 156, 106, 91, 10, 3, 2},
         {"progs/mummy.mdl", 168, 194, 41, 16, 4, 2, 1.2f},
         {"progs/mon_zombie.mdl", 168, 194, 41, 16, 4, 2, 1.2f},
-        {"progs/wrath.mdl", 248, 194, 62, 37, 5, 2.5f, 1.6f},
-        {"progs/mon_wraith.mdl", 248, 194, 62, 37, 5, 2.5f, 1.6f},
+        {"progs/wrath.mdl", 248, 194, 62.5f, 170.5f, 23, 9, 7},
+        {"progs/mon_wraith.mdl", 248, 194, 62.5f, 170.5f, 23, 9, 7},
         {"progs/s_wrath.mdl", 308, 186, 77, 22, 5, 2.5f, 1.8f},
         {"progs/morph_az.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
         {"progs/morph_eg.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
         {"progs/morph_gr.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
-        {"progs/lavaman.mdl", 300, 194, 53, 18, 7, 3.5f, 1.8f},
+        {"progs/lavaman.mdl", 300, 194, 54, 20.5f, 5.5f, 2.6f, 1.6f},
+        {"owned/mg3/progs/lavaman.mdl", 300, 194, 54, 20.5f, 5.5f, 2.6f, 1.6f},
         {"progs/e2/mon_brute.mdl", 512, 256, 45, 64, 15, 5, 2.2f},
         {"progs/mon_knight.mdl", 272, 150, 69, 16, 4, 2.3f, 1.3f},
         {"progs/mon_hknight.mdl", 308, 154, 87, 15, 4, 2.3f, 1.3f},
@@ -2161,8 +2175,8 @@ static bool creatureEyes(const entity_t& e, float (*rows)[4])
         {"progs/mon_dprince.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
         {"progs/mon_dcrossbow.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
         {"progs/mon_dsergeant.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
-        {"progs/mon_justice.mdl", 256, 256, 77, 61, 19, 8, 2.5f},
-        {"progs/mon_judge.mdl", 256, 256, 77, 61, 19, 8, 2.5f},
+        {"progs/mon_justice.mdl", 256, 256, 78, 33, 6, 4.2f, 1.35f},
+        {"progs/mon_judge.mdl", 256, 256, 78, 33, 6, 4.2f, 1.35f},
         {"progs/mon_dguard.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
         {"progs/mon_dknight.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
         {"progs/mon_dfury.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
@@ -2180,26 +2194,41 @@ static bool creatureEyes(const entity_t& e, float (*rows)[4])
         {"progs/mon_shalrath.mdl", 212, 195, 54, 22, 4, 2, 1.3f},
         {"progs/mon_wizard.mdl", 216, 195, 56, 13, 4, 2, 1.2f},
     };
-    char        source[MAX_QPATH];
-    const char* path = faceName(e, source);
-    for (const auto& f : faces)
+    int        index = -1;
+    const auto it    = creatureEyeCache.byModel.find(e.model);
+    if (it != creatureEyeCache.byModel.end())
     {
-        if (q_strcasecmp(path, f.name))
-            continue;
-        if (rows)
-        {
-            rows[0][0] = f.width;
-            rows[0][1] = f.height;
-            rows[0][2] = f.x;
-            rows[0][3] = f.y;
-            rows[1][0] = f.separation;
-            rows[1][1] = f.rx;
-            rows[1][2] = f.ry;
-            rows[1][3] = 0.15f;
-        }
-        return true;
+        index = it->second;
     }
-    return false;
+    else
+    {
+        char        source[MAX_QPATH];
+        const char* path = faceName(e, source);
+        for (int i = 0; i < static_cast<int>(countof(faces)); ++i)
+        {
+            if (!q_strcasecmp(path, faces[i].name))
+            {
+                index = i;
+                break;
+            }
+        }
+        creatureEyeCache.byModel.emplace(e.model, index);
+    }
+    if (index < 0)
+        return false;
+    if (rows)
+    {
+        const auto& f = faces[index];
+        rows[0][0]    = f.width;
+        rows[0][1]    = f.height;
+        rows[0][2]    = f.x;
+        rows[0][3]    = f.y;
+        rows[1][0]    = f.separation;
+        rows[1][1]    = f.rx;
+        rows[1][2]    = f.ry;
+        rows[1][3]    = 0.15f;
+    }
+    return true;
 }
 
 void eliteGlow(const entity_t* e, float out[4], const float* light, float (*rows)[4])

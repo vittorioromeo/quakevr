@@ -2977,7 +2977,7 @@ void ClientConnect ()
 void ClientDisconnect (Ent self)
 {
 	QCPP_FN (ClientDisconnect);
-	cooprules::releaseBody (self);
+	cooprules::disconnect (self);
 	qc::ClientDisconnected (self);
 	if (G->gameover != 0.0f)
 	{

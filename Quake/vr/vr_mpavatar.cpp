@@ -2791,6 +2791,15 @@ const Avatar* of(int ent)
     return ent > 0 && ent <= MAX_SCOREBOARD && copies().avatars[ent].valid ? &copies().avatars[ent] : nullptr;
 }
 
+const view::ViewEntity* drawnHolster(int ent, int slot)
+{
+    if (!of(ent) || slot < 0 || slot >= VrDrawnHolsters::count)
+        return nullptr;
+    const Drawn& d = copies().drawn.of[ent];
+    const auto&  w = d.holster[slot];
+    return d.frame >= host_framecount - 1 && (w.visible || d.holsterGun[slot].inParts) && w.ent.model ? &w : nullptr;
+}
+
 const view::ViewEntity* drawnWeapon(int ent, int hand)
 {
     if (!of(ent) || hand < 0 || hand > 1)

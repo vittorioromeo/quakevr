@@ -372,6 +372,10 @@ void zombie_pain (Ent attacker, float take)
 	{
 		return;
 	}
+	if (qc::VR_Attr_ShrugsPain (self))
+	{
+		return;
+	}
 	if (take >= 25.0f)
 	{
 		qc::zombie_fall (attacker);

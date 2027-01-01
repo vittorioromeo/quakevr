@@ -193,7 +193,7 @@ void buildChoice(int i, Selection& sel)
     a.armour[0]           = ac.armour;
     a.armour[1]           = ac.pieces;
     a.armour[2]           = ac.infected;
-    a.armour[3]           = ac.elite;
+    a.armour[3]           = sel.armed ? ac.elite : vr_toolgun_monster_elite.value;
     a.armour[4]           = ac.beastArmour;
     a.armour[5]           = ac.beastPieces;
     a.flags |= ac.altAmmo ? toolact::spawnAltAmmo : 0;

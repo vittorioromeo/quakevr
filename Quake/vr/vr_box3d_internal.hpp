@@ -545,8 +545,8 @@ struct RagdollBodies
     qvr::ragbody::Shape bodyShape{};
     int                 bodyStep{-1};
     za::U32             bodyLets{0}; // the players (a bit a client) it lets through until they are out of it (letOut)
-    float               bodyPressed{0.f}; // s a player has been stopped by it as it falls
-    bool                bodyDown{false};  // gone over and mostly down: no player is stopped by it until it is up again
+    za::Array<float, MAX_SCOREBOARD> bodyPressed{}; // s each player has been stopped by it as it falls
+    bool bodyDown{false}; // gone over and mostly down: no player is stopped by it until it is up again
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1717,7 +1717,7 @@ void noteCorpseInside(int num, const Slot& s);
 void addCorpseShapes(edict_t* ent, int num, qmodel_t* model, Slot& s);
 
 // (`thrown`: units/s its parts have from the kill's own push already; the blast adds only what it gives past that.)
-void blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown = glm::vec3{0.f});
+bool blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage, const glm::vec3& thrown = glm::vec3{0.f});
 
 // Active deaths (vr_ragdoll_active; vr_ragactive.hpp; archive/ROUND22.md, "Active ragdolls: core and deaths"): the
 // classes whose death animation their ragdoll plays (the most common, most humanoid ones: their rigs' arms and legs are
@@ -2028,17 +2028,19 @@ void noteNearHands(float dt);
 void               notePress(float dt); // after a frame's steps (vr_box3d_hands.cpp)
 // `velocity` less what of it goes into what holds `body` (the level, a braced stack: vr_box3d_press_back; push).
 [[nodiscard]] glm::vec3 unbraced(b3BodyId body, const glm::vec3& velocity);
-[[nodiscard]] glm::vec3 heldPress(int num);  // the press of the hand carrying prop `num`
-void                    pressTest_f();       // vr_prop_press_test (vr_box3d_presstest.cpp)
-void                    pressTestFrame();    // (its next step, each server frame)
-void                    gunDropsTest_f();    // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
-void                    gunDropsTestFrame(); // (its next gun, each server frame)
-[[nodiscard]] bool      hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth);
-void                    waterTest_f();    // vr_box3d_water_test (vr_box3d_watertest.cpp)
-void                    waterTestFrame(); // (its next phase, each server frame)
-void                    floatTest_f();    // vr_box3d_float_test (vr_box3d_floattest.cpp)
-void                    floatTestFrame(); // (its next phase, each server frame)
-void                    unsupported_f();  // vr_physics_unsupported (vr_box3d_floattest.cpp)
+[[nodiscard]] glm::vec3 heldPress(int num); // the press of the hand carrying prop `num`
+void                    pressTest_f();      // vr_prop_press_test (vr_box3d_presstest.cpp)
+void                    pressTestFrame();   // (its next step, each server frame)
+#ifndef QVR_NO_TESTS
+void gunDropsTest_f();    // vr_gun_drops_test (vr_box3d_gundropstest.cpp)
+void gunDropsTestFrame(); // (its next gun, each server frame)
+#endif
+[[nodiscard]] bool hullExtents(b3BodyId body, glm::vec3& lo, glm::vec3& hi, const glm::vec3* point, float* depth);
+void               waterTest_f();    // vr_box3d_water_test (vr_box3d_watertest.cpp)
+void               waterTestFrame(); // (its next phase, each server frame)
+void               floatTest_f();    // vr_box3d_float_test (vr_box3d_floattest.cpp)
+void               floatTestFrame(); // (its next phase, each server frame)
+void               unsupported_f();  // vr_physics_unsupported (vr_box3d_floattest.cpp)
 #ifndef QVR_NO_TESTS
 void doorTest_f();      // vr_box3d_door_test (vr_box3d_doortest.cpp)
 void doorTestFrame();   // (its next phase, each server frame)

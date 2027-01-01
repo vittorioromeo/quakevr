@@ -123,12 +123,12 @@ for _k in range(1, 6):
 for _k in range(1, 5):
     MODELS["vr_brick%d.mdl" % _k] = {"relief": "make_debris", "bevel": 1.4, "scale": 4}
 # The wooden crates and their pieces (make_crates.py): their relief is the generator's (the planks sunk under the frame,
-# the gaps, the grain, checks, dents, the nails), at their full-colour skins' size (four times the 8-bit skin's).
+# the gaps, the grain, checks, dents, the nails), at full colour resolution, twice the indexed resolution.
 for _k in range(1, 3):
-    MODELS["vr_crate%d.mdl" % _k] = {"relief": "make_crates", "bevel": 1.2, "scale": 4}
+    MODELS["vr_crate%d.mdl" % _k] = {"relief": "make_crates", "bevel": 1.2, "scale": 2}
 for _k in range(1, 5):
-    MODELS["vr_plank%d.mdl" % _k] = {"relief": "make_crates", "bevel": 1.0, "scale": 4}
-MODELS["vr_barrel.mdl"] = {"relief": "make_crates", "bevel": 1.0, "scale": 4}  # (vrstart's barrel: staves and hoops)
+    MODELS["vr_plank%d.mdl" % _k] = {"relief": "make_crates", "bevel": 1.0, "scale": 2}
+MODELS["vr_barrel.mdl"] = {"relief": "make_crates", "bevel": 1.0, "scale": 2}  # (vrstart's barrel: staves and hoops)
 # The brain chunks a head bursts into (make_brains.py): smooth ("smooth" 75: the lumps' creases smoothed over, not
 # drawn as facets that glint like a crystal's under their wet sheen), the torn face's edge rounded; their relief the
 # generator's (the folds' gyri and sulci, the torn face's rough grain).

@@ -3290,7 +3290,8 @@ void addRelatedPages(int page, za::Vector<Item>& list)
         }
         Item item           = open(link.label, to);
         item.relatedSetting = link.setting;
-        item.mode           = link.mode == Item::AnyMode ? pageModes.of[to] : link.mode;
+        if (link.mode != Item::AnyMode)
+            item.mode = link.mode;
         if (link.to == pageCoopResources)
             item.helpText = "Set pickup timers, choose which power-ups return and set ammunition and health on respawn.";
         else if (link.to == pageHolsterOffsets)
@@ -5626,6 +5627,8 @@ void change(const Item& item, int dir, bool repeat = false)
                         {
                             if (rows[i].cvar && !ZA_STRCMP(rows[i].cvar->name, focus) && !rows[i].hidden)
                             {
+                                if (rows[i].folded)
+                                    setFolded(page, rowSection(rows, i), false);
                                 ui().cursors[page] = i;
                                 ui().scrolls[page] = q_max(0, i - 3);
                                 break;
@@ -7414,12 +7417,11 @@ static_assert(sizeof(rowSpecs) / sizeof(rowSpecs[0]) == opt::Count, "rowSpecs: o
 // splitopts (SPLITSCREEN.md section 41): the player's own pages -- Player Appearance and its Ranger Head page, Colours
 // (the player effects hue and every effect it tints), the flat Visor -- each a splitscreen player's own: their settings
 // flagged CVAR_SEATPREF (vr_seatlook.cpp swaps them per seat). Not the voice (its sounds are made once, the window's:
-// vr_voice.cpp), the ghost hands (the headset's) nor the menu's own aids (the mirror's place).
+// vr_voice.cpp) nor the menu's own aids (the mirror's place).
 [[nodiscard]] bool seatPrefSetting(const cvar_t& var)
 {
     const char* n = var.name;
-    return ZA_STRNCMP(n, "vr_voice", 8) != 0 && ZA_STRNCMP(n, "vr_ghost_hands", 14) != 0 &&
-           (ZA_STRNCMP(n, "vr_menu_", 8) != 0 || ZA_STRSTR(n, "_hue") != nullptr);
+    return ZA_STRNCMP(n, "vr_voice", 8) != 0 && (ZA_STRNCMP(n, "vr_menu_", 8) != 0 || ZA_STRSTR(n, "_hue") != nullptr);
 }
 } // namespace menu_detail
 

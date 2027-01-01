@@ -143,32 +143,33 @@ void W_FireMultiGrenade (Ent self, float xHand)
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
 	Ent (missile).set (&qfields::classname, QS ("MultiGrenade"));
+	const float launchSpeed = self->ishuman ? 690.0f : 600.0f;
 	glm::vec3 v0 = qc::VRGetWeaponFireRot (self, xHand);
 	bi::makevectors (v0);
 	if (!((!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) != 0.0f))
 	{
 		if (v0.x != 0.0f)
 		{
-			v1 = G->v_forward * 600.0f;
+			v1 = G->v_forward * launchSpeed;
 			v1 = v1 + ((qc::crandom () * G->v_right) * 10.0f);
 			Ent (missile).set (&qfields::velocity, v1 + ((qc::crandom () * G->v_up) * 10.0f));
 		}
 		else
 		{
-			Ent (missile).set (&qfields::velocity, G->v_forward * 600.0f);
+			Ent (missile).set (&qfields::velocity, G->v_forward * launchSpeed);
 		}
 		QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_LOBBED));
 		Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 	}
 	else if (v0.x != 0.0f)
 	{
-		v1 = (G->v_forward * 600.0f) + (G->v_up * 200.0f);
+		v1 = (G->v_forward * launchSpeed) + (G->v_up * 200.0f);
 		v1 = v1 + ((qc::crandom () * G->v_right) * 10.0f);
 		Ent (missile).set (&qfields::velocity, v1 + ((qc::crandom () * G->v_up) * 10.0f));
 	}
 	else
 	{
-		Ent (missile).set (&qfields::velocity, G->v_forward * 600.0f);
+		Ent (missile).set (&qfields::velocity, G->v_forward * launchSpeed);
 		QSETF (missile, fld::velocity_z, 385250, 200.0f);
 	}
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));

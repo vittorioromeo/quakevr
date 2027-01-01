@@ -1570,14 +1570,17 @@ void spawnPage(Ui& ui)
     {
         const bool  beast  = toolgun::beastChosen();
         const int   armour = za::clamp(static_cast<int>(vr_toolgun_beast_armor.value), 0, 5);
-        const float x0 = pad, x1 = panelWidth - pad, xm = (x0 + x1) * 0.5f;
-        const int   ar = dropdown(ui,
-                                  Rect{x0, 63.f + 3.f * 50.f + 3.f, xm - 2.f, 63.f + 3.f * 50.f + 15.f},
-                                  "Armour",
-                                  beastArmours,
-                                  6,
-                                  armour,
-                                  beast);
+        const float x0 = pad, x1 = panelWidth - pad - 67.f, xm = (x0 + x1) * 0.5f;
+        const bool  elite = vr_toolgun_monster_elite.value != 0.f;
+        if (button(ui, Rect{x1 + 4.f, 216.f, panelWidth - pad, 228.f}, elite ? "Elite: On" : "Elite: Off", elite))
+            Cvar_SetValueQuick(&vr_toolgun_monster_elite, elite ? 0.f : 1.f);
+        const int ar = dropdown(ui,
+                                Rect{x0, 63.f + 3.f * 50.f + 3.f, xm - 2.f, 63.f + 3.f * 50.f + 15.f},
+                                "Armour",
+                                beastArmours,
+                                6,
+                                armour,
+                                beast);
         if (ar >= 0)
         {
             Cvar_SetValueQuick(&vr_toolgun_beast_armor, static_cast<float>(ar));

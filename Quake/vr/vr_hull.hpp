@@ -51,12 +51,12 @@ void holesDebugDraw(const glm::vec3& view, float yaw);
 // The map load's builds on the game's thread pool, made while the server spawns the map: VR_OnSpawnServerBeforeLoad
 // starts the map as brushes and the player's compiled hull, VR_OnEntitySpawned each monster width's hull as the first
 // monster of that width spawns (VR_OnSpawnServerSpawned any left).
-// finishLoads cancels unfinished monster builds and joins all readers before the map goes away.
-// Completed trees match the build on one thread and can be kept for reload.
+// finishLoads joins all readers before the map goes away, cancelling unfinished monster builds unless `cancel` is
+// false. Completed trees match the build on one thread and can be kept for reload.
 void beforeLoad();
 void entitySpawned(const edict_t* ent);
 void spawned();
-void finishLoads();
+void finishLoads(bool cancel = true);
 // VR_OnClearMemory, before the map's memory goes: its brushes and compiled hulls kept for a load of the same map (its
 // BSP's content: a death's reload, restart, a save of it, a changelevel back), vr_hull_keep maps of them.
 void keepForReload();

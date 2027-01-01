@@ -1,0 +1,14 @@
+title Cut the pine above the waterline
+map vrstart
+cmd noclip
+cmd setpos -985 -570 120 0 0 0
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_geomod_explosions 1
+give "Shotgun" main
+give "Rocket Launcher" off
+cmd give s 100
+cmd give r 25
+hint Nick the trunk with the shotgun, then sever it with a rocket. Watch the crown fall and the trees behind it stay up.

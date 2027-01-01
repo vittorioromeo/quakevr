@@ -11,4 +11,4 @@ spawn "Scrag" 215 -41
 spawn "Fiend" 215 41
 spawn "Vore" 215 123
 spawn "Shambler" 215 205
-hint Look for glowing eyes as each monster turns. Shoot one and watch the glow fade on death.
+hint Look for glowing eyes as each monster turns. Use notarget to enable attacks and Vore shoves.

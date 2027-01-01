@@ -622,6 +622,8 @@ struct FullConfigChange
 };
 constexpr FullConfigChange fullConfigChanges[] = {
     {&vr_ad_upgrades, "1"},
+    {&vr_ambient_light, "0.1"},
+    {&vr_light_contrast, "2.5"},
     {&vr_agarmor_debris_time, "10"},
     {&vr_agarmor_rule, "0"},
     {&vr_agarmor_skill1_pieces, "2"},
@@ -656,6 +658,9 @@ constexpr FullConfigChange fullConfigChanges[] = {
     {&vr_decap_head_size, "1.15"}, // beheading judged at the cut (2026-11-11; release audit 2026-11-14)
     {&vr_decap_neck, "3"},         // the same
     {&vr_ghost_hands_fade_from, "6"},
+    {&vr_gore_mist_alpha, "0.06"},
+    {&vr_gore_mist_life, "2.5"},
+    {&vr_gore_mist_rise, "-2"},
     {&vr_gore_mist_near, "40"}, // blood mist made at the camera (2026-11-10; release audit 2026-11-14)
     {&vr_particle_near_cull, "10"},
     {&vr_particle_near_fade, "30"},

@@ -126,6 +126,9 @@ void reset()
     dropClassify(); // (the pool's classification of the world going: joined first)
     carveIndex.boxes.clear();
     state.kind.clear();
+    carveIndex.pines.clear();
+    carveIndex.pineVersion = 0;
+    carveIndex.pineSerial  = 0;
     carveIndex.promoted.clear();
     state.bedrockCount = state.skyCount = 0;
     state.classifyMs                    = 0.0;
@@ -384,6 +387,33 @@ constexpr double openAreaMin = 1.0; // (square units: a face with less open spac
 void refreshEntities()
 {
     static_cast<EntityList&>(state) = readEntities();
+}
+
+[[nodiscard]] bool lumpStaticSub(int sub)
+{
+    ensureLumpStatics();
+    int first = 0, count = 0;
+    for (const StaticEntity& se : carveIndex.lumpStatics)
+    {
+        if (se.model == sub)
+        {
+            return hull::subSolids(sub, first, count);
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool subCarvableNow(int sub)
+{
+    if (sub <= 0)
+    {
+        return false;
+    }
+    if (static_cast<za::SizeT>(sub) < state.entKind.size())
+    {
+        return state.entKind[static_cast<za::SizeT>(sub)] != 0;
+    }
+    return lumpStaticSub(sub);
 }
 
 // World brush i's model (0: the world's own; else the static brush entity's submodel, refreshEntities').
@@ -2421,8 +2451,7 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], 
     for (za::SizeT j = 0; j < count; ++j)
     {
         const Surf& s     = surfaces[indexed ? candidates[j] : j];
-        const bool  other = s.model != 0 && (static_cast<za::SizeT>(s.model) >= state.entKind.size() ||
-                                             state.entKind[static_cast<za::SizeT>(s.model)] == 0);
+        const bool  other = s.model != 0 && !subCarvableNow(s.model);
         if (other || glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
             at.x < s.mins.x - 1.0 || at.y < s.mins.y - 1.0 || at.z < s.mins.z - 1.0 || at.x > s.maxs.x + 1.0 ||
             at.y > s.maxs.y + 1.0 || at.z > s.maxs.z + 1.0)
@@ -2460,22 +2489,35 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], 
     return false;
 }
 
+// The caller holds ServerVm. Carve eligibility and ownership must resolve the same live submodel.
+static const edict_t* liveSubmodel(int num, int& sub)
+{
+    const edict_t* ed  = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+    const int      idx = ed && !ed->free ? static_cast<int>(ed->v.modelindex) : 0;
+    sub                = idx > 0 && idx < MAX_MODELS && sv.models[idx] ? subOfName(sv.models[idx]->name) : 0;
+    return ed;
+}
+
 bool carvableEntity(int num)
 {
-    if (!sv.active || num <= 0 || !serverReady())
+    const qmodel_t* w = world();
+    if (!sv.active || num <= 0 || !w)
     {
         return false;
     }
-    // (as they are now, the state's left alone: a staged promote's job may be reading it)
-    const EntityList now = readEntities();
-    for (za::SizeT sub = 1; sub < now.entEdict.size(); ++sub)
+    // Check this edict directly in O(1) without touching state (a staged promote's job may be reading it).
+    const progs::ServerVm vm;
+    int                   sub;
+    const edict_t*        ed = liveSubmodel(num, sub);
+    if (!ed)
+        return false;
+    const int solid = static_cast<int>(ed->v.solid);
+    if (sub <= 0 || sub >= w->numsubmodels || (solid != SOLID_BSP && solid != SOLID_NOT) ||
+        !atRest(ed->v.origin, ed->v.angles, static_cast<int>(ed->v.frame), ed->alpha))
     {
-        if (now.entEdict[sub] == num)
-        {
-            return now.entKind[sub] != 0;
-        }
+        return false;
     }
-    return false;
+    return lumpStaticSub(sub);
 }
 
 void entityPieces(int sub, int& pieces, int& ghosts)
@@ -2490,6 +2532,65 @@ void entityPieces(int sub, int& pieces, int& ghosts)
     });
 }
 
+// The uncut top is normally outside the explosion box. Promote just this
+// column and remove its detached wood through the usual replicated edit.
+void fellPines()
+{
+    if (!boxCount() || staging() || !serverReady())
+        return;
+    (void)hubPines();
+    for (auto& p : carveIndex.pines)
+    {
+        if (p.removed || p.split >= p.hi.z)
+            continue;
+        const glm::dvec3 a{p.lo.x - 2.f, p.lo.y - 2.f, p.split}, b = glm::dvec3{p.hi} + 2.0;
+        bool             covered = false;
+        for (int i = 0; i < boxCount(); ++i)
+        {
+            glm::vec3 lo{}, hi{};
+            box(i, lo, hi);
+            if (lo.x <= p.lo.x && lo.y <= p.lo.y && lo.z <= p.split && hi.x >= p.hi.x && hi.y >= p.hi.y && hi.z >= p.hi.z)
+                covered = true;
+        }
+        PromoteStats st;
+        if (!covered && !promote(a, b, st))
+            continue;
+        p.removed = true;
+        za::Vector<int> ids;
+        brushes::forEach([&](const brushes::Brush& piece)
+        {
+            glm::dvec3 lo{}, hi{};
+            if (piece.group != worldGroup || !brushes::findWithBounds(piece.id, lo, hi) || lo.x < a.x - 0.1 ||
+                lo.y < a.y - 0.1 || lo.z < a.z - 0.1 || hi.x > b.x + 0.1 || hi.y > b.y + 0.1 || hi.z > b.z + 0.1)
+                return;
+            for (const auto& face : piece.faces)
+                if (!q_strcasecmp(face.texture, "qvr_pinebark"))
+                {
+                    ids.pushBack(piece.id);
+                    break;
+                }
+        });
+        if (!ids.empty())
+        {
+            const progs::ServerVm   vm;
+            geomodnet::Recorder     rec;
+            const brushes::GameEdit edit;
+            {
+                const brushes::GroupBatch batch;
+                for (int id : ids)
+                    (void)brushes::remove(id);
+            }
+            rec.pieces();
+            ++carveIndex.version;
+        }
+        Con_DPrintf("pine: severed at %.1f %.1f %.1f, %d upper pieces removed\n",
+                    p.lo.x,
+                    p.lo.y,
+                    p.split,
+                    static_cast<int>(ids.size()));
+    }
+}
+
 void serverFrame()
 {
     if (state.owned.empty() || !sv.active)
@@ -2501,10 +2602,9 @@ void serverFrame()
     {
         const int sub = state.owned[k];
         const int num = static_cast<za::SizeT>(sub) < state.entEdict.size() ? state.entEdict[static_cast<za::SizeT>(sub)] : 0;
-        const edict_t* ed   = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
-        const int      idx  = ed && !ed->free ? static_cast<int>(ed->v.modelindex) : 0;
-        const bool     kept = idx > 0 && idx < MAX_MODELS && sv.models[idx] && subOfName(sv.models[idx]->name) == sub;
-        if (kept)
+        int current;
+        liveSubmodel(num, current);
+        if (current == sub && sub > 0)
         {
             ++k;
             continue;

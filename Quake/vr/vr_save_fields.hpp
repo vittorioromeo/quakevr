@@ -2,6 +2,7 @@
 // prevent conversions (e.g. a pointer silently becoming a boolean).
 #pragma once
 #include "vr_savefx.hpp"
+#include "vr_signed_index.hpp"
 #include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Reflection/Rfl.hpp"
@@ -73,7 +74,7 @@ constexpr void fields(auto& w, float& v)
     w.f32(v);
 }
 // The signed indices (hand or lean direction) use zero for -1.
-constexpr void fields(auto& w, za::I8& v)
+constexpr void fields(auto& w, SignedIndex& v)
 {
     if constexpr (__is_same(decltype(w), MaxBytes&))
         w.tag('s');
@@ -99,11 +100,11 @@ inline void fields(Reader& r, float& v)
     v = r.f32();
     r.ok &= ZA_ISFINITE_BITS(v);
 }
-inline void fields(Reader& r, za::I8& v)
+inline void fields(Reader& r, SignedIndex& v)
 {
     const int index = r.u8() - 1;
     r.ok &= index <= 1;
-    v = static_cast<za::I8>(index);
+    v = index;
 }
 
 template <class Stream, class T>

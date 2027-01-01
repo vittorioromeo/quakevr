@@ -2,7 +2,7 @@
 // record crosses the save boundary. Capture and apply handle feature rules.
 #pragma once
 #include "vr_player_state.hpp"
-#include "Zancle/Base/IntTypes.hpp"
+#include "vr_signed_index.hpp"
 
 namespace qvr
 {
@@ -20,10 +20,10 @@ namespace flatmove
 {
 struct LeanState
 {
-    za::I8           toggled{}; // left, neutral or right
-    float            lin{};
-    static LeanState capture();
-    void             apply() const;
+    savefx::SignedIndex toggled{}; // left, neutral or right
+    float               lin{};
+    static LeanState    capture();
+    void                apply() const;
 };
 } // namespace flatmove
 namespace flatsight

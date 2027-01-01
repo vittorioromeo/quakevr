@@ -249,7 +249,8 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     {
         return !lostBy(begun, "xrBeginFrame");
     }
-    frameBegun = true;
+    frameBegun       = true;
+    failedEyeRelease = false;
     QVR_PROFILE("tracking"); // the actions' sync, the views, the controllers
 
     t0 = Sys_DoubleTime();
@@ -473,7 +474,7 @@ void OpenXrBackend::endFrame(bool rendered)
         }
     }
 
-    if (lateEnd) // (never: beginFrame collected the last one)
+    if (lateEnd || !endsLate())
     {
         collectFrame();
     }
@@ -488,6 +489,7 @@ void OpenXrBackend::endFrame(bool rendered)
 
     za::U32 count = 0;
 
+    rendered        = rendered && !failedEyeRelease;
     const bool held = rendered && holding && haveLastViews;
     holding         = false;
     if (rendered && frameState.shouldRender)
@@ -606,8 +608,12 @@ void OpenXrBackend::endFrame(bool rendered)
         }
         frameEnd.late = false;
     }
-    collectFrame(); // (nothing, unless the way changed within the frame)
+    // If posting xrEndFrame failed, wait for the releases and let the same
+    // filter inspect their results before collectFrame clears the records.
+    if (latePlace)
+        qvk_queue_later_wait(latePlace);
     callEndFrame();
+    collectFrame();
     frameEnded();
 }
 
@@ -624,15 +630,27 @@ void OpenXrBackend::callEndFrame()
     for (int i = 0; i < numLateReleases; i++)
     {
         const LateRelease& r = lateReleases[i];
-        if (XR_FAILED(r.result) && r.handle == end.quad.subImage.swapchain)
+        if (!XR_FAILED(r.result))
+            continue;
+        // Only inspect the immutable description of this submission on the
+        // recording thread. Remove a failed eye pair but keep a good quad.
+        for (za::U32 j = 0; j < end.info.layerCount; ++j)
         {
-            end.quad.subImage.swapchain = XR_NULL_HANDLE;
-            end.info.layerCount--; // (the last layer)
+            const bool quad = end.submitted[j] == reinterpret_cast<const XrCompositionLayerBaseHeader*>(&end.quad);
+            if (quad ? r.handle == end.quad.subImage.swapchain
+                     : (r.handle == end.projViews[0].subImage.swapchain || r.handle == end.projViews[1].subImage.swapchain))
+            {
+                if (j + 1 < end.info.layerCount)
+                    end.submitted[j] = end.submitted[j + 1];
+                --end.info.layerCount;
+                if (!end.info.layerCount)
+                    end.info.layers = nullptr;
+                break;
+            }
         }
-        else if (XR_FAILED(r.result))
-        {
-            end.projViews[0].next = end.projViews[1].next = nullptr;
-        }
+        for (const auto& warp : end.spaceWarp)
+            if (r.handle == warp.motionVectorSubImage.swapchain || r.handle == warp.depthSubImage.swapchain)
+                end.projViews[0].next = end.projViews[1].next = nullptr;
     }
     QVR_TRACY_CALL("xrEndFrame", end.result = onGraphicsQueue([&] { return xrEndFrame(session, &end.info); }));
     end.at = Sys_DoubleTime();
@@ -655,6 +673,11 @@ void OpenXrBackend::collectFrame()
         const LateRelease& r = lateReleases[i];
         results[i]           = r.result;
         addTime(CallRelease, r.ms);
+        if (XR_FAILED(r.result) && (r.handle == swapchains[0].handle || r.handle == swapchains[1].handle))
+        {
+            failedEyeRelease = true;
+            haveLastViews    = false;
+        }
         if (!ended && XR_FAILED(r.result)) // (collected within the frame: its end goes without them)
         {
             panelPending = panelPending && r.handle != panel.handle;
@@ -1405,6 +1428,11 @@ bool OpenXrBackend::releaseImage(Swapchain& sc)
     LateRelease now{sc.handle};
     release(&now);
     addTime(CallRelease, now.ms);
+    if (XR_FAILED(now.result) && (&sc == &swapchains[0] || &sc == &swapchains[1]))
+    {
+        failedEyeRelease = true;
+        haveLastViews    = false;
+    }
     return released(now.result);
 }
 

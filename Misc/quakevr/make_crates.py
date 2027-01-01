@@ -9,14 +9,9 @@
 #   quakevr/progs/vr_plank1..4.mdl what a crate breaks into: a whole board, a board broken off, a splinter, a batten
 #                                  broken off; three skins each, matching the crates', and a fourth: charred (a crate
 #                                  burnt through breaks into these, burnt black: vr_burning.qc, VR_PIECE_SKIN_CHARRED)
-#   quakevr/progs/<model>_<skin>.png  each skin in full colour at four times the size (1024 x 1024 a crate's, 512 x 512 a
-#                                  piece's): what the engine draws (an external skin); the model's own 8-bit skins are
-#                                  the same, in Quake's palette, for a renderer without them
-#
-# Usage: python Misc/quakevr/make_crates.py [output game folder] [--preview out.png]
-#   --preview: a contact sheet of every model's skins.
-# Then bake the normal maps (python Misc/quakevr/bake_normals.py vr_crate1.mdl vr_crate2.mdl vr_plank1.mdl ...): their
-# relief is this file's (relief(), normaltiles.py's "relief" recipe; the grain WOOD_DEPTH deep).
+#   Full colour and relief use twice the indexed resolution. The .blend sources own the shipped models.
+#   Generate the source PNGs with --source-skins <empty folder>, then use blend_export.py with each .blend.
+#   The normal map bake calls relief() below, so keep its scale in normaltiles.py in sync.
 #
 # Model space: Quake units, unscaled (the crates are the explosive boxes' size, which are brush models Quake VR doesn't
 # scale with vr_world_scale); x along the longest side of a piece, z up, the origin in the middle of its box. Every
@@ -42,32 +37,25 @@ import genguard
 import make_debris as md
 
 CHAMFER = 1.0  # units: the crate's worn edges
-HIRES = 4  # the full-colour skins' (and the relief's) texels per texel of the model's own skin
-# How deep the wood's grain is in the relief (its rings, fibres, pores, checks, scratches): matched by measurement to
-# the bumps the engine makes from the texture pack's wood (QRP's wood1_1, crate0_side at his vr_normalmap_strength 1.5:
-# mean tilt 0.6; archive/ROUND21.md, "Grittier debris, crates and crowbar").
-WOOD_DEPTH = 5.5
-# The crates' structure in the relief (units), deepened against the pack's wood (NOTES.md
-# vrfiringrange_2026-10-02_15-27-29; archive/ROUND21.md, "Crates: deeper gaps, edges and nails"): the planks sunk under the
-# battens, each up to PLANK_STEP proud of or below its neighbours and crowned PLANK_CROWN; their gaps GAP_W from each
-# plank's edge (twice that wide) and GAP_DEPTH deep; the planks' and the battens' edges rounded over that far in.
-PLANK_SINK = 1.2
+HIRES = 2  # leave enough samples for a bevel and a square head under linear filtering
+WOOD_DEPTH = 0.78  # retain the broad board edges without lighting every fibre
+PLANK_SINK = 1.45
 PLANK_STEP = 0.25
 PLANK_CROWN = 0.35
 GAP_W = 0.45
-GAP_DEPTH = 3.0
+GAP_DEPTH = 2.10
 PLANK_ROUND = 0.8
 BATTEN_ROUND = 0.8
 BOARD_ROUND = 0.7  # the loose boards' long edges
-NAIL_HEAD = 0.45  # a nail's domed head: how high
-NAIL_DIMPLE = 0.3  # the hammer's dimple round it: how deep
+NAIL_HEAD = 0.36  # a nail's domed head: how high
+NAIL_DIMPLE = 0.07  # the hammer's dimple round it: how deep
 # The relief's shading painted into the skins, as the pack's textures have theirs (whose bumps the engine makes from
 # that shading): darker where the relief is under its surroundings (CAVITY per unit, about CAVITY_R units round: the
 # gaps, the creases under the battens, the nails' dimples), lighter on its crests; and lit from above (LIGHT per unit
 # of slope: the edges rounded over towards the light lighter, those turned away and the nails' undersides darker).
-CAVITY = 0.8
+CAVITY = 0.52
 CAVITY_R = 0.7
-LIGHT = 0.55
+LIGHT = 0.37
 
 
 def v3(x):
@@ -205,18 +193,15 @@ def lines(u, v, seed, layer, spacing, width, keep):
 
 # A skin's colours (sRGB 0..1): early wood (the light growth), late wood (its rings), fresh wood (worn edges, scratches,
 # breaks), grime; how weathered (grey, its grain checked) and how dirty.
-# Darker and duller than a fresh board's: old, handled, damp wood, the texture packs' (QRP's wood1_1 averages 0.32 0.22
-# 0.12; NOTES.md vrfiringrange_2026-10-01_11-43-14).
+# Keep the three finishes distinct under warm map lights. The iron is
+# shared across skins, with a little oxide in the pits and worn fasteners.
 SKINS = [
-    ("pine", rgb((0.52, 0.38, 0.20)), rgb((0.31, 0.21, 0.10)), rgb((0.52, 0.41, 0.27)), rgb((0.08, 0.065, 0.045)), 0.15,
-     1.2),
-    ("brown", rgb((0.32, 0.20, 0.10)), rgb((0.18, 0.10, 0.045)), rgb((0.44, 0.33, 0.21)), rgb((0.06, 0.05, 0.035)), 0.2,
-     1.2),
-    ("weathered", rgb((0.38, 0.36, 0.32)), rgb((0.22, 0.21, 0.18)), rgb((0.44, 0.39, 0.31)), rgb((0.08, 0.075, 0.065)),
-     1.0, 1.3),
+    ("pine", rgb((0.245, 0.185, 0.131)), rgb((0.145, 0.098, 0.073)), rgb((0.295, 0.227, 0.164)), rgb((0.06, 0.049, 0.04)), 0.12, 0.85),
+    ("brown", rgb((0.194, 0.137, 0.102)), rgb((0.104, 0.076, 0.055)), rgb((0.247, 0.193, 0.148)), rgb((0.047, 0.037, 0.032)), 0.22, 0.86),
+    ("weathered", rgb((0.208, 0.184, 0.16)), rgb((0.13, 0.116, 0.101)), rgb((0.265, 0.235, 0.199)), rgb((0.061, 0.053, 0.05)), 0.68, 0.96),
 ]
-RUST = rgb((0.35, 0.17, 0.07))
-IRON = rgb((0.16, 0.12, 0.09))  # old iron, rusty brown
+RUST = rgb((0.205, 0.115, 0.073))
+IRON = rgb((0.082, 0.083, 0.086))
 
 
 def finish(fig, N, P, seed, res, regions):
@@ -237,11 +222,11 @@ def finish(fig, N, P, seed, res, regions):
     out = []
     for _, early, latec, fresh, grime, weather, dirty in SKINS:
         c = mix(np.broadcast_to(early, late.shape + (3,)), latec, late * 0.6)
-        c = c * (0.42 + 0.95 * fib)[..., None] * (1.0 - 0.5 * pores)[..., None] * tint * (broad * rough)[..., None]
+        c = c * (0.69 + 0.56 * fib)[..., None] * (1.0 - 0.27 * pores)[..., None] * tint * (broad * rough)[..., None]
         if weather:
             grey = c.mean(-1, keepdims=True) * rgb((1.0, 0.97, 0.92))
             c = mix(c, grey, 0.55 * weather)
-            c = c * (1.0 - 0.6 * weather * regions["checks"])[..., None]
+            c = c * (1.0 - 0.3 * weather * regions["checks"])[..., None]
         raw = fresh * (0.82 + 0.26 * fib)[..., None]
         c = mix(c, raw, regions["fresh"])
         c = mix(c, raw, regions["wear"] * 0.5)
@@ -251,10 +236,17 @@ def finish(fig, N, P, seed, res, regions):
         c = mix(c, grime, stain * 0.4 * dirty)
         c = mix(c, grime, speck * 0.45 * dirty)
         c = mix(c, grime, regions["low"] * 0.5 * dirty)  # floor grime up its sides
-        c = mix(c, rgb((0.50, 0.48, 0.44)), up * dirt * 0.18)  # dust on top
+        c = mix(c, rgb((0.29, 0.26, 0.23)), up * dirt * 0.18)  # dust on top
         c = mix(c, RUST, regions["rust"] * 0.65)
         c = c * regions["ao"][..., None]
-        c = mix(c, IRON * (0.75 + 0.5 * regions["nailhi"])[..., None], regions["nail"])
+        if "iron" in regions:
+            pitted = mix(IRON * (0.65 + 0.7 * grit)[..., None], RUST, md.smoothstep(grunge, 0.53, 0.76) * 0.50)
+            # A worn steel lip catches the light along the plate and hoop edges.
+            lip = 1.0 - md.smoothstep(regions["iron_edge"], 0.06, 0.30)
+            pitted = mix(pitted, rgb((0.245, 0.228, 0.208)), lip * (0.50 + 0.35 * grit))
+            c = mix(c, pitted, regions["iron"])
+        head = mix(rgb((0.186, 0.155, 0.123)), rgb((0.37, 0.324, 0.276)), regions["nailhi"])
+        c = mix(c, head, regions["nail"])
         c = c * regions["shade"][..., None]
         out.append(np.clip(c, 0, 1))
     return out
@@ -376,18 +368,17 @@ def crate_paint(faces, P, F, E, seed, batten, brace, res):
         vert, layer + 400.0, np.where(diag, layer + 500.0, layer + 700.0))))
     late, fib, pores = wood(along, across, lay, seed, res)
 
-    # Nails: in the vertical battens at each plank's middle, in the horizontal ones at the corners and between, along
-    # the brace near its ends; (ca, cb) the nearest one's middle.
-    pc = -inner + (idx + 0.5) * pw
-    cand = np.stack([Aa - batten * 0.5, Aa * 0.33], -1)
-    ha = np.sign(a) * np.take_along_axis(cand, np.argmin(np.abs(np.abs(a)[..., None] - cand), -1)[..., None], -1)[..., 0]
-    hb = np.sign(b) * (Bb - batten * 0.5)
-    ca = np.where(vert, np.sign(a) * (Aa - batten * 0.5), np.where(horiz, ha, nail_a))
-    cb = np.where(vert, pc, np.where(horiz, hb, nail_b))
-    nailed = frame | diag
-    oa, ob = a - ca, b - cb
-    nd = np.where(nailed, np.hypot(oa, ob), 99.0)
-    r = 0.55
+    # L-shaped straps wrap each corner. Three square rivets follow
+    # the two arms. The large crate keeps its diagonal brace fasteners.
+    u, v = da / batten, db / batten
+    strap_edge = batten * np.minimum(1.70 - np.maximum(u, v), 0.86 - np.minimum(u, v))
+    strap = frame & (strap_edge > 0)
+    oa = np.where(diag, a - nail_a, da - batten * np.where((u > v) & (u > 0.82), 1.19, 0.4))
+    ob = np.where(diag, b - nail_b, db - batten * np.where((v > u) & (v > 0.82), 1.19, 0.4))
+    nailed = strap | diag
+    nd = np.where(nailed, np.maximum(np.abs(oa), np.abs(ob)), 99.0)
+    r = 0.65
+    ha = np.sign(a) * (Aa - batten * 0.4)
     # Rust: a halo round each nail and, on the sides, run down from it (from the top batten's onto the planks below).
     wob = md.vnoise(np.stack([a * 0.8, b * 0.15, layer + 21.0], -1), seed + 33)
     rust = np.where(nailed, (1 - md.smoothstep(nd, r, r * 2.6)) * 0.8, 0.0)
@@ -435,11 +426,13 @@ def crate_paint(faces, P, F, E, seed, batten, brace, res):
     h = h - round_over(np.minimum(frame_edge, brace_edge), BATTEN_ROUND)
     h = h + WOOD_DEPTH * (0.09 * late + 0.045 * (fib - 0.5) - 0.05 * pores - 0.2 * checks - 0.06 * scratch)
     h = h - 0.45 * md.smoothstep(md.vnoise(P * 0.45 + 3.0, seed + 81), 0.86, 0.97)  # dents
-    h = h + nail_relief(nd, r, nailed)
+    h = np.where(strap, 0.46 - round_over(strap_edge, 0.3), h) + nail_relief(nd, r, nailed)
 
     regions = {"ao": ao, "wear": wear, "scratch": scratch, "checks": checks, "rust": rust,
                "nail": np.clip((r - nd) / 0.12, 0, 1), "nailhi": np.clip(1 - nd / (r * 0.6), 0, 1), "low": low,
                "fresh": np.zeros_like(a), "shade": shading(h, F, P, N, res)}
+    regions["iron"] = strap
+    regions["iron_edge"] = np.minimum(strap_edge, E)
     skins = finish((late, fib, pores, tint), N, P, seed, res, regions)
     return skins, h
 
@@ -540,8 +533,8 @@ def charred(along, across, layer, P, E, fib, ends, shade, seed, res):
 BARREL_SIDES = 12   # the shape's facets round it (each shows two staves)
 BARREL_STAVES = 24
 BARREL_BELLY = 5.0  # units: the upright middle band's half height; above and below it the staves lean in to the heads
-HOOPS = ((13.4, 2.4), (7.0, 2.0))  # (height of its middle off the barrel's, width), each one above and one below
-HOOP_PROUD = 0.5    # how far the hoops stand off the staves (relief)
+HOOPS = ((13.4, 2.6), (7.0, 2.25))  # (height of its middle off the barrel's, width), each one above and one below
+HOOP_PROUD = 0.78    # how far the hoops stand off the staves (relief)
 CHIME = 1.3         # the staves' ends standing over the heads: the rim, as end grain, this wide on the head
 
 
@@ -615,8 +608,8 @@ def barrel_paint(faces, P, F, E, seed, res):
     for zc, w in HOOPS:
         for sz in (-1, 1):
             zc_near = np.where(np.abs(z - sz * zc) < w * 0.5, sz * zc, zc_near)
-    nail_d = np.where(hoop & (sidx % 2 == 0), np.hypot((sf - 0.5) * sw * r, z - zc_near), 99.0)
-    nr = 0.45
+    nail_d = np.where(hoop & (sidx % 2 == 0), np.maximum(np.abs((sf - 0.5) * sw * r), np.abs(z - zc_near)), 99.0)
+    nr = 0.60
     # Rust: on the hoops (blotched), run down from them onto the staves below.
     rust_n = md.fbm(P * 0.35 + 5.0, seed + 33, 3)
     rust = np.where(hoop, 0.35 + 0.5 * md.smoothstep(rust_n, 0.4, 0.8), 0.0)
@@ -651,16 +644,15 @@ def barrel_paint(faces, P, F, E, seed, res):
     # Relief (units): the staves crowned, their seams sunk; the hoops standing proud, edges rounded, nails domed; the
     # heads' boards sunk under the rim; the grain.
     crown = 1 - (2 * sf - 1) ** 2
-    h = np.where(side, 0.25 * crown - round_over(seam_d - 0.05, 0.5) - np.where(seam_d < 0.12, 0.8, 0.0), 0.0)
+    h = np.where(side, 0.32 * crown - round_over(seam_d - 0.08, 0.55) - np.where(seam_d < 0.15, 1.0, 0.0), 0.0)
     h = np.where(hoop, HOOP_PROUD - round_over(hoop_edge, 0.4) * 0.6, h)
     h = np.where(head & ~rim, -0.8 - round_over(board_d, 0.4) * 0.8, h)
     h = h + np.where(hoop, 0.0, WOOD_DEPTH * (0.09 * late + 0.045 * (fib - 0.5) - 0.05 * pores - 0.2 * checks - 0.06 * scratch))
     h = h - 0.4 * md.smoothstep(md.vnoise(P * 0.45 + 3.0, seed + 81), 0.86, 0.97) * ~hoop  # dents
     h = h + nail_relief(nail_d, nr, hoop)
-    iron = hoop.astype(np.float64)
-    regions = {"ao": ao, "wear": wear, "scratch": scratch, "checks": checks, "rust": rust * (1.0 - 0.3 * iron),
-               "nail": np.maximum(iron * 0.92, np.clip((nr - nail_d) / 0.12, 0, 1)),
-               "nailhi": np.clip(1 - nail_d / (nr * 0.6), 0, 1) + iron * 0.25 * (1 - md.smoothstep(hoop_edge, 0.0, 0.4)),
+    regions = {"ao": ao, "wear": wear, "scratch": scratch, "checks": checks, "rust": rust, "iron": hoop, "iron_edge": hoop_edge,
+               "nail": np.clip((nr - nail_d) / 0.12, 0, 1),
+               "nailhi": np.clip(0.55 + (z - zc_near) / nr, 0, 1),
                "low": low, "fresh": np.zeros_like(x), "shade": shading(h, F, P, N, res)}
     skins = finish((late, fib, pores, tint), N, P, seed, res, regions)
     return skins, h
@@ -765,6 +757,18 @@ def main():
     game = args[0] if args else os.path.join(here, "..", "..", "quakevr")
     only = [a for a in args[1:] if a.endswith(".mdl")]
     models = [build(s[0]) for s in CRATES + BOARDS + BARRELS if not only or s[0] in only]
+    if game == "--source-skins":
+        from pathlib import Path
+        palette = np.asarray(md.palette(), dtype=np.uint8)
+        for name, _, _, skins, full, _, _, size in models:
+            stem = Path(name).stem
+            target = Path(args[1]) / stem
+            target.mkdir(parents=True, exist_ok=True)
+            for i, (indices, colour) in enumerate(zip(skins, full)):
+                pixels = np.frombuffer(indices, dtype=np.uint8).reshape(size, size)
+                Image.fromarray(palette[pixels]).save(target / f"{stem}_skin{i}.png")
+                Image.fromarray(colour).save(target / f"{name}_{i}.png")
+        return
     paths = [os.path.join(game, "progs", m[0]) for m in models]
     extra = [os.path.join(game, "progs", "%s_%d.png" % (m[0], k)) for m in models for k in range(len(m[4]))]
     guard = genguard.Guard("make_crates.py", paths + extra)

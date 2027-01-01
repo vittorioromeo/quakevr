@@ -1102,8 +1102,8 @@ za::Vector<Item> pageWofsEffects()
                   "barrel (Paint Barrel Mask). 0: none."),
         action("Paint Barrel Mask", weaponOffsetsPaintBarrel)
             .help("Marks which parts of this gun are its barrel (the parts that glow when hot), pre-marked for every "
-                  "gun: point your other hand at the gun, its trigger paints, its grip erases, its stick sizes the "
-                  "brush; the marked parts show in cyan. A panel ahead: Undo, Clear, Pre-marked, Cancel, Done."),
+                  "gun. In VR, point with the other hand. Trigger paints, grip erases and stick sizes the brush. "
+                  "On desktop, left paints, right erases, middle rotates and wheel zooms. Cyan shows marked triangles."),
         cycle("Muzzle Flash", weapons::editCvar(slot, Key::Flash), {{0.f, "Off"}, {1.f, "On"}})
             .help("The shotgun's flash at this weapon's muzzle (its Muzzle settings) for a moment at each shot, following "
                   "the gun; gone when it leaves your hand."),

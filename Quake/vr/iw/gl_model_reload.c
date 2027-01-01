@@ -7,9 +7,25 @@
 Mod_ForgetAliasModel -- QVR (textweaks): a loaded alias model's data let go: made again when it is next asked for by name
 ===================
 */
-static void Mod_ForgetAliasModel (qmodel_t *mod)
+static int Mod_ForgetAliasModel (qmodel_t *mod, int *sharing)
 {
+	int i, numsharing = 0;
+	qmodel_t *m;
+	aliashdr_t *hdr;
 	const model_view_t *view = Mod_View ();
+	// Drop borrowers before freeing the owner, even for lazy reloads.
+	for (i = 0, m = mod_known; view && i < mod_numknown; i++, m++) // read again after it: its textures are freed now
+	{
+		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
+		if (hdr && view->skinOwner (hdr) == mod)
+		{
+			view->releaseBuffer (m);
+			Cache_Free (&m->cache, true);
+			m->needload = true;
+			if (sharing)
+				sharing[numsharing++] = i;
+		}
+	}
 	if (view)
 	{
 		view->releaseBuffer (mod);
@@ -18,6 +34,7 @@ static void Mod_ForgetAliasModel (qmodel_t *mod)
 	if (Cache_Check (&mod->cache))
 		Cache_Free (&mod->cache, true);
 	mod->needload = true;
+	return numsharing;
 }
 
 /*
@@ -29,24 +46,10 @@ void Mod_ReloadAliasModel (qmodel_t *mod)
 {
 	int			i, numsharing = 0;
 	int			sharing[MAX_MOD_KNOWN]; // (startupfast2: the models whose skins are its textures, Mod_SharedSkins)
-	qmodel_t	*m;
-	aliashdr_t	*hdr;
-	const model_view_t *view = Mod_View ();
 
 	if (mod->type != mod_alias)
 		return;
-	for (i = 0, m = mod_known; view && i < mod_numknown; i++, m++) // read again after it: its textures are freed now
-	{
-		hdr = m != mod && m->type == mod_alias && !m->needload ? (aliashdr_t *) Cache_Check (&m->cache) : NULL;
-		if (hdr && view->skinOwner (hdr) == mod)
-		{
-			view->releaseBuffer (m);
-			Cache_Free (&m->cache, true);
-			m->needload = true;
-			sharing[numsharing++] = i;
-		}
-	}
-	Mod_ForgetAliasModel (mod);
+	numsharing = Mod_ForgetAliasModel (mod, sharing);
 	Mod_LoadModel (mod, false);
 	for (i = 0; i < numsharing; i++)
 		Mod_LoadModel (&mod_known[sharing[i]], false);
@@ -69,7 +72,7 @@ int Mod_ReloadAliasModels (int (*match) (const char *name, void *ctx), void *ctx
 		if (how == 1)
 			Mod_ReloadAliasModel (mod);
 		else if (how == 2)
-			Mod_ForgetAliasModel (mod);
+			Mod_ForgetAliasModel (mod, NULL);
 		n += how != 0;
 	}
 	return n;

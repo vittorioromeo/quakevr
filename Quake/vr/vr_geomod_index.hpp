@@ -16,6 +16,8 @@ namespace qvr::geomod::detail
 // read-only accessors in vr_geomod.hpp. No second copy on a listen server.
 struct CarveIndex
 {
+    za::Vector<Pine>         pines;
+    unsigned                 pineVersion{}, pineSerial{};
     za::Vector<StaticEntity> lumpStatics;
     const qmodel_s*          lumpWorld{};
     za::Vector<glm::dvec3>   boxes;       // lo, hi pairs

@@ -249,6 +249,15 @@ void revive (Ent p)
 	bi::viewmessage (p, Str::engine ("REVIVED\n15 HP"), 2.0f, qk::AR_MSG_KIND);
 }
 
+[[nodiscard]] int humanCount ()
+{
+	QCPP_VM ();
+	int n = 0;
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+		n += person (p) ? 1 : 0;
+	return n;
+}
+
 Ent rescueTarget (Ent helper)
 {
 	QCPP_VM ();
@@ -256,7 +265,7 @@ Ent rescueTarget (Ent helper)
 		return G->world;
 	if (onFlatScreen (helper) ? !qvr::hull::flatCrouchHeld (helper.ed ()) : !qvr::hull::isCrouched (helper.ed ()))
 		return G->world;
-	const glm::vec3 eye = helper->headpos;
+	const glm::vec3 eye = qc::VRGetHeadPos (helper);
 	const glm::vec3 look = bi::makevectors (helper->v_viewangle).forward;
 	Ent nearest = G->world;
 	float range = 64.0f;
@@ -316,8 +325,9 @@ bool multiplayer ()
 
 DeathMode deathMode ()
 {
-	return qvr::vr_mp_death_mode.value == 1 ? DeathMode::Incapacitation
-	     : qvr::vr_mp_death_mode.value == 2 ? DeathMode::Spectate : DeathMode::Immediate;
+	return qvr::vr_mp_death_mode.value == 1   ? DeathMode::Incapacitation
+	       : qvr::vr_mp_death_mode.value == 2 ? DeathMode::Spectate
+	                                          : DeathMode::Immediate;
 }
 
 void releaseBody (Ent p)
@@ -329,11 +339,19 @@ void releaseBody (Ent p)
 	p.set (&qfields::vr_deathdoll_body, Ent {0});
 }
 
+void disconnect (Ent p)
+{
+	releaseBody (p);
+	arenacoop::resetHold (p);
+	p.set (&qfields::vr_downed_at, 0.0f);
+	p.set (&qfields::vr_fallen, 0.0f);
+}
+
 bool down (Ent p)
 {
 	QCPP_VM ();
 	if (!multiplayer () || deathMode () != DeathMode::Incapacitation || G->intermission_running ||
-	    !arenacoop::person (p) || p->deadflag || qc::VR_ARENA_Players () < 2)
+	    !arenacoop::person (p) || p->deadflag || arenacoop::humanCount () < 2)
 		return false;
 	const game::SelfScope scope (p);
 	arenacoop::resetHold (p);
@@ -343,6 +361,8 @@ bool down (Ent p)
 	qc::VR_Carry_Dead (p);
 	qc::VR_Chainsaw_Silence (p);
 	p.set (&qfields::vr_downed_at, G->time);
+	// CheckPowerups is suspended while down. Keep the expiry times for revival.
+	p.set (&qfields::effects, static_cast<float> (static_cast<int> (p->effects) & ~static_cast<int> (qk::EF_DIMLIGHT)));
 	p.set (&qfields::health, 0.0f);
 	p.set (&qfields::deadflag, qk::DEAD_DEAD);
 	p.set (&qfields::takedamage, qk::DAMAGE_NO);
@@ -357,12 +377,16 @@ bool down (Ent p)
 	p.set (&qfields::view_ofs, glm::vec3 (0, 0, -8));
 	p.set (&qfields::think, game::Fn (fnum::SUB_Null));
 	p.set (&qfields::think2, game::Fn (fnum::SUB_Null));
+	p.set (&qfields::flags, static_cast<float> (static_cast<int> (p->flags) & ~arenacoop::onGround));
+	p.set (&qfields::angles, glm::vec3 (0.0f, p->angles.y, 0.0f));
 	p.set (&qfields::frame, 41.0f); // player.mdl axdeth1..9 lands on its back
 	bi::viewmessage (p, Str::engine ("YOU ARE DOWN\nA teammate can revive you"), 4.0f, qk::AR_MSG_KIND);
 	for (Ent other = qc::VR_Player (); other; other = qc::VR_NextPlayer (other))
 		if (arenacoop::living (other) && arenacoop::person (other))
-			bi::viewmessage (other, bi::sprintf (Str::engine ("%s is down\nCrouch facing them for 2 seconds"), p->netname.bits ()),
-			                 4.0f, qk::AR_MSG_KIND);
+			bi::viewmessage (other,
+			                 bi::sprintf (Str::engine ("%s is down\nCrouch facing them for 2 seconds"), p->netname.bits ()),
+			                 4.0f,
+			                 qk::AR_MSG_KIND);
 	return true;
 }
 
@@ -372,7 +396,7 @@ void deathFrame ()
 	if (!multiplayer () || G->intermission_running || G->ar_down)
 		return;
 	const DeathMode mode = deathMode ();
-	bool up = false, fallen = false, downed = false;
+	bool up = false, humanUp = false, fallen = false, downed = false;
 	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
 	{
 		if (!arenacoop::inGame (p))
@@ -405,10 +429,12 @@ void deathFrame ()
 				p.set (&qfields::frame, 41.0f + qbi::min_ (8.0f, qbi::floor ((G->time - p->vr_downed_at) * 10.0f)));
 			}
 		}
-		up |= arenacoop::living (p);
+		const bool alive = arenacoop::living (p);
+		up |= alive;
+		humanUp |= alive && arenacoop::person (p);
 		fallen |= p->deadflag != 0.0f;
 	}
-	if (mode != DeathMode::Immediate && fallen && !up)
+	if (mode != DeathMode::Immediate && fallen && (!up || (downed && !G->ar_mgr && !humanUp)))
 	{
 		if (G->ar_mgr)
 			qc::VR_ARENA_Wipe ();
@@ -562,8 +588,7 @@ float VR_ARENA_StaysDown (Ent self)
 float VR_ARENA_FallenThink (Ent self)
 {
 	QCPP_VM ();
-	if (!cooprules::multiplayer () || !arenacoop::person (self) ||
-	    cooprules::deathMode () == cooprules::DeathMode::Immediate)
+	if (!cooprules::multiplayer () || !arenacoop::person (self) || cooprules::deathMode () == cooprules::DeathMode::Immediate)
 	{
 		return 0.0f;
 	}

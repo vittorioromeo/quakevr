@@ -513,7 +513,7 @@ void wallDamage(const glm::vec3& at, bool melting, int stage)
 {
     const int   sound = melting ? pick(molten, state.sizzles) : pick(splinters, state.cracks);
     const float pitch = melting ? 0.83f : 1.24f - 0.13f * stage;
-    emit(0, 0, sound, melting ? 0.64f : 0.28f + 0.20f * stage, 1.f, at, jitterPitch() * pitch);
+    emit(0, 0, sound, melting ? 0.64f : za::min(1.f, 1.2f * (0.28f + 0.20f * stage)), 1.f, at, jitterPitch() * pitch);
 }
 
 void precache()

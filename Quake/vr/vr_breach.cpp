@@ -54,7 +54,8 @@ struct Shot
 
 struct Spot : Scar
 {
-    double   nextSound{};
+    double   nextSound{}, retryAt{};
+    int      retries{};
     unsigned used{};
     bool     dirty{}, busy{};
     Shot     last, cutting;
@@ -278,9 +279,29 @@ void request(Spot& s, int index)
                                            s.face);
     // A long split can reach well beyond the nominal impact radius. Match the
     // next blow on its exposed rim to this wound, including after a reload.
-    s.radius = za::min(32.f, static_cast<float>(tool.shape.radius));
-    if (blastcarve::wound(ZA_MOVE(tool), index))
+    const auto newRadius = za::min(32.f, static_cast<float>(tool.shape.radius));
+    const auto outcome   = blastcarve::wound(ZA_MOVE(tool), index);
+    if (outcome == blastcarve::Outcome::Full)
     {
+        // Retain the published mouth and accumulated hit. A busy queue or a
+        // full brush reserve shouldn't erase the material or depth.
+        s.goal = s.stage;
+        // A permanently exhausted reserve must not pin every spot or send a
+        // piercing shot long after the volley. A fresh hit can still promote it.
+        if (++s.retries > 3)
+        {
+            s.last    = {};
+            s.retryAt = 0.0;
+            return;
+        }
+        s.retryAt = svstatus::local().mapTime + 0.15;
+        s.dirty = world.get().dirty = true;
+        return;
+    }
+    if (outcome == blastcarve::Outcome::Queued)
+    {
+        s.radius  = newRadius;
+        s.retryAt = 0.0;
         s.at      = mouth;
         s.busy    = true;
         s.cutting = s.last;
@@ -326,6 +347,7 @@ void hit(Weapon           weapon,
     const float points  = za::min(200.f, force * efficiency(weapon, m));
     auto&       w       = world.get();
     s.used              = ++w.serial;
+    s.retries           = 0;
     ++w.counts.hits;
     const bool pin = weapon == Weapon::Nail || weapon == Weapon::SuperNail || weapon == Weapon::Lightning;
     const auto dir = pin && glm::dot(direction, direction) > 0.0001f ? glm::normalize(direction) : -s.normal;
@@ -351,7 +373,7 @@ void hit(Weapon           weapon,
         {
             const int stage = (s.work >= thresholds[1]) + (s.work >= thresholds[2]) + (s.work >= thresholds[3]);
             physsound::wallDamage(at, melting, stage);
-            s.nextSound = now + (melting ? 0.18 : 0.045);
+            s.nextSound = now + (melting ? 0.09 : 0.045);
         }
     }
     if (!take || s.goal == 3 || (!canBore && s.work < thresholds[s.goal + 1]))
@@ -386,6 +408,11 @@ void submit(bool flush)
         const int i = w.next++;
         if (!w.spots[i].dirty || w.spots[i].busy)
             continue;
+        if (!flush && w.spots[i].retryAt > svstatus::local().mapTime)
+        {
+            w.dirty = true;
+            continue;
+        }
         request(w.spots[i], i);
         if (!flush)
         {

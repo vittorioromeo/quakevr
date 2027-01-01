@@ -180,6 +180,7 @@ mem::Scratch<DecalScratch> decalsScratch{"decals"};
 
 using ReachedFaces = za::SmallVector<za::U32, 8>;
 
+constexpr float rimShape = 10.f; // carved perimeter, carve.z is the edge half-length
 struct Decal
 {
     glm::vec3 centre{}, u{}, v{}; // u, v: half extents on the surface (at its full size)
@@ -2086,12 +2087,189 @@ bool drillPitNow(const int key, float& radius, float& depth, float& spin)
 }
 
 // A short gouge straddles the cut. Only the surviving face shades its outer half.
-void rimChip(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& outward, float width)
+// The front polygons of a cut can meet at T junctions. Subtract the overlapping
+// parts of opposing edges before laying strips, so no internal seam becomes a crack.
+void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
 {
-    MarkOptions o;
-    o.along  = glm::cross(normal, outward);
-    o.aspect = 1.65f;
-    (void)add(Scuff, at + outward * (width * 0.12f), normal, width, o, glm::vec4{width * 0.16f, 0.74f, 0.24f, 8.f});
+    const int limit = static_cast<int>(vr_decal_max.value);
+    if (limit <= 0 || !world)
+        return;
+    struct Edge
+    {
+        glm::vec3 a, b, side;
+    };
+    struct Plane
+    {
+        glm::vec3                 normal;
+        float                     dist;
+        za::SmallVector<Edge, 16> edges;
+    };
+    za::SmallVector<Plane, 8> planes;
+    const auto  solid  = [&](glm::vec3 p) { return Mod_PointInLeaf(&p.x, world)->contents == CONTENTS_SOLID; };
+    const float reach  = radius * 1.85f + 3.f;
+    const float width  = za::clamp(radius * 0.44f, 4.f, 16.f);
+    const auto  extent = glm::vec3{reach};
+    brushes::facesIn(at - extent,
+                     at + extent,
+                     [&](za::Span<const glm::vec3> face, const glm::vec3& n, int)
+    {
+        if (face.size() < 3 || glm::abs(glm::dot(face[0] - at, n)) > reach)
+            return;
+        glm::vec3 centre{};
+        for (const auto& p : face)
+            centre += p;
+        centre /= static_cast<float>(face.size());
+        // A cut face lies inside the original BSP. Only its exposed neighbour
+        // carries a rim. Group coplanar faces regardless of material or brush.
+        if (solid(centre + n * 0.06f) || !solid(centre - n * 0.06f))
+            return;
+        const float dist  = glm::dot(face[0], n);
+        za::SizeT   index = 0;
+        while (index < planes.size() && (glm::dot(planes[index].normal, n) < 0.99999f ||
+                                         glm::abs(glm::dot(face[0], planes[index].normal) - planes[index].dist) > 0.06f))
+            ++index;
+        if (index == planes.size())
+            planes.pushBack(Plane{n, dist, {}});
+        auto& edges = planes[index].edges;
+        auto  a     = face[face.size() - 1];
+        for (const auto& b : face)
+        {
+            const float length = glm::length(b - a);
+            if (length > 0.1f)
+            {
+                const auto u    = (b - a) / length;
+                auto       side = glm::cross(n, u);
+                if (glm::dot(centre - a, side) < 0.f)
+                    side = -side;
+                const float along = glm::dot(at - a, u);
+                const auto  near  = a + along * u - at;
+                const float rr    = reach * reach - glm::dot(near, near);
+                if (rr > 0.f)
+                {
+                    const float half = glm::sqrt(rr);
+                    const float lo = za::max(0.f, along - half), hi = za::min(length, along + half);
+                    if (hi - lo > 0.1f)
+                        edges.pushBack({a + u * lo, a + u * hi, side});
+                }
+            }
+            a = b;
+        }
+    });
+
+    // Split a long old strip at the boundary of the area being rebuilt. A
+    // second shot beside the first may clip just one end of the first edge.
+    za::SmallVector<Decal, 8> tails;
+    for (za::SizeT i = decals.size(); i-- > 0;)
+    {
+        const auto& d = decals[i];
+        if (d.carve.w != rimShape)
+            continue;
+        const auto  u     = glm::normalize(d.u);
+        const float along = glm::dot(at - d.centre, u), half = d.carve.z;
+        const auto  delta = d.centre + along * u - at;
+        const float rr    = reach * reach - glm::dot(delta, delta);
+        if (rr <= 0.f)
+            continue;
+        const float cut = glm::sqrt(rr);
+        if (along - cut >= half || along + cut <= -half)
+            continue;
+        const auto keep = [&](float lo, float hi)
+        {
+            const float length = (hi - lo) * 0.5f;
+            if (length < 0.11f)
+                return;
+            Decal tail{d.centre + u * ((lo + hi) * 0.5f), u * (length + d.carve.y), d.v, d.cell, now};
+            tail.normal    = d.normal;
+            tail.depth     = d.depth;
+            tail.carve     = d.carve;
+            tail.carve.z   = length;
+            tail.permTried = true;
+            tails.pushBack(ZA_MOVE(tail));
+        };
+        keep(-half, along - cut);
+        keep(along + cut, half);
+        decals.eraseAt(i);
+        worldDirty = true;
+    }
+    for (auto& tail : tails)
+        pushDecal(ZA_MOVE(tail), limit);
+
+    for (const auto& plane : planes)
+    {
+        const auto& normal = plane.normal;
+        const auto& edges  = plane.edges;
+        int         laid   = 0;
+        for (const auto& edge : edges)
+        {
+            const auto                    u = glm::normalize(edge.b - edge.a);
+            za::SmallVector<glm::vec2, 8> runs;
+            runs.pushBack({0.f, glm::length(edge.b - edge.a)});
+            for (const auto& other : edges)
+            {
+                if (glm::dot(edge.side, other.side) > -0.999f || glm::abs(glm::dot(other.a - edge.a, edge.side)) > 0.08f ||
+                    glm::abs(glm::dot(other.a - edge.a, normal)) > 0.08f)
+                    continue;
+                const float a = glm::dot(other.a - edge.a, u), b = glm::dot(other.b - edge.a, u);
+                const float lo = za::min(a, b), hi = za::max(a, b);
+                for (za::SizeT j = runs.size(); j-- > 0;)
+                {
+                    const auto r = runs[j];
+                    if (lo >= r.y || hi <= r.x)
+                        continue;
+                    if (lo > r.x)
+                    {
+                        runs[j].y = lo;
+                        if (hi < r.y)
+                            runs.pushBack({hi, r.y});
+                    }
+                    else if (hi < r.y)
+                    {
+                        runs[j].x = hi;
+                    }
+                    else
+                    {
+                        runs[j] = runs.back();
+                        runs.popBack();
+                    }
+                }
+            }
+            for (const auto& r : runs)
+            {
+                const float half = (r.y - r.x) * 0.5f;
+                if (half < 0.11f)
+                    continue;
+                const auto c = edge.a + u * ((r.x + r.y) * 0.5f);
+                // Reject the original outside of the wall and the seams against unpromoted world.
+                // Probe just beneath the skin. A deeper trace runs into the
+                // sloping floor of the very first pellet chip and rejects its rim.
+                const auto open   = c - edge.side * 0.65f;
+                const auto inside = open - normal * 0.04f;
+                if (!solid(inside))
+                    continue;
+                const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
+                if (!tr || tr->startsolid || tr->fraction < 1.f)
+                    continue;
+                Decal d{c, u * (half + width), edge.side * width, firstCell[Scuff], now};
+                d.normal    = normal;
+                d.depth     = 0.45f;
+                d.carve     = {width * 0.98f, width, half, rimShape};
+                d.permTried = true; // The flat atlas has no representation for the relief.
+                pushDecal(ZA_MOVE(d), limit);
+                ++laid;
+            }
+        }
+        if (laid)
+            Con_DPrintf("breach rim: %d strips from %d edges at %.1f %.1f %.1f radius %.1f plane %.2f %.2f %.2f\n",
+                        laid,
+                        static_cast<int>(edges.size()),
+                        at.x,
+                        at.y,
+                        at.z,
+                        radius,
+                        normal.x,
+                        normal.y,
+                        normal.z);
+    }
 }
 
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born)
@@ -2406,10 +2584,28 @@ void appendDecal(const EntityDecal& mark, double life, za::Vector<gfx::Vertex>& 
 double expire()
 {
     const double life = za::max(5.f, vr_decal_life.value);
-    while (!decals.empty() && cl.time - decals.front().born > life)
+    // Perimeter strips share the FIFO cap but have no time limit. Compact
+    // expired marks past them without changing the order of the survivors.
+    za::SizeT end = 0;
+    while (end < decals.size() && cl.time - decals[end].born > life)
+        ++end;
+    za::SizeT keep = end;
+    while (end)
     {
-        bakeEarly(decals.front()); // (the permanent layer off: kept for when it is on)
+        --end;
+        const auto& d = decals[end];
+        if (d.carve.w == rimShape)
+        {
+            if (--keep != end)
+                za::genericSwap(decals[keep], decals[end]);
+        }
+        else
+            bakeEarly(d);
+    }
+    while (keep > 0)
+    {
         popOldest();
+        --keep;
     }
     return life;
 }
@@ -2503,7 +2699,7 @@ gfx::StorageBuffer worldReachBuffer;            // seat-shared: the world's grid
 [[nodiscard]] glm::vec3 worldBox(const WorldDecal& d, bool turns)
 {
     float au = d.u.w * 1.002f + 0.05f, av = d.v.w * 1.002f + 0.05f;
-    if (d.carve.x > 0.f)
+    if (d.carve.x > 0.f && d.carve.w != rimShape)
     {
         const float el = d.carve.w > 7.5f ? za::max(d.u.w / za::max(d.v.w, 1e-3f), 1.f) : 1.f;
         au             = za::max(au, 3.f * d.carve.y * el);
@@ -2691,7 +2887,8 @@ void worldReachMark(const WorldDecal& w, ReachedFaces& out)
     q.n      = glm::vec3{w.n};
     q.nw     = w.n.w;
     float au = w.u.w * 1.001f + 0.01f, av = w.v.w * 1.001f + 0.01f;
-    if (w.carve.x > 0.f) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
+    if (w.carve.x > 0.f &&
+        w.carve.w != rimShape) // CarveAt: within 3 radii (a groove: its length's way, times its length over its width)
     {
         const float el = w.carve.w > 7.5f ? za::max(w.u.w / za::max(w.v.w, 1e-3f), 1.f) : 1.f;
         au             = za::max(au, 3.f * w.carve.y * el);
@@ -2777,7 +2974,7 @@ void worldReachBuild()
 {
     const float hu = glm::length(d.u), hv = glm::length(d.v);
     WorldDecal  w{};
-    w.centre = {d.centre, static_cast<float>(d.cell)};
+    w.centre = {d.centre, d.carve.w == rimShape ? -1.f : static_cast<float>(d.cell)};
     w.u      = {hu > 0.f ? d.u / hu : glm::vec3{0.f}, za::max(hu, 1e-3f)};
     w.v      = {hv > 0.f ? d.v / hv : glm::vec3{0.f}, za::max(hv, 1e-3f)};
     w.n      = {d.normal, d.depth};
@@ -2841,6 +3038,145 @@ void refreshPits()
     pitEnd = 0;
 }
 
+// The blood atlas can only darken a surface. Instead bake the closest edge at
+// each square unit of the wall, leaving its exact bevel and the eye ray to the
+// shader. Each sparse tile belongs to one plane (including the back of a wall).
+// Its texels index the ordered strips, so ordinary decals expiring, moving or
+// arriving only change the small ordinal -> live record table.
+struct RimField
+{
+    za::Vector<WorldDecal>   strips;
+    za::Vector<za::U32>      indices, words;
+    static constexpr int     side     = 16;
+    static constexpr int     area     = side * side;
+    static constexpr za::U32 buckets  = 2048;
+    static constexpr za::U32 stride   = 4 + area / 2;
+    static constexpr za::U32 maxTiles = 8192;
+
+    void bake()
+    {
+        words.assign(buckets, 0u);
+        za::Vector<float> costs;
+        for (za::SizeT i = 0; i < strips.size(); ++i)
+        {
+            const auto&     d = strips[i];
+            const glm::vec3 centre{d.centre}, n{d.n}, u{d.u}, v{d.v};
+            const auto      a = glm::abs(n);
+            const int       z = a.x >= a.y && a.x >= a.z ? 0 : a.y >= a.z ? 1 : 2;
+            const int       x = (z + 1) % 3, y = (z + 2) % 3;
+            const float     width = d.carve.y, half = d.carve.z;
+            const auto      box = glm::abs(u) * half + glm::vec3{width + 1.f};
+            const auto      lo = glm::ivec3{glm::floor(centre - box)}, hi = glm::ivec3{glm::ceil(centre + box)};
+            for (int ty = lo[y] >> 4; ty <= hi[y] >> 4; ++ty)
+                for (int tx = lo[x] >> 4; tx <= hi[x] >> 4; ++tx)
+                {
+                    const auto hash = worldCellHash(tx, ty, z) & (buckets - 1);
+                    auto       tile = words[hash];
+                    for (; tile; tile = words[tile])
+                    {
+                        if (static_cast<int>(words[tile + 1]) != tx || static_cast<int>(words[tile + 2]) != ty)
+                            continue;
+                        const auto& first = strips[words[tile + 3]];
+                        if (glm::dot(glm::vec3{first.n}, n) > 0.99999f &&
+                            glm::abs(glm::dot(centre - glm::vec3{first.centre}, n)) < 0.06f)
+                            break;
+                    }
+                    for (int py = za::max(lo[y], ty * side); py <= za::min(hi[y], ty * side + side - 1); ++py)
+                        for (int px = za::max(lo[x], tx * side); px <= za::min(hi[x], tx * side + side - 1); ++px)
+                        {
+                            glm::vec3 r{};
+                            r[x]              = px + 0.5f - centre[x];
+                            r[y]              = py + 0.5f - centre[y];
+                            r[z]              = -(n[x] * r[x] + n[y] * r[y]) / n[z];
+                            const float along = za::max(0.f, za::fabs(glm::dot(r, u)) - half), across = glm::dot(r, v);
+                            const float dist = along * along + across * across;
+                            if (dist > (width + 1.f) * (width + 1.f))
+                                continue;
+                            if (!tile)
+                            {
+                                if (words.size() >= buckets + maxTiles * stride)
+                                {
+                                    words.clear(); // Extreme counts use the ordinary lists.
+                                    return;
+                                }
+                                tile = static_cast<za::U32>(words.size());
+                                words.resize(tile + stride, 0u);
+                                costs.resize(costs.size() + area, 1e9f);
+                                words[tile]     = words[hash];
+                                words[hash]     = tile;
+                                words[tile + 1] = static_cast<za::U32>(tx);
+                                words[tile + 2] = static_cast<za::U32>(ty);
+                                words[tile + 3] = static_cast<za::U32>(i);
+                            }
+                            const int   pixel = (py & 15) * side + (px & 15);
+                            auto&       best  = costs[(tile - buckets) / stride * area + pixel];
+                            const float cost  = dist / (width * width);
+                            if (cost >= best)
+                                continue;
+                            best            = cost;
+                            auto&     pair  = words[tile + 4 + pixel / 2];
+                            const int shift = (pixel & 1) * 16;
+                            pair            = (pair & ~(65535u << shift)) | (static_cast<za::U32>(i + 1) << shift);
+                        }
+                }
+        }
+    }
+
+    bool update()
+    {
+        indices.clear();
+        bool changed = false;
+        for (za::SizeT k = 0; k < worldDecals.size(); ++k)
+        {
+            const auto& w = worldDecals[k];
+            if (w.centre.w >= 0.f)
+                continue;
+            const auto i = indices.size();
+            indices.pushBack(static_cast<za::U32>(k));
+            if (i == strips.size())
+            {
+                strips.pushBack(w);
+                changed = true;
+            }
+            else
+            {
+                auto& d = strips[i];
+                if (w.centre != d.centre || w.n != d.n || w.u != d.u || w.v != d.v || w.carve != d.carve)
+                {
+                    d       = w;
+                    changed = true;
+                }
+            }
+        }
+        if (changed || strips.size() != indices.size())
+        {
+            strips.resize(indices.size());
+            words.clear();
+            if (!strips.empty() && strips.size() <= 65535)
+                bake();
+        }
+        return !words.empty();
+    }
+    void append(za::U32 pointer)
+    {
+        if (words.empty())
+        {
+            // Overflow uses ordinary buckets. The shader must resolve their
+            // rims before it can return an overlapping crater.
+            if (!strips.empty())
+                worldGrid[pointer] = 0xffffffffu;
+            return;
+        }
+        // The ordinal table precedes the tile hash, in reverse order.
+        for (za::SizeT i = indices.size(); i-- > 0;)
+            worldGrid.pushBack(indices[i]);
+        worldGrid[pointer] = static_cast<za::U32>(worldGrid.size());
+        for (const auto word : words)
+            worldGrid.pushBack(word);
+    }
+};
+mem::Scratch<RimField> rimField{"breach rims"};
+
 void buildWorld()
 {
     QVR_PROFILE("decals on the world");
@@ -2855,6 +3191,7 @@ void buildWorld()
         }
     }
 
+    const bool baked = rimField.update();
     // The finest cells whose lists fit (finer than the last grid's only with room to spare: each change of size lists
     // every mark again). Allow two buckets per estimated entry to limit unrelated marks read at each pixel.
     // Keep the last grid size while it still fits, within a factor of four.
@@ -2865,6 +3202,8 @@ void buildWorld()
         float listed[za::getArraySize(worldCells)]{};
         for (za::SizeT k = 0; k < worldDecals.size(); k++)
         {
+            if (baked && worldDecals[k].centre.w < 0.f)
+                continue;
             const glm::vec3 box = worldBox(worldDecals[k], decals[k].pit != 0);
             for (za::SizeT c = 0; c < za::getArraySize(worldCells); c++)
             {
@@ -2909,6 +3248,11 @@ void buildWorld()
         for (za::SizeT k = decals.size(); k-- > 0;)
         {
             Decal& d = decals[k];
+            if (baked && d.carve.w == rimShape)
+            {
+                worldMarkListed[k] = 2; // still needs surface reach, no per-pixel list
+                continue;
+            }
             if (d.bucketsMask != shape) // (new, or the grid's size changed)
             {
                 // The reserved tail is unused until the prefix pass. Gather there first so the mark
@@ -2947,7 +3291,7 @@ void buildWorld()
             worldGrid[1 + b] = total << 8; // (its length counted up as the fill lists its marks)
             total += n;
         }
-        worldGrid.resize(1 + buckets + total, 0u);
+        worldGrid.resize(2 + buckets + total, 0u);
     }
     {
         QVR_PROFILE("decal grid fill");
@@ -2955,18 +3299,19 @@ void buildWorld()
         // gave its list (vr_decal_bucket_max at most, 255: its 8 bits).
         for (za::SizeT k = worldDecals.size(); k-- > 0;)
         {
-            if (!worldMarkListed[k])
+            if (worldMarkListed[k] != 1)
             {
                 continue;
             }
             for (const za::U32 b : decals[k].buckets)
             {
                 za::U32& header                                          = worldGrid[1 + b];
-                worldGrid[1 + buckets + (header >> 8) + (header & 255u)] = static_cast<za::U32>(k);
+                worldGrid[2 + buckets + (header >> 8) + (header & 255u)] = static_cast<za::U32>(k);
                 header++;
             }
         }
     }
+    rimField.append(1 + buckets);
     worldReachBuild();
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
@@ -3037,7 +3382,7 @@ void bakeSettled()
         {
             Decal&     d      = decals[i];
             const bool carved = carving && d.carve.x > 0.f;
-            if (d.pit != 0)
+            if (d.pit != 0 || d.carve.w == rimShape)
             {
                 carvedLeft -= carved ? 1 : 0;
                 continue; // (a drill holds it: it still grows)
@@ -3565,7 +3910,7 @@ void count_f()
         }
         kinds[kind]++;
     }
-    int showing = 0, onBrushes = 0, carved = 0, nailShaped = 0, craters = 0, dents = 0, grooves = 0;
+    int showing = 0, onBrushes = 0, carved = 0, nailShaped = 0, craters = 0, dents = 0, grooves = 0, rims = 0;
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
@@ -3575,7 +3920,8 @@ void count_f()
         nailShaped += d.carve.x > 0.f && d.carve.w >= 2.f && d.carve.w < 4.f ? 1 : 0;
         craters += d.carve.x > 0.f && d.carve.w >= 4.f && d.carve.w < 6.f ? 1 : 0;
         dents += d.carve.x > 0.f && d.carve.w >= 6.f && d.carve.w < 8.f ? 1 : 0;
-        grooves += d.carve.x > 0.f && d.carve.w >= 8.f ? 1 : 0;
+        grooves += d.carve.x > 0.f && d.carve.w >= 8.f && d.carve.w < rimShape ? 1 : 0;
+        rims += d.carve.w == rimShape ? 1 : 0;
     }
     Con_Printf(
         "%d decals: %d blood, %d drops, %d scorch, %d chips, %d splatters, %d streaks, %d pools, %d splotches, %d "
@@ -3600,11 +3946,18 @@ void count_f()
         carved,
         vr_decal_carve.value,
         vr_decal_carve_style.value,
-        carved - nailShaped - craters - dents - grooves,
+        carved - nailShaped - craters - dents - grooves - rims,
         nailShaped,
         craters,
         dents,
         grooves);
+    Con_Printf("%d breach rim strips\n", rims);
+    if (rims)
+        Con_Printf("breach rim tiles: %d strips in %d tiles\n",
+                   static_cast<int>(rimField.indices.size()),
+                   rimField.words.empty()
+                       ? 0
+                       : static_cast<int>((rimField.words.size() - RimField::buckets) / RimField::stride));
     Con_Printf(
         "decals laid: %d (%d on runtime brushes; the rest removed in place); %lld baked at once, never live "
         "(the flamethrowers' scorches)\n",
@@ -3645,8 +3998,11 @@ void count_f()
         largest = za::max(largest, counts[b]);
         longest = za::max(longest, worldGrid[1 + b] & 255u);
     }
-    const za::U32 listed = worldGrid.empty() ? 0u
-                                             : static_cast<za::U32>(worldGrid.size()) - (worldGrid[0] & worldMaskBits) - 2u;
+    const za::U32 listed = worldGrid.empty()
+                               ? 0u
+                               : static_cast<za::U32>(worldGrid.size() - rimField.words.size() -
+                                                      (rimField.words.empty() ? 0 : rimField.indices.size())) -
+                                     (worldGrid[0] & worldMaskBits) - 3u;
     Con_Printf(
         "world decal grid: cells of %d units, %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
         "in one, %u the longest list; %u listed (the cells reaching each mark); %.1f KB marks, %.1f KB grid\n",

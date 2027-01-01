@@ -1,6 +1,6 @@
 // Quake VR: permanent entities for id1/e1m1, spawned with the map (docs/vr-port/TOOLGUN.md, "Permanent entities").
 // Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, "_permanent" its number.
-// next 17
+// next 26
 {
 "_permanent" "3"
 "classname" "vr_ladder"
@@ -36,4 +36,48 @@
 "rope_thickness" "2.5"
 "rope_stiffness" "0.8"
 "rope_damping" "0.5"
+}
+{
+"_permanent" "17"
+"classname" "vr_debris_piece"
+"origin" "331.602 763.858 5.53125"
+"angles" "0 359.377 0"
+"model" "progs/vr_dynamite.mdl"
+}
+{
+"_permanent" "20"
+"classname" "item_lava_spikes"
+"origin" "172.582 703.832 1.03125"
+"angles" "0 154.816 0"
+}
+{
+"_permanent" "21"
+"classname" "item_lava_spikes"
+"origin" "169.626 689.367 1.03125"
+"angles" "0 130.903 0"
+}
+{
+"_permanent" "22"
+"classname" "item_lava_spikes"
+"origin" "153.095 684.076 1.03125"
+"angles" "0 103.411 0"
+}
+{
+"_permanent" "23"
+"classname" "func_weapon_grabbable"
+"origin" "1313.27 414.845 -78.9688"
+"angles" "0 93.217 0"
+"weapon" "31"
+}
+{
+"_permanent" "24"
+"classname" "item_shells"
+"origin" "1308.47 399.231 -86.9688"
+"angles" "0 94.5019 0"
+}
+{
+"_permanent" "25"
+"classname" "item_shells"
+"origin" "1315.32 426.872 -75.3822"
+"angles" "0 102.672 0"
 }

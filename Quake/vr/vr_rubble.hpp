@@ -36,6 +36,7 @@ struct Activity
 };
 [[nodiscard]] Activity activity();
 void                   scatter(const glm::vec3& at);
+void                   published(const carveview::Burst& hit);
 void                   burst(const carveview::Burst& hit);
 
 // `count` chunks of `texture` (one of the map's) thrown out of a crater whose opening is at `at`, its surface facing

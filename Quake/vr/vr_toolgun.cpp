@@ -1176,8 +1176,13 @@ void qvr::toolgun::restoreMonster(edict_t* e, bool armed, bool beast, const floa
         ac.elite    = armour[3];
         armedArmour(EDICT_NUM(0), e, ac, true);
     }
-    else if (beast && beastarmour::wears(e))
-        toolArmour(EDICT_NUM(0), e, armour[4], armour[5]);
+    else
+    {
+        if (armour[3] >= 0.f)
+            toolElite(EDICT_NUM(0), e, armour[3]);
+        if (beast && beastarmour::wears(e))
+            toolArmour(EDICT_NUM(0), e, armour[4], armour[5]);
+    }
 }
 
 void qvr::toolgun::armArmedSpawn(edict_t* player, edict_t* e)
@@ -1351,6 +1356,19 @@ void armedEliteTest_f()
     {
         return;
     }
+    const auto checkElite = [one](edict_t* e, float enabled, float infected)
+    {
+        if (!e)
+            return false;
+        const progs::ServerVm vm;
+        pr_global_struct->time = qcvm->time;
+        pr_global_struct->self = EDICT_TO_PROG(toolact::actor());
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+        G_FLOAT(OFS_PARM1)     = enabled;
+        G_FLOAT(OFS_PARM2)     = infected;
+        PR_ExecuteProgram(one);
+        return G_FLOAT(OFS_RETURN) != 0.f;
+    };
     constexpr int combos[3][2] = {{1, 0}, {1, 1}, {0, 0}}; // (elite, infected row)
     for (int kind = 0; kind < catalogue.get().kindCount; kind++)
     {
@@ -1363,19 +1381,7 @@ void armedEliteTest_f()
         {
             Cvar_SetValueQuick(&vr_toolgun_armed_elite, static_cast<float>(c[0]));
             Cvar_SetValueQuick(&vr_toolgun_armed_infected, static_cast<float>(c[1]));
-            edict_t*              e = spawnChoice(choice, at, angles);
-            const progs::ServerVm vm;
-            bool                  ok = false;
-            if (e)
-            {
-                pr_global_struct->time = qcvm->time;
-                pr_global_struct->self = EDICT_TO_PROG(toolact::actor());
-                G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
-                G_FLOAT(OFS_PARM1)     = static_cast<float>(c[0]);
-                G_FLOAT(OFS_PARM2)     = static_cast<float>(c[1]);
-                PR_ExecuteProgram(one);
-                ok = G_FLOAT(OFS_RETURN) != 0.f;
-            }
+            const bool ok = checkElite(spawnChoice(choice, at, angles), static_cast<float>(c[0]), static_cast<float>(c[1]));
             Con_Printf("toolgun elite test: %s: %s elite %d infected %d\n",
                        ok ? "PASS" : "FAIL",
                        catalogue.get().kinds[kind].name,
@@ -1384,6 +1390,29 @@ void armedEliteTest_f()
             (ok ? passed : failed)++;
         }
     }
+    // Send the Monsters toggle through the same action as the panel, with the
+    // Armed Humanoid toggle deliberately opposite, including the default armour roll.
+    const float saved = vr_toolgun_monster_elite.value;
+    for (int i = 0; i < spawnableTotal; ++i)
+    {
+        if (ZA_STRCMP(spawnables[i].classname, "monster_shalrath"))
+            continue;
+        Selection choice{};
+        buildChoice(i, choice);
+        for (const float enabled : {1.f, 0.f})
+        {
+            Cvar_SetValueQuick(&vr_toolgun_monster_elite, enabled);
+            Cvar_SetValueQuick(&vr_toolgun_armed_elite, 1.f - enabled);
+            auto action = spawnAction(choice, at, angles);
+            action.flags |= toolact::spawnQuiet;
+            const auto result = toolact::submitFor(toolact::actor(), action);
+            const bool ok     = checkElite(result.ok ? progs::edictAt(result.num) : nullptr, enabled, 0.f);
+            Con_Printf("toolgun elite test: %s: Vore elite %g\n", ok ? "PASS" : "FAIL", enabled);
+            (ok ? passed : failed)++;
+        }
+        break;
+    }
+    Cvar_SetValueQuick(&vr_toolgun_monster_elite, saved);
     armedDefaults();
     Con_Printf("toolgun elite test: the choices back to elite %g, infected %g\n",
                vr_toolgun_armed_elite.value,

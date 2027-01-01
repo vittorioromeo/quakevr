@@ -274,11 +274,16 @@ struct Flesh
 
     Flesh(const ragdoll::Rig& rig, int skinW, int skinH)
     {
+        const int count = squareOf(rig, rig.numBones);
+        if (count <= 0)
+        {
+            return;
+        }
         // (the largest whose rows all fit under the skin)
         for (int fits = za::min(za::min(capSquare, maxSkinHeight - skinH), skinW); fits >= minCapSquare; fits--)
         {
             const int across = skinW / fits;
-            const int under  = (squareOf(rig, rig.numBones) + across - 1) / across * fits;
+            const int under  = (count + across - 1) / across * fits;
             if (skinH + under <= maxSkinHeight)
             {
                 side   = fits;
@@ -1163,8 +1168,8 @@ namespace
 
 namespace
 {
-void               startKind(edict_t* ent, int index); // (below)
-[[nodiscard]] bool precached(const char* name);        // (below)
+void               startKind(edict_t* ent, int index, bool prebuilding); // (below)
+[[nodiscard]] bool precached(const char* name);                          // (below)
 } // namespace
 
 // (each kind of monster once: the first of its model's; a limb its first cut takes whole, as box3d::limbModel names it)
@@ -1227,7 +1232,7 @@ void prebuild()
         }
         // Its limbs' files built on the pool, every kind at once (one built here took 0.7 ms: 116 ms of vrtesthall's
         // load for its 170 limbs, 2026-10-30); the precaches below take them (derivedFile), else build their own.
-        startKind(ent, index);
+        startKind(ent, index, true);
         ent->v.modelindex = oldIndex;
     }
     const double tBuilt = Sys_DoubleTime();
@@ -1252,7 +1257,7 @@ void prebuild()
     int made = 0;
     for (const char* name : names)
     {
-        bool built = precached(name);
+        bool built = precached(name) || Mod_AliasResident(name);
         for (const LateLimb& l : late.ready)
         {
             built = built || !ZA_STRCMP(l.name, name);
@@ -1267,6 +1272,8 @@ void prebuild()
             Con_DPrintf("limb models: %s not made: not precached\n", name);
         }
     }
+    // All map precaches have run. Discard unused duplicate files and skin owners.
+    late.ready.clear();
     VR_TimeAdd("  their limb models loaded (precached)", Sys_DoubleTime() - tLoad);
     VR_TimeAdd("VR after spawn: limb models", Sys_DoubleTime() - t0);
     Con_DPrintf("limb models: %d made for %d kinds of monster (%d of them not yet appeared), %.1f ms\n",
@@ -1359,14 +1366,14 @@ namespace
 }
 
 // `ent`'s kind's limbs not yet precached, built on the pool.
-void startKind(edict_t* ent, int index)
+void startKind(edict_t* ent, int index, bool prebuilding)
 {
     LateKind      kind;
     const za::U32 joints = cutJoints(ent);
     for (int bone = 0; bone < 32; bone++)
     {
         const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
-        if (name[0] && !precached(name))
+        if (name[0] && !precached(name) && !(prebuilding && Mod_AliasResident(name)))
         {
             kind.names.pushBack(name);
         }
@@ -1380,7 +1387,9 @@ void startKind(edict_t* ent, int index)
     za::U32 only = 0;
     if (!isDedicated && limbmodelParse(kind.names[0], base, sizeof(base), bone, only))
     {
-        kind.names.pushBack(keptName(base, wholeBody, 0)); // (loaded with the first of them)
+        const char* owner = keptName(base, wholeBody, 0);
+        if (!Mod_AliasResident(owner))
+            kind.names.pushBack(owner); // loaded with the first of them
     }
     if (!postBuild(kind, index, false))
     {
@@ -1485,7 +1494,7 @@ void spawnFrame()
             continue;
         }
         late.seen[static_cast<za::SizeT>(index)] = 1;
-        startKind(ent, index);
+        startKind(ent, index, false);
     }
     // (in posting order, each on its due time: landDelay; the dues never decrease along the list)
     for (LateKind& kind : late.kinds)

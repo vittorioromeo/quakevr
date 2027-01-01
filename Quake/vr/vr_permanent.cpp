@@ -397,7 +397,9 @@ int spawnEntry(const Entry& en)
                                  &armour[3],
                                  &armour[4],
                                  &armour[5]) == 10;
-    const auto  spawn   = [&]
+    if (asMap && !armed)
+        armour[3] = -1.f; // Keep map rolls when replaying an as-map spawn.
+    const auto spawn = [&]
     {
         if (!monster)
             return box3d::runLiveSpawn(e, fn);

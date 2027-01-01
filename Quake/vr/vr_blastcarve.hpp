@@ -112,7 +112,7 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made, bool debris = false);
 
 // Queue a staged weapon cut. The spot owns the shot until its cut is refused or published.
-[[nodiscard]] bool wound(Plan&& plan, int spot);
+[[nodiscard]] Outcome wound(Plan&& plan, int spot);
 
 // The drill's round hole (vr_drill.cpp, drill6): a polyhedron of even facets tangent to the sphere of `radius` round
 // `centre` (turned by a seed of the place: deterministic), `normal` the wall's (out of it). Queued and carved as a

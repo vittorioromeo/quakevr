@@ -37,6 +37,8 @@ float VR_GunPrep_Count ()
 Str VR_GunPrep_Model (float k)
 {
 	QCPP_FN (VR_GunPrep_Model);
+	if (!(k >= 0.0f && k < VR_GunPrep_Count ()))
+		return QS ("");
 	int at = static_cast<int> (k);
 	if (at < numADGuns)
 	{

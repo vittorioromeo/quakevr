@@ -162,12 +162,31 @@ void monster_demon1 (Ent self)
 	qc::walkmonster_start (self);
 }
 
+// A ledge can hide the player's waist even though the head and shoulders
+// are within claw reach. Trace to a point inside the exposed part of the
+// hull, both when choosing the attack and when the animation strikes.
+static bool fiendCanReachDown (Ent self)
+{
+	QCPP_VM ();
+	const Ent foe = self->enemy;
+	if (!foe || !(int (foe->flags) & int (qk::FL_CLIENT)))
+		return false;
+	const float feet = self->origin.z + self->mins.z;
+	const float top = foe->origin.z + foe->maxs.z;
+	if (foe->origin.z >= feet || top <= feet || qbi::vlen (foe->origin - self->origin) > qc::VR_MeleeReach (self, 100.0f))
+		return false;
+	glm::vec3 at = foe->origin;
+	at.z = top - 1.0f;
+	bi::traceline (self->origin, at, 1.0f, self);
+	return !G->trace_startsolid && G->trace_fraction == 1.0f;
+}
+
 // orig_mon_demon.qc:247
 float CheckDemonMelee (Ent self)
 {
 	QCPP_FN (CheckDemonMelee);
-	// QVR: not at a foe on another level it can walk to
-	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
+	// Prefer a reachable swipe over a route around the recess.
+	if (G->enemy_range == qk::RANGE_MELEE && (!qc::VR_NAV_MeleeOff (self) || fiendCanReachDown (self)))
 	{
 		self.set (&qfields::attack_state, qk::AS_MELEE);
 		return 1.0f;
@@ -234,7 +253,8 @@ void Demon_Melee (float side)
 	// allow a little closing
 	bi::walkmove (E (G->self)->ideal_yaw, 12.0f);
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f)))
+	const bool exposed = fiendCanReachDown (game::self ());
+	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, exposed ? 0.0f : 1.0f)))
 	{
 		// QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;

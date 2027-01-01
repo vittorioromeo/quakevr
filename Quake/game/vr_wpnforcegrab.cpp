@@ -696,9 +696,9 @@ void VR_Forcegrab_FlatPreview (Ent self, float xHand)
 {
 	QCPP_FN (VR_Forcegrab_FlatPreview);
 	int best = G->world.ofs ();
-	float t0 = qvr::vr_flat_grab_preview.value;
-	bool t1 = (t0 != 0.0f) && !qc::VR_Forcegrab_IsPulling (self, xHand);
-	if (t0 && t1 && (xHand == qk::cVR_MainHand || !qc::VR_Forcegrab_FlatFree (self, qk::cVR_MainHand)))
+	// Contextual grab needs the target even when the viewer hides its outline.
+	if (!qc::VR_Forcegrab_IsPulling (self, xHand) &&
+	    (xHand == qk::cVR_MainHand || !qc::VR_Forcegrab_FlatFree (self, qk::cVR_MainHand)))
 	{
 		best = qc::VR_Forcegrab_FindTarget (self, xHand).ofs ();
 	}

@@ -95,6 +95,8 @@ float VR_Burn_Can (Ent e)
 		// return (e.flags & (FL_MONSTER | FL_CLIENT)) && e.takedamage;
 		return (float)((int)E (e)->flags & (int)40.0f) && E (e)->takedamage;
 	}
+	if (e->vr_charred)
+		return 0.0f;
 	t0 = qvr::vr_burn_corpses.value;
 	t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -1072,6 +1074,11 @@ void VR_Burn_Think ()
 		return;
 	}
 	float wood = crate || piece;
+	// A corpse that used up its fuel can still fade and smoke, but a
+	// neighbouring fire must not start another cycle. Dousing early is different.
+	if (dead && !wood && !E (v)->vr_charred && (int (E (v)->flags) & int (qk::FL_MONSTER)) &&
+	    G->time >= E (G->self)->burn_end)
+		Ent (v).set (&qfields::vr_charred, 1.0f);
 	if (G->time >= (E (G->self)->burn_end + qk::VR_BURN_FADE))
 	{
 		qc::VR_Burn_Out (G->self, QS ("burnt out"));
@@ -1306,9 +1313,9 @@ void VR_Burn_Ignite (Ent xVictim, Ent xAttacker, glm::vec3 xAt, glm::vec3 xDir, 
 	}
 	Ent (f).set (&qfields::owner, xAttacker);
 	xVictim.set (&qfields::burn_lit, G->time);
-	if ((!wood) || fresh)
+	if (fresh || (!wood && !dead))
 	{
-		// (never longer than one lighting's time from the last; wood's: its first)
+		// Living victims can refresh. Wood and corpses have one fixed burn window.
 		Ent (f).set (&qfields::burn_end, qbi::max_ (E (f)->burn_end, G->time + len));
 	}
 	int how = QS ("a missile").id ();

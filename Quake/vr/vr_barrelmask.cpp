@@ -1,6 +1,7 @@
 // vr_barrelmask.cpp -- each gun's barrel mask and its paint mode: see vr_barrelmask.hpp.
 
 #include "vr_barrelmask.hpp"
+#include "vr_meshorder.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -22,6 +23,14 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_posing.hpp"
+#include "vr_imgui_qvk.hpp"
+#include "vr_imgui.hpp"
+#include "vr_weaponstudio.hpp"
+#include "vr_studio_world.hpp"
+#include "vr_seat.hpp"
+#include "input.h"
+#include "SDL_events.h"
+#include "SDL_mouse.h"
 #include "vr_backend.hpp"
 #include "vr_hands.hpp"
 #include "vr_lines.hpp"
@@ -60,11 +69,12 @@ namespace
 using weapons::Key;
 using Bits = za::Vector<za::U32>;
 
-// A model's triangles in its drawing order (its index buffer's: the shader's gl_PrimitiveID) and its rest pose (pose
+// A model's triangles in their saved .mdl order and its rest pose (pose
 // 0) in its units, made once (again for a reloaded model).
 struct Geometry
 {
     const void*                   hdr{nullptr};
+    za::Vector<int>               source; // GPU primitive -> saved triangle, empty for an unchanged mesh
     za::Vector<glm::vec3>         rest;   // per .mdl vertex
     za::Vector<za::Array<int, 3>> tris;   // their .mdl vertices
     za::Vector<glm::vec3>         centre; // each triangle's middle
@@ -166,6 +176,7 @@ constexpr char sextets[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
     }
     const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
     const auto* indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
+    meshorder::sourceTriangles(indexes, hdr->numindexes, hdr->numverts_vbo, g.source);
     for (int i = 0; i + 2 < hdr->numindexes; i += 3)
     {
         za::Array<int, 3> t{};
@@ -285,6 +296,21 @@ void setBit(Bits& bits, int t, bool on)
     return &m.gunTri;
 }
 
+// Only the GPU copy uses the cache-optimized order. Part matching, saved masks
+// and both editors use the original triangles, independent of the renderer.
+Bits drawBits(const Geometry& g, const Bits& gun, const za::Vector<int>* part)
+{
+    Bits result;
+    result.resize((g.tris.size() + 31) / 32, 0u);
+    for (za::SizeT i = 0; i < g.tris.size(); ++i)
+    {
+        const int t = g.source.empty() ? static_cast<int>(i) : g.source[i];
+        if (bitOf(gun, part ? (*part)[static_cast<za::SizeT>(t)] : t))
+            setBit(result, static_cast<int>(i), true);
+    }
+    return result;
+}
+
 // The paint mode's session.
 enum PanelButton
 {
@@ -308,8 +334,22 @@ constexpr float BRUSH_DEFAULT  = 1.2f;
 constexpr float RAY_REACH      = 120.f; // units: the other hand points at the gun from at most this far
 constexpr int   UNDO_MAX       = 48;
 
+struct Preview
+{
+    qvk_image           tex{};
+    za::Vector<int>     face;
+    za::Vector<za::U8>  shade;
+    za::Vector<za::U32> pixels;
+    int                 w{}, h{}, drag{}, radius{}, hover{-1};
+    float               yaw{}, pitch{}, zoom{1.f};
+    glm::vec2           pan{0.f};
+    bool                wire{true}, dirty{true};
+    ImVec2              origin{};
+};
 struct Session
 {
+    bool             flat{};
+    Preview          preview;
     bool             active{false};
     int              world{-1};
     int              returnPage{-1};
@@ -361,6 +401,7 @@ void barrelmaskSay(const za::String& text)
 // The painted mask to its key (each change at once: the glow shows it).
 void store()
 {
+    ses.preview.dirty = true;
     if (cvar_t* var = maskVar(ses.slot))
     {
         Cvar_SetQuick(var, encode(ses.bits, ses.numtris).cStr());
@@ -720,9 +761,29 @@ void barrelmaskReport_f()
         return;
     }
     const bool has = slotMask(slot, gun, bits);
-    glm::vec3  lo{1e9f}, hi{-1e9f};
-    int        marked = 0, inBox = 0, inBoxMarked = 0;
-    glm::vec3  b0{-1e9f}, b1{1e9f};
+    if (has)
+    {
+        const auto* hdr = aliasOf(gun);
+        const auto* src = reinterpret_cast<const unsigned short*>(reinterpret_cast<const byte*>(hdr) + hdr->indexes);
+        za::Vector<unsigned short> gpu;
+        gpu.assignRange(src, src + hdr->numindexes);
+        VR_MeshOrder(gpu.data(), hdr->numindexes, hdr->numverts_vbo);
+        const auto mask  = drawBits(*g, bits, nullptr);
+        int        wrong = 0, missed = 0;
+        for (za::SizeT i = 0; i < g->tris.size(); ++i)
+        {
+            const int t        = g->source.empty() ? static_cast<int>(i) : g->source[i];
+            bool      mismatch = bitOf(mask, static_cast<int>(i)) != bitOf(bits, t);
+            for (int j = 0; j < 3; ++j)
+                mismatch |= gpu[3 * i + j] != src[3 * t + j];
+            wrong += mismatch ? 1 : 0;
+            missed += bitOf(bits, t) && !bitOf(bits, static_cast<int>(i)) ? 1 : 0;
+        }
+        Con_Printf("barrelmask draw slot %d: %d missed before remap, %d mismatches after\n", slot + 1, missed, wrong);
+    }
+    glm::vec3 lo{1e9f}, hi{-1e9f};
+    int       marked = 0, inBox = 0, inBoxMarked = 0;
+    glm::vec3 b0{-1e9f}, b1{1e9f};
     if (Cmd_Argc() >= 8)
     {
         b0 = glm::vec3{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
@@ -783,7 +844,251 @@ void barrelmaskReport_f()
     }
 }
 
+// Orthographic rest-pose preview. Cache the frontmost triangle at each pixel so picking and
+// painting agree even where the barrels overlap. Only camera changes require rasterization.
+void rasterize(const Geometry& g, int w, int h)
+{
+    auto& p         = ses.preview;
+    p.w             = w;
+    p.h             = h;
+    const auto size = static_cast<za::SizeT>(w * h);
+    p.face.clear();
+    p.face.resize(size, -1);
+    p.shade.resize(size);
+    p.pixels.resize(size);
+    za::Vector<float> depth(size, -1e10f);
+    glm::vec3         lo{1e9f}, hi{-1e9f};
+    for (const auto& v : g.rest)
+    {
+        lo = glm::min(lo, v);
+        hi = glm::max(hi, v);
+    }
+    const glm::vec3       right{za::cos(p.yaw), za::sin(p.yaw), 0.f};
+    const glm::vec3       up{za::sin(p.yaw) * za::sin(p.pitch), -za::cos(p.yaw) * za::sin(p.pitch), za::cos(p.pitch)};
+    const glm::vec3       view  = glm::cross(right, up);
+    const float           scale = p.zoom * za::min(0.87f * w, 1.35f * h) / za::max(0.01f, glm::length(hi - lo));
+    za::Vector<glm::vec3> screen;
+    for (const auto& v : g.rest)
+    {
+        const auto d = v - (lo + hi) * 0.5f;
+        screen.pushBack(glm::vec3{w * 0.5f + p.pan.x + scale * glm::dot(d, right),
+                                  h * 0.5f + p.pan.y - scale * glm::dot(d, up),
+                                  scale * glm::dot(d, view)});
+    }
+    for (za::SizeT t = 0; t < g.tris.size(); ++t)
+    {
+        const auto& tri = g.tris[t];
+        const auto  a = screen[tri[0]], b = screen[tri[1]], c = screen[tri[2]];
+        const auto  u = b - a, v = c - a, n = glm::cross(u, v);
+        if (za::fabs(n.z) < 0.001f)
+            continue;
+        const auto  low = glm::min(glm::min(a, b), c), high = glm::max(glm::max(a, b), c);
+        const int   x0 = za::max(0, static_cast<int>(low.x)), x1 = za::min(w - 1, static_cast<int>(high.x));
+        const int   y0 = za::max(0, static_cast<int>(low.y)), y1 = za::min(h - 1, static_cast<int>(high.y));
+        const float light = za::fabs(glm::dot(glm::normalize(n), glm::vec3{-0.32f, -0.58f, 0.74f}));
+        const float edge  = 0.65f / za::fabs(n.z);
+        const glm::vec3 widths = glm::vec3{glm::length(glm::vec2{v}), glm::length(glm::vec2{u}), glm::length(glm::vec2{v - u})} *
+                                 edge;
+        for (int y = y0; y <= y1; ++y)
+            for (int x = x0; x <= x1; ++x)
+            {
+                const float dx = x + 0.5f - a.x, dy = y + 0.5f - a.y;
+                const float r = (dx * v.y - dy * v.x) / n.z, s = (dy * u.x - dx * u.y) / n.z;
+                if (r < 0 || s < 0 || r + s > 1.f)
+                    continue;
+                const auto  i = static_cast<za::SizeT>(y * w + x);
+                const float z = a.z + r * u.z + s * v.z;
+                if (z <= depth[i])
+                    continue;
+                depth[i]        = z;
+                p.face[i]       = static_cast<int>(t);
+                const bool line = p.wire && (r < widths.x || s < widths.y || 1 - r - s < widths.z);
+                p.shade[i]      = static_cast<za::U8>((line ? 0.48f : 1.f) * (95.f + 155.f * light));
+            }
+    }
+    p.dirty = true;
+}
+
+void paintCanvas(const Geometry& g)
+{
+    auto&      p   = ses.preview;
+    const auto pos = ImGui::GetCursorScreenPos(), avail = ImGui::GetContentRegionAvail();
+    const int  w = za::clamp(static_cast<int>(avail.x), 1, 2560), h = za::clamp(static_cast<int>(avail.y), 1, 1440);
+    p.origin = pos;
+    const ImVec2 end{pos.x + w, pos.y + h};
+    ImGui::InvisibleButton("##gun",
+                           {static_cast<float>(w), static_cast<float>(h)},
+                           ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonRight |
+                               ImGuiButtonFlags_MouseButtonMiddle);
+    const auto& io = ImGui::GetIO();
+    const int   mx = static_cast<int>(io.MousePos.x - pos.x), my = static_cast<int>(io.MousePos.y - pos.y);
+    const bool  over = ImGui::IsItemHovered() && mx >= 0 && my >= 0 && mx < w && my < h;
+    if (over && io.MouseWheel != 0.f)
+    {
+        const float     z = za::clamp(p.zoom * (1.f + 0.15f * io.MouseWheel), 0.25f, 16.f);
+        const glm::vec2 mouse{mx - w * 0.5f, my - h * 0.5f};
+        p.pan  = mouse + (p.pan - mouse) * (z / p.zoom);
+        p.zoom = z;
+        p.w    = 0;
+    }
+    if (ImGui::IsItemActive() && (ImGui::IsMouseClicked(0) || ImGui::IsMouseClicked(1) || ImGui::IsMouseClicked(2)))
+    {
+        p.drag = io.MouseDown[2] || (io.KeyAlt && io.MouseDown[0]) ? (io.KeyShift ? 3 : 2) : io.MouseDown[1] ? -1 : 1;
+        ses.strokeUndone = false;
+    }
+    if (!ImGui::IsItemActive())
+        p.drag = 0;
+    if (p.drag >= 2 && (io.MouseDelta.x || io.MouseDelta.y))
+    {
+        if (p.drag == 3)
+            p.pan += glm::vec2{io.MouseDelta.x, io.MouseDelta.y};
+        else
+        {
+            p.yaw -= 0.012f * io.MouseDelta.x;
+            p.pitch += 0.012f * io.MouseDelta.y;
+        }
+        p.w = 0;
+    }
+    if (p.w != w || p.h != h)
+        rasterize(g, w, h);
+    const int hit = over ? p.face[static_cast<za::SizeT>(my * w + mx)] : -1;
+    if (over && (p.drag == 1 || p.drag == -1))
+    {
+        const bool on = p.drag > 0;
+        const int  r  = p.radius;
+        for (int y = za::max(0, my - r); y <= za::min(h - 1, my + r); ++y)
+            for (int x = za::max(0, mx - r); x <= za::min(w - 1, mx + r); ++x)
+            {
+                if ((x - mx) * (x - mx) + (y - my) * (y - my) > r * r)
+                    continue;
+                const int t = p.face[static_cast<za::SizeT>(y * w + x)];
+                if (t < 0 || bitOf(ses.bits, t) == on)
+                    continue;
+                if (!ses.strokeUndone)
+                {
+                    pushUndo();
+                    ses.strokeUndone = true;
+                }
+                setBit(ses.bits, t, on);
+                p.dirty = true;
+            }
+        if (p.dirty && ses.strokeUndone)
+            store();
+    }
+    if (p.dirty || p.hover != hit)
+    {
+        for (za::SizeT i = 0; i < p.face.size(); ++i)
+        {
+            const int     t = p.face[i];
+            const za::U32 s = p.shade[i];
+            p.pixels[i]     = t < 0                ? 0xff1e1814u
+                              : t == hit           ? 0xff459bffu
+                              : bitOf(ses.bits, t) ? 0xff000000u | (s << 16) | (s << 8)
+                                                   : 0xff000000u | s * 0x010101u;
+        }
+        const qvk_image_desc desc{.name = "barrel paint", .format = QVK_RGBA8, .width = w, .height = h};
+        qvk_image_ensure(&p.tex, &desc);
+        qvk_image_write(p.tex, 0, 0, {0, 0, w, h}, p.pixels.data(), 0);
+        p.hover = hit;
+        p.dirty = false;
+    }
+    auto* list = ImGui::GetWindowDrawList();
+    list->AddImage(imgui::texture(p.tex), pos, end);
+    if (over && p.radius > 0)
+        list->AddCircle(io.MousePos, static_cast<float>(p.radius), IM_COL32_WHITE);
+    if (hit >= 0)
+        list->AddText({pos.x + 8, pos.y + 6},
+                      IM_COL32_WHITE,
+                      va("Triangle %d   %s", hit, bitOf(ses.bits, hit) ? "marked" : "unmarked"));
+}
+
+void flatWindow(const Geometry& g)
+{
+    auto&      p    = ses.preview;
+    const auto size = ImGui::GetIO().DisplaySize;
+    ImGui::SetNextWindowSize({size.x * 0.9f, size.y * 0.86f}, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowPos({size.x * 0.5f, size.y * 0.5f}, ImGuiCond_FirstUseEver, {0.5f, 0.5f});
+    bool open   = true;
+    int  action = -1;
+    if (ImGui::Begin("Paint Barrel Mask", &open, ImGuiWindowFlags_NoCollapse))
+    {
+        ImGui::TextColored({0.21f, 0.91f, 0.97f, 1.f},
+                           "%s    %d / %d triangles marked",
+                           ses.gun->name,
+                           countBits(ses.bits),
+                           ses.numtris);
+        for (int i = 0; i < BtnCount; ++i)
+        {
+            if (i)
+                ImGui::SameLine();
+            if (ImGui::Button(buttonLabel(i)))
+                action = i;
+        }
+        ImGui::SameLine();
+        if (ImGui::Button("Reset view"))
+        {
+            p.zoom = 1.f;
+            p.yaw = p.pitch = 0.f;
+            p.pan           = {};
+            p.w             = 0;
+        }
+        ImGui::SetNextItemWidth(175.f);
+        ImGui::SliderInt("Brush", &p.radius, 0, 50, p.radius ? "%d px" : "Single triangle", ImGuiSliderFlags_AlwaysClamp);
+        ImGui::SameLine();
+        if (ImGui::Checkbox("Edges", &p.wire))
+            p.w = 0;
+        ImGui::TextWrapped(
+            "Left paints, right erases. Middle or Alt+left rotates. Shift+rotate pans. Wheel zooms. Z undoes.");
+        paintCanvas(g);
+    }
+    ImGui::End();
+    if (!open || ImGui::IsKeyPressed(ImGuiKey_Escape))
+        action = BtnCancel;
+    else if (ImGui::IsKeyPressed(ImGuiKey_Z))
+        action = BtnUndo;
+    if (action >= 0)
+        press(action);
+}
+
 } // namespace
+
+bool desktop()
+{
+    return ses.active && ses.flat;
+}
+
+static bool lostGun()
+{
+    return !active() || cls.state != ca_connected || weapons::heldModel(ses.hand) != ses.gun ||
+           weapons::heldSlot(ses.hand) != ses.slot;
+}
+
+void clientFrame()
+{
+    if (!desktop())
+        return;
+    if (lostGun() || vrActive())
+    {
+        ses.returnPage = -1;
+        finish(true);
+        return;
+    }
+    const auto* g = geometryOf(ses.gun);
+    if (!g || static_cast<int>(g->tris.size()) != ses.numtris)
+    {
+        finish(false);
+        return;
+    }
+    imgui::setPanel({}, 0, 0, 1.f);
+    imgui::want(true);
+    if (!imgui::beginFrame())
+        return;
+    if (SDL_GetRelativeMouseMode())
+        SDL_SetRelativeMouseMode(SDL_FALSE);
+    if (SDL_ShowCursor(SDL_QUERY) != SDL_ENABLE)
+        SDL_ShowCursor(SDL_ENABLE);
+    flatWindow(*g);
+}
 
 void init()
 {
@@ -792,6 +1097,23 @@ void init()
     Cmd_AddCommand("vr_barrelpaint_cancel", [] { finish(false); });
     Cmd_AddCommand("vr_barrelpaint_press", press_f);
     Cmd_AddCommand("vr_barrelpaint_brush", brush_f);
+    // Feed the next frame a desktop click on a visible triangle, through ImGui like a real stroke.
+    Cmd_AddCommand("vr_barrelpaint_mouse",
+                   []
+    {
+        const auto& p = ses.preview;
+        if (!desktop() || p.w <= 0 || Cmd_Argc() < 2)
+            return;
+        const int button = Q_atoi(Cmd_Argv(1));
+        for (za::SizeT i = p.face.size() / 2; i < p.face.size(); ++i)
+        {
+            if (p.face[i] < 0)
+                continue;
+            const auto pixel = static_cast<int>(i);
+            imgui::feedMouse(p.origin.x + pixel % p.w + 0.5f, p.origin.y + pixel / p.w + 0.5f, button == 1, 0.f, button == 2);
+            break;
+        }
+    });
     Cmd_AddCommand("vr_barrelmask_report", barrelmaskReport_f);
 }
 
@@ -819,28 +1141,12 @@ float gpuMask(const qmodel_t* drawn, const qmodel_t* gun, int slot)
     {
         return 0.f;
     }
-    Bits bits;
-    if (drawn == gun)
-    {
-        bits = gunBits;
-    }
-    else
-    {
-        const za::Vector<int>* map = partMap(drawn, gun);
-        if (!map)
-        {
-            return 0.f;
-        }
-        bits.resize(static_cast<za::SizeT>((map->size() + 31) / 32), 0u);
-        for (za::SizeT t = 0; t < map->size(); t++)
-        {
-            if (bitOf(gunBits, (*map)[t]))
-            {
-                setBit(bits, static_cast<int>(t), true);
-            }
-        }
-    }
-    const int words = static_cast<int>(bits.size());
+    const auto* map  = drawn == gun ? nullptr : partMap(drawn, gun);
+    const auto* geom = geometryOf(drawn);
+    if (!geom || (drawn != gun && !map))
+        return 0.f;
+    const Bits bits  = drawBits(*geom, gunBits, map);
+    const int  words = static_cast<int>(bits.size());
     if (words <= 0 || words > bufferWords)
     {
         return 0.f;
@@ -896,11 +1202,11 @@ bool start(int hand, int returnPage)
     {
         return false;
     }
-    if (!vrActive())
-    {
-        return refuse("it needs the headset (or vr_backend mock)");
-    }
-    if (cls.state != ca_connected || !cl.worldmodel || !hands::current().valid)
+    const bool flat = !vrActive();
+    if (flat && (seat::devToolRefused("vr_barrelpaint") || !studio::canOpen("vr_barrelpaint") ||
+                 weaponstudio::active() || imgui::wanted() || !imgui::ensure()))
+        return refuse("use one desktop editor at a time in a local game");
+    if (cls.state != ca_connected || !cl.worldmodel || (!flat && !hands::current().valid))
     {
         return refuse("start a map first");
     }
@@ -935,7 +1241,14 @@ bool start(int hand, int returnPage)
         ses.bits.clear();
         ses.bits.resize(static_cast<za::SizeT>((ses.numtris + 31) / 32), 0u);
     }
-    placePanel(hands::current());
+    ses.flat = flat;
+    if (flat)
+    {
+        key_dest = key_game;
+        IN_Activate();
+    }
+    else
+        placePanel(hands::current());
     const cvar_t* id = weapons::cvar(slot, Key::ID);
     barrelmaskSay(va("started on %s (slot %d): %d triangles marked", id ? id->string : "?", slot + 1, countBits(ses.bits)));
     Con_Printf("Paint Barrel Mask: started on slot %d, %d of %d triangles marked\n", slot + 1, countBits(ses.bits), ses.numtris);
@@ -955,6 +1268,13 @@ void finish(bool keep)
         {
             Cvar_SetQuick(var, ses.entry.cStr());
         }
+    }
+    if (ses.flat)
+    {
+        imgui::want(false);
+        qvk_image_destroy(&ses.preview.tex);
+        ses.preview = Preview{};
+        IN_Activate();
     }
     const int page = ses.returnPage;
     ses.active     = false;
@@ -1041,13 +1361,12 @@ void sticks(const glm::vec2& off, const glm::vec2& main)
 
 void frame()
 {
-    if (!ses.active)
+    if (!ses.active || ses.flat)
     {
         return;
     }
     // Leaving with the map, the game, the headset, the menu opened, the gun gone from the hand (the changes kept).
-    if (ses.world != worldGeneration() || cls.state != ca_connected || !vrActive() || key_dest == key_menu ||
-        weapons::heldModel(ses.hand) != ses.gun)
+    if (lostGun() || !vrActive() || key_dest == key_menu)
     {
         ses.returnPage = -1;
         finish(true);

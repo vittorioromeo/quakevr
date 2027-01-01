@@ -1,0 +1,10 @@
+title Fiend clawing down into a shallow alcove
+map e1m2
+god
+# The floor button moves the train out of the recess. The fiend starts on the lip.
+start -96 288 325 180
+cvar vr_nav 1
+cvar vr_stealth_meter 0
+cvar vr_nav_melee_level 24
+spawn "Fiend" 140.46 -64.29 0 88
+hint Let the platform move, then step into the recess ahead and slightly to your right. The fiend above you should turn and slash down at you without trying to walk around first.

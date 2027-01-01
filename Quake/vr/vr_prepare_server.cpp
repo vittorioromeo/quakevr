@@ -26,12 +26,12 @@ void writeAllTrees()
 }
 void finishMap()
 {
-    hull::finishLoads();
+    hull::finishLoads(false);
     nav::finishBuilds();
 }
 bool finishHulls(char (&key)[24])
 {
-    hull::finishLoads(); // deferred world trees must be written before we enumerate the warm files
+    hull::finishLoads(false); // deferred world trees must be written before we enumerate the warm files
 
     if (!sv.active || !sv.worldmodel || sv.worldmodel->type != mod_brush)
         return false;

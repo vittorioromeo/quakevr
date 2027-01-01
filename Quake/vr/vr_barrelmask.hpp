@@ -5,7 +5,7 @@
 // The mask is the weapon key fx_gfx_mask (vr_weapons.inc: saved as the other per-weapon settings,
 // vr_wofs_fx_gfx_mask_NN; its shipped value in quakevr/data/weapons.txt, pre-marked by Misc/quakevr/barrel_masks.py):
 // "0" none (the glow's ramp alone, from the muzzle back Barrel Glow Length), else "<triangles>:<bits>", one bit a
-// triangle of the gun's own model in its drawing order, six a character (A-Z a-z 0-9 - _, the lowest bit first). A
+// triangle of the gun's own model in its saved triangle order, six a character (A-Z a-z 0-9 - _, the lowest bit first). A
 // model with another triangle count (a mod's) reads it as none. A part drawn in the gun's place (the auto pump's
 // pieces, the open super shotgun's, the revolver's frame, crane and cylinder: view::gunPartHand) takes each triangle's
 // bit from the gun's triangle in the same place (its rest pose's middle; the nearest within a unit).
@@ -15,6 +15,7 @@
 // the brush as a ring where the ray meets it. A panel ahead (touch a button, pull the trigger): Undo, Clear,
 // Pre-marked (the shipped mask), Cancel, Done. B/Y undoes, the menu button is Done. Each stroke is written to the key
 // at once (Cancel puts back the mask it started with).
+// On the desktop the same command opens an orbitable preview. Left/right mark/erase visible triangles.
 
 #pragma once
 
@@ -27,7 +28,9 @@
 namespace qvr::barrelmask
 {
 
-void init(); // the commands
+[[nodiscard]] bool desktop();
+void               clientFrame();
+void               init(); // the commands
 
 // Instance data (vr_hotblade.cpp bladePlane): 1 + the first word in the alias shaders' BarrelMasks (SSBO 16) of the
 // triangle bits of `drawn` for weapon slot `slot`'s mask on its gun model `gun`; 0: no mask (the ramp alone).

@@ -2595,7 +2595,6 @@ vr_flat_xhair_gap|1|Crosshair|Visor Crosshair Gap|Advanced Settings > HUD and Me
 vr_flat_xhair_opacity|1|Crosshair|Visor Crosshair Opacity|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Opacity
 vr_flat_xhair_outline|1|Crosshair|Visor Crosshair Outline|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Outline
 vr_flat_xhair_glow|1|Crosshair|Visor Crosshair Glow|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Glow
-vr_flat_xhair_static|1|Crosshair|Static Visor Crosshair|Advanced Settings > HUD and Menus > Crosshair > Static Visor Crosshair
 vr_flat_xhair_snap|1|Crosshair|Visor Crosshair Centring|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Centring
 vr_flat_xhair_smooth|1|Crosshair|Visor Crosshair Smoothing|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Smoothing
 vr_flat_xhair_kick|1|Crosshair|Visor Crosshair Kick|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Kick
@@ -2603,6 +2602,11 @@ vr_flat_xhair_kick_max|1|Crosshair|Visor Crosshair Kick Limit|Advanced Settings 
 vr_flat_xhair_kick_smooth|1|Crosshair|Visor Crosshair Kick Smoothing|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Kick Smoothing
 vr_flat_xhair_reload_alpha|1|Crosshair|Visor Crosshair While Reloading|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair While Reloading
 vr_flat_holster_menu_xhair_fade|1|Crosshair|Holster Menu Crosshair Fade|Advanced Settings > HUD and Menus > Crosshair > Holster Menu Crosshair Fade
+vr_crosshair|1|Crosshair|Crosshair|Advanced Settings > HUD and Menus > Crosshair > Crosshair
+vr_crosshair_depth|1|Crosshair|Crosshair Depth|Advanced Settings > HUD and Menus > Crosshair > Crosshair Depth
+vr_crosshair_size|1|Crosshair|Crosshair Size|Advanced Settings > HUD and Menus > Crosshair > Crosshair Size
+vr_crosshair_alpha|1|Crosshair|Crosshair Alpha|Advanced Settings > HUD and Menus > Crosshair > Crosshair Alpha
+vr_crosshairy|1|Crosshair|Crosshair Z Offset|Advanced Settings > HUD and Menus > Crosshair > Crosshair Z Offset
 |1|Crosshair|Reset This Page|Advanced Settings > HUD and Menus > Crosshair > Reset This Page
 @page|1|HUD Details||Advanced Settings > HUD and Menus > HUD Details
 vr_coop_markers_vr_size|1|HUD Details|Player Marker Size|Advanced Settings > HUD and Menus > HUD Details > Player Marker Size

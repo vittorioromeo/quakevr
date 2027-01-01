@@ -555,6 +555,8 @@ Quake/vr/vr_debris.cpp|kept Cache Generation plans are shared for an installed g
 Quake/vr/vr_debris_colour.cpp|cache Cache Shared debris data follows world and game resources.
 Quake/vr/vr_debris.cpp|debrisScratch Scratch Reusable debris buffers, released at map change.
 Quake/vr/vr_decals.cpp|decalsScratch Scratch Reusable decals buffers, released at map change.
+Quake/vr/vr_decals.cpp|rimField Scratch Ordered world decal strips determine the shared edge lookup, released at map change.
+Quake/vr/vr_humlook.cpp|creatureEyeCache Cache Eye positions depend only on a shared model and expire when model slots or games change.
 Quake/vr/vr_dents.cpp|dentsState Cache Deformations are associated with bodies in the scene.
 Quake/vr/vr_disarmhull.cpp|makeScratch Scratch Reusable disarm hulls buffers, released at map change.
 Quake/vr/vr_dlightmap.cpp|written Cache Dirty lighting blocks belong to the shared map atlas.

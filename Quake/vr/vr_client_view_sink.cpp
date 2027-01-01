@@ -315,6 +315,12 @@ void bore(const glm::vec3& centre, const glm::vec3& normal, float radius, const 
         h->carveviewBore(centre, normal, radius, texture, seed);
 }
 
+void published(const Burst& burst)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->carveviewPublished)
+        h->carveviewPublished(burst);
+}
+
 void rubbleFx(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->carveviewRubbleFx)

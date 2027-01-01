@@ -14,7 +14,9 @@ S="$S;map vrdestruct;wait50;god;notarget;impulse 9;wait10;$B fractures;$R clear"
 # Reload the latent damage, then chop until the last real collision trace clears the stand.
 S="$S;$P 51 53;$B strike pellet 5 6 $W;wait12;$B check 6 0 0 0 0;$P 51 53"
 S="$S;save qvr_breach;load qvr_breach;wait30;$B strike axe 20 1 $W;wait36;$B check 1 1 0 0 0;$P 54 56"
-S="$S;$B strike axe 20 1 $W;wait36;$B check 2 2 0 0 0;$P 59 61"
+# Keep the original pit while capacity is exhausted. Promote it without another hit when space returns.
+S="$S;vr_geomod_blast_reserve 99999;$B strike axe 20 1 $W;wait25;$B check 2 1 0 0 0;$P 54 56"
+S="$S;vr_geomod_blast_reserve 160;wait48;$B check 2 2 0 0 0;$P 59 61"
 S="$S;$B strike axe 20 1 $W;wait36;$B check 3 2 0 0 0;$B strike axe 20 1 $W;wait36;$B check 4 3 1 0 0;$P 108 108;$B loose 1"
 # Steel container. A real super spike, a beam and a powered nail, with damage measured on the far side.
 S="$S;$B target 50 -630 66;$B fire super 18 1 50 -480 66 0 -1 0;wait62;$B hurt 1 17;$B check 5 4 2 1 0"
@@ -219,5 +221,44 @@ for mode in split mixed; do
         "$mode one pair of bursts"
     check $(grep -qE '^breach: .* ([2-9]|[1-9][0-9]+) continued, 0 refused' <<<"$log" && echo 1 || echo 0) "$mode second player's trigger"
 done
+# Sample both counters every frame across one rocket with rubble disabled.
+edge="developer 1;vr_scenario breach_brick;wait140;vr_geomod_rubble 0;+offhandattack"
+for ((frame=0; frame<32; frame++)); do
+    edge="$edge;wait;vr_geomod_net hash;vr_decal_count"
+    if [ "$frame" = 10 ]; then edge="$edge;-offhandattack"; fi
+done
+log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$edge;echo edge_done;quit" \
+    -Timeout 180 -QuitOn edge_done -Filter '^geomodnet_hash:|breach rim|^edge_done' 2>&1 | tr -d '\r')
+check $(awk '/^breach rim: [1-9]/ {if ($(NF-2)==-1) front=1; if ($(NF-2)==1) back=1; if ($NF==1 || $(NF-1)!=0) adjacent=1}
+    /^geomodnet_hash:/ {cut=($4!="boxes=0")}
+    /breach rim strips/ {if (cut != ($1>0)) lag=1; if (cut) seen=1}
+    /^edge_done/ {done=1}
+    END {print (done && seen && !lag && front && back && adjacent) ? 1 : 0}' <<<"$log") "front, back and adjacent planes on the first frame of the opening"
+
+# Shallow stage one on the steel wall and a separate drill cut. Keep the
+# transient effects off and leave only one slot per ordinary decal bucket.
+edge="developer 1;sv_random_seed 4;vr_geomod 1;vr_geomod_protect 0;vr_geomod_impacts 1;vr_geomod_rubble 0"
+edge="$edge;vr_geomod_aftermath 0;vr_decal_bucket_max 1;map vrdestruct;wait64;god;notarget;noclip;impulse 9;wait20"
+edge="$edge;setpos 15 -515 24 0 270 0;wait20;$B strike pellet 5 16 15 -480 46 0 -1 0;wait65;vr_decal_count"
+edge="$edge;setpos -55 -515 24 0 270 0;wait25;vr_decal_carve_test pit 0.9;wait10;vr_drill_test pit hole;wait55"
+edge="$edge;vr_drill_test pit end;wait10;vr_decal_count;echo drill_edge_done;quit"
+log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$edge" \
+    -Timeout 180 -QuitOn drill_edge_done -Filter 'breach rim|drill_edge_done' 2>&1 | tr -d '\r')
+check $(awk '/^breach rim tiles:/ {if (++n==1) first=($4==6 && $7>0); else drill=($4>=14 && $7>0)}
+    /^drill_edge_done/ {done=1}
+    END {print done && first && drill ? 1 : 0}' <<<"$log") "baked pellet perimeter and drill cut with aftermath off"
+# The hub groups several crowns into one brush model. A nick leaves the tree
+# standing. Severing it only detaches one crown and removes its upper trunk.
+pine="developer 1;vr_scenario breach_pine;wait155;vr_test_carve_world sphere 5 64 2 -772 -570 137;wait22;echo pine_nick"
+pine="$pine;+offhandattack;wait15;-offhandattack;wait200;vr_geomod_net hash;echo pine_cut"
+pine="$pine;save qvr_breach;wait20;load qvr_breach;wait70;vr_geomod_net hash;echo pine_done;quit"
+log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$pine" \
+    -Timeout 180 -QuitOn pine_done -Filter '^pine|^geomodnet_hash:' 2>&1 | tr -d '\r')
+check $(awk '/^pine_nick/ {nick=1} /^pine_cut/ {exit}
+    /^pine: crown falling .* [1-9][0-9]* faces/ {if (!nick) early=1; ++trees}
+    /^pine: severed .* [1-9][0-9]* upper pieces removed/ {++trunks}
+    END {print (!early && trees==1 && trunks==1) ? 1 : 0}' <<<"$log") "only the severed pine falls"
+check $(awk '/^geomodnet_hash:/ {if (++n==1) first=$5; last=$5} /^pine_done/ {done=1}
+    END {print (done && n==2 && first~/^hash=./ && first==last) ? 1 : 0}' <<<"$log") "felled pine survives reload"
 verdict
 exit $fail

@@ -138,34 +138,28 @@
 
 [[nodiscard]] za::Vector<Item> pageCrosshairSettings()
 {
-    if (!vrActive())
-    {
-        return {
-            flatCrosshairRow(),
-            visorCrosshairOption(opt::vr_flat_xhair_style),
-            visorCrosshairOption(opt::vr_flat_xhair_size),
-            visorCrosshairOption(opt::vr_flat_xhair_thickness),
-            visorCrosshairOption(opt::vr_flat_xhair_gap),
-            visorCrosshairOption(opt::vr_flat_xhair_opacity),
-            visorCrosshairOption(opt::vr_flat_xhair_outline),
-            visorCrosshairOption(opt::vr_flat_xhair_glow),
-            visorCrosshairOption(opt::vr_flat_xhair_static),
-            visorCrosshairOption(opt::vr_flat_xhair_snap),
-            visorCrosshairOption(opt::vr_flat_xhair_smooth),
-            visorCrosshairOption(opt::vr_flat_xhair_kick),
-            visorCrosshairOption(opt::vr_flat_xhair_kick_max),
-            visorCrosshairOption(opt::vr_flat_xhair_kick_smooth),
-            visorCrosshairOption(opt::vr_flat_xhair_reload_alpha),
-            row(opt::vr_flat_holster_menu_xhair_fade),
-        };
-    }
     return {
-        row(opt::vr_crosshair),
-        row(opt::vr_crosshair_depth),
-        row(opt::vr_crosshair_size),
-        row(opt::vr_crosshair_alpha),
-        open("Crosshair Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours."),
-        row(opt::vr_crosshairy),
+        flatCrosshairRow(),
+        visorCrosshairOption(opt::vr_flat_xhair_style),
+        visorCrosshairOption(opt::vr_flat_xhair_size),
+        visorCrosshairOption(opt::vr_flat_xhair_thickness),
+        visorCrosshairOption(opt::vr_flat_xhair_gap),
+        visorCrosshairOption(opt::vr_flat_xhair_opacity),
+        visorCrosshairOption(opt::vr_flat_xhair_outline),
+        visorCrosshairOption(opt::vr_flat_xhair_glow),
+        visorCrosshairOption(opt::vr_flat_xhair_snap),
+        visorCrosshairOption(opt::vr_flat_xhair_smooth),
+        visorCrosshairOption(opt::vr_flat_xhair_kick),
+        visorCrosshairOption(opt::vr_flat_xhair_kick_max),
+        visorCrosshairOption(opt::vr_flat_xhair_kick_smooth),
+        visorCrosshairOption(opt::vr_flat_xhair_reload_alpha),
+        row(opt::vr_flat_holster_menu_xhair_fade).flatOnly(),
+        row(opt::vr_crosshair).vrOnly(),
+        row(opt::vr_crosshair_depth).vrOnly(),
+        row(opt::vr_crosshair_size).vrOnly(),
+        row(opt::vr_crosshair_alpha).vrOnly(),
+        open("Crosshair Hue: Colours", pageIndex(pageColours)).help("Every hue is on HUD and Menus > Colours.").vrOnly(),
+        row(opt::vr_crosshairy).vrOnly(),
     };
 }
 

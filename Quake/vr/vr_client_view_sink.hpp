@@ -134,6 +134,7 @@ struct Hooks
     void (*carveviewReplicaBrushes)(carveview::See see) = nullptr;
     void (*carveviewThrowIslands)(za::Vector<carveview::IslandBit>& bits, const glm::dvec3& from, za::U32 seed) = nullptr;
     void (*carveviewBore)(const glm::vec3& c, const glm::vec3& n, float r, const char* tex, za::U32 seed) = nullptr;
+    void (*carveviewPublished)(const carveview::Burst& burst)                                             = nullptr;
     void (*carveviewRubbleFx)(za::Vector<carveview::IslandBit>& bits,
                               const glm::dvec3&                 centre,
                               const carveview::Burst&           burst)                                    = nullptr;

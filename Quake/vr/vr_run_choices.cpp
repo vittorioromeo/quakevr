@@ -249,7 +249,7 @@ const Mutator registry[] = {
                 "Humanoids.",
         .pick = &vr_runpick_armoredfoes, .active = &vr_run_armoredfoes, .forced = armedOnlyForced,
         .heldBy = "Armed Humanoids off"},
-    // (not held by Armed Humanoids: Arena Mode shows it and always has them; without them it has nothing to change)
+    // Eligible creatures can roll elite even with Armed Humanoids off.
     {.id = "allelites", .label = "Every Foe an Elite", .options = {"Off", "On"}, .tags = {"", "All elites"},
         .help = "Armed humanoids and eligible monsters spawn as elites. Look for glowing eyes. They move faster, "
                 "attack more often and resist stagger in campaigns and Arena Mode.",

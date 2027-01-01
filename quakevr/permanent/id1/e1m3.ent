@@ -1,6 +1,6 @@
 // Quake VR: permanent entities for id1/e1m3, spawned with the map (docs/vr-port/TOOLGUN.md, "Permanent entities").
 // Written by the toolgun (its panel's Permanent switch): each block is a map entity's keys, "_permanent" its number.
-// next 6
+// next 8
 {
 "_permanent" "2"
 "classname" "vr_chain"
@@ -21,4 +21,16 @@
 "rope_thickness" "2.5"
 "rope_stiffness" "0.35"
 "rope_damping" "0.5"
+}
+{
+"_permanent" "6"
+"classname" "item_rockets"
+"origin" "-530.711 -1801.86 323.031"
+"angles" "0 186.889 0"
+}
+{
+"_permanent" "7"
+"classname" "item_rockets"
+"origin" "-529.834 -1812.66 323.031"
+"angles" "0 176.516 0"
 }

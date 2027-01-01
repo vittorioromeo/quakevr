@@ -16,6 +16,7 @@
 #include "vr_hands.hpp"
 #include "vr_portals.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_player.hpp"
 #include "tunables/vr_tunables_misc_f.hpp"
@@ -282,7 +283,8 @@ void queue(const hands::State& s, bool flat)
     // round trip).
     for (int hand = 0; hand < 2; hand++)
     {
-        if (lighter::held(hand) || flashlight::holds(hand))
+        if (lighter::held(hand) || flashlight::holds(hand) ||
+            (flat && targets[hand].state == Aimed && !vr_flat_grab_preview.value))
         {
             targets[hand] = Target{};
         }

@@ -68,7 +68,7 @@ struct LoopHandle
     {
         vec3_t org{at.x, at.y, at.z};
         S_SetLoop(ent, entchannel, sfx, org, volume, attn, pitch);
-        on = true;
+        on = sfx != nullptr && volume > 0.f;
     }
 };
 

@@ -57,6 +57,10 @@ SPECS = {
     # plates closing it), so they follow every edit of the gun.
     "v_shot2.mdl": {"derived": ("make_ssg_open", ("vr_ssg_barrels_on_v_shot2.mdl", "vr_ssg_frame_on_v_shot2.mdl"))},
 }
+# Only the active skin has a material user. Blender drops the other image datablocks
+# on save, but these props keep their individual palette PNGs beside the .blend.
+for _n in ("vr_crate1", "vr_crate2", "vr_barrel", "vr_plank1", "vr_plank2", "vr_plank3", "vr_plank4"):
+    SPECS[_n + ".mdl"] = {"palette_variants": True}
 # The models whose skins after 0 a generator makes from skin 0 (its code run on the exported model: "post"): the
 # hand's and fingers' blood skins (make_bloody_hands.py), the grenades' unarmed skin (make_grenade_skins.py).
 for _n in ("hand_base", "finger_thumb", "finger_index", "finger_middle", "finger_ring", "finger_pinky"):
@@ -610,6 +614,16 @@ def export(context, root, out_dir=None, allow_moved=False, allow_sights=False, r
                       "names and order, add frames only as armature actions)" % (got, want))
     if errors:
         raise SourceError("\n".join(errors))
+
+    if spec.get("palette_variants"):
+        for image_name in ob["qvr_images"]:
+            if image_name not in bpy.data.images:
+                png = bpy.path.abspath("//" + image_name + ".png")
+                if not os.path.isfile(png):
+                    raise SourceError("missing prop skin " + png)
+                image = bpy.data.images.load(png)
+                image.name = image_name
+                image.filepath = bpy.path.relpath(png)
 
     # The model, written to a scratch folder first; nothing reaches out_dir unless every check passes.
     tmp = tempfile.mkdtemp(prefix="qvr_src_")

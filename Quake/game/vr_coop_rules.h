@@ -5,11 +5,17 @@
 
 namespace cooprules
 {
-enum class DeathMode { Immediate, Incapacitation, Spectate };
+enum class DeathMode
+{
+	Immediate,
+	Incapacitation,
+	Spectate
+};
 bool multiplayer ();
 DeathMode deathMode ();
 bool down (game::Ent player);
 void releaseBody (game::Ent player);
+void disconnect (game::Ent player);
 void deathFrame ();
 enum Keep
 {

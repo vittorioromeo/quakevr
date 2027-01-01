@@ -31,6 +31,7 @@
 #include "host.h"
 #include "SDL_stdinc.h"
 #include "vr_avatar.hpp"
+#include "vr_barrelmask.hpp"
 #include "vr_hands.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_weapons.hpp"
@@ -1885,6 +1886,8 @@ namespace
 // Never with the other two desktop tools (vr_main.cpp's client frame runs one): says which one is in the way.
 [[nodiscard]] bool otherToolOpen()
 {
+    if (barrelmask::desktop())
+        return true;
     if (rigstudio::active())
     {
         Con_Printf("weaponstudio: close the Rig Studio first (vr_rigstudio_close)\n");
@@ -2173,6 +2176,11 @@ void afterWindow(const bool keep)
 
 void clientFrame()
 {
+    if (barrelmask::desktop())
+    {
+        barrelmask::clientFrame();
+        return;
+    }
     if (!st.open)
     {
         testClosedFrame();
@@ -2223,12 +2231,12 @@ void note(const posestudio::Note& n)
 
 bool active()
 {
-    return st.open;
+    return st.open || barrelmask::desktop();
 }
 
 bool holds()
 {
-    return st.open && st.hold;
+    return barrelmask::desktop() || (st.open && st.hold);
 }
 
 void init()
@@ -2250,6 +2258,8 @@ void beforeLoad()
 
 void shutdown()
 {
+    if (barrelmask::desktop())
+        barrelmask::finish(true);
     if (st.open)
         closeStudio(); // (its preview subject let go, the input grab released; nothing else is ours to free)
     detail::clearTouched();

@@ -8,6 +8,7 @@
 #include "decls/ad_ai.h"
 #include "decls/ad_mon_gaunt.h"
 #include "decls/frikbot.h"
+#include "decls/vr.h"
 #include "gview/ad/ad_mon_bossjudicator.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -2083,6 +2084,10 @@ void ad_judge_pain (Ent, Ent ad_attacker, float ad_damage)
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
 		}
+	}
+	if (qc::VR_Attr_ShrugsPain (game::self ()))
+	{
+		return;
 	}
 	qc::ad_monster_pain_check (game::self (), ad_attacker, ad_damage);
 	if (E (G->self)->ad_pain_check > 0.0f)

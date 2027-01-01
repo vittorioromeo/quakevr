@@ -462,9 +462,10 @@ brushes::Brush clipKeepInside(const brushes::Brush& b,
     // this a repeated drill stroke can leave long spikes thinner than a texel.
     if (hi <= cutSnap || lo >= -cutSnap)
     {
+        const bool keepIn = hi <= cutSnap && (lo < -cutSnap || -lo >= hi);
         if (outside)
-            *outside = lo >= -cutSnap ? b : brushes::Brush{};
-        return hi <= cutSnap ? b : brushes::Brush{};
+            *outside = keepIn ? brushes::Brush{} : b;
+        return keepIn ? b : brushes::Brush{};
     }
     if (cutIn)
         inside.faces.pushBack(cutFace(n, d, tex, grain));
@@ -551,7 +552,7 @@ za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
         // A flat-ended tool can split a whole wall on both caps before a side
         // rejects it. If the intersection is empty, the fragments add back up
         // to the original brush. Keep its continuous faces and alignment.
-        if (region.faces.empty() && profile == ShapeKind::Taper)
+        if (region.faces.empty() && (profile == ShapeKind::Taper || stride != 0))
             return {chunk};
         if (!hasVolume(region))
             return pieces;

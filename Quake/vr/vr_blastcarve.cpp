@@ -875,8 +875,7 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     // A clipped brush is a new piece with no id. A near miss returns the original
     // with its id intact. Leave those neighbours in the merge, avoiding the swap,
     // model build, upload, relight and support notifications for unchanged pieces.
-    const auto untouched = [&](za::SizeT k)
-    { return c.profile == deform::ShapeKind::Taper && c.pieces[k].size() == 1 && c.pieces[k][0].id == c.chunks[k].id; };
+    const auto untouched = [&](za::SizeT k) { return c.pieces[k].size() == 1 && c.pieces[k][0].id == c.chunks[k].id; };
     for (za::SizeT k = 0; k < c.chunks.size(); ++k)
     {
         if (untouched(k))
@@ -1511,6 +1510,7 @@ bool finishHole(Pending& job, int made, int cut, int fewer)
         fx.effect = carveview::Effect::Blast;
     }
     geomodnet::noteRubble(fx);
+    carveview::published(fx);
     if (!job.rubble)
     {
         carveview::bore(fx.at, fx.normal, fx.radius, fx.texture, fx.seed);
@@ -1963,16 +1963,16 @@ Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
     return Outcome::Queued;
 }
 
-bool wound(Plan&& p, int spot)
+Outcome wound(Plan&& p, int spot)
 {
     if (!roomFor())
-        return false;
+        return Outcome::Full;
     glm::dvec3 lo{}, hi{};
     deform::shapeBounds(p.shape, lo, hi);
     if (geomod::skyIn(lo - 8.0, hi + 8.0))
-        return false;
+        return Outcome::Sky;
     enqueue(ZA_MOVE(p), true, spot);
-    return true;
+    return Outcome::Queued;
 }
 
 void serverFrame()
@@ -1983,6 +1983,8 @@ void serverFrame()
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
+    if (enabled && (!state.active || state.active->step == Step::Rubble))
+        geomod::fellPines();
     geomod::serverFrame(); // (geomodents: a carved static brush entity QC removed takes its pieces)
     const int missile = state.missile;
     state.missile     = 0;
@@ -2106,9 +2108,13 @@ bool lastPlan(Plan& out)
 // this the crater was lost, or half its world left promoted with no cut.
 extern "C" void VR_GeomodBeforeSave(void)
 {
-    qvr::breach::submit(true);
-    if (qvr::blastcarve::pending() > 0)
+    // Publishing a queued cut can release a waiting volley or send a piercing
+    // shot on to a second wall. Give each generation a chance to publish.
+    for (int pass = 0; pass < 4; ++pass)
     {
+        qvr::breach::submit(true);
+        if (!qvr::blastcarve::pending())
+            break;
         qvr::blastcarve::flush();
     }
 }

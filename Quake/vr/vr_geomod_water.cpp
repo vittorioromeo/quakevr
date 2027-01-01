@@ -41,6 +41,7 @@
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ladders.hpp"
@@ -4031,9 +4032,10 @@ namespace
         if (it == state.cells.end() || it->second.lid || it->second.air || !state.world ||
             compiledAt(state.world, q) != CONTENTS_SOLID)
             return c;
-        trace_t path{};
-        if (!hull::carvedTrace(glm::vec3{q}, {}, {}, glm::vec3{middleOf(d)}, false, path) || path.startsolid ||
-            path.allsolid || path.fraction < 1.f)
+        const glm::vec3 from{q}, to{middleOf(d)}, zero{0.f};
+        trace_t         path{};
+        if (!geomodnet::worldTrace(&from.x, &zero.x, &zero.x, &to.x, path) || path.startsolid || path.allsolid ||
+            path.fraction < 1.f)
             return c;
         hit = &it->second;
     }

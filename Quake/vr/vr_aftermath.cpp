@@ -174,22 +174,6 @@ void event(Mouth& m, double now)
     const bool glass = m.material == Material::Glass;
     if (m.phase <= 2 && !glass)
     {
-        // Stagger a handful of samples across two existing wakes. Use the actual rim, including
-        // previous cuts, rather than a circular mask. No new geometry or per-frame tracking.
-        if (h.radius >= 6.f && h.effect != carveview::Effect::Drill && vr_decals.value && vr_decal_carve.value)
-        {
-            const int n = h.radius >= 16.f ? 4 : 2;
-            for (int i = 0; i < n; ++i)
-            {
-                const float a = (2 * i + m.phase + m.random(-0.45f, 0.45f)) * (3.141593f / n);
-                glm::vec3   p;
-                if (edge(m, a, p))
-                    decals::rimChip(p - h.normal * 0.65f,
-                                    h.normal,
-                                    m.side(a),
-                                    za::clamp(h.radius * m.random(0.27f, 0.52f), 2.f, 10.f));
-            }
-        }
         dust(m, h.at, 3, 0.57f);
         return;
     }
@@ -198,10 +182,13 @@ void event(Mouth& m, double now)
         return;
     if (m.phase <= 6)
     {
-        const auto velocity = h.normal * m.random(8.f, 36.f) + glm::vec3{0.f, 0.f, -m.random(12.f, 45.f)};
-        const auto size     = m.random(0.15f, 0.37f) * za::clamp(h.radius / 18.f, 0.6f, 1.2f);
-        rubble::fling(h.texture, at, velocity, size, h.seed);
-        ++state.counts.flakes;
+        if (vr_geomod_rubble.value)
+        {
+            const auto velocity = h.normal * m.random(8.f, 36.f) + glm::vec3{0.f, 0.f, -m.random(12.f, 45.f)};
+            const auto size     = m.random(0.15f, 0.37f) * za::clamp(h.radius / 18.f, 0.6f, 1.2f);
+            rubble::fling(h.texture, at, velocity, size, h.seed);
+            ++state.counts.flakes;
+        }
         if (glass)
             (void)particles::spawn(at, h.normal, particles::Preset::GlassShards, 4);
         if (h.hot() && m.phase == 3)
@@ -245,7 +232,7 @@ bool otherSide(const carveview::Burst& h, qmodel_t* map, glm::vec3& exit)
     return false;
 }
 
-void start(const carveview::Burst& h, Material material, const glm::vec3& tint, double now)
+void start(const carveview::Burst& h, Material material, const glm::vec3& tint, const client_state_s& client)
 {
     auto&  state = scene.get();
     Mouth& m     = state.mouths[state.cursor];
@@ -259,8 +246,8 @@ void start(const carveview::Burst& h, Material material, const glm::vec3& tint, 
     m.u                = glm::normalize(glm::cross(up, h.normal));
     m.v                = glm::cross(h.normal, m.u);
     m.phase            = 0;
-    m.born             = now;
-    m.due              = now + times[0];
+    m.born             = client.time;
+    m.due              = client.time + times[0];
     if (!m.on)
         ++state.active;
     m.on = true;
@@ -270,16 +257,25 @@ void start(const carveview::Burst& h, Material material, const glm::vec3& tint, 
 
 void begin(const carveview::Burst& hit, const client_state_s& client)
 {
-    if (!client.worldmodel || !vr_geomod_aftermath.value || hit.radius < 1.f)
+    if (!client.worldmodel || hit.radius < 1.f)
         return;
     const auto material = blastcarve::materialOf(hit.texture);
-    glm::vec3  tint{0.53f};
+    // Publish all exposed mouths with the cut, independently of timed dust and rubble.
+    if (material != Material::Glass && vr_decals.value && vr_decal_carve.value)
+    {
+        decals::rimOutline(hit.at, hit.radius, client.worldmodel, client.time);
+        if (hit.through() && glm::length(hit.tip - hit.at) > hit.radius)
+            decals::rimOutline(hit.tip, hit.radius * 1.4f, client.worldmodel, client.time);
+    }
+    if (!vr_geomod_aftermath.value || hit.effect == carveview::Effect::Drill)
+        return;
+    glm::vec3 tint{0.53f};
     (void)rubble::colourOf(hit.texture, tint);
     const auto powder = material == Material::Wood || material == Material::Dirt
                             ? glm::vec3{0.90f, 0.72f, 0.49f}
                             : glm::vec3{0.79f, 0.79f, 0.78f};
     tint              = glm::mix(tint, powder, 0.43f);
-    start(hit, material, tint, client.time);
+    start(hit, material, tint, client);
     auto back = hit;
     if (hit.through())
     {
@@ -296,7 +292,7 @@ void begin(const carveview::Burst& hit, const client_state_s& client)
     }
     back.normal = -hit.normal;
     back.seed ^= 0x7f4a7c15u;
-    start(back, material, tint, client.time);
+    start(back, material, tint, client);
 }
 
 void step(double now)
@@ -311,7 +307,7 @@ void step(double now)
         state.first = (state.first + 1) % capacity;
         if (!m.on)
             continue;
-        if (!vr_geomod_aftermath.value || !vr_geomod_rubble.value || now < m.born || now > m.born + 10.0)
+        if (!vr_geomod_aftermath.value || now < m.born || now > m.born + 10.0)
         {
             m.on = false;
             --state.active;

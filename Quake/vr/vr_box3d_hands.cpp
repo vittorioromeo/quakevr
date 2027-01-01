@@ -1668,32 +1668,49 @@ void noteNear(b3BodyId body, float dt, bool push, bool brace)
     // Its box grown by how far it goes this step (and 5 cm).
     const b3AABB    box = b3Body_ComputeAABB(body);
     const glm::vec3 lo = glmv(box.lowerBound), hi = glmv(box.upperBound);
-    const float     speed = glm::length(glmv(b3Body_GetLinearVelocity(body)));
-    const auto      query = [&](float reach, za::U64 mask, b3OverlapResultFcn* note, void* context)
+    const float     speed      = glm::length(glmv(b3Body_GetLinearVelocity(body)));
+    const float     braceReach = 0.05f + speed * dt;
+    const b3AABB    braceBox{b3v(lo - glm::vec3{braceReach}), b3v(hi + glm::vec3{braceReach})};
+    const auto      query = [&](const b3AABB& aabb, za::U64 mask, b3OverlapResultFcn* note, void* context)
     {
         b3QueryFilter filter = b3DefaultQueryFilter();
         filter.maskBits      = mask;
-        b3World_OverlapAABB(world->id, b3AABB{b3v(lo - glm::vec3{reach}), b3v(hi + glm::vec3{reach})}, filter, note, context);
+        b3World_OverlapAABB(world->id, aabb, filter, note, context);
     };
-    bool prop = !push; // a prop may be near
     if (push)
     {
-        const float turn = glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo);
-        query(0.05f + (speed + turn) * dt,
+        // Single broadphase query covers both push and (when enabled) the strictly smaller brace AABB.
+        struct NearCtx
+        {
+            bool   brace;
+            b3AABB braceBox;
+        } ctx{brace, braceBox};
+        const float turn      = glm::length(glmv(b3Body_GetAngularVelocity(body))) * 0.5f * glm::length(hi - lo);
+        const float pushReach = braceReach + turn * dt;
+        query(b3AABB{b3v(lo - glm::vec3{pushReach}), b3v(hi + glm::vec3{pushReach})},
               catProp | catCorpse,
               [](b3ShapeId shape, void* context)
         {
-            notePushed(numOf(shape));
-            *static_cast<bool*>(context) |= (b3Shape_GetFilter(shape).categoryBits & catProp) != 0;
+            const int num = numOf(shape);
+            notePushed(num);
+            const auto* c = static_cast<const NearCtx*>(context);
+            if (c->brace && (b3Shape_GetFilter(shape).categoryBits & catProp) != 0)
+            {
+                const b3AABB sa = b3Shape_GetAABB(shape);
+                if (sa.lowerBound.x <= c->braceBox.upperBound.x && sa.upperBound.x >= c->braceBox.lowerBound.x &&
+                    sa.lowerBound.y <= c->braceBox.upperBound.y && sa.upperBound.y >= c->braceBox.lowerBound.y &&
+                    sa.lowerBound.z <= c->braceBox.upperBound.z && sa.upperBound.z >= c->braceBox.lowerBound.z)
+                {
+                    noteBrace(num);
+                }
+            }
             return true;
         },
-              &prop);
+              &ctx);
     }
-    // The braces without the turn's share: a fast prop that only it takes in can still meet the hand in this step
-    // (Box3D's continuous collision asks preSolve too); noted here, the hand no longer stops it.
-    if (brace && prop)
+    else if (brace)
     {
-        query(0.05f + speed * dt,
+        query(braceBox,
               catProp,
               [](b3ShapeId shape, void*)
         {

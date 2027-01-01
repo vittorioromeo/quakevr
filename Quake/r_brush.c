@@ -893,6 +893,125 @@ void R_DeleteBModelBuffers (void) // QVR: Vulkan brush buffers
 	// QVR END
 }
 
+// QVR BEGIN: reconstruct a falling pine face on demand from the BSP without keeping a second map vertex buffer.
+void VR_BrushFaceVertices (qmodel_t *m, int i, glvert_t *vert)
+{
+	int k;
+	float lmscalex = 1.f / 16.f / lightmap_width;
+	float lmscaley = 1.f / 16.f / lightmap_vheight;
+	msurface_t	*fa = &m->surfaces[i];
+	texture_t	*texture = m->textures[fa->texinfo->texnum];
+	float		texscalex, texscaley, useofs, lmofs;
+	medge_t		*r_pedge;
+	lightmap_t	*lm;
+
+	if (fa->flags & SURF_DRAWTILED)
+	{
+		// match old Mod_PolyForUnlitSurface
+		if (fa->flags & (SURF_DRAWTURB | SURF_DRAWSKY))
+			texscalex = 1.f / 128.f; //warp animation repeats every 128
+		else
+			texscalex = 1.f / 32.f; //to match r_notexture_mip
+		texscaley = texscalex;
+		useofs = 0.f; //unlit surfaces don't use the texture offset
+		lmofs = 0.f;
+		lm = NULL;
+	}
+	else
+	{
+		if (fa->flags & SURF_DRAWTURB)
+		{
+			texscaley = texscalex = 1.f / 128.f; //warp animation repeats every 128
+			useofs = 0.f;
+		}
+		else
+		{
+			texscalex = 1.f / texture->width;
+			texscaley = 1.f / texture->height;
+			useofs = 1.f;
+		}
+		lm = &lightmaps[fa->lightmaptexturenum];
+		lmofs = ((fa->extents[0]>>4)+1) / (float)lightmap_width;
+	}
+
+
+	for (k = 0; k < fa->numedges; k++, vert++)
+	{
+		float	*vec;
+		float	s, t;
+		int		lindex;
+
+		lindex = m->surfedges[fa->firstedge + k];
+		if (lindex > 0)
+		{
+			r_pedge = &m->edges[lindex];
+			vec = m->vertexes[r_pedge->v[0]].position;
+		}
+		else
+		{
+			r_pedge = &m->edges[-lindex];
+			vec = m->vertexes[r_pedge->v[1]].position;
+		}
+
+		s = DotProduct (vec, fa->texinfo->vecs[0]) + fa->texinfo->vecs[0][3] * useofs;
+		s *= texscalex;
+
+		t = DotProduct (vec, fa->texinfo->vecs[1]) + fa->texinfo->vecs[1][3] * useofs;
+		t *= texscaley;
+
+		VectorCopy (vec, vert->pos);
+		// The vertex's swell pin, its face's centre and its permanent decals' texel
+		vert->swellpin = 0.f;
+		VectorAdd (fa->mins, fa->maxs, vert->centre);
+		VectorScale (vert->centre, 0.5f, vert->centre);
+		VR_TreeSwayVertex (m, i, &vert->swellpin, vert->centre); // QVR: a bough's root and swing
+		VR_PermDecalsVertex (m, i, vec, vert->grime); // QVR: its texel in the permanent decals' layer
+		vert->st[0] = s;
+		vert->st[1] = t;
+
+		if (!(fa->flags & SURF_DRAWTILED))
+		{
+			// match old BuildSurfaceDisplayList
+
+			// Q64 RERELEASE texture shift
+			if (texture->shift > 0)
+			{
+				vert->st[0] /= (2 * texture->shift);
+				vert->st[1] /= (2 * texture->shift);
+			}
+
+			//
+			// lightmap texture coordinates
+			//
+			s = DotProduct (vec, fa->texinfo->vecs[0]) + fa->texinfo->vecs[0][3];
+			s -= fa->texturemins[0];
+			s += (fa->light_s + lm->xofs) * 16;
+			s += 8;
+			s *= lmscalex;
+
+			t = DotProduct (vec, fa->texinfo->vecs[1]) + fa->texinfo->vecs[1][3];
+			t -= fa->texturemins[1];
+			t += (fa->light_t + lm->yofs) * 16;
+			t += 8;
+			t *= lmscaley;
+
+			vert->st[2] = s;
+			vert->st[3] = t;
+			vert->lmofs = lmofs;
+			vert->styles = fa->styles[0] | (fa->styles[1] << 8) | (fa->styles[2] << 16) | (fa->styles[3] << 24);
+		}
+		else
+		{
+			// first lightmap texel is fullbright
+			vert->st[2] = 0.5f / lightmap_width;
+			vert->st[3] = 0.5f / lightmap_vheight; // QVR (brushgrow): was lightmap_height
+			vert->lmofs = 0.f;
+			vert->styles = ~0u;
+		}
+	}
+}
+// QVR END
+
 /*
 ==================
 R_BuildBModelVertexBuffer -- QVR: Vulkan brush buffers
@@ -903,11 +1022,10 @@ Rebuilds gl_bmodel_vbo with all surfaces from world + all brush models
 void R_BuildBModelVertexBuffer (void) // QVR: Vulkan brush buffers
 {
 	unsigned int	numverts, varray_bytes, varray_index;
-	int			i, j, k;
+	int			i, j; // QVR: per-face loop in VR_BrushFaceVertices
 	qmodel_t	*m;
 	glvert_t	*varray;
-	float		lmscalex = 1.f / 16.f / lightmap_width;
-	float		lmscaley = 1.f / 16.f / lightmap_vheight; // QVR (brushgrow): was lightmap_height
+	// QVR: lightmap scales are computed with the face vertices.
 
 // count all verts in all models
 	numverts = 0;
@@ -943,120 +1061,9 @@ void R_BuildBModelVertexBuffer (void) // QVR: Vulkan brush buffers
 
 		for (i = 0; i < m->numsurfaces; i++)
 		{
-			msurface_t	*fa = &m->surfaces[i];
-			texture_t	*texture = m->textures[fa->texinfo->texnum];
-			glvert_t	*vert = &varray[varray_index];
-			float		texscalex, texscaley, useofs, lmofs;
-			medge_t		*r_pedge;
-			lightmap_t	*lm;
-
-			if (fa->flags & SURF_DRAWTILED)
-			{
-				// match old Mod_PolyForUnlitSurface
-				if (fa->flags & (SURF_DRAWTURB | SURF_DRAWSKY))
-					texscalex = 1.f / 128.f; //warp animation repeats every 128
-				else
-					texscalex = 1.f / 32.f; //to match r_notexture_mip
-				texscaley = texscalex;
-				useofs = 0.f; //unlit surfaces don't use the texture offset
-				lmofs = 0.f;
-				lm = NULL;
-			}
-			else
-			{
-				if (fa->flags & SURF_DRAWTURB)
-				{
-					texscaley = texscalex = 1.f / 128.f; //warp animation repeats every 128
-					useofs = 0.f;
-				}
-				else
-				{
-					texscalex = 1.f / texture->width;
-					texscaley = 1.f / texture->height;
-					useofs = 1.f;
-				}
-				lm = &lightmaps[fa->lightmaptexturenum];
-				lmofs = ((fa->extents[0]>>4)+1) / (float)lightmap_width;
-			}
-
-			fa->vbo_firstvert = varray_index;
-			varray_index += fa->numedges;
-
-			for (k = 0; k < fa->numedges; k++, vert++)
-			{
-				float	*vec;
-				float	s, t;
-				int		lindex;
-
-				lindex = m->surfedges[fa->firstedge + k];
-				if (lindex > 0)
-				{
-					r_pedge = &m->edges[lindex];
-					vec = m->vertexes[r_pedge->v[0]].position;
-				}
-				else
-				{
-					r_pedge = &m->edges[-lindex];
-					vec = m->vertexes[r_pedge->v[1]].position;
-				}
-
-				s = DotProduct (vec, fa->texinfo->vecs[0]) + fa->texinfo->vecs[0][3] * useofs;
-				s *= texscalex;
-
-				t = DotProduct (vec, fa->texinfo->vecs[1]) + fa->texinfo->vecs[1][3] * useofs;
-				t *= texscaley;
-
-				VectorCopy (vec, vert->pos);
-				// QVR BEGIN: the vertex's swell pin, its face's centre and its permanent decals' texel
-				vert->swellpin = 0.f;
-				VectorAdd (fa->mins, fa->maxs, vert->centre);
-				VectorScale (vert->centre, 0.5f, vert->centre);
-				VR_TreeSwayVertex (m, i, &vert->swellpin, vert->centre); // QVR: a bough's root and swing
-				VR_PermDecalsVertex (m, i, vec, vert->grime); // QVR: its texel in the permanent decals' layer
-				// QVR END
-				vert->st[0] = s;
-				vert->st[1] = t;
-
-				if (!(fa->flags & SURF_DRAWTILED))
-				{
-					// match old BuildSurfaceDisplayList
-
-					// Q64 RERELEASE texture shift
-					if (texture->shift > 0)
-					{
-						vert->st[0] /= (2 * texture->shift);
-						vert->st[1] /= (2 * texture->shift);
-					}
-
-					//
-					// lightmap texture coordinates
-					//
-					s = DotProduct (vec, fa->texinfo->vecs[0]) + fa->texinfo->vecs[0][3];
-					s -= fa->texturemins[0];
-					s += (fa->light_s + lm->xofs) * 16;
-					s += 8;
-					s *= lmscalex;
-
-					t = DotProduct (vec, fa->texinfo->vecs[1]) + fa->texinfo->vecs[1][3];
-					t -= fa->texturemins[1];
-					t += (fa->light_t + lm->yofs) * 16;
-					t += 8;
-					t *= lmscaley;
-
-					vert->st[2] = s;
-					vert->st[3] = t;
-					vert->lmofs = lmofs;
-					vert->styles = fa->styles[0] | (fa->styles[1] << 8) | (fa->styles[2] << 16) | (fa->styles[3] << 24);
-				}
-				else
-				{
-					// first lightmap texel is fullbright
-					vert->st[2] = 0.5f / lightmap_width;
-					vert->st[3] = 0.5f / lightmap_vheight; // QVR (brushgrow): was lightmap_height
-					vert->lmofs = 0.f;
-					vert->styles = ~0u;
-				}
-			}
+			m->surfaces[i].vbo_firstvert = varray_index; // QVR
+			VR_BrushFaceVertices (m, i, &varray[varray_index]); // QVR
+			varray_index += m->surfaces[i].numedges; // QVR
 		}
 	}
 

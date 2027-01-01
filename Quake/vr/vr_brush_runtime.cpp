@@ -2200,6 +2200,8 @@ void reset()
     liveBrushes.groups.clear();
     registry.batch = 0;
     liveBrushes.entries.clear();
+    liveBrushes.uploadsPending = false;
+    liveBrushes.rebakesPending = false;
     cells::clear(cells::brushIndex());
     cells::changedAll();
     if (const auto* view = uploads.get())

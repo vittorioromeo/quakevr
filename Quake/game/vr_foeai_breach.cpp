@@ -794,7 +794,7 @@ bool VR_FA_BreachBlow (Ent self)
 	qvr::blastcarve::Plan p;
 	const bool opens = Hole (self, n, of, p);
 	qc::sound (self, qk::CHAN_WEAPON, QS ("shambler/smack.wav"), 1.0f, qk::ATTN_NORM);
-	if (!qvr::blastcarve::wound (ZA_MOVE (p), -1))
+	if (qvr::blastcarve::wound (ZA_MOVE (p), -1) != qvr::blastcarve::Outcome::Queued)
 	{
 		GiveUp (self, "no room for another hole", qvr::vr_foeai_breach_again.value);
 		return true;

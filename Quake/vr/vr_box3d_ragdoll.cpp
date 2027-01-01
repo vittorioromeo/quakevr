@@ -1643,14 +1643,17 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     }
     // A blast that has just killed him (or hit him as he died) throws him now (blastKilled makes him at once). Killed
     // by it, he is thrown by the kill's push already: the blast only brings him up to its own throw.
-    const glm::vec3 thrown  = killedByBlast(ent) ? world->toU(b3Body_GetLinearVelocity(w.r->body[0])) : glm::vec3{0.f};
-    bool            blasted = false;
+    glm::vec3 thrown  = killedByBlast(ent) ? world->toU(b3Body_GetLinearVelocity(w.r->body[0])) : glm::vec3{0.f};
+    bool      blasted = false;
     for (const World::RecentBlast& rb : world->recentBlasts)
     {
         if (rb.damage > 0.f && qcvm->time - rb.time < recentBlastTime)
         {
-            blastRagdoll(*w.r, rb.at, rb.damage, thrown);
-            blasted = true;
+            if (blastRagdoll(*w.r, rb.at, rb.damage, thrown))
+            {
+                thrown  = glm::vec3{0.f}; // only one blast contributed the killing push
+                blasted = true;
+            }
         }
     }
     // A mapper's pre-placed corpse (vr_corpse_placed) is converted to a ragdoll when a player approaches, so it must

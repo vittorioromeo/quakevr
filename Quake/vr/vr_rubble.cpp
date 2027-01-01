@@ -89,12 +89,13 @@ struct Chunk
 
 struct State
 {
-    za::Vector<Chunk>     chunks; // stable slots, an id of zero is vacant
-    za::SizeT             cursor{};
-    int                   live{};
-    Activity              activity;
-    double                nextFoot{};
-    glm::vec3             feet[MAX_SCOREBOARD]{};
+    za::Vector<carveview::Burst> published;
+    za::Vector<Chunk>            chunks; // stable slots, an id of zero is vacant
+    za::SizeT                    cursor{};
+    int                          live{};
+    Activity                     activity;
+    double                       nextFoot{};
+    glm::vec3                    feet[MAX_SCOREBOARD]{};
     cells::Subscriber     supports{"rubble", cells::KindBox | cells::KindBrush, 1.f}; // the world's changes under them
     cells::Taken          dirty;                                                      // ... taken (reused)
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
@@ -596,6 +597,13 @@ void step(Chunk& c, float dt, double now)
             }
             return;
         }
+        if (c.nextCheck < 0.0)
+        {
+            // Restored during VR_NewMap before svc_time set cl.time; anchor clocks on the first live tick.
+            c.born      = now;
+            c.die       = now + fadeTime;
+            c.nextCheck = now + (-c.nextCheck - 1.0);
+        }
         if (now < c.nextCheck)
         {
             return;
@@ -694,6 +702,12 @@ void addToScene(Chunk& c)
 
 } // namespace
 
+void published(const carveview::Burst& hit)
+{
+    if (hit.effect != carveview::Effect::None && (hit.texture[0] || hit.effect == carveview::Effect::Drill))
+        state.published.pushBack(hit);
+}
+
 void burst(const carveview::Burst& hit)
 {
     if (hit.effect == carveview::Effect::None || !hit.texture[0] || vr_geomod_rubble.value == 0.f)
@@ -701,7 +715,6 @@ void burst(const carveview::Burst& hit)
     const int count = countFor(hit.texture, hit.radius);
     if (!count)
         return;
-    aftermath::begin(hit, cl);
     // Reserve room in a brick spray for the loose props. Keep the same total piece budget.
     const bool bricks = vr_geomod_loose.value && hit.effect == carveview::Effect::Blast && hit.radius >= 24.f &&
                         glm::abs(hit.normal.z) < 0.7f && blastcarve::materialOf(hit.texture) == Material::Brick;
@@ -927,6 +940,11 @@ void footsteps(double now)
 
 void step(const WorldStep& now)
 {
+    // The local server can publish before its brush entities reach the client.
+    // Resolve against the visible models once, before this frame's decal upload.
+    for (const auto& hit : state.published)
+        aftermath::begin(hit, cl);
+    state.published.clear();
     const float dt = now.seconds(0.05);
     if (dt > 0.f)
         aftermath::step(now.now());
@@ -1042,9 +1060,9 @@ void restorePiles()
         c.sound  = static_cast<za::U8>(physsound::materialOfTexture(texture));
         c.height = c.size * half * thickness(blastcarve::materialOf(texture));
         c.heard = c.keep = c.resting = true;
-        c.born                       = cl.time;
-        c.die                        = c.born + fadeTime;
-        c.nextCheck                  = c.born + (state.live % 32) / 64.0;
+        c.born                       = 0.0;
+        c.die                        = fadeTime;
+        c.nextCheck                  = -1.0 - (state.live % 32) / 64.0;
         if (base >= 0)
         {
             c.base   = base;
@@ -1092,6 +1110,7 @@ void prepare()
 
 void clear()
 {
+    state.published.clear();
     aftermath::clear();
     state.chunks.clear();
     state.cursor   = 0;

@@ -195,10 +195,15 @@ void letOut(int player, edict_t* p, float dt)
     vec3_t                m, M;
     const bool            narrow = VR_HullEntBox(p, p->v.mins, p->v.maxs, m, M) != 0;
     const ragbody::Column c      = ragbody::column(p->v.origin, narrow ? m : p->v.mins, narrow ? M : p->v.maxs);
-    const za::U32         bit    = 1u << (player - 1);
-    const float           near_  = za::max(vr_ragbody_margin.value, 0.f) + wayFar;
-    glm::vec2             away{0.f};
-    bool                  at = false;
+    if (player < 1 || player > MAX_SCOREBOARD)
+    {
+        return;
+    }
+    const za::SizeT slot  = static_cast<za::SizeT>(player - 1);
+    const za::U32   bit   = 1u << (player - 1);
+    const float     near_ = za::max(vr_ragbody_margin.value, 0.f) + wayFar;
+    glm::vec2       away{0.f};
+    bool            at = false;
     for (RagdollBodies& r : world->ragdolls)
     {
         if (r.num <= 0 || !r.rig || r.count <= 0 || !ragBodyBump(r.num))
@@ -209,24 +214,26 @@ void letOut(int player, edict_t* p, float dt)
         const float deep = ragbody::depth(shapeOf(r), c, out);
         if (r.bodyLets & bit)
         {
-            r.bodyLets = deep < -near_ - 2.f ? r.bodyLets & ~bit : r.bodyLets;
+            r.bodyLets          = deep < -near_ - 2.f ? r.bodyLets & ~bit : r.bodyLets;
+            r.bodyPressed[slot] = 0.f;
             continue;
         }
         if (deep < -near_ || !ragBodyMeets(player, r.num))
         {
+            r.bodyPressed[slot] = 0.f;
             continue;
         }
-        bool pressed = false, mine = false; // (by any player, by him: each player's look at it comes here)
+        bool mine = false;
         for (const World::Bump& b : world->bumps)
         {
-            pressed = pressed || b.num == r.num;
-            mine    = mine || (b.num == r.num && b.player == player);
+            mine = mine || (b.num == r.num && b.player == player);
         }
-        const bool falls = r.active.on && r.active.mode != ragactive::Mode::Stagger;
-        r.bodyPressed    = !pressed || !falls ? 0.f : mine ? r.bodyPressed + dt : r.bodyPressed;
-        if (mine && r.bodyPressed > pressSpent)
+        const bool falls    = r.active.on && r.active.mode != ragactive::Mode::Stagger;
+        r.bodyPressed[slot] = mine && falls ? r.bodyPressed[slot] + dt : 0.f;
+        if (r.bodyPressed[slot] > pressSpent)
         {
             r.bodyLets |= bit;
+            r.bodyPressed[slot] = 0.f;
             continue;
         }
         at = true;

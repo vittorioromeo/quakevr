@@ -307,6 +307,17 @@ void staticEntities(const ::qmodel_s* world, za::Vector<StaticEntity>& out);
 void entityPieces(int sub, int& pieces, int& ghosts);
 // Each server frame (vr_blastcarve.cpp's): a static brush entity QC removed takes its pieces with it.
 void serverFrame();
+
+// The hub's pines have solid trunks but decorative crowns. A gap across
+// the trunk releases everything rooted above it. Shared by host and replica.
+struct Pine
+{
+    glm::vec3 lo{}, hi{};
+    float     split{1e30f};
+    bool      removed{};
+};
+[[nodiscard]] const za::Vector<Pine>& hubPines();
+void                                  fellPines();
 // PF_makestatic (through VR_GeomodNoteStatic): a static entity made of `ent` (its model kept: a static brush entity's).
 void noteStatic(const ::edict_s* ent);
 

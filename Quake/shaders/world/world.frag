@@ -407,7 +407,7 @@ void main()
 #if QVR_NOMARKS
 	const bool carve_on = false;
 	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
-	const float carve_dark = 1.;
+	const float carve_dark = 1., spall = 0.;
 #else
 // the carved decals (QVR_DECAL_FUNCTIONS' CarveAt; the solid world's, before its textures are read): where a
 // crater's floor or wall is seen through the pixel the textures are read from instead (puv moved on, as the parallax
@@ -418,13 +418,13 @@ void main()
 // sheen). On those faces it finds nothing, and its mere presence cost the Quest 2.15 ms of 14.0 in the hub.
 	bool carve_on = false;
 	vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
-	float carve_dark = 1.;
+	float carve_dark = 1., spall = 0.;
 	if ((QVR_SETTINGS & QVR_NO_CARVE) == 0u && DecalCarve.x > 0.0 && DecalClock.z > 0.0 && in_retro.w > 0.5)
 	{
 		vec3 carve_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;
 		vec3 carve_shift;
 		vec2 carve_grid = Retro > 0 && RetroP0.w > 0.0 ? RetroGrid : in_retro.xy; // (the retro style's blocks: the retro textures', else the texels)
-		carve_on = CarveAt(carve_pos, in_pos, facing, dpdx, dpdy, puv, duvdx, duvdy, carve_grid, carve_shift, carve_bend, carve_dark, carve_light);
+		carve_on = CarveAt(carve_pos, in_pos, facing, dpdx, dpdy, puv, duvdx, duvdy, carve_grid, carve_shift, carve_bend, carve_dark, carve_light, spall);
 		if (carve_on)
 		{
 			puv += WorldShiftUV(carve_shift, duvdx, duvdy, dpdx, dpdy);
@@ -436,7 +436,7 @@ void main()
 	const bool parallax = false; // no parallax mapping here
 	const bool carve_on = false;
 	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);
-	const float carve_dark = 1.;
+	const float carve_dark = 1., spall = 0.;
 #endif
 	// In the carved variant a neighbour may have been discarded. Use the
 	// gradients from the intact quad, even when the UVs did not move.
@@ -563,6 +563,13 @@ void main()
 	if ((QVR_SETTINGS & QVR_NO_PARALLAX) == 0u)
 		blood_union = BloodRelief(NormalTex_, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);
 	QVR_MP vec3 total_marks = live_other * blood_union;
+	// Freshly exposed material breaks through the baked soot. Keep wet blood over the chips.
+	if (spall > 0.0)
+	{
+		float fresh = spall * (1.0 - max(live_bc,perm_bc));
+		result.rgb = mix(result.rgb, result.rgb * 1.32 + vec3(0.28,0.215,0.16) * carve_dark, fresh);
+		total_marks = mix(total_marks,vec3(1.0),fresh);
+	}
 	result.rgb *= total_marks;
 	fullbright *= total_marks;
 	decal_mod *= total_marks;

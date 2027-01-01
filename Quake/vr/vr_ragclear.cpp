@@ -532,7 +532,7 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
             const float r = near ? roll + s2 * 0.3f : wrap(s2 * turnTilt - isUp);
             // (costOf adds its pose's cost, 0 at least, to these two)
             const float yawCost = turnYaw * za::abs(y);
-            if (yawCost + turnRoll * za::abs(r) >= best)
+            if (k.swing >= 0.f && yawCost + turnRoll * za::abs(r) >= best)
             {
                 continue;
             }

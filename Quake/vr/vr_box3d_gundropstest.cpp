@@ -1,28 +1,31 @@
 // vr_box3d_gundropstest.cpp -- vr_gun_drops_test: every weapon the map can give is dropped, then a weapon's size is
 // changed, and no gun's convex pieces are cut or read in play. One verdict line ("gundrops: N passed, M failed").
+// A test file: not in a release (QVR_NO_TESTS).
 
-#include "vr_api_progs.h"
-#include <glm/geometric.hpp>
-#include <glm/vec3.hpp>
-#include "q_defs.h"
-#include "common.h"
-#include "cmd.h"
-#include "cvar.h"
-#include "progs.h"
-#include "server.h"
-#include "console.h"
-#include "Zancle/Algorithm/AnyOf.hpp"
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Container/Array.hpp"
-#include "Zancle/Container/Vector.hpp"
-#include "Zancle/String/String.hpp"
-#include "vr_box3d_internal.hpp"
-#include "vr_progs.hpp"
-#include "vr_shared_world.hpp"
-#include "vr_testkit.hpp"
-#include "vr_weapon_ids.h"
-#include "vr_weapons.hpp"
+#ifndef QVR_NO_TESTS
+
+    #include "vr_api_progs.h"
+    #include <glm/geometric.hpp>
+    #include <glm/vec3.hpp>
+    #include "q_defs.h"
+    #include "common.h"
+    #include "cmd.h"
+    #include "cvar.h"
+    #include "progs.h"
+    #include "server.h"
+    #include "console.h"
+    #include "Zancle/Algorithm/AnyOf.hpp"
+    #include "Zancle/Base/SizeT.hpp"
+    #include "Zancle/Base/Strcmp.hpp"
+    #include "Zancle/Container/Array.hpp"
+    #include "Zancle/Container/Vector.hpp"
+    #include "Zancle/String/String.hpp"
+    #include "vr_box3d_internal.hpp"
+    #include "vr_progs.hpp"
+    #include "vr_shared_world.hpp"
+    #include "vr_testkit.hpp"
+    #include "vr_weapon_ids.h"
+    #include "vr_weapons.hpp"
 
 namespace box3d::detail
 {
@@ -261,3 +264,5 @@ void gunDropsTestFrame()
     weapons::setStandIn(setting, va("%g", setting->value * scaledBy));
 }
 } // namespace box3d::detail
+
+#endif // QVR_NO_TESTS

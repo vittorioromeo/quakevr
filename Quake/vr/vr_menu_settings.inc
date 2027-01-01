@@ -144,7 +144,7 @@ za::Vector<Item> pageSaves()
 
 // Playing on the desktop screen the Height rows do nothing there: the body has its own height (vr_flat_body_height).
 constexpr const char* flatHeightWhy =
-    "Playing on the desktop screen the body has its own height: Locomotion > Desktop Screen Play > Body "
+    "Playing on the desktop screen the body has its own height: Advanced Settings > Movement > Locomotion > Body "
     "Height (vr_flat_body_height). This Height is the headset's.";
 
 // Options' sections, merged into the pages linked from it (titled "Options - <section>").

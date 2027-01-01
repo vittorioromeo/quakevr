@@ -11,6 +11,7 @@
 // end back along the vertices drawn. Linear in the triangles. Kept only if it is better than the order there was.
 
 #include "vr_api_render.h"
+#include "vr_meshorder.hpp"
 
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -38,12 +39,10 @@ constexpr int cacheSize = 16; // (vertices: fewer than any GPU's: an order good 
     }
     return made;
 }
-} // namespace
-} // namespace qvr::meshorder
-
-extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
+void reorder(const unsigned short* indices, int count, int vertices, unsigned short* destination, za::Vector<int>* source)
 {
-    using namespace qvr::meshorder;
+    if (source)
+        source->clear();
     const int triangles = count / 3;
     if (triangles < 8 || count != triangles * 3)
     {
@@ -75,6 +74,8 @@ extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
     out.reserve(static_cast<za::SizeT>(count));
     stack.reserve(static_cast<za::SizeT>(count));
     at.assign(static_cast<za::SizeT>(vertices), 0);
+    if (source)
+        source->reserve(static_cast<za::SizeT>(triangles));
     int made = cacheSize + 1, cursor = 0, fan = indices[0];
     while (fan >= 0)
     {
@@ -87,6 +88,8 @@ extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
                 continue;
             }
             drawn[static_cast<za::SizeT>(t)] = 1;
+            if (source)
+                source->pushBack(t);
             for (int c = 0; c < 3; c++)
             {
                 const unsigned short v = indices[t * 3 + c];
@@ -133,9 +136,22 @@ extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
     // Each simulation resets the vertex timestamps, so both can reuse the reorder's buffer.
     if (out.size() == static_cast<za::SizeT>(count) && misses(out.data(), count, at) < misses(indices, count, at))
     {
-        for (int i = 0; i < count; i++)
-        {
-            indices[i] = out[static_cast<za::SizeT>(i)];
-        }
+        if (destination)
+            for (int i = 0; i < count; i++)
+                destination[i] = out[static_cast<za::SizeT>(i)];
     }
+    else if (source)
+        source->clear();
+}
+} // namespace
+
+void sourceTriangles(const unsigned short* indices, int count, int vertices, za::Vector<int>& source)
+{
+    reorder(indices, count, vertices, nullptr, &source);
+}
+} // namespace qvr::meshorder
+
+extern "C" void VR_MeshOrder(unsigned short* indices, int count, int vertices)
+{
+    qvr::meshorder::reorder(indices, count, vertices, indices, nullptr);
 }

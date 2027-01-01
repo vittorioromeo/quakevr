@@ -39,6 +39,19 @@ and brush entities with its form without the marks' code. Else every call in one
 filled them).
 =============
 */
+// Dynamic lightmaps don't cover generated brush groups. Only split a pass
+// that actually contains one of those groups.
+static bool R_NeedsLitGroups (int from, int to)
+{
+	int i;
+	if (bplan.groups != GROUPS_ALL || !VR_WorldGroupsLit ())
+		return false;
+	for (i = from; i < to; i++)
+		if (VR_IsBrushGroup (bplan.ents[i]))
+			return true;
+	return false;
+}
+
 static void R_PlanParts (int from, int to, brushpass_t pass, qvk_state state, uint16_t depth)
 {
 	const textype_t	texbegin = pass == BP_ALPHATEST ? TEXTYPE_CUTOUT : (textype_t) 0;
@@ -62,8 +75,7 @@ static void R_PlanParts (int from, int to, brushpass_t pass, qvk_state state, ui
 	// The Quest's dynamic light texture covers the map's original faces. The
 	// crater slots have no texels in it. Draw just those pieces with the usual
 	// lights loop so a torch or flashlight still lights the edge of a hole.
-	const bool litgroups = bplan.groups == GROUPS_ALL && (pass == BP_ALPHATEST || r_framedata.parallax2[3] <= 0.f) &&
-		VR_WorldGroupsLit ();
+	const bool litgroups = (pass == BP_ALPHATEST || r_framedata.parallax2[3] <= 0.f) && R_NeedsLitGroups (from, to);
 	const bool carved = first && pass == BP_SOLID && r_litreuse.carved;
 	const int last = first ? 2 + carved : 0;
 	for (k = first ? 1 : 0; k <= last + litgroups; k++)
@@ -105,7 +117,7 @@ same: further than the parallax's reach and without relief, the relief's program
 Parallax3.y 0 (no split): all to the relief's program, as before.
 =============
 */
-static void R_PlanSolid (int count)
+static void R_PlanSolidPass (int count)
 {
 	const bool		pdo = r_framedata.parallax2[3] > 0.f;
 	const uint16_t	relief = R_ChooseBModelProgram (false, false, pdo);
@@ -153,6 +165,22 @@ static void R_PlanSolid (int count)
 	R_AddBModelPassCalls (0, count, (textype_t) 0, TEXTYPE_CUTOUT, BP_SOLID);
 	R_EndBatch (b);
 	bplan.relief = 0;
+}
+
+static void R_PlanSolid (int count)
+{
+	// The PDO program already evaluates lights. Its distant and flat draws
+	// use the ordinary program, which may omit them for the lightmapped world.
+	if (r_framedata.parallax2[3] > 0.f && r_framedata.parallax3[1] > 0.f && R_NeedsLitGroups (0, count))
+	{
+		bplan.groups = GROUPS_SKIP;
+		R_PlanSolidPass (count);
+		bplan.groups = GROUPS_ONLY;
+		R_PlanSolidPass (count);
+		bplan.groups = GROUPS_ALL;
+	}
+	else
+		R_PlanSolidPass (count);
 }
 
 /*

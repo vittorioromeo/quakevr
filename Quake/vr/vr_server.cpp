@@ -2310,6 +2310,7 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
         heldBroadcast.get(slot).size = 0;
         heldBroadcast.get(slot).ends.clear();
         heldBroadcast.get(slot).flashes.clear();
+        heldBroadcast.get(slot).missingRopes.clear();
     }
 }
 

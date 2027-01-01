@@ -645,6 +645,7 @@ private:
     {
         return qvk_device()->tiler && traceFramesLeft == 0 && !firstProjection;
     }
+    bool failedEyeRelease{};
     void collectFrame();
 
     static void destroySpace(XrSpace& space);

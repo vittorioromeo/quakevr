@@ -337,6 +337,8 @@ void VR_Attr_Spawned (Ent e)
 void VR_Attr_Toolgun (Ent e, float xElite)
 {
 	QCPP_FN (VR_Attr_Toolgun);
+	if (!game::canBeElite (e))
+		return;
 	qc::VR_Attr_Set (e, qk::VR_ATTR_ELITE, float (xElite != 0.0f));
 }
 

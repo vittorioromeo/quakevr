@@ -856,6 +856,10 @@ void setMoverType(int num, const Slot& s, b3BodyType type)
             b3Body_SetAwake(b3Shape_GetBody(other), true);
         }
     }
+    if (type == b3_kinematicBody)
+    {
+        wakeUntried(s.body);
+    }
     b3Body_SetType(s.body, type);
 }
 
@@ -1909,12 +1913,9 @@ void syncEntities(float dt)
     if (waiting && waiting < qcvm->num_edicts && !EDICT_NUM(waiting)->free && !roomRefused(waiting) &&
         ragdollCount() >= static_cast<int>(za::max(1.f, vr_ragdoll_max.value)) && !makeRagdollRoom(EDICT_NUM(waiting)))
         world->roomRefused.pushBack(waiting);
-    for (za::SizeT num = static_cast<za::SizeT>(qcvm->num_edicts); num < world->slots.size(); num++)
+    for (int num = nextActiveSlot(qcvm->num_edicts - 1, slotsAll); num; num = nextActiveSlot(num, slotsAll))
     {
-        if (world->slots[num].kind != Kind::None)
-        {
-            destroyBody(world->slots[num]);
-        }
+        destroyBody(world->slots[num]);
     }
     if (vr_prop_query_verify.value)
     {

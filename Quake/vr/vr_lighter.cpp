@@ -144,7 +144,14 @@ void info()
                scale(),
                hovered(),
                t.loose ? glm::length(t.flight.vel) / units::metresToUnits() : 0.f);
-    Con_Printf("lighter: hand=%d open=%d frame=%d lit=%d wick=%.2f %.2f %.2f\n", t.hand, t.open, frame(), t.fire, p.x, p.y, p.z);
+    Con_Printf("lighter: hand=%d open=%d frame=%d lit=%d wick=%.2f %.2f %.2f\n",
+               static_cast<int>(t.hand),
+               t.open,
+               frame(),
+               t.fire,
+               p.x,
+               p.y,
+               p.z);
 }
 } // namespace
 bool enabled()

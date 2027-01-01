@@ -95,6 +95,7 @@ namespace carveview
 void replicaBrushesImpl(See see);
 void throwIslandsImpl(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed);
 void boreImpl(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed);
+void publishedImpl(const Burst& burst);
 void rubbleFxImpl(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst);
 } // namespace carveview
 namespace carvesupport
@@ -330,6 +331,7 @@ void attachAll()
     h.carveviewReplicaBrushes    = carveview::replicaBrushesImpl;
     h.carveviewThrowIslands      = carveview::throwIslandsImpl;
     h.carveviewBore              = carveview::boreImpl;
+    h.carveviewPublished         = carveview::publishedImpl;
     h.carveviewRubbleFx          = carveview::rubbleFxImpl;
     h.carvesupportApplyToSeats   = carvesupport::applyToSeatsImpl;
     h.rigstudioStrikeQuery       = rigstudio::strikeQueryImpl;

@@ -2422,19 +2422,35 @@ RopeStartState ropeStart;
 void thrownGunRopeStart(int key, float* start)
 {
     const glm::vec3 s{start[0], start[1], start[2]};
-    const entity_t* gun      = nullptr;
-    bool            mirrored = false;
-    float           best     = 96.f;
+    const entity_t* gun            = nullptr;
+    bool            mirrored       = false;
+    float           best           = 96.f;
+    const int       viewer         = cl.viewentity;
+    const auto      claimedByOther = [&](const glm::vec3& at, float d)
+    {
+        for (int k = 0; k < MAX_BEAMS; k++)
+        {
+            const beam_t& b = cl_beams[k];
+            if (b.entity != key && b.model && b.starttime <= cl.time && b.endtime >= cl.time &&
+                (b.entity >> 16) - 1 == 2 && (b.entity & 0xFFFF) != viewer && glm::distance(at, geom::vec(b.start)) < d)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
     // (as near as vr_view.cpp's holsteredGrappleOut has it: the server's holster place is a rough one)
     float holstered = 24.f;
     for (int i = 0; i < body::HolsterCount; i++)
     {
-        const view::ViewEntity* ve = view::holsterGun(i);
+        const int               owner = key & 0xFFFF;
+        const view::ViewEntity* ve    = owner == viewer ? view::holsterGun(i) : mpavatar::drawnHolster(owner, i);
         if (!ve || !modelmeta::is(ve->ent.model, modelmeta::Id::VGrpple))
         {
             continue;
         }
-        const float d = glm::distance(geom::vec(ve->ent.origin), s);
+        const glm::vec3 at = geom::vec(ve->ent.origin);
+        const float     d  = glm::distance(at, s);
         if (d < holstered)
         {
             best = holstered = d;
@@ -2456,15 +2472,7 @@ void thrownGunRopeStart(int key, float* start)
         {
             continue;
         }
-        bool others = false;
-        for (int k = 0; k < MAX_BEAMS && !others; k++)
-        {
-            const beam_t& b = cl_beams[k];
-            others          = b.entity != key && b.model && b.starttime <= cl.time && b.endtime >= cl.time &&
-                              (b.entity >> 16) - 1 == 2 && (b.entity & 0xFFFF) != cl.viewentity &&
-                              glm::distance(at, geom::vec(b.start)) < d;
-        }
-        if (!others)
+        if (!claimedByOther(at, d))
         {
             best     = d;
             gun      = &e;

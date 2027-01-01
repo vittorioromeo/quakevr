@@ -6395,11 +6395,11 @@ void spawned()
     }
 }
 
-void finishLoads()
+void finishLoads(bool cancel)
 {
     // Leaving the map with a fresh cache can otherwise wait tens of seconds
     // for monster sizes. The player's trees and completed checkpoints stay.
-    if (!writeEveryTree)
+    if (cancel && !writeEveryTree)
         for (auto& j : background.list)
             j.progress->leaving.storeRelaxed(true);
     joinCarved(); // (the next carve's pieces: postCarved)

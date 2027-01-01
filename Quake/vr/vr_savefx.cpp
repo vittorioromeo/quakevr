@@ -925,6 +925,7 @@ void sendPlayer(const SeatCtx& ctx, sizebuf_s& reliable)
 void readPlayer(const SeatCtx& ctx)
 {
     auto& ch       = players.get(ctx);
+    ch             = {};
     ch.generation  = MSG_ReadLong();
     const int size = MSG_ReadShort();
     if (msg_badread || size < 0 || size > PlayerSnapshot::capacity)
@@ -946,7 +947,7 @@ void restoreControls()
     {
         auto&      ch     = players.get(ctx);
         const bool legacy = ctx.index() == 0 && fx.controlsPending;
-        if (!ch.controlsPending && !legacy)
+        if ((!ch.controlsPending && !legacy) || !ctx.signedOn())
             return;
         const seat::Scope scope(ctx.mutableSeat());
         ch.controlsPending = false;

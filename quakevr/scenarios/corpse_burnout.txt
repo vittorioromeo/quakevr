@@ -1,0 +1,12 @@
+title Fire spreading between two dead grunts
+map vrtesthall
+god
+notarget
+spawn "Grunt Corpse" 105 -19
+spawn "Grunt Corpse" 105 19
+cvar vr_burn_corpse_damage 0
+cvar vr_burn_corpse_time 2
+cvar vr_burn_flesh_catch 1
+cvar vr_burn_crate_gap 18
+cmd vr_burn_test 1
+hint Both bodies should burn once and go out. Use vr_burn_test 3 after the flames die to check that neither can relight.

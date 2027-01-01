@@ -69,14 +69,25 @@ void throwIslandsImpl(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U
     bits.clear();
 }
 
+static bool playCarveEffects()
+{
+    return cls.state == ca_connected && !cls.demoplayback;
+}
+
 void boreImpl(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed)
 {
-    if (cls.state == ca_connected && !cls.demoplayback)
+    if (playCarveEffects())
         drillfx::carved(centre, normal, radius, texture, seed);
 }
+void publishedImpl(const Burst& burst)
+{
+    if (playCarveEffects())
+        rubble::published(burst);
+}
+
 void rubbleFxImpl(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst)
 {
-    if (cls.state != ca_connected || cls.demoplayback)
+    if (!playCarveEffects())
     {
         bits.clear();
         return;

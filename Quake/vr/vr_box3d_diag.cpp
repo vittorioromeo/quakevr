@@ -927,7 +927,9 @@ void startup()
     Cmd_AddCommand("vr_button_spawn", buttonSpawn_f);
     Cmd_AddCommand("vr_physics_fling", fling_f);
     Cmd_AddCommand("vr_physics_portals", portalInfo_f);
+#ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_gun_drops_test", gunDropsTest_f);
+#endif
     Cmd_AddCommand("vr_box3d_water_test", waterTest_f);
     Cmd_AddCommand("vr_box3d_float_test", floatTest_f);
     Cmd_AddCommand("vr_physics_unsupported", unsupported_f);
