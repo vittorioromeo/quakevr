@@ -1,0 +1,166 @@
+// vr_agstance.hpp -- an armed humanoid's stance (docs/vr-port/FOE_TACTICS.md): what its whole body does under its arms
+// and weapon. The game asks for it (.vr_fa_*, vr_foeai.cpp), the server eases it and sends it with the arm pose
+// (QVR_SVC_ARMPOSE, PF_agposesend), the client poses the legs and the body by it (vr_aglegs.cpp, vr_hitreact_skin.cpp)
+// and the server moves the held weapons as far (placeProps): both by the turns below.
+//
+// The order of the turns on a bone: the pelvis's own (crouch, lunge: pelvisOf), the sway about the floor (lean, a share
+// of the pitch: swayOf), the chest's about the waist (the rest of both: chestTurn), the tumble of a roll (tumbleOf).
+
+#pragma once
+
+#include "vr_rigpose.hpp"
+
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/gtc/quaternion.hpp>
+
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+
+namespace qvr::agstance
+{
+
+struct Stance
+{
+    float crouch{0.f};  // 0 .. 1: down on one knee, its weapon still on you
+    float lunge{0.f};   // 0 .. 1: a long split stride, its weight on the front leg
+    float tuck{0.f};    // 0 .. 1: its legs drawn up (a leap, a roll)
+    float lean{0.f};    // -1 (its right) .. 1 (its left): out of its cover
+    float pitch{0.f};   // degrees forward (- back: a wind-up)
+    float roll{0.f};    // 0 .. 1: how far through a roll it is (0 and 1: on its feet)
+    float rollYaw{0.f}; // degrees to the left of its front: the way it rolls
+
+    [[nodiscard]] bool legs() const
+    {
+        return crouch > 0.002f || lunge > 0.002f || tuck > 0.002f;
+    }
+    [[nodiscard]] bool any() const
+    {
+        return legs() || lean > 0.002f || lean < -0.002f || pitch > 0.05f || pitch < -0.05f || roll > 0.f;
+    }
+};
+
+// Between two messages' stances. A roll that ends or begins between them: on its feet.
+[[nodiscard]] inline Stance between(const Stance& a, const Stance& b, float f)
+{
+    Stance     s;
+    const auto mix = [f](float x, float y) { return x + (y - x) * f; };
+    s.crouch       = mix(a.crouch, b.crouch);
+    s.lunge        = mix(a.lunge, b.lunge);
+    s.tuck         = mix(a.tuck, b.tuck);
+    s.lean         = mix(a.lean, b.lean);
+    s.pitch        = mix(a.pitch, b.pitch);
+    s.roll         = b.roll >= a.roll ? mix(a.roll, b.roll) : a.roll > 0.f && b.roll <= 0.f ? mix(a.roll, 1.f) : b.roll;
+    s.rollYaw      = b.roll > 0.f ? b.rollYaw : a.rollYaw;
+    return s;
+}
+
+// A body's sizes at rest (the model's units): its pelvis's and its waist's joints, its soles' height, its hips over them.
+struct Body
+{
+    glm::vec3 pelvis{0.f}, waist{0.f};
+    float     sole{0.f};
+    float     hips{0.f};
+};
+
+// Each kind's (VR_AM_Row's order: the grunt, the enforcer, the knight, the death knight, AD's two, the ogre), as
+// vr_aglegs_info prints them from its rig: what the server moves its weapons by.
+constexpr int  kinds         = 7;
+constexpr Body bodies[kinds] = {
+    {{-4.8f, 0.f, -2.f}, {-4.f, 0.f, 2.5f}, -24.3f, 21.3f},
+    {{-4.5f, -0.5f, -1.f}, {-5.f, -0.5f, 6.5f}, -24.3f, 20.55f},
+    {{3.f, 1.8f, -2.f}, {3.f, 1.8f, 3.f}, -24.1f, 20.1f},
+    {{1.5f, 0.f, 0.f}, {1.5f, 0.f, 11.f}, -24.f, 20.9f},
+    {{2.1f, -0.5f, -2.2f}, {2.f, -0.4f, 3.f}, -24.2f, 22.2f},
+    {{1.7f, 0.2f, -2.f}, {1.7f, 0.7f, 3.f}, -24.2f, 21.2f},
+    {{0.4f, 0.f, 3.5f}, {1.f, 0.f, 8.5f}, -24.f, 26.7f},
+};
+
+constexpr float degToRad  = 3.14159265f / 180.f;
+constexpr float chestOver = 0.55f; // where its weapon is held against its chest, over its waist (of the hips' height)
+
+// Shares of the hips' height over the soles; degrees.
+constexpr float lungeDrop    = 0.27f; // the pelvis down in a lunge
+constexpr float lungeForward = 0.22f; // ... and forward
+constexpr float swayLean     = 12.f;  // degrees the whole body tips at a full lean, about the floor
+constexpr float chestLean    = 20.f;  // ... and its chest further, about its waist
+constexpr float swayPitch    = 0.3f;  // the pitch's share about the floor (the rest at the waist)
+constexpr float rollHeight   = 0.66f; // a rolling body's middle this high over the floor
+constexpr float rollSeat     = 0.36f; // ... and this high as it comes over its seat
+constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
+
+[[nodiscard]] inline rigpose::Rigid about(const glm::quat& q, const glm::vec3& p)
+{
+    return rigpose::Rigid{q, p - q * p};
+}
+
+[[nodiscard]] inline rigpose::Rigid after(const rigpose::Rigid& a, const rigpose::Rigid& b)
+{
+    return rigpose::Rigid{glm::normalize(a.rot * b.rot), a.rot * b.pos + a.pos};
+}
+
+// The turn that tips the body forward by `pitch` and to its left by `left` (degrees).
+[[nodiscard]] inline glm::quat tip(float pitch, float left)
+{
+    return glm::angleAxis(pitch * degToRad, glm::vec3{0.f, 1.f, 0.f}) *
+           glm::angleAxis(-left * degToRad, glm::vec3{1.f, 0.f, 0.f});
+}
+
+[[nodiscard]] inline rigpose::Rigid swayOf(const Stance& s, const Body& b)
+{
+    return about(tip(s.pitch * swayPitch, s.lean * swayLean), glm::vec3{0.f, 0.f, b.sole});
+}
+
+[[nodiscard]] inline glm::quat chestTurn(const Stance& s)
+{
+    return tip(s.pitch * (1.f - swayPitch), s.lean * chestLean);
+}
+
+// The roll's turn: the body turned the way it goes while it is down, then once over, its middle kept low.
+// `middle`: the body's middle as posed.
+[[nodiscard]] inline rigpose::Rigid tumbleOf(const Stance& s, const Body& b, const glm::vec3& middle)
+{
+    if (s.roll <= 0.f || s.roll >= 1.f)
+    {
+        return rigpose::Rigid{};
+    }
+    const auto ease = [](float lo, float hi, float x)
+    {
+        const float t = za::clamp((x - lo) / (hi - lo), 0.f, 1.f);
+        return t * t * (3.f - 2.f * t);
+    };
+    const float     over   = ease(0.06f, 0.9f, s.roll) * 2.f * 3.14159265f;
+    const float     turned = ease(0.f, 0.2f, s.roll) * (1.f - ease(0.78f, 1.f, s.roll));
+    const float     low    = ease(0.f, 0.22f, s.roll) * (1.f - ease(0.75f, 1.f, s.roll));
+    const float     yaw    = s.rollYaw * degToRad * turned;
+    const glm::quat q = glm::angleAxis(yaw, glm::vec3{0.f, 0.f, 1.f}) * glm::angleAxis(over, glm::vec3{0.f, 1.f, 0.f});
+    rigpose::Rigid  r = about(q, middle);
+    const float     seat = ease(3.3f, 4.6f, over) * (1.f - ease(5.5f, 6.28f, over));
+    r.pos.z += (b.sole + (rollHeight + (rollSeat - rollHeight) * seat) * b.hips - middle.z) * low;
+    return r;
+}
+
+// How far its pelvis comes down in a crouch `depth` (of its hips' height) deep: the ogre's, its thighs short, till its
+// knee is on the ground.
+[[nodiscard]] constexpr float crouchDrop(const Body& b, int kind, float depth)
+{
+    return b.hips * (kind == 6 ? za::max(depth, 0.5f) : depth);
+}
+
+// How far a point held against its chest goes with the stance (the server's weapons; `crouchDrop`: how far its pelvis
+// comes down on its knee, units). The chest stays upright on the hips (vr_agrunt_upper) but for the turns here.
+[[nodiscard]] inline glm::vec3 carried(const Stance& s, const Body& b, const glm::vec3& p, float crouchDrop)
+{
+    const glm::vec3      down{(0.1f * s.crouch + lungeForward * s.lunge) * b.hips,
+                              0.f,
+                              -(crouchDrop * s.crouch + lungeDrop * b.hips * s.lunge)};
+    const rigpose::Rigid sway   = swayOf(s, b);
+    const glm::vec3      waist  = rigpose::apply(sway, b.waist + down);
+    const glm::vec3      held   = waist + chestTurn(s) * (p - b.waist);
+    const glm::vec3      middle = rigpose::apply(sway, b.pelvis + down) + glm::vec3{0.f, 0.f, rollMiddle * b.hips};
+    return rigpose::apply(tumbleOf(s, b, middle), held);
+}
+
+} // namespace qvr::agstance

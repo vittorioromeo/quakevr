@@ -1,0 +1,14 @@
+# foe_crouch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' crouch in the open (docs/vr-port/FOE_TACTICS.md), as often as it goes.
+title Armed humanoids crouch in the open to fire: a shotgun, a nailgun, an enforcer
+map vrtesthall
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_crouch_chance 1
+cvar vr_foeai_cover 0
+cvar vr_foeai_cover_reload 0
+cvar vr_foeai_evade 0
+spawn "Armed Grunt: Shotgun" 420 -160 0 180
+spawn "Armed Grunt: Nailgun" 460 0 0 180
+spawnarmed monster_vr_enforcer 3 0 420 160 0 180
+hint They go down on one knee every few seconds and fire from there: a smaller target, a little more accurate. They get up after a while, when you come near, or when they lose sight of you. Their feet stay on the floor, the gun stays in both hands and on you.

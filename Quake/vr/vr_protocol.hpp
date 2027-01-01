@@ -80,6 +80,14 @@ struct ShotSmoke
     return code <= bothBarrels ? ShotSmoke{code, 0} : ShotSmoke{1, code - bothBarrels};
 }
 
+// QVR_SVC_ARMPOSE's last byte: what follows it.
+enum ArmPoseEnd : int
+{
+    armPoseLook   = 1,
+    armPoseStance = 2,
+    armPoseRoll   = 4,
+};
+
 enum SvcQuakeVr : int
 {
     QVR_SVC_PARTICLE2        = 1,  // [coord3 org][char3 dir*16][byte preset][short count]
@@ -136,6 +144,9 @@ enum SvcQuakeVr : int
                           // hands and held weapon this server frame (QC VR_AG_SendPose; vr_hitreact.cpp), unreliable.
                           // Protocol 78: a weapon w written as ~w (negative): where its head looks ends the message
                           // (char degrees to its left, char degrees up). Older demos have none.
+                          // Protocol 90: with ~w, a byte first (ArmPoseEnd) says what follows: armPoseLook the
+                          // look, armPoseStance its stance (bytes crouch, lunge, tuck * 255, char lean * 127, char
+                          // pitch / 0.75 degrees), armPoseRoll (byte phase * 255, char way * 127 / 180 degrees)
     QVR_SVC_ARMOR = 38, // [short entity, -1 all cleared][byte type 0 none, 1 green, 2 yellow, 3 red][short pieces left,
                         // bits][short at 2/3 of their pool or under][short at 1/3 or under]: an armed humanoid's armour
                         // (QC .vr_ar_type, .vr_ar_mask, .vr_ar_wear; vr_agarmor.cpp serverFrame on a change,

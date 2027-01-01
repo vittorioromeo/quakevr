@@ -15,6 +15,7 @@
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_mg3.h"
 #include "decls/vr_util.h"
@@ -2919,7 +2920,7 @@ float VR_AGP_Lod (Ent g_, float still)
 	QCPP_FN (VR_AGP_Lod);
 	float t0 = qvr::vr_agrunt_pose_lod.value;
 	float t1 = (t0 != 0.0f) && (E (g_)->vr_agp_rdy <= 0.0f);
-	float skip = t0 && t1 && qc::VR_AGP_LodIdle (g_, still);
+	float skip = t0 && t1 && qc::VR_AGP_LodIdle (g_, still) && !qc::VR_FA_Busy (g_);
 	if (skip != 0.0f)
 	{
 		float lodFrames = qbi::floor (qvr::vr_agrunt_pose_lod_frames.value);
@@ -3714,6 +3715,10 @@ void VR_AGP_PoserThink ()
 	{
 		return;
 	}
+	if (qc::VR_AG_Still (Ent (g_)) == 0.0f)
+	{
+		qc::VR_FA_Frame (Ent (g_));
+	}
 	if (qc::VR_AGP_Lod (Ent (g_), qc::VR_AG_Still (Ent (g_))) != 0.0f)
 	{
 		return;
@@ -4077,7 +4082,7 @@ void VR_AGP_Frame ()
 				to.z = 0.0f;
 				step = qbi::min_ (step, qbi::vlen (to) - keep);
 			}
-			if (step > 0.25f)
+			if (step > 0.25f && !qc::VR_FA_Strikes (game::self ()))
 			{
 				qc::ai_charge (game::self (), step);
 			}

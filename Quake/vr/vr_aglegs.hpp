@@ -26,6 +26,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_leg_skin.hpp"
+#include "vr_agstance.hpp"
 
 
 namespace qvr::aglegs
@@ -56,16 +57,24 @@ struct Take
 // relinkSkinned: `e`'s legs posed now for its take (`kind` agpose's), its frame's bones `posed` (before any turn), its
 // drawn place (origin, yaw: the floor's traces). Out: each bone's turn carried by the pelvis (the legs' own: none),
 // to compose on `posed`. False: no legs now (all none).
-bool solve(const entity_t*       e,
-           const aliashdr_t*     hdr,
-           const ragdoll::Rig&   rig,
-           int                   kind,
-           const rigpose::Rigid* posed,
-           const Take&           take,
-           const glm::vec3&      origin,
-           float                 yawDeg,
-           float                 scale,
-           rigpose::Rigid*       carry);
+// With no take, its stance's legs (vr_agstance.hpp: down on one knee, a lunge, drawn up), its hips where
+// agstance::swayOf takes them after.
+bool solve(const entity_t*         e,
+           const aliashdr_t*       hdr,
+           const ragdoll::Rig&     rig,
+           int                     kind,
+           const rigpose::Rigid*   posed,
+           const Take&             take,
+           const agstance::Stance& stance,
+           const glm::vec3&        origin,
+           float                   yawDeg,
+           float                   scale,
+           rigpose::Rigid*         carry);
+
+// Its sizes at rest (vr_agstance.hpp); false: no legs found.
+bool body(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int kind, agstance::Body& out);
+// The legs `e` was given this frame turned with its roll.
+void tumble(const entity_t* e, const rigpose::Rigid& turn);
 
 // boneTurns: the same carry for `posed` (as drawn this frame); false: none.
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
@@ -81,6 +90,8 @@ struct Placed
     int            kneel{1}; // the kneeling side
     rigpose::Rigid pelvis;   // its pivot's frame now
     glm::vec3      hip[2]{}, knee[2]{}, ankle[2]{}, toe[2]{}, pole[2]{};
+    bool           stance{false}; // a stance's (vr_agstance.hpp): its feet exactly at:
+    rigpose::Rigid foot[2];       // ... each foot from its rest
 };
 bool placed(int ent, Placed& out);
 

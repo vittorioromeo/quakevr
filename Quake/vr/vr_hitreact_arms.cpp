@@ -213,10 +213,12 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
         return false;
     }
     // Between the last two messages, as the entities' origins are (CL_RelinkEntities' lerp).
-    ArmPoseMsg m = s.cur;
-    if (s.prev.t > 0.0 && s.cur.t > s.prev.t && s.prev.prop == s.cur.prop && (s.prev.flags == s.cur.flags))
+    ArmPoseMsg  m   = s.cur;
+    const bool  two = s.prev.t > 0.0 && s.cur.t > s.prev.t;
+    const float f   = two ? za::clamp(static_cast<float>((cl.time - s.prev.t) / (s.cur.t - s.prev.t)), 0.f, 1.f) : 1.f;
+    m.stance        = agstance::between(s.prev.stance, m.stance, f); // (it goes on over a change of weapon or hold)
+    if (two && s.prev.prop == s.cur.prop && (s.prev.flags == s.cur.flags))
     {
-        const float       f = za::clamp(static_cast<float>((cl.time - s.prev.t) / (s.cur.t - s.prev.t)), 0.f, 1.f);
         const ArmPoseMsg& p = s.prev;
         m.wr                = p.wr + (m.wr - p.wr) * f;
         m.v                 = p.v + (m.v - p.v) * f;
@@ -331,6 +333,7 @@ bool placeArmPose(const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2
     s.stretch  = m.stretch;
     s.keyGun   = m.keyGun;
     s.gripNth  = m.gripNth;
+    s.stance   = s.take > 0.002f ? agstance::Stance{} : m.stance; // (a pickup's kneel: its own)
     if (anchored)
     {
         s.left += anchorAt * m.wl;

@@ -3444,5 +3444,30 @@ struct qfields
 	game::Ent vr_reviving; // 4482: teammate this rescuer is helping
 	float vr_revive_start; // 4483: uninterrupted crouch started
 	float vr_revive_prompt; // 4484: next progress message
+	float vr_fa_crouch; // 4485: foe tactics (vr_foeai.cpp): the stance an armed humanoid is asked for: down on one knee (0 to 1)
+	float vr_fa_lunge; // 4486: ... its long stride
+	float vr_fa_tuck; // 4487: ... its legs drawn up
+	float vr_fa_lean; // 4488: ... out of its cover (-1 to its right, 1 to its left)
+	float vr_fa_pitch; // 4489: ... degrees forward
+	float vr_fa_crouch_n; // 4490: ... as it is now (vr_builtins_agpose.inc agStanceSend follows the five above)
+	float vr_fa_lunge_n; // 4491
+	float vr_fa_tuck_n; // 4492
+	float vr_fa_lean_n; // 4493
+	float vr_fa_pitch_n; // 4494
+	float vr_fa_roll_at; // 4495: ... when its roll began; 0 none
+	float vr_fa_roll_for; // 4496: ... the seconds it takes
+	float vr_fa_roll_yaw; // 4497: ... the way it goes (the world's yaw)
+	float vr_fa_pose_at; // 4498: ... when its stance was last followed
+	float vr_fa_act; // 4499: the manoeuvre it is in (vr_foeai.cpp FA_*); 0 none
+	float vr_fa_act_at; // 4500: ... since when
+	float vr_fa_act_till; // 4501: ... its end
+	glm::vec3 vr_fa_way; // 4502: ... the way it glides (level, one unit long)
+	float vr_fa_speed; // 4505: ... how fast (units a second)
+	float vr_fa_glide_at; // 4506: ... up to when it has gone
+	float vr_fa_stance_till; // 4507: crouched in the open until then
+	float vr_fa_next; // 4508: when it next thinks of a crouch
+	float vr_fa_glide_till; // 4509: its glide's end
+	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
+	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

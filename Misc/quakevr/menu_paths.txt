@@ -1254,6 +1254,20 @@ vr_agrunt_taunt|1|Armed Grunts - AI Behaviour|Taunt on First Sight|Advanced Sett
 vr_agrunt_strafe_lean|1|Armed Grunts - AI Behaviour|Strafe Lean|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Strafe Lean
 vr_agrunt_strafe_turn|1|Armed Grunts - AI Behaviour|Strafe Turn|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Strafe Turn
 |1|Armed Grunts - AI Behaviour|Reset This Page|Advanced Settings > Combat > Armed Humanoids' AI Behaviour > Reset This Page
+@page|1|Foe Tactics||Advanced Settings > Combat > Foe Tactics
+vr_foeai|1|Foe Tactics|Foe Tactics|Advanced Settings > Combat > Foe Tactics > Foe Tactics
+vr_foeai_crouch|1|Foe Tactics|Crouch in the Open|Advanced Settings > Combat > Foe Tactics > Crouch in the Open
+vr_foeai_cover|1|Foe Tactics|Take Cover|Advanced Settings > Combat > Foe Tactics > Take Cover
+vr_foeai_cover_reload|1|Foe Tactics|Reload Behind Cover|Advanced Settings > Combat > Foe Tactics > Reload Behind Cover
+vr_foeai_evade|1|Foe Tactics|Dodge Explosives|Advanced Settings > Combat > Foe Tactics > Dodge Explosives
+vr_foeai_lunge|1|Foe Tactics|Lunges|Advanced Settings > Combat > Foe Tactics > Lunges
+vr_foeai_weave|1|Foe Tactics|Weave as They Come|Advanced Settings > Combat > Foe Tactics > Weave as They Come
+vr_foeai_runby|1|Foe Tactics|Strike in Passing|Advanced Settings > Combat > Foe Tactics > Strike in Passing
+vr_foeai_leap|1|Foe Tactics|Jump Slashes|Advanced Settings > Combat > Foe Tactics > Jump Slashes
+vr_foeai_charge|1|Foe Tactics|Ogre Charges|Advanced Settings > Combat > Foe Tactics > Ogre Charges
+vr_foeai_climb|1|Foe Tactics|Fiends Climb Walls|Advanced Settings > Combat > Foe Tactics > Fiends Climb Walls
+vr_foeai_breach|1|Foe Tactics|Shamblers Break Walls|Advanced Settings > Combat > Foe Tactics > Shamblers Break Walls
+|1|Foe Tactics|Reset This Page|Advanced Settings > Combat > Foe Tactics > Reset This Page
 @page|1|Survival Arena||Advanced Settings > Combat > Survival Arena
 vr_arena_skill_impact|1|Survival Arena|Difficulty Impact|Advanced Settings > Combat > Survival Arena > Difficulty Impact
 skill|1|Survival Arena|Skill|Advanced Settings > Combat > Survival Arena > Skill
@@ -4180,6 +4194,15 @@ vr_ogre_friendly_care|2|Tunables|Ogres: Careful of Friends|Advanced Settings > D
 vr_ogre_friendly_giveup|2|Tunables|Ogres: Gives Up After|Advanced Settings > Debug > Tunables > Ogres: Gives Up After
 vr_ogre_friendly_step|2|Tunables|Ogres: Sidestep For|Advanced Settings > Debug > Tunables > Ogres: Sidestep For
 vr_ogre_friendly_spread|2|Tunables|Ogres: Shot Check Spread|Advanced Settings > Debug > Tunables > Ogres: Shot Check Spread
+vr_foeai_show|2|Tunables|Show a Stance|Advanced Settings > Debug > Tunables > Show a Stance
+vr_foeai_crouch_depth|2|Tunables|Crouch: How Deep|Advanced Settings > Debug > Tunables > Crouch: How Deep
+vr_foeai_crouch_time|2|Tunables|Crouch: Time Down and Up|Advanced Settings > Debug > Tunables > Crouch: Time Down and Up
+vr_foeai_lean_time|2|Tunables|Lean: Time Out and Back|Advanced Settings > Debug > Tunables > Lean: Time Out and Back
+vr_foeai_lunge_time|2|Tunables|Lunge: Time to Its Stride|Advanced Settings > Debug > Tunables > Lunge: Time to Its Stride
+vr_foeai_roll_time|2|Tunables|Roll: Time|Advanced Settings > Debug > Tunables > Roll: Time
+vr_foeai_crouch_chance|2|Tunables|Crouch: Chance|Advanced Settings > Debug > Tunables > Crouch: Chance
+vr_foeai_crouch_for|2|Tunables|Crouch: At Least For|Advanced Settings > Debug > Tunables > Crouch: At Least For
+vr_foeai_crouch_accuracy|2|Tunables|Crouch: More Accurate By|Advanced Settings > Debug > Tunables > Crouch: More Accurate By
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval
@@ -8838,13 +8861,7 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
 @page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
-|2|Pose Line-up|Grunt|Advanced Settings > Debug > Pose Line-up > Grunt
-|2|Pose Line-up|Enforcer|Advanced Settings > Debug > Pose Line-up > Enforcer
-|2|Pose Line-up|Knight|Advanced Settings > Debug > Pose Line-up > Knight
-|2|Pose Line-up|Death Knight|Advanced Settings > Debug > Pose Line-up > Death Knight
-|2|Pose Line-up|Death Guard|Advanced Settings > Debug > Pose Line-up > Death Guard
-|2|Pose Line-up|Crossbow Knight|Advanced Settings > Debug > Pose Line-up > Crossbow Knight
-|2|Pose Line-up|Ogre|Advanced Settings > Debug > Pose Line-up > Ogre
+|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button

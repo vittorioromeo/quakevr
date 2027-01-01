@@ -1802,6 +1802,10 @@ za::Vector<Item> pageCombat()
         open("Armed Humanoids' AI Behaviour", pageIndex(pageArmedAI))
             .help("How armed grunts and enforcers fight: aggressiveness, accuracy, reaction time, fire rate, retreat, "
                   "weapon search, and how much the skill level changes them (Difficulty Impact)."),
+        open("Foe Tactics", pageIndex(pageFoeTactics))
+            .help("What your enemies do beside coming at you: crouching, taking cover, dodging grenades and rockets, "
+                  "lunges, jump slashes, ogres' charges, fiends climbing walls, shamblers breaking them. Each can be "
+                  "switched off."),
         open("Survival Arena", pageIndex(pageArena))
             .help("The arena maps' waves: how big they are, how many foes are up at once, their boss waves, what a "
                   "wave clear drops and pays, the perks a boss clear offers, and how far the game's difficulty (Skill) "

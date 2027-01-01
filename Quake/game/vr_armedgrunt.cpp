@@ -13,6 +13,7 @@
 #include "vr/vr_agshotmeasure.hpp" // (agshotmeasure: a measurement of the shots, VR_AG_SetHand)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -1240,7 +1241,7 @@ float VR_AG_WalkFire (Ent self, float dt, float firing)
 	QCPP_FN (VR_AG_WalkFire);
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float v = qvr::vr_agrunt_range_walkfire.value;
-	float t0 = v <= 0.0f;
+	float t0 = v <= 0.0f || qc::VR_FA_Planted (self);
 	if (!QI (t0))
 	{
 		t1 = self->health <= 0.0f;
@@ -1760,6 +1761,10 @@ void VR_AG_PropThink ()
 	if (!still && qc::VR_AG_TugFrame (Ent (g_), G->self))
 	{
 		return;
+	}
+	if (!still)
+	{
+		qc::VR_FA_Frame (Ent (g_)); // (its tactics: a stance, a roll, a lunge's way: vr_foeai.cpp)
 	}
 	float lod = qc::VR_AG_ThinkLod (Ent (g_), still);
 	// (a hard blow or a throw on the weapon itself: vr_armedgrunt_play.qc)
@@ -3994,7 +3999,7 @@ void VR_AG_AfterAttack ()
 			qc::VR_AG_DrawMain (G->self);
 		}
 	}
-	if (reload != 0.0f)
+	if (reload != 0.0f && !qc::VR_FA_Reload (game::self ())) // (or behind something first: vr_foeai_cover.cpp)
 	{
 		qc::vr_ag_reload1 (game::self ());
 		return;
@@ -5158,6 +5163,10 @@ static void VR_AG_RunStep (float d)
 		}
 		return;
 	}
+	if (qc::VR_FA_Step (game::self (), d))
+	{
+		return; // (its tactics: vr_foeai.cpp)
+	}
 	float safe = qvr::vr_agrunt_blast_safe.value;
 	int mine = safe != 0.0f ? QI (qc::VR_AG_NearMine (game::self ()).bits ()) : G->world.ofs ();
 	if (mine)
@@ -5386,6 +5395,10 @@ float VR_AG_CheckAttack ()
 	int targ = E (G->self)->enemy.ofs ();
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (targ)));
 	float d = qbi::vlen (QV (OFS_RETURN) - E (G->self)->origin);
+	if (const float tactic = qc::VR_FA_CheckAttack (game::self (), d); tactic >= 0.0f)
+	{
+		return tactic; // (vr_foeai.cpp)
+	}
 	if (E (G->self)->vr_ag_gunaxe != 0.0f)
 	{
 		// (a gun and an axe: the gun, the axe up close or with the gun spent: vr_armedrepl.qc)

@@ -152,7 +152,9 @@ constexpr int   agc_VR_ATTR_ELITE               = 2; // (QC vr_attrs.qc's VR_ATT
     X(vr_ag_readyw) X(vr_agp_rdy) X(vr_agp_runw) X(vr_agk_tugt) X(vr_agk_tugw) X(vr_ag_tug_pl) X(vr_ag_strikes_l) \
     X(weaponflags) X(weaponinst) X(vr_ag_left) X(vr_agp_geo) X(vr_agp_muz) X(vr_agp_butt) X(vr_agp_sec) X(vr_ag_hk) \
     X(vr_ag_hk_at) X(vr_ag_pfw) X(vr_ag_pup) X(wi_adup) X(vr_knockdown) X(vr_ag_shieldw) X(vr_ag_shield_at) X(vr_ag_dazzle_hold) \
-    X(vr_attrs) X(search_time)
+    X(vr_attrs) X(search_time) X(vr_fa_crouch) X(vr_fa_lunge) X(vr_fa_tuck) X(vr_fa_lean) X(vr_fa_pitch) \
+    X(vr_fa_crouch_n) X(vr_fa_lunge_n) X(vr_fa_tuck_n) X(vr_fa_lean_n) X(vr_fa_pitch_n) X(vr_fa_roll_at) \
+    X(vr_fa_roll_for) X(vr_fa_roll_yaw) X(vr_fa_pose_at)
 #define AGP_GLOBALS(X) \
     X(vr_agp_wr) X(vr_agp_v) X(vr_agp_fw) X(vr_agp_up) X(vr_agp_wo) X(vr_agp_flags) X(vr_agp_wl) X(vr_agp_vl) \
     X(vr_agp_f) X(vr_agp_r) X(vr_agp_quiet) X(vr_agp_events) X(vr_agk_rp) X(vr_agk_rr) X(vr_agk_lp) X(vr_agk_lr) X(vr_agk_er) \
@@ -2394,6 +2396,70 @@ bool aglookSend(edict_t* g, bool may, int& yaw, int& pitch)
     yaw   = slot->yaw;
     pitch = slot->pitch;
     return slot->on;
+}
+
+// Its stance (vr_agstance.hpp): what the game asks for (.vr_fa_crouch ..) followed at each part's own rate, eased at
+// both ends as sent; its weapons moved as far as its chest carries them, so what reads their places (a shot's muzzle, a
+// hand taking hold of one, a parry) finds them where they are drawn.
+agstance::Stance agStanceSend(edict_t* g, edict_t* p, edict_t* pL, bool taking)
+{
+    agstance::Stance s;
+    if (!agpBound())
+    {
+        return s;
+    }
+    const float now      = agTime();
+    const float was      = AF(g, vr_fa_pose_at);
+    const float dt       = was > 0.f ? za::clamp(now - was, 0.f, 0.25f) : 0.f;
+    AF(g, vr_fa_pose_at) = now;
+    const auto to        = [dt](float& at, float want, float seconds)
+    {
+        const float step = dt / za::max(seconds, 0.02f);
+        at += za::clamp(want - at, -step, step);
+        return at;
+    };
+    const auto eased = [](float x)
+    {
+        const float a = za::clamp(za::fabs(x), 0.f, 1.f);
+        const float e = a * a * (3.f - 2.f * a);
+        return x < 0.f ? -e : e;
+    };
+    const float down = vr_foeai_crouch_time.value;
+    s.crouch         = eased(to(AF(g, vr_fa_crouch_n), taking ? 0.f : AF(g, vr_fa_crouch), down));
+    s.lunge          = eased(to(AF(g, vr_fa_lunge_n), taking ? 0.f : AF(g, vr_fa_lunge), vr_foeai_lunge_time.value));
+    s.tuck           = eased(to(AF(g, vr_fa_tuck_n), taking ? 0.f : AF(g, vr_fa_tuck), 0.16f));
+    s.lean           = eased(to(AF(g, vr_fa_lean_n), taking ? 0.f : AF(g, vr_fa_lean), vr_foeai_lean_time.value));
+    // (the pitch: followed, its speed never cut off at once)
+    float& pitch = AF(g, vr_fa_pitch_n);
+    pitch += ((taking ? 0.f : AF(g, vr_fa_pitch)) - pitch) * (1.f - za::exp(-dt / 0.07f));
+    pitch   = za::fabs(pitch) < 0.05f && AF(g, vr_fa_pitch) == 0.f ? 0.f : pitch;
+    s.pitch = pitch;
+    if (const float at = AF(g, vr_fa_roll_at), takes = AF(g, vr_fa_roll_for); at > 0.f && takes > 0.f && now < at + takes)
+    {
+        s.roll    = za::clamp((now - at) / takes, 0.004f, 1.f);
+        s.rollYaw = za::remainder(AF(g, vr_fa_roll_yaw) - g->v.angles[1], 360.f);
+    }
+    if (taking || !s.any())
+    {
+        return s;
+    }
+    const int kind = za::clamp(static_cast<int>(AF(g, vr_ag_kind)), 0, agstance::kinds - 1);
+    for (edict_t* held : {p, pL})
+    {
+        if (!agHas(held))
+        {
+            continue;
+        }
+        const agstance::Body& b     = agstance::bodies[kind];
+        const AgV             local = agToLocal(agOrigin(held) - agOrigin(g));
+        const glm::vec3       from{local.x, local.y, local.z};
+        // (not turned with its chest: aimed on, or in its own stroke; a roll's the only turn, its place alone)
+        const glm::vec3 chest = b.waist + glm::vec3{0.f, 0.f, agstance::chestOver * b.hips};
+        const glm::vec3 shift = agstance::carried(s, b, chest, agstance::crouchDrop(b, kind, vr_foeai_crouch_depth.value)) -
+                                chest;
+        agSetOrigin(held, agOrigin(g) + agToWorld(AgV{from.x + shift.x, from.y + shift.y, from.z + shift.z}));
+    }
+    return s;
 }
 
 // VR_AGP_Pose. False: left to QuakeC (nothing done).

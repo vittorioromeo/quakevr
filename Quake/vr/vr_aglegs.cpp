@@ -27,6 +27,8 @@
 #include "vr_client.hpp"
 #include "vr_agpose.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
+#include "vr_tunables_api.hpp"
+#include "tunables/vr_tunables_misc_f.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_geom.hpp"
 #include "vr_client_scene.hpp"
@@ -98,19 +100,22 @@ struct Ent
     glm::vec3       hip[2]{}, knee[2]{}, ankle[2]{}, toe[2]{}, pole[2]{};
     float           floorZ[2]{0.f, 0.f}; // the floor under each foot at its lowest (model z)
     float           reachBend{0.f};      // the pelvis's further bend for the hand's reach now (degrees)
+    rigpose::Rigid  tumble;              // its roll's turn on its legs (agstance)
+    bool            stance{false};       // a stance's legs, not a take's
     bool            planted{false}; // the planted foot down where it stays (its drift measured from plantAt, world)
     glm::vec3       plantAt{0.f};
 };
 
 struct Stats
 {
-    int   frames{0};
-    float drift{0.f};     // the planted foot's most drift once down (world units)
-    float under{0.f};     // the most a leg vertex went under its floor (units)
-    float drop{0.f};      // the pelvis's most drop (units)
-    float kneeOver{1e9f}; // the kneeling knee's least height over its floor (units)
-    float wild{0.f};      // the most a leg vertex is off its leg's joints' line (units), which
-    int   wildVert{-1};
+    int            frames{0};
+    float          drift{0.f};     // the planted foot's most drift once down (world units)
+    float          under{0.f};     // the most a leg vertex went under its floor (units)
+    float          drop{0.f};      // the pelvis's most drop (units)
+    float          kneeOver{1e9f}; // the kneeling knee's least height over its floor (units)
+    float          wild{0.f};      // the most a leg vertex is off its leg's joints' line (units), which
+    int            wildVert{-1};
+    agstance::Body body{}; // its sizes, once a stance was drawn (agstance::bodies has them for the server)
 };
 
 // The strafe lean (vr_agrunt_strafe_lean) of one armed humanoid: its sideways speed (eased) and its lean.
@@ -308,6 +313,161 @@ void carries(const Model& m, const Ent& st, const ragdoll::Rig& rig, const rigpo
     }
 }
 
+// Where a foot goes: its ankle, its knee's pole, the floor under it.
+struct FootAt
+{
+    glm::vec3 ankle{0.f}, pole{0.f};
+    float     floor{0.f};
+};
+
+// Planted ahead of hip `H1`: its knee over its ankle (the shin near upright), the thigh near level.
+[[nodiscard]] FootAt plantedAt(const LegRest& L, int s, const glm::vec3& H1, const glm::vec3& origin, float yawDeg, float scale)
+{
+    FootAt      f;
+    const float ankleH = L.A.z - L.sole;
+    const float out    = s == 0 ? -1.f : 1.f;
+    f.floor            = floorAt(glm::vec3{H1.x + L.L1 * plantReach, L.A.y, L.sole}, L.sole, origin, yawDeg, scale);
+    const float kz     = f.floor + ankleH + L.L2 * plantShin;
+    const float dz     = H1.z - kz;
+    f.ankle = glm::vec3{H1.x + za::sqrt(za::max(0.f, L.L1 * L.L1 - dz * dz)) * plantReach, L.A.y, f.floor + ankleH};
+    f.pole  = glm::vec3{f.ankle.x + 0.3f * L.L2, f.ankle.y + out * plantOut * L.L1, kz};
+    return f;
+}
+
+// Kneeling under hip `H1`: its knee down (behind it as far as the hip is too low for its thigh upright; over the floor
+// as far as it is too high), its shin back to its foot on its toes.
+[[nodiscard]] FootAt kneelingAt(const LegRest& L, float hh, const glm::vec3& H1, const glm::vec3& origin, float yawDeg, float scale)
+{
+    FootAt      f;
+    const float ankleH    = L.A.z - L.sole;
+    const float footLen   = glm::length(glm::vec2{L.T.x - L.A.x, L.T.y - L.A.y});
+    f.floor               = floorAt(glm::vec3{H1.x - kneelBack * L.L1, H1.y, L.sole}, L.sole, origin, yawDeg, scale);
+    const float     dz    = za::clamp(f.floor + kneelGround * hh - H1.z, -L.L1, L.L1 * 0.5f);
+    const float     back0 = za::sqrt(za::max(0.f, L.L1 * L.L1 - dz * dz));
+    const glm::vec3 kk{H1.x - za::max(back0, kneelBack * L.L1), H1.y, H1.z + dz};
+    const float     az   = f.floor + ankleH + kneelToes * footLen;
+    const float     back = za::sqrt(za::max(0.f, L.L2 * L.L2 - (az - kk.z) * (az - kk.z)));
+    f.ankle              = glm::vec3{kk.x - back, kk.y, az};
+    f.pole               = kk + glm::vec3{0.2f * L.L1, 0.f, 0.f};
+    return f;
+}
+
+// How far a foot whose ankle is at `A` tips down for its toes to rest on the floor (radians).
+[[nodiscard]] float toesDown(const LegRest& L, const glm::vec3& A, float floor)
+{
+    const glm::vec3 d  = L.T - L.A;
+    const float     dx = glm::dot(d, L.fwd), dz = d.z;
+    const float     R = za::max(glm::length(glm::vec2{dx, dz}), 1e-3f);
+    return za::clamp(za::acos(za::clamp((floor + toeOver - A.z) / R, -1.f, 1.f)) - za::atan2(dx, dz), 0.f, 80.f * d2r);
+}
+
+// Leg `s` from hip `H` to ankle `A` (brought within its reach), its foot tipped down by `phi`.
+void layLeg(const LegRest& L, Ent& st, int s, const glm::vec3& H, glm::vec3 A, const glm::vec3& pole, float phi)
+{
+    glm::vec3       u, v;
+    const glm::vec3 K        = kneeOf(H, A, L.L1, L.L2, pole, u, v);
+    const glm::vec3 hingeNow = norm(glm::cross(u, v), L.hinge);
+    rigpose::Rigid& thigh    = st.bones[s * 3];
+    rigpose::Rigid& shin     = st.bones[s * 3 + 1];
+    rigpose::Rigid& foot     = st.bones[s * 3 + 2];
+    thigh.rot                = alignRot(L.K - L.H, L.hinge, K - H, hingeNow);
+    thigh.pos                = H - thigh.rot * L.H;
+    shin.rot                 = alignRot(L.A - L.K, L.hinge, A - K, hingeNow);
+    shin.pos                 = K - shin.rot * L.K;
+    foot.rot    = glm::angleAxis(phi, norm(glm::cross(glm::vec3{0.f, 0.f, 1.f}, L.fwd), glm::vec3{0.f, 1.f, 0.f}));
+    foot.pos    = A - foot.rot * L.A;
+    st.hip[s]   = H;
+    st.knee[s]  = K;
+    st.ankle[s] = A;
+    st.toe[s]   = rigpose::apply(foot, L.T);
+    st.pole[s]  = pole;
+}
+
+// A stance's legs (agstance::Stance): its right knee down (the gun's side) and its left foot ahead in a crouch; its
+// left foot far ahead and its right leg stretched behind in a lunge; both drawn up in a leap or a roll.
+constexpr glm::vec3 crouchTurn{16.f, 6.f, -3.f}; // the pelvis in a crouch: yaw, pitch, roll (degrees)
+constexpr glm::vec3 lungeTurn{14.f, 14.f, 0.f};
+constexpr float     lungeFront  = 0.82f; // the front foot ahead of its hip (of the hips' height)
+constexpr float     lungeBack   = 0.72f; // the rear foot behind its hip
+constexpr float     lungeHeel   = 42.f;  // degrees the rear foot stands on its toes
+constexpr float     tuckForward = 0.2f;  // a drawn-up ankle ahead of its hip
+constexpr float     tuckUnder   = 0.34f; // ... and under it
+constexpr float     tuckToes    = 25.f;  // degrees its foot hangs
+
+void poseStance(const Model&            m,
+                Ent&                    st,
+                const agstance::Stance& s,
+                const agstance::Body&   b,
+                const glm::vec3&        origin,
+                float                   yawDeg,
+                float                   scale)
+{
+    const float hh      = m.hipH;
+    const float total   = s.crouch + s.lunge + s.tuck;
+    const float fit     = total > 1.f ? 1.f / total : 1.f;
+    const float share[] = {s.crouch * fit, s.lunge * fit, s.tuck * fit};
+    // (an ogre's thighs are short: down till its knee is on the ground)
+    const float     toKnee = hh * (1.f - kneelGround) - m.side[0].L1;
+    const float     deep   = za::max(vr_foeai_crouch_depth.value, 0.f) * hh;
+    const float     drop   = st.kind == agpose::ogre ? za::max(deep, toKnee) : deep;
+    const glm::vec3 crouchOff{pelvisForward * hh, 0.f, -drop};
+    const glm::vec3 lungeOff{agstance::lungeForward * hh, 0.f, -agstance::lungeDrop * hh};
+    const auto      pelvisAt = [&](const glm::vec3& o, const glm::vec3& t)
+    {
+        const glm::quat q = turnQuat(t);
+        return rigpose::Rigid{q, m.P0 + o - q * m.P0};
+    };
+    st.pelvis    = pelvisAt(crouchOff * share[0] + lungeOff * share[1], crouchTurn * share[0] + lungeTurn * share[1]);
+    st.reachBend = 0.f;
+    const rigpose::Rigid hipsNow = compose(agstance::swayOf(s, b), st.pelvis);
+    for (int i = 0; i < 2; i++)
+    {
+        const LegRest&  L      = m.side[i];
+        const float     ankleH = L.A.z - L.sole;
+        const glm::vec3 H      = rigpose::apply(hipsNow, L.H);
+        const glm::vec3 pole0  = rigpose::apply(hipsNow, L.K);
+        glm::vec3       A = L.A, pole = pole0;
+        float           phi = 0.f, lift = 0.f, floor = L.sole;
+        if (share[0] > 0.f)
+        {
+            const glm::vec3 H1 = rigpose::apply(pelvisAt(crouchOff, crouchTurn), L.H);
+            const FootAt    to = i == 0 ? kneelingAt(L, hh, H1, origin, yawDeg, scale)
+                                        : plantedAt(L, i, H1, origin, yawDeg, scale);
+            const float     sp = i == 0 ? geom::smoothstep(0.05f, 0.7f, share[0], 1e-4f)
+                                        : geom::smoothstep(0.f, 0.55f, share[0], 1e-4f);
+            A += (to.ankle - L.A) * sp;
+            pole += (to.pole - pole0) * sp;
+            lift += za::sin(pi * sp);
+            phi += i == 0 ? toesDown(L, to.ankle, to.floor) * sp : 0.f;
+            floor = to.floor;
+        }
+        if (share[1] > 0.f)
+        {
+            const glm::vec3 H1    = rigpose::apply(pelvisAt(lungeOff, lungeTurn), L.H);
+            const float     ahead = i == 1 ? lungeFront * hh : -lungeBack * hh;
+            const float     heel  = i == 0 ? lungeHeel * d2r : 0.f;
+            const float     foot  = glm::length(glm::vec2{L.T.x - L.A.x, L.T.y - L.A.y});
+            floor                 = floorAt(glm::vec3{H1.x + ahead, L.A.y, L.sole}, L.sole, origin, yawDeg, scale);
+            const glm::vec3 to{H1.x + ahead, L.A.y, floor + ankleH + za::sin(heel) * foot};
+            const float     sp = geom::smoothstep(0.f, 0.8f, share[1], 1e-4f);
+            A += (to - L.A) * sp;
+            pole += (glm::vec3{H1.x + ahead * 0.5f + hh, H1.y, H1.z - 0.4f * hh} - pole0) * sp;
+            lift += i == 1 ? za::sin(pi * sp) : 0.f;
+            phi += heel * sp;
+        }
+        if (share[2] > 0.f)
+        {
+            const glm::vec3 to = H + glm::vec3{tuckForward * hh, 0.f, -tuckUnder * hh};
+            A += (to - L.A) * share[2];
+            pole += (H + glm::vec3{hh, (i == 0 ? -0.15f : 0.15f) * hh, 0.1f * hh} - pole0) * share[2];
+            phi += tuckToes * d2r * share[2];
+        }
+        A.z += stepLift * hh * za::min(lift, 1.f);
+        layLeg(L, st, i, H, A, pole, phi);
+        st.floorZ[i] = floor;
+    }
+}
+
 void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm::vec3& origin, float yawDeg, float scale)
 {
     const float       w      = st.w;
@@ -369,39 +529,28 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
     st.pelvis        = bent(st.pelvis, st.reachBend);
     for (int s = 0; s < 2; s++)
     {
-        const LegRest&  L       = m.side[s];
-        const glm::vec3 H       = rigpose::apply(st.pelvis, L.H);
-        const glm::vec3 H1      = rigpose::apply(low, L.H);
-        const float     ankleH  = L.A.z - L.sole;
-        const float     footLen = glm::length(glm::vec2{L.T.x - L.A.x, L.T.y - L.A.y});
+        const LegRest&  L  = m.side[s];
+        const glm::vec3 H  = rigpose::apply(st.pelvis, L.H);
+        const glm::vec3 H1 = rigpose::apply(low, L.H);
         glm::vec3       A1, pole1;
         float           stepAt = 0.f, stepEnd = 0.45f;
         float           floor1 = L.sole;
         if (s == plant)
         {
-            // Planted ahead: its knee over its ankle (the shin near upright), the thigh near level.
-            const float out = s == 0 ? -1.f : 1.f;
-            floor1         = floorAt(glm::vec3{H1.x + L.L1 * plantReach, L.A.y, L.sole}, L.sole, origin, yawDeg, scale);
-            const float kz = floor1 + ankleH + L.L2 * plantShin;
-            const float dz = H1.z - kz;
-            A1 = glm::vec3{H1.x + za::sqrt(za::max(0.f, L.L1 * L.L1 - dz * dz)) * plantReach, L.A.y, floor1 + ankleH} +
-                 k.v[agpose::LegPlantFoot];
-            pole1 = glm::vec3{A1.x + 0.3f * L.L2, A1.y + out * plantOut * L.L1, kz} + k.v[agpose::LegPlantKnee];
+            const FootAt    to   = plantedAt(L, s, H1, origin, yawDeg, scale);
+            const glm::vec3 foot = k.v[agpose::LegPlantFoot];
+            floor1               = to.floor;
+            A1                   = to.ankle + foot;
+            pole1                = to.pole + glm::vec3{foot.x, foot.y, 0.f} + k.v[agpose::LegPlantKnee];
         }
         else
         {
-            // Kneeling: its knee down under its hip (behind it as far as the hip is too low for its thigh upright; over
-            // the floor as far as it is too high), its shin back to its foot on its toes.
-            floor1 = floorAt(glm::vec3{H1.x - kneelBack * L.L1, H1.y, L.sole}, L.sole, origin, yawDeg, scale);
-            const float     dz    = za::clamp(floor1 + kneelGround * hh - H1.z, -L.L1, L.L1 * 0.5f);
-            const float     back0 = za::sqrt(za::max(0.f, L.L1 * L.L1 - dz * dz));
-            const glm::vec3 kk{H1.x - za::max(back0, kneelBack * L.L1), H1.y, H1.z + dz};
-            const float     az   = floor1 + ankleH + kneelToes * footLen;
-            const float     back = za::sqrt(za::max(0.f, L.L2 * L.L2 - (az - kk.z) * (az - kk.z)));
-            A1                   = glm::vec3{kk.x - back, kk.y, az} + k.v[agpose::LegKneelFoot];
-            pole1                = kk + glm::vec3{0.2f * L.L1, 0.f, 0.f} + k.v[agpose::LegKneelKnee];
-            stepAt               = 0.05f;
-            stepEnd              = 0.6f;
+            const FootAt to = kneelingAt(L, hh, H1, origin, yawDeg, scale);
+            floor1          = to.floor;
+            A1              = to.ankle + k.v[agpose::LegKneelFoot];
+            pole1           = to.pole + k.v[agpose::LegKneelKnee];
+            stepAt          = 0.05f;
+            stepEnd         = 0.6f;
         }
         // (stepping there from its rest place: lifted on the way)
         const float sp = geom::smoothstep(stepAt, stepEnd, w, 1e-4f);
@@ -409,36 +558,12 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
         A.z += stepLift * hh * za::sin(pi * sp);
         const glm::vec3 restPole = rigpose::apply(st.pelvis, L.K);
         const glm::vec3 pole     = glm::mix(restPole, pole1, sp);
-        glm::vec3       u, v;
-        const glm::vec3 K        = kneeOf(H, A, L.L1, L.L2, pole, u, v);
-        const glm::vec3 hingeNow = norm(glm::cross(u, v), L.hinge);
-        rigpose::Rigid& thigh    = st.bones[s * 3];
-        rigpose::Rigid& shin     = st.bones[s * 3 + 1];
-        rigpose::Rigid& foot     = st.bones[s * 3 + 2];
-        thigh.rot                = alignRot(L.K - L.H, L.hinge, K - H, hingeNow);
-        thigh.pos                = H - thigh.rot * L.H;
-        shin.rot                 = alignRot(L.A - L.K, L.hinge, A - K, hingeNow);
-        shin.pos                 = K - shin.rot * L.K;
-        // The foot: flat as at rest (planted, stepping), or pitched down onto its toes (kneeling).
-        glm::quat fq{1.f, 0.f, 0.f, 0.f};
-        if (s == kneel)
-        {
-            const glm::vec3 d  = L.T - L.A;
-            const float     dx = glm::dot(d, L.fwd), dz = d.z;
-            const float     R    = za::max(glm::length(glm::vec2{dx, dz}), 1e-3f);
-            const float     want = floor1 + toeOver - A.z;
-            const float     beta = za::atan2(dx, dz);
-            const float     phi  = za::clamp(za::acos(za::clamp(want / R, -1.f, 1.f)) - beta, 0.f, 80.f * d2r) * sp;
-            fq = glm::angleAxis(phi, norm(glm::cross(glm::vec3{0.f, 0.f, 1.f}, L.fwd), glm::vec3{0.f, 1.f, 0.f}));
-        }
-        foot.rot     = fq;
-        foot.pos     = A - fq * L.A;
-        st.hip[s]    = H;
-        st.knee[s]   = K;
-        st.ankle[s]  = A;
-        st.toe[s]    = rigpose::apply(foot, L.T);
-        st.pole[s]   = pole;
-        st.floorZ[s] = floor1;
+        // The foot: flat as at rest (planted, stepping), or pitched down onto its toes (kneeling), its ankle within reach.
+        glm::vec3 u, v;
+        (void)kneeOf(H, A, L.L1, L.L2, pole, u, v);
+        layLeg(L, st, s, H, A, pole, s == kneel ? toesDown(L, A, floor1) * sp : 0.f);
+        const glm::vec3& K = st.knee[s];
+        st.floorZ[s]       = floor1;
         if (s == plant)
         {
             // (its drift once down: world)
@@ -477,16 +602,17 @@ bool enabled()
     return vr_aglegs.value != 0.f;
 }
 
-bool solve(const entity_t*       e,
-           const aliashdr_t*     hdr,
-           const ragdoll::Rig&   rig,
-           int                   kind,
-           const rigpose::Rigid* posed,
-           const Take&           take,
-           const glm::vec3&      origin,
-           float                 yawDeg,
-           float                 scale,
-           rigpose::Rigid*       carryOut)
+bool solve(const entity_t*         e,
+           const aliashdr_t*       hdr,
+           const ragdoll::Rig&     rig,
+           int                     kind,
+           const rigpose::Rigid*   posed,
+           const Take&             take,
+           const agstance::Stance& stance,
+           const glm::vec3&        origin,
+           float                   yawDeg,
+           float                   scale,
+           rigpose::Rigid*         carryOut)
 {
     for (int b = 0; b < rig.numBones; b++)
     {
@@ -502,8 +628,9 @@ bool solve(const entity_t*       e,
     {
         return false;
     }
-    const bool want = enabled() && take.w > 0.002f;
-    Ent*       st   = entOf(num, want);
+    const bool taking = take.w > 0.002f;
+    const bool want   = enabled() && (taking || stance.legs());
+    Ent*       st     = entOf(num, want);
     if (!st)
     {
         return false;
@@ -518,10 +645,11 @@ bool solve(const entity_t*       e,
     st->time       = cl.time;
     if (want)
     {
-        st->w    = za::clamp(take.w, 0.f, 1.f);
-        st->side = take.side;
+        st->w    = za::clamp(taking ? take.w : za::max(stance.crouch, za::max(stance.lunge, stance.tuck)), 0.f, 1.f);
+        st->side = taking ? take.side : 1;
         st->kind = kind;
     }
+    st->tumble         = rigpose::Rigid{};
     const float target = want ? geom::smoothstep(0.f, onUp, st->w, 1e-4f) : 0.f;
     st->on             = za::max(target, st->on - dt / onOut);
     if (st->on <= 0.f)
@@ -531,7 +659,16 @@ bool solve(const entity_t*       e,
         st->reachBend = 0.f;
         return false;
     }
-    pose(*m, *st, take, dt, origin, yawDeg, za::max(scale, 0.01f));
+    agstance::Body sizes;
+    st->stance = !taking && body(e, hdr, rig, kind, sizes);
+    if (st->stance)
+    {
+        poseStance(*m, *st, stance, sizes, origin, yawDeg, za::max(scale, 0.01f));
+    }
+    else
+    {
+        pose(*m, *st, take, dt, origin, yawDeg, za::max(scale, 0.01f));
+    }
     carries(*m, *st, rig, posed, carryOut);
     st->drawnPelvis = compose(carryOut[m->pelvis], posed[m->pelvis]);
     st->frame       = host_framecount;
@@ -539,7 +676,7 @@ bool solve(const entity_t*       e,
     Stats& t = aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)];
     t.frames++;
     t.drop = za::max(t.drop, m->P0.z - rigpose::apply(st->pelvis, m->P0).z);
-    if (st->on >= 0.999f)
+    if (taking && st->on >= 0.999f)
     {
         for (const int v : m->verts)
         {
@@ -564,6 +701,40 @@ bool solve(const entity_t*       e,
         }
     }
     return true;
+}
+
+bool body(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int kind, agstance::Body& out)
+{
+    const Model* m = modelFor(e->model);
+    m              = m || !rig.authored ? m : modelOf(e->model, hdr, rig);
+    if (!m || !m->ok)
+    {
+        return false;
+    }
+    int waist = -1;
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        const bool leg = b == m->side[0].thigh || b == m->side[1].thigh;
+        if (rig.bones[b].parent == m->pelvis && !leg && rig.bones[b].joint != ragdoll::Joint::Loose &&
+            (waist < 0 || rig.bones[b].end.z > rig.bones[waist].end.z))
+        {
+            waist = b; // (the spine, or the chest of a rig without one)
+        }
+    }
+    out.pelvis                                                       = m->P0;
+    out.waist                                                        = waist >= 0 ? rig.bones[waist].pivot : m->P0;
+    out.sole                                                         = za::min(m->side[0].sole, m->side[1].sole);
+    out.hips                                                         = m->hipH;
+    aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)].body = out;
+    return true;
+}
+
+void tumble(const entity_t* e, const rigpose::Rigid& turn)
+{
+    if (Ent* st = entOf(client::entityNumber(e), false)) // (solve's, just now: it takes the turn off again)
+    {
+        st->tumble = turn;
+    }
 }
 
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out)
@@ -623,13 +794,15 @@ bool placed(int ent, Placed& out)
     out.w      = st->w;
     out.kneel  = st->side == 0 ? 1 : 0;
     out.pelvis = rigpose::Rigid{st->pelvis.rot, rigpose::apply(st->pelvis, m->P0)};
+    out.stance = st->stance;
     for (int s = 0; s < 2; s++)
     {
-        out.hip[s]   = st->hip[s];
-        out.knee[s]  = st->knee[s];
-        out.ankle[s] = st->ankle[s];
-        out.toe[s]   = st->toe[s];
-        out.pole[s]  = st->pole[s];
+        out.hip[s]   = rigpose::apply(st->tumble, st->hip[s]);
+        out.knee[s]  = rigpose::apply(st->tumble, st->knee[s]);
+        out.ankle[s] = rigpose::apply(st->tumble, st->ankle[s]);
+        out.toe[s]   = rigpose::apply(st->tumble, st->toe[s]);
+        out.pole[s]  = rigpose::apply(st->tumble, st->pole[s]);
+        out.foot[s]  = compose(st->tumble, st->bones[s * 3 + 2]);
     }
     return true;
 }
@@ -911,6 +1084,20 @@ void info_f()
     for (int k = 0; k < agpose::numKinds; k++)
     {
         const Stats& s = aglegsState.stats[k];
+        if (s.body.hips > 0.f)
+        {
+            const agstance::Body& b = s.body;
+            Con_Printf("aglegs body %d: {{%.2ff, %.2ff, %.2ff}, {%.2ff, %.2ff, %.2ff}, %.2ff, %.2ff}\n",
+                       k,
+                       static_cast<double>(b.pelvis.x),
+                       static_cast<double>(b.pelvis.y),
+                       static_cast<double>(b.pelvis.z),
+                       static_cast<double>(b.waist.x),
+                       static_cast<double>(b.waist.y),
+                       static_cast<double>(b.waist.z),
+                       static_cast<double>(b.sole),
+                       static_cast<double>(b.hips));
+        }
         Con_Printf(
             "aglegs %s: %d frames posed, planted foot drift %.3f, legs under the floor %.2f, pelvis drop %.1f, "
             "kneeling knee over the floor %.1f, a vertex off its leg %.1f (%d)\n",

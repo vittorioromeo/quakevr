@@ -68,6 +68,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_proto.h"
 
@@ -423,6 +424,34 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
         const glm::vec3 n  = glm::cross(up, low);
         const glm::vec3 n1 = glm::length(n) > 1e-3f * glm::length(up) * glm::length(low) ? n : F[d.thigh].rot * A0;
         rigpose::Rigid  solved[3];
+        if (lp.stance && d.foot >= 0)
+        {
+            // (a stance's: bent again by the rig's own lengths, its foot where it was asked for)
+            const Bone&     Ft = a.bones[d.foot];
+            const glm::vec3 s0 = Ft.pivot - Sh.pivot;
+            const float     l1 = glm::length(t0), l2 = glm::length(s0);
+            glm::vec3       to    = rigpose::apply(lp.foot[s], Ft.pivot) - hip;
+            const float     far   = za::clamp(glm::length(to), za::abs(l1 - l2) + 0.01f, (l1 + l2) * 0.999f);
+            to                    = glm::normalize(to);
+            const float     along = (l1 * l1 - l2 * l2 + far * far) / (2.f * far);
+            const float     off   = za::sqrt(za::max(0.f, l1 * l1 - along * along));
+            const glm::vec3 side  = up - to * glm::dot(up, to);
+            const glm::vec3 bent = to * along + (glm::length(side) > 1e-3f ? glm::normalize(side) * off : glm::vec3{0.f});
+            const glm::vec3 joint = hip + bent, end = hip + to * far;
+            solved[0].rot     = align(t0, A0, bent, n1);
+            solved[0].pos     = hip - solved[0].rot * T.pivot;
+            solved[1].rot     = align(s0, A0, end - joint, n1);
+            solved[1].pos     = joint - solved[1].rot * Sh.pivot;
+            solved[2].rot     = lp.foot[s].rot;
+            solved[2].pos     = end - solved[2].rot * Ft.pivot;
+            const int legs[3] = {d.thigh, d.shin, d.foot};
+            for (int i = 0; i < 3; i++)
+            {
+                F[legs[i]].rot = glm::normalize(glm::slerp(before[i].rot, solved[i].rot, on));
+                F[legs[i]].pos = glm::mix(before[i].pos, solved[i].pos, on);
+            }
+            continue;
+        }
         const bool      easy = slack > 0.f && d.foot >= 0;
         const glm::quat turn = align(t0, A0, up, n1);
         const auto      own  = [&](int b, const rigpose::Rigid& on, const rigpose::Rigid& is)

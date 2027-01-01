@@ -2493,6 +2493,60 @@ QVR_SLIDER(vr_agrunt_strafe_turn,
            "chest and gun stay aimed at you. Backing off to a side turns the same way. 0: none "
            "(vr_agrunt_strafe_turn).")
 
+// vr_menu_gameplay.inc: pageFoeTactics
+QVR_SLIDER(vr_foeai,
+           "Foe Tactics",
+           0.f,
+           3.f,
+           0.1f,
+           "%.1fx",
+           ext(0.f, 10.f),
+           "How often your enemies use the tactics below, on top of the skill level. 0: none of them, they fight as "
+           "they used to (vr_foeai).")
+QVR_TOGGLE(vr_foeai_crouch,
+           "Crouch in the Open",
+           "Armed humanoids with a shotgun, a nailgun or a rifle sometimes go down on one knee to fire: a "
+           "smaller target, a little more accurate. Never ogres (vr_foeai_crouch).")
+QVR_TOGGLE(vr_foeai_evade,
+           "Dodge Explosives",
+           "Armed humanoids that see a live grenade by them, or a rocket coming at them, roll or lunge out of "
+           "its reach. Ogres only step away, and only from what would really hurt them (vr_foeai_evade).")
+QVR_TOGGLE(vr_foeai_cover,
+           "Take Cover",
+           "Armed humanoids with a gun look for a wall, a corner or a prop near them, crouch behind it and "
+           "lean or stand out of it to fire. Never ogres (vr_foeai_cover).")
+QVR_TOGGLE(vr_foeai_cover_reload,
+           "Reload Behind Cover",
+           "Armed humanoids with a gun get behind something to reload when there is something near. Never "
+           "ogres (vr_foeai_cover_reload).")
+QVR_TOGGLE(vr_foeai_lunge,
+           "Lunges",
+           "Armed humanoids with a blade or a club lunge the last stretch at you, striking as they come "
+           "(vr_foeai_lunge).")
+QVR_TOGGLE(vr_foeai_weave,
+           "Weave as They Come",
+           "Armed humanoids with a blade or a club come at you from side to side, harder to hit "
+           "(vr_foeai_weave).")
+QVR_TOGGLE(vr_foeai_runby,
+           "Strike in Passing",
+           "Armed humanoids with a blade or a club sometimes run past your side and strike as they go by "
+           "(vr_foeai_runby).")
+QVR_TOGGLE(vr_foeai_leap,
+           "Jump Slashes",
+           "Armed humanoids with a blade or a club sometimes leap at you with a blow from above "
+           "(vr_foeai_leap).")
+QVR_TOGGLE(vr_foeai_charge,
+           "Ogre Charges",
+           "Armed ogres with a melee weapon charge you after a short wind-up: get out of the way or parry it, "
+           "or it hurts you and throws you back and aside (vr_foeai_charge).")
+QVR_TOGGLE(vr_foeai_climb,
+           "Fiends Climb Walls",
+           "Fiends that cannot reach you on foot climb a wall to get to you (vr_foeai_climb).")
+QVR_TOGGLE(vr_foeai_breach,
+           "Shamblers Break Walls",
+           "Shamblers that know where you are and have no way to you break through walls that can be broken "
+           "(vr_foeai_breach).")
+
 // vr_menu_gameplay.inc: pageArena
 QVR_SLIDER(vr_arena_skill_impact,
            "Difficulty Impact",

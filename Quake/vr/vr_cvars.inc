@@ -4270,6 +4270,20 @@ QVR_CVAR(vr_rigstudio_onion_step, "0.06", CVAR_ARCHIVE) // ... seconds between t
 QVR_CVAR(vr_rigstudio_onion_mode, "0", CVAR_ARCHIVE)  // ... 0 every onion_step, 1 at the act's phase points (its phases' bounds, its keys)
 QVR_CVAR(vr_rigstudio_ikghost, "0", CVAR_ARCHIVE)     // the IK ghost: where the set values put each hand and weapon (1 right, 2 left, 3 both)
 QVR_CVAR(vr_agrunt_taunt, "0", CVAR_ARCHIVE | QVR_RULE)          // 1: an armed grunt seeing you for the first time plays its taunt (the Rig Studio sequence quakevr/anims/vrgrunt/taunt.anim.txt) before it comes for you; 0 off
+// Foe tactics (Combat > Foe Tactics; vr_foeai*.cpp; docs/vr-port/FOE_TACTICS.md): what armed humanoids, fiends and
+// shamblers do beside walking up to you and attacking. Their numbers are tunables (Tunables > Combat > Foe Tactics).
+QVR_CVAR(vr_foeai, "1", CVAR_ARCHIVE | QVR_RULE) // how often they use the tactics below (times each one's own chance, and the skill); 0: none of them
+QVR_CVAR(vr_foeai_crouch, "1", CVAR_ARCHIVE | QVR_RULE) // Crouch in the Open: armed humanoids with a shotgun, a nailgun or a rifle sometimes go down on one knee to fire: a smaller target, a little more accurate. Never ogres
+QVR_CVAR(vr_foeai_evade, "1", CVAR_ARCHIVE | QVR_RULE) // Dodge Explosives: armed humanoids that see a live grenade by them, or a rocket coming at them, roll or lunge out of its reach. Ogres only step away, and only from what would really hurt them
+QVR_CVAR(vr_foeai_cover, "1", CVAR_ARCHIVE | QVR_RULE) // Take Cover: armed humanoids with a gun look for a wall, a corner or a prop near them, crouch behind it and lean or stand out of it to fire. Never ogres
+QVR_CVAR(vr_foeai_cover_reload, "1", CVAR_ARCHIVE | QVR_RULE) // Reload Behind Cover: armed humanoids with a gun get behind something to reload when there is something near. Never ogres
+QVR_CVAR(vr_foeai_lunge, "1", CVAR_ARCHIVE | QVR_RULE) // Lunges: armed humanoids with a blade or a club lunge the last stretch at you, striking as they come
+QVR_CVAR(vr_foeai_weave, "1", CVAR_ARCHIVE | QVR_RULE) // Weave as They Come: armed humanoids with a blade or a club come at you from side to side, harder to hit
+QVR_CVAR(vr_foeai_runby, "1", CVAR_ARCHIVE | QVR_RULE) // Strike in Passing: armed humanoids with a blade or a club sometimes run past your side and strike as they go by
+QVR_CVAR(vr_foeai_leap, "1", CVAR_ARCHIVE | QVR_RULE) // Jump Slashes: armed humanoids with a blade or a club sometimes leap at you with a blow from above
+QVR_CVAR(vr_foeai_charge, "1", CVAR_ARCHIVE | QVR_RULE) // Ogre Charges: armed ogres with a melee weapon charge you after a short wind-up: get out of the way or parry it, or it hurts you and throws you back and aside
+QVR_CVAR(vr_foeai_climb, "1", CVAR_ARCHIVE | QVR_RULE) // Fiends Climb Walls: fiends that cannot reach you on foot climb a wall to get to you
+QVR_CVAR(vr_foeai_breach, "1", CVAR_ARCHIVE | QVR_RULE) // Shamblers Break Walls: shamblers that know where you are and have no way to you break through walls that can be broken
 // Armed humanoids' AI (Combat > Armed Grunts > AI Behaviour; QC vr_armedgrunt_ai.qc; archive/ROUND22.md, "Armed humanoids' AI
 // behaviour"): each 1 is today's behaviour at Normal skill; the skill's factor (vr_agrunt_ai_skill) on top.
 QVR_CVAR(vr_agrunt_ai_skill, "1", CVAR_ARCHIVE | QVR_RULE)       // Difficulty Impact: how much the skill level moves the knobs below (Easy weaker, Hard and Nightmare stronger); 0 skill changes none of them, Normal always as set

@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/base.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
@@ -70,7 +71,7 @@ float VR_AGAI_Accuracy (Ent self)
 	// float() VR_AGAI_Accuracy = { return max(0.05, max(0, vr_agrunt_ai_accuracy) * VR_AGAI_Skill(0.8, 1.25, 1.5) * VR_Attr_Mult(self, VR_ATTR_ST_ACC
 	float t0 = qbi::max_ (0.0f, qvr::vr_agrunt_ai_accuracy.value);
 	t0 = t0 * qc::VR_AGAI_Skill (0.800000012f, 1.25f, 1.5f);
-	t0 = t0 * qc::VR_Attr_Mult (self, 2.0f);
+	t0 = t0 * qc::VR_Attr_Mult (self, 2.0f) * qc::VR_FA_Accuracy (self);
 	t0 = qbi::max_ (0.0500000007f, t0);
 	return t0 / qc::VR_AG_DazzleAim (self);
 }

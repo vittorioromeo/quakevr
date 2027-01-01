@@ -674,6 +674,10 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     float leanPelvis = 0.f;
     rigpose::Rigid leanTurn; // (the strafe lean and turn laid on its bones: the targets placed from its anchor ride them too)
     bool leaned = false;
+    // Its stance (vr_agstance.hpp): how its chest, and the weapons held against it, go with it.
+    rigpose::Rigid stanceRide;
+    agstance::Body sizes;
+    const bool     stanced = s.stance.any() && aglegs::body(e, hdr, *rig, spec.kind, sizes);
     {
         QVR_TRACY_SCOPE(tracyLegs, "armed pose: legs and lean");
         // A take's kneel (vr_aglegs: its legs posed, the body above carried by its pelvis, the arms solved on it)
@@ -696,16 +700,21 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             take.armLen            = glm::length(f.pivot - u.pivot) + glm::length(f.end - f.pivot);
             take.torso             = s.torso;
         }
-        if (aglegs::solve(e, hdr, *rig, spec.kind, posed, take, origin, yawDeg, za::max(ENTSCALE_DECODE(e->scale), 0.01f), legs))
+        if (aglegs::solve(e, hdr, *rig, spec.kind, posed, take, s.stance, origin, yawDeg, za::max(ENTSCALE_DECODE(e->scale), 0.01f), legs))
         {
             for (int i = 0; i < rig->numBones; i++)
             {
                 posed[i] = composeRigid(legs[i], posed[i]);
             }
+            if (s.stance.legs() && spec.chest >= 0)
+            {
+                stanceRide = legs[spec.chest]; // (its weapons go with its chest; a take's stay where they lie)
+                leaned     = true;
+            }
         }
         // The strafe lean (vr_agrunt_strafe_lean): moving sideways, its pelvis and legs tipped toward the way it goes,
         // about the floor under it, on every bone; the upper body's hold below keeps the chest aimed on the hips.
-        if (aglegs::lean(e, *rig, origin, yawDeg, s.take > 0.002f, leanTurn))
+        if (aglegs::lean(e, *rig, origin, yawDeg, s.take > 0.002f || s.stance.legs(), leanTurn))
         {
             leaned                = true;
             const float before    = leanHips >= 0 ? rollOf(posed[leanHips]) : 0.f;
@@ -716,6 +725,21 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             }
             leanPelvis    = leanHips >= 0 ? rollOf(posed[leanHips]) - before : 0.f;
             leanPelvisYaw = leanHips >= 0 ? za::remainder(yawOf(posed[leanHips]) - beforeYaw, 360.f) : 0.f;
+        }
+        // Its stance's sway (vr_agstance.hpp): out of its cover, into a charge; about the floor, its legs solved for it.
+        if (stanced)
+        {
+            const rigpose::Rigid sway = agstance::swayOf(s.stance, sizes);
+            for (int i = 0; i < rig->numBones; i++)
+            {
+                posed[i] = composeRigid(sway, posed[i]);
+            }
+            stanceRide = composeRigid(sway, composeRigid(leanTurn, stanceRide));
+            leaned     = true;
+        }
+        else
+        {
+            stanceRide = composeRigid(leanTurn, stanceRide);
         }
     }
     // The procedural upper body (vr_agrunt_upper: the chest held on the hips, not the frames'; a pickup's crouch keeps
@@ -736,6 +760,14 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             layOnChest(*rig, spec.chest, composeRigid(keyed, inverseRigid(posed[spec.chest])), posed);
         }
     }
+    // (its chest's share of the stance, about its waist as it is now: on top of the hold, which keeps it upright)
+    rigpose::Rigid stanceChest;
+    if (stanced && spec.chest >= 0)
+    {
+        stanceChest = agstance::about(agstance::chestTurn(s.stance),
+                                      rigpose::apply(posed[spec.chest], rig->bones[spec.chest].pivot));
+        layOnChest(*rig, spec.chest, stanceChest, posed);
+    }
     aglegs::leanMeasured(e,
                          leanPelvis,
                          spec.chest >= 0 ? rollOf(posed[spec.chest]) : 0.f,
@@ -746,7 +778,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     // Its anchor as it rides the chest drawn: the frames' place (s.anchorAt) carried by the strafe lean and turn, then
     // by the hold on the hips (without the lean a strafing body's chest went a few units one way and its gun stayed, by
     // how far its chest stands from the turn's upright: the knights' and the death knights' most, vr_agrunt_test 205).
-    const rigpose::Rigid anchorRide = uppered ? composeRigid(upperCorr, leanTurn) : leanTurn;
+    const rigpose::Rigid anchorRide = composeRigid(stanceChest, uppered ? composeRigid(upperCorr, stanceRide) : stanceRide);
     const glm::vec3 anchorShift = uppered || leaned ? rigpose::apply(anchorRide, s.anchorAt) - s.anchorAt : glm::vec3{0.f};
     // A strike's body (bodyTurn: the torso, hips and head turned as QC turned the hands' targets) under the arms; the
     // same turns drawn on the bones (boneTurns).
@@ -966,6 +998,28 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             return false;
         }
     }
+    if (stanced && s.stance.roll > 0.f)
+    {
+        // Its roll: all of it turned over, its legs and its weapons with it.
+        int hips = spec.chest;
+        while (hips >= 0 && rig->bones[hips].parent >= 0)
+        {
+            hips = rig->bones[hips].parent;
+        }
+        const glm::vec3      middle = rigpose::apply(posed[za::max(hips, 0)], sizes.pelvis) +
+                                      glm::vec3{0.f, 0.f, agstance::rollMiddle * sizes.hips};
+        const rigpose::Rigid over   = agstance::tumbleOf(s.stance, sizes, middle);
+        for (int i = 0; i < rig->numBones; i++)
+        {
+            posed[i] = composeRigid(over, posed[i]);
+        }
+        for (int side = 0; side < 2; side++)
+        {
+            t.weapon[side] = composeRigid(over, t.weapon[side]);
+            t.pole[side]   = over.rot * t.pole[side];
+        }
+        aglegs::tumble(e, over);
+    }
     posestudio::adjust(s.ent, t); // (the Pose Studio's drag: a weapon held at the controller)
     if (layerArms)
     {
@@ -983,7 +1037,8 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     // (vr_agarms_lod: far ones' last solve reused between their turns; exact while reacting to a hit or the studios'
     // subject)
     const bool exact = kicked || hitreact::reacting(e) || posestudio::active() || rigstudio::wantsNotes() ||
-                       weaponstudio::wantsNotes() || poselive::recording(s.ent) || vr_agrunt_ik_debug.value >= 2.f;
+                       weaponstudio::wantsNotes() || poselive::recording(s.ent) || vr_agrunt_ik_debug.value >= 2.f ||
+                       s.stance.roll > 0.f;
     w.kicked         = kicked;
     w.layerArms      = layerArms;
     w.hasR           = hasR;

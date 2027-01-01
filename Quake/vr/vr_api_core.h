@@ -50,7 +50,7 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    89 // (89: reliable private player snapshots on signon and change.
+    90 // (90: an armed humanoid's stance ends its arm pose. 89: reliable private player snapshots on signon and change.
        // 88: no choke among QVR_SVC_GORESOUND's kinds. 87: gun smoke in FIRED. 86: client effects. 85: bot and ragdoll
        // deltas. 84: reliable tracked leg hulls and teammate appearance. 83: authoritative ragdoll grips in HELDPLACE.
        // 82: sparse move masks and portal subscription. 81: a player's

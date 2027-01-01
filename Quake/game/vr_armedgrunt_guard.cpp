@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/base.h"
 #include "decls/vr.h" // (VR_EnemyShove_Can)
 #include "decls/vr_armedgrunt_play.h"
@@ -688,10 +689,10 @@ float VR_AG_ThinkLod (Ent g_, float still)
 	float on = float ((n >= 2.0f) && (E (g_)->vr_aglod_n < (n - 1.0f))) && float (p != G->world.ofs ());
 	if (on != 0.0f)
 	{
-		on = qc::VR_AGP_LodIdle (g_, still) && qveq (E (g_)->vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f)) &&
-		     QCPP_ENOT (E (g_)->vr_ag_tug_pl) && !E (g_)->vr_knockdown && !E (g_)->vr_adgun_stream &&
-		     (E (p)->weapon != WID_CHAINSAW) && !E (p)->vr_ags_pend &&
-		     (QCPP_ENOT (p2) || (E (p2)->weapon != WID_CHAINSAW && !E (p2)->vr_ags_pend));
+		on = qc::VR_AGP_LodIdle (g_, still) && !qc::VR_FA_Busy (g_) &&
+		     qveq (E (g_)->vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f)) && QCPP_ENOT (E (g_)->vr_ag_tug_pl) &&
+		     !E (g_)->vr_knockdown && !E (g_)->vr_adgun_stream && (E (p)->weapon != WID_CHAINSAW) &&
+		     !E (p)->vr_ags_pend && (QCPP_ENOT (p2) || (E (p2)->weapon != WID_CHAINSAW && !E (p2)->vr_ags_pend));
 	}
 	if (on != 0.0f)
 	{

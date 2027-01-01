@@ -13,6 +13,7 @@
 #include "decls/orig_mon_dog.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr_mg3.h"
 #include "decls/vr_mg3_rknight.h"
 #include "decls/vr_stealth.h"
@@ -1345,6 +1346,10 @@ void ai_run (float dist)
 	{
 		// beginning an attack
 		return;
+	}
+	if (qc::VR_FA_Hold (game::self ()))
+	{
+		return; // (on one knee, or in its cover: vr_foeai.cpp)
 	}
 	if ((E (G->self)->vr_ai_gate > 0.0f) && G->enemy_vis)
 	{

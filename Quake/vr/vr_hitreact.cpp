@@ -18,6 +18,7 @@
 #include "vr_aglegs.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_protocol.hpp"
 #include "vr_agoffgrip.hpp"
 #include "vr_animsmooth.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -1431,8 +1432,8 @@ void parseArmPose()
     const int  wire      = MSG_ReadShort();
     const int  ent       = wire < 0 ? -wire : wire;
     m.prop               = MSG_ReadShort();
-    m.look               = m.prop < 0; // (where its head looks ends the message)
-    m.prop               = m.look ? ~m.prop : m.prop;
+    const bool more      = m.prop < 0; // (a byte of what ends the message, then that)
+    m.prop               = more ? ~m.prop : m.prop;
     m.flags              = MSG_ReadByte();
     m.wr                 = static_cast<float>(MSG_ReadByte()) / 255.f;
     const auto readFrame = [wire](glm::vec3& fw, glm::vec3& up)
@@ -1534,10 +1535,26 @@ void parseArmPose()
                 MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
     }
+    const int ends = more ? MSG_ReadByte() : 0;
+    m.look         = (ends & protocol::armPoseLook) != 0;
     if (m.look)
     {
         m.lookYaw   = static_cast<float>(MSG_ReadChar());
         m.lookPitch = static_cast<float>(MSG_ReadChar());
+    }
+    if (ends & protocol::armPoseStance)
+    {
+        agstance::Stance& q = m.stance;
+        q.crouch            = static_cast<float>(MSG_ReadByte()) / 255.f;
+        q.lunge             = static_cast<float>(MSG_ReadByte()) / 255.f;
+        q.tuck              = static_cast<float>(MSG_ReadByte()) / 255.f;
+        q.lean              = static_cast<float>(MSG_ReadChar()) / 127.f;
+        q.pitch             = static_cast<float>(MSG_ReadChar()) * 0.75f;
+    }
+    if (ends & protocol::armPoseRoll)
+    {
+        m.stance.roll    = static_cast<float>(MSG_ReadByte()) / 255.f;
+        m.stance.rollYaw = static_cast<float>(MSG_ReadChar()) * (180.f / 127.f);
     }
     // Unscoped poses (vr_net_cullposes 0 or the QC fallback) share the event span. Consume
     // their bytes on a late datagram but never let them replace a newer pose.

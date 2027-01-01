@@ -1385,6 +1385,21 @@ QVR_TUNABLE(vr_ogre_friendly_giveup, "2.5", SLIDER, "Ogres: Gives Up After", 0.0
 QVR_TUNABLE(vr_ogre_friendly_step, "0.5", SLIDER, "Ogres: Sidestep For", 0.1f, 2.0f, 0.1f, "%.1f s", 0.1f, 2.0f, "An ogre's sidestep for a clear shot lasts this to twice this (vr_ogre_friendly_step).") // s: an ogre's sidestep for a clear shot, this to twice this
 QVR_TUNABLE(vr_ogre_friendly_spread, "4", SLIDER, "Ogres: Shot Check Spread", 0.0f, 15.0f, 0.5f, "%.1f deg", 0.0f, 15.0f, "The lines checked either side of an ogre's shot for friends (vr_ogre_friendly_spread).") // degrees: the lines checked either side of an ogre's shot for friends
 
+// Combat > Foe Tactics - Stance
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Stance")
+QVR_TUNABLE(vr_foeai_show, "0", CYCLE, "Show a Stance", "Every armed humanoid holds this stance, for a look at it: freeze nothing, just notarget and look.", {0.0f, "Off"}, {1.0f, "Crouch"}, {2.0f, "Crouch, Lean Left"}, {3.0f, "Crouch, Lean Right"}, {4.0f, "Lean Left"}, {5.0f, "Lean Right"}, {6.0f, "Lunge"}, {7.0f, "Leap"}, {8.0f, "Roll Ahead"}, {9.0f, "Roll Left"}, {10.0f, "Roll Right"}, {11.0f, "Charge"}, {12.0f, "Wind-up"}) // every armed humanoid in this stance (vr_foeai.cpp ShowStance)
+QVR_TUNABLE(vr_foeai_crouch_depth, "0.42", SLIDER, "Crouch: How Deep", 0.1f, 0.7f, 0.02f, "%.2f", 0.0f, 0.9f, "How far a crouching armed humanoid's hips come down, as a share of their height (vr_foeai_crouch_depth).")
+QVR_TUNABLE(vr_foeai_crouch_time, "0.36", SLIDER, "Crouch: Time Down and Up", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to go down on its knee, and to get up (vr_foeai_crouch_time).")
+QVR_TUNABLE(vr_foeai_lean_time, "0.3", SLIDER, "Lean: Time Out and Back", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to lean out of its cover, and back (vr_foeai_lean_time).")
+QVR_TUNABLE(vr_foeai_lunge_time, "0.16", SLIDER, "Lunge: Time to Its Stride", 0.05f, 0.6f, 0.01f, "%.2f s", 0.02f, 2.0f, "How long it takes to get into the long stride of a lunge, and out of it (vr_foeai_lunge_time).")
+QVR_TUNABLE(vr_foeai_roll_time, "0.72", SLIDER, "Roll: Time", 0.3f, 1.5f, 0.02f, "%.2f s", 0.2f, 3.0f, "How long a dodging roll takes, from its feet to its feet (vr_foeai_roll_time).")
+
+// Combat > Foe Tactics - Crouch
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Crouch")
+QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it goes down on one knee each time it thinks of it, every 2.5 seconds or so with you in sight (vr_foeai_crouch_chance).")
+QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
+QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)

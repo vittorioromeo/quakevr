@@ -1036,6 +1036,8 @@ void agpsFrame(const glm::vec3& forward, const glm::vec3& up, bool compact)
 
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
 bool agSwingSend(edict_t* g, edict_t* p); // (vr_builtins_agpose.inc: a swing's weapon on its straight way; a dry run)
+// (vr_builtins_agpose.inc: its stance this frame, its weapons `p` and `pL` moved with it; `taking`: none)
+agstance::Stance agStanceSend(edict_t* g, edict_t* p, edict_t* pL, bool taking);
 
 // float(entity g, entity p, entity pL, float fl, float bytes, vector gx, vector gy, vector gz) agposesend: armed humanoid
 // `g`'s pose this server frame (QVR_SVC_ARMPOSE) to MSG_BROADCAST, the fields of QC VR_AGP_Pose, from
@@ -1124,8 +1126,12 @@ void PF_agposesend()
         agGripFrame = AgGripFrame{};
     }
     // (agpose: where its head looks: not in a take, nor behind its shield)
-    int          lookYaw = 0, lookPitch = 0;
-    const bool   look = aglookSend(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp, lookYaw, lookPitch);
+    int lookYaw = 0, lookPitch = 0;
+    const agstance::Stance stance = agStanceSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1), G_EDICT(OFS_PARM2), (sendFl & 1) != 0);
+    const bool   over = stance.roll > 0.f; // (rolling: its head goes with it)
+    const bool   look = aglookSend(G_EDICT(OFS_PARM0), (sendFl & 1) == 0 && !shieldUp && !over, lookYaw, lookPitch);
+    const int    ends = (look ? protocol::armPoseLook : 0) | (stance.any() ? protocol::armPoseStance : 0) |
+                        (over ? protocol::armPoseRoll : 0);
     const bool   body = (fl & 65536) != 0;
     const float* gx   = G_VECTOR(OFS_PARM5);
     const float* gy   = G_VECTOR(OFS_PARM6);
@@ -1141,7 +1147,7 @@ void PF_agposesend()
     const bool compact = svs.maxclients > 1 && grunt > 0;
     agpsShort(static_cast<float>(compact ? -grunt : grunt));
     const int weapon = G_EDICTNUM(OFS_PARM1);
-    agpsShort(static_cast<float>(look ? ~weapon : weapon)); // (negative: its look ends the message)
+    agpsShort(static_cast<float>(ends ? ~weapon : weapon)); // (negative: what `ends` says ends the message)
     agpsByte(static_cast<float>(sendFl));
     agpsByte(agpsRint(agpsMin(1, agpsMax(0, *glob(Bindings::agpWr))) * 255));
     agpsShorts(glob(Bindings::agpV), 64); // (meleesmooth: sixty-fourths, as QC's)
@@ -1198,10 +1204,28 @@ void PF_agposesend()
             agpsByte(static_cast<float>(gripNth));
         }
     }
+    if (ends)
+    {
+        agpsByte(static_cast<float>(ends));
+    }
     if (look)
     {
         agpsByte(static_cast<float>(lookYaw & 255));
         agpsByte(static_cast<float>(lookPitch & 255));
+    }
+    const auto signedByte = [](float v) { return static_cast<float>(static_cast<int>(agpsRint(v)) & 255); };
+    if (ends & protocol::armPoseStance)
+    {
+        agpsByte(agpsRint(stance.crouch * 255.f));
+        agpsByte(agpsRint(stance.lunge * 255.f));
+        agpsByte(agpsRint(stance.tuck * 255.f));
+        agpsByte(signedByte(stance.lean * 127.f));
+        agpsByte(signedByte(za::clamp(stance.pitch, -90.f, 90.f) / 0.75f));
+    }
+    if (ends & protocol::armPoseRoll)
+    {
+        agpsByte(agpsRint(stance.roll * 255.f));
+        agpsByte(signedByte(stance.rollYaw * (127.f / 180.f)));
     }
     if (agpsScoped)
     {

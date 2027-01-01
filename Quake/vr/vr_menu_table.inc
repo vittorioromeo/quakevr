@@ -75,6 +75,7 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageArmedPackEnforcer();
 [[nodiscard]] za::Vector<Item> pageArmedPackOgre();
 [[nodiscard]] za::Vector<Item> pageArmedAI();
+[[nodiscard]] za::Vector<Item> pageFoeTactics();
 [[nodiscard]] za::Vector<Item> pageArena();
 
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
@@ -386,6 +387,7 @@ inline constexpr Page pages[] = {
     {"Graphics - Shoreline Foam", pageGraphicsFoam, pageGraphicsLiquids}, // (vr_menu_pages.inc; vr_water.cpp foamLook)
     {"Death Sergeant's Flail", pageFlail, pageMeleeSettings}, // AD support (vr_menu_ad_guns.inc; vr_box3d_flail.cpp)
     {"Survival Arena", pageArena, pageCombat}, // (vr_menu_gameplay.inc; QC vr_arena.qc, vr_arena_perks.qc)
+    {"Foe Tactics", pageFoeTactics, pageCombat}, // (vr_menu_gameplay.inc; vr_foeai*.cpp)
     {"Wrist Gadget Font", pageFontSurface<1>, pageScreens}, // (vr_menu_pages.inc fontRows; vr_fontstyle.cpp Surface::Gadget)
     {"Ammo Screen Font", pageFontSurface<2>, pageScreens}, // (Surface::Ammo)
     {"World Text Font", pageFontSurface<3>, pageScreens}, // (Surface::World)

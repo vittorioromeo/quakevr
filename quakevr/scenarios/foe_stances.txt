@@ -1,0 +1,14 @@
+# foe_stances: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The stances under the foe tactics (docs/vr-port/FOE_TACTICS.md), each kind of armed humanoid holding one: vr_foeai_show picks which.
+title The foe tactics' stances, held: a grunt, an enforcer, a knight, a death knight and an ogre
+map vrtesthall
+god
+notarget
+cvar vr_foeai 1
+cvar vr_foeai_show 1
+spawn "Armed Grunt: Shotgun" 300 -300 0 180
+spawnarmed monster_vr_enforcer 4 0 300 -150 0 180
+spawn "Armed Grunt: Axe" 300 0 0 180
+spawnarmed monster_vr_knight 2 0 300 150 0 180
+spawnarmed monster_vr_hknight 2 0 300 300 0 180
+spawnarmed monster_vr_ogre 2 0 460 -75 0 180
+hint Each holds the same stance: Tunables > Combat > Foe Tactics - Stance > Show a Stance picks it (a crouch, a lean out of cover, a lunge, a leap, a roll). Look at the feet (flat on the floor), the knees, the back, and both hands on the weapon.

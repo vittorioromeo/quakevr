@@ -975,6 +975,28 @@ void ikStretchReset()
     };
 }
 
+// Combat > Foe Tactics (vr_foeai*.cpp; docs/vr-port/FOE_TACTICS.md).
+[[nodiscard]] za::Vector<Item> pageFoeTactics()
+{
+    return {
+        row(opt::vr_foeai),
+        header("With a Gun"),
+        row(opt::vr_foeai_crouch),
+        row(opt::vr_foeai_cover),
+        row(opt::vr_foeai_cover_reload),
+        row(opt::vr_foeai_evade),
+        header("With a Blade"),
+        row(opt::vr_foeai_lunge),
+        row(opt::vr_foeai_weave),
+        row(opt::vr_foeai_runby),
+        row(opt::vr_foeai_leap),
+        header("Ogres, Fiends, Shamblers"),
+        row(opt::vr_foeai_charge),
+        row(opt::vr_foeai_climb),
+        row(opt::vr_foeai_breach),
+    };
+}
+
 // Combat > Survival Arena (QC vr_arena.qc and vr_arena_perks.qc; docs/vr-port/archive/ROUND23.md, "Survival Arena"):
 // the wave director's knobs, how far the game's difficulty (skill) moves them, and the perks a boss wave's clear
 // offers. Which foes a wave brings is the ladder in vr_arena.qc; this page is what a run is built from. The waves

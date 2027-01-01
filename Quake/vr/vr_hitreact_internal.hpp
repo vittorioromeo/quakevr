@@ -7,6 +7,7 @@
 // the armed monsters' table here, its functions and state declared here and defined in the file that owns them.
 
 #include "vr_agarms.hpp"
+#include "vr_agstance.hpp"
 #include "vr_arm_models.hpp"
 #include <glm/vec3.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -110,6 +111,7 @@ struct ArmPoseMsg
     float     stretch{1.f}; // its kind and class's IK stretch (agpose::stretch; the block's 16)
     bool      look{false};  // agpose: its head looks at its enemy, this far left and up of its body's front (degrees)
     float     lookYaw{0.f}, lookPitch{0.f};
+    agstance::Stance stance; // what its body does under its arms (vr_agstance.hpp)
 };
 
 struct ArmPose
@@ -138,6 +140,7 @@ struct ArmPose
     glm::vec3 gripPos{0.f}, gripTurn{0.f}, freePos{0.f}, freeTurn{0.f};
     float     stretch{1.f};                         // its IK stretch (ArmPoseMsg's: the arms' Targets::stretch)
     float lookW{0.f}, lookYaw{0.f}, lookPitch{0.f}; // its head's look, eased (headLook): its share, its way (degrees)
+    agstance::Stance stance;
     // vr_agholds_report: as its arms were last solved (vr_agarms): its kind, its weapon's slot, its off hand's goal (0
     // free, 1 the second grip, 2 cupping the right hand, 3 its own point, 4 its own weapon), the grip held, its point
     // (the weapon's frame, units).
