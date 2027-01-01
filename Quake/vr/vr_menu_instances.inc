@@ -10,6 +10,7 @@ bool qvr::menu::bodyClonePage()
     }
     const PageRef b = PageRef::at(ui().page);
     if (vr_menu_body_clone.value >= 2.f || b == pageFlashlightMounts || b == pageWofsHolstered || b == pageVrsRangerHead ||
+        b == pageHolsterOffsets || b == pageAppearanceDetails ||
         b == pageHolsterZones || b == pageSeatedHolsters || b == pageVrsBodyEquipment || b == pageVrsHolsters ||
         (b == pageArmourStudio && static_cast<int>(vr_armourstudio_kind.value) == qvr::armourdata::KindPlayer) ||
         ui().bodyCloneLatch == ui().page)
@@ -819,7 +820,7 @@ void qvr::menu::openFavorites()
 
 void qvr::menu::openDeskAudio()
 {
-    const int target = pageIndex(pageVrsHudHapticsSound);
+    const int target = pageIndex(pageSoundDetails);
     openFromAnywhere(target);
     const auto& list = items(target);
     for (int j = 0; j < static_cast<int>(list.size()); ++j)
@@ -1150,7 +1151,7 @@ void runSetupIconTest(testkit::Tally& t)
         was[k] = kept[k]->value;
     }
     const za::String folded{vr_menu_folded.string};
-    Cvar_Set("vr_menu_folded", ""); // (every section open: a folded row has no picture to click)
+    Cvar_Set("vr_menu_folded", "+*"); // (every section open: a folded row has no picture to click)
     Cvar_Set("vr_runpick_meleeonly", "0");
     VR_RunSetupLevel("e1m1");
     const char* const rows[] = {"Difficulty", "Starting gun", "Starting melee weapon", "Enemy Count"};

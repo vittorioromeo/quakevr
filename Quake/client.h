@@ -288,6 +288,7 @@ typedef struct client_state_s // QVR: explicit recipient for per-seat message pa
 	// QVR BEGIN: the other players' places as the server last sent them (QVR_SVC_PLAYERPOS: vr/vr_coopmarkers.cpp), for the
 	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
+	qboolean	qvr_playerdown[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
 	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte in QVR_SVC_PLAYERCOLOURS, + 1 (0: none; vr_playercolour.hpp)
 	int			qvr_playersat[MAX_SCOREBOARD];	// fxhsl: ... and his Player Effects Saturation and Lightness bytes, + 1 (0: none,

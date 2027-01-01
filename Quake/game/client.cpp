@@ -1166,7 +1166,7 @@ void trigger_changelevel (Ent self)
 void respawn ()
 {
 	QCPP_FN (respawn);
-	// (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
+	// A normal respawn cannot bypass the host's co-op death rule.
 	if (qc::VR_ARENA_StaysDown (game::self ()) != 0.0f)
 	{
 		return;
@@ -1226,6 +1226,8 @@ void ClientKill ()
 	{
 		return;
 	}
+	if (G->self->vr_downed_at || G->self->vr_fallen || cooprules::down (game::self ()))
+		return;
 	// QVR: a flat-screen dual reload under way dropped (set_suicide_frame never calls PlayerDie)
 	qc::VR_FlatDual_Die ();
 	if (E (G->self)->suicide_count > 3.0f)
@@ -1741,6 +1743,7 @@ Ent SelectSpawnPoint (Ent self)
 void PutClientInServer ()
 {
 	QCPP_FN (PutClientInServer);
+	cooprules::releaseBody (game::self ());
 	// QVR: flies round a gibbed player's head don't follow it back to life
 	qc::VR_Head_StopFlies (G->self);
 	// QVR: alive again, his ragdoll body only a body (vr_deathdoll.qc); the others see him
@@ -2068,7 +2071,13 @@ void CheckRules (Ent self)
 void PlayerDeathThink ()
 {
 	QCPP_FN (PlayerDeathThink);
-	// (a co-op arena: down until the wave is cleared, looking on -- vr_arena_coop.cpp)
+	if (G->self->vr_downed_at)
+		return;
+	if (cooprules::multiplayer () && cooprules::deathMode () == cooprules::DeathMode::Immediate)
+	{
+		qc::respawn ();
+		return;
+	}
 	if (qc::VR_ARENA_FallenThink (game::self ()) != 0.0f)
 	{
 		return;
@@ -2450,6 +2459,8 @@ void PlayerPreThink ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: PlayerPreThink");
 	QCPP_FN (PlayerPreThink);
+	if (G->self->vr_downed_at && !G->intermission_running)
+		return;
 	if (qc::BotPreFrame (game::self ()) != 0.0f)
 	{
 		return;
@@ -2788,6 +2799,8 @@ void PlayerPostThink ()
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: PlayerPostThink");
 	QCPP_FN (PlayerPostThink);
+	if (G->self->vr_downed_at)
+		return;
 	// QVR: the armour's plates follow what is left of it (vr_playerplates.qc; bots too)
 	qc::VR_PP_Frame (G->self);
 	// QVR: shots and projectiles on your weapons: knocked out? (vr_playerdisarm.qc)
@@ -2964,6 +2977,7 @@ void ClientConnect ()
 void ClientDisconnect (Ent self)
 {
 	QCPP_FN (ClientDisconnect);
+	cooprules::releaseBody (self);
 	qc::ClientDisconnected (self);
 	if (G->gameover != 0.0f)
 	{

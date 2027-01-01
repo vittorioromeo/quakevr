@@ -1,5 +1,6 @@
 #include "vr_api_core.h"
 #include "vr_coopmarkers_hosted.hpp"
+#include "vr_coopmarkers.hpp"
 #include "vr_connection.hpp"
 #include "vr_progs.hpp"
 #include "vr_api_proto.h"
@@ -65,7 +66,9 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         {
             continue;
         }
-        MSG_WriteByte(msg, i);
+        static_assert(MAX_SCOREBOARD <= coopmarkers::downBit);
+        const bool down = progs::fieldFloatOr(c.edict, progs::fields().vr_downed_at, 0.f) != 0.f;
+        MSG_WriteByte(msg, i | (down ? coopmarkers::downBit : 0));
         // (a co-op arena's fallen player: their body's place, not their camera's: vr_fallencam.hpp)
         const progs::FieldOffsets& f = progs::fields();
         const bool      fallen       = progs::fieldFloatOr(c.edict, f.vr_fallen, 0.f) != 0.f && f.vr_fallen_at >= 0;

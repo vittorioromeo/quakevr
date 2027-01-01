@@ -121,15 +121,33 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 
 ## Coop
 
-- The campaign as in single player, monsters scaled by the host's skill; every player respawns at the level's start
-  with their level-start things. Level changes take everyone along.
+- The host chooses **Options > Co-op Settings > Co-op Death** for campaign and Survival Arena, online or in split screen.
+  The console setting is `vr_mp_death_mode`. Both presets default to Immediate Respawn.
+
+  | Mode | When a player falls | In Survival Arena |
+  | --- | --- | --- |
+  | Incapacitation (1) | Crouch close to your teammate facing their body for two seconds. They get up with 15 HP and keep their gear. | Clearing a wave revives anyone still down with 15 HP. |
+  | Spectate (2) | Watch the survivors until the next map. Flat players can switch teammates with attack and toggle free flight with jump. VR uses free flight. | Rejoin for the next wave with full health and fists. |
+  | Immediate Respawn (0) | Return automatically after the death animation. Campaign inventory and respawn health follow the host's rules. | Return during the wave with full health and fists. |
+
+  **Downed Ragdolls** (`vr_mp_downed_ragdoll 1`) is an optional host rule under Incapacitation. It lets the impact
+  move a fallen teammate. Their body cannot be dismembered. Approach the resting body to revive them. With this
+  option off, or if the physics system cannot create a ragdoll, they fall face up.
+
+  With Player Markers enabled, an orange **+ REVIVE** label appears beside the distance of an incapacitated teammate.
+  The label follows their body, including on the edge arrow, and disappears when they get up. Spectators receive
+  ordinary markers. Turning markers off still leaves the initial team notification and the rescue progress message.
+
+  In Incapacitation and Spectate, losing the entire team restarts the map after ten seconds. The host can load an
+  existing campaign save during that time. Arena runs cannot be saved. Map changes take everyone along.
 - The host can save and load a co-op game manually, including in splitscreen. Level-start autosaves also work.
   Each player keeps their own inventory, gear and control toggles. Remote changes that have yet to reach the
   server can miss a save. Players can rejoin in any order and change display names. Keep the same game
   profile and local seat number. Saved slots remain reserved while those players are away.
   New saves require matching profiles. Older co-op saves still use player names.
-- **What comes back after it is taken** is the host's choice, in **Options > Co-op Settings** or `server.cfg`
-  (1: comes back, 0: stays gone):
+- The host chooses whether ammunition, ordinary health packs and armor return in **Options > Co-op Settings**.
+  **Advanced Settings > Co-op Resources** covers pickup timers, Megahealth, power-ups, minimum ammunition
+  and respawn health. In `server.cfg`, use 1 to restock an item and 0 to leave it gone.
 
   | Items | Setting | Default | Seconds until they return |
   | --- | --- | --- | --- |
@@ -155,7 +173,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - Deathmatch's item rules (weapons and items come back after their wait; dropped weapons go after 10 s) and its maps
   (dm1-dm6, or any deathmatch map). A map with no deathmatch starts (a campaign's, Dwell's start from Select Campaign)
   spawns players at coop's starts, the next clear one (it used to stop the game with "runaway loop error").
-- **A dead player or bot drops every weapon they had** (deathmatch and coop: both hands and every holster), each as it
+- **A dead player or bot drops their weapons** (deathmatch, or co-op with Keep Weapons off), each as it
   was: a dagger lies as a dagger (not a knight's sword), a gun keeps its magazine, a Dwell or Arcane Dimensions variant
   its kind, a blade its blood.
 - **Players can knock each other's weapons out of their hands** (shots, blows, grabs: Advanced Settings > Combat > Armed

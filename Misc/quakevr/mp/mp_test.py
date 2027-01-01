@@ -4,6 +4,7 @@
                       [--lag <ms>] [--jitter <ms>] [--loss <0..1>] <test>
 
 Tests:
+    coop_revive / coop_revive_vr   remote crouch to revive, immediate respawn and a team wipe on a dedicated server
     coop_rules / coop_rules_listen   co-op settings on dedicated and listen servers, guest locks, friendly fire,
              respawn and rejoin inventory, shared silver key pickup, late join and door use
     coop     a server on e1m1 (coop 1) and two clients A and B: both join; each sees the other's player entity; A walks
@@ -8365,7 +8366,7 @@ def arena_fresh(p, inv, health=100):
     return bare, "%s: %s" % (p.name, have)
 
 
-ARENA_START = "developer 1; vr_arena_wave_rest 10; vr_arena_countdown 10; sv_autosave 0"
+ARENA_START = "developer 1; vr_mp_death_mode 2; vr_arena_wave_rest 10; vr_arena_countdown 10; sv_autosave 0"
 ARENA_QUICK = "vr_arena_wave_rest 3; vr_arena_countdown 2"
 
 
@@ -8433,7 +8434,7 @@ def arena_run(s, srv, a, b, late):
         time.sleep(2.5)  # (the fall's animation: they look on after it)
         pressing = marks()
         at_fall = [l for l in p.inst.lines[since[p.inst]:pressing[p.inst]]
-                   if re.search(r"arena message: .* seat \d+: YOU ARE DOWN", l)]
+                   if re.search(r"arena message: .* seat \d+: SPECTATING", l)]
         s.check("%s, and nobody else, is told at the fall that they are down, once, no button pressed" % p.name,
                 len(at_fall) == 1 and " seat %d: " % p.seat in at_fall[0], "%s" % at_fall)
         arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
@@ -8777,13 +8778,86 @@ def names_until(srv, want, tries=60):
     return got
 
 
+def coop_revive(s, headset=False):
+    """Real crouch and view input from a remote client, with health read on the server."""
+    srv, a, b, ea, eb = join(s, flat="A" if headset else "AB",
+                             srv_first="nomonsters 1; sv_autosave 0; vr_mp_death_mode 1; vr_ragdoll 1; "
+                                       "vr_mp_downed_ragdoll %d" % int(headset))
+    a.cmd("vr_death_view 0")
+    b.cmd("vr_coop_markers 1; vr_coop_markers_icons %d" % int(headset))
+    sa, sb = ea - 1, eb - 1
+    put_at(srv, a, ea, (416, -248, 72), 270)
+    put_at(srv, b, eb, (416, -296, 72), 90, pitch=30)
+    if headset:
+        b.cmd("vr_mock_look 30 0")
+    sync_wait(srv, 0.6)
+
+    def health(slot, expected, what):
+        inv, _ = inventories_until(srv, lambda i, m: i.get(slot, {}).get("health") == expected, seconds=6)
+        s.check(what, inv.get(slot, {}).get("health") == expected, repr(inv))
+
+    def marker(down):
+        mark = b.mark()
+        b.cmd("vr_coop_markers_report")
+        _, line = b.wait(r"coopmarkers:   slot %d " % ea, 10, mark, "B sees A's marker")
+        s.check("Revive marker %s" % ("appears" if down else "clears"), ("icon cross + REVIVE" in line) == down, line)
+
+    def body(expected):
+        mark = srv.mark()
+        srv.cmd("vr_corpse_poses")
+        end, _ = srv.wait(r"vr_corpse_poses: \d+ dead monsters", 10, mark, "server ragdolls")
+        bodies = [l for l in srv.lines[mark:end] if "player_body" in l and "a ragdoll" in l]
+        s.check("Physical player bodies = %d" % expected, len(bodies) == expected, repr(bodies))
+
+    srv.cmd("vr_hurt 200 %d" % sa)
+    health(sa, 0, "A is down")
+    if headset:
+        # A simulated body rolls away from the point of impact. Approach its resting place.
+        sync_wait(srv, 1.8)
+        x, y, _ = org_of(status(srv), "mp_client", "slot", sa)
+        put_at(srv, b, eb, (x, y - 44, 72), 90, pitch=30)
+        b.cmd("vr_mock_look 30 0")
+        sync_wait(srv, 0.4)
+    b.cmd("vr_crouch_toggle" if headset else "+flatcrouch")
+    sync_wait(srv, 0.8)
+    b.cmd("vr_crouch_toggle" if headset else "-flatcrouch")
+    sync_wait(srv, 1.7)
+    health(sa, 0, "standing up interrupts the revive")
+    marker(True)
+    body(int(headset))
+    b.screenshot("revive_marker")
+    b.cmd("vr_crouch_toggle" if headset else "+flatcrouch")
+    health(sa, 15, "B revives A with a continuous crouch")
+    b.cmd("vr_crouch_toggle" if headset else "-flatcrouch")
+    sync_wait(srv, 0.6)
+    marker(False)
+    body(0)
+    srv.cmd("vr_mp_death_mode 0; vr_hurt 25 %d" % sa)
+    health(sa, 100, "A respawns without input")
+    mark = a.mark()
+    srv.cmd("vr_mp_death_mode 1; vr_hurt 200 %d; vr_hurt 200 %d" % (sa, sb))
+    a.wait(r"mp_event: .*joined map=e1m1", 35, mark, "campaign restarts after both fall")
+    health(sa, 100, "A is back on the restarted map")
+    health(sb, 100, "B is back on the restarted map")
+    srv.cmd("vr_mp_death_mode 2; vr_hurt 110 %d" % sa)
+    sync_wait(srv, 2.5)
+    mark = a.mark()
+    a.cmd("vr_fallencam_status")
+    _, line = a.wait(r"fallencam: seat", 10, mark, "A's campaign camera")
+    s.check("A watches B in campaign", "camera %d " % (eb + 1) in line, line.strip())
+    mark = a.mark()
+    srv.cmd("changelevel e1m2")
+    a.wait(r"mp_event: .*joined map=e1m2", 60, mark, "spectator changes map with the team")
+    health(sa, 100, "A plays again on the next map")
+
+
 def coop_rules(s, listen=False):
     """The host's campaign rules, tested with separate processes and real pickups and shots."""
     s.games = ["-game", "quakevr"]  # id1's key and inventory bits, no expansion data required
     enhanced = dict(vr_mp_friendly_fire=0, vr_mp_respawn_ammo=1, vr_mp_ammo_delay=30, vr_mp_respawn_health=1,
                     vr_mp_health_delay=30, vr_mp_respawn_armor=0, vr_mp_armor_delay=30, vr_mp_respawn_mega=0,
                     vr_mp_respawn_quad=0, vr_mp_respawn_pent=0, vr_mp_respawn_powerups=0, vr_mp_powerup_delay=120,
-                    vr_mp_keep_weapons=1, vr_mp_keep_ammo=1, vr_mp_min_ammo=1,
+                    vr_mp_death_mode=0, vr_mp_downed_ragdoll=0, vr_mp_keep_weapons=1, vr_mp_keep_ammo=1, vr_mp_min_ammo=1,
                     vr_mp_spawn_health=100, vr_mp_share_keys=1, vr_mp_rejoin_keep=1)
     local = {k: 1 - v if v <= 1 else 15 for k, v in enhanced.items()}
     local["vr_mp_powerup_delay"] = 60  # (its range starts at 30 s; a guest shows a value in the range)
@@ -18618,6 +18692,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             flow(s)
         elif test in ("mp_coop_rules", "mp_coop_rules_listen"):
             coop_rules(s, listen=test.endswith("_listen"))
+        elif test in ("mp_coop_revive", "mp_coop_revive_vr"):
+            coop_revive(s, headset=test.endswith("_vr"))
         elif test == "mp_rejoin":
             rejoin(s)
         elif test == "mp_levelkeeps":
@@ -18948,6 +19024,8 @@ SUITE = [
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
     ("mp_coop_rules", ()),
+    ("mp_coop_revive", ()),
+    ("mp_coop_revive_vr", ()),
     ("mp_coop_rules_listen", ()),
     ("mp_rejoin", ()),
     ("mp_levelkeeps", ()),

@@ -88,6 +88,18 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageControlsDesktop();
 [[nodiscard]] za::Vector<Item> pageEmbeddedBlades();
 
+[[nodiscard]] za::Vector<Item> pageHolsterOffsets();
+[[nodiscard]] za::Vector<Item> pageAppearanceDetails();
+[[nodiscard]] za::Vector<Item> pageGhostHands();
+[[nodiscard]] za::Vector<Item> pageCoopResources();
+[[nodiscard]] za::Vector<Item> pageSaveDetails();
+[[nodiscard]] za::Vector<Item> pageSoundDetails();
+[[nodiscard]] za::Vector<Item> pageDisplayDetails();
+[[nodiscard]] za::Vector<Item> pageAmbientDetails();
+[[nodiscard]] za::Vector<Item> pageHudDetails();
+[[nodiscard]] za::Vector<Item> pageDesktopWeapons();
+[[nodiscard]] za::Vector<Item> pageDesktopHandling();
+[[nodiscard]] za::Vector<Item> pageDesktopCamera();
 
 // The pages, by their number (menu_vr <n>): the numbers stay as they were, new pages are added last (the menus'
 // tree is in the pages' links: Options > Advanced Settings > its groups > their pages; archive/ROUND21.md, "Menus
@@ -262,13 +274,13 @@ inline constexpr Page pages[] = {
     {"Enemy Melee", pageEnemyMelee, pageCombat},
     {"Body - Crouched Pose", pageBodyCrouch, pageBody},
     {"Seated Play", pageSeated, pageVrsHeightHands, LevelStandard}, // (vr_seated.hpp; SEATED.md)
-    {"Seated Holsters", pageSeatedHolsters, pageSeated, LevelStandard},
-    {"Doom", pageDoom, pageGadget, LevelStandard},
+    {"Seated Holsters", pageSeatedHolsters, pageHolsterOffsets},
+    {"Doom", pageDoom, pageGadget},
     {"Arcane Dimensions", pageArcaneDimensions, pageAdvanced}, // AD support: dedicated tweaks page
     {"Arcane Dimensions Monsters", pageAdMonsterTests, pageDebugTests, LevelDeveloper}, // AD support (vr_menu_ad_monsters.inc)
     {"Arcane Dimensions' Guns", pageAdGuns, pageEnemyWeapons}, // AD support: the AD soldiers' guns (vr_ad_enemyguns.qc)
     {"Incandescent Blades", pageHotBlades, pageWeaponsHub}, // (QC vr_hotblade.qc)
-    {"Blood Feedback", pageBloodFeedback, pageVrsComfortTurning, LevelStandard},
+    {"Blood Feedback", pageBloodFeedback, pageHudHub},
     // Options' sections as pages (archive/ROUND22.md, "VR Settings' sections as submenus"): vrSettingsParts.
     {"Options - Height and Hand Calibration", pageVrsHeightHands, pageMain, LevelStandard},
     {"Options - Body and Equipment", pageVrsBodyEquipment, pageMain, LevelStandard}, // (archive/ROUND22.md, "Body and Equipment": the holsters and the ammo pouch in it)
@@ -381,8 +393,8 @@ inline constexpr Page pages[] = {
     {"Texture Studio", pageTextureStudio, pageDebugTools, LevelDeveloper}, // (vr_menu_debug.inc; vr_humstudio.cpp)
     {"Pose Line-up", pageDebugPoseLineup, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_poselineup.cpp)
     {"Animation Recorder", pageAnimRecorder, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_animrec.cpp, ANIMATIONS.md)
-    {"Visor HUD Look", pageVisorSettings, pageLocomotionSettings}, // (vr_menu_pages.inc; vr_visor.cpp)
-    {"Third-Person Camera", pageFlatThirdPerson, pageLocomotionSettings}, // (vr_menu_pages.inc; vr_flattp.cpp)
+    {"Visor HUD Look", pageVisorSettings, pageHudHub},
+    {"Third-Person Camera", pageFlatThirdPerson, pageDesktopCamera},
     {"Run Setup", pageRunSetup, pageMaps, LevelStandard}, // (a run's difficulty, presets, mutators: vr_menu_runsetup.inc)
     {"Menu Look", pageMenuLook, pageHudHub}, // (vr_menu_pages.inc: the menus' sizes, gaps, highlights and folds)
     {"Voice Chat", pageVoiceChat, pageMain, LevelStandard}, // (vr_menu_voicechat.inc: multiplayer voice chat, MP B10v)
@@ -432,7 +444,7 @@ inline constexpr Page pages[] = {
     {"Tunables - Third Level", pageTunablesAt<3>, pageTunablesAt<2>, LevelDeveloper},
     {"Tunables - Fourth Level", pageTunablesAt<4>, pageTunablesAt<3>, LevelDeveloper},
 #endif
-    {"Lighter", pageLighter, pageFlashlight, LevelStandard},
+    {"Lighter", pageLighter, pageFlashlight},
 
     {"Settings Shortcuts", pageShortcuts, pageMain, LevelStandard},
     {"Favorites", pageFavorites, pageShortcuts, LevelStandard},
@@ -442,6 +454,18 @@ inline constexpr Page pages[] = {
     {"VR or Flat Screen?", pageStartQuestion, pageMain, LevelStandard},
     {"VR Didn't Start", pageStartFailure, pageMain, LevelStandard},
     {"Co-op Settings", pageCoopSettings, pageMain, LevelStandard},
+    {"Holster Offsets", pageHolsterOffsets, pageWeaponsHub},
+    {"Appearance Details", pageAppearanceDetails, pageBody},
+    {"Co-op Resources", pageCoopResources, pageAdvanced},
+    {"Autosave Rules", pageSaveDetails, pageAdvanced},
+    {"Audio and Voice Settings", pageSoundDetails, pageSound},
+    {"Display and Scaling", pageDisplayDetails, pageGraphics},
+    {"Ambient Effects", pageAmbientDetails, pageGraphics},
+    {"HUD Details", pageHudDetails, pageHudHub},
+    {"Desktop Weapons", pageDesktopWeapons, pageWeaponsHub},
+    {"Desktop Handling", pageDesktopHandling, pageWeaponsHub},
+    {"Desktop Camera", pageDesktopCamera, pageMovement},
+    {"Ghost Hands", pageGhostHands, pageVrsComfortTurning, LevelStandard},
 };
 inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0]));
 
@@ -538,6 +562,10 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageStartQuestion, Item::BothModes},
     {pageStartFailure, Item::BothModes},
     {pageCoopSettings, Item::BothModes},
+    {pageHolsterOffsets, Item::VrOnly},
+    {pageDesktopWeapons, Item::FlatOnly},
+    {pageDesktopHandling, Item::FlatOnly},
+    {pageDesktopCamera, Item::FlatOnly},
     {pageRunSetupHub, Item::BothModes}, // vrstart's Next Run panel (runpanel2: flat play's too)
     {pageCalRoomActions, Item::VrOnly}, // the calibration room's panels (calibpanels)
     {pageCalRoomSettings, Item::VrOnly},

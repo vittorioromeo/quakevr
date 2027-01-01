@@ -875,7 +875,7 @@ void VR_ADGun_FireGrenade (float xHand)
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 627617, -2.0f);
-	qc::VR_FireGrenadeMissile (xHand);
+	qc::VR_FireGrenadeMissile (xHand, WID_ADGRENADE);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 0.899999976f);
 	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),

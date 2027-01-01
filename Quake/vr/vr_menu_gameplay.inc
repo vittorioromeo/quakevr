@@ -5,7 +5,7 @@
 // The Destructible World rows under its switch (geomodflag): greyed while the switch is off, saying why.
 [[nodiscard]] const char* geomodOffWhy()
 {
-    return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World (Experimental) above first.";
+    return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World above first.";
 }
 
 // The protection's switch (geomodprotect), greyed in Unrestricted too (geomodprotect2: nothing is protected there).
@@ -1239,6 +1239,8 @@ void ikStretchReset()
 [[nodiscard]] za::Vector<Item> pageSound()
 {
     return {
+        open("Audio and Voice Settings", pageIndex(pageSoundDetails))
+            .help("Local co-op audio output, voice chat gain and distance, external music and underwater sound."),
         row(opt::vr_snd_spatial),
         header("Direction"),
         row(opt::vr_snd_hrtf),

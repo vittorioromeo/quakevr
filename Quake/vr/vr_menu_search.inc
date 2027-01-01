@@ -935,7 +935,7 @@ void walkPage(PageTree& t, int p, const za::Vector<Item>& rows)
     for (const Item& item : rows)
     {
         const bool isLink = item.kind == Item::Action && item.page >= 0 && item.page < pageCount && !item.actionArg;
-        if (isLink && item.label && t.from[item.page] < 0)
+        if (isLink && !item.relatedSetting && item.label && t.from[item.page] < 0)
         {
             t.from[item.page]   = p;
             t.link[item.page]   = item.label;

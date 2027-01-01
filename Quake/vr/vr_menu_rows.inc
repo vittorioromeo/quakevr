@@ -546,7 +546,7 @@ QVR_SLIDER(vr_body_crouch_elbow_back,
 
 // vr_menu_body.inc: pageSeated
 QVR_CYCLE(vr_bodycal_seated,
-          "Position",
+          "Play Posture",
           "Seated: the game stands you up (your eyes at your standing Height), the body stands with its legs on "
           "the floor, the holsters and pouches move where a seated player reaches them, and a hand reaching low "
           "goes on down to the floor. VR Calibration and Body Calibration take you seated too.",
@@ -967,12 +967,12 @@ QVR_CYCLE_BYNAME(
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
 // vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
-// (vr_geomod, geomodflag: experimental, Normal by default; the rows below it greyed while it is off)
+// (vr_geomod, geomodflag: Normal by default; the rows below it greyed while it is off)
 // (geomodprotect2: Off / Normal / Unrestricted (named Extreme until volname), vr_geomod 0 / 1 / 2)
 QVR_CYCLE_BYNAME(
     vr_geomod,
-    "Destructible World (Experimental)",
-    "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
+    "Destructible World",
+    "Explosions blow craters in the map's own walls, floors and ceilings. These are holes you can see, "
     "shoot and walk through. Normal: walls by locked doors, secret doors, lifts and buttons have a "
     "reinforced core (Protect Progression below). Unrestricted: no reinforced concrete anywhere, and even locked "
     "doors and secret doors can be blown off. Off: the world stays as Quake made it (a saved game's craters "
@@ -6034,9 +6034,9 @@ QVR_SLIDER(vr_stick_click_debounce,
            "A stick click pressed again this soon after letting go is the switch bouncing and is ignored, so one click "
            "never counts twice (the speed toggle switching back at once). 0: off (vr_stick_click_debounce).")
 QVR_TOGGLE(vr_move_doubletap,
-           "Double-Tap for Other Speed",
-           "On: push the moving stick twice quickly the same way (push, let go, push again) for the other speed than Default "
-           "Speed until you let it go back to the middle: run, or walk with Default Speed: Run (vr_move_doubletap).")
+           "Double-Tap Run / Walk",
+           "Push the movement stick twice in the same direction to run while walking, or walk if Default Speed is Run. "
+           "Release the stick to return to your default speed (vr_move_doubletap).")
 QVR_SLIDER(vr_move_doubletap_window,
            "Double-Tap Window",
            0.1f,
@@ -7082,8 +7082,8 @@ QVR_TOGGLE(vr_weight_stamina, "Heavier When Tired", "As your stamina (Parry Stam
 QVR_TOGGLE_BYNAME(vr_body_interactions,
                   "Body Picks Up Items",
                   "Pick up items and level weapons by walking over them. Thrown and dropped weapons still need your hands.")
-QVR_CYCLE(vr_disablehaptics, "Haptics", "The controllers' vibrations, all of them.", {0.f, "On"}, {1.f, "Off"})
-QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ext(0.f, 2.f), "How strongly the controllers vibrate (0: never).")
+QVR_CYCLE(vr_disablehaptics, "Event Vibration", "Game events such as firing a weapon vibrate VR controllers and gamepads. Audio Rumble is separate in Gamepad settings.", {0.f, "On"}, {1.f, "Off"})
+QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ext(0.f, 2.f), "How strongly VR controllers and gamepads vibrate for game events. Audio Rumble has its own level.")
 QVR_CYCLE_BYNAME(
     vr_reload_mode,
     "Weapon Reloading Mode",
@@ -7302,7 +7302,7 @@ QVR_TOGGLE_BYNAME(vr_reload_pouch_shot,
                   "into the pouch, within Reloading: Pouch Angle): a shell goes in, from your shells. One a touch: take "
                   "it away and back for the next.")
 QVR_TOGGLE_BYNAME(vr_reload_show_ports,
-                  "Show Load Points",
+                  "Show Load Points (All Guns)",
                   "Draws each held gun's load point (yellow) and its radius (green), a held magazine's reference point and "
                   "radius (orange), and an attached magazine's box (blue: where a hand holds it, within Pull Reach, and "
                   "where a hit knocks it out), to tune the offsets live.")
@@ -8633,7 +8633,7 @@ QVR_TOGGLE_BYNAME(vr_ammo_pouch_counter,
                   "Counter",
                   "A small screen on the pouch: how many of what it gives (shells, nails, cells) you have left.")
 QVR_TOGGLE_BYNAME(vr_ammo_screen_text_white,
-                  "White Counter Text",
+                  "White Ammo Screen Text",
                   "The counter's number near-white, as the wrist gadget's (the guns' ammo screens' too: the same setting).")
 QVR_SLIDER_BYNAME(vr_ammo_pouch_leg_follow,
                   "Follow Legs",

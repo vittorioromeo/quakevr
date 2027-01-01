@@ -1226,6 +1226,8 @@ float VR_PostHit (Ent targ, Ent inflictor, Ent attacker, float take, float isVRM
 void T_Kill (Ent targ, Ent inflictor, Ent attacker, float isVRMelee)
 {
 	QCPP_VM ();
+	if (targ->ishuman && cooprules::down (targ))
+		return;
 	if (E (targ)->health > -1.0f)
 	{
 		targ.set (&qfields::health, -1.0f);
@@ -2347,6 +2349,8 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	qc::VR_Gib_Overkill (targ, inflictor, attacker, isVRMelee);
 	if (E (targ)->health <= 0.0f)
 	{
+		if (targ->ishuman && cooprules::down (targ))
+			return 1.0f;
 		// (enemies only: never crates, props or breakables)
 		t0 = isVRMelee != 0.0f;
 		if (QI (t0))

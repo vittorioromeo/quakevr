@@ -3440,5 +3440,9 @@ struct qfields
 	glm::vec3 vr_home_mover_at; // 4476: ... where it was then
 	game::Ent vr_spawner_next; // 4479: a Copper map's spawner of several monsters (VR_SF_SpawnerUse): the one waiting to come next
 	game::Str vr_spawner_class; // 4480: ... their classname (its own is vr_spawner)
+	float vr_downed_at; // 4481: incapacitated at this server time, zero when up
+	game::Ent vr_reviving; // 4482: teammate this rescuer is helping
+	float vr_revive_start; // 4483: uninterrupted crouch started
+	float vr_revive_prompt; // 4484: next progress message
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

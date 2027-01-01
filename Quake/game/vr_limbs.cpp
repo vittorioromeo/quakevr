@@ -460,6 +460,8 @@ void VR_Limb_PopEffects (Ent e, glm::vec3 xAt, glm::vec3 xVel)
 float VR_Limb_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow, float xBone, float xLive)
 {
 	QCPP_FN (VR_Limb_Cut);
+	if (e->vr_downed_at)
+		return 0.0f;
 	float oldSolid = E (e)->solid;
 	if ((E (e)->solid != qk::SOLID_NOT) && (E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE))
 	{

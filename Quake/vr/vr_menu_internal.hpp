@@ -181,6 +181,9 @@ struct Item
     // The menu detail level (vr_menu_level: MenuLevel, below) it is shown from: a row for the curious (advanced()) or
     // for tuning and testing (developer()) is left out of the pages below that level.
     int level{0};
+    // A cross-link from Options. Empty opens the page normally, a cvar name selects that row.
+    // A null pointer marks ordinary rows and the links defining the menu tree.
+    const char* relatedSetting{nullptr};
 
     // A setting that can't be used here (unavailable()): dimmed, shown off, not changed; its help says why.
     bool unavailable{false};
@@ -787,6 +790,14 @@ extern mem::Cache<PageTexts>          pageTexts;
 extern mem::Scratch<MenuReadouts>     readouts;
 [[nodiscard]] za::Vector<Choice>      reloadChoices();
 [[nodiscard]] Item                    flatReloadingRow();
+[[nodiscard]] Item                    flatCrosshairRow();
+[[nodiscard]] Item                    flatHudRow();
+[[nodiscard]] Item                    vibrationStrengthRow();
+[[nodiscard]] Item                    brightnessRow();
+[[nodiscard]] Item                    contrastRow();
+[[nodiscard]] Item                    bloomRow();
+[[nodiscard]] Item                    toneMappingRow();
+[[nodiscard]] bool                    modernStatusBar();
 [[nodiscard]] Item                    reloadingRow(Item vr);
 void                                  resetAll();
 void                                  resetHandOffsets();

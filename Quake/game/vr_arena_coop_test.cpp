@@ -5,11 +5,13 @@
 // (.vr_fallen, vr_fallencam.hpp), driven by the keys and the stick.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr_coop_rules.h"
 #include "decls/vr_arena.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr_util.h"
+#include "decls/vr.h"
 #include "gview/vr_arena_coop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -401,6 +403,72 @@ void frame (Ent a)
 
 namespace qc
 {
+
+// Two real seats. Drive a continuous hold in server time without waiting on input sampling.
+void VR_AT47_Run ()
+{
+	using namespace arenacooptest;
+	QCPP_VM ();
+	const Ent a = qc::VR_Player ();
+	const Ent b = a ? qc::VR_NextPlayer (a) : G->world;
+	if (!cooprules::multiplayer () || !b || !a->ishuman || !b->ishuman)
+	{
+		check (false, "test 47 needs two human co-op seats");
+		return;
+	}
+	bi::cvar_set (Str::engine ("vr_mp_death_mode"), Str::engine ("1"));
+	const glm::vec3 at = a->origin;
+	bi::setorigin (b, at - glm::vec3 (44, 0, 0));
+	a.set (&qfields::ammo_shells, shells);
+	arenacooptest::kill (a);
+	check (a->vr_downed_at && !a->health && !a->solid, "fatal damage leaves a downed player");
+	if (qvr::vr_mp_downed_ragdoll.value)
+	{
+		const Ent doll = a->vr_deathdoll_body;
+		check (doll && doll->vr_deathdoll == a && !doll->takedamage && !doll->vr_corpse,
+		       "downed body belongs to the player and is not armed for damage");
+		if (doll)
+		{
+			qc::T_Damage (doll, b, b, 1000.0f);
+			check (!qc::VR_Decap_Cut (doll, b, glm::vec3 (0), 0) &&
+			           !qc::VR_Limb_Cut (doll, b, glm::vec3 (0), 0, 1, 0) &&
+			           !doll->vr_headless && !doll->vr_limbcut && qc::VR_DeathDoll_Has (a),
+			       "damage and direct cuts leave the downed body intact");
+		}
+	}
+	else
+		check (!a->vr_deathdoll_body, "the face-up fall does not spawn a ragdoll");
+	b.set (&qfields::headpos, b->origin);
+	b.set (&qfields::v_viewangle, glm::vec3 (18, 0, 0));
+	qvr::hull::updateCrouch (b.ed (), b->headpos, true);
+	cooprules::deathFrame ();
+	check (b->vr_reviving == a && !a->health, "crouching facing the body starts a hold");
+	b.set (&qfields::v_viewangle, glm::vec3 (0, 180, 0));
+	cooprules::deathFrame ();
+	check (!b->vr_reviving && !a->health, "looking away resets the hold");
+	b.set (&qfields::v_viewangle, glm::vec3 (18, 0, 0));
+	cooprules::deathFrame ();
+	b.set (&qfields::vr_revive_start, G->time - 2.1f);
+	cooprules::deathFrame ();
+	check (!a->vr_downed_at && !a->vr_deathdoll_body && !a->deadflag && a->solid && a->health == 15 && a->ammo_shells == shells,
+	       "revive restores 15 hp and retains gear");
+	if (G->ar_mgr)
+	{
+		arenacooptest::kill (a);
+		qc::VR_ARENA_BringBack ();
+		check (!a->deadflag && !a->vr_deathdoll_body && a->health == 15 && a->ammo_shells == shells,
+		       "wave clear revives with gear and removes the body");
+	}
+	bi::cvar_set (Str::engine ("vr_mp_death_mode"), Str::engine ("2"));
+	arenacooptest::kill (a);
+	check (!a->vr_downed_at && qc::VR_ARENA_FallenThink (a) && a->vr_fallen, "dead players can spectate");
+	bi::cvar_set (Str::engine ("vr_mp_death_mode"), Str::engine ("0"));
+	{
+		const game::SelfScope scope (a);
+		qc::PlayerDeathThink ();
+	}
+	check (!a->deadflag && !a->vr_fallen && a->health > 0, "immediate respawn restores control");
+}
 
 void VR_AT44_Begin ()
 {

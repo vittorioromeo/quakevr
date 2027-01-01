@@ -2972,7 +2972,7 @@ const char* pageLine(const int line)
     {
         if (vr_moss.value == 0.f)
         {
-            return "Hanging Moss is off (Options > Display and Graphics).";
+            return "Hanging Moss is off (Advanced Settings > Graphics > Ambient Effects).";
         }
         return va("%d faces looking down, %u lips; %u strands round you",
                   static_cast<int>(state.faces.size()),

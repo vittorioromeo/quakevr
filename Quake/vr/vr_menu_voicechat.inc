@@ -100,9 +100,6 @@ void voicePlayerButtonPress(int slot, int b)
             .help("vr_voicechat_denoise: your microphone's noise (fans, keys, breath) taken out by RNNoise before it is sent."),
         slider("Microphone Gain", vr_voicechat_mic_gain, 0.f, 4.f, 0.25f, "%.2f")
             .help("vr_voicechat_mic_gain: your microphone's level before it is sent (the level on the line above, while you talk)."),
-        toggle("Automatic Gain", vr_voicechat_agc)
-            .help("vr_voicechat_agc: your voice kept at a steady level as it is sent: a quiet microphone made louder (up to 24 dB), "
-                  "a loud one quieter; held while you are silent, so a room's noise is not pumped up."),
         cycle("Microphone", vr_menu_mic_device, voiceDeviceChoices())
             .help("vr_note_device: the microphone voice chat, Voice Notes and blowing on smoke record from. Default "
                   "(system): the one your system picks. A microphone not plugged in is left for Default until it is."),
@@ -113,8 +110,6 @@ void voicePlayerButtonPress(int slot, int b)
         header("Voices You Hear"),
         slider("Volume", vr_voicechat_volume, 0.f, 2.f, 0.1f, "%.1f")
             .help("vr_voicechat_volume: the other players' voices (each one's own: his row below)."),
-        slider("Fade With Distance", vr_voicechat_attenuation, 0.f, 2.f, 0.1f, "%.1f")
-            .help("vr_voicechat_attenuation: how fast a voice fades with distance (1 as a gunshot, silent at 1000 units; 0.5 at 2000)."),
         toggle("Radio", vr_voicechat_radio)
             .help("vr_voicechat_radio: every voice at full volume wherever its player is; off, at his head, fading with distance."),
         toggle("Talking Indicator", vr_voicechat_indicator)

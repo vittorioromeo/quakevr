@@ -74,7 +74,7 @@
         row(opt::vr_menu_section_gap),
         row(opt::vr_menu_header_scale),
         row(opt::vr_menu_fold_time),
-        command("Unfold Every Section", "vr_menu_folded \"\"").help("Every page's folded sections open again."),
+        command("Unfold Every Section", "vr_menu_folded \"+*\"").help("Every page's folded sections open again."),
         row(opt::vr_menu_minor_scale),
         row(opt::vr_menu_minor_alpha),
         row(opt::vr_menu_wheel_scroll),
@@ -130,11 +130,36 @@
     };
 }
 
+[[nodiscard]] Item visorCrosshairOption(opt::Id id)
+{
+    return row(id).flatOnly().unavailableBecause(vr_flat_xhair.value ? nullptr : "Choose the Visor crosshair to edit its style.");
+}
+
 [[nodiscard]] za::Vector<Item> pageCrosshairSettings()
 {
+    if (!vrActive())
+    {
+        return {
+            flatCrosshairRow(),
+            visorCrosshairOption(opt::vr_flat_xhair_style),
+            visorCrosshairOption(opt::vr_flat_xhair_size),
+            visorCrosshairOption(opt::vr_flat_xhair_thickness),
+            visorCrosshairOption(opt::vr_flat_xhair_gap),
+            visorCrosshairOption(opt::vr_flat_xhair_opacity),
+            visorCrosshairOption(opt::vr_flat_xhair_outline),
+            visorCrosshairOption(opt::vr_flat_xhair_glow),
+            visorCrosshairOption(opt::vr_flat_xhair_static),
+            visorCrosshairOption(opt::vr_flat_xhair_snap),
+            visorCrosshairOption(opt::vr_flat_xhair_smooth),
+            visorCrosshairOption(opt::vr_flat_xhair_kick),
+            visorCrosshairOption(opt::vr_flat_xhair_kick_max),
+            visorCrosshairOption(opt::vr_flat_xhair_kick_smooth),
+            visorCrosshairOption(opt::vr_flat_xhair_reload_alpha),
+            row(opt::vr_flat_holster_menu_xhair_fade),
+        };
+    }
     return {
-        open("Crosshair: Options", pageIndex(pageVrsHudHapticsSound))
-            .help("The crosshair's kind is on Options > HUD, Haptics and Sound."),
+        row(opt::vr_crosshair),
         row(opt::vr_crosshair_depth),
         row(opt::vr_crosshair_size),
         row(opt::vr_crosshair_alpha),
@@ -237,7 +262,7 @@
 [[nodiscard]] za::Vector<Item> pageVisorSettings()
 {
     return {
-        row(opt::vr_flat_visor),
+        flatHudRow(),
         header("Panels"),
         visorScaleRow(1), // (menuopts: dimmed while the HUD is the status bar)
         row(opt::vr_flat_visor_opacity),
@@ -496,10 +521,7 @@
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons()
 {
     return {
-        reloadingRow(cycle("Reloading", vr_reload_mode, reloadChoices())
-                         .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
-                               "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                               "Disabled: no reloading.")),
+        reloadingRow(cycle("Reloading", vr_reload_mode, reloadChoices())),
         row(opt::vr_flat_autoreload).flatOnly(),
         cycle("Two-Handed Aim", vr_2h_mode, {{2.f, "Virtual Stock"}, {1.f, "Basic"}, {0.f, "Off"}})
             .vrOnly()
@@ -508,11 +530,8 @@
         row(opt::vr_weapon_grip_mode).vrOnly(),
         row(opt::vr_magholster).vrOnly(),
         row(opt::vr_flat_aim_mode).flatOnly(),
-        byMode(row(opt::vr_crosshair),
-               cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
-                   .help("Visor: the visor's crosshair, at the place each gun's shot will hit. Classic: Quake's crosshair "
-                         "in the middle of the screen. Off: none.")),
-        row(opt::vr_flat_xhair_static).flatOnly(),
+        byMode(row(opt::vr_crosshair), flatCrosshairRow()),
+        visorCrosshairOption(opt::vr_flat_xhair_static),
     };
 }
 
@@ -537,6 +556,103 @@
             .extend()
             .help("Light in the places no lamp reaches: raise it (and lower Light Contrast) to see the levels without "
                   "the flashlight (0: none)."),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageDesktopWeapons()
+{
+    return {
+        header("Aiming"),
+        row(opt::vr_flat_aim_mode),
+        row(opt::vr_flat_block_ads_reload),
+        row(opt::vr_flat_aim_zoom),
+        row(opt::vr_flat_zoom_centre),
+        row(opt::vr_flat_zoom_visor),
+        row(opt::vr_flat_aim_sens),
+        row(opt::vr_flat_aim_sens_match),
+        row(opt::vr_flat_wall_shot),
+        header("Reloading"),
+        open("Reloading", pageIndex(pageReloading)).flatOnly()
+            .help("Set the shared reload rule and per-weapon overrides."),
+        row(opt::vr_flat_autoreload),
+        row(opt::vr_flat_proc_reload),
+        row(opt::vr_flat_dual_reload),
+        row(opt::vr_flat_unload_volume),
+        row(opt::vr_flat_ssg_break),
+        row(opt::vr_flat_mag_eject),
+        row(opt::vr_flat_revolver_eject),
+        header("Holsters and Wheel"),
+        row(opt::vr_flat_holsters),
+        row(opt::vr_flat_holster_menu_mode),
+        row(opt::vr_flat_holster_menu_timescale),
+        row(opt::vr_flat_holster_menu_blur),
+        row(opt::vr_flat_holster_menu_size),
+        row(opt::vr_flat_holster_menu_levelbar),
+        row(opt::vr_flat_holster_menu_fade_time),
+        row(opt::vr_flat_holster_menu_cursor_speed),
+        row(opt::vr_flat_holster_menu_crt),
+        row(opt::vr_flat_wheel),
+        row(opt::vr_flat_wheel_hold),
+        row(opt::vr_flat_wheel_size),
+        row(opt::vr_flat_holster_drop_ahead),
+        header("Grenades and Swapping"),
+        row(opt::vr_flat_grenade),
+        row(opt::vr_flat_grenade_arm_mode),
+        row(opt::vr_flat_swap_anim),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageDesktopHandling()
+{
+    return {
+        header("Desktop Handling and Shoving"),
+        row(opt::vr_flat_grab_preview),
+        row(opt::vr_flat_grab_hold),
+        row(opt::vr_flat_drag_slowdown),
+        row(opt::vr_flat_overhand_both),
+        row(opt::vr_flat_1h_dagger),
+        row(opt::vr_flat_1h_axe),
+        header("Shoving"),
+        row(opt::vr_flat_shove),
+        row(opt::vr_flat_shove_cooldown),
+        row(opt::vr_flat_shove_push),
+        row(opt::vr_flat_shove_reach),
+        row(opt::vr_flat_shove_damage),
+        row(opt::vr_flat_shove_wind_time),
+        row(opt::vr_flat_shove_push_time),
+        row(opt::vr_flat_shove_hold_time),
+        row(opt::vr_flat_shove_recover_time),
+        row(opt::vr_flat_shove_anim_reach),
+    };
+}
+
+[[nodiscard]] za::Vector<Item> pageDesktopCamera()
+{
+    return {
+        row(opt::vr_flat_tp),
+        open("Third-Person Camera", pageIndex(pageFlatThirdPerson))
+            .help("The over-the-shoulder camera's offsets, shoulder, field of view, walls and aiming."),
+        row(opt::vr_flat_pitch_up),
+        row(opt::vr_flat_pitch_down),
+        row(opt::vr_flat_death_vomit),
+        row(opt::vr_flat_death_vomit_look),
+        header("Desktop Speed Effects"),
+        row(opt::vr_flat_speed_fov),
+        row(opt::vr_flat_speed_fov_max),
+        row(opt::vr_flat_speed_fov_from),
+        row(opt::vr_flat_speed_fov_top),
+        row(opt::vr_flat_slide_fov_bonus),
+        row(opt::vr_flat_mantle_fov_bonus),
+        row(opt::vr_flat_mantle_fov_ease),
+        row(opt::vr_flat_mantle_fov_ease_out),
+        row(opt::vr_flat_speed_fov_ease),
+        row(opt::vr_flat_speed_fov_ease_out),
+        header("Desktop Free Camera"),
+        row(opt::vr_flat_flycam),
+        row(opt::vr_flat_flycam_pause),
+        row(opt::vr_flat_flycam_speed),
+        row(opt::vr_flat_flycam_accel),
+        row(opt::vr_flat_flycam_fast),
     };
 }
 
@@ -568,7 +684,7 @@
         row(opt::vr_crouch_speed_scale),
         row(opt::vr_slope_walk),
         header("Sliding and Wall Jumps"),
-        row(opt::vr_slide),
+        byMode(row(opt::vr_slide), row(opt::vr_flat_slide), "Slide"),
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
         row(opt::vr_stick_up),
@@ -590,86 +706,9 @@
         classic("OPT_ALWAYSMLOOK").flatOnly().help("The mouse looks around (off: it moves you forward and back)."),
         classic("OPT_LOOKSTRAFE").flatOnly().help("With the mouse look key held, the mouse steps sideways."),
         classic("OPT_LOOKSPRING").flatOnly().help("The view springs back to level when you let go of the mouse look key."),
-        row(opt::vr_flat_aim_mode),
-        row(opt::vr_flat_block_ads_reload),
-        row(opt::vr_flat_lighter_pitch),
-        row(opt::vr_flat_lighter_yaw),
-        row(opt::vr_flat_lighter_roll),
-        row(opt::vr_flat_aim_zoom),
-        row(opt::vr_flat_zoom_centre),
-        row(opt::vr_flat_zoom_visor),
-        row(opt::vr_flat_aim_sens),
-        row(opt::vr_flat_aim_sens_match),
-        row(opt::vr_flat_wall_shot),
-        header("Desktop Crosshair"),
-        row(opt::vr_flat_xhair),
-        row(opt::vr_flat_xhair_style),
-        row(opt::vr_flat_xhair_size),
-        row(opt::vr_flat_xhair_thickness),
-        row(opt::vr_flat_xhair_gap),
-        row(opt::vr_flat_xhair_opacity),
-        row(opt::vr_flat_xhair_outline),
-        row(opt::vr_flat_xhair_glow),
-        row(opt::vr_flat_xhair_static),
-        row(opt::vr_flat_xhair_snap),
-        row(opt::vr_flat_xhair_smooth),
-        row(opt::vr_flat_xhair_kick),
-        row(opt::vr_flat_xhair_kick_max),
-        row(opt::vr_flat_xhair_kick_smooth),
-        row(opt::vr_flat_xhair_reload_alpha),
-        header("Desktop Reloading and Holsters"),
-        flatReloadingRow().flatOnly(),
-        row(opt::vr_flat_autoreload),
-        row(opt::vr_flat_proc_reload),
-        row(opt::vr_flat_dual_reload),
-        row(opt::vr_flat_holsters),
-        row(opt::vr_flat_holster_menu_mode),
-        row(opt::vr_flat_holster_menu_timescale),
-        row(opt::vr_flat_holster_menu_blur),
-        row(opt::vr_flat_holster_menu_xhair_fade),
-        row(opt::vr_flat_holster_menu_size),
-        row(opt::vr_flat_holster_menu_levelbar),
-        row(opt::vr_flat_holster_menu_fade_time),
-        row(opt::vr_flat_holster_menu_cursor_speed),
-        row(opt::vr_flat_holster_menu_crt),
-        row(opt::vr_flat_wheel),
-        row(opt::vr_flat_wheel_hold),
-        row(opt::vr_flat_wheel_size),
-        row(opt::vr_flat_holster_drop_ahead),
-        row(opt::vr_flat_unload_volume),
-        row(opt::vr_flat_ssg_break),
-        row(opt::vr_flat_mag_eject),
-        row(opt::vr_flat_revolver_eject),
-        row(opt::vr_flat_grenade),
-        row(opt::vr_flat_grenade_arm_mode),
-        row(opt::vr_flat_swap_anim),
-        header("Desktop Handling and Shoving"),
-        row(opt::vr_flat_grab_preview),
-        row(opt::vr_flat_grab_hold),
-        row(opt::vr_flat_drag_slowdown),
-        row(opt::vr_flat_overhand_both),
-        row(opt::vr_flat_1h_dagger),
-        row(opt::vr_flat_1h_axe),
-        row(opt::vr_flat_shove),
-        row(opt::vr_flat_shove_cooldown),
-        row(opt::vr_flat_shove_push),
-        row(opt::vr_flat_shove_reach),
-        row(opt::vr_flat_shove_damage),
-        row(opt::vr_flat_shove_wind_time),
-        row(opt::vr_flat_shove_push_time),
-        row(opt::vr_flat_shove_hold_time),
-        row(opt::vr_flat_shove_recover_time),
-        row(opt::vr_flat_shove_anim_reach),
-        header("Desktop View"),
-        row(opt::vr_flat_hud),
-        row(opt::vr_flat_visor),
-        open("Visor HUD Look", pageIndex(pageVisorSettings)).help("The visor HUD's panels, mounts, glass, depth and effects."),
+        header("Desktop Movement"),
         row(opt::vr_flat_crouch_fire),
         row(opt::vr_flat_crouch_swim),
-        row(opt::vr_flat_pitch_up),
-        row(opt::vr_flat_pitch_down),
-        row(opt::vr_flat_death_vomit),
-        row(opt::vr_flat_death_vomit_look),
         row(opt::vr_flat_body_height),
         header("Desktop Climbing"),
         row(opt::vr_flat_mantle),
@@ -682,30 +721,9 @@
         row(opt::vr_flat_mantle_fp),
         row(opt::vr_flat_ladder),
         row(opt::vr_flat_rope),
-        row(opt::vr_flat_slide),
-        row(opt::vr_flat_tp),
-        open("Third-Person Camera", pageIndex(pageFlatThirdPerson))
-            .help("The over-the-shoulder camera's offsets, shoulder, field of view, walls and aiming."),
-        header("Desktop Speed Effects"),
-        row(opt::vr_flat_speed_fov),
-        row(opt::vr_flat_speed_fov_max),
-        row(opt::vr_flat_speed_fov_from),
-        row(opt::vr_flat_speed_fov_top),
-        row(opt::vr_flat_slide_fov_bonus),
-        row(opt::vr_flat_mantle_fov_bonus),
-        row(opt::vr_flat_mantle_fov_ease),
-        row(opt::vr_flat_mantle_fov_ease_out),
-        row(opt::vr_flat_speed_fov_ease),
-        row(opt::vr_flat_speed_fov_ease_out),
         row(opt::vr_flat_lean),
         row(opt::vr_flat_lean_toggle),
         row(opt::vr_flat_lean_mouse),
-        header("Desktop Free Camera"),
-        row(opt::vr_flat_flycam),
-        row(opt::vr_flat_flycam_pause),
-        row(opt::vr_flat_flycam_speed),
-        row(opt::vr_flat_flycam_accel),
-        row(opt::vr_flat_flycam_fast),
         header("Close Quarters"),
         row(opt::vr_closequarters),
         row(opt::vr_closequarters_live),
@@ -1062,6 +1080,7 @@ void resetHandMoves()
     return {
         row(opt::vr_2h_mode),
         row(opt::vr_dominant_eye),
+        row(opt::vr_weapon_load_grace).vrOnly(),
         row(opt::vr_2h_handoff),
         row(opt::vr_2h_grip_sound),
         row(opt::vr_2h_angle_threshold),
@@ -1115,10 +1134,11 @@ void resetHandMoves()
 {
     return {
         row(opt::vr_body_interactions),
-        row(opt::vr_disablehaptics),
-        row(opt::vr_haptics_strength),
+        row(opt::vr_disablehaptics).bothModes(),
+        vibrationStrengthRow(),
         header("Weapons and Holsters"),
-        reloadingRow(row(opt::vr_reload_mode)),
+        open("Reloading", pageIndex(pageReloading))
+            .help("Set the shared reload rule, per-weapon overrides and loading points."),
         open("Holster Zones", pageIndex(pageHolsterZones))
             .help("Where a hand (and the gun it holds) is at a holster or a pouch: a box at each, as drawn, their sizes and "
                   "places, and a wireframe of them."),
@@ -1410,8 +1430,7 @@ void resetHandMoves()
         row(opt::vr_revolver_close_push),
         row(opt::vr_revolver_close_button),
         header("Load Point"),
-        toggle("Show Load Points", "vr_reload_show_ports")
-            .help("Draws each held gun's load point (yellow) and its radius (green), to tune the offsets live."),
+        row(opt::vr_reload_show_ports),
         row(opt::vr_reload_port_revolver_x),
         row(opt::vr_reload_port_revolver_y),
         row(opt::vr_reload_port_revolver_z),
@@ -1466,8 +1485,7 @@ void resetHandMoves()
         header("Barrels"),
         row(opt::vr_ad_widowmaker_motor),
         header("Load Point"),
-        toggle("Show Load Points", "vr_reload_show_ports")
-            .help("Draws each held gun's load point (yellow) and its radius (green), to tune the offsets live."),
+        row(opt::vr_reload_show_ports),
         row(opt::vr_reload_port_widow_x),
         row(opt::vr_reload_port_widow_y),
         row(opt::vr_reload_port_widow_z),
@@ -1480,9 +1498,7 @@ void resetHandMoves()
 {
     return {
         header("Load Point"),
-        toggle("Show Load Points", "vr_reload_show_ports")
-            .help("Draws each held gun's load point (yellow) and its radius (green), a held magazine's reference point and "
-                  "radius (orange), and an attached magazine's box (blue), to tune the offsets live."),
+        row(opt::vr_reload_show_ports),
         row(opt::vr_reload_port_adplasma_x),
         row(opt::vr_reload_port_adplasma_y),
         row(opt::vr_reload_port_adplasma_z),
@@ -1512,8 +1528,7 @@ void resetHandMoves()
                   "every round sits the same way, in the fist's grip channel, turned by Round In Hand above."),
         row(opt::vr_prox_scale),
         row(opt::vr_nail_scale),
-        toggle("Show Load Points", "vr_reload_show_ports")
-            .help("Draws each held gun's load point (yellow) and its radius (green), to tune the offsets live."),
+        row(opt::vr_reload_show_ports),
         header("Grenade Launcher"),
         row(opt::vr_reload_port_gl_x),
         row(opt::vr_reload_port_gl_y),
@@ -1584,17 +1599,8 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageReloading()
 {
     return {
-        reloadingRow(
-            cycle("Reloading",
-                  "vr_reload_mode",
-                  {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Holsters (Hips)"}, {3.f, "Immersive"}})
-                .help("Off: the guns fire from your ammo, no magazines. Holsters: a gun held at a holster (any, or the hips') "
-                      "reloads. Immersive: guns are loaded by hand from the ammo pouch on the front of your belt (it gives "
-                      "what the gun in your other hand takes): the shotgun a shell at a time into the port under it; the "
-                      "nailgun, the super nailgun and the thunderbolt a magazine into its well (out by B/Y, a hard pull, or "
-                      "bumped out by the next); the grenade, proximity and rocket launchers a round at a time butt first into "
-                      "the muzzle; the other guns reload at the hip holsters for now. A gun brought to the pouch by its port "
-                      "or well reloads there too (Reloading at the Pouch: two guns, no free hand).")),
+        reloadingRow(cycle("Reloading", vr_reload_mode,
+                           {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Simple (Hips)"}, {3.f, "Immersive"}})),
         open("Per-Weapon Reload Overrides", pageIndex(pageReloadOverrides))
             .help("A reloading mode of its own for each gun (or Use Global): the shotgun loaded by hand while the nailguns reload at the hips, say."),
         header("Weapons"),
@@ -1666,6 +1672,8 @@ void resetHandMoves()
         row(opt::vr_ammo_pouch_roll),
         row(opt::vr_ammo_pouch_scale),
         row(opt::vr_ammo_pouch_counter),
+        row(opt::vr_ammo_pouch_shells_max),
+        row(opt::vr_ammo_pouch_mags_max),
         row(opt::vr_ammo_screen_text_white),
         row(opt::vr_ammo_pouch_leg_follow),
         // (Options had these until the author's note of 2026-10-22: "too fine-grained" for the basic settings.)
@@ -1748,6 +1756,8 @@ void resetHandMoves()
         info(gfxpresets::menuStateLine),
         open("Presets", pageIndex(pageGraphicsPresets))
             .help("Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on Options."),
+        open("Display and Scaling", pageIndex(pageDisplayDetails)),
+        open("Ambient Effects", pageIndex(pageAmbientDetails)),
         header("Image"),
         row(opt::vid_fsaa).unavailableBecause(msaaRowsOff()), // (dlssopts: TAA or DLSS in its place)
         row(opt::vid_fsaamode).unavailableBecause(msaaRowsOff()),
@@ -1757,12 +1767,16 @@ void resetHandMoves()
         row(opt::vr_relit_maps),
         open("Relighting", pageIndex(pageGraphicsRelighting))
             .help("Relight the map you are in, with brighter or dimmer lamps, glowing panels, lava, bounced light and ambient occlusion, and see it at once."),
-        row(opt::vr_gamma),
-        row(opt::vr_contrast),
+        brightnessRow(),
+        contrastRow(),
         // (grassmenu, his words 2026-12-04: "Move 'Grass wind', 'Interactive grass', 'grass density', and 'grass distance'
         // to advanced settings": here, with Grass Height and the Grass row itself, Options > Display and Graphics')
         header("Grass"),
         grassRow(),
+        cycle("Grass Shadows", vr_grass_shadows, {{0.f, "Off"}, {1.f, "Flashlight"}, {2.f, "All Lights"}})
+            .help("The grass near a light casts its shadow onto the floor, other blades and monsters. Flashlight: your "
+                  "flashlight's only. All Lights (experimental): rockets, explosions and every other light that casts "
+                  "shadows too, the few nearest you. Costs GPU: an extra pass of the grass for each light."),
     };
     for (Item& it : grassDetailRows())
     {
@@ -1858,6 +1872,8 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageGraphicsSurfaces()
 {
     return {
+        row(opt::vr_pbr),
+        row(opt::vr_pbr_strength),
         row(opt::vr_specular),
         row(opt::vr_specular_aa),
         header("Bumps"),
@@ -2334,20 +2350,21 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 [[nodiscard]] za::Vector<Item> pageGraphicsPost()
 {
     return {
-        row(opt::vr_bloom),
+        bloomRow(),
         row(opt::vr_bloom_threshold),
         row(opt::vr_bloom_radius),
         row(opt::vr_bloom_white),
         row(opt::vr_bloom_color),
         row(opt::vr_bloom_adapt),
         header("Tone and Colour"),
-        row(opt::vr_tonemap),
+        toneMappingRow(),
         row(opt::vr_exposure),
         row(opt::vr_grade),
         row(opt::vr_grade_strength),
         row(opt::vr_dither),
+        byMode(row(opt::vr_taa), row(opt::vr_flat_taa).unavailableBecause(flatTaaOff()), "Temporal Antialiasing (TAA)"),
+        row(opt::vr_taa_sharpen).bothModes().unavailableBecause(vrActive() ? nullptr : flatTaaOff()),
         header("Flat Screen"),
-        row(opt::vr_flat_bloom),
         row(opt::vr_flat_grade),
         row(opt::vr_flat_grade_exposure),
         row(opt::vr_flat_grade_contrast),
@@ -2356,7 +2373,6 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         row(opt::vr_flat_grade_saturation),
         row(opt::vr_flat_vignette),
         row(opt::vr_flat_vignette_size),
-        row(opt::vr_flat_taa).unavailableBecause(flatTaaOff()),
     };
 }
 
@@ -2412,7 +2428,7 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
         classic("OPT_WATERWARP").bothModes().help("The view warps under water."),
         classic("OPT_FLASHALPHA").bothModes().help("How strongly pickups, damage and powerups tint the screen (0: never)."),
         classic("OPT_SOFTEMU_MDL").bothModes().help("8-bit Mode only: models' vertices snapped and wobbling like the software renderer's."),
-        classic("OPT_FSAA_MODE")
+        classic("OPT_FSAA_MODE", "Anti-aliasing Shading")
             .bothModes()
             .help("How Antialiasing smooths edges: plain multisampling, or also the edges of see-through textures.")
             .unavailableBecause(msaaRowsOff()),

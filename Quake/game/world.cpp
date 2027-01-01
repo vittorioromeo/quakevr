@@ -10,6 +10,7 @@
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_arena.h"
+#include "vr_coop_rules.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_mg.h"
@@ -463,6 +464,7 @@ void StartFrame ()
 	// QVR: armed humanoid replacements' loadouts, once a player is in (vr_armedrepl.qc)
 	qc::VR_AGR_Frame ();
 	// QVR: Survival Arena: the players down to their fists, once its clients are in (vr_arena.qc)
+	cooprules::deathFrame ();
 	qc::VR_ARENA_Frame ();
 	// QVR: settled gibs, heads and limbs past Most Settled Gore, the farthest first (vr_dmloose.qc, qtune)
 	qc::VR_GoreTrim_Frame ();

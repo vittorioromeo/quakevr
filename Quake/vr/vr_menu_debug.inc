@@ -238,7 +238,7 @@ za::Vector<Item> pageDebugViews()
                   "pouch from where you stand now, leant, the hips turned and walked: each stays as far off your head "
                   "(passes: within 1 unit); the console shows each check."),
         toggle("Gear Upright Under Water", vr_gear_swim_upright)
-            .help("vr_gear_swim_upright (also on Holster Calibration), for A/B: swimming, the holsters and pouches stay on "
+            .help("vr_gear_swim_upright (also on Holster Offsets), for A/B: swimming, the holsters and pouches stay on "
                   "your real upright belt (on) or ride the tilted drawn body (off, as before). Knobs: Debug > Tunables, "
                   "\"Swim Gear\"."),
         command("Print Swim Gear", "vr_gear_swim_report")
@@ -769,17 +769,17 @@ za::Vector<Item> pageDebugAmbient()
 {
     return {
         open("Light Shafts", pageIndex(pageDebugAmbShafts))
-            .help("Light shafts and glows (Options > Display and Graphics > Light Shafts): stats, go to one, tests."),
+            .help("Light shafts and glows from Advanced Settings > Graphics > Ambient Effects. Stats, locations and tests."),
         open("Dust Motes", pageIndex(pageDebugAmbMotes))
-            .help("Dust motes and ash (Options > Display and Graphics > Dust Motes): stats, go to some, tests."),
+            .help("Dust motes and ash from Advanced Settings > Graphics > Ambient Effects. Stats, locations and tests."),
         open("Cobwebs and Flies", pageIndex(pageDebugWebs))
-            .help("Cobwebs and flies (Options > Display and Graphics > Ambient): counts and cost, show them, go to a "
+            .help("Cobwebs and flies (Advanced Settings > Graphics > Ambient Effects). Counts and cost, show them, go to a "
                   "web, tear or burn one, a corpse for flies, their tests."),
         open("Moss", pageIndex(pageDebugMoss))
-            .help("Hanging moss and roots (Options > Display and Graphics > Ambient): info, go to it, the texture you "
+            .help("Hanging moss and roots (Advanced Settings > Graphics > Ambient Effects). Info, go to it, the texture you "
                   "aim at marked, burn, bench and test."),
         open("Embers, Steam and Drips", pageIndex(pageDebugAmbientFx))
-            .help("Embers, steam and drips (Options > Display and Graphics > Ambient): their sources on this map, the "
+            .help("Embers, steam and drips (Advanced Settings > Graphics > Ambient Effects). Their sources on this map, the "
                   "last frame's work, go to one, the test."),
     };
 }

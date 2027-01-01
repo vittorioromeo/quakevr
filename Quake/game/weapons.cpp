@@ -3617,11 +3617,14 @@ void GrenadeTouch ()
 }
 
 // weapons.qc:3260
-Ent VR_FireGrenadeMissile (float xHand)
+Ent VR_FireGrenadeMissile (float xHand, float wid)
 {
 	QCPP_FN (VR_FireGrenadeMissile);
 	const Ent self = game::self ();
-	glm::vec3 v1;
+	// Armed enemies predict the original 600 forward, 200 up arc (VR_AG_ArcBurst).
+	// The AD soldier's launcher keeps its original speed even in a player's hands.
+	const float speed = self->ishuman && wid == WID_GRENADE_LAUNCHER ? 690.0f : 600.0f;
+	const bool tracked = (static_cast<int> (self->vrbits0) & static_cast<int> (qk::QVR_VRBITS0_HANDSTRACKED)) != 0;
 	int missile = bi::spawn ().ofs ();
 	Ent (missile).set (&qfields::owner, G->self);
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
@@ -3629,32 +3632,22 @@ Ent VR_FireGrenadeMissile (float xHand)
 	Ent (missile).set (&qfields::classname, QS ("grenade"));
 	glm::vec3 v0 = qc::VRGetWeaponFireRot (self, xHand);
 	bi::makevectors (v0);
-	if (!((!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)) != 0.0f))
+	glm::vec3 velocity = G->v_forward * speed;
+	if (!tracked)
 	{
 		if (v0.x != 0.0f)
-		{
-			v1 = G->v_forward * 600.0f;
-			v1 = v1 + ((qc::crandom () * G->v_right) * 10.0f);
-			Ent (missile).set (&qfields::velocity, v1 + ((qc::crandom () * G->v_up) * 10.0f));
-		}
+			velocity += G->v_up * 200.0f;
 		else
-		{
-			Ent (missile).set (&qfields::velocity, G->v_forward * 600.0f);
-		}
-		QSETV (OFS_RETURN, qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_LOBBED));
-		Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
+			velocity.z = 200.0f;
 	}
-	else if (v0.x != 0.0f)
+	if (v0.x != 0.0f)
 	{
-		v1 = (G->v_forward * 600.0f) + (G->v_up * 200.0f);
-		v1 = v1 + ((qc::crandom () * G->v_right) * 10.0f);
-		Ent (missile).set (&qfields::velocity, v1 + ((qc::crandom () * G->v_up) * 10.0f));
+		velocity += (qc::crandom () * G->v_right) * 10.0f;
+		velocity += (qc::crandom () * G->v_up) * 10.0f;
 	}
-	else
-	{
-		Ent (missile).set (&qfields::velocity, G->v_forward * 600.0f);
-		QSETF (missile, fld::velocity_z, 199303, 200.0f);
-	}
+	if (tracked)
+		velocity += qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_LOBBED);
+	Ent (missile).set (&qfields::velocity, velocity);
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	Ent (missile).set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
@@ -3688,7 +3681,7 @@ void W_FireGrenade (float xHand)
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 199363, -2.0f);
-	qc::VR_FireGrenadeMissile (xHand);
+	qc::VR_FireGrenadeMissile (xHand, WID_GRENADE_LAUNCHER);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 	game::muzzleShot (self, xHand, 2);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 1.0f);

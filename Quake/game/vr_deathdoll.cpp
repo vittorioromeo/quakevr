@@ -122,7 +122,8 @@ void VR_DeathDoll_Anim (Ent self)
 float VR_DeathDoll_Make (Ent p)
 {
 	QCPP_FN (VR_DeathDoll_Make);
-	if (bi::clientpref (p, qvr::vr_death_view) < 1.0f || E (p)->health < -40.0f)
+	const bool down = p->vr_downed_at != 0.0f;
+	if (!down && (bi::clientpref (p, qvr::vr_death_view) < 1.0f || E (p)->health < -40.0f))
 	{
 		return 0.0f;
 	}
@@ -161,7 +162,7 @@ float VR_DeathDoll_Make (Ent p)
 	Ent (b).set (&qfields::vr_pp_mask, E (p)->vr_pp_mask);
 	float first = 41.0f;
 	float last = 49.0f;
-	if (E (p)->weapon != WID_AXE)
+	if (!down && E (p)->weapon != WID_AXE)
 	{
 		float i = qbi::floor (qbi::random () * 5.0f);
 		if (i < 1.0f)
@@ -200,9 +201,18 @@ float VR_DeathDoll_Make (Ent p)
 		Ent (b).set (&qfields::think, game::Fn (fnum::SUB_Null));
 		Ent (b).set (&qfields::nextthink, 0.0f);
 	}
-	// (a corpse lying still: the engine's ragdoll at once, gibbed by enough damage)
-	qc::VR_Corpse_Arm (Ent (b));
-	Ent (b).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
+	if (down)
+	{
+		// A temporary physical body, never a damageable corpse or a source of gibs.
+		Ent (b).set (&qfields::vr_downed_at, p->vr_downed_at);
+		Ent (b).set (&qfields::takedamage, qk::DAMAGE_NO);
+		Ent (b).set (&qfields::solid, qk::SOLID_NOT);
+	}
+	else
+	{
+		qc::VR_Corpse_Arm (Ent (b));
+		Ent (b).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
+	}
 	bi::setorigin (Ent (b), E (b)->origin);
 	p.set (&qfields::vr_deathdoll_body, Ent (b));
 	bi::dprint (bi::sprintf (QS ("deathdoll: %s's body made, moving %v\n"), E (p)->netname.bits (), E (b)->velocity));

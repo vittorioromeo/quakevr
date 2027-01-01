@@ -7,6 +7,219 @@ vr_start_in|0|Options|Start Game In|Options > Start Game In
 |0|Options|Reset This Page|Options > Reset This Page
 @page|1|Advanced Settings||Advanced Settings
 |1|Advanced Settings|Run VR Calibration Again|Advanced Settings > Run VR Calibration Again
+@page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
+|0|Options - Keyboard, Mouse and Controller|Key Setup|Options > Keyboard, Mouse and Controller > Key Setup
+cl_alwaysrun|0|Options - Keyboard, Mouse and Controller|Default Speed|Options > Keyboard, Mouse and Controller > Default Speed
+vr_sprint_toggle|0|Options - Keyboard, Mouse and Controller|Speed Button|Options > Keyboard, Mouse and Controller > Speed Button
+vr_flat_slide|0|Options - Keyboard, Mouse and Controller|Slide|Options > Keyboard, Mouse and Controller > Slide
+sensitivity|0|Options - Keyboard, Mouse and Controller|Mouse Speed|Options > Keyboard, Mouse and Controller > Mouse Speed
+m_pitch|0|Options - Keyboard, Mouse and Controller|Invert Mouse|Options > Keyboard, Mouse and Controller > Invert Mouse
+|0|Options - Keyboard, Mouse and Controller|Controller|Options > Keyboard, Mouse and Controller > Controller
+|0|Options - Keyboard, Mouse and Controller|Controller Bindings|Options > Keyboard, Mouse and Controller > Controller Bindings
+|0|Options - Keyboard, Mouse and Controller|Reset This Page|Options > Keyboard, Mouse and Controller > Reset This Page
+@page|0|Options - Locomotion and Controls||Options > Locomotion and Controls
+vr_menu_move_towards|0|Options - Locomotion and Controls|Move Towards|Options > Locomotion and Controls > Move Towards
+cl_alwaysrun|0|Options - Locomotion and Controls|Default Speed|Options > Locomotion and Controls > Default Speed
+vr_sprint_toggle|0|Options - Locomotion and Controls|Speed Button|Options > Locomotion and Controls > Speed Button
+vr_move_doubletap|0|Options - Locomotion and Controls|Double-Tap Run / Walk|Options > Locomotion and Controls > Double-Tap Run / Walk
+vr_deadzone|0|Options - Locomotion and Controls|Stick Deadzone|Options > Locomotion and Controls > Stick Deadzone
+vr_slide|0|Options - Locomotion and Controls|Slide|Options > Locomotion and Controls > Slide
+vr_armrun|0|Options - Locomotion and Controls|Arm-Swing Sprint|Options > Locomotion and Controls > Arm-Swing Sprint
+vr_stick_swap|0|Options - Locomotion and Controls|Swap Stick Functions|Options > Locomotion and Controls > Swap Stick Functions
+vr_button_swap|0|Options - Locomotion and Controls|Swap Face Buttons|Options > Locomotion and Controls > Swap Face Buttons
+vr_swim|0|Options - Locomotion and Controls|Swimming|Options > Locomotion and Controls > Swimming
+vr_handedness|0|Options - Locomotion and Controls|Handedness|Options > Locomotion and Controls > Handedness
+vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomotion and Controls > Menu Button
+vr_stick_up|0|Options - Locomotion and Controls|Turning Stick Up|Options > Locomotion and Controls > Turning Stick Up
+vr_crouch_button|0|Options - Locomotion and Controls|Crouch Button|Options > Locomotion and Controls > Crouch Button
+|0|Options - Locomotion and Controls|Controller Bindings|Options > Locomotion and Controls > Controller Bindings
+|0|Options - Locomotion and Controls|Reset This Page|Options > Locomotion and Controls > Reset This Page
+@page|0|Options - Comfort, Teleport and Turning||Options > Comfort, Teleport and Turning
+vr_comfort_preset|0|Options - Comfort, Teleport and Turning|Comfort|Options > Comfort, Teleport and Turning > Comfort
+vr_comfort_vignette|0|Options - Comfort, Teleport and Turning|Vignette|Options > Comfort, Teleport and Turning > Vignette
+vr_comfort_vignette_strength|0|Options - Comfort, Teleport and Turning|Vignette Strength|Options > Comfort, Teleport and Turning > Vignette Strength
+vr_comfort_teleport_fade|0|Options - Comfort, Teleport and Turning|Fade on Scripted Teleports|Options > Comfort, Teleport and Turning > Fade on Scripted Teleports
+vr_lightstyle_comfort|0|Options - Comfort, Teleport and Turning|Soften Flickering Lights|Options > Comfort, Teleport and Turning > Soften Flickering Lights
+vr_death_view|0|Options - Comfort, Teleport and Turning|Death View|Options > Comfort, Teleport and Turning > Death View
+vr_teleport_enabled|0|Options - Comfort, Teleport and Turning|Teleport|Options > Comfort, Teleport and Turning > Teleport
+vr_teleport_range|0|Options - Comfort, Teleport and Turning|Teleport Range|Options > Comfort, Teleport and Turning > Teleport Range
+vr_menu_turning|0|Options - Comfort, Teleport and Turning|Turning Mode|Options > Comfort, Teleport and Turning > Turning Mode
+vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Comfort, Teleport and Turning > Turn Speed
+|0|Options - Comfort, Teleport and Turning|Reset This Page|Options > Comfort, Teleport and Turning > Reset This Page
+@page|0|Options - Display and Graphics||Options > Display and Graphics
+gamma|0|Options - Display and Graphics|Brightness (Gamma)|Options > Display and Graphics > Brightness (Gamma)
+contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
+|0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
+vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
+host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
+fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
+vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
+vr_flat_hdr|0|Options - Display and Graphics|HDR Output|Options > Display and Graphics > HDR Output
+vr_flat_tp|0|Options - Display and Graphics|Third-Person Camera|Options > Display and Graphics > Third-Person Camera
+cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
+v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
+vr_flat_speed_fov|0|Options - Display and Graphics|Speed FOV|Options > Display and Graphics > Speed FOV
+vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
+vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
+r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
+vr_comfort_teleport_fade|0|Options - Display and Graphics|Fade on Scripted Teleports|Options > Display and Graphics > Fade on Scripted Teleports
+vr_lightstyle_comfort|0|Options - Display and Graphics|Soften Flickering Lights|Options > Display and Graphics > Soften Flickering Lights
+vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
+vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
+vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
+vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
+vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
+vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
+vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
+vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
+vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
+vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
+vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
+vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
+vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
+vr_rain|0|Options - Display and Graphics|Weather Effects|Options > Display and Graphics > Weather Effects
+vr_storm_flashes|0|Options - Display and Graphics|Lightning Flashes|Options > Display and Graphics > Lightning Flashes
+|0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
+@page|0|Graphics Presets||Options > Graphics Presets
+|0|Graphics Presets|Off (Quake)|Options > Graphics Presets > Off (Quake)
+|0|Graphics Presets|Low|Options > Graphics Presets > Low
+|0|Graphics Presets|Medium|Options > Graphics Presets > Medium
+|0|Graphics Presets|High (as shipped)|Options > Graphics Presets > High (as shipped)
+|0|Graphics Presets|Ultra|Options > Graphics Presets > Ultra
+|0|Graphics Presets|Standalone|Options > Graphics Presets > Standalone
+|0|Graphics Presets|Standalone: Quest 3 90 Hz|Options > Graphics Presets > Standalone: Quest 3 90 Hz
+|0|Graphics Presets|Standalone: Quest 3 120 Hz|Options > Graphics Presets > Standalone: Quest 3 120 Hz
+|0|Graphics Presets|Standalone: Quest 2 / Pro 72 Hz|Options > Graphics Presets > Standalone: Quest 2 / Pro 72 Hz
+|0|Graphics Presets|My Settings|Options > Graphics Presets > My Settings
+|0|Graphics Presets|Save as My Settings|Options > Graphics Presets > Save as My Settings
+@page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
+vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
+vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
+vr_menu_scale|0|Options - HUD, Haptics and Sound|Menu Scale|Options > HUD, Haptics and Sound > Menu Scale
+vr_tips|0|Options - HUD, Haptics and Sound|Tips|Options > HUD, Haptics and Sound > Tips
+vr_blood_hit|0|Options - HUD, Haptics and Sound|Hit Blood Vignette|Options > HUD, Haptics and Sound > Hit Blood Vignette
+vr_blood_health|0|Options - HUD, Haptics and Sound|Low Health Blood Vignette|Options > HUD, Haptics and Sound > Low Health Blood Vignette
+vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
+vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
+vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Colour|Options > HUD, Haptics and Sound > Player Effects Colour
+scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
+|0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
+scr_clock|0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
+scr_showfps|0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
+language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and Sound > Language
+vr_disablehaptics|0|Options - HUD, Haptics and Sound|Event Vibration|Options > HUD, Haptics and Sound > Event Vibration
+vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
+volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
+bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
+snd_muteonfocusloss|0|Options - HUD, Haptics and Sound|Mute Sound When Not Focused|Options > HUD, Haptics and Sound > Mute Sound When Not Focused
+vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
+|0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
+@page|0|Options - Gameplay||Options > Gameplay
+vr_agrunt_repl|0|Options - Gameplay|Replace All Humanoids|Options > Gameplay > Replace All Humanoids
+vr_enemy_drops|0|Options - Gameplay|Enemy Weapon Drops|Options > Gameplay > Enemy Weapon Drops
+vr_enemy_shove|0|Options - Gameplay|Enemy Shoves|Options > Gameplay > Enemy Shoves
+vr_knockdown|0|Options - Gameplay|Knockdowns|Options > Gameplay > Knockdowns
+vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
+vr_parry|0|Options - Gameplay|Parry|Options > Gameplay > Parry
+vr_bash|0|Options - Gameplay|Bash|Options > Gameplay > Bash
+vr_parry_stamina|0|Options - Gameplay|Parry Stamina|Options > Gameplay > Parry Stamina
+vr_gore|0|Options - Gameplay|Gore|Options > Gameplay > Gore
+vr_fresh_map_seeds|0|Options - Gameplay|New Each Time|Options > Gameplay > New Each Time
+|0|Options - Gameplay|Reset This Page|Options > Gameplay > Reset This Page
+@page|0|Gameplay Presets||Options > Gameplay Presets
+|0|Gameplay Presets|Classic|Options > Gameplay Presets > Classic
+|0|Gameplay Presets|Light|Options > Gameplay Presets > Light
+|0|Gameplay Presets|Unleashed (as shipped)|Options > Gameplay Presets > Unleashed (as shipped)
+|0|Gameplay Presets|My Settings|Options > Gameplay Presets > My Settings
+|0|Gameplay Presets|Save as My Settings|Options > Gameplay Presets > Save as My Settings
+@page|0|Options - Weapons and Bullet Time||Options > Weapons and Bullet Time
+vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
+vr_dominant_eye|0|Options - Weapons and Bullet Time|Dominant Eye|Options > Weapons and Bullet Time > Dominant Eye
+vr_flat_aim_mode|0|Options - Weapons and Bullet Time|Right Click Ironsight|Options > Weapons and Bullet Time > Right Click Ironsight
+vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
+vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
+vr_flat_autoreload|0|Options - Weapons and Bullet Time|Auto Reload|Options > Weapons and Bullet Time > Auto Reload
+vr_flat_wheel|0|Options - Weapons and Bullet Time|Weapon Wheel|Options > Weapons and Bullet Time > Weapon Wheel
+vr_bullettime_enabled|0|Options - Weapons and Bullet Time|Bullet Time|Options > Weapons and Bullet Time > Bullet Time
+|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
+|0|Options - Weapons and Bullet Time|Reset This Page|Options > Weapons and Bullet Time > Reset This Page
+@page|0|Options - Item Collection||Options > Item Collection
+vr_menu_pickup_mode|0|Options - Item Collection|Item Pickup Mode|Options > Item Collection > Item Pickup Mode
+vr_carry_autocollect|0|Options - Item Collection|Backpacks Too|Options > Item Collection > Backpacks Too
+|0|Options - Item Collection|Reset This Page|Options > Item Collection > Reset This Page
+@page|0|Options - Body and Flashlight||Options > Body and Flashlight
+vr_body_mode|0|Options - Body and Flashlight|Body Type|Options > Body and Flashlight > Body Type
+vr_gadget_arm|0|Options - Body and Flashlight|Wrist Gadget Arm|Options > Body and Flashlight > Wrist Gadget Arm
+vr_lean_detect|0|Options - Body and Flashlight|Leaning Detection|Options > Body and Flashlight > Leaning Detection
+|0|Options - Body and Flashlight|Reset Position|Options > Body and Flashlight > Reset Position
+vr_flashlight|0|Options - Body and Flashlight|Flashlight|Options > Body and Flashlight > Flashlight
+vr_lighter|0|Options - Body and Flashlight|Belt Lighter|Options > Body and Flashlight > Belt Lighter
+vr_flashlight_side|0|Options - Body and Flashlight|Flashlight Side|Options > Body and Flashlight > Flashlight Side
+|0|Options - Body and Flashlight|Reset This Page|Options > Body and Flashlight > Reset This Page
+@page|0|Saves and Autosaves||Options > Saves and Autosaves
+|0|Saves and Autosaves|Load an Autosave|Options > Saves and Autosaves > Load an Autosave
+sv_autosave|0|Saves and Autosaves|Autosave|Options > Saves and Autosaves > Autosave
+sv_autosave_interval|0|Saves and Autosaves|Single-Player Interval|Options > Saves and Autosaves > Single-Player Interval
+vr_autosave_level_start|0|Saves and Autosaves|As Each Level Starts|Options > Saves and Autosaves > As Each Level Starts
+vr_autosave_slots|0|Saves and Autosaves|Autosaves Kept|Options > Saves and Autosaves > Autosaves Kept
+vr_autosave_safe|0|Saves and Autosaves|Wait Until Safe|Options > Saves and Autosaves > Wait Until Safe
+vr_death_menu|0|Saves and Autosaves|Death Menu|Options > Saves and Autosaves > Death Menu
+sv_autoload|0|Saves and Autosaves|Respawn From|Options > Saves and Autosaves > Respawn From
+|0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
+@page|0|Options - Player Appearance||Options > Player Appearance
+vr_body_build|0|Options - Player Appearance|Body Shape|Options > Player Appearance > Body Shape
+vr_skin_tone|0|Options - Player Appearance|Skin Tone|Options > Player Appearance > Skin Tone
+vr_body_bracers|0|Options - Player Appearance|Bracers|Options > Player Appearance > Bracers
+vr_hand_shape|0|Options - Player Appearance|Hand Shape|Options > Player Appearance > Hand Shape
+vr_voice|0|Options - Player Appearance|Voice|Options > Player Appearance > Voice
+|0|Options - Player Appearance|Hear Voice|Options > Player Appearance > Hear Voice
+vr_player_hue|0|Options - Player Appearance|Player Effects Colour|Options > Player Appearance > Player Effects Colour
+vr_player_clothes_colour|0|Options - Player Appearance|Clothes in Your Colour|Options > Player Appearance > Clothes in Your Colour
+vr_gloves|0|Options - Player Appearance|Gloves|Options > Player Appearance > Gloves
+vr_glove_hue|0|Options - Player Appearance|Glove Colour|Options > Player Appearance > Glove Colour
+vr_glove_thickness|0|Options - Player Appearance|Glove Thickness|Options > Player Appearance > Glove Thickness
+vr_glove_paint|0|Options - Player Appearance|Worn Leather|Options > Player Appearance > Worn Leather
+vr_glove_retro|0|Options - Player Appearance|Quake-Style Leather|Options > Player Appearance > Quake-Style Leather
+vr_glove_relief|0|Options - Player Appearance|Leather Relief|Options > Player Appearance > Leather Relief
+vr_nails|0|Options - Player Appearance|Painted Nails|Options > Player Appearance > Painted Nails
+vr_nail_hue|0|Options - Player Appearance|Nail Colour|Options > Player Appearance > Nail Colour
+vr_nail_gloss|0|Options - Player Appearance|Nail Gloss|Options > Player Appearance > Nail Gloss
+|0|Options - Player Appearance|Randomize|Options > Player Appearance > Randomize
+vr_player_plates|0|Options - Player Appearance|Armour Plates|Options > Player Appearance > Armour Plates
+vr_body_pauldrons|0|Options - Player Appearance|Pauldrons|Options > Player Appearance > Pauldrons
+vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Player Appearance > Pauldron Style
+vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
+vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
+|0|Options - Player Appearance|Hostname|Options > Player Appearance > Hostname
+|0|Options - Player Appearance|Your Name|Options > Player Appearance > Your Name
+|0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
+@page|0|Co-op Settings||Options > Co-op Settings
+vr_menu_coop_preset|0|Co-op Settings|Preset|Options > Co-op Settings > Preset
+vr_mp_friendly_fire|0|Co-op Settings|Friendly Fire|Options > Co-op Settings > Friendly Fire
+vr_mp_death_mode|0|Co-op Settings|Co-op Death|Options > Co-op Settings > Co-op Death
+vr_mp_downed_ragdoll|0|Co-op Settings|Downed Ragdolls|Options > Co-op Settings > Downed Ragdolls
+vr_mp_keep_weapons|0|Co-op Settings|Keep Weapons|Options > Co-op Settings > Keep Weapons
+vr_mp_keep_ammo|0|Co-op Settings|Keep Ammunition|Options > Co-op Settings > Keep Ammunition
+vr_mp_respawn_ammo|0|Co-op Settings|Respawn Ammunition|Options > Co-op Settings > Respawn Ammunition
+vr_mp_respawn_health|0|Co-op Settings|Respawn Health Packs|Options > Co-op Settings > Respawn Health Packs
+vr_mp_respawn_armor|0|Co-op Settings|Respawn Armor|Options > Co-op Settings > Respawn Armor
+vr_mp_share_keys|0|Co-op Settings|Shared Keys|Options > Co-op Settings > Shared Keys
+vr_mp_rejoin_keep|0|Co-op Settings|Keep Inventory on Rejoin|Options > Co-op Settings > Keep Inventory on Rejoin
+|0|Co-op Settings|Reset This Page|Options > Co-op Settings > Reset This Page
+@page|0|Voice Chat||Options > Voice Chat
+vr_voicechat|0|Voice Chat|Voice Chat|Options > Voice Chat > Voice Chat
+vr_voicechat_mode|0|Voice Chat|Talk With|Options > Voice Chat > Talk With
+vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > Voice Chat > Activation Threshold
+|0|Voice Chat|Push-to-Talk|Options > Voice Chat > Push-to-Talk
+vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > Voice Chat > Noise Suppression
+vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > Voice Chat > Microphone Gain
+vr_menu_mic_device|0|Voice Chat|Microphone|Options > Voice Chat > Microphone
+vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > Voice Chat > Test Microphone
+vr_voicechat_volume|0|Voice Chat|Volume|Options > Voice Chat > Volume
+vr_voicechat_radio|0|Voice Chat|Radio|Options > Voice Chat > Radio
+vr_voicechat_indicator|0|Voice Chat|Talking Indicator|Options > Voice Chat > Talking Indicator
+|0|Voice Chat|Reset This Page|Options > Voice Chat > Reset This Page
 @page|0|Options - Height and Hand Calibration||Options > Height and Hand Calibration
 vr_height_calibration|0|Options - Height and Hand Calibration|Height|Options > Height and Hand Calibration > Height
 |0|Options - Height and Hand Calibration|Set Height Now|Options > Height and Hand Calibration > Set Height Now
@@ -23,330 +236,19 @@ vr_menu_hands_roll|0|Options - Height and Hand Calibration|Hand Roll|Options > H
 |0|Options - Height and Hand Calibration|Reset Hand Offsets|Options > Height and Hand Calibration > Reset Hand Offsets
 |0|Options - Height and Hand Calibration|Reset This Page|Options > Height and Hand Calibration > Reset This Page
 @page|0|Options - Body and Equipment||Options > Body and Equipment
-vr_height_calibration|0|Options - Body and Equipment|Height|Options > Body and Equipment > Height
 vr_body_leg_fit|0|Options - Body and Equipment|Legs Fit Your Height|Options > Body and Equipment > Legs Fit Your Height
 vr_body_gear_fit|0|Options - Body and Equipment|Gear Fits Your Body|Options > Body and Equipment > Gear Fits Your Body
-vr_body_tweak_shoulders_back|0|Options - Body and Equipment|Shoulders Back|Options > Body and Equipment > Shoulders Back
-vr_body_tweak_shoulders_out|0|Options - Body and Equipment|Shoulders Out|Options > Body and Equipment > Shoulders Out
-vr_body_tweak_shoulders_up|0|Options - Body and Equipment|Shoulders Up|Options > Body and Equipment > Shoulders Up
-vr_body_torso_back|0|Options - Body and Equipment|Torso Back|Options > Body and Equipment > Torso Back
 vr_body_belt_up|0|Options - Body and Equipment|Belt Height|Options > Body and Equipment > Belt Height
-vr_flashlight_forward|0|Options - Body and Equipment|Flashlight Forward|Options > Body and Equipment > Flashlight Forward
-vr_flashlight_out|0|Options - Body and Equipment|Flashlight Out|Options > Body and Equipment > Flashlight Out
-vr_flashlight_up|0|Options - Body and Equipment|Flashlight Up|Options > Body and Equipment > Flashlight Up
-vr_ammo_pouch_x|0|Options - Body and Equipment|Ammo Pouch Forward|Options > Body and Equipment > Ammo Pouch Forward
-vr_ammo_pouch_y|0|Options - Body and Equipment|Ammo Pouch Right|Options > Body and Equipment > Ammo Pouch Right
-vr_ammo_pouch_z|0|Options - Body and Equipment|Ammo Pouch Up|Options > Body and Equipment > Ammo Pouch Up
 vr_ammo_pouch_scale|0|Options - Body and Equipment|Ammo Pouch Size|Options > Body and Equipment > Ammo Pouch Size
 vr_ammo_pouch_counter|0|Options - Body and Equipment|Ammo Counter|Options > Body and Equipment > Ammo Counter
-vr_ammo_pouch_shells_max|0|Options - Body and Equipment|Shells Shown in the Pouch|Options > Body and Equipment > Shells Shown in the Pouch
-vr_ammo_pouch_mags_max|0|Options - Body and Equipment|Magazines Shown in the Pouch|Options > Body and Equipment > Magazines Shown in the Pouch
 |0|Options - Body and Equipment|Reset Body and Equipment|Options > Body and Equipment > Reset Body and Equipment
 |0|Options - Body and Equipment|Reset This Page|Options > Body and Equipment > Reset This Page
 @page|0|Holster Calibration||Options > Holster Calibration
 |0|Holster Calibration|Holster Setup (drag and drop)|Options > Holster Calibration > Holster Setup (drag and drop)
 vr_gear_anchor|0|Holster Calibration|Equipment Anchor|Options > Holster Calibration > Equipment Anchor
-vr_gear_swim_upright|0|Holster Calibration|Gear Upright Under Water|Options > Holster Calibration > Gear Upright Under Water
-vr_menu_holster_hip_x|0|Holster Calibration|Hip Holsters Forward|Options > Holster Calibration > Hip Holsters Forward
-vr_menu_holster_hip_y|0|Holster Calibration|Hip Holsters Inward|Options > Holster Calibration > Hip Holsters Inward
-vr_menu_holster_hip_z|0|Holster Calibration|Hip Holsters Up|Options > Holster Calibration > Hip Holsters Up
-vr_menu_holster_chest_x|0|Holster Calibration|Chest Holsters Forward|Options > Holster Calibration > Chest Holsters Forward
-vr_menu_holster_chest_y|0|Holster Calibration|Chest Holsters Inward|Options > Holster Calibration > Chest Holsters Inward
-vr_menu_holster_chest_z|0|Holster Calibration|Chest Holsters Up|Options > Holster Calibration > Chest Holsters Up
-vr_menu_holster_back_x|0|Holster Calibration|Back Holsters Forward|Options > Holster Calibration > Back Holsters Forward
-vr_menu_holster_back_y|0|Holster Calibration|Back Holsters Inward|Options > Holster Calibration > Back Holsters Inward
-vr_menu_holster_back_z|0|Holster Calibration|Back Holsters Up|Options > Holster Calibration > Back Holsters Up
-vr_menu_holster_pouch_x|0|Holster Calibration|Ammo Pouch Forward|Options > Holster Calibration > Ammo Pouch Forward
-vr_menu_holster_pouch_y|0|Holster Calibration|Ammo Pouch Right|Options > Holster Calibration > Ammo Pouch Right
-vr_menu_holster_pouch_z|0|Holster Calibration|Ammo Pouch Up|Options > Holster Calibration > Ammo Pouch Up
 |0|Holster Calibration|Reset Holsters|Options > Holster Calibration > Reset Holsters
 vr_holster_weapons_draw_shoulder|0|Holster Calibration|Shoulder Holster Weapons|Options > Holster Calibration > Shoulder Holster Weapons
 |0|Holster Calibration|Reset This Page|Options > Holster Calibration > Reset This Page
-@page|0|Options - Locomotion and Controls||Options > Locomotion and Controls
-vr_menu_move_towards|0|Options - Locomotion and Controls|Move Towards|Options > Locomotion and Controls > Move Towards
-cl_alwaysrun|0|Options - Locomotion and Controls|Default Speed|Options > Locomotion and Controls > Default Speed
-vr_sprint_toggle|0|Options - Locomotion and Controls|Speed Button|Options > Locomotion and Controls > Speed Button
-vr_move_doubletap|0|Options - Locomotion and Controls|Double-Tap for Other Speed|Options > Locomotion and Controls > Double-Tap for Other Speed
-vr_deadzone|0|Options - Locomotion and Controls|Stick Deadzone|Options > Locomotion and Controls > Stick Deadzone
-vr_move_curve|0|Options - Locomotion and Controls|Stick Response Curve|Options > Locomotion and Controls > Stick Response Curve
-vr_move_autorun|0|Options - Locomotion and Controls|Walk Into Run|Options > Locomotion and Controls > Walk Into Run
-vr_armrun|0|Options - Locomotion and Controls|Arm-Swing Sprint|Options > Locomotion and Controls > Arm-Swing Sprint
-vr_armrun_leniency|0|Options - Locomotion and Controls|Sprint Leniency|Options > Locomotion and Controls > Sprint Leniency
-vr_stick_swap|0|Options - Locomotion and Controls|Swap Stick Functions|Options > Locomotion and Controls > Swap Stick Functions
-vr_button_swap|0|Options - Locomotion and Controls|Swap Face Buttons|Options > Locomotion and Controls > Swap Face Buttons
-vr_swim|0|Options - Locomotion and Controls|Swimming|Options > Locomotion and Controls > Swimming
-vr_water_jump|0|Options - Locomotion and Controls|Jump Out of Water|Options > Locomotion and Controls > Jump Out of Water
-vr_menu_button|0|Options - Locomotion and Controls|Menu Button|Options > Locomotion and Controls > Menu Button
-vr_stick_up|0|Options - Locomotion and Controls|Turning Stick Up|Options > Locomotion and Controls > Turning Stick Up
-vr_crouch_button|0|Options - Locomotion and Controls|Crouch Button|Options > Locomotion and Controls > Crouch Button
-|0|Options - Locomotion and Controls|Controller Bindings|Options > Locomotion and Controls > Controller Bindings
-|0|Options - Locomotion and Controls|Reset This Page|Options > Locomotion and Controls > Reset This Page
-@page|0|Options - Keyboard, Mouse and Controller||Options > Keyboard, Mouse and Controller
-|0|Options - Keyboard, Mouse and Controller|Key Setup|Options > Keyboard, Mouse and Controller > Key Setup
-cl_alwaysrun|0|Options - Keyboard, Mouse and Controller|Default Speed|Options > Keyboard, Mouse and Controller > Default Speed
-sensitivity|0|Options - Keyboard, Mouse and Controller|Mouse Speed|Options > Keyboard, Mouse and Controller > Mouse Speed
-m_pitch|0|Options - Keyboard, Mouse and Controller|Invert Mouse|Options > Keyboard, Mouse and Controller > Invert Mouse
-vr_flat_pitch_up|0|Options - Keyboard, Mouse and Controller|Look Up Limit|Options > Keyboard, Mouse and Controller > Look Up Limit
-vr_flat_pitch_down|0|Options - Keyboard, Mouse and Controller|Look Down Limit|Options > Keyboard, Mouse and Controller > Look Down Limit
-|0|Options - Keyboard, Mouse and Controller|Controller|Options > Keyboard, Mouse and Controller > Controller
-|0|Options - Keyboard, Mouse and Controller|Controller Bindings|Options > Keyboard, Mouse and Controller > Controller Bindings
-|0|Options - Keyboard, Mouse and Controller|Reset This Page|Options > Keyboard, Mouse and Controller > Reset This Page
-@page|0|Options - Comfort, Teleport and Turning||Options > Comfort, Teleport and Turning
-vr_comfort_vignette|0|Options - Comfort, Teleport and Turning|Vignette|Options > Comfort, Teleport and Turning > Vignette
-vr_comfort_vignette_strength|0|Options - Comfort, Teleport and Turning|Vignette Strength|Options > Comfort, Teleport and Turning > Vignette Strength
-vr_comfort_teleport_fade|0|Options - Comfort, Teleport and Turning|Fade on Scripted Teleports|Options > Comfort, Teleport and Turning > Fade on Scripted Teleports
-vr_lightstyle_comfort|0|Options - Comfort, Teleport and Turning|Soften Flickering Lights|Options > Comfort, Teleport and Turning > Soften Flickering Lights
-vr_death_view|0|Options - Comfort, Teleport and Turning|Death View|Options > Comfort, Teleport and Turning > Death View
-vr_teleport_enabled|0|Options - Comfort, Teleport and Turning|Teleport|Options > Comfort, Teleport and Turning > Teleport
-vr_teleport_range|0|Options - Comfort, Teleport and Turning|Teleport Range|Options > Comfort, Teleport and Turning > Teleport Range
-vr_menu_turning|0|Options - Comfort, Teleport and Turning|Turning Mode|Options > Comfort, Teleport and Turning > Turning Mode
-vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Comfort, Teleport and Turning > Turn Speed
-|0|Options - Comfort, Teleport and Turning|Reset This Page|Options > Comfort, Teleport and Turning > Reset This Page
-@page|0|Options - Weapons and Bullet Time||Options > Weapons and Bullet Time
-vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
-vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
-vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
-vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
-|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
-vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
-vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options > Weapons and Bullet Time > Screen Tap
-vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
-|0|Options - Weapons and Bullet Time|Reset This Page|Options > Weapons and Bullet Time > Reset This Page
-@page|0|Options - Gameplay||Options > Gameplay
-vr_geomod|0|Options - Gameplay|Destructible World (Experimental)|Options > Gameplay > Destructible World (Experimental)
-vr_agrunt_repl|0|Options - Gameplay|Replace All Humanoids|Options > Gameplay > Replace All Humanoids
-vr_enemy_drops|0|Options - Gameplay|Enemy Weapon Drops|Options > Gameplay > Enemy Weapon Drops
-vr_enemy_held_drops|0|Options - Gameplay|Dead Enemies' Weapons|Options > Gameplay > Dead Enemies' Weapons
-vr_enemy_shove|0|Options - Gameplay|Enemy Shoves|Options > Gameplay > Enemy Shoves
-vr_enemy_melee_arc|0|Options - Gameplay|Melee Arc|Options > Gameplay > Melee Arc
-vr_knockdown|0|Options - Gameplay|Knockdowns|Options > Gameplay > Knockdowns
-vr_foegrab_ragdoll|0|Options - Gameplay|Grab Limbs as Ragdolls|Options > Gameplay > Grab Limbs as Ragdolls
-vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
-vr_embed_hold_strength|0|Options - Gameplay|Blade Hold Strength|Options > Gameplay > Blade Hold Strength
-vr_embed_keepblade|0|Options - Gameplay|Slashes Never Lodge|Options > Gameplay > Slashes Never Lodge
-vr_parry|0|Options - Gameplay|Parry|Options > Gameplay > Parry
-vr_bash|0|Options - Gameplay|Bash|Options > Gameplay > Bash
-vr_parry_stamina|0|Options - Gameplay|Parry Stamina|Options > Gameplay > Parry Stamina
-vr_stamina_speed|0|Options - Gameplay|Slower When Tired|Options > Gameplay > Slower When Tired
-vr_melee_bloodlust|0|Options - Gameplay|Melee Bloodlust|Options > Gameplay > Melee Bloodlust
-vr_bullettime_enabled|0|Options - Gameplay|Bullet Time|Options > Gameplay > Bullet Time
-vr_gore|0|Options - Gameplay|Gore|Options > Gameplay > Gore
-vr_fresh_map_seeds|0|Options - Gameplay|New Each Time|Options > Gameplay > New Each Time
-|0|Options - Gameplay|Reset This Page|Options > Gameplay > Reset This Page
-@page|0|Gameplay Presets||Options > Gameplay Presets
-|0|Gameplay Presets|Classic|Options > Gameplay Presets > Classic
-|0|Gameplay Presets|Light|Options > Gameplay Presets > Light
-|0|Gameplay Presets|Unleashed (as shipped)|Options > Gameplay Presets > Unleashed (as shipped)
-|0|Gameplay Presets|My Settings|Options > Gameplay Presets > My Settings
-|0|Gameplay Presets|Save as My Settings|Options > Gameplay Presets > Save as My Settings
-@page|0|Options - Item Collection||Options > Item Collection
-vr_menu_pickup_mode|0|Options - Item Collection|Item Pickup Mode|Options > Item Collection > Item Pickup Mode
-vr_carry_autocollect|0|Options - Item Collection|Backpacks Too|Options > Item Collection > Backpacks Too
-|0|Options - Item Collection|Reset This Page|Options > Item Collection > Reset This Page
-@page|0|Options - Body and Flashlight||Options > Body and Flashlight
-vr_body_mode|0|Options - Body and Flashlight|Body Type|Options > Body and Flashlight > Body Type
-vr_gadget_arm|0|Options - Body and Flashlight|Wrist Gadget Arm|Options > Body and Flashlight > Wrist Gadget Arm
-vr_lean_detect|0|Options - Body and Flashlight|Leaning Detection|Options > Body and Flashlight > Leaning Detection
-|0|Options - Body and Flashlight|Reset Position|Options > Body and Flashlight > Reset Position
-vr_flashlight|0|Options - Body and Flashlight|Flashlight|Options > Body and Flashlight > Flashlight
-vr_lighter|0|Options - Body and Flashlight|Belt Lighter|Options > Body and Flashlight > Belt Lighter
-vr_flashlight_side|0|Options - Body and Flashlight|Flashlight Side|Options > Body and Flashlight > Flashlight Side
-|0|Options - Body and Flashlight|Reset This Page|Options > Body and Flashlight > Reset This Page
-@page|0|Co-op Settings||Options > Co-op Settings
-vr_menu_coop_preset|0|Co-op Settings|Preset|Options > Co-op Settings > Preset
-vr_mp_friendly_fire|0|Co-op Settings|Friendly Fire|Options > Co-op Settings > Friendly Fire
-vr_mp_respawn_ammo|0|Co-op Settings|Respawn Ammunition|Options > Co-op Settings > Respawn Ammunition
-vr_mp_ammo_delay|0|Co-op Settings|Ammo Respawn Time|Options > Co-op Settings > Ammo Respawn Time
-vr_mp_respawn_health|0|Co-op Settings|Respawn Health Packs|Options > Co-op Settings > Respawn Health Packs
-vr_mp_health_delay|0|Co-op Settings|Health Respawn Time|Options > Co-op Settings > Health Respawn Time
-vr_mp_respawn_armor|0|Co-op Settings|Respawn Armor|Options > Co-op Settings > Respawn Armor
-vr_mp_armor_delay|0|Co-op Settings|Armor Respawn Time|Options > Co-op Settings > Armor Respawn Time
-vr_mp_respawn_mega|0|Co-op Settings|Respawn Megahealth|Options > Co-op Settings > Respawn Megahealth
-vr_mp_respawn_quad|0|Co-op Settings|Respawn Quad Damage|Options > Co-op Settings > Respawn Quad Damage
-vr_mp_respawn_pent|0|Co-op Settings|Respawn Pentagram|Options > Co-op Settings > Respawn Pentagram
-vr_mp_respawn_powerups|0|Co-op Settings|Respawn Other Power-ups|Options > Co-op Settings > Respawn Other Power-ups
-vr_mp_powerup_delay|0|Co-op Settings|Power-up Respawn Time|Options > Co-op Settings > Power-up Respawn Time
-vr_mp_keep_weapons|0|Co-op Settings|Keep Weapons|Options > Co-op Settings > Keep Weapons
-vr_mp_keep_ammo|0|Co-op Settings|Keep Ammunition|Options > Co-op Settings > Keep Ammunition
-vr_mp_min_ammo|0|Co-op Settings|Minimum Ammunition|Options > Co-op Settings > Minimum Ammunition
-vr_mp_spawn_health|0|Co-op Settings|Respawn Health|Options > Co-op Settings > Respawn Health
-vr_mp_share_keys|0|Co-op Settings|Shared Keys|Options > Co-op Settings > Shared Keys
-vr_mp_rejoin_keep|0|Co-op Settings|Keep Inventory on Rejoin|Options > Co-op Settings > Keep Inventory on Rejoin
-|0|Co-op Settings|Reset This Page|Options > Co-op Settings > Reset This Page
-@page|0|Options - Player Appearance||Options > Player Appearance
-vr_body_build|0|Options - Player Appearance|Body Shape|Options > Player Appearance > Body Shape
-vr_skin_tone|0|Options - Player Appearance|Skin Tone|Options > Player Appearance > Skin Tone
-vr_body_bracers|0|Options - Player Appearance|Bracers|Options > Player Appearance > Bracers
-vr_hand_shape|0|Options - Player Appearance|Hand Shape|Options > Player Appearance > Hand Shape
-vr_voice|0|Options - Player Appearance|Voice|Options > Player Appearance > Voice
-vr_voice_pitch|0|Options - Player Appearance|Voice Pitch|Options > Player Appearance > Voice Pitch
-vr_voice_formant|0|Options - Player Appearance|Voice Formants|Options > Player Appearance > Voice Formants
-|0|Options - Player Appearance|Hear Voice|Options > Player Appearance > Hear Voice
-vr_player_hue|0|Options - Player Appearance|Player Effects Colour|Options > Player Appearance > Player Effects Colour
-vr_player_clothes_colour|0|Options - Player Appearance|Clothes in Your Colour|Options > Player Appearance > Clothes in Your Colour
-vr_gloves|0|Options - Player Appearance|Gloves|Options > Player Appearance > Gloves
-vr_glove_hue|0|Options - Player Appearance|Glove Colour|Options > Player Appearance > Glove Colour
-vr_glove_thickness|0|Options - Player Appearance|Glove Thickness|Options > Player Appearance > Glove Thickness
-vr_glove_paint|0|Options - Player Appearance|Worn Leather|Options > Player Appearance > Worn Leather
-vr_glove_retro|0|Options - Player Appearance|Quake-Style Leather|Options > Player Appearance > Quake-Style Leather
-vr_glove_relief|0|Options - Player Appearance|Leather Relief|Options > Player Appearance > Leather Relief
-vr_nails|0|Options - Player Appearance|Painted Nails|Options > Player Appearance > Painted Nails
-vr_nail_hue|0|Options - Player Appearance|Nail Colour|Options > Player Appearance > Nail Colour
-vr_nail_gloss|0|Options - Player Appearance|Nail Gloss|Options > Player Appearance > Nail Gloss
-|0|Options - Player Appearance|Randomize|Options > Player Appearance > Randomize
-vr_player_plates|0|Options - Player Appearance|Armour Plates|Options > Player Appearance > Armour Plates
-vr_player_plates_morph_time|0|Options - Player Appearance|Plates Appear Over|Options > Player Appearance > Plates Appear Over
-vr_body_pauldrons|0|Options - Player Appearance|Pauldrons|Options > Player Appearance > Pauldrons
-vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Player Appearance > Pauldron Style
-vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
-vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
-vr_body_motion|0|Options - Player Appearance|Body Motion|Options > Player Appearance > Body Motion
-vr_body_motion_vr|0|Options - Player Appearance|Body Lean and Sway in VR|Options > Player Appearance > Body Lean and Sway in VR
-vr_body_holster_sway|0|Options - Player Appearance|Holsters and Pouches Follow the Sway|Options > Player Appearance > Holsters and Pouches Follow the Sway
-vr_ghost_hands|0|Options - Player Appearance|Ghost Hands|Options > Player Appearance > Ghost Hands
-vr_ghost_hands_which|0|Options - Player Appearance|Ghost Which Hands|Options > Player Appearance > Ghost Which Hands
-vr_ghost_hands_alpha|0|Options - Player Appearance|Ghost Opacity|Options > Player Appearance > Ghost Opacity
-vr_ghost_hands_lightness|0|Options - Player Appearance|Ghost Lightness|Options > Player Appearance > Ghost Lightness
-vr_ghost_hands_tint|0|Options - Player Appearance|Ghost Tint|Options > Player Appearance > Ghost Tint
-vr_ghost_hands_fade_from|0|Options - Player Appearance|Ghost Hidden Within|Options > Player Appearance > Ghost Hidden Within
-vr_ghost_hands_fade_range|0|Options - Player Appearance|Ghost Fade-In Range|Options > Player Appearance > Ghost Fade-In Range
-vr_ghost_hands_ignore_recoil|0|Options - Player Appearance|No Ghost from Recoil|Options > Player Appearance > No Ghost from Recoil
-vr_ghost_hands_ignore_bodies|0|Options - Player Appearance|No Ghost Holding Bodies|Options > Player Appearance > No Ghost Holding Bodies
-vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Options > Player Appearance > No Ghost Climbing
-vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
-|0|Options - Player Appearance|Hostname|Options > Player Appearance > Hostname
-|0|Options - Player Appearance|Your Name|Options > Player Appearance > Your Name
-|0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
-@page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
-vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
-vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
-vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
-vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
-vr_coop_markers_vr_size|0|Options - HUD, Haptics and Sound|Player Marker Size|Options > HUD, Haptics and Sound > Player Marker Size
-vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
-vr_player_hue|0|Options - HUD, Haptics and Sound|Player Effects Colour|Options > HUD, Haptics and Sound > Player Effects Colour
-vr_player_clothes_colour|0|Options - HUD, Haptics and Sound|Clothes in Your Colour|Options > HUD, Haptics and Sound > Clothes in Your Colour
-scr_conscale|0|Options - HUD, Haptics and Sound|Menu and HUD Scale|Options > HUD, Haptics and Sound > Menu and HUD Scale
-|0|Options - HUD, Haptics and Sound|HUD Layout|Options > HUD, Haptics and Sound > HUD Layout
-scr_sbaralpha|0|Options - HUD, Haptics and Sound|HUD Alpha|Options > HUD, Haptics and Sound > HUD Alpha
-viewsize|0|Options - HUD, Haptics and Sound|HUD Detail|Options > HUD, Haptics and Sound > HUD Detail
-scr_clock|0|Options - HUD, Haptics and Sound|Show Time|Options > HUD, Haptics and Sound > Show Time
-scr_showfps|0|Options - HUD, Haptics and Sound|Show FPS|Options > HUD, Haptics and Sound > Show FPS
-scr_centerprintbg|0|Options - HUD, Haptics and Sound|Center Text BG|Options > HUD, Haptics and Sound > Center Text BG
-language|0|Options - HUD, Haptics and Sound|Language|Options > HUD, Haptics and Sound > Language
-vr_haptics_strength|0|Options - HUD, Haptics and Sound|Vibration Strength|Options > HUD, Haptics and Sound > Vibration Strength
-volume|0|Options - HUD, Haptics and Sound|Volume|Options > HUD, Haptics and Sound > Volume
-bgmvolume|0|Options - HUD, Haptics and Sound|Music Volume|Options > HUD, Haptics and Sound > Music Volume
-snd_muteonfocusloss|0|Options - HUD, Haptics and Sound|Mute Sound When Not Focused|Options > HUD, Haptics and Sound > Mute Sound When Not Focused
-vr_snd_spatial|0|Options - HUD, Haptics and Sound|Spatial Audio|Options > HUD, Haptics and Sound > Spatial Audio
-vr_menu_desk_audio|0|Options - HUD, Haptics and Sound|Desk Player Audio Output|Options > HUD, Haptics and Sound > Desk Player Audio Output
-vr_coop_flatseat_audio_level|0|Options - HUD, Haptics and Sound|Desk Player Volume|Options > HUD, Haptics and Sound > Desk Player Volume
-bgm_extmusic|0|Options - HUD, Haptics and Sound|External Music|Options > HUD, Haptics and Sound > External Music
-snd_waterfx|0|Options - HUD, Haptics and Sound|Water Muffling|Options > HUD, Haptics and Sound > Water Muffling
-|0|Options - HUD, Haptics and Sound|Reset This Page|Options > HUD, Haptics and Sound > Reset This Page
-@page|0|Voice Chat||Options > Voice Chat
-vr_voicechat|0|Voice Chat|Voice Chat|Options > Voice Chat > Voice Chat
-vr_voicechat_mode|0|Voice Chat|Talk With|Options > Voice Chat > Talk With
-vr_voicechat_vad|0|Voice Chat|Activation Threshold|Options > Voice Chat > Activation Threshold
-|0|Voice Chat|Push-to-Talk|Options > Voice Chat > Push-to-Talk
-vr_voicechat_denoise|0|Voice Chat|Noise Suppression|Options > Voice Chat > Noise Suppression
-vr_voicechat_mic_gain|0|Voice Chat|Microphone Gain|Options > Voice Chat > Microphone Gain
-vr_voicechat_agc|0|Voice Chat|Automatic Gain|Options > Voice Chat > Automatic Gain
-vr_menu_mic_device|0|Voice Chat|Microphone|Options > Voice Chat > Microphone
-vr_voicechat_mic_test|0|Voice Chat|Test Microphone|Options > Voice Chat > Test Microphone
-vr_voicechat_volume|0|Voice Chat|Volume|Options > Voice Chat > Volume
-vr_voicechat_attenuation|0|Voice Chat|Fade With Distance|Options > Voice Chat > Fade With Distance
-vr_voicechat_radio|0|Voice Chat|Radio|Options > Voice Chat > Radio
-vr_voicechat_indicator|0|Voice Chat|Talking Indicator|Options > Voice Chat > Talking Indicator
-|0|Voice Chat|Reset This Page|Options > Voice Chat > Reset This Page
-@page|0|Saves and Autosaves||Options > Saves and Autosaves
-|0|Saves and Autosaves|Load an Autosave|Options > Saves and Autosaves > Load an Autosave
-sv_autosave|0|Saves and Autosaves|Autosave|Options > Saves and Autosaves > Autosave
-sv_autosave_interval|0|Saves and Autosaves|Every|Options > Saves and Autosaves > Every
-vr_autosave_level_start|0|Saves and Autosaves|As Each Level Starts|Options > Saves and Autosaves > As Each Level Starts
-vr_autosave_slots|0|Saves and Autosaves|Autosaves Kept|Options > Saves and Autosaves > Autosaves Kept
-vr_autosave_list_all|0|Saves and Autosaves|List Every Game's|Options > Saves and Autosaves > List Every Game's
-vr_autosave_safe|0|Saves and Autosaves|Wait Until Safe|Options > Saves and Autosaves > Wait Until Safe
-vr_autosave_safe_alerted|0|Saves and Autosaves|Not While Hunted|Options > Saves and Autosaves > Not While Hunted
-vr_autosave_safe_radius|0|Saves and Autosaves|Monsters in Sight Within|Options > Saves and Autosaves > Monsters in Sight Within
-vr_autosave_safe_health|0|Saves and Autosaves|Health at Least|Options > Saves and Autosaves > Health at Least
-vr_autosave_safe_maxdelay|0|Saves and Autosaves|Longest Wait for Monsters|Options > Saves and Autosaves > Longest Wait for Monsters
-vr_death_menu|0|Saves and Autosaves|Death Menu|Options > Saves and Autosaves > Death Menu
-vr_death_menu_delay|0|Saves and Autosaves|Death Menu After|Options > Saves and Autosaves > Death Menu After
-sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respawn
-|0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
-@page|0|Options - Display and Graphics||Options > Display and Graphics
-gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
-contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
-|0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
-vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
-host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
-vr_window_unfocused_rate|0|Options - Display and Graphics|Window Frame Rate When Not Focused|Options > Display and Graphics > Window Frame Rate When Not Focused
-fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
-vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
-vr_flat_hdr|0|Options - Display and Graphics|HDR Output|Options > Display and Graphics > HDR Output
-vr_flat_hdr_paperwhite|0|Options - Display and Graphics|HDR Paper White|Options > Display and Graphics > HDR Paper White
-vr_flat_hdr_peak|0|Options - Display and Graphics|HDR Peak Brightness|Options > Display and Graphics > HDR Peak Brightness
-cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
-v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
-vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
-vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
-r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
-vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
-vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
-vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
-vr_dynres_min|0|Options - Display and Graphics|Dynamic Lowest Scale|Options > Display and Graphics > Dynamic Lowest Scale
-vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Options > Display and Graphics > Dynamic Lowest in Fights
-vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
-vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
-vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
-vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
-vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
-vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
-vr_foveated_gaze|1|Options - Display and Graphics|Eye-Tracked Foveation|Options > Display and Graphics > Eye-Tracked Foveation
-vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display and Graphics > FOV Reduction
-vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
-vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
-vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
-vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
-vr_taa_sharpen|0|Options - Display and Graphics|TAA Sharpening|Options > Display and Graphics > TAA Sharpening
-gl_texture_anisotropy|0|Options - Display and Graphics|Anisotropic Filtering|Options > Display and Graphics > Anisotropic Filtering
-vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
-vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
-vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display and Graphics > Bump Mapping
-vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
-vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
-vr_parallax|0|Options - Display and Graphics|Parallax Mapping|Options > Display and Graphics > Parallax Mapping
-vr_menu_grass|0|Options - Display and Graphics|Grass|Options > Display and Graphics > Grass
-vr_grass_shadows|0|Options - Display and Graphics|Grass Shadows|Options > Display and Graphics > Grass Shadows
-vr_moss|0|Options - Display and Graphics|Hanging Moss|Options > Display and Graphics > Hanging Moss
-vr_burnfx_glow|0|Options - Display and Graphics|Burning Glow|Options > Display and Graphics > Burning Glow
-vr_burnfx_smoke|0|Options - Display and Graphics|Burning Smoke|Options > Display and Graphics > Burning Smoke
-vr_burnfx_smoke_size|0|Options - Display and Graphics|Burning Smoke Size|Options > Display and Graphics > Burning Smoke Size
-vr_amb_embers|0|Options - Display and Graphics|Embers|Options > Display and Graphics > Embers
-vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphics > Steam
-vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
-vr_amb_shafts|0|Options - Display and Graphics|Light Shafts|Options > Display and Graphics > Light Shafts
-vr_amb_motes|0|Options - Display and Graphics|Dust Motes|Options > Display and Graphics > Dust Motes
-vr_rain|0|Options - Display and Graphics|Weather Effects|Options > Display and Graphics > Weather Effects
-vr_storm_flashes|0|Options - Display and Graphics|Lightning Flashes|Options > Display and Graphics > Lightning Flashes
-vr_amb_webs|0|Options - Display and Graphics|Cobwebs|Options > Display and Graphics > Cobwebs
-vr_amb_flies|0|Options - Display and Graphics|Flies|Options > Display and Graphics > Flies
-vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
-|0|Options - Display and Graphics|Reset This Page|Options > Display and Graphics > Reset This Page
-@page|0|Graphics Presets||Options > Graphics Presets
-|0|Graphics Presets|Off (Quake)|Options > Graphics Presets > Off (Quake)
-|0|Graphics Presets|Low|Options > Graphics Presets > Low
-|0|Graphics Presets|Medium|Options > Graphics Presets > Medium
-|0|Graphics Presets|High (as shipped)|Options > Graphics Presets > High (as shipped)
-|0|Graphics Presets|Ultra|Options > Graphics Presets > Ultra
-|0|Graphics Presets|Standalone|Options > Graphics Presets > Standalone
-|0|Graphics Presets|Standalone: Quest 3 90 Hz|Options > Graphics Presets > Standalone: Quest 3 90 Hz
-|0|Graphics Presets|Standalone: Quest 3 120 Hz|Options > Graphics Presets > Standalone: Quest 3 120 Hz
-|0|Graphics Presets|Standalone: Quest 2 / Pro 72 Hz|Options > Graphics Presets > Standalone: Quest 2 / Pro 72 Hz
-|0|Graphics Presets|My Settings|Options > Graphics Presets > My Settings
-|0|Graphics Presets|Save as My Settings|Options > Graphics Presets > Save as My Settings
 @page|1|Body and Display||Advanced Settings > Body and Display
 vr_handedness|1|Body and Display|Handedness|Advanced Settings > Body and Display > Handedness
 vr_stick_swap|1|Body and Display|Swap Stick Functions|Advanced Settings > Body and Display > Swap Stick Functions
@@ -449,6 +351,26 @@ vr_tips_size|1|Tips|Panel Text Size|Advanced Settings > Tips > Panel Text Size
 |1|Play|Add Bot (Team 0)|Advanced Settings > Play > Add Bot (Team 0)
 |1|Play|Add Bot (Team 1)|Advanced Settings > Play > Add Bot (Team 1)
 |1|Play|Kick Bot|Advanced Settings > Play > Kick Bot
+@page|1|Autosave Rules||Advanced Settings > Autosave Rules
+vr_autosave_list_all|1|Autosave Rules|List Every Game's|Advanced Settings > Autosave Rules > List Every Game's
+vr_autosave_safe_alerted|1|Autosave Rules|Not While Hunted|Advanced Settings > Autosave Rules > Not While Hunted
+vr_autosave_safe_radius|1|Autosave Rules|Monsters in Sight Within|Advanced Settings > Autosave Rules > Monsters in Sight Within
+vr_autosave_safe_health|1|Autosave Rules|Health at Least|Advanced Settings > Autosave Rules > Health at Least
+vr_autosave_safe_maxdelay|1|Autosave Rules|Longest Wait for Monsters|Advanced Settings > Autosave Rules > Longest Wait for Monsters
+vr_death_menu_delay|1|Autosave Rules|Death Menu After|Advanced Settings > Autosave Rules > Death Menu After
+|1|Autosave Rules|Reset This Page|Advanced Settings > Autosave Rules > Reset This Page
+@page|1|Co-op Resources||Advanced Settings > Co-op Resources
+vr_mp_ammo_delay|1|Co-op Resources|Ammo Respawn Time|Advanced Settings > Co-op Resources > Ammo Respawn Time
+vr_mp_health_delay|1|Co-op Resources|Health Respawn Time|Advanced Settings > Co-op Resources > Health Respawn Time
+vr_mp_armor_delay|1|Co-op Resources|Armor Respawn Time|Advanced Settings > Co-op Resources > Armor Respawn Time
+vr_mp_respawn_mega|1|Co-op Resources|Respawn Megahealth|Advanced Settings > Co-op Resources > Respawn Megahealth
+vr_mp_respawn_quad|1|Co-op Resources|Respawn Quad Damage|Advanced Settings > Co-op Resources > Respawn Quad Damage
+vr_mp_respawn_pent|1|Co-op Resources|Respawn Pentagram|Advanced Settings > Co-op Resources > Respawn Pentagram
+vr_mp_respawn_powerups|1|Co-op Resources|Respawn Other Power-ups|Advanced Settings > Co-op Resources > Respawn Other Power-ups
+vr_mp_powerup_delay|1|Co-op Resources|Power-up Respawn Time|Advanced Settings > Co-op Resources > Power-up Respawn Time
+vr_mp_min_ammo|1|Co-op Resources|Minimum Ammunition|Advanced Settings > Co-op Resources > Minimum Ammunition
+vr_mp_spawn_health|1|Co-op Resources|Respawn Health|Advanced Settings > Co-op Resources > Respawn Health
+|1|Co-op Resources|Reset This Page|Advanced Settings > Co-op Resources > Reset This Page
 @page|1|Combat||Advanced Settings > Combat
 @page|1|Arcane Dimensions||Advanced Settings > Arcane Dimensions
 vr_ad_projectiles|1|Arcane Dimensions|Projectile Rules|Advanced Settings > Arcane Dimensions > Projectile Rules
@@ -477,7 +399,7 @@ vr_enemy_drops|1|World|Enemy Weapon Drops|Advanced Settings > World > Enemy Weap
 vr_ammobox_drops|1|World|Ammo Box Weapon Drops|Advanced Settings > World > Ammo Box Weapon Drops
 vr_explosion_rumble|1|World|Explosion Rumble|Advanced Settings > World > Explosion Rumble
 vr_heartbeat|1|World|Low Health Heartbeat|Advanced Settings > World > Low Health Heartbeat
-vr_geomod|1|World|Destructible World (Experimental)|Advanced Settings > World > Destructible World (Experimental)
+vr_geomod|1|World|Destructible World|Advanced Settings > World > Destructible World
 vr_geomod_explosions|1|World|Explosions Carve Walls|Advanced Settings > World > Explosions Carve Walls
 vr_geomod_explosion_scale|1|World|Crater Size|Advanced Settings > World > Crater Size
 vr_geomod_roughness|1|World|Crater Roughness|Advanced Settings > World > Crater Roughness
@@ -691,6 +613,8 @@ vr_bodytrack_slime_range|1|Body|Kick Reach|Advanced Settings > Body > Kick Reach
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
 vr_body_tweak_shoulders_back|1|Body|Shoulders Back|Advanced Settings > Body > Shoulders Back
+vr_body_tweak_shoulders_up|1|Body|Shoulders Higher|Advanced Settings > Body > Shoulders Higher
+vr_body_tweak_shoulders_out|1|Body|Shoulders Wider|Advanced Settings > Body > Shoulders Wider
 vr_body_eye_forward|1|Body|Eyes Forward|Advanced Settings > Body > Eyes Forward
 vr_body_eye_up|1|Body|Eyes Up|Advanced Settings > Body > Eyes Up
 vr_body_crouch_tilt|1|Body|Crouch Tilt|Advanced Settings > Body > Crouch Tilt
@@ -733,9 +657,10 @@ vr_texture_smooth|1|Graphics|Smooth Textures|Advanced Settings > Graphics > Smoo
 gl_texture_anisotropy|1|Graphics|Anisotropic Filtering|Advanced Settings > Graphics > Anisotropic Filtering
 vr_alpha_coverage|1|Graphics|Fence Coverage|Advanced Settings > Graphics > Fence Coverage
 vr_relit_maps|1|Graphics|Relit Maps|Advanced Settings > Graphics > Relit Maps
-vr_gamma|1|Graphics|Headset Gamma|Advanced Settings > Graphics > Headset Gamma
-vr_contrast|1|Graphics|Headset Contrast|Advanced Settings > Graphics > Headset Contrast
+gamma|1|Graphics|Brightness (Gamma)|Advanced Settings > Graphics > Brightness (Gamma)
+contrast|1|Graphics|Contrast|Advanced Settings > Graphics > Contrast
 vr_menu_grass|1|Graphics|Grass|Advanced Settings > Graphics > Grass
+vr_grass_shadows|1|Graphics|Grass Shadows|Advanced Settings > Graphics > Grass Shadows
 vr_grass_grout|1|Graphics|Grout Weeds|Advanced Settings > Graphics > Grout Weeds
 vr_grass_density|1|Graphics|Grass Density|Advanced Settings > Graphics > Grass Density
 vr_grass_distance|1|Graphics|Grass Distance|Advanced Settings > Graphics > Grass Distance
@@ -783,8 +708,21 @@ vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Loadout Rules (Flat Screen)|Advanced Settings > Debug > Loadout Rules (Flat Screen)
 |2|Debug|Weather Studio (Flat Screen)|Advanced Settings > Debug > Weather Studio (Flat Screen)
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
+@page|0|Ghost Hands||Options > Comfort, Teleport and Turning > Ghost Hands
+vr_ghost_hands|0|Ghost Hands|Ghost Hands|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Hands
+vr_ghost_hands_which|0|Ghost Hands|Ghost Which Hands|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Which Hands
+vr_ghost_hands_alpha|0|Ghost Hands|Ghost Opacity|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Opacity
+vr_ghost_hands_lightness|0|Ghost Hands|Ghost Lightness|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Lightness
+vr_ghost_hands_tint|0|Ghost Hands|Ghost Tint|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Tint
+vr_ghost_hands_fade_from|0|Ghost Hands|Ghost Hidden Within|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Hidden Within
+vr_ghost_hands_fade_range|0|Ghost Hands|Ghost Fade-In Range|Options > Comfort, Teleport and Turning > Ghost Hands > Ghost Fade-In Range
+vr_ghost_hands_ignore_recoil|0|Ghost Hands|No Ghost from Recoil|Options > Comfort, Teleport and Turning > Ghost Hands > No Ghost from Recoil
+vr_ghost_hands_ignore_bodies|0|Ghost Hands|No Ghost Holding Bodies|Options > Comfort, Teleport and Turning > Ghost Hands > No Ghost Holding Bodies
+vr_ghost_hands_ignore_climb|0|Ghost Hands|No Ghost Climbing|Options > Comfort, Teleport and Turning > Ghost Hands > No Ghost Climbing
+vr_ghost_hands_ignore_embed|0|Ghost Hands|No Ghost on Stuck Blades|Options > Comfort, Teleport and Turning > Ghost Hands > No Ghost on Stuck Blades
+|0|Ghost Hands|Reset This Page|Options > Comfort, Teleport and Turning > Ghost Hands > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
-vr_bodycal_seated|0|Seated Play|Position|Options > Height and Hand Calibration > Seated Play > Position
+vr_bodycal_seated|0|Seated Play|Play Posture|Options > Height and Hand Calibration > Seated Play > Play Posture
 vr_seated_height|0|Seated Play|Seated Height|Options > Height and Hand Calibration > Seated Play > Seated Height
 |0|Seated Play|Set Seated Height Now|Options > Height and Hand Calibration > Seated Play > Set Seated Height Now
 vr_seated_stand|0|Seated Play|Stand Up in the Game|Options > Height and Hand Calibration > Seated Play > Stand Up in the Game
@@ -794,117 +732,13 @@ vr_seated_reach_floor|0|Seated Play|Reach: Floor At|Options > Height and Hand Ca
 vr_seated_crouch_depth|0|Seated Play|Crouch Depth|Options > Height and Hand Calibration > Seated Play > Crouch Depth
 |0|Seated Play|Crouch Toggle|Options > Height and Hand Calibration > Seated Play > Crouch Toggle
 vr_crouch_button|0|Seated Play|Crouch Button|Options > Height and Hand Calibration > Seated Play > Crouch Button
-|0|Seated Play|Print Seated Status|Options > Height and Hand Calibration > Seated Play > Print Seated Status
 |0|Seated Play|Reset This Page|Options > Height and Hand Calibration > Seated Play > Reset This Page
 @page|0|Body Calibration||Options > Body and Equipment > Body Calibration
-vr_bodycal_seated|0|Body Calibration|Position|Options > Body and Equipment > Body Calibration > Position
+vr_bodycal_seated|0|Body Calibration|Play Posture|Options > Body and Equipment > Body Calibration > Play Posture
 vr_bodycal_track|0|Body Calibration|Use Body Tracking|Options > Body and Equipment > Body Calibration > Use Body Tracking
 vr_bodycal_track_weight|0|Body Calibration|Body Tracking Weight|Options > Body and Equipment > Body Calibration > Body Tracking Weight
 |0|Body Calibration|Start Calibration|Options > Body and Equipment > Body Calibration > Start Calibration
 |0|Body Calibration|Reset This Page|Options > Body and Equipment > Body Calibration > Reset This Page
-@page|0|Seated Holsters||Options > Holster Calibration > Seated Holsters
-vr_hip_holster_seated_x|0|Seated Holsters|Hips Forward|Options > Holster Calibration > Seated Holsters > Hips Forward
-vr_hip_holster_seated_y|0|Seated Holsters|Hips Out|Options > Holster Calibration > Seated Holsters > Hips Out
-vr_hip_holster_seated_z|0|Seated Holsters|Hips Up|Options > Holster Calibration > Seated Holsters > Hips Up
-vr_hip_holster_seated_pitch|0|Seated Holsters|Hips Pitch|Options > Holster Calibration > Seated Holsters > Hips Pitch
-vr_hip_holster_seated_yaw|0|Seated Holsters|Hips Yaw|Options > Holster Calibration > Seated Holsters > Hips Yaw
-vr_hip_holster_seated_roll|0|Seated Holsters|Hips Roll|Options > Holster Calibration > Seated Holsters > Hips Roll
-vr_upper_holster_seated_x|0|Seated Holsters|Chest Forward|Options > Holster Calibration > Seated Holsters > Chest Forward
-vr_upper_holster_seated_y|0|Seated Holsters|Chest Out|Options > Holster Calibration > Seated Holsters > Chest Out
-vr_upper_holster_seated_z|0|Seated Holsters|Chest Up|Options > Holster Calibration > Seated Holsters > Chest Up
-vr_upper_holster_seated_pitch|0|Seated Holsters|Chest Pitch|Options > Holster Calibration > Seated Holsters > Chest Pitch
-vr_upper_holster_seated_yaw|0|Seated Holsters|Chest Yaw|Options > Holster Calibration > Seated Holsters > Chest Yaw
-vr_upper_holster_seated_roll|0|Seated Holsters|Chest Roll|Options > Holster Calibration > Seated Holsters > Chest Roll
-vr_shoulder_holster_seated_x|0|Seated Holsters|Back Forward|Options > Holster Calibration > Seated Holsters > Back Forward
-vr_shoulder_holster_seated_y|0|Seated Holsters|Back Out|Options > Holster Calibration > Seated Holsters > Back Out
-vr_shoulder_holster_seated_z|0|Seated Holsters|Back Up|Options > Holster Calibration > Seated Holsters > Back Up
-vr_shoulder_holster_seated_pitch|0|Seated Holsters|Back Pitch|Options > Holster Calibration > Seated Holsters > Back Pitch
-vr_shoulder_holster_seated_yaw|0|Seated Holsters|Back Yaw|Options > Holster Calibration > Seated Holsters > Back Yaw
-vr_shoulder_holster_seated_roll|0|Seated Holsters|Back Roll|Options > Holster Calibration > Seated Holsters > Back Roll
-vr_ammo_pouch_seated_x|0|Seated Holsters|Pouch Forward|Options > Holster Calibration > Seated Holsters > Pouch Forward
-vr_ammo_pouch_seated_y|0|Seated Holsters|Pouch Right|Options > Holster Calibration > Seated Holsters > Pouch Right
-vr_ammo_pouch_seated_z|0|Seated Holsters|Pouch Up|Options > Holster Calibration > Seated Holsters > Pouch Up
-vr_ammo_pouch_seated_pitch|0|Seated Holsters|Pouch Pitch|Options > Holster Calibration > Seated Holsters > Pouch Pitch
-vr_ammo_pouch_seated_yaw|0|Seated Holsters|Pouch Yaw|Options > Holster Calibration > Seated Holsters > Pouch Yaw
-vr_ammo_pouch_seated_roll|0|Seated Holsters|Pouch Roll|Options > Holster Calibration > Seated Holsters > Pouch Roll
-vr_grenade_pouch_seated_x|0|Seated Holsters|Grenades Forward|Options > Holster Calibration > Seated Holsters > Grenades Forward
-vr_grenade_pouch_seated_y|0|Seated Holsters|Grenades Right|Options > Holster Calibration > Seated Holsters > Grenades Right
-vr_grenade_pouch_seated_z|0|Seated Holsters|Grenades Up|Options > Holster Calibration > Seated Holsters > Grenades Up
-|0|Seated Holsters|Reset This Page|Options > Holster Calibration > Seated Holsters > Reset This Page
-@page|0|Blood Feedback||Options > Comfort, Teleport and Turning > Blood Feedback
-vr_blood_hit|0|Blood Feedback|Hit Blood Vignette|Options > Comfort, Teleport and Turning > Blood Feedback > Hit Blood Vignette
-vr_blood_hit_duration|0|Blood Feedback|Hit Duration|Options > Comfort, Teleport and Turning > Blood Feedback > Hit Duration
-vr_blood_hit_intensity|0|Blood Feedback|Hit Intensity|Options > Comfort, Teleport and Turning > Blood Feedback > Hit Intensity
-vr_blood_hit_size|0|Blood Feedback|Hit Coverage|Options > Comfort, Teleport and Turning > Blood Feedback > Hit Coverage
-vr_blood_hit_bias|0|Blood Feedback|Directional Bias|Options > Comfort, Teleport and Turning > Blood Feedback > Directional Bias
-vr_blood_health|0|Blood Feedback|Low Health Blood Vignette|Options > Comfort, Teleport and Turning > Blood Feedback > Low Health Blood Vignette
-vr_blood_health_threshold|0|Blood Feedback|Health Threshold|Options > Comfort, Teleport and Turning > Blood Feedback > Health Threshold
-vr_blood_health_intensity|0|Blood Feedback|Health Intensity|Options > Comfort, Teleport and Turning > Blood Feedback > Health Intensity
-vr_blood_health_size|0|Blood Feedback|Health Coverage|Options > Comfort, Teleport and Turning > Blood Feedback > Health Coverage
-vr_blood_health_duration|0|Blood Feedback|Pulse Duration|Options > Comfort, Teleport and Turning > Blood Feedback > Pulse Duration
-vr_blood_health_rate|0|Blood Feedback|Pulse Rate|Options > Comfort, Teleport and Turning > Blood Feedback > Pulse Rate
-vr_blood_health_rate_scale|0|Blood Feedback|Low-health Rate Scale|Options > Comfort, Teleport and Turning > Blood Feedback > Low-health Rate Scale
-vr_blood_health_curve|0|Blood Feedback|Health Scaling Curve|Options > Comfort, Teleport and Turning > Blood Feedback > Health Scaling Curve
-|0|Blood Feedback|Reset This Page|Options > Comfort, Teleport and Turning > Blood Feedback > Reset This Page
-@page|0|Lighter||Options > Body and Flashlight > Lighter Settings
-vr_lighter|0|Lighter|Belt Lighter|Options > Body and Flashlight > Lighter Settings > Belt Lighter
-vr_lighter_scale|0|Lighter|Lighter Size|Options > Body and Flashlight > Lighter Settings > Lighter Size
-vr_lighter_flame_scale|0|Lighter|Flame Size|Options > Body and Flashlight > Lighter Settings > Flame Size
-vr_lighter_side|0|Lighter|Side|Options > Body and Flashlight > Lighter Settings > Side
-vr_lighter_cord|0|Lighter|Cord|Options > Body and Flashlight > Lighter Settings > Cord
-vr_lighter_flick|0|Lighter|Wrist Flick|Options > Body and Flashlight > Lighter Settings > Wrist Flick
-vr_magholster_gear_return_range|0|Lighter|Gear Return Range|Options > Body and Flashlight > Lighter Settings > Gear Return Range
-vr_lighter_grab_range|0|Lighter|Grab Range|Options > Body and Flashlight > Lighter Settings > Grab Range
-vr_lighter_flick_speed|0|Lighter|Flick Speed (deg/s)|Options > Body and Flashlight > Lighter Settings > Flick Speed (deg/s)
-vr_lighter_forward|0|Lighter|Belt Forward (m)|Options > Body and Flashlight > Lighter Settings > Belt Forward (m)
-vr_lighter_out|0|Lighter|Belt Out (m)|Options > Body and Flashlight > Lighter Settings > Belt Out (m)
-vr_lighter_up|0|Lighter|Belt Up (m)|Options > Body and Flashlight > Lighter Settings > Belt Up (m)
-vr_lighter_armor_forward|0|Lighter|With Armor (m)|Options > Body and Flashlight > Lighter Settings > With Armor (m)
-vr_lighter_tilt|0|Lighter|Belt Tilt|Options > Body and Flashlight > Lighter Settings > Belt Tilt
-vr_lighter_yaw|0|Lighter|Belt Yaw|Options > Body and Flashlight > Lighter Settings > Belt Yaw
-vr_lighter_roll|0|Lighter|Belt Roll|Options > Body and Flashlight > Lighter Settings > Belt Roll
-vr_lighter_hand_x|0|Lighter|Grip Forward (cm)|Options > Body and Flashlight > Lighter Settings > Grip Forward (cm)
-vr_lighter_hand_y|0|Lighter|Grip Palm (cm)|Options > Body and Flashlight > Lighter Settings > Grip Palm (cm)
-vr_lighter_hand_z|0|Lighter|Grip Up (cm)|Options > Body and Flashlight > Lighter Settings > Grip Up (cm)
-vr_lighter_hand_pitch|0|Lighter|Grip Pitch|Options > Body and Flashlight > Lighter Settings > Grip Pitch
-vr_lighter_hand_yaw|0|Lighter|Grip Yaw|Options > Body and Flashlight > Lighter Settings > Grip Yaw
-vr_lighter_hand_roll|0|Lighter|Grip Roll|Options > Body and Flashlight > Lighter Settings > Grip Roll
-|0|Lighter|Lighter Key|Options > Body and Flashlight > Lighter Settings > Lighter Key
-vr_lighter_fingers|0|Lighter|Fingers|Options > Body and Flashlight > Lighter Settings > Fingers
-vr_lighter_overlap|0|Lighter|Overlap|Options > Body and Flashlight > Lighter Settings > Overlap
-vr_lighter_bias_thumb|0|Lighter|Thumb|Options > Body and Flashlight > Lighter Settings > Thumb
-vr_lighter_bias_index|0|Lighter|Index Finger|Options > Body and Flashlight > Lighter Settings > Index Finger
-vr_lighter_bias_middle|0|Lighter|Middle Finger|Options > Body and Flashlight > Lighter Settings > Middle Finger
-vr_lighter_bias_ring|0|Lighter|Ring Finger|Options > Body and Flashlight > Lighter Settings > Ring Finger
-vr_lighter_bias_pinky|0|Lighter|Little Finger|Options > Body and Flashlight > Lighter Settings > Little Finger
-vr_lighter_thumb_x|0|Lighter|Thumb X (forward)|Options > Body and Flashlight > Lighter Settings > Thumb X (forward)
-vr_lighter_thumb_y|0|Lighter|Thumb Y (palm)|Options > Body and Flashlight > Lighter Settings > Thumb Y (palm)
-vr_lighter_thumb_z|0|Lighter|Thumb Z (up)|Options > Body and Flashlight > Lighter Settings > Thumb Z (up)
-|0|Lighter|Reset This Page|Options > Body and Flashlight > Lighter Settings > Reset This Page
-@page|0|Doom||Options > HUD, Haptics and Sound > Doom on the Wrist Gadget
-|0|Doom|Open or Close Doom|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Open or Close Doom
-|0|Doom|Open the WAD Folder|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Open the WAD Folder
-|0|Doom|Search Again|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Search Again
-vr_doom_controls|0|Doom|Controls|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Controls
-vr_doom_overlay|0|Doom|Touch Controls Shown|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Touch Controls Shown
-vr_doom_hard_fire|0|Doom|Hard Press Fires|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Hard Press Fires
-vr_doom_always_run|0|Doom|Always Run|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Always Run
-vr_doom_focus_look|1|Doom|Look to Focus|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Look to Focus
-vr_doom_focus_grace|1|Doom|Out of View to Unfocus|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Out of View to Unfocus
-vr_doom_light_presses|1|Doom|Light Button Presses|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Light Button Presses
-vr_doom_light_gap|1|Doom|Light Press Gap|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Light Press Gap
-vr_doom_pause_unfocused|0|Doom|Pause When Not Focused|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Pause When Not Focused
-vr_doom_aspect|0|Doom|4:3 Picture|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > 4:3 Picture
-vr_doom_crt|0|Doom|CRT Look|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > CRT Look
-vr_doom_volume|1|Doom|Volume|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Volume
-vr_doom_panel|0|Doom|Big Floating Panel|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Big Floating Panel
-vr_doom_panel_size|1|Doom|Panel Width|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Panel Width
-|0|Doom|Place the Panel in Front|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Place the Panel in Front
-vr_touch_press|1|Doom|Touch Distance|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Touch Distance
-vr_touch_release|1|Doom|Release Distance|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Release Distance
-vr_touch_hard|1|Doom|Hard Press Depth|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Hard Press Depth
-vr_touch_haptic|1|Doom|Touch Haptics|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Touch Haptics
-|0|Doom|Reset This Page|Options > HUD, Haptics and Sound > Doom on the Wrist Gadget > Reset This Page
 @page|1|Recording||Advanced Settings > Body and Display > Recording (Window View)
 vr_window_view|1|Recording|Window View|Advanced Settings > Body and Display > Recording (Window View) > Window View
 vr_window_hud_mirror|1|Recording|Flat HUD on the Mirror|Advanced Settings > Body and Display > Recording (Window View) > Flat HUD on the Mirror
@@ -983,6 +817,14 @@ vr_highlights_fps|1|Recording|Markers' Frame Rate|Advanced Settings > Body and D
 vr_highlights_min_score|1|Recording|Least Score for a Marker|Advanced Settings > Body and Display > Recording (Window View) > Least Score for a Marker
 vr_highlights_multikill|1|Recording|Multi-Kill Window|Advanced Settings > Body and Display > Recording (Window View) > Multi-Kill Window
 |1|Recording|Reset This Page|Advanced Settings > Body and Display > Recording (Window View) > Reset This Page
+@page|1|Audio and Voice Settings||Advanced Settings > Sound > Audio and Voice Settings
+vr_menu_desk_audio|1|Audio and Voice Settings|Desk Player Audio Output|Advanced Settings > Sound > Audio and Voice Settings > Desk Player Audio Output
+vr_coop_flatseat_audio_level|1|Audio and Voice Settings|Desk Player Volume|Advanced Settings > Sound > Audio and Voice Settings > Desk Player Volume
+vr_voicechat_agc|1|Audio and Voice Settings|Automatic Gain|Advanced Settings > Sound > Audio and Voice Settings > Automatic Gain
+vr_voicechat_attenuation|1|Audio and Voice Settings|Fade With Distance|Advanced Settings > Sound > Audio and Voice Settings > Fade With Distance
+bgm_extmusic|1|Audio and Voice Settings|External Music|Advanced Settings > Sound > Audio and Voice Settings > External Music
+snd_waterfx|1|Audio and Voice Settings|Water Muffling|Advanced Settings > Sound > Audio and Voice Settings > Water Muffling
+|1|Audio and Voice Settings|Reset This Page|Advanced Settings > Sound > Audio and Voice Settings > Reset This Page
 @page|1|Screens||Advanced Settings > Tips > Wrist Gadget Messages
 vr_gadget_show_level|1|Screens|Level and Stats|Advanced Settings > Tips > Wrist Gadget Messages > Level and Stats
 vr_dead_hide_gear|1|Screens|Hide Gear When Dead|Advanced Settings > Tips > Wrist Gadget Messages > Hide Gear When Dead
@@ -1655,13 +1497,13 @@ cl_forwardspeed|1|Locomotion|Movement Speed|Advanced Settings > Movement > Locom
 cl_alwaysrun|1|Locomotion|Default Speed|Advanced Settings > Movement > Locomotion > Default Speed
 vr_sprint_toggle|1|Locomotion|Speed Button|Advanced Settings > Movement > Locomotion > Speed Button
 vr_stick_click_debounce|1|Locomotion|Stick Click Debounce|Advanced Settings > Movement > Locomotion > Stick Click Debounce
-vr_move_doubletap|1|Locomotion|Double-Tap for Other Speed|Advanced Settings > Movement > Locomotion > Double-Tap for Other Speed
+vr_move_doubletap|1|Locomotion|Double-Tap Run / Walk|Advanced Settings > Movement > Locomotion > Double-Tap Run / Walk
 vr_move_doubletap_window|1|Locomotion|Double-Tap Window|Advanced Settings > Movement > Locomotion > Double-Tap Window
 cl_movespeedkey|1|Locomotion|Running Mult.|Advanced Settings > Movement > Locomotion > Running Mult.
 vr_crouch_speed|1|Locomotion|Slower When Crouched|Advanced Settings > Movement > Locomotion > Slower When Crouched
 vr_crouch_speed_scale|1|Locomotion|Crouched Speed|Advanced Settings > Movement > Locomotion > Crouched Speed
 vr_slope_walk|1|Locomotion|Walk Up Slopes Slowly|Advanced Settings > Movement > Locomotion > Walk Up Slopes Slowly
-vr_slide|1|Locomotion|Sliding|Advanced Settings > Movement > Locomotion > Sliding
+vr_flat_slide|1|Locomotion|Slide|Advanced Settings > Movement > Locomotion > Slide
 vr_slide_stick_threshold|1|Locomotion|Slide Stick Pull|Advanced Settings > Movement > Locomotion > Slide Stick Pull
 vr_slide_stick_angle|1|Locomotion|Slide Stick Angle|Advanced Settings > Movement > Locomotion > Slide Stick Angle
 vr_stick_up|1|Locomotion|Turning Stick Up|Advanced Settings > Movement > Locomotion > Turning Stick Up
@@ -1677,81 +1519,8 @@ vr_walljump|1|Locomotion|Wall Jumps|Advanced Settings > Movement > Locomotion > 
 freelook|1|Locomotion|Mouse Look|Advanced Settings > Movement > Locomotion > Mouse Look
 lookstrafe|1|Locomotion|Look Strafe|Advanced Settings > Movement > Locomotion > Look Strafe
 lookspring|1|Locomotion|Look Spring|Advanced Settings > Movement > Locomotion > Look Spring
-vr_flat_aim_mode|1|Locomotion|Right Click Ironsight|Advanced Settings > Movement > Locomotion > Right Click Ironsight
-vr_flat_block_ads_reload|1|Locomotion|Block Aim During Reload|Advanced Settings > Movement > Locomotion > Block Aim During Reload
-vr_flat_lighter_pitch|1|Locomotion|Lighter Hand Pitch|Advanced Settings > Movement > Locomotion > Lighter Hand Pitch
-vr_flat_lighter_yaw|1|Locomotion|Lighter Hand Yaw|Advanced Settings > Movement > Locomotion > Lighter Hand Yaw
-vr_flat_lighter_roll|1|Locomotion|Lighter Hand Roll|Advanced Settings > Movement > Locomotion > Lighter Hand Roll
-vr_flat_aim_zoom|1|Locomotion|Right Click Aim|Advanced Settings > Movement > Locomotion > Right Click Aim
-vr_flat_zoom_centre|1|Locomotion|Zoom Aim Gun To Centre|Advanced Settings > Movement > Locomotion > Zoom Aim Gun To Centre
-vr_flat_zoom_visor|1|Locomotion|Zoom Aim Visor Look|Advanced Settings > Movement > Locomotion > Zoom Aim Visor Look
-vr_flat_aim_sens|1|Locomotion|Aim Sensitivity|Advanced Settings > Movement > Locomotion > Aim Sensitivity
-vr_flat_aim_sens_match|1|Locomotion|Aim Sensitivity Match|Advanced Settings > Movement > Locomotion > Aim Sensitivity Match
-vr_flat_wall_shot|1|Locomotion|Shots Follow Gun At Walls|Advanced Settings > Movement > Locomotion > Shots Follow Gun At Walls
-vr_flat_xhair|1|Locomotion|Visor Crosshair|Advanced Settings > Movement > Locomotion > Visor Crosshair
-vr_flat_xhair_style|1|Locomotion|Visor Crosshair Style|Advanced Settings > Movement > Locomotion > Visor Crosshair Style
-vr_flat_xhair_size|1|Locomotion|Visor Crosshair Size|Advanced Settings > Movement > Locomotion > Visor Crosshair Size
-vr_flat_xhair_thickness|1|Locomotion|Visor Crosshair Thickness|Advanced Settings > Movement > Locomotion > Visor Crosshair Thickness
-vr_flat_xhair_gap|1|Locomotion|Visor Crosshair Gap|Advanced Settings > Movement > Locomotion > Visor Crosshair Gap
-vr_flat_xhair_opacity|1|Locomotion|Visor Crosshair Opacity|Advanced Settings > Movement > Locomotion > Visor Crosshair Opacity
-vr_flat_xhair_outline|1|Locomotion|Visor Crosshair Outline|Advanced Settings > Movement > Locomotion > Visor Crosshair Outline
-vr_flat_xhair_glow|1|Locomotion|Visor Crosshair Glow|Advanced Settings > Movement > Locomotion > Visor Crosshair Glow
-vr_flat_xhair_static|1|Locomotion|Static Visor Crosshair|Advanced Settings > Movement > Locomotion > Static Visor Crosshair
-vr_flat_xhair_snap|1|Locomotion|Visor Crosshair Centring|Advanced Settings > Movement > Locomotion > Visor Crosshair Centring
-vr_flat_xhair_smooth|1|Locomotion|Visor Crosshair Smoothing|Advanced Settings > Movement > Locomotion > Visor Crosshair Smoothing
-vr_flat_xhair_kick|1|Locomotion|Visor Crosshair Kick|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick
-vr_flat_xhair_kick_max|1|Locomotion|Visor Crosshair Kick Limit|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick Limit
-vr_flat_xhair_kick_smooth|1|Locomotion|Visor Crosshair Kick Smoothing|Advanced Settings > Movement > Locomotion > Visor Crosshair Kick Smoothing
-vr_flat_xhair_reload_alpha|1|Locomotion|Visor Crosshair While Reloading|Advanced Settings > Movement > Locomotion > Visor Crosshair While Reloading
-vr_reload_mode|1|Locomotion|Reloading|Advanced Settings > Movement > Locomotion > Reloading
-vr_flat_autoreload|1|Locomotion|Auto Reload|Advanced Settings > Movement > Locomotion > Auto Reload
-vr_flat_proc_reload|1|Locomotion|Procedural Reload|Advanced Settings > Movement > Locomotion > Procedural Reload
-vr_flat_dual_reload|1|Locomotion|Dual Reload|Advanced Settings > Movement > Locomotion > Dual Reload
-vr_flat_holsters|1|Locomotion|Holsters|Advanced Settings > Movement > Locomotion > Holsters
-vr_flat_holster_menu_mode|1|Locomotion|Holster Menu Wheel Button|Advanced Settings > Movement > Locomotion > Holster Menu Wheel Button
-vr_flat_holster_menu_timescale|1|Locomotion|Holster Menu Time Speed|Advanced Settings > Movement > Locomotion > Holster Menu Time Speed
-vr_flat_holster_menu_blur|1|Locomotion|Holster Menu Blur|Advanced Settings > Movement > Locomotion > Holster Menu Blur
-vr_flat_holster_menu_xhair_fade|1|Locomotion|Holster Menu Crosshair Fade|Advanced Settings > Movement > Locomotion > Holster Menu Crosshair Fade
-vr_flat_holster_menu_size|1|Locomotion|Holster Menu Size|Advanced Settings > Movement > Locomotion > Holster Menu Size
-vr_flat_holster_menu_levelbar|1|Locomotion|Holster Menu Level Bar|Advanced Settings > Movement > Locomotion > Holster Menu Level Bar
-vr_flat_holster_menu_fade_time|1|Locomotion|Holster Menu Fade Time|Advanced Settings > Movement > Locomotion > Holster Menu Fade Time
-vr_flat_holster_menu_cursor_speed|1|Locomotion|Holster Menu Cursor Speed|Advanced Settings > Movement > Locomotion > Holster Menu Cursor Speed
-vr_flat_holster_menu_crt|1|Locomotion|Holster Menu Screen Look|Advanced Settings > Movement > Locomotion > Holster Menu Screen Look
-vr_flat_wheel|1|Locomotion|Weapon Wheel on 1 / 2|Advanced Settings > Movement > Locomotion > Weapon Wheel on 1 / 2
-vr_flat_wheel_hold|1|Locomotion|Weapon Wheel Hold Time|Advanced Settings > Movement > Locomotion > Weapon Wheel Hold Time
-vr_flat_wheel_size|1|Locomotion|Weapon Wheel Size|Advanced Settings > Movement > Locomotion > Weapon Wheel Size
-vr_flat_holster_drop_ahead|1|Locomotion|Holster Drop Distance|Advanced Settings > Movement > Locomotion > Holster Drop Distance
-vr_flat_unload_volume|1|Locomotion|Unload Volume|Advanced Settings > Movement > Locomotion > Unload Volume
-vr_flat_ssg_break|1|Locomotion|Super Shotgun Breaks Open|Advanced Settings > Movement > Locomotion > Super Shotgun Breaks Open
-vr_flat_mag_eject|1|Locomotion|Ejects Empty Magazines|Advanced Settings > Movement > Locomotion > Ejects Empty Magazines
-vr_flat_revolver_eject|1|Locomotion|Revolver Ejects Its Shells|Advanced Settings > Movement > Locomotion > Revolver Ejects Its Shells
-vr_flat_grenade|1|Locomotion|Quick Grenade (G)|Advanced Settings > Movement > Locomotion > Quick Grenade (G)
-vr_flat_grenade_arm_mode|1|Locomotion|Quick Grenade Fire Button|Advanced Settings > Movement > Locomotion > Quick Grenade Fire Button
-vr_flat_swap_anim|1|Locomotion|Hand Swap Animation|Advanced Settings > Movement > Locomotion > Hand Swap Animation
-vr_flat_grab_preview|1|Locomotion|Force Grab Preview|Advanced Settings > Movement > Locomotion > Force Grab Preview
-vr_flat_grab_hold|1|Locomotion|Grab Key|Advanced Settings > Movement > Locomotion > Grab Key
-vr_flat_drag_slowdown|1|Locomotion|Heavy Drag Slowdown|Advanced Settings > Movement > Locomotion > Heavy Drag Slowdown
-vr_flat_overhand_both|1|Locomotion|Quick Melee: Both Fists|Advanced Settings > Movement > Locomotion > Quick Melee: Both Fists
-vr_flat_1h_dagger|1|Locomotion|Daggers One-Handed|Advanced Settings > Movement > Locomotion > Daggers One-Handed
-vr_flat_1h_axe|1|Locomotion|Axes One-Handed|Advanced Settings > Movement > Locomotion > Axes One-Handed
-vr_flat_shove|1|Locomotion|Shove Key (Mouse 5)|Advanced Settings > Movement > Locomotion > Shove Key (Mouse 5)
-vr_flat_shove_cooldown|1|Locomotion|Shove Cooldown|Advanced Settings > Movement > Locomotion > Shove Cooldown
-vr_flat_shove_push|1|Locomotion|Shove Strength|Advanced Settings > Movement > Locomotion > Shove Strength
-vr_flat_shove_reach|1|Locomotion|Shove Reach|Advanced Settings > Movement > Locomotion > Shove Reach
-vr_flat_shove_damage|1|Locomotion|Shove Damage|Advanced Settings > Movement > Locomotion > Shove Damage
-vr_flat_shove_wind_time|1|Locomotion|Shove Windup Time|Advanced Settings > Movement > Locomotion > Shove Windup Time
-vr_flat_shove_push_time|1|Locomotion|Shove Push Time|Advanced Settings > Movement > Locomotion > Shove Push Time
-vr_flat_shove_hold_time|1|Locomotion|Shove Hold Time|Advanced Settings > Movement > Locomotion > Shove Hold Time
-vr_flat_shove_recover_time|1|Locomotion|Shove Recovery Time|Advanced Settings > Movement > Locomotion > Shove Recovery Time
-vr_flat_shove_anim_reach|1|Locomotion|Shove Hand Travel|Advanced Settings > Movement > Locomotion > Shove Hand Travel
-vr_flat_hud|1|Locomotion|Desktop Status Bar|Advanced Settings > Movement > Locomotion > Desktop Status Bar
-vr_flat_visor|1|Locomotion|Visor HUD|Advanced Settings > Movement > Locomotion > Visor HUD
 vr_flat_crouch_fire|1|Locomotion|Crouch Keys Keep Binds|Advanced Settings > Movement > Locomotion > Crouch Keys Keep Binds
 vr_flat_crouch_swim|1|Locomotion|Crouch Keys Swim Down|Advanced Settings > Movement > Locomotion > Crouch Keys Swim Down
-vr_flat_pitch_up|1|Locomotion|Look Up Limit|Advanced Settings > Movement > Locomotion > Look Up Limit
-vr_flat_pitch_down|1|Locomotion|Look Down Limit|Advanced Settings > Movement > Locomotion > Look Down Limit
-vr_flat_death_vomit|1|Locomotion|Vomit Mode on Death|Advanced Settings > Movement > Locomotion > Vomit Mode on Death
-vr_flat_death_vomit_look|1|Locomotion|Vomit Mode Mouse Look|Advanced Settings > Movement > Locomotion > Vomit Mode Mouse Look
 vr_flat_body_height|1|Locomotion|Body Height|Advanced Settings > Movement > Locomotion > Body Height
 vr_flat_mantle|1|Locomotion|Mantle|Advanced Settings > Movement > Locomotion > Mantle
 vr_flat_mantle_reach|1|Locomotion|Mantle Reach|Advanced Settings > Movement > Locomotion > Mantle Reach
@@ -1763,26 +1532,9 @@ vr_flat_mantle_grunt_delay|1|Locomotion|Mantle Grunt Delay|Advanced Settings > M
 vr_flat_mantle_fp|1|Locomotion|Mantle Animation in First Person|Advanced Settings > Movement > Locomotion > Mantle Animation in First Person
 vr_flat_ladder|1|Locomotion|Ladders|Advanced Settings > Movement > Locomotion > Ladders
 vr_flat_rope|1|Locomotion|Ropes|Advanced Settings > Movement > Locomotion > Ropes
-vr_flat_slide|1|Locomotion|Slide|Advanced Settings > Movement > Locomotion > Slide
-vr_flat_tp|1|Locomotion|Third-Person Camera|Advanced Settings > Movement > Locomotion > Third-Person Camera
-vr_flat_speed_fov|1|Locomotion|Speed FOV|Advanced Settings > Movement > Locomotion > Speed FOV
-vr_flat_speed_fov_max|1|Locomotion|Speed FOV Most|Advanced Settings > Movement > Locomotion > Speed FOV Most
-vr_flat_speed_fov_from|1|Locomotion|Speed FOV From Speed|Advanced Settings > Movement > Locomotion > Speed FOV From Speed
-vr_flat_speed_fov_top|1|Locomotion|Speed FOV Full Speed|Advanced Settings > Movement > Locomotion > Speed FOV Full Speed
-vr_flat_slide_fov_bonus|1|Locomotion|Speed FOV Slide Extra|Advanced Settings > Movement > Locomotion > Speed FOV Slide Extra
-vr_flat_mantle_fov_bonus|1|Locomotion|Speed FOV Mantle Extra|Advanced Settings > Movement > Locomotion > Speed FOV Mantle Extra
-vr_flat_mantle_fov_ease|1|Locomotion|Speed FOV Mantle Ease In|Advanced Settings > Movement > Locomotion > Speed FOV Mantle Ease In
-vr_flat_mantle_fov_ease_out|1|Locomotion|Speed FOV Mantle Ease Out|Advanced Settings > Movement > Locomotion > Speed FOV Mantle Ease Out
-vr_flat_speed_fov_ease|1|Locomotion|Speed FOV Ease In|Advanced Settings > Movement > Locomotion > Speed FOV Ease In
-vr_flat_speed_fov_ease_out|1|Locomotion|Speed FOV Ease Out|Advanced Settings > Movement > Locomotion > Speed FOV Ease Out
 vr_flat_lean|1|Locomotion|Lean (Q / E)|Advanced Settings > Movement > Locomotion > Lean (Q / E)
 vr_flat_lean_toggle|1|Locomotion|Lean Keys|Advanced Settings > Movement > Locomotion > Lean Keys
 vr_flat_lean_mouse|1|Locomotion|Mouse Follows Lean|Advanced Settings > Movement > Locomotion > Mouse Follows Lean
-vr_flat_flycam|1|Locomotion|Fly Camera (F8)|Advanced Settings > Movement > Locomotion > Fly Camera (F8)
-vr_flat_flycam_pause|1|Locomotion|Fly Camera Pauses|Advanced Settings > Movement > Locomotion > Fly Camera Pauses
-vr_flat_flycam_speed|1|Locomotion|Fly Camera Speed|Advanced Settings > Movement > Locomotion > Fly Camera Speed
-vr_flat_flycam_accel|1|Locomotion|Fly Camera Acceleration|Advanced Settings > Movement > Locomotion > Fly Camera Acceleration
-vr_flat_flycam_fast|1|Locomotion|Fly Camera Shift Speed|Advanced Settings > Movement > Locomotion > Fly Camera Shift Speed
 vr_closequarters|1|Locomotion|Close-Quarters Slowdown|Advanced Settings > Movement > Locomotion > Close-Quarters Slowdown
 vr_closequarters_live|1|Locomotion|Only Live Foes|Advanced Settings > Movement > Locomotion > Only Live Foes
 vr_closequarters_start|1|Locomotion|Start Radius|Advanced Settings > Movement > Locomotion > Start Radius
@@ -1807,6 +1559,28 @@ vr_roomscale_move_mult|1|Locomotion|Room Scale|Advanced Settings > Movement > Lo
 vr_roomscale_jump|1|Locomotion|Roomscale Jump|Advanced Settings > Movement > Locomotion > Roomscale Jump
 vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Movement > Locomotion > Jump Threshold
 |1|Locomotion|Reset This Page|Advanced Settings > Movement > Locomotion > Reset This Page
+@page|1|Desktop Camera||Advanced Settings > Movement > Desktop Camera
+vr_flat_tp|1|Desktop Camera|Third-Person Camera|Advanced Settings > Movement > Desktop Camera > Third-Person Camera
+vr_flat_pitch_up|1|Desktop Camera|Look Up Limit|Advanced Settings > Movement > Desktop Camera > Look Up Limit
+vr_flat_pitch_down|1|Desktop Camera|Look Down Limit|Advanced Settings > Movement > Desktop Camera > Look Down Limit
+vr_flat_death_vomit|1|Desktop Camera|Vomit Mode on Death|Advanced Settings > Movement > Desktop Camera > Vomit Mode on Death
+vr_flat_death_vomit_look|1|Desktop Camera|Vomit Mode Mouse Look|Advanced Settings > Movement > Desktop Camera > Vomit Mode Mouse Look
+vr_flat_speed_fov|1|Desktop Camera|Speed FOV|Advanced Settings > Movement > Desktop Camera > Speed FOV
+vr_flat_speed_fov_max|1|Desktop Camera|Speed FOV Most|Advanced Settings > Movement > Desktop Camera > Speed FOV Most
+vr_flat_speed_fov_from|1|Desktop Camera|Speed FOV From Speed|Advanced Settings > Movement > Desktop Camera > Speed FOV From Speed
+vr_flat_speed_fov_top|1|Desktop Camera|Speed FOV Full Speed|Advanced Settings > Movement > Desktop Camera > Speed FOV Full Speed
+vr_flat_slide_fov_bonus|1|Desktop Camera|Speed FOV Slide Extra|Advanced Settings > Movement > Desktop Camera > Speed FOV Slide Extra
+vr_flat_mantle_fov_bonus|1|Desktop Camera|Speed FOV Mantle Extra|Advanced Settings > Movement > Desktop Camera > Speed FOV Mantle Extra
+vr_flat_mantle_fov_ease|1|Desktop Camera|Speed FOV Mantle Ease In|Advanced Settings > Movement > Desktop Camera > Speed FOV Mantle Ease In
+vr_flat_mantle_fov_ease_out|1|Desktop Camera|Speed FOV Mantle Ease Out|Advanced Settings > Movement > Desktop Camera > Speed FOV Mantle Ease Out
+vr_flat_speed_fov_ease|1|Desktop Camera|Speed FOV Ease In|Advanced Settings > Movement > Desktop Camera > Speed FOV Ease In
+vr_flat_speed_fov_ease_out|1|Desktop Camera|Speed FOV Ease Out|Advanced Settings > Movement > Desktop Camera > Speed FOV Ease Out
+vr_flat_flycam|1|Desktop Camera|Fly Camera (F8)|Advanced Settings > Movement > Desktop Camera > Fly Camera (F8)
+vr_flat_flycam_pause|1|Desktop Camera|Fly Camera Pauses|Advanced Settings > Movement > Desktop Camera > Fly Camera Pauses
+vr_flat_flycam_speed|1|Desktop Camera|Fly Camera Speed|Advanced Settings > Movement > Desktop Camera > Fly Camera Speed
+vr_flat_flycam_accel|1|Desktop Camera|Fly Camera Acceleration|Advanced Settings > Movement > Desktop Camera > Fly Camera Acceleration
+vr_flat_flycam_fast|1|Desktop Camera|Fly Camera Shift Speed|Advanced Settings > Movement > Desktop Camera > Fly Camera Shift Speed
+|1|Desktop Camera|Reset This Page|Advanced Settings > Movement > Desktop Camera > Reset This Page
 @page|1|Climbing||Advanced Settings > Movement > Climbing
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
@@ -2237,6 +2011,15 @@ vr_limbs_blast_radius|1|Gore - Limb Gore|Explosion Reach|Advanced Settings > Gor
 vr_limbs_blast_chance|1|Gore - Limb Gore|Explosion Chance|Advanced Settings > Gore > Limb Gore > Explosion Chance
 vr_gib_limbs|1|Gore - Limb Gore|Gibbed Bodies Throw Limbs|Advanced Settings > Gore > Limb Gore > Gibbed Bodies Throw Limbs
 |1|Gore - Limb Gore|Reset This Page|Advanced Settings > Gore > Limb Gore > Reset This Page
+@page|1|Appearance Details||Advanced Settings > Body > Appearance Details
+vr_voice_pitch|1|Appearance Details|Voice Pitch|Advanced Settings > Body > Appearance Details > Voice Pitch
+vr_voice_formant|1|Appearance Details|Voice Formants|Advanced Settings > Body > Appearance Details > Voice Formants
+|1|Appearance Details|Hear Voice|Advanced Settings > Body > Appearance Details > Hear Voice
+vr_player_plates_morph_time|1|Appearance Details|Plates Appear Over|Advanced Settings > Body > Appearance Details > Plates Appear Over
+vr_body_motion|1|Appearance Details|Body Motion|Advanced Settings > Body > Appearance Details > Body Motion
+vr_body_motion_vr|1|Appearance Details|Body Lean and Sway in VR|Advanced Settings > Body > Appearance Details > Body Lean and Sway in VR
+vr_body_holster_sway|1|Appearance Details|Holsters and Pouches Follow the Sway|Advanced Settings > Body > Appearance Details > Holsters and Pouches Follow the Sway
+|1|Appearance Details|Reset This Page|Advanced Settings > Body > Appearance Details > Reset This Page
 @page|2|Body - Arms and Pauldrons||Advanced Settings > Body > Arms and Pauldrons
 vr_body_tweak_upper_arm|2|Body - Arms and Pauldrons|Upper Arm|Advanced Settings > Body > Arms and Pauldrons > Upper Arm
 vr_body_tweak_forearm|2|Body - Arms and Pauldrons|Forearm|Advanced Settings > Body > Arms and Pauldrons > Forearm
@@ -2339,6 +2122,44 @@ vr_flashlight_head_zone_up|2|Flashlight - On a Gun or Head|Head Zone Up|Advanced
 vr_flashlight_head_zone_out|2|Flashlight - On a Gun or Head|Head Zone Out|Advanced Settings > Flashlight > On a Gun or Head > Head Zone Out
 vr_flashlight_head_zone_radius|2|Flashlight - On a Gun or Head|Head Zone Radius|Advanced Settings > Flashlight > On a Gun or Head > Head Zone Radius
 |2|Flashlight - On a Gun or Head|Reset This Page|Advanced Settings > Flashlight > On a Gun or Head > Reset This Page
+@page|1|Lighter||Advanced Settings > Flashlight > Lighter
+vr_lighter|1|Lighter|Belt Lighter|Advanced Settings > Flashlight > Lighter > Belt Lighter
+vr_flat_lighter_pitch|1|Lighter|Lighter Hand Pitch|Advanced Settings > Flashlight > Lighter > Lighter Hand Pitch
+vr_flat_lighter_yaw|1|Lighter|Lighter Hand Yaw|Advanced Settings > Flashlight > Lighter > Lighter Hand Yaw
+vr_flat_lighter_roll|1|Lighter|Lighter Hand Roll|Advanced Settings > Flashlight > Lighter > Lighter Hand Roll
+vr_lighter_scale|1|Lighter|Lighter Size|Advanced Settings > Flashlight > Lighter > Lighter Size
+vr_lighter_flame_scale|1|Lighter|Flame Size|Advanced Settings > Flashlight > Lighter > Flame Size
+vr_lighter_side|1|Lighter|Side|Advanced Settings > Flashlight > Lighter > Side
+vr_lighter_cord|1|Lighter|Cord|Advanced Settings > Flashlight > Lighter > Cord
+vr_lighter_flick|1|Lighter|Wrist Flick|Advanced Settings > Flashlight > Lighter > Wrist Flick
+vr_magholster_gear_return_range|1|Lighter|Gear Return Range|Advanced Settings > Flashlight > Lighter > Gear Return Range
+vr_lighter_grab_range|1|Lighter|Grab Range|Advanced Settings > Flashlight > Lighter > Grab Range
+vr_lighter_flick_speed|1|Lighter|Flick Speed (deg/s)|Advanced Settings > Flashlight > Lighter > Flick Speed (deg/s)
+vr_lighter_forward|1|Lighter|Belt Forward (m)|Advanced Settings > Flashlight > Lighter > Belt Forward (m)
+vr_lighter_out|1|Lighter|Belt Out (m)|Advanced Settings > Flashlight > Lighter > Belt Out (m)
+vr_lighter_up|1|Lighter|Belt Up (m)|Advanced Settings > Flashlight > Lighter > Belt Up (m)
+vr_lighter_armor_forward|1|Lighter|With Armor (m)|Advanced Settings > Flashlight > Lighter > With Armor (m)
+vr_lighter_tilt|1|Lighter|Belt Tilt|Advanced Settings > Flashlight > Lighter > Belt Tilt
+vr_lighter_yaw|1|Lighter|Belt Yaw|Advanced Settings > Flashlight > Lighter > Belt Yaw
+vr_lighter_roll|1|Lighter|Belt Roll|Advanced Settings > Flashlight > Lighter > Belt Roll
+vr_lighter_hand_x|1|Lighter|Grip Forward (cm)|Advanced Settings > Flashlight > Lighter > Grip Forward (cm)
+vr_lighter_hand_y|1|Lighter|Grip Palm (cm)|Advanced Settings > Flashlight > Lighter > Grip Palm (cm)
+vr_lighter_hand_z|1|Lighter|Grip Up (cm)|Advanced Settings > Flashlight > Lighter > Grip Up (cm)
+vr_lighter_hand_pitch|1|Lighter|Grip Pitch|Advanced Settings > Flashlight > Lighter > Grip Pitch
+vr_lighter_hand_yaw|1|Lighter|Grip Yaw|Advanced Settings > Flashlight > Lighter > Grip Yaw
+vr_lighter_hand_roll|1|Lighter|Grip Roll|Advanced Settings > Flashlight > Lighter > Grip Roll
+|1|Lighter|Lighter Key|Advanced Settings > Flashlight > Lighter > Lighter Key
+vr_lighter_fingers|1|Lighter|Fingers|Advanced Settings > Flashlight > Lighter > Fingers
+vr_lighter_overlap|1|Lighter|Overlap|Advanced Settings > Flashlight > Lighter > Overlap
+vr_lighter_bias_thumb|1|Lighter|Thumb|Advanced Settings > Flashlight > Lighter > Thumb
+vr_lighter_bias_index|1|Lighter|Index Finger|Advanced Settings > Flashlight > Lighter > Index Finger
+vr_lighter_bias_middle|1|Lighter|Middle Finger|Advanced Settings > Flashlight > Lighter > Middle Finger
+vr_lighter_bias_ring|1|Lighter|Ring Finger|Advanced Settings > Flashlight > Lighter > Ring Finger
+vr_lighter_bias_pinky|1|Lighter|Little Finger|Advanced Settings > Flashlight > Lighter > Little Finger
+vr_lighter_thumb_x|1|Lighter|Thumb X (forward)|Advanced Settings > Flashlight > Lighter > Thumb X (forward)
+vr_lighter_thumb_y|1|Lighter|Thumb Y (palm)|Advanced Settings > Flashlight > Lighter > Thumb Y (palm)
+vr_lighter_thumb_z|1|Lighter|Thumb Z (up)|Advanced Settings > Flashlight > Lighter > Thumb Z (up)
+|1|Lighter|Reset This Page|Advanced Settings > Flashlight > Lighter > Reset This Page
 @page|2|Weapon Offsets||Advanced Settings > Weapons > Weapon Offsets (Held Weapon)
 |2|Weapon Offsets|Edit the Other Hand's Weapon|Advanced Settings > Weapons > Weapon Offsets (Held Weapon) > Edit the Other Hand's Weapon
 |2|Weapon Offsets|Edit Blade Shape|Advanced Settings > Weapons > Weapon Offsets (Held Weapon) > Edit Blade Shape
@@ -2406,6 +2227,7 @@ vr_model_collide|2|Fingers and Collisions|Weapons Stop at Models|Advanced Settin
 @page|1|Aiming||Advanced Settings > Weapons > Aiming
 vr_2h_mode|1|Aiming|Two-Handed|Advanced Settings > Weapons > Aiming > Two-Handed
 vr_dominant_eye|1|Aiming|Dominant Eye|Advanced Settings > Weapons > Aiming > Dominant Eye
+vr_weapon_load_grace|1|Aiming|Grip Grace After Loading|Advanced Settings > Weapons > Aiming > Grip Grace After Loading
 vr_2h_handoff|1|Aiming|Two-Handed Hand-Off|Advanced Settings > Weapons > Aiming > Two-Handed Hand-Off
 vr_2h_grip_sound|1|Aiming|Grip Click|Advanced Settings > Weapons > Aiming > Grip Click
 vr_2h_angle_threshold|1|Aiming|2H Aiming Threshold|Advanced Settings > Weapons > Aiming > 2H Aiming Threshold
@@ -2428,6 +2250,57 @@ vr_proj_inherit_spray_across|1|Aiming|Sprays: Your Motion Across|Advanced Settin
 vr_proj_inherit_spray_hand|1|Aiming|Sprays: Hand Swing|Advanced Settings > Weapons > Aiming > Sprays: Hand Swing
 vr_weight_stamina|1|Aiming|Heavier When Tired|Advanced Settings > Weapons > Aiming > Heavier When Tired
 |1|Aiming|Reset This Page|Advanced Settings > Weapons > Aiming > Reset This Page
+@page|1|Desktop Weapons||Advanced Settings > Weapons > Desktop Weapons
+vr_flat_aim_mode|1|Desktop Weapons|Right Click Ironsight|Advanced Settings > Weapons > Desktop Weapons > Right Click Ironsight
+vr_flat_block_ads_reload|1|Desktop Weapons|Block Aim During Reload|Advanced Settings > Weapons > Desktop Weapons > Block Aim During Reload
+vr_flat_aim_zoom|1|Desktop Weapons|Right Click Aim|Advanced Settings > Weapons > Desktop Weapons > Right Click Aim
+vr_flat_zoom_centre|1|Desktop Weapons|Zoom Aim Gun To Centre|Advanced Settings > Weapons > Desktop Weapons > Zoom Aim Gun To Centre
+vr_flat_zoom_visor|1|Desktop Weapons|Zoom Aim Visor Look|Advanced Settings > Weapons > Desktop Weapons > Zoom Aim Visor Look
+vr_flat_aim_sens|1|Desktop Weapons|Aim Sensitivity|Advanced Settings > Weapons > Desktop Weapons > Aim Sensitivity
+vr_flat_aim_sens_match|1|Desktop Weapons|Aim Sensitivity Match|Advanced Settings > Weapons > Desktop Weapons > Aim Sensitivity Match
+vr_flat_wall_shot|1|Desktop Weapons|Shots Follow Gun At Walls|Advanced Settings > Weapons > Desktop Weapons > Shots Follow Gun At Walls
+vr_flat_autoreload|1|Desktop Weapons|Auto Reload|Advanced Settings > Weapons > Desktop Weapons > Auto Reload
+vr_flat_proc_reload|1|Desktop Weapons|Procedural Reload|Advanced Settings > Weapons > Desktop Weapons > Procedural Reload
+vr_flat_dual_reload|1|Desktop Weapons|Dual Reload|Advanced Settings > Weapons > Desktop Weapons > Dual Reload
+vr_flat_unload_volume|1|Desktop Weapons|Unload Volume|Advanced Settings > Weapons > Desktop Weapons > Unload Volume
+vr_flat_ssg_break|1|Desktop Weapons|Super Shotgun Breaks Open|Advanced Settings > Weapons > Desktop Weapons > Super Shotgun Breaks Open
+vr_flat_mag_eject|1|Desktop Weapons|Ejects Empty Magazines|Advanced Settings > Weapons > Desktop Weapons > Ejects Empty Magazines
+vr_flat_revolver_eject|1|Desktop Weapons|Revolver Ejects Its Shells|Advanced Settings > Weapons > Desktop Weapons > Revolver Ejects Its Shells
+vr_flat_holsters|1|Desktop Weapons|Holsters|Advanced Settings > Weapons > Desktop Weapons > Holsters
+vr_flat_holster_menu_mode|1|Desktop Weapons|Holster Menu Wheel Button|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Wheel Button
+vr_flat_holster_menu_timescale|1|Desktop Weapons|Holster Menu Time Speed|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Time Speed
+vr_flat_holster_menu_blur|1|Desktop Weapons|Holster Menu Blur|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Blur
+vr_flat_holster_menu_size|1|Desktop Weapons|Holster Menu Size|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Size
+vr_flat_holster_menu_levelbar|1|Desktop Weapons|Holster Menu Level Bar|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Level Bar
+vr_flat_holster_menu_fade_time|1|Desktop Weapons|Holster Menu Fade Time|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Fade Time
+vr_flat_holster_menu_cursor_speed|1|Desktop Weapons|Holster Menu Cursor Speed|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Cursor Speed
+vr_flat_holster_menu_crt|1|Desktop Weapons|Holster Menu Screen Look|Advanced Settings > Weapons > Desktop Weapons > Holster Menu Screen Look
+vr_flat_wheel|1|Desktop Weapons|Weapon Wheel on 1 / 2|Advanced Settings > Weapons > Desktop Weapons > Weapon Wheel on 1 / 2
+vr_flat_wheel_hold|1|Desktop Weapons|Weapon Wheel Hold Time|Advanced Settings > Weapons > Desktop Weapons > Weapon Wheel Hold Time
+vr_flat_wheel_size|1|Desktop Weapons|Weapon Wheel Size|Advanced Settings > Weapons > Desktop Weapons > Weapon Wheel Size
+vr_flat_holster_drop_ahead|1|Desktop Weapons|Holster Drop Distance|Advanced Settings > Weapons > Desktop Weapons > Holster Drop Distance
+vr_flat_grenade|1|Desktop Weapons|Quick Grenade (G)|Advanced Settings > Weapons > Desktop Weapons > Quick Grenade (G)
+vr_flat_grenade_arm_mode|1|Desktop Weapons|Quick Grenade Fire Button|Advanced Settings > Weapons > Desktop Weapons > Quick Grenade Fire Button
+vr_flat_swap_anim|1|Desktop Weapons|Hand Swap Animation|Advanced Settings > Weapons > Desktop Weapons > Hand Swap Animation
+|1|Desktop Weapons|Reset This Page|Advanced Settings > Weapons > Desktop Weapons > Reset This Page
+@page|1|Desktop Handling||Advanced Settings > Weapons > Desktop Handling
+vr_flat_grab_preview|1|Desktop Handling|Force Grab Preview|Advanced Settings > Weapons > Desktop Handling > Force Grab Preview
+vr_flat_grab_hold|1|Desktop Handling|Grab Key|Advanced Settings > Weapons > Desktop Handling > Grab Key
+vr_flat_drag_slowdown|1|Desktop Handling|Heavy Drag Slowdown|Advanced Settings > Weapons > Desktop Handling > Heavy Drag Slowdown
+vr_flat_overhand_both|1|Desktop Handling|Quick Melee: Both Fists|Advanced Settings > Weapons > Desktop Handling > Quick Melee: Both Fists
+vr_flat_1h_dagger|1|Desktop Handling|Daggers One-Handed|Advanced Settings > Weapons > Desktop Handling > Daggers One-Handed
+vr_flat_1h_axe|1|Desktop Handling|Axes One-Handed|Advanced Settings > Weapons > Desktop Handling > Axes One-Handed
+vr_flat_shove|1|Desktop Handling|Shove Key (Mouse 5)|Advanced Settings > Weapons > Desktop Handling > Shove Key (Mouse 5)
+vr_flat_shove_cooldown|1|Desktop Handling|Shove Cooldown|Advanced Settings > Weapons > Desktop Handling > Shove Cooldown
+vr_flat_shove_push|1|Desktop Handling|Shove Strength|Advanced Settings > Weapons > Desktop Handling > Shove Strength
+vr_flat_shove_reach|1|Desktop Handling|Shove Reach|Advanced Settings > Weapons > Desktop Handling > Shove Reach
+vr_flat_shove_damage|1|Desktop Handling|Shove Damage|Advanced Settings > Weapons > Desktop Handling > Shove Damage
+vr_flat_shove_wind_time|1|Desktop Handling|Shove Windup Time|Advanced Settings > Weapons > Desktop Handling > Shove Windup Time
+vr_flat_shove_push_time|1|Desktop Handling|Shove Push Time|Advanced Settings > Weapons > Desktop Handling > Shove Push Time
+vr_flat_shove_hold_time|1|Desktop Handling|Shove Hold Time|Advanced Settings > Weapons > Desktop Handling > Shove Hold Time
+vr_flat_shove_recover_time|1|Desktop Handling|Shove Recovery Time|Advanced Settings > Weapons > Desktop Handling > Shove Recovery Time
+vr_flat_shove_anim_reach|1|Desktop Handling|Shove Hand Travel|Advanced Settings > Weapons > Desktop Handling > Shove Hand Travel
+|1|Desktop Handling|Reset This Page|Advanced Settings > Weapons > Desktop Handling > Reset This Page
 @page|1|Weight and Damage||Advanced Settings > Weapons > Weight and Damage
 @page|1|Incandescent Blades||Advanced Settings > Weapons > Incandescent Blades
 vr_hotblade|1|Incandescent Blades|Incandescent Blades|Advanced Settings > Weapons > Incandescent Blades > Incandescent Blades
@@ -2443,9 +2316,8 @@ vr_hotblade_trail|1|Incandescent Blades|Swing Trail|Advanced Settings > Weapons 
 |1|Incandescent Blades|Reset This Page|Advanced Settings > Weapons > Incandescent Blades > Reset This Page
 @page|1|Immersion||Advanced Settings > Weapons > Immersion
 vr_body_interactions|1|Immersion|Body Picks Up Items|Advanced Settings > Weapons > Immersion > Body Picks Up Items
-vr_disablehaptics|1|Immersion|Haptics|Advanced Settings > Weapons > Immersion > Haptics
+vr_disablehaptics|1|Immersion|Event Vibration|Advanced Settings > Weapons > Immersion > Event Vibration
 vr_haptics_strength|1|Immersion|Vibration Strength|Advanced Settings > Weapons > Immersion > Vibration Strength
-vr_reload_mode|1|Immersion|Reloading|Advanced Settings > Weapons > Immersion > Reloading
 vr_holster_haptics|1|Immersion|Holster Haptics|Advanced Settings > Weapons > Immersion > Holster Haptics
 vr_weapon_cycle_mode|1|Immersion|Weapon Cycle Mode|Advanced Settings > Weapons > Immersion > Weapon Cycle Mode
 vr_weaponwheel|1|Immersion|Weapon Wheel|Advanced Settings > Weapons > Immersion > Weapon Wheel
@@ -2502,7 +2374,7 @@ vr_reload_reinsert_clearance|1|Reloading|Magazine Reinsertion Clearance|Advanced
 vr_reload_reinsert_time|1|Reloading|Magazine Reinsertion Delay|Advanced Settings > Weapons > Reloading > Magazine Reinsertion Delay
 vr_reload_mag_release|1|Reloading|Release Seated Magazine|Advanced Settings > Weapons > Reloading > Release Seated Magazine
 vr_reload_insert_time|1|Reloading|Shell Slide In|Advanced Settings > Weapons > Reloading > Shell Slide In
-vr_reload_show_ports|1|Reloading|Show Load Points|Advanced Settings > Weapons > Reloading > Show Load Points
+vr_reload_show_ports|1|Reloading|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Show Load Points (All Guns)
 vr_reload_collide_leniency|1|Reloading|Collision Leniency|Advanced Settings > Weapons > Reloading > Collision Leniency
 vr_reload_mag_collide|1|Reloading|Solid Magazines|Advanced Settings > Weapons > Reloading > Solid Magazines
 vr_reload_contact|1|Reloading|Load Loose Rounds|Advanced Settings > Weapons > Reloading > Load Loose Rounds
@@ -2530,7 +2402,9 @@ vr_ammo_pouch_yaw|1|Reloading|Yaw|Advanced Settings > Weapons > Reloading > Yaw
 vr_ammo_pouch_roll|1|Reloading|Roll|Advanced Settings > Weapons > Reloading > Roll
 vr_ammo_pouch_scale|1|Reloading|Size|Advanced Settings > Weapons > Reloading > Size
 vr_ammo_pouch_counter|1|Reloading|Counter|Advanced Settings > Weapons > Reloading > Counter
-vr_ammo_screen_text_white|1|Reloading|White Counter Text|Advanced Settings > Weapons > Reloading > White Counter Text
+vr_ammo_pouch_shells_max|1|Reloading|Shells Shown in the Pouch|Advanced Settings > Weapons > Reloading > Shells Shown in the Pouch
+vr_ammo_pouch_mags_max|1|Reloading|Magazines Shown in the Pouch|Advanced Settings > Weapons > Reloading > Magazines Shown in the Pouch
+vr_ammo_screen_text_white|1|Reloading|White Ammo Screen Text|Advanced Settings > Weapons > Reloading > White Ammo Screen Text
 vr_ammo_pouch_leg_follow|1|Reloading|Follow Legs|Advanced Settings > Weapons > Reloading > Follow Legs
 vr_ammo_pouch_wobble_each|1|Reloading|Wobble Each Round|Advanced Settings > Weapons > Reloading > Wobble Each Round
 |1|Reloading|Reset This Page|Advanced Settings > Weapons > Reloading > Reset This Page
@@ -2599,6 +2473,31 @@ vr_tracers|1|Weapon Effects|Bullet Tracers|Advanced Settings > Weapons > Weapon 
 vr_tracers_enemies|1|Weapon Effects|Enemies' Tracers|Advanced Settings > Weapons > Weapon Effects > Enemies' Tracers
 |1|Weapon Effects|Test the Held Weapon's Effects|Advanced Settings > Weapons > Weapon Effects > Test the Held Weapon's Effects
 |1|Weapon Effects|Reset This Page|Advanced Settings > Weapons > Weapon Effects > Reset This Page
+@page|1|Holster Offsets||Advanced Settings > Weapons > Holster Offsets
+vr_gear_swim_upright|1|Holster Offsets|Gear Upright Under Water|Advanced Settings > Weapons > Holster Offsets > Gear Upright Under Water
+vr_menu_holster_hip_x|1|Holster Offsets|Hip Holsters Forward|Advanced Settings > Weapons > Holster Offsets > Hip Holsters Forward
+vr_menu_holster_hip_y|1|Holster Offsets|Hip Holsters Inward|Advanced Settings > Weapons > Holster Offsets > Hip Holsters Inward
+vr_menu_holster_hip_z|1|Holster Offsets|Hip Holsters Up|Advanced Settings > Weapons > Holster Offsets > Hip Holsters Up
+vr_menu_holster_chest_x|1|Holster Offsets|Chest Holsters Forward|Advanced Settings > Weapons > Holster Offsets > Chest Holsters Forward
+vr_menu_holster_chest_y|1|Holster Offsets|Chest Holsters Inward|Advanced Settings > Weapons > Holster Offsets > Chest Holsters Inward
+vr_menu_holster_chest_z|1|Holster Offsets|Chest Holsters Up|Advanced Settings > Weapons > Holster Offsets > Chest Holsters Up
+vr_menu_holster_back_x|1|Holster Offsets|Back Holsters Forward|Advanced Settings > Weapons > Holster Offsets > Back Holsters Forward
+vr_menu_holster_back_y|1|Holster Offsets|Back Holsters Inward|Advanced Settings > Weapons > Holster Offsets > Back Holsters Inward
+vr_menu_holster_back_z|1|Holster Offsets|Back Holsters Up|Advanced Settings > Weapons > Holster Offsets > Back Holsters Up
+vr_menu_holster_pouch_x|1|Holster Offsets|Ammo Pouch Forward|Advanced Settings > Weapons > Holster Offsets > Ammo Pouch Forward
+vr_menu_holster_pouch_y|1|Holster Offsets|Ammo Pouch Right|Advanced Settings > Weapons > Holster Offsets > Ammo Pouch Right
+vr_menu_holster_pouch_z|1|Holster Offsets|Ammo Pouch Up|Advanced Settings > Weapons > Holster Offsets > Ammo Pouch Up
+|1|Holster Offsets|Print Seated Status|Advanced Settings > Weapons > Holster Offsets > Print Seated Status
+vr_hip_holster_pitch|1|Holster Offsets|Hip Pitch|Advanced Settings > Weapons > Holster Offsets > Hip Pitch
+vr_hip_holster_yaw|1|Holster Offsets|Hip Yaw|Advanced Settings > Weapons > Holster Offsets > Hip Yaw
+vr_hip_holster_roll|1|Holster Offsets|Hip Roll|Advanced Settings > Weapons > Holster Offsets > Hip Roll
+vr_upper_holster_pitch|1|Holster Offsets|Chest Pitch|Advanced Settings > Weapons > Holster Offsets > Chest Pitch
+vr_upper_holster_yaw|1|Holster Offsets|Chest Yaw|Advanced Settings > Weapons > Holster Offsets > Chest Yaw
+vr_upper_holster_roll|1|Holster Offsets|Chest Roll|Advanced Settings > Weapons > Holster Offsets > Chest Roll
+vr_shoulder_holster_pitch|1|Holster Offsets|Back Pitch|Advanced Settings > Weapons > Holster Offsets > Back Pitch
+vr_shoulder_holster_yaw|1|Holster Offsets|Back Yaw|Advanced Settings > Weapons > Holster Offsets > Back Yaw
+vr_shoulder_holster_roll|1|Holster Offsets|Back Roll|Advanced Settings > Weapons > Holster Offsets > Back Roll
+|1|Holster Offsets|Reset This Page|Advanced Settings > Weapons > Holster Offsets > Reset This Page
 @page|1|Hotspots||Advanced Settings > Weapons > Hotspots
 vr_show_virtual_stock|1|Hotspots|Show Virtual Stock|Advanced Settings > Weapons > Hotspots > Show Virtual Stock
 vr_show_shoulder_holsters|1|Hotspots|Show Shoulder Holst.|Advanced Settings > Weapons > Hotspots > Show Shoulder Holst.
@@ -2665,11 +2564,101 @@ vr_sbar_offset_pitch|1|Status Bar|Pitch|Advanced Settings > HUD and Menus > Stat
 vr_sbar_offset_yaw|1|Status Bar|Yaw|Advanced Settings > HUD and Menus > Status Bar > Yaw
 |1|Status Bar|Reset This Page|Advanced Settings > HUD and Menus > Status Bar > Reset This Page
 @page|1|Crosshair||Advanced Settings > HUD and Menus > Crosshair
-vr_crosshair_depth|1|Crosshair|Crosshair Depth|Advanced Settings > HUD and Menus > Crosshair > Crosshair Depth
-vr_crosshair_size|1|Crosshair|Crosshair Size|Advanced Settings > HUD and Menus > Crosshair > Crosshair Size
-vr_crosshair_alpha|1|Crosshair|Crosshair Alpha|Advanced Settings > HUD and Menus > Crosshair > Crosshair Alpha
-vr_crosshairy|1|Crosshair|Crosshair Z Offset|Advanced Settings > HUD and Menus > Crosshair > Crosshair Z Offset
+vr_menu_flat_crosshair|1|Crosshair|Crosshair|Advanced Settings > HUD and Menus > Crosshair > Crosshair
+vr_flat_xhair_style|1|Crosshair|Visor Crosshair Style|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Style
+vr_flat_xhair_size|1|Crosshair|Visor Crosshair Size|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Size
+vr_flat_xhair_thickness|1|Crosshair|Visor Crosshair Thickness|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Thickness
+vr_flat_xhair_gap|1|Crosshair|Visor Crosshair Gap|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Gap
+vr_flat_xhair_opacity|1|Crosshair|Visor Crosshair Opacity|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Opacity
+vr_flat_xhair_outline|1|Crosshair|Visor Crosshair Outline|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Outline
+vr_flat_xhair_glow|1|Crosshair|Visor Crosshair Glow|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Glow
+vr_flat_xhair_static|1|Crosshair|Static Visor Crosshair|Advanced Settings > HUD and Menus > Crosshair > Static Visor Crosshair
+vr_flat_xhair_snap|1|Crosshair|Visor Crosshair Centring|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Centring
+vr_flat_xhair_smooth|1|Crosshair|Visor Crosshair Smoothing|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Smoothing
+vr_flat_xhair_kick|1|Crosshair|Visor Crosshair Kick|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Kick
+vr_flat_xhair_kick_max|1|Crosshair|Visor Crosshair Kick Limit|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Kick Limit
+vr_flat_xhair_kick_smooth|1|Crosshair|Visor Crosshair Kick Smoothing|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair Kick Smoothing
+vr_flat_xhair_reload_alpha|1|Crosshair|Visor Crosshair While Reloading|Advanced Settings > HUD and Menus > Crosshair > Visor Crosshair While Reloading
+vr_flat_holster_menu_xhair_fade|1|Crosshair|Holster Menu Crosshair Fade|Advanced Settings > HUD and Menus > Crosshair > Holster Menu Crosshair Fade
 |1|Crosshair|Reset This Page|Advanced Settings > HUD and Menus > Crosshair > Reset This Page
+@page|1|HUD Details||Advanced Settings > HUD and Menus > HUD Details
+vr_coop_markers_vr_size|1|HUD Details|Player Marker Size|Advanced Settings > HUD and Menus > HUD Details > Player Marker Size
+vr_flat_visor|1|HUD Details|HUD|Advanced Settings > HUD and Menus > HUD Details > HUD
+vr_flat_hud|1|HUD Details|Modern Status Bar Layout|Advanced Settings > HUD and Menus > HUD Details > Modern Status Bar Layout
+scr_sbaralpha|1|HUD Details|HUD Alpha|Advanced Settings > HUD and Menus > HUD Details > HUD Alpha
+viewsize|1|HUD Details|HUD Detail|Advanced Settings > HUD and Menus > HUD Details > HUD Detail
+scr_centerprintbg|1|HUD Details|Center Text BG|Advanced Settings > HUD and Menus > HUD Details > Center Text BG
+|1|HUD Details|Reset This Page|Advanced Settings > HUD and Menus > HUD Details > Reset This Page
+@page|1|Visor HUD Look||Advanced Settings > HUD and Menus > Visor HUD Look
+vr_flat_visor|1|Visor HUD Look|HUD|Advanced Settings > HUD and Menus > Visor HUD Look > HUD
+vr_flat_visor_scale|1|Visor HUD Look|Visor Panel Size|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Panel Size
+vr_flat_visor_opacity|1|Visor HUD Look|Visor Panel Backing|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Panel Backing
+vr_flat_visor_log|1|Visor HUD Look|Visor Messages|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Messages
+vr_flat_visor_autohide_log|1|Visor HUD Look|Hide Empty Log Panel|Advanced Settings > HUD and Menus > Visor HUD Look > Hide Empty Log Panel
+vr_flat_visor_log_width|1|Visor HUD Look|Log Panel Size|Advanced Settings > HUD and Menus > Visor HUD Look > Log Panel Size
+vr_flat_visor_log_out|1|Visor HUD Look|Log Panel Reach|Advanced Settings > HUD and Menus > Visor HUD Look > Log Panel Reach
+vr_flat_visor_centerprint|1|Visor HUD Look|Centre Messages in Visor|Advanced Settings > HUD and Menus > Visor HUD Look > Centre Messages in Visor
+vr_flat_visor_center_gap|1|Visor HUD Look|Centre Panel Gap|Advanced Settings > HUD and Menus > Visor HUD Look > Centre Panel Gap
+vr_flat_visor_center_width|1|Visor HUD Look|Centre Panel Width|Advanced Settings > HUD and Menus > Visor HUD Look > Centre Panel Width
+vr_flat_visor_center_pop|1|Visor HUD Look|Centre Panel Pop In|Advanced Settings > HUD and Menus > Visor HUD Look > Centre Panel Pop In
+vr_flat_visor_center_fade|1|Visor HUD Look|Centre Panel Fade Out|Advanced Settings > HUD and Menus > Visor HUD Look > Centre Panel Fade Out
+vr_flat_visor_side_out|1|Visor HUD Look|Side Panels Reach|Advanced Settings > HUD and Menus > Visor HUD Look > Side Panels Reach
+vr_flat_visor_side_scale|1|Visor HUD Look|Side Panels Size|Advanced Settings > HUD and Menus > Visor HUD Look > Side Panels Size
+vr_flat_visor_zoom|1|Visor HUD Look|Visor Zoom|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Zoom
+vr_flat_visor_warp|1|Visor HUD Look|Visor Lens|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Lens
+vr_flat_visor_sway|1|Visor HUD Look|Visor Sway|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Sway
+vr_flat_visor_edge|1|Visor HUD Look|Visor Edge Thickness|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Edge Thickness
+vr_flat_visor_bevel|1|Visor HUD Look|Visor Bevel|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Bevel
+vr_flat_visor_glow_outer|1|Visor HUD Look|Visor Outer Glow|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Outer Glow
+vr_flat_visor_glow_inner|1|Visor HUD Look|Visor Inner Glow|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Inner Glow
+vr_flat_visor_glow_width|1|Visor HUD Look|Visor Glow Width|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Glow Width
+vr_flat_visor_depth|1|Visor HUD Look|Visor Depth|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Depth
+vr_flat_visor_depth_opacity|1|Visor HUD Look|Back Plate Opacity|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Opacity
+vr_flat_visor_depth_size|1|Visor HUD Look|Back Plate Size|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Size
+vr_flat_visor_depth_offset|1|Visor HUD Look|Back Plate Offset|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Offset
+vr_flat_visor_depth_lag|1|Visor HUD Look|Back Plate Lag|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Lag
+vr_flat_visor_depth_content_lag|1|Visor HUD Look|Readings Lag|Advanced Settings > HUD and Menus > Visor HUD Look > Readings Lag
+vr_flat_visor_depth_bevel|1|Visor HUD Look|Back Plate Bevel|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Bevel
+vr_flat_visor_depth_bevel_width|1|Visor HUD Look|Back Plate Bevel Width|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Bevel Width
+|1|Visor HUD Look|Back Plate Colour: as Shipped|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Colour: as Shipped
+|1|Visor HUD Look|Back Plate Colour: Gunmetal|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Colour: Gunmetal
+|1|Visor HUD Look|Back Plate Colour: Black|Advanced Settings > HUD and Menus > Visor HUD Look > Back Plate Colour: Black
+vr_flat_visor_glass_blur|1|Visor HUD Look|Glass Blur|Advanced Settings > HUD and Menus > Visor HUD Look > Glass Blur
+vr_flat_visor_glass_distort|1|Visor HUD Look|Glass Distortion|Advanced Settings > HUD and Menus > Visor HUD Look > Glass Distortion
+vr_flat_visor_glass_tint|1|Visor HUD Look|Glass Tint|Advanced Settings > HUD and Menus > Visor HUD Look > Glass Tint
+vr_flat_visor_glass_desat|1|Visor HUD Look|Glass Colour Drained|Advanced Settings > HUD and Menus > Visor HUD Look > Glass Colour Drained
+vr_flat_visor_frame|1|Visor HUD Look|Visor Glass|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Glass
+vr_flat_visor_crt|1|Visor HUD Look|Visor CRT Look|Advanced Settings > HUD and Menus > Visor HUD Look > Visor CRT Look
+vr_flat_visor_scanlines|1|Visor HUD Look|Visor Scanlines|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Scanlines
+vr_flat_visor_scanline_speed|1|Visor HUD Look|Visor Scanline Speed|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Scanline Speed
+vr_flat_visor_scanline_width|1|Visor HUD Look|Visor Scanline Thickness|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Scanline Thickness
+vr_flat_visor_ink_crt|1|Visor HUD Look|Visor Readings CRT|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Readings CRT
+vr_flat_visor_ss|1|Visor HUD Look|Visor Supersampling|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Supersampling
+vr_flat_visor_damage|1|Visor HUD Look|Visor Hit Glitch|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Hit Glitch
+vr_flat_visor_shake|1|Visor HUD Look|Visor Hit Shake|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Hit Shake
+vr_flat_visor_shake_time|1|Visor HUD Look|Visor Hit Shake Time|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Hit Shake Time
+vr_flat_visor_no_bt_tint|1|Visor HUD Look|Visor Ignores Bullet Time Look|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Ignores Bullet Time Look
+vr_flat_visor_fog|1|Visor HUD Look|Visor Fog Under Water|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Fog Under Water
+vr_flat_visor_fog_clear|1|Visor HUD Look|Visor Fog Clears In|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Fog Clears In
+vr_flat_visor_low_health|1|Visor HUD Look|Visor Low Health|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Low Health
+vr_flat_visor_boot|1|Visor HUD Look|Visor Power On|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Power On
+vr_flat_visor_boot_seq|1|Visor HUD Look|Visor Boot Sequence|Advanced Settings > HUD and Menus > Visor HUD Look > Visor Boot Sequence
+|1|Visor HUD Look|Reset This Page|Advanced Settings > HUD and Menus > Visor HUD Look > Reset This Page
+@page|1|Blood Feedback||Advanced Settings > HUD and Menus > Blood Feedback
+vr_blood_hit|1|Blood Feedback|Hit Blood Vignette|Advanced Settings > HUD and Menus > Blood Feedback > Hit Blood Vignette
+vr_blood_hit_duration|1|Blood Feedback|Hit Duration|Advanced Settings > HUD and Menus > Blood Feedback > Hit Duration
+vr_blood_hit_intensity|1|Blood Feedback|Hit Intensity|Advanced Settings > HUD and Menus > Blood Feedback > Hit Intensity
+vr_blood_hit_size|1|Blood Feedback|Hit Coverage|Advanced Settings > HUD and Menus > Blood Feedback > Hit Coverage
+vr_blood_hit_bias|1|Blood Feedback|Directional Bias|Advanced Settings > HUD and Menus > Blood Feedback > Directional Bias
+vr_blood_health|1|Blood Feedback|Low Health Blood Vignette|Advanced Settings > HUD and Menus > Blood Feedback > Low Health Blood Vignette
+vr_blood_health_threshold|1|Blood Feedback|Health Threshold|Advanced Settings > HUD and Menus > Blood Feedback > Health Threshold
+vr_blood_health_intensity|1|Blood Feedback|Health Intensity|Advanced Settings > HUD and Menus > Blood Feedback > Health Intensity
+vr_blood_health_size|1|Blood Feedback|Health Coverage|Advanced Settings > HUD and Menus > Blood Feedback > Health Coverage
+vr_blood_health_duration|1|Blood Feedback|Pulse Duration|Advanced Settings > HUD and Menus > Blood Feedback > Pulse Duration
+vr_blood_health_rate|1|Blood Feedback|Pulse Rate|Advanced Settings > HUD and Menus > Blood Feedback > Pulse Rate
+vr_blood_health_rate_scale|1|Blood Feedback|Low-health Rate Scale|Advanced Settings > HUD and Menus > Blood Feedback > Low-health Rate Scale
+vr_blood_health_curve|1|Blood Feedback|Health Scaling Curve|Advanced Settings > HUD and Menus > Blood Feedback > Health Scaling Curve
+|1|Blood Feedback|Reset This Page|Advanced Settings > HUD and Menus > Blood Feedback > Reset This Page
 @page|1|Menu||Advanced Settings > HUD and Menus > Menu
 vr_menu_scale|1|Menu|Menu Scale|Advanced Settings > HUD and Menus > Menu > Menu Scale
 |1|Menu|Reset Menu Zoom|Advanced Settings > HUD and Menus > Menu > Reset Menu Zoom
@@ -2745,6 +2734,32 @@ vr_menu_toolbar_groups|1|Menu Look|Shortcut Group Gap|Advanced Settings > HUD an
 vr_menu_crumb_pad|1|Menu Look|Breadcrumb Padding|Advanced Settings > HUD and Menus > Menu Look > Breadcrumb Padding
 vr_menu_crumb_pad_vr|1|Menu Look|Breadcrumb Padding in VR|Advanced Settings > HUD and Menus > Menu Look > Breadcrumb Padding in VR
 |1|Menu Look|Reset This Page|Advanced Settings > HUD and Menus > Menu Look > Reset This Page
+@page|1|Display and Scaling||Advanced Settings > Graphics > Display and Scaling
+vr_flat_upscale_sharpness|1|Display and Scaling|Sharpening|Advanced Settings > Graphics > Display and Scaling > Sharpening
+vr_dynres_target|1|Display and Scaling|Dynamic GPU Budget|Advanced Settings > Graphics > Display and Scaling > Dynamic GPU Budget
+vr_dynres_min|1|Display and Scaling|Dynamic Lowest Scale|Advanced Settings > Graphics > Display and Scaling > Dynamic Lowest Scale
+vr_dynres_min_fight|1|Display and Scaling|Dynamic Lowest in Fights|Advanced Settings > Graphics > Display and Scaling > Dynamic Lowest in Fights
+vr_dynres_max|1|Display and Scaling|Dynamic Highest Scale|Advanced Settings > Graphics > Display and Scaling > Dynamic Highest Scale
+vr_foveated_gaze|1|Display and Scaling|Eye-Tracked Foveation|Advanced Settings > Graphics > Display and Scaling > Eye-Tracked Foveation
+vr_fov_reduce|1|Display and Scaling|FOV Reduction|Advanced Settings > Graphics > Display and Scaling > FOV Reduction
+vr_window_unfocused_rate|1|Display and Scaling|Window Frame Rate When Not Focused|Advanced Settings > Graphics > Display and Scaling > Window Frame Rate When Not Focused
+vr_flat_model_fov|1|Display and Scaling|Model FOV|Advanced Settings > Graphics > Display and Scaling > Model FOV
+vr_flat_hdr_paperwhite|1|Display and Scaling|HDR Paper White|Advanced Settings > Graphics > Display and Scaling > HDR Paper White
+vr_flat_hdr_peak|1|Display and Scaling|HDR Peak Brightness|Advanced Settings > Graphics > Display and Scaling > HDR Peak Brightness
+|1|Display and Scaling|Reset This Page|Advanced Settings > Graphics > Display and Scaling > Reset This Page
+@page|1|Ambient Effects||Advanced Settings > Graphics > Ambient Effects
+vr_moss|1|Ambient Effects|Hanging Moss|Advanced Settings > Graphics > Ambient Effects > Hanging Moss
+vr_amb_embers|1|Ambient Effects|Embers|Advanced Settings > Graphics > Ambient Effects > Embers
+vr_amb_steam|1|Ambient Effects|Steam|Advanced Settings > Graphics > Ambient Effects > Steam
+vr_amb_drips|1|Ambient Effects|Drips|Advanced Settings > Graphics > Ambient Effects > Drips
+vr_amb_shafts|1|Ambient Effects|Light Shafts|Advanced Settings > Graphics > Ambient Effects > Light Shafts
+vr_amb_motes|1|Ambient Effects|Dust Motes|Advanced Settings > Graphics > Ambient Effects > Dust Motes
+vr_amb_webs|1|Ambient Effects|Cobwebs|Advanced Settings > Graphics > Ambient Effects > Cobwebs
+vr_amb_flies|1|Ambient Effects|Flies|Advanced Settings > Graphics > Ambient Effects > Flies
+vr_burnfx_glow|1|Ambient Effects|Burning Glow|Advanced Settings > Graphics > Ambient Effects > Burning Glow
+vr_burnfx_smoke|1|Ambient Effects|Burning Smoke|Advanced Settings > Graphics > Ambient Effects > Burning Smoke
+vr_burnfx_smoke_size|1|Ambient Effects|Burning Smoke Size|Advanced Settings > Graphics > Ambient Effects > Burning Smoke Size
+|1|Ambient Effects|Reset This Page|Advanced Settings > Graphics > Ambient Effects > Reset This Page
 @page|1|Graphics - Relighting||Advanced Settings > Graphics > Relighting
 |1|Graphics - Relighting|Relight This Map|Advanced Settings > Graphics > Relighting > Relight This Map
 |1|Graphics - Relighting|Cancel|Advanced Settings > Graphics > Relighting > Cancel
@@ -2834,6 +2849,8 @@ vr_player_shadows|1|Graphics - Shadows|Blob Shadows: You|Advanced Settings > Gra
 vr_entity_shadows|1|Graphics - Shadows|Blob Shadows: Things|Advanced Settings > Graphics > Shadows > Blob Shadows: Things
 |1|Graphics - Shadows|Reset This Page|Advanced Settings > Graphics > Shadows > Reset This Page
 @page|1|Graphics - Surfaces||Advanced Settings > Graphics > Surfaces
+vr_pbr|1|Graphics - Surfaces|Generated Companion Maps|Advanced Settings > Graphics > Surfaces > Generated Companion Maps
+vr_pbr_strength|1|Graphics - Surfaces|Generated Relief Strength|Advanced Settings > Graphics > Surfaces > Generated Relief Strength
 vr_specular|1|Graphics - Surfaces|Light Sheen|Advanced Settings > Graphics > Surfaces > Light Sheen
 vr_specular_aa|1|Graphics - Surfaces|Sheen Anti-Aliasing|Advanced Settings > Graphics > Surfaces > Sheen Anti-Aliasing
 vr_normalmaps|1|Graphics - Surfaces|Bump Maps|Advanced Settings > Graphics > Surfaces > Bump Maps
@@ -2908,18 +2925,19 @@ vr_teleporter_surface_opacity|1|Graphics - Teleporters|Opacity|Advanced Settings
 vr_teleporter_surface_fade|1|Graphics - Teleporters|Fade Up Close|Advanced Settings > Graphics > Teleporters > Fade Up Close
 |1|Graphics - Teleporters|Reset This Page|Advanced Settings > Graphics > Teleporters > Reset This Page
 @page|1|Graphics - Post-processing||Advanced Settings > Graphics > Post-processing
-vr_bloom|1|Graphics - Post-processing|Bloom|Advanced Settings > Graphics > Post-processing > Bloom
+vr_flat_bloom|1|Graphics - Post-processing|Bloom|Advanced Settings > Graphics > Post-processing > Bloom
 vr_bloom_threshold|1|Graphics - Post-processing|Bloom Threshold|Advanced Settings > Graphics > Post-processing > Bloom Threshold
 vr_bloom_radius|1|Graphics - Post-processing|Bloom Size|Advanced Settings > Graphics > Post-processing > Bloom Size
 vr_bloom_white|1|Graphics - Post-processing|Bloom: White Lights|Advanced Settings > Graphics > Post-processing > Bloom: White Lights
 vr_bloom_color|1|Graphics - Post-processing|Bloom: Coloured Lights|Advanced Settings > Graphics > Post-processing > Bloom: Coloured Lights
 vr_bloom_adapt|1|Graphics - Post-processing|Bloom: Adapt|Advanced Settings > Graphics > Post-processing > Bloom: Adapt
-vr_tonemap|1|Graphics - Post-processing|Tone Mapping|Advanced Settings > Graphics > Post-processing > Tone Mapping
+vr_flat_tonemap|1|Graphics - Post-processing|Tone Mapping|Advanced Settings > Graphics > Post-processing > Tone Mapping
 vr_exposure|1|Graphics - Post-processing|Exposure|Advanced Settings > Graphics > Post-processing > Exposure
 vr_grade|1|Graphics - Post-processing|Colour Grade|Advanced Settings > Graphics > Post-processing > Colour Grade
 vr_grade_strength|1|Graphics - Post-processing|Grade Strength|Advanced Settings > Graphics > Post-processing > Grade Strength
 vr_dither|1|Graphics - Post-processing|Dither|Advanced Settings > Graphics > Post-processing > Dither
-vr_flat_bloom|1|Graphics - Post-processing|Flat: Bloom|Advanced Settings > Graphics > Post-processing > Flat: Bloom
+vr_flat_taa|1|Graphics - Post-processing|Temporal Antialiasing (TAA)|Advanced Settings > Graphics > Post-processing > Temporal Antialiasing (TAA)
+vr_taa_sharpen|1|Graphics - Post-processing|TAA Sharpening|Advanced Settings > Graphics > Post-processing > TAA Sharpening
 vr_flat_grade|1|Graphics - Post-processing|Flat: Colour Grade|Advanced Settings > Graphics > Post-processing > Flat: Colour Grade
 vr_flat_grade_exposure|1|Graphics - Post-processing|Flat: Exposure|Advanced Settings > Graphics > Post-processing > Flat: Exposure
 vr_flat_grade_contrast|1|Graphics - Post-processing|Flat: Contrast|Advanced Settings > Graphics > Post-processing > Flat: Contrast
@@ -2928,7 +2946,6 @@ vr_flat_grade_warmth|1|Graphics - Post-processing|Flat: Warmth|Advanced Settings
 vr_flat_grade_saturation|1|Graphics - Post-processing|Flat: Saturation|Advanced Settings > Graphics > Post-processing > Flat: Saturation
 vr_flat_vignette|1|Graphics - Post-processing|Flat: Vignette|Advanced Settings > Graphics > Post-processing > Flat: Vignette
 vr_flat_vignette_size|1|Graphics - Post-processing|Flat: Vignette Size|Advanced Settings > Graphics > Post-processing > Flat: Vignette Size
-vr_flat_taa|1|Graphics - Post-processing|Flat: TAA|Advanced Settings > Graphics > Post-processing > Flat: TAA
 |1|Graphics - Post-processing|Reset This Page|Advanced Settings > Graphics > Post-processing > Reset This Page
 @page|1|Graphics - Models and Effects||Advanced Settings > Graphics > Models and Effects
 vr_model_lighting|1|Graphics - Models and Effects|Model Lighting|Advanced Settings > Graphics > Models and Effects > Model Lighting
@@ -2971,7 +2988,7 @@ r_particles|1|Graphics - Models and Effects|Particles|Advanced Settings > Graphi
 r_waterwarp|1|Graphics - Models and Effects|Underwater FX|Advanced Settings > Graphics > Models and Effects > Underwater FX
 gl_cshiftpercent|1|Graphics - Models and Effects|Screen Flashes|Advanced Settings > Graphics > Models and Effects > Screen Flashes
 r_softemu_mdl_warp|1|Graphics - Models and Effects|Model Warping|Advanced Settings > Graphics > Models and Effects > Model Warping
-vid_fsaamode|1|Graphics - Models and Effects|AA Mode|Advanced Settings > Graphics > Models and Effects > AA Mode
+vid_fsaamode|1|Graphics - Models and Effects|Anti-aliasing Shading|Advanced Settings > Graphics > Models and Effects > Anti-aliasing Shading
 |1|Graphics - Models and Effects|Reset This Page|Advanced Settings > Graphics > Models and Effects > Reset This Page
 @page|1|Graphics - Loot Beams||Advanced Settings > Graphics > Loot Beams
 vr_lootbeams|1|Graphics - Loot Beams|Loot Beams|Advanced Settings > Graphics > Loot Beams > Loot Beams
@@ -3729,9 +3746,6 @@ vr_model_collide_hands|2|Tunables|Hands Stop at Models|Advanced Settings > Debug
 vr_model_collide_max|2|Tunables|Model Push Limit|Advanced Settings > Debug > Tunables > Model Push Limit
 vr_hand_fit_blend|2|Tunables|Pose Blend|Advanced Settings > Debug > Tunables > Pose Blend
 vr_hand_fit_resolve|2|Tunables|Refit Threshold|Advanced Settings > Debug > Tunables > Refit Threshold
-vr_hip_holster_pitch|2|Tunables|Hip Pitch|Advanced Settings > Debug > Tunables > Hip Pitch
-vr_hip_holster_yaw|2|Tunables|Hip Yaw|Advanced Settings > Debug > Tunables > Hip Yaw
-vr_hip_holster_roll|2|Tunables|Hip Roll|Advanced Settings > Debug > Tunables > Hip Roll
 vr_grenade_pouch_pitch|2|Tunables|Pouch Pitch|Advanced Settings > Debug > Tunables > Pouch Pitch
 vr_grenade_pouch_yaw|2|Tunables|Pouch Yaw|Advanced Settings > Debug > Tunables > Pouch Yaw
 vr_grenade_pouch_roll|2|Tunables|Pouch Roll|Advanced Settings > Debug > Tunables > Pouch Roll
@@ -3741,12 +3755,6 @@ vr_virtual_stock_thresh|2|Tunables|Virtual Stock Thresh.|Advanced Settings > Deb
 vr_shoulder_offset_x|2|Tunables|Shoulder X|Advanced Settings > Debug > Tunables > Shoulder X
 vr_shoulder_offset_y|2|Tunables|Shoulder Y|Advanced Settings > Debug > Tunables > Shoulder Y
 vr_shoulder_offset_z|2|Tunables|Shoulder Z|Advanced Settings > Debug > Tunables > Shoulder Z
-vr_upper_holster_pitch|2|Tunables|Upper Pitch|Advanced Settings > Debug > Tunables > Upper Pitch
-vr_upper_holster_yaw|2|Tunables|Upper Yaw|Advanced Settings > Debug > Tunables > Upper Yaw
-vr_upper_holster_roll|2|Tunables|Upper Roll|Advanced Settings > Debug > Tunables > Upper Roll
-vr_shoulder_holster_pitch|2|Tunables|Shoulder Pitch|Advanced Settings > Debug > Tunables > Shoulder Pitch
-vr_shoulder_holster_yaw|2|Tunables|Shoulder Yaw|Advanced Settings > Debug > Tunables > Shoulder Yaw
-vr_shoulder_holster_roll|2|Tunables|Shoulder Roll|Advanced Settings > Debug > Tunables > Shoulder Roll
 vr_shells_life|2|Tunables|Shell Casing Life|Advanced Settings > Debug > Tunables > Shell Casing Life
 vr_shells_sound|2|Tunables|Shell Casing Sound|Advanced Settings > Debug > Tunables > Shell Casing Sound
 vr_shells_face_clear|2|Tunables|Shells Clear of the Face|Advanced Settings > Debug > Tunables > Shells Clear of the Face
@@ -8218,6 +8226,7 @@ vr_test_pile_crates|2|Debug - Tests|Crates in the Wall|Advanced Settings > Debug
 |2|Debug - Tests|Props Asleep in the Air Test|Advanced Settings > Debug > Tests > Props Asleep in the Air Test
 |2|Debug - Tests|Dropped Guns' Shapes Test|Advanced Settings > Debug > Tests > Dropped Guns' Shapes Test
 |2|Debug - Tests|Bodies Thrown at Thin Doors Test|Advanced Settings > Debug > Tests > Bodies Thrown at Thin Doors Test
+|2|Debug - Tests|Bodies Bugs Test|Advanced Settings > Debug > Tests > Bodies Bugs Test
 |2|Debug - Tests|Clear the Piles|Advanced Settings > Debug > Tests > Clear the Piles
 |2|Debug - Tests|Physics Step Time|Advanced Settings > Debug > Tests > Physics Step Time
 |2|Debug - Tests|Explosion Debris Ahead|Advanced Settings > Debug > Tests > Explosion Debris Ahead
@@ -11644,84 +11653,29 @@ vr_stealth_debug_meters_range|2|Stealth AI Tests|Meters Within|Advanced Settings
 vr_stealth_debug|2|Stealth AI Tests|Log|Advanced Settings > Combat > Stealth AI > Tests > Log
 vr_stealth_light_force|2|Stealth AI Tests|Force the Light on You|Advanced Settings > Combat > Stealth AI > Tests > Force the Light on You
 |2|Stealth AI Tests|Reset This Page|Advanced Settings > Combat > Stealth AI > Tests > Reset This Page
-@page|1|Visor HUD Look||Advanced Settings > Movement > Locomotion > Visor HUD Look
-vr_flat_visor|1|Visor HUD Look|Visor HUD|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor HUD
-vr_flat_visor_scale|1|Visor HUD Look|Visor Panel Size|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Panel Size
-vr_flat_visor_opacity|1|Visor HUD Look|Visor Panel Backing|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Panel Backing
-vr_flat_visor_log|1|Visor HUD Look|Visor Messages|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Messages
-vr_flat_visor_autohide_log|1|Visor HUD Look|Hide Empty Log Panel|Advanced Settings > Movement > Locomotion > Visor HUD Look > Hide Empty Log Panel
-vr_flat_visor_log_width|1|Visor HUD Look|Log Panel Size|Advanced Settings > Movement > Locomotion > Visor HUD Look > Log Panel Size
-vr_flat_visor_log_out|1|Visor HUD Look|Log Panel Reach|Advanced Settings > Movement > Locomotion > Visor HUD Look > Log Panel Reach
-vr_flat_visor_centerprint|1|Visor HUD Look|Centre Messages in Visor|Advanced Settings > Movement > Locomotion > Visor HUD Look > Centre Messages in Visor
-vr_flat_visor_center_gap|1|Visor HUD Look|Centre Panel Gap|Advanced Settings > Movement > Locomotion > Visor HUD Look > Centre Panel Gap
-vr_flat_visor_center_width|1|Visor HUD Look|Centre Panel Width|Advanced Settings > Movement > Locomotion > Visor HUD Look > Centre Panel Width
-vr_flat_visor_center_pop|1|Visor HUD Look|Centre Panel Pop In|Advanced Settings > Movement > Locomotion > Visor HUD Look > Centre Panel Pop In
-vr_flat_visor_center_fade|1|Visor HUD Look|Centre Panel Fade Out|Advanced Settings > Movement > Locomotion > Visor HUD Look > Centre Panel Fade Out
-vr_flat_visor_side_out|1|Visor HUD Look|Side Panels Reach|Advanced Settings > Movement > Locomotion > Visor HUD Look > Side Panels Reach
-vr_flat_visor_side_scale|1|Visor HUD Look|Side Panels Size|Advanced Settings > Movement > Locomotion > Visor HUD Look > Side Panels Size
-vr_flat_visor_zoom|1|Visor HUD Look|Visor Zoom|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Zoom
-vr_flat_visor_warp|1|Visor HUD Look|Visor Lens|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Lens
-vr_flat_visor_sway|1|Visor HUD Look|Visor Sway|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Sway
-vr_flat_visor_edge|1|Visor HUD Look|Visor Edge Thickness|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Edge Thickness
-vr_flat_visor_bevel|1|Visor HUD Look|Visor Bevel|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Bevel
-vr_flat_visor_glow_outer|1|Visor HUD Look|Visor Outer Glow|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Outer Glow
-vr_flat_visor_glow_inner|1|Visor HUD Look|Visor Inner Glow|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Inner Glow
-vr_flat_visor_glow_width|1|Visor HUD Look|Visor Glow Width|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Glow Width
-vr_flat_visor_depth|1|Visor HUD Look|Visor Depth|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Depth
-vr_flat_visor_depth_opacity|1|Visor HUD Look|Back Plate Opacity|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Opacity
-vr_flat_visor_depth_size|1|Visor HUD Look|Back Plate Size|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Size
-vr_flat_visor_depth_offset|1|Visor HUD Look|Back Plate Offset|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Offset
-vr_flat_visor_depth_lag|1|Visor HUD Look|Back Plate Lag|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Lag
-vr_flat_visor_depth_content_lag|1|Visor HUD Look|Readings Lag|Advanced Settings > Movement > Locomotion > Visor HUD Look > Readings Lag
-vr_flat_visor_depth_bevel|1|Visor HUD Look|Back Plate Bevel|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Bevel
-vr_flat_visor_depth_bevel_width|1|Visor HUD Look|Back Plate Bevel Width|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Bevel Width
-|1|Visor HUD Look|Back Plate Colour: as Shipped|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Colour: as Shipped
-|1|Visor HUD Look|Back Plate Colour: Gunmetal|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Colour: Gunmetal
-|1|Visor HUD Look|Back Plate Colour: Black|Advanced Settings > Movement > Locomotion > Visor HUD Look > Back Plate Colour: Black
-vr_flat_visor_glass_blur|1|Visor HUD Look|Glass Blur|Advanced Settings > Movement > Locomotion > Visor HUD Look > Glass Blur
-vr_flat_visor_glass_distort|1|Visor HUD Look|Glass Distortion|Advanced Settings > Movement > Locomotion > Visor HUD Look > Glass Distortion
-vr_flat_visor_glass_tint|1|Visor HUD Look|Glass Tint|Advanced Settings > Movement > Locomotion > Visor HUD Look > Glass Tint
-vr_flat_visor_glass_desat|1|Visor HUD Look|Glass Colour Drained|Advanced Settings > Movement > Locomotion > Visor HUD Look > Glass Colour Drained
-vr_flat_visor_frame|1|Visor HUD Look|Visor Glass|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Glass
-vr_flat_visor_crt|1|Visor HUD Look|Visor CRT Look|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor CRT Look
-vr_flat_visor_scanlines|1|Visor HUD Look|Visor Scanlines|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Scanlines
-vr_flat_visor_scanline_speed|1|Visor HUD Look|Visor Scanline Speed|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Scanline Speed
-vr_flat_visor_scanline_width|1|Visor HUD Look|Visor Scanline Thickness|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Scanline Thickness
-vr_flat_visor_ink_crt|1|Visor HUD Look|Visor Readings CRT|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Readings CRT
-vr_flat_visor_ss|1|Visor HUD Look|Visor Supersampling|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Supersampling
-vr_flat_visor_damage|1|Visor HUD Look|Visor Hit Glitch|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Hit Glitch
-vr_flat_visor_shake|1|Visor HUD Look|Visor Hit Shake|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Hit Shake
-vr_flat_visor_shake_time|1|Visor HUD Look|Visor Hit Shake Time|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Hit Shake Time
-vr_flat_visor_no_bt_tint|1|Visor HUD Look|Visor Ignores Bullet Time Look|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Ignores Bullet Time Look
-vr_flat_visor_fog|1|Visor HUD Look|Visor Fog Under Water|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Fog Under Water
-vr_flat_visor_fog_clear|1|Visor HUD Look|Visor Fog Clears In|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Fog Clears In
-vr_flat_visor_low_health|1|Visor HUD Look|Visor Low Health|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Low Health
-vr_flat_visor_boot|1|Visor HUD Look|Visor Power On|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Power On
-vr_flat_visor_boot_seq|1|Visor HUD Look|Visor Boot Sequence|Advanced Settings > Movement > Locomotion > Visor HUD Look > Visor Boot Sequence
-|1|Visor HUD Look|Reset This Page|Advanced Settings > Movement > Locomotion > Visor HUD Look > Reset This Page
-@page|1|Third-Person Camera||Advanced Settings > Movement > Locomotion > Third-Person Camera
-vr_flat_tp|1|Third-Person Camera|Third-Person Camera|Advanced Settings > Movement > Locomotion > Third-Person Camera > Third-Person Camera
-|1|Third-Person Camera|Toggle Now|Advanced Settings > Movement > Locomotion > Third-Person Camera > Toggle Now
-vr_flat_tp_shoulder_holsters|1|Third-Person Camera|Always Show Shoulder Holsters|Advanced Settings > Movement > Locomotion > Third-Person Camera > Always Show Shoulder Holsters
-vr_flat_tp_back|1|Third-Person Camera|Distance Behind|Advanced Settings > Movement > Locomotion > Third-Person Camera > Distance Behind
-vr_flat_tp_right|1|Third-Person Camera|Shoulder Offset|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder Offset
-vr_flat_tp_up|1|Third-Person Camera|Height Above Eyes|Advanced Settings > Movement > Locomotion > Third-Person Camera > Height Above Eyes
-vr_flat_tp_side|1|Third-Person Camera|Shoulder|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder
-vr_flat_tp_auto_swap|1|Third-Person Camera|Swap Shoulder At Walls|Advanced Settings > Movement > Locomotion > Third-Person Camera > Swap Shoulder At Walls
-vr_flat_tp_fov|1|Third-Person Camera|Field Of View|Advanced Settings > Movement > Locomotion > Third-Person Camera > Field Of View
-vr_flat_tp_pitch|1|Third-Person Camera|Camera Pitch|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Pitch
-vr_flat_tp_yaw|1|Third-Person Camera|Camera Yaw|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Yaw
-vr_flat_tp_roll|1|Third-Person Camera|Camera Roll|Advanced Settings > Movement > Locomotion > Third-Person Camera > Camera Roll
-vr_flat_tp_probe|1|Third-Person Camera|Wall Margin|Advanced Settings > Movement > Locomotion > Third-Person Camera > Wall Margin
-vr_flat_tp_ease_out|1|Third-Person Camera|Ease Back Out|Advanced Settings > Movement > Locomotion > Third-Person Camera > Ease Back Out
-vr_flat_tp_ease_side|1|Third-Person Camera|Shoulder Swap Time|Advanced Settings > Movement > Locomotion > Third-Person Camera > Shoulder Swap Time
-vr_flat_tp_fade|1|Third-Person Camera|Fade Body Nearer Than|Advanced Settings > Movement > Locomotion > Third-Person Camera > Fade Body Nearer Than
-vr_flat_tp_fade_min|1|Third-Person Camera|Faded Body Opacity|Advanced Settings > Movement > Locomotion > Third-Person Camera > Faded Body Opacity
-vr_flat_tp_aim|1|Third-Person Camera|Aiming Down The Sights|Advanced Settings > Movement > Locomotion > Third-Person Camera > Aiming Down The Sights
-vr_flat_tp_aim_scale|1|Third-Person Camera|Sighted Distance|Advanced Settings > Movement > Locomotion > Third-Person Camera > Sighted Distance
-vr_flat_tp_death|1|Third-Person Camera|Follow Your Body When Dead|Advanced Settings > Movement > Locomotion > Third-Person Camera > Follow Your Body When Dead
-vr_flat_tp_death_lift|1|Third-Person Camera|Height Above Your Body|Advanced Settings > Movement > Locomotion > Third-Person Camera > Height Above Your Body
-|1|Third-Person Camera|Reset This Page|Advanced Settings > Movement > Locomotion > Third-Person Camera > Reset This Page
+@page|1|Third-Person Camera||Advanced Settings > Movement > Desktop Camera > Third-Person Camera
+vr_flat_tp|1|Third-Person Camera|Third-Person Camera|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Third-Person Camera
+|1|Third-Person Camera|Toggle Now|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Toggle Now
+vr_flat_tp_shoulder_holsters|1|Third-Person Camera|Always Show Shoulder Holsters|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Always Show Shoulder Holsters
+vr_flat_tp_back|1|Third-Person Camera|Distance Behind|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Distance Behind
+vr_flat_tp_right|1|Third-Person Camera|Shoulder Offset|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Shoulder Offset
+vr_flat_tp_up|1|Third-Person Camera|Height Above Eyes|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Height Above Eyes
+vr_flat_tp_side|1|Third-Person Camera|Shoulder|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Shoulder
+vr_flat_tp_auto_swap|1|Third-Person Camera|Swap Shoulder At Walls|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Swap Shoulder At Walls
+vr_flat_tp_fov|1|Third-Person Camera|Field Of View|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Field Of View
+vr_flat_tp_pitch|1|Third-Person Camera|Camera Pitch|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Camera Pitch
+vr_flat_tp_yaw|1|Third-Person Camera|Camera Yaw|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Camera Yaw
+vr_flat_tp_roll|1|Third-Person Camera|Camera Roll|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Camera Roll
+vr_flat_tp_probe|1|Third-Person Camera|Wall Margin|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Wall Margin
+vr_flat_tp_ease_out|1|Third-Person Camera|Ease Back Out|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Ease Back Out
+vr_flat_tp_ease_side|1|Third-Person Camera|Shoulder Swap Time|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Shoulder Swap Time
+vr_flat_tp_fade|1|Third-Person Camera|Fade Body Nearer Than|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Fade Body Nearer Than
+vr_flat_tp_fade_min|1|Third-Person Camera|Faded Body Opacity|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Faded Body Opacity
+vr_flat_tp_aim|1|Third-Person Camera|Aiming Down The Sights|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Aiming Down The Sights
+vr_flat_tp_aim_scale|1|Third-Person Camera|Sighted Distance|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Sighted Distance
+vr_flat_tp_death|1|Third-Person Camera|Follow Your Body When Dead|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Follow Your Body When Dead
+vr_flat_tp_death_lift|1|Third-Person Camera|Height Above Your Body|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Height Above Your Body
+|1|Third-Person Camera|Reset This Page|Advanced Settings > Movement > Desktop Camera > Third-Person Camera > Reset This Page
 @page|2|Gibs and Corpses - Corpse Damage and Health||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Corpse Damage and Health
 @page|2|Gibs and Corpses - Ragdolls||Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings
 vr_ragdoll_start|2|Gibs and Corpses - Ragdolls|Go Limp At|Advanced Settings > Carrying and Throwing > Gibs and Corpses > Ragdoll Settings > Go Limp At
@@ -11862,7 +11816,7 @@ vr_reload_mode_prox|1|Per-Weapon Reload Overrides|Proximity Gun (Hipnotic)|Advan
 @page|1|Reloading - Shotgun||Advanced Settings > Weapons > Reloading > Shotgun
 vr_reload_shell_pairs|1|Reloading - Shotgun|Shell Pairs|Advanced Settings > Weapons > Reloading > Shotgun > Shell Pairs
 vr_reload_pouch_shot|1|Reloading - Shotgun|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Shotgun > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Shotgun|Show Load Points|Advanced Settings > Weapons > Reloading > Shotgun > Show Load Points
+vr_reload_show_ports|1|Reloading - Shotgun|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Shotgun > Show Load Points (All Guns)
 vr_reload_port_shot_x|1|Reloading - Shotgun|Port X|Advanced Settings > Weapons > Reloading > Shotgun > Port X
 vr_reload_port_shot_y|1|Reloading - Shotgun|Port Y|Advanced Settings > Weapons > Reloading > Shotgun > Port Y
 vr_reload_port_shot_z|1|Reloading - Shotgun|Port Z|Advanced Settings > Weapons > Reloading > Shotgun > Port Z
@@ -11890,7 +11844,7 @@ vr_reload_ssg_close_auto|1|Reloading - Super Shotgun|Close When Loaded|Advanced 
 vr_reload_ssg_close_button|1|Reloading - Super Shotgun|Close by B/Y|Advanced Settings > Weapons > Reloading > Super Shotgun > Close by B/Y
 vr_reload_ssg_hit_after_load|1|Reloading - Super Shotgun|Hit After Loading|Advanced Settings > Weapons > Reloading > Super Shotgun > Hit After Loading
 vr_reload_pouch_sshot|1|Reloading - Super Shotgun|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Super Shotgun > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Super Shotgun|Show Load Points|Advanced Settings > Weapons > Reloading > Super Shotgun > Show Load Points
+vr_reload_show_ports|1|Reloading - Super Shotgun|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Super Shotgun > Show Load Points (All Guns)
 vr_reload_port_sshot_x|1|Reloading - Super Shotgun|Breech X|Advanced Settings > Weapons > Reloading > Super Shotgun > Breech X
 vr_reload_port_sshot_y|1|Reloading - Super Shotgun|Breech Y|Advanced Settings > Weapons > Reloading > Super Shotgun > Breech Y
 vr_reload_port_sshot_z|1|Reloading - Super Shotgun|Breech Z|Advanced Settings > Weapons > Reloading > Super Shotgun > Breech Z
@@ -11898,7 +11852,7 @@ vr_reload_port_sshot_radius|1|Reloading - Super Shotgun|Breech Radius|Advanced S
 |1|Reloading - Super Shotgun|Reset This Page|Advanced Settings > Weapons > Reloading > Super Shotgun > Reset This Page
 @page|1|Reloading - Nailgun||Advanced Settings > Weapons > Reloading > Nailgun
 vr_reload_pouch_nail|1|Reloading - Nailgun|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Nailgun > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Nailgun|Show Load Points|Advanced Settings > Weapons > Reloading > Nailgun > Show Load Points
+vr_reload_show_ports|1|Reloading - Nailgun|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Nailgun > Show Load Points (All Guns)
 vr_reload_port_nail_x|1|Reloading - Nailgun|Well X|Advanced Settings > Weapons > Reloading > Nailgun > Well X
 vr_reload_port_nail_y|1|Reloading - Nailgun|Well Y|Advanced Settings > Weapons > Reloading > Nailgun > Well Y
 vr_reload_port_nail_z|1|Reloading - Nailgun|Well Z|Advanced Settings > Weapons > Reloading > Nailgun > Well Z
@@ -11931,7 +11885,7 @@ vr_reload_hit_reach|1|Reloading - Nailgun|Knock Out Reach|Advanced Settings > We
 |1|Reloading - Nailgun|Reset This Page|Advanced Settings > Weapons > Reloading > Nailgun > Reset This Page
 @page|1|Reloading - Super Nailgun||Advanced Settings > Weapons > Reloading > Super Nailgun
 vr_reload_pouch_snail|1|Reloading - Super Nailgun|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Super Nailgun > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Super Nailgun|Show Load Points|Advanced Settings > Weapons > Reloading > Super Nailgun > Show Load Points
+vr_reload_show_ports|1|Reloading - Super Nailgun|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Super Nailgun > Show Load Points (All Guns)
 vr_reload_port_snail_x|1|Reloading - Super Nailgun|Well X|Advanced Settings > Weapons > Reloading > Super Nailgun > Well X
 vr_reload_port_snail_y|1|Reloading - Super Nailgun|Well Y|Advanced Settings > Weapons > Reloading > Super Nailgun > Well Y
 vr_reload_port_snail_z|1|Reloading - Super Nailgun|Well Z|Advanced Settings > Weapons > Reloading > Super Nailgun > Well Z
@@ -11964,7 +11918,7 @@ vr_reload_hit_reach|1|Reloading - Super Nailgun|Knock Out Reach|Advanced Setting
 |1|Reloading - Super Nailgun|Reset This Page|Advanced Settings > Weapons > Reloading > Super Nailgun > Reset This Page
 @page|1|Reloading - Thunderbolt||Advanced Settings > Weapons > Reloading > Thunderbolt
 vr_reload_pouch_light|1|Reloading - Thunderbolt|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Thunderbolt > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Thunderbolt|Show Load Points|Advanced Settings > Weapons > Reloading > Thunderbolt > Show Load Points
+vr_reload_show_ports|1|Reloading - Thunderbolt|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Thunderbolt > Show Load Points (All Guns)
 vr_reload_port_light_x|1|Reloading - Thunderbolt|Well X|Advanced Settings > Weapons > Reloading > Thunderbolt > Well X
 vr_reload_port_light_y|1|Reloading - Thunderbolt|Well Y|Advanced Settings > Weapons > Reloading > Thunderbolt > Well Y
 vr_reload_port_light_z|1|Reloading - Thunderbolt|Well Z|Advanced Settings > Weapons > Reloading > Thunderbolt > Well Z
@@ -11999,7 +11953,7 @@ vr_reload_hit_reach|1|Reloading - Thunderbolt|Knock Out Reach|Advanced Settings 
 |1|Reloading - Thunderbolt|Reset This Page|Advanced Settings > Weapons > Reloading > Thunderbolt > Reset This Page
 @page|1|Reloading - Nail Pistol||Advanced Settings > Weapons > Reloading > Nail Pistol
 vr_reload_pouch_npistol|1|Reloading - Nail Pistol|Reload at the Pouch|Advanced Settings > Weapons > Reloading > Nail Pistol > Reload at the Pouch
-vr_reload_show_ports|1|Reloading - Nail Pistol|Show Load Points|Advanced Settings > Weapons > Reloading > Nail Pistol > Show Load Points
+vr_reload_show_ports|1|Reloading - Nail Pistol|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Nail Pistol > Show Load Points (All Guns)
 vr_reload_port_npistol_x|1|Reloading - Nail Pistol|Well X|Advanced Settings > Weapons > Reloading > Nail Pistol > Well X
 vr_reload_port_npistol_y|1|Reloading - Nail Pistol|Well Y|Advanced Settings > Weapons > Reloading > Nail Pistol > Well Y
 vr_reload_port_npistol_z|1|Reloading - Nail Pistol|Well Z|Advanced Settings > Weapons > Reloading > Nail Pistol > Well Z
@@ -12045,7 +11999,7 @@ vr_revolver_close_flick_speed|1|Reloading - Heavy Revolver|Flick Close Speed|Adv
 vr_revolver_close_flick_angle|1|Reloading - Heavy Revolver|Flick Close Wrist Flick|Advanced Settings > Weapons > Reloading > Heavy Revolver > Flick Close Wrist Flick
 vr_revolver_close_push|1|Reloading - Heavy Revolver|Push Home|Advanced Settings > Weapons > Reloading > Heavy Revolver > Push Home
 vr_revolver_close_button|1|Reloading - Heavy Revolver|Button Closes|Advanced Settings > Weapons > Reloading > Heavy Revolver > Button Closes
-vr_reload_show_ports|1|Reloading - Heavy Revolver|Show Load Points|Advanced Settings > Weapons > Reloading > Heavy Revolver > Show Load Points
+vr_reload_show_ports|1|Reloading - Heavy Revolver|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Heavy Revolver > Show Load Points (All Guns)
 vr_reload_port_revolver_x|1|Reloading - Heavy Revolver|Load Point X|Advanced Settings > Weapons > Reloading > Heavy Revolver > Load Point X
 vr_reload_port_revolver_y|1|Reloading - Heavy Revolver|Load Point Y|Advanced Settings > Weapons > Reloading > Heavy Revolver > Load Point Y
 vr_reload_port_revolver_z|1|Reloading - Heavy Revolver|Load Point Z|Advanced Settings > Weapons > Reloading > Heavy Revolver > Load Point Z
@@ -12057,7 +12011,7 @@ vr_reload_front_angle|1|Reloading - Launchers|Round Angle|Advanced Settings > We
 vr_reload_front_hold_pitch|1|Reloading - Launchers|Round In Hand Pitch|Advanced Settings > Weapons > Reloading > Launchers > Round In Hand Pitch
 vr_prox_scale|1|Reloading - Launchers|Proximity Mine Size|Advanced Settings > Weapons > Reloading > Launchers > Proximity Mine Size
 vr_nail_scale|1|Reloading - Launchers|Nail Size in Flight|Advanced Settings > Weapons > Reloading > Launchers > Nail Size in Flight
-vr_reload_show_ports|1|Reloading - Launchers|Show Load Points|Advanced Settings > Weapons > Reloading > Launchers > Show Load Points
+vr_reload_show_ports|1|Reloading - Launchers|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Launchers > Show Load Points (All Guns)
 vr_reload_port_gl_x|1|Reloading - Launchers|Muzzle X|Advanced Settings > Weapons > Reloading > Launchers > Muzzle X
 vr_reload_port_gl_y|1|Reloading - Launchers|Muzzle Y|Advanced Settings > Weapons > Reloading > Launchers > Muzzle Y
 vr_reload_port_gl_z|1|Reloading - Launchers|Muzzle Z|Advanced Settings > Weapons > Reloading > Launchers > Muzzle Z
@@ -12073,14 +12027,14 @@ vr_reload_port_rl_radius|1|Reloading - Launchers|Muzzle Radius|Advanced Settings
 |1|Reloading - Launchers|Reset This Page|Advanced Settings > Weapons > Reloading > Launchers > Reset This Page
 @page|1|Reloading - Widowmaker||Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions)
 vr_ad_widowmaker_motor|1|Reloading - Widowmaker|Motor Volume|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Motor Volume
-vr_reload_show_ports|1|Reloading - Widowmaker|Show Load Points|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Show Load Points
+vr_reload_show_ports|1|Reloading - Widowmaker|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Show Load Points (All Guns)
 vr_reload_port_widow_x|1|Reloading - Widowmaker|Port X|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Port X
 vr_reload_port_widow_y|1|Reloading - Widowmaker|Port Y|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Port Y
 vr_reload_port_widow_z|1|Reloading - Widowmaker|Port Z|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Port Z
 vr_reload_port_widow_radius|1|Reloading - Widowmaker|Port Radius|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Port Radius
 |1|Reloading - Widowmaker|Reset This Page|Advanced Settings > Weapons > Reloading > Widowmaker (Arcane Dimensions) > Reset This Page
 @page|1|Reloading - Plasma Gun||Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions)
-vr_reload_show_ports|1|Reloading - Plasma Gun|Show Load Points|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Show Load Points
+vr_reload_show_ports|1|Reloading - Plasma Gun|Show Load Points (All Guns)|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Show Load Points (All Guns)
 vr_reload_port_adplasma_x|1|Reloading - Plasma Gun|Well X|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Well X
 vr_reload_port_adplasma_y|1|Reloading - Plasma Gun|Well Y|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Well Y
 vr_reload_port_adplasma_z|1|Reloading - Plasma Gun|Well Z|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Well Z
@@ -12094,6 +12048,59 @@ vr_reload_well_adplasma_roll|1|Reloading - Plasma Gun|Receiver Roll|Advanced Set
 |1|Reloading - Plasma Gun|Reset This Page|Advanced Settings > Weapons > Reloading > Plasma Gun (Arcane Dimensions) > Reset This Page
 @page|1|Reloading - Cell Cords||Advanced Settings > Weapons > Reloading > Cord Points
 |1|Reloading - Cell Cords|Cell Cord Info|Advanced Settings > Weapons > Reloading > Cord Points > Cell Cord Info
+@page|1|Seated Holsters||Advanced Settings > Weapons > Holster Offsets > Seated Holsters
+vr_hip_holster_seated_x|1|Seated Holsters|Hips Forward|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Forward
+vr_hip_holster_seated_y|1|Seated Holsters|Hips Out|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Out
+vr_hip_holster_seated_z|1|Seated Holsters|Hips Up|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Up
+vr_hip_holster_seated_pitch|1|Seated Holsters|Hips Pitch|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Pitch
+vr_hip_holster_seated_yaw|1|Seated Holsters|Hips Yaw|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Yaw
+vr_hip_holster_seated_roll|1|Seated Holsters|Hips Roll|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Hips Roll
+vr_upper_holster_seated_x|1|Seated Holsters|Chest Forward|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Forward
+vr_upper_holster_seated_y|1|Seated Holsters|Chest Out|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Out
+vr_upper_holster_seated_z|1|Seated Holsters|Chest Up|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Up
+vr_upper_holster_seated_pitch|1|Seated Holsters|Chest Pitch|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Pitch
+vr_upper_holster_seated_yaw|1|Seated Holsters|Chest Yaw|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Yaw
+vr_upper_holster_seated_roll|1|Seated Holsters|Chest Roll|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Chest Roll
+vr_shoulder_holster_seated_x|1|Seated Holsters|Back Forward|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Forward
+vr_shoulder_holster_seated_y|1|Seated Holsters|Back Out|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Out
+vr_shoulder_holster_seated_z|1|Seated Holsters|Back Up|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Up
+vr_shoulder_holster_seated_pitch|1|Seated Holsters|Back Pitch|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Pitch
+vr_shoulder_holster_seated_yaw|1|Seated Holsters|Back Yaw|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Yaw
+vr_shoulder_holster_seated_roll|1|Seated Holsters|Back Roll|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Back Roll
+vr_ammo_pouch_seated_x|1|Seated Holsters|Pouch Forward|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Forward
+vr_ammo_pouch_seated_y|1|Seated Holsters|Pouch Right|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Right
+vr_ammo_pouch_seated_z|1|Seated Holsters|Pouch Up|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Up
+vr_ammo_pouch_seated_pitch|1|Seated Holsters|Pouch Pitch|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Pitch
+vr_ammo_pouch_seated_yaw|1|Seated Holsters|Pouch Yaw|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Yaw
+vr_ammo_pouch_seated_roll|1|Seated Holsters|Pouch Roll|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Pouch Roll
+vr_grenade_pouch_seated_x|1|Seated Holsters|Grenades Forward|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Grenades Forward
+vr_grenade_pouch_seated_y|1|Seated Holsters|Grenades Right|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Grenades Right
+vr_grenade_pouch_seated_z|1|Seated Holsters|Grenades Up|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Grenades Up
+|1|Seated Holsters|Reset This Page|Advanced Settings > Weapons > Holster Offsets > Seated Holsters > Reset This Page
+@page|1|Doom||Advanced Settings > HUD and Menus > Wrist Gadget > Doom
+|1|Doom|Open or Close Doom|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Open or Close Doom
+|1|Doom|Open the WAD Folder|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Open the WAD Folder
+|1|Doom|Search Again|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Search Again
+vr_doom_controls|1|Doom|Controls|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Controls
+vr_doom_overlay|1|Doom|Touch Controls Shown|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Touch Controls Shown
+vr_doom_hard_fire|1|Doom|Hard Press Fires|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Hard Press Fires
+vr_doom_always_run|1|Doom|Always Run|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Always Run
+vr_doom_focus_look|1|Doom|Look to Focus|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Look to Focus
+vr_doom_focus_grace|1|Doom|Out of View to Unfocus|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Out of View to Unfocus
+vr_doom_light_presses|1|Doom|Light Button Presses|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Light Button Presses
+vr_doom_light_gap|1|Doom|Light Press Gap|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Light Press Gap
+vr_doom_pause_unfocused|1|Doom|Pause When Not Focused|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Pause When Not Focused
+vr_doom_aspect|1|Doom|4:3 Picture|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > 4:3 Picture
+vr_doom_crt|1|Doom|CRT Look|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > CRT Look
+vr_doom_volume|1|Doom|Volume|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Volume
+vr_doom_panel|1|Doom|Big Floating Panel|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Big Floating Panel
+vr_doom_panel_size|1|Doom|Panel Width|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Panel Width
+|1|Doom|Place the Panel in Front|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Place the Panel in Front
+vr_touch_press|1|Doom|Touch Distance|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Touch Distance
+vr_touch_release|1|Doom|Release Distance|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Release Distance
+vr_touch_hard|1|Doom|Hard Press Depth|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Hard Press Depth
+vr_touch_haptic|1|Doom|Touch Haptics|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Touch Haptics
+|1|Doom|Reset This Page|Advanced Settings > HUD and Menus > Wrist Gadget > Doom > Reset This Page
 @page|1|Graphics - Shoreline Foam||Advanced Settings > Graphics > Liquids > Shoreline Foam Settings
 vr_water_foam|1|Graphics - Shoreline Foam|Shoreline Foam|Advanced Settings > Graphics > Liquids > Shoreline Foam Settings > Shoreline Foam
 vr_water_foam_on|1|Graphics - Shoreline Foam|Water Foam|Advanced Settings > Graphics > Liquids > Shoreline Foam Settings > Water Foam

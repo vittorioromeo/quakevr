@@ -1038,6 +1038,8 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 float VR_Decap_Cut (Ent e, Ent by, glm::vec3 xVel, float xHow)
 {
 	QCPP_FN (VR_Decap_Cut);
+	if (e->vr_downed_at)
+		return 0.0f;
 	float oldSolid = E (e)->solid;
 	if (E (e)->solid != qk::SOLID_NOT && E (e)->solid != qk::SOLID_NOT_BUT_TOUCHABLE)
 	{

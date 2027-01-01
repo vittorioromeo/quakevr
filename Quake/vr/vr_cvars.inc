@@ -447,6 +447,9 @@ QVR_CVAR(vr_mp_respawn_quad, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_respawn_pent, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_respawn_powerups, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_powerup_delay, "120", CVAR_ARCHIVE | QVR_RULE)
+// Co-op death, including Survival Arena: 0 immediate respawn, 1 incapacitation, 2 spectate.
+QVR_CVAR(vr_mp_death_mode, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_downed_ragdoll, "0", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_keep_weapons, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_keep_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_mp_min_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
@@ -2111,6 +2114,16 @@ QVR_CVAR(vr_body_crouch_elbow_out, "0", CVAR_ARCHIVE)     // more where the elbo
 QVR_CVAR(vr_body_crouch_elbow_back, "0", CVAR_ARCHIVE)    // and back (vr_body_elbow_back's)
 QVR_CVAR(vr_body_crouch_eye_forward, "0", CVAR_ARCHIVE)   // metres more from the top of the neck to the eyes, forward (vr_body_eye_forward's: the neck further back),
 QVR_CVAR(vr_body_crouch_eye_up, "0", CVAR_ARCHIVE)        // and up (vr_body_eye_up's: the neck lower)
+// Base holster rotations in degrees. Crouched and seated adjustments are added to these.
+QVR_CVAR(vr_hip_holster_pitch, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_hip_holster_yaw, "40", CVAR_ARCHIVE)
+QVR_CVAR(vr_hip_holster_roll, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_upper_holster_pitch, "40", CVAR_ARCHIVE)
+QVR_CVAR(vr_upper_holster_yaw, "20", CVAR_ARCHIVE)
+QVR_CVAR(vr_upper_holster_roll, "-60", CVAR_ARCHIVE)
+QVR_CVAR(vr_shoulder_holster_pitch, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_shoulder_holster_yaw, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_shoulder_holster_roll, "0", CVAR_ARCHIVE)
 // Each pair of holsters (and the ammo pouch) crouched: units forward, outwards (the pouch: to the right) and up, in the
 // body's facing, and degrees as their Hotspots turn (vr_*_holster_pitch/yaw/roll), all at a full crouch, blended as the
 // crouched pose is (vr_body_crouch_pose_*), on top of where the body carries them.

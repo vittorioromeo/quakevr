@@ -2145,8 +2145,6 @@ void syncWrappers()
         lastAutocollect = vr_carry_autocollect.value >= 2.f ? 2.f : 1.f;
     }
     showWrapper(vr_menu_pickup_mode, vr_carry.value == 0.f ? 2.f : vr_carry_autocollect.value != 0.f ? 1.f : 0.f);
-    // The flat screen's Crosshair: the visor's, Quake's (crosshair), or none.
-    showWrapper(vr_menu_flat_crosshair, vr_flat_xhair.value != 0.f ? 0.f : crosshair.value > 0.f ? 1.f : 2.f);
     wrapperBusy = false;
 }
 
@@ -2164,6 +2162,8 @@ void syncSharedWrappers()
         enhanced &= rule.var->value == rule.enhanced;
     }
     showWrapper(vr_menu_coop_preset, classic ? 0.f : enhanced ? 1.f : 2.f);
+    // Keep Options, the tutorial and the advanced Crosshair page in sync.
+    showWrapper(vr_menu_flat_crosshair, vr_flat_xhair.value != 0.f ? 0.f : crosshair.value > 0.f ? 1.f : 2.f);
     const float level = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
     showWrapper(vr_menu_grass, vr_grass.value == 0.f ? 0.f : 1.f + level);
     // Player Markers (menuopts, his words 2026-12-05: "Merge "player markers" and "players behind walls" into a single
@@ -2606,15 +2606,23 @@ void              resetAll(); // (below: after the pages' building)
 {
     const float mode = vr_reload_mode.value;
     return cycle("Reloading", vr_reload_mode, {{0.f, "Off"}, {mode != 0.f ? mode : vr_reload_mode_last.value, "On"}})
-        .help(
-            "On: every gun has its clip, filled from your ammo: R, or an empty clip with Auto Reload, takes the gun down to "
-            "the nearest hip holster and back. Off: no clips, every shot from your ammo. The headset's Reloading is the same "
-            "setting: On keeps the mode chosen there (vr_reload_mode).");
+        .help("Shared host rule. On restores the last enabled VR reload mode. On desktop, press Reload or use "
+              "Auto Reload to refill at the hip. Off draws directly from reserve. Per-weapon overrides are in "
+              "Advanced Settings > Weapons > Reloading.");
 }
 
 [[nodiscard]] Item reloadingRow(Item vr)
 {
-    return byMode(ZA_MOVE(vr), flatReloadingRow(), "Reloading");
+    return byMode(ZA_MOVE(vr).help("Shared host rule. Immersive loads shells, magazines and launcher rounds from the "
+                                   "ammo pouch. Insert launcher rounds butt first into the muzzle. Simple reloads at "
+                                   "the hip. Off draws from reserve. See Advanced Settings > Weapons > Reloading for "
+                                   "per-weapon overrides."),
+                  flatReloadingRow(), "Reloading");
+}
+
+bool modernStatusBar()
+{
+    return !vr_flat_visor.value && hudstyle == HUD_MODERN_CENTERAMMO;
 }
 
 // vr_reload_mode set: the last mode but Off, for the flat screen's On.
@@ -2787,6 +2795,7 @@ struct MenuPages
     int                                    resolvedFavorites{-1};
     za::Array<int, pageCount>              level{}; // the menu detail level each was built for
     za::Array<int, pageCount> cvars{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
+    za::Array<int, pageCount> dependencies{}; // selections that change which rows can be edited
     za::Array<int, pageCount>  aa{};   // the antialiasing rows' state (aaRowsState: which are dimmed)
     za::Array<bool, pageCount> done{}; // (the bools last: no padding between the arrays, whatever pageCount is)
     za::Array<bool, pageCount> qcTests{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
@@ -2889,6 +2898,12 @@ namespace
     {
         out[0] = &vr_grass;
         out[1] = &vr_grass_quality;
+        return 2;
+    }
+    if (item.cvar == &vr_menu_flat_crosshair)
+    {
+        out[0] = &vr_flat_xhair;
+        out[1] = &crosshair;
         return 2;
     }
     if (item.cvar == &vr_menu_coop_markers) // (Player Markers: likewise, menuopts)
@@ -3009,7 +3024,8 @@ void addMenuDetail(za::Vector<Item>& list, int page)
     });
     if (!ownHeader)
     {
-        list.pushBack(header("Advanced").minor());
+        const bool related = !list.empty() && list.back().relatedSetting;
+        list.pushBack(header(related ? "Page Options" : "Advanced").minor());
     }
     if (settings)
     {
@@ -3058,23 +3074,26 @@ Folds folds;
     return page != pageIndex(pageChecklist) && !worldPanelShown();
 }
 
-[[nodiscard]] za::String foldKey(int page, const char* header)
+constexpr const char* advancedLinksHeader = "Advanced Settings";
+
+[[nodiscard]] za::String foldKey(int page, const char* header, bool startsFolded)
 {
     // Preserve the serialized page identifier across the display title change.
-    za::String key{page == pageIndex(pageChanged) ? "Changed Settings" : pages[page].title};
+    za::String key{startsFolded ? "+" : ""};
+    key += page == pageIndex(pageChanged) ? "Changed Settings" : pages[page].title;
     key += "|";
     key += header ? header : "";
     return key;
 }
 
 // Whether vr_menu_folded names `key` (one of its ';'-separated entries).
-[[nodiscard]] bool foldListed(za::StringView list, const za::String& key)
+[[nodiscard]] bool foldListed(za::StringView list, za::StringView key)
 {
     for (za::SizeT start = 0; start <= list.size();)
     {
         za::SizeT end = list.find(';', start);
         end           = end == za::StringView::nPos ? list.size() : end;
-        if (end - start == key.size() && !ZA_STRNCMP(list.data() + start, key.cStr(), key.size()))
+        if (end - start == key.size() && !ZA_STRNCMP(list.data() + start, key.data(), key.size()))
         {
             return true;
         }
@@ -3083,11 +3102,19 @@ Folds folds;
     return false;
 }
 
+// Store exceptions to the default. A leading '+' records an expanded shortcut section, leaving
+// existing saved folds intact. Unfold Every Section sets '+*' to start all sections open.
+[[nodiscard]] bool startsFolded(const char* header, za::StringView list)
+{
+    return header && !ZA_STRCMP(header, advancedLinksHeader) && !foldListed(list, "+*");
+}
+
 // Section `header` of `page` folded or not (vr_menu_folded written; the rows marked again at the next items()).
 void setFolded(int page, const char* header, bool fold)
 {
-    const za::String     key = foldKey(page, header);
     const za::StringView list{vr_menu_folded.string};
+    const bool           initial = startsFolded(header, list);
+    const za::String     key = foldKey(page, header, initial);
     za::String           next;
     for (za::SizeT start = 0; start <= list.size();)
     {
@@ -3101,7 +3128,7 @@ void setFolded(int page, const char* header, bool fold)
         }
         start = end + 1;
     }
-    if (fold)
+    if (fold != initial)
     {
         next += next.empty() ? "" : ";";
         next += key;
@@ -3130,7 +3157,9 @@ void applyFolds(int page, za::Vector<Item>& list)
     {
         if (item.kind == Item::Header)
         {
-            folded = on && foldListed(za::StringView{vr_menu_folded.string}, foldKey(page, item.label));
+            const za::StringView saved{vr_menu_folded.string};
+            const bool initial = startsFolded(item.label, saved);
+            folded = on && (initial != foldListed(saved, foldKey(page, item.label, initial)));
         }
         item.folded = folded && item.look != Item::Button; // (a button stands apart from the section above it)
     }
@@ -3154,6 +3183,121 @@ void applyFolds(int page, za::Vector<Item>& list)
         }
     }
     return -1;
+}
+
+// Cross-links keep a setting's normal home in Search and the path inventory. They are available
+// at Standard detail even when the destination normally requires opening Advanced Settings.
+struct RelatedPage
+{
+    PageRef from, to;
+    const char* label;
+    const char* setting{""};
+    Item::Mode mode{Item::AnyMode};
+};
+
+constexpr RelatedPage relatedPages[] = {
+    {pageVrsHeightHands, pageHandGunCalibration, "Hand and Gun Calibration"},
+    {pageVrsHeightHands, pageBody, "Body Fit and Offsets", "vr_body_tweak_shoulders_back"},
+    {pageVrsBodyEquipment, pageVrsHeightHands, "Height and Hand Calibration"},
+    {pageVrsBodyEquipment, pageBody, "Shoulder and Torso Offsets", "vr_body_tweak_shoulders_back"},
+    {pageVrsBodyEquipment, pageFlashlight, "Flashlight Position and Rotation", "vr_flashlight_forward"},
+    {pageVrsBodyEquipment, pageHolsterOffsets, "Holster and Pouch Offsets"},
+    {pageVrsBodyEquipment, pageHolsterOffsets, "Holster Rotation", "vr_hip_holster_pitch"},
+    {pageVrsBodyEquipment, pageReloading, "Ammo Pouch and Rotation", "vr_ammo_pouch_pitch"},
+    {pageVrsBodyEquipment, pageBodyCrouch, "Crouched Pose Offsets"},
+    {pageVrsAmmoPouch, pageHolsterOffsets, "Ammo Pouch Position", "vr_menu_holster_pouch_x"},
+    {pageVrsAmmoPouch, pageReloading, "Ammo Pouch and Rotation", "vr_ammo_pouch_pitch"},
+    {pageVrsHolsters, pageHolsterOffsets, "Holster and Pouch Offsets"},
+    {pageVrsHolsters, pageHolsterOffsets, "Holster Rotation", "vr_hip_holster_pitch"},
+    {pageVrsHolsters, pageSeatedHolsters, "Seated Holsters"},
+    {pageVrsHolsters, pageBodyCrouch, "Crouched Holsters", "vr_hip_holster_crouch_x"},
+    {pageVrsHolsters, pageReloading, "Ammo Pouch and Rotation", "vr_ammo_pouch_pitch"},
+    {pageVrsHolsters, pageHolsterZones, "Holster Zones"},
+    {pageSeated, pageSeatedHolsters, "Seated Holsters"},
+    {pageSeated, pageHolsterOffsets, "Holster and Pouch Offsets"},
+    {pageBodyCalibration, pageBody, "Shoulder and Torso Offsets", "vr_body_tweak_shoulders_back"},
+    {pageVrsLocoControls, pageLocomotionSettings, "Locomotion and Sprint"},
+    {pageVrsLocoControls, pageSwimSettings, "Swimming"},
+    {pageControlsDesktop, pageDesktopCamera, "Camera and Look Limits", "vr_flat_pitch_up"},
+    {pageControlsDesktop, pageLocomotionSettings, "Movement and Mouse Look"},
+    {pageVrsComfortTurning, pageBloodFeedback, "Blood Feedback"},
+    {pageVrsComfortTurning, pageLocomotionSettings, "Turning and Teleportation", "vr_menu_turning"},
+    {pageVrsWeaponsBulletTime, pageAimingSettings, "Aiming and Grip", "vr_weapon_load_grace", Item::VrOnly},
+    {pageVrsWeaponsBulletTime, pageDamage, "Damage and Knockback", "vr_selfshot", Item::VrOnly},
+    {pageVrsWeaponsBulletTime, pageDesktopWeapons, "Desktop Weapons"},
+    {pageVrsWeaponsBulletTime, pageDesktopHandling, "Desktop Handling"},
+    {pageVrsWeaponsBulletTime, pageReloading, "Reloading"},
+    {pageVrsWeaponsBulletTime, pageBulletTime, "Bullet Time"},
+    {pageVrsItemCollection, pageCarrying, "Carrying"},
+    {pageVrsItemCollection, pageForceGrab, "Force Grab"},
+    {pageVrsGameplay, pageVrsWeaponsBulletTime, "Weapons and Bullet Time", "vr_bullettime_enabled"},
+    {pageVrsGameplay, pageGameplay, "World and Destruction", "vr_geomod"},
+    {pageVrsGameplay, pageEnemyWeapons, "Enemy Weapons", "vr_enemy_held_drops"},
+    {pageVrsGameplay, pageEnemyMelee, "Enemy Melee", "vr_enemy_melee_arc"},
+    {pageVrsGameplay, pageHoldingEnemies, "Holding Enemies", "vr_foegrab_ragdoll"},
+    {pageVrsGameplay, pageEmbeddedBlades, "Embedded Blades"},
+    {pageVrsGameplay, pageStamina, "Stamina", "vr_stamina_speed"},
+    {pageVrsGameplay, pageMeleeSettings, "Melee", "vr_melee_bloodlust"},
+    {pageVrsGameplay, pageGore, "Gore"},
+    {pageGameplayPresets, pageCombat, "Combat"},
+    {pageGameplayPresets, pageGameplay, "World"},
+    {pageVrsBodyFlashlight, pageBody, "Body Fit and Offsets", "vr_body_tweak_shoulders_back", Item::VrOnly},
+    {pageVrsBodyFlashlight, pageFlashlight, "Flashlight Position and Rotation", "vr_flashlight_forward"},
+    {pageVrsBodyFlashlight, pageLighter, "Lighter Settings"},
+    {pageCoopSettings, pageCoopResources, "Co-op Resources"},
+    {pageVrsAppearance, pageGhostHands, "Ghost Hands"},
+    {pageVrsAppearance, pageAppearanceDetails, "Appearance Details"},
+    {pageVrsHudHapticsSound, pageVrsAppearance, "Player Appearance", "vr_player_clothes_colour"},
+    {pageVrsHudHapticsSound, pageHudDetails, "HUD Details"},
+    {pageVrsHudHapticsSound, pageCrosshairSettings, "Crosshair Settings"},
+    {pageVrsHudHapticsSound, pageVisorSettings, "Visor HUD Look"},
+    {pageVrsHudHapticsSound, pageBloodFeedback, "Blood Feedback"},
+    {pageVrsHudHapticsSound, pageDoom, "Doom on the Wrist Gadget"},
+    {pageVrsHudHapticsSound, pageSoundDetails, "Audio and Voice Settings"},
+    {pageVrsHudHapticsSound, pageSound, "Spatial Sound"},
+    {pageVoiceChat, pageSoundDetails, "Audio and Voice Settings", "vr_voicechat_agc"},
+    {pageSaves, pageSaveDetails, "Autosave Rules"},
+    {pageVrsDisplayGraphics, pageDisplayDetails, "Display and Scaling"},
+    {pageVrsDisplayGraphics, pageGraphics, "Graphics and Filtering"},
+    {pageVrsDisplayGraphics, pageGraphicsPost, "Post-processing"},
+    {pageVrsDisplayGraphics, pageGraphicsSurfaces, "Surfaces"},
+    {pageVrsDisplayGraphics, pageAmbientDetails, "Ambient Effects"},
+    {pageGraphicsPresets, pageGraphics, "Graphics"},
+};
+
+void addRelatedPages(int page, za::Vector<Item>& list)
+{
+    int group = -1;
+    for (const RelatedPage& link : relatedPages)
+    {
+        if (pageIndex(link.from) != page)
+            continue;
+        const int to = pageIndex(link.to);
+        const int level = pages[to].level;
+        if (level != group)
+        {
+            list.pushBack(header(level == LevelStandard ? "Related Options" : advancedLinksHeader));
+            group = level;
+        }
+        Item item = open(link.label, to);
+        item.relatedSetting = link.setting;
+        item.mode = link.mode == Item::AnyMode ? pageModes.of[to] : link.mode;
+        if (link.to == pageCoopResources)
+            item.helpText = "Set pickup timers, choose which power-ups return and set ammunition and health on respawn.";
+        else if (link.to == pageHolsterOffsets)
+            item.helpText = *link.setting && !ZA_STRCMP(link.setting, "vr_hip_holster_pitch")
+                                ? "Adjust pitch, yaw and roll for the hip, chest and back holsters."
+                                : "Position each pair of holsters and the ammo pouch. Seated play has its own offsets.";
+        else if (link.to == pageAppearanceDetails)
+            item.helpText = "Adjust voice pitch, armour transitions, body motion and gear sway.";
+        else if (link.to == pageBody)
+            item.helpText = "Adjust shoulder position and torso depth on top of your body calibration.";
+        else if (link.to == pageFlashlight)
+            item.helpText = "Adjust the position and angle of the flashlight on your belt.";
+        else if (link.to == pageReloading && *link.setting)
+            item.helpText = "Adjust pouch rotation, shell and magazine counts, and the ammo counter.";
+        list.pushBack(ZA_MOVE(item));
+    }
 }
 
 // `page`'s rows made (into `list`) as they are now for Menu Detail `level`, menuLevel() (items() keeps them; Search's
@@ -3186,6 +3330,7 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
             list.pushBack(ZA_MOVE(item));
         }
     }
+    addRelatedPages(page, list);
     dropEmptyHeaders(list);
     addMenuDetail(list, page);
 }
@@ -3196,7 +3341,7 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
     auto&      built         = menuPages.built;
     auto&      done          = menuPages.done;
     const bool weaponOffsets = weaponOffsetsPage(PageRef::at(page));
-    if (vrSettingsPage(page) || page == pageIndex(pageLocomotionSettings))
+    if (vrSettingsPage(page) || page == pageIndex(pageLocomotionSettings) || page == pageIndex(pageHolsterOffsets))
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now
     }
@@ -3367,6 +3512,18 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
     {
         done[page] = false; // a headset session started or ended: the merged rows (byMode) show the other mode's setting
     }
+    // Only invalidate the pages whose controls depend on these choices.
+    int dependencies = 0;
+    if (page == pageIndex(pageHudDetails))
+        dependencies = modernStatusBar();
+    else if (page == pageIndex(pageCrosshairSettings) || page == pageIndex(pageTutorialWeapons))
+        dependencies = vr_flat_xhair.value != 0.f;
+    else if (page == pageIndex(pageImmersionSettings) || page == pageIndex(pageVrsHudHapticsSound))
+        dependencies = vr_disablehaptics.value != 0.f;
+    else if (page == pageIndex(pageCoopSettings))
+        dependencies = vr_mp_death_mode.value == 1.f;
+    if (menuPages.dependencies[page] != dependencies)
+        done[page] = false;
     const int aaState = aaRowsState();
     if (menuPages.aa[page] != aaState)
     {
@@ -3411,6 +3568,7 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
         menuPages.cvars[page]   = Cvar_Count();
         menuPages.qcTests[page] = qcTestsBuilt();
         menuPages.vr[page]      = vrActive();
+        menuPages.dependencies[page] = dependencies;
         menuPages.aa[page]      = aaState;
         makePageRows(page, level, builds[page] == 1, built[page]);
         menuPages.unstamped[page] = pathsOnly; // (resolvePath's: its rows unstamped, built again when next used)
@@ -4400,6 +4558,74 @@ za::Vector<Item> pageRecentPages()
     return out;
 }
 
+// Pins and recent edits store cvar|page title. Keep the saved page if possible. For moved rows,
+// check only that page's destinations, never the entire menu tree or a debug copy of the setting.
+const Item* shortcutItem(int source, za::StringView name)
+{
+    const auto find = [name](int page) -> const Item*
+    {
+        for (const Item& item : items(page))
+            if (canFavorite(item, page) && name == item.cvar->name && !(item.vrHidden && vrActive()))
+                return &item;
+        return nullptr;
+    };
+    if (const Item* item = find(source))
+        return item;
+    struct Move
+    {
+        int from, to;
+    };
+    static constexpr Move moves[] = {
+        {pageIndex(pageVrsBodyEquipment), pageIndex(pageVrsHeightHands)},
+        {pageIndex(pageVrsBodyEquipment), pageIndex(pageBody)},
+        {pageIndex(pageVrsBodyEquipment), pageIndex(pageFlashlight)},
+        {pageIndex(pageVrsBodyEquipment), pageIndex(pageReloading)},
+        {pageIndex(pageVrsHolsters), pageIndex(pageHolsterOffsets)},
+        {pageIndex(pageVrsLocoControls), pageIndex(pageLocomotionSettings)},
+        {pageIndex(pageVrsLocoControls), pageIndex(pageSwimSettings)},
+        {pageIndex(pageControlsDesktop), pageIndex(pageDesktopCamera)},
+        {pageIndex(pageVrsWeaponsBulletTime), pageIndex(pageAimingSettings)},
+        {pageIndex(pageVrsWeaponsBulletTime), pageIndex(pageDamage)},
+        {pageIndex(pageVrsWeaponsBulletTime), pageIndex(pageBulletTime)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageVrsWeaponsBulletTime)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageGameplay)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageEnemyWeapons)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageEnemyMelee)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageHoldingEnemies)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageEmbeddedBlades)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageStamina)},
+        {pageIndex(pageVrsGameplay), pageIndex(pageMeleeSettings)},
+        {pageIndex(pageCoopSettings), pageIndex(pageCoopResources)},
+        {pageIndex(pageVrsAppearance), pageIndex(pageAppearanceDetails)},
+        {pageIndex(pageVrsAppearance), pageIndex(pageGhostHands)},
+        {pageIndex(pageAppearanceDetails), pageIndex(pageGhostHands)},
+        {pageIndex(pageAppearanceDetails), pageIndex(pageVrsAppearance)},
+        {pageIndex(pageVrsHudHapticsSound), pageIndex(pageHudDetails)},
+        {pageIndex(pageVrsHudHapticsSound), pageIndex(pageVrsAppearance)},
+        {pageIndex(pageVrsHudHapticsSound), pageIndex(pageSoundDetails)},
+        {pageIndex(pageVoiceChat), pageIndex(pageSoundDetails)},
+        {pageIndex(pageSaves), pageIndex(pageSaveDetails)},
+        {pageIndex(pageVrsDisplayGraphics), pageIndex(pageDisplayDetails)},
+        {pageIndex(pageVrsDisplayGraphics), pageIndex(pageAmbientDetails)},
+        {pageIndex(pageVrsDisplayGraphics), pageIndex(pageGraphics)},
+        {pageIndex(pageVrsDisplayGraphics), pageIndex(pageGraphicsSurfaces)},
+        {pageIndex(pageVrsDisplayGraphics), pageIndex(pageGraphicsPost)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageDesktopWeapons)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageDesktopHandling)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageDesktopCamera)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageLighter)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageHudDetails)},
+        {pageIndex(pageLocomotionSettings), pageIndex(pageCrosshairSettings)},
+    };
+    for (const Move& move : moves)
+    {
+        if (move.from == source)
+            if (const Item* item = find(move.to))
+                return item;
+    }
+    return nullptr;
+}
+
 // Resolve saved pages for the list and the cached sidebar count. Missing settings are skipped.
 za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
 {
@@ -4424,15 +4650,12 @@ za::Vector<Item> shortcutRows(int page, const ShortcutNames& names)
                 if (title != pages[p].title || shortcutList(p) || p == pageIndex(pageChanged) ||
                     p == pageIndex(pageShortcuts))
                     continue;
-                for (const Item& item : items(p))
+                if (const Item* item = shortcutItem(p, name))
                 {
-                    if (!canFavorite(item, p) || name != item.cvar->name || (item.vrHidden && vrActive()))
-                        continue;
-                    Item copy   = item;
+                    Item copy   = *item;
                     copy.level  = LevelStandard;
                     copy.hidden = false;
                     out.pushBack(ZA_MOVE(copy));
-                    break;
                 }
                 break;
             }
@@ -4743,6 +4966,10 @@ constexpr const char* vrOnlyCvars[] =
      "vr_water_wobble",
      // (menumerge: the headset's and the controllers' own, wherever a row shows them)
      "vr_haptic*",
+     "vr_armrun*",
+     "vr_slide_*",
+     "vr_crouch_button",
+     "vr_stick_up",
      "vr_height_calibration",
      "vr_world_scale",
      "vr_floor_offset",
@@ -4791,6 +5018,17 @@ constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own 
         {
             return Item::VrOnly;
         }
+    }
+    // Both modes use the server's slide physics. Keep old config names.
+    if (cvarNamed(item.cvar, "vr_flat_slide_*"))
+    {
+        constexpr const char* shared[] = {"vr_flat_slide_min", "vr_flat_slide_boost", "vr_flat_slide_friction",
+                                          "vr_flat_slide_slope", "vr_flat_slide_max", "vr_flat_slide_end",
+                                          "vr_flat_slide_cooldown", "vr_flat_slide_steer", "vr_flat_slide_stamina*",
+                                          "vr_flat_slide_charge*", "vr_flat_slide_prop_*", "vr_flat_slide_foot_roll"};
+        for (const char* name : shared)
+            if (cvarNamed(item.cvar, name))
+                return Item::BothModes;
     }
     for (const char* name : flatOnlyCvars)
     {
@@ -4857,7 +5095,7 @@ void stampMode(Item& item, int page)
     Item::Mode found         = Item::AnyMode;
     for (const Item& item : rows)
     {
-        if (item.kind == Item::Header || item.kind == Item::Info || footerRow(item))
+        if (item.kind == Item::Header || item.kind == Item::Info || footerRow(item) || item.relatedSetting)
         {
             continue; // (and every page's footer: addMenuDetail)
         }
@@ -5359,7 +5597,23 @@ void change(const Item& item, int dir, bool repeat = false)
                 }
                 if (page >= 0)
                 {
+                    const char* focus = item.relatedSetting;
+                    if (focus && menuLevel() < pages[page].level)
+                        Cvar_SetValueQuick(&vr_menu_level, static_cast<float>(pages[page].level));
                     openPage(page);
+                    if (focus && *focus)
+                    {
+                        const auto& rows = items(page);
+                        for (int i = 0; i < static_cast<int>(rows.size()); ++i)
+                        {
+                            if (rows[i].cvar && !ZA_STRCMP(rows[i].cvar->name, focus) && !rows[i].hidden)
+                            {
+                                ui().cursors[page] = i;
+                                ui().scrolls[page] = q_max(0, i - 3);
+                                break;
+                            }
+                        }
+                    }
                     return;
                 }
                 if (action)
@@ -7154,7 +7408,8 @@ static_assert(sizeof(rowSpecs) / sizeof(rowSpecs[0]) == opt::Count, "rowSpecs: o
 void qvr::menu::markSeatPrefPages()
 {
     using namespace menu_detail;
-    za::Vector<Item> (*const pages[])() = {pageVrsAppearance, pageVrsRangerHead, pageColours, pageVisorSettings};
+    za::Vector<Item> (*const pages[])() = {
+        pageVrsAppearance, pageAppearanceDetails, pageVrsRangerHead, pageColours, pageVisorSettings};
     for (za::Vector<Item> (*page)() : pages)
     {
         for (const Item& item : page())
@@ -7724,7 +7979,7 @@ void pouchTest()
     }
     // Holster Setup's drag sets vr_ammo_pouch_* itself: the rows show it the next time the page is built.
     Cvar_SetValueQuick(&vr_ammo_pouch_y, defaultOf(vr_ammo_pouch_y) - 2.f);
-    (void)items(pageIndex(pageVrsHolsters));
+    (void)items(pageIndex(pageHolsterOffsets));
     q_snprintf(line,
                sizeof(line),
                "the pouch moved 2 left elsewhere: Ammo Pouch Right shows %+.2f",

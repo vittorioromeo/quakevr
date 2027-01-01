@@ -1,10 +1,16 @@
-// Campaign co-op only. Decisions about loot are made once, when the player dies.
+// Campaign loot is decided once, on death. The death mode also applies to Survival Arena.
 #pragma once
 #include "game_types.h"
 #include "vr/cvars/vr_cvars_mp.hpp"
 
 namespace cooprules
 {
+enum class DeathMode { Immediate, Incapacitation, Spectate };
+bool multiplayer ();
+DeathMode deathMode ();
+bool down (game::Ent player);
+void releaseBody (game::Ent player);
+void deathFrame ();
 enum Keep
 {
 	respawning = 1,

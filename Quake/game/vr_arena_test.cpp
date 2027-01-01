@@ -37,6 +37,7 @@ using game::Str;
 char vr_at11_fallen_msg[192];
 char vr_at6_drops_msg[256];
 char vr_at10_boss_msg[256];
+float savedDeathMode;
 } // namespace
 
 namespace qc
@@ -47,6 +48,7 @@ namespace qc
 void VR_AT_Save ()
 {
 	QCPP_FN (VR_AT_Save);
+	savedDeathMode = bi::cvar (QS ("vr_mp_death_mode"));
 	// for(i = 0; i < VR_AT_NCVARS; i++) { vr_at_keep[i] = cvar(VR_AT_CVARS[i].name); }
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AT_NCVARS))
@@ -60,6 +62,7 @@ void VR_AT_Save ()
 void VR_AT_Restore ()
 {
 	QCPP_FN (VR_AT_Restore);
+	bi::cvar_set (QS ("vr_mp_death_mode"), bi::ftos (savedDeathMode));
 	// for(i = 0; i < VR_AT_NCVARS; i++) { cvar_set(VR_AT_CVARS[i].name, ftos(vr_at_keep[i])); }
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AT_NCVARS))
@@ -8655,12 +8658,14 @@ void VR_ARENA_Test_Frame ()
 		// if(c == 44) { VR_AT44_Begin(); return; } // (vr_arena_coop_test.cpp)
 		if (c == 44.0f)
 		{
+			bi::cvar_set (QS ("vr_mp_death_mode"), QS ("2"));
 			qc::VR_AT44_Begin ();
 			return;
 		}
 		// if(c == 45) { VR_AT45_Begin(); return; } // (vr_arena_coop_test.cpp)
 		if (c == 45.0f)
 		{
+			bi::cvar_set (QS ("vr_mp_death_mode"), QS ("2"));
 			qc::VR_AT45_Begin ();
 			return;
 		}
@@ -8668,6 +8673,12 @@ void VR_ARENA_Test_Frame ()
 		if (c == 46.0f)
 		{
 			qc::VR_AT46_Begin ();
+			return;
+		}
+		if (c == 47.0f)
+		{
+			qc::VR_AT47_Run ();
+			qc::VR_AT_End ();
 			return;
 		}
 		qc::VR_AT_Check (0.0f, QS ("no such arena test"));

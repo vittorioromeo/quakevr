@@ -260,7 +260,8 @@ namespace
     const bool headless = (fieldFloatOr(ent, fields().vr_headless, 0.f) != 0.f && rig->head >= 0) ||
                           fieldFloatOr(ent, fields().vr_limbcut, 0.f) != 0.f; // (a limb cut off: Limb gore)
     // (An active death: at once, from his first frame not solid, his death animation played by his body.)
-    const bool limp = progress >= za::clamp(vr_ragdoll_start.value, 0.f, 1.f) ||
+    const bool limp = fieldFloatOr(ent, fields().vr_downed_at, 0.f) != 0.f ||
+                      progress >= za::clamp(vr_ragdoll_start.value, 0.f, 1.f) ||
                       fieldFloatOr(ent, fields().vr_corpse, 0.f) >= 2.f || (progress < 0.f && isCorpse(ent, num)) ||
                       headless || activeDeath(ent, num, progress) || blastKilled(ent);
     return limp && vr_ragdoll_max.value >= 1.f;

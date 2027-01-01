@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/vr.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/frikbot.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
@@ -106,7 +107,7 @@ glm::vec3 VR_PIT_Kept (Ent self, Ent g_)
 {
 	QCPP_FN (VR_PIT_Kept);
 	bi::makevectors (qc::VRGetWeaponFireRot (self, qk::cVR_MainHand));
-	glm::vec3 base = G->v_forward * 600.0f;
+	glm::vec3 base = G->v_forward * 690.0f;
 	if (!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))
 	{
 		base = base + (G->v_up * 200.0f);
@@ -171,7 +172,7 @@ void VR_PIT_Strafe (Ent p)
 	t0 = QI (qbi::fabs (dr - wr) <= qk::VR_PIT_AIM_DEG);
 	game::checkf (QF (t0), QS ("strafe: rocket %.2f deg off the aim (want %.2f)"), dr, wr);
 	bi::remove (Ent (r));
-	int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand).ofs ();
+	int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand, WID_GRENADE_LAUNCHER).ofs ();
 	glm::vec3 kept = qc::VR_PIT_Kept (self, Ent (g_));
 	glm::vec3 want = qc::VR_PIT_LobbedWant (self);
 	t0 = QI (qbi::vlen (kept - want) <= qk::VR_PIT_SPREAD);
@@ -248,7 +249,7 @@ void VR_PIT_Flick (Ent p)
 	// vector hv = VRGetHandVel(cVR_MainHand);
 	glm::vec3 hv = (self->handvel * 1.0f) + (self->offhandvel * 0.0f);
 	glm::vec3 fwd = qc::VRGetWeaponFireRotFwd (self, qk::cVR_MainHand);
-	int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand).ofs ();
+	int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand, WID_GRENADE_LAUNCHER).ofs ();
 	glm::vec3 kept = qc::VR_PIT_Kept (self, Ent (g_));
 	glm::vec3 want = qc::VR_PIT_LobbedWant (self);
 	int t0 = QI (qc::VR_HandMotionTracked (p, qk::cVR_MainHand));
@@ -337,7 +338,7 @@ void VR_PIT_Flat (Ent p)
 		              t1,
 		              t5,
 		              float (!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED))));
-		int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand).ofs ();
+		int g_ = qc::VR_FireGrenadeMissile (qk::cVR_MainHand, WID_GRENADE_LAUNCHER).ofs ();
 		glm::vec3 kept = qc::VR_PIT_Kept (self, Ent (g_));
 		t0 = qbi::vlen (kept) <= qk::VR_PIT_SPREAD;
 		F (OFS_RETURN) = qbi::vlen (kept);
@@ -379,6 +380,10 @@ void VR_ProjInheritTest_Frame ()
 	if (G->vr_pit_on != ask)
 	{
 		qc::VR_Test_Begin (QS ("projinherit"));
+		qc::VR_Test_Check (qc::WeaponIdToBaseClipSize (WID_GRENADE_LAUNCHER) == 6.0f &&
+		                       qc::WeaponIdToBaseClipSize (WID_ROCKET_LAUNCHER) == 4.0f &&
+		                       qc::VR_AG_ClipSize (WID_GRENADE_LAUNCHER) == 4.0f,
+		                   QS ("six player grenades, four rockets and four enemy grenades"));
 		G->vr_pit_on = ask;
 		G->vr_pit_rocket = qvr::vr_proj_inherit_rocket_across.value;
 		// vr_pit_rel = VRGetHandPos(cVR_MainHand) - p.origin;

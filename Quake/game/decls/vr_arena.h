@@ -190,6 +190,8 @@ void VR_AT44_Begin (); // vr_arena_coop_test.cpp
 void VR_AT44_Frame ();
 void VR_AT45_Begin ();
 void VR_AT45_Frame ();
+void VR_AT47_Run ();
+void VR_ARENA_Wipe ();
 float VR_ARENA_DirOn ();
 void VR_ARENA_DirStart ();
 float VR_ARENA_DirMask (float);

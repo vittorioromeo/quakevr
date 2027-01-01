@@ -154,6 +154,9 @@ float VR_AG_Usable (float wid)
 float VR_AG_ClipSize (float wid)
 {
 	QCPP_FN (VR_AG_ClipSize);
+	// Keep the enemy's reload cadence and starting reserves when the player gets six.
+	if (wid == WID_GRENADE_LAUNCHER)
+		return 4.0f;
 	float ternary;
 	// (its fuel: a full tank; its reserve's tanks refuel it)
 	if (wid == WID_CHAINSAW)
@@ -4479,7 +4482,8 @@ void vr_ag_reload11 (Ent self)
 	if (p)
 	{
 		float t90 = qc::VR_AG_ClipOf (self, E (p)->weapon, E (p)->weaponinst);
-		float n = qbi::min_ (t90 - E (E (p)->weaponinst)->wi_clip, self->vr_ag_reserve);
+		// A picked-up launcher may still contain more than this enemy loads.
+		float n = qbi::min_ (qbi::max_ (0.0f, t90 - E (E (p)->weaponinst)->wi_clip), self->vr_ag_reserve);
 		E (p)->weaponinst.set (&qfields::wi_clip, E (E (p)->weaponinst)->wi_clip + n);
 		self.set (&qfields::vr_ag_reserve, self->vr_ag_reserve - n);
 		self.set (&qfields::vr_ag_reloads, self->vr_ag_reloads + 1.0f);
@@ -4496,7 +4500,7 @@ void vr_ag_reload11 (Ent self)
 	if (QF (q) && QF (t0))
 	{
 		float t91 = qc::VR_AG_ClipOf (self, E (q)->weapon, E (q)->weaponinst);
-		float n2 = qbi::min_ (t91 - E (E (q)->weaponinst)->wi_clip, self->vr_ag_reserve2);
+		float n2 = qbi::min_ (qbi::max_ (0.0f, t91 - E (E (q)->weaponinst)->wi_clip), self->vr_ag_reserve2);
 		E (q)->weaponinst.set (&qfields::wi_clip, E (E (q)->weaponinst)->wi_clip + n2);
 		self.set (&qfields::vr_ag_reserve2, self->vr_ag_reserve2 - n2);
 		qc::VR_AG_Log (Str (QI (

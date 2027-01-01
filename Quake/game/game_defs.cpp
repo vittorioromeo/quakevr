@@ -92,7 +92,7 @@ static const QCppInitF initfloats[] = {
 	{QG (VR_WEAPONS_) + 92, {18.0f, 2.0f, 5.0f}},
 	{QG (VR_WEAPONS_) + 98, {0.600000024f, 25.0f, 1.5f, 30.0f, 36.0f, 3.0f}},
 	{QG (VR_WEAPONS_) + 105, {19.0f, 3.0f, 6.0f}},
-	{QG (VR_WEAPONS_) + 111, {0.600000024f, 30.0f, 1.5f, 5.0f, 4.0f, 3.0f}},
+	{QG (VR_WEAPONS_) + 111, {0.600000024f, 30.0f, 1.5f, 5.0f, 6.0f, 3.0f}},
 	{QG (VR_WEAPONS_) + 118, {28.0f, 3.0f, 3.0f}},
 	{QG (VR_WEAPONS_) + 124, {0.600000024f, 30.0f, 1.5f, 6.0f, 4.0f, 2.0f}},
 	{QG (VR_WEAPONS_) + 131, {20.0f, 3.0f, 6.0f}},

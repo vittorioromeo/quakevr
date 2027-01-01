@@ -494,8 +494,8 @@ void VR_ADGun_ShotsTestThink ()
 				             qveq (E (s)->size, G->vr_adgun_t90_gsize) && (E (s)->movetype == G->vr_adgun_t90_gmove) &&
 				             (E (s)->solid == G->vr_adgun_t90_gsolid) &&
 				             (qbi::fabs (fuse - G->vr_adgun_t90_gfuse) < 0.0599999987f) &&
-				             (qbi::fabs (spd - G->vr_adgun_t90_gspeed) < (0.0500000007f * spd));
-				bi::bprint (bi::sprintf (QS ("adgun shots: the grenade soldier's grenade is the grenade launcher's: %s\n"),
+				             qbi::fabs (G->vr_adgun_t90_gspeed - 600.0f) < 10.0f && qbi::fabs (spd - 690.0f) < 10.0f;
+				bi::bprint (bi::sprintf (QS ("adgun shots: same grenade, soldier 600 and player 690: %s\n"),
 				                         same != 0.0f ? QS ("PASS").id () : QS ("FAIL").id ()));
 				qc::VR_Test_Count (same);
 			}

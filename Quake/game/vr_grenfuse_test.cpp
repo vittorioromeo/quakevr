@@ -112,7 +112,7 @@ Ent VR_GFT_Launch (Ent p)
 	}
 	if ((G->vr_gft_case == 1.0f) || (G->vr_gft_case == 3.0f) || (G->vr_gft_case == 4.0f))
 	{
-		return qc::VR_FireGrenadeMissile (qk::cVR_MainHand);
+		return qc::VR_FireGrenadeMissile (qk::cVR_MainHand, WID_GRENADE_LAUNCHER);
 	}
 	glm::vec3 far_ = qc::VR_GFT_Ahead (p, 640.0f);
 	glm::vec3 near_ = E (p)->origin + ((far_ - E (p)->origin) * 0.349999994f);

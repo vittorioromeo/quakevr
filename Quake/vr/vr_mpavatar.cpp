@@ -3133,6 +3133,11 @@ void addEntities(const SeatCtx& ctx)
         {
             if (!player.avatar || !player.entity.model || realtime - player.avatar->received > staleAfter)
                 return;
+            // A downed player's server animation ends face up (axdeth9). The live
+            // tracking pose would replace it with a standing avatar on other seats.
+            if (vr_mp_death_mode.value == 1.f && player.entity.frame >= 41 && player.entity.frame <= 49 &&
+                ZA_STRCMP(player.entity.model->name, "progs/player.mdl") == 0)
+                return;
             const int     e = player.entNum;
             const Avatar& a = *player.avatar;
             Drawn&        d = copies().drawn.of[e];

@@ -172,6 +172,9 @@ void endGrab(int index); // (below: "Holding a ragdoll's limb")
 // own bone's vertices'; a limb's: ragdoll::limbMiddle of what it takes, its model's origin), turned as `bone` was.
 bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch)
 {
+    // Both head and limb separation go through here, including physics-driven cuts.
+    if (fieldFloatOr(ent, fields().vr_downed_at, 0.f) != 0.f)
+        return false;
     const ragdoll::Rig& rig    = *r.rig;
     const bool          isHead = bone == rig.head && bone >= 0;
     if (!isHead && !ragdoll::limbJoint(rig, bone))

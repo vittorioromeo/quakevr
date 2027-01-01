@@ -1,4 +1,4 @@
-// The host's campaign co-op controls, shared by the preset and the guest's rule lock.
+// The host's co-op controls, shared by the preset and the guest's rule lock.
 #pragma once
 
 #include "cvars/vr_cvars_mp.hpp"
@@ -24,6 +24,8 @@ inline constexpr CoopRule coopRules[] = {
     {&vr_mp_respawn_pent, 0, 0},
     {&vr_mp_respawn_powerups, 0, 0},
     {&vr_mp_powerup_delay, 120, 120},
+    {&vr_mp_death_mode, 0, 0},
+    {&vr_mp_downed_ragdoll, 0, 0},
     {&vr_mp_keep_weapons, 0, 1},
     {&vr_mp_keep_ammo, 0, 1},
     {&vr_mp_min_ammo, 0, 1},

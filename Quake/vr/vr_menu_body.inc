@@ -10,6 +10,7 @@ const char* bodytrackAvailability(int)
 [[nodiscard]] za::Vector<Item> pageBody()
 {
     return {
+        open("Appearance Details", pageIndex(pageAppearanceDetails)),
         open("Arms and Pauldrons", pageIndex(pageBodyArms)),
         open("Body Calibration", pageIndex(pageBodyCalibration)),
         // (menurows, his words 2026-11-30 item 8: moved here from Options > Player Appearance)
@@ -99,6 +100,8 @@ const char* bodytrackAvailability(int)
         // (Round 21's absolute vr_body_shoulders_back was here: each step went into the measured shoulders, the row
         // always showing 0; vrarms2. The tweak on the measured or default shoulders, as the arms' page has it.)
         row(opt::vr_body_tweak_shoulders_back),
+        row(opt::vr_body_tweak_shoulders_up),
+        row(opt::vr_body_tweak_shoulders_out),
         row(opt::vr_body_eye_forward),
         row(opt::vr_body_eye_up),
         row(opt::vr_body_crouch_tilt),
@@ -253,10 +256,6 @@ const char* bodytrackAvailability(int)
                    ? "Warning: this stick press also starts Bullet Time (Bullet Time > Activation)."
                    : "";
     }),
-        open("Seated Holsters", pageIndex(pageSeatedHolsters))
-            .help("Where the holsters and the pouches go seated, on top of where they are standing."),
-        command("Print Seated Status", "vr_seated_status")
-            .help("vr_seated_status: the lift, your head and the legs over the floor, the holsters on the body."),
     };
 }
 
@@ -477,7 +476,7 @@ const char* bodycalIntro(int i)
     za::Vector<Item> list{infoLine(bodycalIntro, 0),
                           infoLine(bodycalIntro, 1),
                           infoLine(bodycalIntro, 2),
-                          cycle("Position", vr_bodycal_seated, {{0.f, "Standing"}, {1.f, "Seated"}})
+                          cycle("Play Posture", vr_bodycal_seated, {{0.f, "Standing"}, {1.f, "Seated"}})
                               .help("Seated, the height stays as it is (set it standing: Set Height Now); the arms and shoulders are measured "
                                     "the same."),
                           infoLine(bodytrackAvailability, 0),
@@ -610,6 +609,9 @@ int lighterManual = -1; // seat-shared: invalidates the shared menu page when it
     za::Vector<Item>
         list{cycle("Belt Lighter", vr_lighter, {{0.f, "Off"}, {1.f, "On"}})
                  .help("Grip the lighter to take it. Flick your wrist or press the trigger to flip the lid. Let go to put it away."),
+             row(opt::vr_flat_lighter_pitch).flatOnly(),
+             row(opt::vr_flat_lighter_yaw).flatOnly(),
+             row(opt::vr_flat_lighter_roll).flatOnly(),
              slider("Lighter Size", vr_lighter_scale, 0.5f, 2.f, 0.0625f, "%.2fx"),
              slider("Flame Size", vr_lighter_flame_scale, 0.5f, 2.f, 0.05f, "%.2fx"),
              cycle("Side", vr_lighter_side, {{-1.f, "Opposite Flashlight"}, {0.f, "Left"}, {1.f, "Right"}}),

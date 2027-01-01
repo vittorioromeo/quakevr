@@ -6,6 +6,7 @@
 #include "game_texts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr_arena.h"
+#include "vr_coop_rules.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
 #include "decls/vr.h"
@@ -3879,6 +3880,21 @@ void VR_ARENA_CountStart (Ent self)
 	qc::VR_ARENA_CountThink (self);
 }
 
+// Shared by the wave manager and co-op deaths between waves.
+void VR_ARENA_Wipe ()
+{
+	QCPP_VM ();
+	if (!G->ar_mgr || G->ar_down)
+		return;
+	G->ar_down = 1.0f;
+	G->ar_fallen = qc::VR_Player ();
+	if (G->ar_fallen)
+		qc::VR_ARENA_ShowAll (bi::sprintf (QS ("YOU FELL AT WAVE %g\n\nscore %g\n"), G->ar_wave, G->ar_score), 9.0f);
+	bi::dprint (bi::sprintf (QS ("arena: fell wave %g score %g\n"), G->ar_wave, G->ar_score));
+	G->ar_mgr.set (&qfields::think, game::Fn (fnum::VR_ARENA_RestartThink));
+	G->ar_mgr.set (&qfields::nextthink, G->time + 10.0f);
+}
+
 // vr_arena.qc:2585
 void VR_ARENA_ManagerThink ()
 {
@@ -3894,17 +3910,10 @@ void VR_ARENA_ManagerThink ()
 	}
 	if (!QI (qc::VR_ARENA_AnyPlayerUp ()))
 	{
-		G->ar_down = 1.0f;
-		G->ar_fallen = Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
-		// if(ar_fallen) { VR_ARENA_ShowAll(sprintf("YOU FELL AT WAVE %g\n\nscore %g\n", ar_wave, ar_score), 9); }
-		if (G->ar_fallen)
-		{
-			bi::sprintf (QS ("YOU FELL AT WAVE %g\n\nscore %g\n"), G->ar_wave, G->ar_score);
-			qc::VR_ARENA_ShowAll (Str (QI (F (OFS_RETURN))), 9.0f);
-		}
-		bi::dprint (bi::sprintf (QS ("arena: fell wave %g score %g\n"), G->ar_wave, G->ar_score));
-		game::self ().set (&qfields::think, game::Fn (fnum::VR_ARENA_RestartThink));
-		game::self ().set (&qfields::nextthink, G->time + 10.0f);
+		if (cooprules::multiplayer () && cooprules::deathMode () == cooprules::DeathMode::Immediate)
+			game::self ().set (&qfields::nextthink, G->time + qk::AR_TICK);
+		else
+			qc::VR_ARENA_Wipe ();
 		return;
 	}
 	if (qc::VR_ARENA_DirOn () != 0.0f)

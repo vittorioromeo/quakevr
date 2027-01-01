@@ -15,6 +15,8 @@
 struct client_state_s;
 namespace qvr::coopmarkers
 {
+// PLAYERPOS3 uses the high bit of the slot byte for a revivable teammate.
+inline constexpr int downBit = 0x80;
 
 // VR_ClientInit: the report and the test's commands.
 void init();

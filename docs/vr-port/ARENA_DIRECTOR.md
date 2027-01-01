@@ -537,15 +537,12 @@ each skill.
 Co-op online and split screen (`Quake/game/vr_arena_coop.cpp`). With one player in the game every rule below gives
 what the arena did before: the same foes, places and supplies for the same seed.
 
-- **Falling.** One who falls is down until the wave is cleared: they are told so once as they fall (not the last one up:
-  the run is over). Their body stays where it fell; once the fall is over they look on through a camera of their own
-  (`vr/vr_fallencam.hpp`; `.vr_fallen`, sent as `STAT_QVR_FALLEN`): their own entity, flown as noclip flies, touching
-  nothing and sent to nobody else. A headset always flies free, from standing up where they fell. A flat screen starts
-  behind a teammate: attack goes to the next, jump flies free and back; a line at the bottom says so. At the clear they
-  come back at a start with full health and no weapons, as the run began. The supplies are laid before that, so they look at
-  who is still up. One who falls between two waves may come back at once, and does at the next wave's start at the
-  latest. All down ends the run: everyone reads "YOU FELL", then it starts again. Who joins a run under way starts with
-  their fists too.
+- **Falling.** Arena uses the host's [co-op death setting](MULTIPLAYER.md#coop). Immediate Respawn returns a player
+  during the wave. Spectate gives them the free or chase camera (`STAT_QVR_FALLEN`) until wave clear. Both respawns
+  give full health and fists, as for a late arrival. Incapacitation lets a teammate revive them at 15 HP with gear
+  intact. The optional Downed Ragdolls rule and the + REVIVE marker work as in the campaign. Clearing a wave
+  removes any temporary bodies and revives those still down. The next wave's start covers anyone who fell during
+  the break. In Spectate and Incapacitation, a team wipe ends the run and restarts the map after ten seconds.
 - **More of everything.** Each further player in the game, up or down, adds a share of one player's amount: 60% of
   the foes (`vr_arena_coop_foes`) and 60% of the supplies (`vr_arena_coop_supplies`), both tunables.
   - The budget director: the wave's threat, its foe cap and `vr_arena_alive_cap` for the foes; the points after a

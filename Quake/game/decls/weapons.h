@@ -111,7 +111,7 @@ void VR_LGWater_Splash (game::Ent self, glm::vec3, glm::vec3);
 void W_FireLightning (float);
 void GrenadeExplode ();
 void GrenadeTouch ();
-game::Ent VR_FireGrenadeMissile (float);
+game::Ent VR_FireGrenadeMissile (float xHand, float wid);
 void W_FireGrenade (float);
 void ProximityExplode ();
 void ProximityGrenadeExplode (game::Ent self);
