@@ -39,7 +39,6 @@ change a test's limits before the cause is known.
   was rebuilt since: see whether it still does.
 - **A dog wedged against a wall** can stay standing with `vr_knockdown_wiggle` 0 (not the default; not seen again on 12-06).
 - **Buttons named basebutn*** count as stone, not metal (vr_surface_material.cpp). Adding them changes sparks and rubble too.
-- **A climbing hand's grab** goes by the texture's name, not its destruction mark: a door marked as wood may sound of metal.
 - **A mod given with -game after quakevr** leaves the search path after a `map` command: its progs.dat isn't refused and the
   built-in game plays. Is that meant?
 - **ad_magna's first frames** load door models (`vr_doorbit`): about 300 ms each with one pool thread.

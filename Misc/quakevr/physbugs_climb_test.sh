@@ -7,12 +7,13 @@
 #   holster  a holstered grappling gun's rope comes out of it, not out of another grappling gun lying at your feet
 #   crate    standing on a crate with both hands on a higher one's edge costs no stamina; hanging off it beside it does
 #   bank     pushed up out of water onto a bank that is a brush entity, as easily as onto the world's own
+#   sound    a hand taking hold of a wooden crate, or of a wooden door's edge, sounds of wood; of a metal block, of metal
 #   when     Mantle When (Let Go, Jump) mantles where the automatic mantle does, the body flush against the wall
 # Prints each check's PASS/FAIL and one verdict line; exits 1 on a failure. Logs: scratch/physbugs_climb_<run>.log.
 AGENT=$1
 QT_NAME=physbugs_climb
 source "$(dirname "$0")/qvrtest.sh"
-CASES=${2:-downed pickup rope holster crate bank when}
+CASES=${2:-downed pickup rope holster crate bank sound when}
 S=$TREE/scratch
 mkdir -p "$S"
 
@@ -129,6 +130,18 @@ bankChecks() {
     check $(within "$(Z bank)" 24 2) "bank: a short push, and you are out on it, as on the world's own (you end at z $(Z bank), the bank's 24)"
 }
 
+# A block 48 over your feet, 16 ahead of you: the crate (vrclimb), or before e1m2's start a brush box with the picture of its
+# wooden doors (marked wood in data/geomod_textures.txt) or a metal one.
+sound() { # <run> <map, your place, the command that makes it>
+    play "sound_$1" "^climb: .*holds|^physsound: .* grabs|^brush: made" \
+        "map $2;wait90;vr_climb_debug 1;vr_debug_physsound 1;vr_mock_play $P/pbc_stand.txt;wait260"
+}
+soundChecks() { # <run> <what> <the sound>
+    local said
+    said=$(log "sound_$1" | grep -a -m1 "^physsound: .* grabs" | sed 's/.*grabs a hold on/on/')
+    check $(echo "$said" | grep -q "): $3," && echo 1 || echo 0) "sound: a hand takes hold of $2: it sounds of $3 ($said)"
+}
+
 # e1m1's ledge as climb/flush_mantle_test.sh has it (its top z 64), the head some 13 over it.
 when() { # <run> <Mantle When> <play>
     play "when_$1" "^climb: .*(holds|lets go|mantle|falls)|Player pos" \
@@ -149,6 +162,8 @@ wants rope && rope
 wants holster && holster
 wants crate && { crate stand; crate hang; }
 wants bank && bank
+box="e1m2;wait30;god;notarget;wait20;vr_brush_box 1472 1600 248 1520 1648 312"
+wants sound && { sound crate "vrclimb;wait30;god;notarget;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn 120;impulse 241"; sound door "$box adoor09_2"; sound metal "$box qvrladder_metal"; }
 wants when && { when auto 0 flush; when letgo 1 flush; when jump 2 jump; when low 1 low; }
 wait
 wants downed && { downedChecks 0 army grunt; downedChecks 5 knight knight; }
@@ -157,6 +172,7 @@ wants rope && ropeChecks
 wants holster && holsterChecks
 wants crate && crateChecks
 wants bank && bankChecks
+wants sound && { soundChecks crate "a wooden crate" wood; soundChecks door "a wooden door's edge" wood; soundChecks metal "a metal block" metal; }
 wants when && whenChecks
 check $(grep -aqE "ENGINE|TIMEOUT" $LOGS && echo 0 || echo 1) "no engine error, crash or timeout"
 verdict
