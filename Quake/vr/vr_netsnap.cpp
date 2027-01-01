@@ -916,9 +916,10 @@ void serverEnd(sizebuf_t* msg)
     }
 }
 
-void serverAck(int slotNum, za::U32 seq)
+void serverAck(int slotNum, SnapshotSeq ack)
 {
-    ServerSlot* s = netsnapSlotOf(slotNum);
+    const auto  seq = ack.value;
+    ServerSlot* s   = netsnapSlotOf(slotNum);
     if (s && seq == 0)
     {
         s->acked = 0; // (it has none: a new connection or map, or a demo begun; the next whole)

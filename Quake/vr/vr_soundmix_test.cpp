@@ -5,7 +5,8 @@
 // summed from the final mix (S_OutputStats: the output's energy): first as the settings are (wet: a spatial voice, its
 // HRTF and reverb), then with Quake's mixer (dry: vr_snd_spatial 0). The -6 dB one 6 dB under the 0 dB ones (dry within
 // 0.05, wet within 0.4); the second 0 dB one as the first (dry within 0.01; wet within 0.3: the voice's simulation moves
-// a little from one play to the next); the muted one silent; the meter shows it while it plays. Verdict:
+// a little from one play to the next); the muted one silent; each at its category's gain as soon as it is started (a mix
+// may paint it before S_Update's next look); the meter shows it while it plays. Verdict:
 // `soundmix_test: N passed, M failed`.
 
 #include "vr_soundmix_test.hpp"
@@ -50,6 +51,7 @@ struct Test
     double energy[rounds]{};
     bool   wet[2]{};     // each pass: a spatial voice played it
     float  spatial{2.f}; // vr_snd_spatial as it was
+    int    startsOff{0}; // the plays not at their category's gain once started
     float  meterMost{-100.f};
     float  limiter{1.f};
     float  music{1.f};
@@ -163,6 +165,15 @@ void frame()
                 finish();
                 return;
             }
+            S_MixJoin(); // (the start queued while a mix ran: made)
+            if (const channel_t* ch = playing(); ch && za::abs(ch->mixgain - gain(Monsters)) > 1e-6f)
+            {
+                Con_Printf("soundmix_test: round %d starts at a gain of %.3f, not %.3f\n",
+                           tst().round,
+                           ch->mixgain,
+                           gain(Monsters));
+                tst().startsOff++;
+            }
             tst().want = 0;
             tst().step = 4;
             break;
@@ -217,6 +228,7 @@ void frame()
                 check(za::abs(same) <= tolerance, va("%s: 0 dB again: %.3f dB off the first", how, same));
                 check(e[3] < e[0] - 40.0, va("%s: muted: %.1f dB under it", how, e[0] - e[3]));
             }
+            check(tst().startsOff == 0, "each play starts at its category's gain");
             check(tst().meterMost > -60.f, va("the meter showed it (%.1f dB)", tst().meterMost));
             finish();
             break;

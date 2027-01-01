@@ -1,5 +1,6 @@
 // vr_selfcollide.cpp -- see vr_selfcollide.hpp.
 
+#include "vr_cache_hash.hpp"
 #include "vr_hand.hpp"
 #include <stdio.h>
 #include "vr_stats.hpp"
@@ -227,17 +228,7 @@ struct FitKey
 {
     const qmodel_t* model;
     int             frame;
-    bool            operator==(const FitKey& o) const
-    {
-        return model == o.model && frame == o.frame;
-    }
-};
-struct FitKeyHash
-{
-    za::SizeT operator()(const FitKey& k) const
-    {
-        return ankerl::unordered_dense::hash<const void*>{}(k.model) ^ (static_cast<za::SizeT>(k.frame) * 2654435761u);
-    }
+    bool            operator==(const FitKey&) const = default;
 };
 struct Fit
 {
@@ -245,7 +236,7 @@ struct Fit
     glm::vec3  axes{0.f};
     Caps       caps; // the shape's axes, world units
 };
-ankerl::unordered_dense::map<FitKey, za::UniquePtr<Fit>, FitKeyHash> fits; // (pointers into it are kept)
+ankerl::unordered_dense::map<FitKey, za::UniquePtr<Fit>, cachekey::ModelIndexHash> fits; // (pointers into it are kept)
 
 glm::vec3 principal(const glm::mat3& cov, const glm::vec3& start)
 {

@@ -1240,6 +1240,11 @@ bool clientChain(int num)
     return it != clientRopes.end() && it->second.chain;
 }
 
+void forgetClient(int num)
+{
+    clientRopes.erase(num);
+}
+
 void parse()
 {
     const int num   = MSG_ReadShort();
@@ -1252,7 +1257,7 @@ void parse()
     }
     if (flags & flagGone)
     {
-        clientRopes.erase(num);
+        forgetClient(num);
         return;
     }
     ClientRope& c = clientRopes[num];

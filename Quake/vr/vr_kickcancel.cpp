@@ -95,8 +95,7 @@ struct ModelKick
 };
 [[nodiscard]] za::SizeT heldBytes(const ModelKick& m) // (vr_mem.hpp)
 {
-    return mem::heldBytes(m.name) + mem::heldBytes(m.poses) + mem::heldBytes(m.body) + mem::heldBytes(m.original) +
-           mem::heldBytes(m.cancelled);
+    return mem::memberBytes(m);
 }
 
 // Model -> its fit (the main thread: the view setup, the renderer, the anchors). Never emptied on the models' events: a

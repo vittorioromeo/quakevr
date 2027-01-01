@@ -351,8 +351,14 @@ void parseBladeWound()
 
 void parseClear()
 {
+    clearEntity(MSG_ReadShort());
+}
+
+void clearEntity(int num)
+{
+    drips::forgetBleeder(num);
     Event ev;
-    ev.num  = MSG_ReadShort();
+    ev.num  = num;
     ev.kind = KindClear;
     if (vr_wounds_debug.value >= 2)
     {

@@ -30,6 +30,7 @@
 #include "Zancle/Algorithm/Fill.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -90,6 +91,7 @@ struct ViewState
     // A drag of the aim target or of a Pose Keys part: its place (frame) as it began
     glm::vec3      aimStart{0.f};
     rigpose::Rigid deskStart;
+    za::Vector<glm::vec2> order; // mesh depth and triangle index
     // The mock mouse's queued steps (the tests), the next one
     za::Vector<MockStep> mock;
     int                  mockNext{0};
@@ -884,7 +886,8 @@ void drawMesh(ImDrawList* dl)
     const bool xray = st.mesh == MeshMode::Xray;
     const int  nt   = static_cast<int>(st.tris.size() / 3);
     // Painter's order: far first.
-    za::Vector<glm::vec2> order; // (depth, triangle)
+    auto& order = vs.order;
+    order.clear();
     order.reserve(static_cast<za::SizeT>(nt));
     for (int t = 0; t < nt; t++)
     {
@@ -1462,8 +1465,8 @@ void drawOnion(ImDrawList* dl)
         return;
     }
     // The keys before and after the frame (onionSpan each way), ghosted.
-    za::Vector<float> frames;
-    int               before = 0, after = 0;
+    za::SmallVector<float, 4> frames;
+    int                       before = 0, after = 0;
     for (za::SizeT i = t->keys.size(); i-- > 0;)
     {
         if (t->keys[i].frame < st.frame - 0.01f && before < st.onionSpan)

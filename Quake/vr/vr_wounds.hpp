@@ -46,6 +46,7 @@ namespace qvr::wounds
 void parseEvent();
 // QVR_SVC_WOUNDCLEAR: the entity's wounds forgotten (removed on the server: the next one in its slot starts clean).
 void parseClear();
+void clearEntity(int num);
 
 // QVR_SVC_BLADEWOUND: the blood stream of the wound a blade is in runs on or stops (bloodstream::onBladeWound).
 void parseBladeWound();

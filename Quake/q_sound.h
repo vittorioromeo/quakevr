@@ -175,9 +175,8 @@ int S_SeatWater (int listener);	/* splitscreen phase 8: that listener under wate
 int S_SeatsUnderwater (void);	/* ... any of them (snd_mix.c paints their channels apart) */
 int S_DeskUnderwater (void);	/* mixedseats mode 2 desk listener under water */
 // QVR END
-void S_ExtraUpdate (void);
-// QVR BEGIN: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in...
-void S_MixKick (qboolean extra);	/* QVR: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in R_RenderScene; without the pool, extra: S_ExtraUpdate */
+// QVR BEGIN: the mix on the thread pool (snd_mixasync), S_ExtraUpdate removed
+void S_MixKick (void);	/* QVR: the frame's mix on the thread pool (snd_mixasync), once, before the screen update (host.c); without the pool S_Update paints */
 void S_MixJoinAt (const char *file, int line);	/* QVR: the pool's mix done (every sound entry point, the cache's frees and moves); a no-op off the main thread */
 #define S_MixJoin() S_MixJoinAt (__FILE__, __LINE__)	/* (snd_mixstats lists the joins by where) */
 void S_TransferTest (dma_t *fmt, const portable_samplepair_t *paint, int n);	/* QVR: the output stage alone into fmt's buffer (vr_snd_outtest) */

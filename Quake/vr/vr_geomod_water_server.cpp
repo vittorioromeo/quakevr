@@ -12,6 +12,7 @@
 #include "vr_trace_server.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -79,7 +80,7 @@ void serverFrame()
             glm::dvec3 lo{1e30}, hi{-1e30};
             int        boxes = 0;
         };
-        za::Vector<Burst> bursts;
+        za::InPlaceVector<Burst, steamBurstsCap> bursts;
         // (floodsync) The remote clients get these pieces too: without them a client saw no obsidian, walked into it, and
         // his own flood ran through the hole it plugs (start's whole water room drained into the lava's, on his side only).
         geomodnet::Recorder     rec;

@@ -68,7 +68,9 @@
 
 #if VORBIS_HAVE_STB
 #define STB_VORBIS_HEADER_ONLY
+#define FILE fshandle_t /* (it reads through FS_*: vr/stb_vorbis.c) */
 #include "vr/external/stb_vorbis/stb_vorbis.c"
+#undef FILE
 #endif
 // QVR END
 

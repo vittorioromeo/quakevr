@@ -5,7 +5,7 @@
 // woundevent. `e` hit at `org` going `dir` (unit), QVR_WOUND_* `kind`, `amount` (damage, 0..255), `extra` (pellets;
 // a liquid's: its surface's height is org_z). Unreliable, to every client, as particles.
 // The entities sent a wound this map: their removal is sent (onEdictFree).
-za::Vector<za::U8> woundsSent;
+// The sent marker lives beside the slot's generation in server::effectSlots().
 // kicks: the wound events sent by entity number this map (woundEventsOn; tests).
 za::Vector<int> woundEventCounts; // seat-shared: the server's, one for every seat
 
@@ -23,39 +23,34 @@ void PF_woundevent()
 
 void sendWoundEvent(int num, const float* org, const float* dir, int kind, int amount, int extra)
 {
-    if (sv.state != ss_active || sv.datagram.cursize > MAX_DATAGRAM - 32)
+    auto& msg = sv.datagram;
+    if (num < 0 || num >= MAX_EDICTS || sv.state != ss_active || msg.cursize > MAX_DATAGRAM - 32 - effects::header)
     {
         return;
     }
 
-    MSG_WriteByte(&sv.datagram, protocol::svc_quakevr);
-    MSG_WriteByte(&sv.datagram, protocol::QVR_SVC_WOUND);
-    MSG_WriteShort(&sv.datagram, num);
+    auto&         owner = server::effectSlots()[num];
+    effects::Span span{msg, owner.wound};
+    MSG_WriteByte(&msg, protocol::svc_quakevr);
+    MSG_WriteByte(&msg, protocol::QVR_SVC_WOUND);
+    MSG_WriteShort(&msg, num);
     for (int i = 0; i < 3; i++)
     {
-        MSG_WriteCoord(&sv.datagram, org[i], sv.protocolflags);
+        MSG_WriteCoord(&msg, org[i], sv.protocolflags);
     }
     for (int i = 0; i < 3; i++)
     {
-        MSG_WriteChar(&sv.datagram, CLAMP(-127, static_cast<int>(dir[i] * 127.f), 127));
+        MSG_WriteChar(&msg, CLAMP(-127, static_cast<int>(dir[i] * 127.f), 127));
     }
-    MSG_WriteByte(&sv.datagram, CLAMP(0, kind, 255));
-    MSG_WriteByte(&sv.datagram, CLAMP(0, amount, 255));
-    MSG_WriteByte(&sv.datagram, CLAMP(0, extra, 255));
-    VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
-    if (num >= static_cast<int>(woundsSent.size()))
-    {
-        woundsSent.resize(static_cast<za::SizeT>(num) + 1, 0);
-    }
-    woundsSent[static_cast<za::SizeT>(num)] = 1;
-    if (num >= 0)
-    {
-        if (num >= static_cast<int>(woundEventCounts.size()))
-        {
-            woundEventCounts.resize(static_cast<za::SizeT>(num) + 1, 0);
-        }
-        woundEventCounts[static_cast<za::SizeT>(num)]++;
-    }
+    MSG_WriteByte(&msg, CLAMP(0, kind, 255));
+    MSG_WriteByte(&msg, CLAMP(0, amount, 255));
+    MSG_WriteByte(&msg, CLAMP(0, extra, 255));
+    span.finish();
+    VR_BroadcastMessageEnd();
+    owner.wounded = true;
+    if (num >= static_cast<int>(woundEventCounts.size()))
+        woundEventCounts.resize(static_cast<za::SizeT>(num) + 1, 0);
+    woundEventCounts[static_cast<za::SizeT>(num)]++;
 }
 
 // The wound a blade is in (QC VR_AxeStick_WoundRun; vr_bloodstream.cpp): void(entity blade, entity body, vector at,
@@ -64,36 +59,43 @@ void sendWoundEvent(int num, const float* org, const float* dir, int kind, int a
 void PF_bladewound()
 {
     const float strength = G_FLOAT(OFS_PARM4);
-    sizebuf_t&  msg      = strength > 0.f ? sv.datagram : sv.reliable_datagram;
-    if (sv.state != ss_active || msg.cursize + 32 > (strength > 0.f ? MAX_DATAGRAM : msg.maxsize))
-    {
+    if (sv.state != ss_active || (strength > 0.f && sv.datagram.cursize + 32 + 3 * effects::header > MAX_DATAGRAM))
         return;
-    }
-    const int    blade = NUM_FOR_EDICT(G_EDICT(OFS_PARM0));
-    const float* at    = G_VECTOR(OFS_PARM2);
-    const float* dir   = G_VECTOR(OFS_PARM3);
-    MSG_WriteByte(&msg, protocol::svc_quakevr);
-    MSG_WriteByte(&msg, protocol::QVR_SVC_BLADEWOUND);
-    MSG_WriteShort(&msg, blade);
-    MSG_WriteShort(&msg, NUM_FOR_EDICT(G_EDICT(OFS_PARM1)));
-    for (int i = 0; i < 3; i++)
+    const int blade       = NUM_FOR_EDICT(G_EDICT(OFS_PARM0));
+    const int body        = NUM_FOR_EDICT(G_EDICT(OFS_PARM1));
+    auto&     slots       = server::effectSlots();
+    slots[body].wounded   = true;
+    auto& owner           = slots[blade];
+    owner.wounded         = true;
+    const auto writeBlade = [&](sizebuf_t& msg)
     {
-        MSG_WriteCoord(&msg, at[i], sv.protocolflags);
-    }
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteChar(&msg, CLAMP(-127, static_cast<int>(dir[i] * 127.f), 127));
-    }
-    MSG_WriteByte(&msg, strength > 0.f ? CLAMP(1, static_cast<int>(strength * 100.f + 0.5f), 255) : 0);
+        effects::Span span{msg, owner.wound};
+        span.counter(++owner.bladeUpdate);
+        span.counter(slots[body].wound);
+        const float* at  = G_VECTOR(OFS_PARM2);
+        const float* dir = G_VECTOR(OFS_PARM3);
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_BLADEWOUND);
+        MSG_WriteShort(&msg, blade);
+        MSG_WriteShort(&msg, body);
+        for (int i = 0; i < 3; i++)
+        {
+            MSG_WriteCoord(&msg, at[i], sv.protocolflags);
+        }
+        for (int i = 0; i < 3; i++)
+        {
+            MSG_WriteChar(&msg, CLAMP(-127, static_cast<int>(dir[i] * 127.f), 127));
+        }
+        MSG_WriteByte(&msg, strength > 0.f ? CLAMP(1, static_cast<int>(strength * 100.f + 0.5f), 255) : 0);
+        span.finish();
+    };
     if (strength > 0.f)
     {
-        VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
+        writeBlade(sv.datagram);
+        VR_BroadcastMessageEnd();
     }
-    if (blade >= static_cast<int>(woundsSent.size()))
-    {
-        woundsSent.resize(static_cast<za::SizeT>(blade) + 1, 0);
-    }
-    woundsSent[static_cast<za::SizeT>(blade)] = 1;
+    else
+        server::ordered<64>(writeBlade);
 }
 
 // float(entity blade) bladewoundage: how long the stream of the wound this blade is in has been pouring, s (0: none).

@@ -333,12 +333,12 @@ void setupBody(const hands::State& s)
     look.armour              = armorWorn();
     view::BodyEntities out;
     out.body        = &entities().body;
-    out.plates      = entities().plate;
+    out.plates      = entities().plate.data();
     out.numPlates   = plateEntities;
     out.platePieces = ownPlates().entityPieces;
     out.bridge      = &entities().plate[plateBridge];
-    out.cap         = entities().pauldron;
-    out.arm         = entities().pauldronArm;
+    out.cap         = entities().pauldrons.cap.data();
+    out.arm         = entities().pauldrons.arm.data();
     out.shoulder    = &entities().shoulder;
     qmodel_t* model = view::drawBody(b, out);
     drawnBuild()    = model && model != viewModel("progs/vrbody.mdl") ? b.build : 1;
@@ -656,7 +656,7 @@ void printPauldrons(const char* what, int ent, const ViewEntity cap[2])
 
 void printOwnPauldrons(int ent)
 {
-    printPauldrons("mp_pauldron_own", ent, entities().pauldron);
+    printPauldrons("mp_pauldron_own", ent, entities().pauldrons.cap.data());
 }
 
 int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
@@ -1175,8 +1175,8 @@ void bodyLightCheck_f()
     };
     for (int side = 0; side < 2; side++)
     {
-        part(entities().pauldron[side], "pauldron");
-        part(entities().pauldronArm[side], "pauldron lames");
+        part(entities().pauldrons.cap[side], "pauldron");
+        part(entities().pauldrons.arm[side], "pauldron lames");
     }
     part(entities().pouch, "grenade pouch");
     part(entities().ammoPouch, "ammo pouch");

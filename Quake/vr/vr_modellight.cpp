@@ -43,12 +43,11 @@ using Light = modellight::MapLight;
 
 struct Cached
 {
-    glm::vec3            samplePos{0.f};
-    worldtrace::WorldKey world{};
-    glm::vec4            target{0.f}; // the last computed direction
-    glm::vec4            dir{0.f};    // smoothed towards it
-    double               computedAt = -1.0;
-    int                  frame      = -1;
+    worldtrace::WorldPoint sample;
+    glm::vec4              target{0.f}; // the last computed direction
+    glm::vec4              dir{0.f};    // smoothed towards it
+    double                 computedAt = -1.0;
+    int                    frame      = -1;
 };
 
 const qmodel_t*                                       loadedWorld      = nullptr;
@@ -257,10 +256,10 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount)
     // in its first frame.)
     const double stagger = static_cast<double>(reinterpret_cast<za::UIntPtrT>(e) % 97) * 0.002;
     const bool   fresh   = c.computedAt < 0.0;
-    if (fresh || glm::distance(p, c.samplePos) > 12.f || realtime - c.computedAt > 0.3 + stagger)
+    if (fresh || glm::distance(p, c.sample.position) > 12.f || realtime - c.computedAt > 0.3 + stagger)
     {
-        const worldtrace::WorldKey world = worldtrace::worldKey();
-        if (!fresh && p == c.samplePos && world == c.world)
+        const worldtrace::WorldPoint sample{p, worldtrace::worldKey()};
+        if (!fresh && sample == c.sample)
         {
             dirStats.kept++;
             if (r_perf_mask & 131072)
@@ -272,9 +271,8 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount)
         else
         {
             dirStats.computed++;
-            c.target    = compute(p);
-            c.samplePos = p;
-            c.world     = world;
+            c.target = compute(p);
+            c.sample = sample;
         }
         c.computedAt = realtime;
     }

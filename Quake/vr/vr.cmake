@@ -585,8 +585,10 @@ endif()
 if (NOT QVR_DEDICATED)
 	# stb_vorbis (external/stb_vorbis/README.md): the Ogg Vorbis music decoder of a build without libvorbisfile (the
 	# Quest's: snd_vorbis.c, VORBIS_USE_STB from the top-level CMakeLists.txt); a build with it has stb_vorbis too, for the
-	# fake-Android mode (-fakeandroid, QVR_STB_VORBIS). One C file, always optimised, warnings off (vendored code).
-	add_library(qvr_stb_vorbis STATIC "${CMAKE_CURRENT_LIST_DIR}/external/stb_vorbis/stb_vorbis.c")
+	# fake-Android mode (-fakeandroid, QVR_STB_VORBIS). One C file, always optimised, warnings off (vendored code),
+	# its file calls mapped to the engine's FS_* by Quake/vr/stb_vorbis.c, which includes it.
+	add_library(qvr_stb_vorbis STATIC "${CMAKE_CURRENT_LIST_DIR}/stb_vorbis.c")
+	target_include_directories(qvr_stb_vorbis PRIVATE "${CMAKE_CURRENT_LIST_DIR}/..")
 	if (MSVC)
 		target_compile_options(qvr_stb_vorbis PRIVATE /O2 /Ob2 /RTC- /w)
 	else()

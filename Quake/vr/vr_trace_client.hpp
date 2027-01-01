@@ -102,6 +102,20 @@ struct WorldKey
 };
 [[nodiscard]] WorldKey worldKey();
 
+// Cached world-only queries anchored at one point. Callers with a batch of
+// traces can supply the same world snapshot for the entire batch.
+struct WorldPoint
+{
+    glm::vec3 position{0.f};
+    WorldKey  world{};
+
+    WorldPoint() = default;
+    constexpr WorldPoint(const glm::vec3& p, WorldKey w) : position{p}, world{w}
+    {
+    }
+    bool operator==(const WorldPoint&) const = default;
+};
+
 // For a caller with many lines while nothing moves (a frame's blob shadows: ~200 lines, each past every door and lift of
 // the map): the moving brush models world() meets, their boxes as they stand now, gathered once.
 // withBrushBoxes(tr, s, e, boxes) == withBrushEntities(tr, s, e).

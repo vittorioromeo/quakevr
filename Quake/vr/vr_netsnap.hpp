@@ -41,6 +41,11 @@
 namespace qvr::netsnap
 {
 
+struct SnapshotSeq
+{
+    za::U32 value{};
+};
+
 inline constexpr int ring          = 32; // snapshots each side keeps (an acknowledgement older than this: sent whole)
 inline constexpr int avatarKey     = 1 << 16;   // + a player's entity: his avatar's record
 inline constexpr int clientdataKey = 0;         // the player's own state (svc_clientdata)

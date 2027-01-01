@@ -2084,8 +2084,7 @@ extern "C" bool VR_Shafts_Gather(r_view_t* view)
 extern "C" bool VR_SunVolume_Gather(r_view_t* view)
 {
     // A gate's still keeps the local glows but not the sun volume in front of them.
-    if (!state.active || view->kind == R_VIEW_PORTAL || view->kind == R_VIEW_STILL || !level() || !skyOn() ||
-        skyStrength() <= 0.f)
+    if (!state.active || !R_IsRootView(view->kind) || !level() || !skyOn() || skyStrength() <= 0.f)
     {
         return false;
     }

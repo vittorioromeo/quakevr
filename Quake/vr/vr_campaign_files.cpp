@@ -1230,7 +1230,7 @@ struct OwnedIndex
 };
 [[nodiscard]] za::SizeT heldBytes(const OwnedIndex& i)
 {
-    return qvr::mem::heldBytes(i.folder) + qvr::mem::heldBytes(i.paks) + qvr::mem::heldBytes(i.files);
+    return qvr::mem::memberBytes(i);
 }
 struct OwnedIndexes
 {

@@ -16,13 +16,21 @@
 # archive/TECHDEBT_2026-10-09.md, 5.)
 AGENT=${1:?worktree name}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
-OUT=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait30;vr_modelmetadata_test;vr_rope_wire_test;vr_hull_cachetest;vr_physics_mtbench 200 300;vr_motion_header_check;vr_mp_holster_check;vr_multiview_check;toggleconsole;quit" \
-    -Filter "^modelmetadata:|^vr_rope_wire_test:|^vr_hull_cachetest:|^vr_motion_header_check:|^vr_physics_mtbench: [a-zA-Z]|^vr_mp_holster_check:|^vr_multiview_check:|rror|CRASH" \
+OUT=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait30;vr_modelmetadata_test;vr_rope_wire_test;vr_net_reliable_test cleanup;vr_effect_order_test;vr_drips_cleanup_test;vr_rigdata_reload_test;vr_hull_cachetest;vr_physics_mtbench 200 300;vr_motion_header_check;vr_mp_holster_check;vr_multiview_check;toggleconsole;quit" \
+    -Filter "^modelmetadata:|^vr_rope_wire_test:|^weapon_cleanup:|^vr_effect_order_test:|^vr_drips_cleanup_test:|^vr_rigdata_reload_test:|^vr_hull_cachetest:|^vr_motion_header_check:|^vr_physics_mtbench: [a-zA-Z]|^vr_mp_holster_check:|^vr_multiview_check:|rror|CRASH" \
     -QuitOn "^vr_multiview_check: [0-9]+ passed" -Timeout 600 2>&1 | grep -v "^$" | grep -v "^exit=0" | grep -v "^exit=quit-on")
 echo "$OUT"
 fail=0
 if echo "$OUT" | grep -Eq "^modelmetadata: PASS checks=[1-9][0-9]* loaded=[1-9]"; then echo "PASS model metadata"; else
     echo "FAIL model metadata"; fail=1; fi
+for test in weapon_cleanup vr_effect_order_test vr_drips_cleanup_test vr_rigdata_reload_test; do
+    if grep -Eq "^$test: [1-9][0-9]* passed, 0 failed" <<<"$OUT"; then
+        echo "PASS $test"
+    else
+        echo "FAIL $test"
+        fail=1
+    fi
+done
 if echo "$OUT" | grep -Eq "^vr_rope_wire_test: [1-9][0-9]* passed, 0 failed"; then echo "PASS rope lengths"; else
     echo "FAIL rope lengths"; fail=1; fi
 if echo "$OUT" | grep -q "^vr_hull_cachetest: PASS"; then echo "PASS hull cache"; else echo "FAIL hull cache"; fail=1; fi

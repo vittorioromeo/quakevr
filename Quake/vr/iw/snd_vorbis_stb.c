@@ -4,18 +4,18 @@
 
 #if VORBIS_HAVE_STB
 /* QVR: stb_vorbis reads the stream's part of its file itself (a pak's
- * entry, a rerelease's file in place: fh.start, fh.length) */
+ * entry, a rerelease's file in place) through FS_* (vr/stb_vorbis.c) */
 static qboolean S_VORBIS_OpenStb (snd_stream_t *stream, vorbis_stream_t *vs)
 {
 	stb_vorbis_info info;
 	int err = 0;
 
-	if (fseek (stream->fh.file, stream->fh.start, SEEK_SET) != 0)
+	if (FS_fseek (&stream->fh, 0, SEEK_SET) != 0)
 	{
 		Con_Printf ("Couldn't seek in %s.\n", stream->name);
 		return false;
 	}
-	vs->stb = stb_vorbis_open_file_section (stream->fh.file, 0, &err, NULL, (unsigned int) stream->fh.length);
+	vs->stb = stb_vorbis_open_file_section (&stream->fh, 0, &err, NULL, (unsigned int) stream->fh.length);
 	if (!vs->stb)
 	{
 		Con_Printf ("%s is not a valid Ogg Vorbis file (stb_vorbis error %i).\n", stream->name, err);
@@ -52,11 +52,7 @@ static int S_VORBIS_ReadStb (vorbis_stream_t *vs, int bytes, void *buffer)
 	{
 		got = stb_vorbis_get_samples_short_interleaved (vs->stb, vs->channels, ptr, frames * vs->channels);
 		if (got <= 0)
-		{
-			if (cnt == 0 && stb_vorbis_get_error (vs->stb) != VORBIS__no_error)
-				return -1;
-			break;
-		}
+			break; // (the end; stb_vorbis may have an error set there too: no error of ours)
 		ptr += got * vs->channels;
 		cnt += got * framebytes;
 		frames -= got;

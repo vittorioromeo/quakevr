@@ -3321,8 +3321,12 @@ void revert()
     {
         return;
     }
+    if (!rigdata::reload(st.model))
+    {
+        say("reload failed, kept current changes");
+        return;
+    }
     pushUndo("revert");
-    rigdata::reload(st.model);
     const rigdata::ModelData* m     = rigdata::of(st.model);
     const za::String          model = st.doc.model, base = st.doc.base;
     st.doc          = m ? *m : rigdata::ModelData{};

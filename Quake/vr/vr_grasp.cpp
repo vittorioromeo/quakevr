@@ -16,6 +16,7 @@
 #include "console.h"
 #include "render.h"
 #include "gl_model.h"
+#include "vr_cache_hash.hpp"
 #include "vr_handrig.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasp.hpp"
@@ -74,11 +75,11 @@ struct Sphere
 
 struct Kinematics
 {
-    za::Vector<Sphere> bone[handrig::FingerCount][handrig::jointsPerFinger + 1];
-    float              rate[handrig::FingerCount][handrig::jointsPerFinger]{}; // radians a curl frame, at most
-    za::Vector<Sphere> palm;
-    za::Vector<Sphere> thenar; // the ball of the thumb
-    glm::vec3          palmCentre{0.f};
+    za::Array<za::Array<za::Vector<Sphere>, handrig::jointsPerFinger + 1>, handrig::FingerCount> bone;
+    za::Array<za::Array<float, handrig::jointsPerFinger>, handrig::FingerCount> rate{}; // radians a curl frame, at most
+    za::Vector<Sphere>                                                          palm;
+    za::Vector<Sphere>                                                          thenar; // the ball of the thumb
+    glm::vec3                                                                   palmCentre{0.f};
 };
 
 Kinematics buildKinematics()
@@ -116,7 +117,7 @@ struct KinematicsCache
 };
 [[nodiscard]] za::SizeT heldBytes(const Kinematics& k) // (vr_mem.hpp)
 {
-    return mem::heldBytes(k.bone) + mem::heldBytes(k.palm) + mem::heldBytes(k.thenar);
+    return mem::memberBytes(k);
 }
 mem::Cache<KinematicsCache> kinematicsCache{"grasp kinematics", mem::Never};
 
@@ -157,7 +158,7 @@ struct Shape::Space
 
     float               cell{0.f};        // the grid's (real units), for the hand's size it was made at
     glm::vec3           lo{0.f}, hi{0.f}; // the triangles' box
-    int                 size[3]{1, 1, 1};
+    za::Array<int, 3>   size{1, 1, 1};
     za::Vector<za::U32> first; // per cell, its first item; one more at the end
     // Per cell, its triangles (in their order): the index (the low 16 bits), and whether this cell is the triangle's
     // first on x, y, z (bits 16, 17, 18). A query looks at a triangle only in the first of its cells it covers, told by
@@ -387,13 +388,7 @@ void measureWinding(Shape::Space& space)
 
 za::SizeT heldBytes(const Shape& s)
 {
-    za::SizeT n = s.tris.capacity() * sizeof(Triangle);
-    if (const Shape::Space* p = s.space.get())
-    {
-        n += sizeof(Shape::Space) + p->tris.capacity() * sizeof(Shape::Space::Tri) +
-             p->first.capacity() * sizeof(za::U32) + p->items.capacity() * sizeof(za::U32);
-    }
-    return n;
+    return mem::heldBytes(s.tris) + (s.space ? sizeof(Shape::Space) + mem::memberBytes(*s.space) : 0);
 }
 
 namespace
@@ -1230,17 +1225,7 @@ struct ShapeKey
 {
     const qmodel_t* model;
     int             frame;
-    bool            operator==(const ShapeKey& o) const
-    {
-        return model == o.model && frame == o.frame;
-    }
-};
-struct ShapeKeyHash
-{
-    za::SizeT operator()(const ShapeKey& k) const
-    {
-        return ankerl::unordered_dense::hash<const void*>{}(k.model) ^ (static_cast<za::SizeT>(k.frame) * 2654435761u);
-    }
+    bool            operator==(const ShapeKey&) const = default;
 };
 struct CachedShape
 {
@@ -1272,7 +1257,7 @@ struct GripCache
 {
     using MoveOnlyBuffers = void;
 
-    ankerl::unordered_dense::map<ShapeKey, za::UniquePtr<CachedShape>, ShapeKeyHash> shapes; // (pointers into it are kept)
+    ankerl::unordered_dense::map<ShapeKey, za::UniquePtr<CachedShape>, cachekey::ModelIndexHash> shapes; // (pointers into it are kept)
 
     za::Array<Remembered, rememberedCount> solutions{};
     int                                    cursor{}, used{};

@@ -409,7 +409,7 @@ struct SkinMemo
 };
 [[nodiscard]] za::SizeT heldBytes(const SkinMemo& x) // (vr_mem.hpp)
 {
-    return mem::heldBytes(x.verts) + mem::heldBytes(x.nors);
+    return mem::memberBytes(x);
 }
 struct SkinTrees
 {
@@ -581,7 +581,7 @@ struct Shape
 };
 [[nodiscard]] za::SizeT heldBytes(const Shape& x) // (vr_mem.hpp)
 {
-    return mem::heldBytes(x.pos) + mem::heldBytes(x.nor);
+    return mem::memberBytes(x);
 }
 struct Shapes
 {

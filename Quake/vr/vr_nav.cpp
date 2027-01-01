@@ -7878,10 +7878,7 @@ void debugDraw(const glm::vec3& view)
 
 za::SizeT geometryBytes()
 {
-    const Geometry& g = navState.geo;
-    return mem::heldBytes(g.verts) + mem::heldBytes(g.tris) + mem::heldBytes(g.walkable) + mem::heldBytes(g.triBrush) +
-           mem::heldBytes(g.planes) + mem::heldBytes(g.solids) + mem::heldBytes(g.entitySubs) +
-           mem::heldBytes(g.boxes) + mem::heldBytes(g.rides) + mem::heldBytes(g.gates) + mem::heldBytes(g.shafts);
+    return mem::memberBytes(navState.geo);
 }
 
 } // namespace qvr::nav

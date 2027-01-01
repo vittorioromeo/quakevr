@@ -69,16 +69,15 @@ using namespace qvr;
 namespace qvr::ragdoll
 {
 
-// A rig's heap memory (mem::Cache's count).
-[[nodiscard]] za::SizeT heldBytes(const Rig& r)
+[[nodiscard]] za::SizeT heldBytes(const Bone& bone)
 {
-    za::SizeT n = mem::heldBytes(r.vertBone) + mem::heldBytes(r.triBones) + mem::heldBytes(r.poseRot) +
-                  mem::heldBytes(r.posePos) + mem::heldBytes(r.poseHidden);
-    for (const Bone& b : r.bones)
-    {
-        n += mem::heldBytes(b.points);
-    }
-    return n;
+    return mem::heldBytes(bone.points);
+}
+
+// Include every bone's points and the per-vertex weights of authored rigs.
+[[nodiscard]] za::SizeT heldBytes(const Rig& rig)
+{
+    return mem::memberBytes(rig);
 }
 
 } // namespace qvr::ragdoll
@@ -2140,8 +2139,8 @@ bool rigFields(S& s, Rig& r)
     s.vec(r.poseHidden);
     s.pod(r.head);
     s.pod(r.deaths);
-    s.pod(r.deathFirst);
-    s.pod(r.deathLast);
+    s.pod(r.deathFirst.elements);
+    s.pod(r.deathLast.elements);
     s.pod(r.hideLoose);
     s.pod(r.looseInHands);
     s.pod(r.clusterRms);

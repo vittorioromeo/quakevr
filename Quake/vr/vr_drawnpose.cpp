@@ -86,7 +86,7 @@ struct MeshMemo
 };
 [[nodiscard]] za::SizeT heldBytes(const MeshMemo& x) // (vr_mem.hpp)
 {
-    return mem::heldBytes(x.pos) + mem::heldBytes(x.nor);
+    return mem::memberBytes(x);
 }
 struct ArmedMeshes
 {

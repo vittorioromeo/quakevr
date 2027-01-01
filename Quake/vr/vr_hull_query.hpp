@@ -87,10 +87,7 @@ struct Result
 
 inline za::SizeT heldBytes(const Brushes& b)
 {
-    return mem::heldBytes(b.planes) + mem::heldBytes(b.brushes) + mem::heldBytes(b.leafBrush) + mem::heldBytes(b.subs) +
-           mem::heldBytes(b.modelSub) + mem::heldBytes(b.clips) + mem::heldBytes(b.leafClipStart) +
-           mem::heldBytes(b.leafClipList) + mem::heldBytes(b.clipStamp) + mem::heldBytes(b.hull1Clip) +
-           mem::heldBytes(b.holeDropped);
+    return mem::memberBytes(b);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

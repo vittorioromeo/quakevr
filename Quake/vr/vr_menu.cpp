@@ -81,6 +81,7 @@
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/ReverseIterator.hpp"
+#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -166,6 +167,7 @@
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Chrono/Clock.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -4503,11 +4505,13 @@ void openPage(int target)
     return title;
 }
 
+using TreeChain = za::SmallVector<int, 8>;
+
 // `target` and the pages above it in the tree, from the top (its root first; `withOptions`: Options too where it is
 // that root, else it is left out: the VR pages' usual bottom).
-[[nodiscard]] za::Vector<int> treeChain(int target, bool withOptions)
+[[nodiscard]] TreeChain treeChain(int target, bool withOptions)
 {
-    za::Vector<int> chain;
+    TreeChain chain;
     for (int p = target; static_cast<int>(chain.size()) < pageCount; p = homeOf(p))
     {
         if (p == PageMain && !withOptions && p != target)
@@ -4520,12 +4524,11 @@ void openPage(int target)
             break;
         }
     }
-    za::Vector<int> down;
-    for (const int p : za::reversed(chain))
+    for (za::SizeT i = 0; i < chain.size() / 2; ++i)
     {
-        down.pushBack(p);
+        za::genericSwap(chain[i], chain[chain.size() - 1 - i]);
     }
-    return down;
+    return chain;
 }
 
 // Opens `target` as from its place in the tree (menu_vr <n>), from Options: each page above it shown in
@@ -4537,7 +4540,7 @@ void openInTree(int target)
         showPage(target); // (refused: the page shown stays, its title saying so)
         return;
     }
-    const za::Vector<int> chain = treeChain(target, false);
+    const TreeChain chain = treeChain(target, false);
     navSyncTop();
     for (const int p : chain)
     {

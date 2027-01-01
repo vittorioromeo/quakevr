@@ -28,6 +28,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 namespace qvr::grasp
@@ -81,11 +82,11 @@ struct VertWeights
 
 struct Rig
 {
-    const qmodel_t*    model{nullptr};
-    int                numBones{0};
-    Bone               bones[maxBones];
-    int                numVerts{0}; // the .mdl's (hdr->numverts)
-    za::Vector<za::U8> vertBone;    // each .mdl vertex's bone
+    const qmodel_t*           model{nullptr};
+    int                       numBones{0};
+    za::Array<Bone, maxBones> bones;
+    int                       numVerts{0}; // the .mdl's (hdr->numverts)
+    za::Vector<za::U8>        vertBone;    // each .mdl vertex's bone
     za::Vector<za::U32> triBones; // the bones (bits) a triangle's corners are on, each set once: a limb cut of some bones
                                   // has triangles of its own only if one of these lies within them (vr_limbmodel.cpp)
     int                   numPoses{0};
@@ -96,8 +97,8 @@ struct Rig
     // "Decapitation"); -1 none.
     int head{-1};
     // The death animations' frames (first, last), from the seed table.
-    int deaths{0};
-    int deathFirst[4]{}, deathLast[4]{};
+    int               deaths{0};
+    za::Array<int, 4> deathFirst{}, deathLast{};
     // Its loose bone hidden in every ragdoll, whatever the frame (the player's axe and gun: SeedTable::looseWeapons).
     bool hideLoose{false};
     // Its loose pieces held in its hands: each welded to the forearm nearest it, knocked down (not the part nearest

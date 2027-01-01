@@ -1677,7 +1677,6 @@ struct RuntimeMenuState
     bool   open{false};   // the runtime's menu has the focus (or vr_debug_runtime_menu), or the headset is off
     bool   absent{false}; // that by the headset off (vr_xr_user_presence), not the menu
     bool   paused{false}; // the game paused for it
-    bool   music{false};  // the music paused by it, resumed with the game
     double since{0.0};    // realtime it paused
     double gameTime{0.0}; // hosted.mapTime then
     int    frames{0};     // host frames while paused
@@ -1722,11 +1721,7 @@ void runtimeMenuFrame()
         Con_Printf("VR: the game paused at %.3f s (vr_xr_unfocused_pause; volume %g)\n",
                    hosted.mapTime,
                    static_cast<double>(CLAMP(0.f, vr_xr_unfocused_volume.value, 1.f)));
-        m.music = !cl.paused;
-        if (m.music)
-        {
-            BGM_PauseFor(8u /* BGM_PAUSE_XR */);
-        }
+        BGM_PauseFor(8u /* BGM_PAUSE_XR */); // (a reason of its own: the game's pause keeps its own, whichever ends first)
     }
     else if (!pause && m.paused)
     {
@@ -1736,11 +1731,7 @@ void runtimeMenuFrame()
                    m.gameTime,
                    hosted.mapTime,
                    static_cast<double>(m.quietest));
-        if (m.music && !cl.paused)
-        {
-            BGM_ResumeFor(8u /* BGM_PAUSE_XR */);
-        }
-        m.music = false;
+        BGM_ResumeFor(8u /* BGM_PAUSE_XR */);
     }
     if (pause)
     {

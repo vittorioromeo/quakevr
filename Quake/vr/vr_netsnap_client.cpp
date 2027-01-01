@@ -354,10 +354,10 @@ void apply(const SeatCtx& ctx, ClientCounts& counts, Interp& ip, const Snapshot&
 
 } // namespace
 
-za::U32 clientAck()
+SnapshotSeq clientAck()
 {
     const auto& c = seatNetSnap(snapshotContext());
-    return c.wantsWhole ? 0u : c.last;
+    return {c.wantsWhole ? 0u : c.last};
 }
 
 void clientWantWhole()

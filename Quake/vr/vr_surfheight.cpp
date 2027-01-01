@@ -43,19 +43,26 @@ mem::AssetCache<Heights> kept{"texture heights"};
 constexpr float onPlane = 0.6f; // units off a face's plane a point may be
 
 // Whether `p`, on the face's plane, lies within its polygon (convex; its corners either way round).
-[[nodiscard]] bool within(const za::Vector<glm::vec3>& poly, const glm::vec3& n, const glm::vec3& p)
+[[nodiscard]] bool within(const qmodel_t* world, const msurface_t& s, const glm::vec3& n, const glm::vec3& p)
 {
-    bool left = false, right = false;
-    for (za::SizeT i = 0; i < poly.size(); i++)
+    if (s.numedges < 3)
     {
-        const glm::vec3& a    = poly[i];
-        const glm::vec3  edge = poly[(i + 1) % poly.size()] - a;
+        return false;
+    }
+    bool left = false, right = false;
+    const glm::vec3 first = grass::surf::corner(world, &s, 0);
+    glm::vec3       a     = first;
+    for (int i = 1; i <= s.numedges; i++)
+    {
+        const glm::vec3  b    = i == s.numedges ? first : grass::surf::corner(world, &s, i);
+        const glm::vec3  edge = b - a;
         const float      side = glm::dot(glm::cross(edge, p - a), n);
         const float      slop = 0.1f * glm::length(edge);
         left                  = left || side > slop;
         right                 = right || side < -slop;
+        a                     = b;
     }
-    return poly.size() >= 3 && !(left && right);
+    return !(left && right);
 }
 
 [[nodiscard]] const msurface_t* find(const qmodel_t* world, const mnode_t* node, const glm::vec3& p, const glm::vec3& normal)
@@ -69,7 +76,6 @@ constexpr float onPlane = 0.6f; // units off a face's plane a point may be
         {
             if (za::fabs(glm::dot(n, normal)) > 0.98f)
             {
-                za::Vector<glm::vec3> poly;
                 for (unsigned i = 0; i < node->numsurfaces; i++)
                 {
                     const msurface_t& s = world->surfaces[node->firstsurface + i];
@@ -86,9 +92,7 @@ constexpr float onPlane = 0.6f; // units off a face's plane a point may be
                     {
                         continue;
                     }
-                    poly.clear();
-                    grass::surf::polygon(world, &s, poly);
-                    if (within(poly, normal, p))
+                    if (within(world, s, normal, p))
                     {
                         return &s;
                     }

@@ -89,6 +89,8 @@
 #include "vr_progs.hpp"
 #include "vr_debris.hpp"
 #include "vr_protocol.hpp"
+#include "vr_effect_order_server.hpp"
+#include "Zancle/Base/Memmove.hpp"
 #include "vr_netquat.hpp"
 #include "vr_cheats_scene.hpp"
 #include "vr_adtank_hosted.hpp"
@@ -483,7 +485,55 @@ seat::SharedWorld<za::Vector<int>, seat::Replication::Authoritative> referrers{"
     return true;
 }
 
-void sweepWeaponInsts()
+// Weapon UIDs survive delays. Never use this for recycling edict numbers: a late
+// clear could wipe out the next occupant. The world reset drops outstanding UIDs.
+class WeaponRemovals
+{
+    za::InPlaceVector<int, 256> pending;
+
+    static bool write(sizebuf_t& msg, int uid)
+    {
+        if (msg.maxsize - msg.cursize < 6)
+        {
+            return false;
+        }
+        MSG_WriteByte(&msg, svc_quakevr);
+        MSG_WriteByte(&msg, QVR_SVC_WEAPONGONE);
+        MSG_WriteLong(&msg, uid);
+        return true;
+    }
+
+public:
+    [[nodiscard]] bool submit(sizebuf_t& msg, int uid)
+    {
+        if (pending.empty() && write(msg, uid))
+        {
+            return true;
+        }
+        // Even a full retry costs at most 1.5 KiB of the next frame's broadcast.
+        if (pending.size() == pending.capacity())
+        {
+            return false; // leave the record for the next sweep
+        }
+        pending.pushBack(uid);
+        return true;
+    }
+
+    void retry(sizebuf_t& msg)
+    {
+        za::SizeT sent = 0;
+        while (sent < pending.size() && write(msg, pending[sent]))
+        {
+            ++sent;
+        }
+        if (sent)
+        {
+            pending.erase(pending.begin(), pending.begin() + static_cast<za::PtrDiffT>(sent));
+        }
+    }
+};
+
+void sweepWeaponInsts(WeaponRemovals& removals)
 {
     const FieldOffsets& f = fields();
     if (!bindings().isVrProgs || f.wi_uid < 0 || f.weaponinst < 0 || !sv.active)
@@ -541,14 +591,14 @@ void sweepWeaponInsts()
         {
             continue;
         }
+        if (vrProtocol() && !removals.submit(sv.reliable_datagram, static_cast<int>(uid)))
+        {
+            // No referrer: weaponInstsKept will force a retry even if nothing else changes.
+            Con_DPrintf("weapon removal backlog full, retrying next frame\n");
+            return;
+        }
         Con_DPrintf("weapon #%d gone (its record %d freed: nothing has it)\n", static_cast<int>(uid), i);
         ED_Free(e);
-        if (vrProtocol() && sv.reliable_datagram.cursize + 6 <= sv.reliable_datagram.maxsize)
-        {
-            MSG_WriteByte(&sv.reliable_datagram, svc_quakevr);
-            MSG_WriteByte(&sv.reliable_datagram, QVR_SVC_WEAPONGONE);
-            MSG_WriteLong(&sv.reliable_datagram, static_cast<int>(uid));
-        }
     }
 }
 
@@ -568,6 +618,7 @@ void sweepWeaponInsts()
 // (B13c) A remote client's share of the broadcast of the frames he got no datagram (vr_net_sendhz), for his next one.
 struct HeldBroadcast
 {
+    za::Vector<int>     missingRopes; // initial shapes still owed on this connection
     za::U8              data[DATAGRAM_MTU]{};
     int                 size{0};
     za::Vector<za::U16> ends; // cumulative ends of complete messages or opaque groups
@@ -676,12 +727,80 @@ struct ScopedRoom
 };
 
 
+// Keep whole reliable operations in issue order, even when a smaller one
+// could fit ahead of the first deferred operation. Allocate only on overflow.
+struct WholeMessages
+{
+    int head{};
+    int firstPart{};
+    int remaining() const
+    {
+        return static_cast<int>(data.size()) - head;
+    }
+    void compact()
+    {
+        if (head == 0 || head < remaining())
+            return;
+        data.erase(data.data(), data.data() + head);
+        ends.erase(ends.data(), ends.data() + firstPart);
+        for (int& end : ends)
+            end -= head;
+        head = firstPart = 0;
+    }
+    za::Vector<za::U8> data; // whole messages, oldest first
+    za::Vector<int>    ends; // the end of each frame's part in data, ascending (each a message boundary)
+
+    void append(const sizebuf_t& op)
+    {
+        compact();
+        data.insert(data.end(), op.data, op.data + op.cursize);
+        ends.pushBack(static_cast<int>(data.size()));
+    }
+    int prefix(int room, int& parts) const
+    {
+        int n = 0;
+        parts = firstPart;
+        while (parts < static_cast<int>(ends.size()) && ends[parts] - head <= room)
+            n = ends[parts++] - head;
+        return n;
+    }
+
+    void submit(sizebuf_t& out, const sizebuf_t& op)
+    {
+        if (!remaining() && op.cursize <= out.maxsize - out.cursize)
+        {
+            SZ_Write(&out, op.data, op.cursize);
+            return;
+        }
+        if (remaining() + op.cursize > 4 * 1024 * 1024)
+            Host_Error("Ordered effects exceeded reliable backlog");
+        append(op);
+    }
+
+    void flush(sizebuf_t& out)
+    {
+        if (!remaining())
+            return;
+        int       parts;
+        const int n = prefix(za::min(out.maxsize - out.cursize, MAX_MSGLEN / 2), parts);
+        if (!n)
+            return;
+        SZ_Write(&out, data.data() + head, n);
+        head += n;
+        firstPart = parts;
+        compact();
+    }
+};
+
 // Framing, per-entity messages and tracers are assembled once for the world before recipient filtering.
 struct DatagramBuffers
 {
-    BroadcastRoom broadcastRoom;
-    ScopedRoom    scopedRoom;
-    TracerBatch   tracerBatch;
+    BroadcastRoom  broadcastRoom;
+    ScopedRoom     scopedRoom;
+    TracerBatch    tracerBatch;
+    WeaponRemovals weaponRemovals;
+    WholeMessages  ordered;
+    effects::Slots effects;
 };
 seat::SharedWorld<DatagramBuffers, seat::Replication::Authoritative> datagrams{"broadcast buffers"};
 
@@ -867,11 +986,12 @@ bool soundLoops_(int num)
 // client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server); `heardcheck
 // <label> [most] [least] [name]`: of those (with `name` in their sample's) that are heard now (a loop held while the
 // world stands plays on, silent: vr_soundmix.cpp); `placecheck <label> [most] [least] [name]`: of those, the ones
-// within 80 units of the entity that plays them, as this client sees it now. `vr_snd_loops load <label> <players>
-// <taps> [send]`: the reliable bytes of that many players each pressing and letting go a looping weapon's trigger
-// <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`: kept, every client reads
-// them: a remote client must end with no loop, mp_test.py doorloop), PASS when they fit the frame's reliable buffer and
-// a client's message.
+// within 80 units of the entity that plays them, as this client sees it now. `vr_snd_loops playing <name>`: how many
+// sounds with `name` in their sample's this client plays on entities, loops or not. `vr_snd_loops load <label>
+// <players> <taps> [send]`: the reliable bytes of that many players each pressing and letting go a looping weapon's
+// trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`: kept, every client
+// reads them: a remote client must end with no loop, mp_test.py doorloop), PASS when they fit the frame's reliable
+// buffer and a client's message.
 void soundLoops_f()
 {
     SoundLoops&       s    = soundLoops;
@@ -883,7 +1003,7 @@ void soundLoops_f()
         return;
     }
     if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck") || !ZA_STRCMP(what, "heardcheck") ||
-        !ZA_STRCMP(what, "placecheck"))
+        !ZA_STRCMP(what, "placecheck") || !ZA_STRCMP(what, "playing"))
     {
         if (const auto* local = clientworld::local())
             local->reportLoops(s.tally);
@@ -1794,6 +1914,13 @@ constexpr float soundMargin     = 64.f; // units more
                 return false;
             switch (d[at + 1])
             {
+                case QVR_SVC_EVENTS:
+                    // Inline lifetime headers and their attachments are one event.
+                    // As with the original wounds, blades and ropes, all clients need it.
+                    if (at + effects::header > end || shortAt(d + at + 2) >= -1)
+                        return false;
+                    len = effects::header - shortAt(d + at + 2);
+                    return at + len <= end;
                 case QVR_SVC_PARTICLE2: // [coord3 org][char3 dir][byte preset][short count]
                     len = 2 + 3 * c + 3 + 1 + 2;
                     if (at + len > end)
@@ -2051,6 +2178,44 @@ extern "C" int VR_SendsDatagramNow(client_t* client)
     return qvr::netsnap::serverSendsNow(client) ? 1 : 0;
 }
 
+// A rate-limited client needs the newest pose and the newest rest lengths.
+// Never compact across opaque boundaries. A sign-on to another player does
+// not supersede a broadcast. Other events retain their original order.
+static void pruneHeldRopes(HeldBroadcast& held, const effects::Slots& slots)
+{
+    constexpr int prefix = 2 * effects::header;
+    int           start = 0, kept = 0;
+    za::SizeT     count = 0;
+    for (int end : held.ends)
+    {
+        const byte* p       = held.data + start;
+        const int   len     = end - start;
+        bool        discard = false;
+        if (len >= prefix + 7 && p[0] == svc_quakevr && p[1] == QVR_SVC_EVENTS &&
+            shortAt(p + 2) == effects::header - len && p[prefix] == svc_quakevr && p[prefix + 1] == QVR_SVC_CLIMBROPE)
+        {
+            const auto num = static_cast<za::SizeT>(shortAt(p + prefix + 2));
+            if (num < slots.slots.size())
+            {
+                const auto& owner = slots.slots[num];
+                const auto  rev   = static_cast<za::U16>(shortAt(p + effects::header + 4));
+                discard           = static_cast<za::U16>(shortAt(p + 4)) != owner.rope ||
+                                    (rev != owner.broadcastPose && rev != owner.broadcastRest);
+            }
+        }
+        if (!discard)
+        {
+            if (kept != start)
+                ZA_MEMMOVE(held.data + kept, p, static_cast<za::SizeT>(len));
+            kept += len;
+            held.ends[count++] = static_cast<za::U16>(kept);
+        }
+        start = end;
+    }
+    held.ends.resize(count);
+    held.size = kept;
+}
+
 extern "C" void VR_HoldBroadcast(client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
@@ -2059,7 +2224,9 @@ extern "C" void VR_HoldBroadcast(client_t* client)
         return;
     }
     HeldBroadcast& h = heldBroadcast.get(slot);
-    sizebuf_t      buf{};
+    if (h.size)
+        pruneHeldRopes(h, server::effectSlots());
+    sizebuf_t buf{};
     buf.data           = h.data;
     buf.maxsize        = static_cast<int>(sizeof(h.data));
     buf.cursize        = h.size;
@@ -2117,9 +2284,10 @@ extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
     {
         return;
     }
-    HeldBroadcast& h    = heldBroadcast.get(slot);
-    const int      room = msg->maxsize - msg->cursize - 1;
-    auto           n    = h.ends.size();
+    HeldBroadcast& h = heldBroadcast.get(slot);
+    pruneHeldRopes(h, server::effectSlots());
+    const int room = msg->maxsize - msg->cursize - 1;
+    auto      n    = h.ends.size();
     while (n && h.ends[n - 1] > room)
         --n;
     const int bytes = n ? h.ends[n - 1] : 0;
@@ -2197,6 +2365,122 @@ void reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the ba
 // retransmit, B12b).
 void netReliableTest_f()
 {
+    if (Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "cleanup"))
+    {
+        WeaponRemovals removals;
+        testkit::Tally tally;
+        const auto     check = tally.named("weapon_cleanup");
+        byte           data[6]{};
+        sizebuf_t      msg{};
+        msg.data    = data;
+        msg.maxsize = 6;
+        msg.cursize = 6;
+        check(removals.submit(msg, 1) && msg.cursize == 6, "full buffer");
+        removals.retry(msg);
+        msg.cursize = 1;
+        removals.retry(msg);
+        check(removals.submit(msg, 2) && msg.cursize == 1, "five bytes cannot split a removal");
+        for (int id = 1; id <= 2; ++id)
+        {
+            msg.cursize = 0;
+            removals.retry(msg);
+            check(msg.cursize == 6 && data[0] == svc_quakevr && data[1] == QVR_SVC_WEAPONGONE && data[2] == id &&
+                      !data[3] && !data[4] && !data[5],
+                  "ordered retry");
+        }
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(!msg.cursize && removals.submit(msg, 3) && msg.cursize == 6 && data[2] == 3, "exact fit once");
+        bool queued = true;
+        for (int id = 4; id < 260; ++id)
+            queued &= removals.submit(msg, id);
+        check(queued && !removals.submit(msg, 260), "backpressure leaves the next record for another sweep");
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(msg.cursize == 6 && data[2] == 4 && removals.submit(msg, 260), "sweep resumes after a retry");
+        removals    = {};
+        msg.cursize = 0;
+        removals.retry(msg);
+        check(!msg.cursize, "no cross-world removal");
+        WholeMessages fifo;
+        byte          first[] = {1, 2, 3, 4};
+        byte          last[]  = {5, 6};
+        sizebuf_t     op{};
+        op.data     = first;
+        op.cursize  = 4;
+        msg.cursize = 3;
+        fifo.submit(msg, op);
+        op.data    = last;
+        op.cursize = 2;
+        fifo.submit(msg, op);
+        fifo.flush(msg);
+        check(msg.cursize == 3 && fifo.remaining() == 6, "a smaller stop cannot pass a deferred start");
+        msg.cursize = 2;
+        fifo.flush(msg);
+        check(msg.cursize == 6 && data[2] == 1 && data[5] == 4 && fifo.remaining() == 2, "whole prefix at exact capacity");
+        msg.cursize = 0;
+        fifo.flush(msg);
+        fifo.flush(msg);
+        check(msg.cursize == 2 && data[0] == 5 && data[1] == 6 && !fifo.remaining(), "tail drains once after compaction");
+        fifo.submit(msg, op);
+        check(msg.cursize == 4 && !fifo.remaining(), "normal writes never wait");
+        msg.cursize = msg.maxsize;
+        fifo.submit(msg, op);
+        op.data    = first;
+        op.cursize = 4;
+        fifo.submit(msg, op);
+        msg.cursize = 3;
+        fifo.flush(msg);
+        check(msg.cursize == 5 && data[3] == 5 && fifo.remaining() == 4, "short prefix leaves the longer message queued");
+        op.data    = last;
+        op.cursize = 2;
+        fifo.submit(msg, op);
+        msg.cursize = 0;
+        fifo.flush(msg);
+        check(msg.cursize == 6 && data[0] == 1 && data[3] == 4 && data[4] == 5 && data[5] == 6 && !fifo.remaining(),
+              "append after a partial drain keeps the unconsumed suffix ahead of new work");
+        fifo.submit(msg, op);
+        fifo        = {};
+        msg.cursize = 0;
+        fifo.flush(msg);
+        check(!msg.cursize && !fifo.remaining(), "a world reset retires unsent operations");
+        HeldBroadcast  held{};
+        effects::Slots slots;
+        auto&          rope = slots[7];
+        sizebuf_t      stream{};
+        stream.data          = held.data;
+        stream.maxsize       = sizeof(held.data);
+        const auto queuePose = [&](int rev)
+        {
+            effects::Span span{stream, rope.rope};
+            span.counter(static_cast<za::U16>(rev));
+            MSG_WriteByte(&stream, svc_quakevr);
+            MSG_WriteByte(&stream, QVR_SVC_CLIMBROPE);
+            MSG_WriteShort(&stream, 7);
+            MSG_WriteByte(&stream, 0);
+            MSG_WriteByte(&stream, rev);
+            MSG_WriteByte(&stream, 0);
+            span.finish();
+            held.size = stream.cursize;
+            held.ends.pushBack(static_cast<za::U16>(held.size));
+        };
+        queuePose(1);
+        MSG_WriteByte(&stream, svc_nop);
+        held.ends.pushBack(static_cast<za::U16>(stream.cursize));
+        queuePose(2);
+        queuePose(3);
+        queuePose(4);
+        rope.broadcastRest = 2;
+        rope.broadcastPose = 4;
+        pruneHeldRopes(held, slots);
+        check(held.ends.size() == 3 && held.size == 39 && held.data[0] == svc_nop && held.data[18] == 2 && held.data[37] == 4,
+              "keep latest pose, rest and unrelated events in order");
+        ++rope.rope;
+        pruneHeldRopes(held, slots);
+        check(held.ends.size() == 1 && held.size == 1 && held.data[0] == svc_nop, "no held shape after removal");
+        tally.verdict("weapon_cleanup");
+        return;
+    }
     if (!sv.active || Cmd_Argc() < 3)
     {
         Con_Printf("vr_net_reliable_test <player entity> <bytes>: a reliable message of that size to his client\n");
@@ -2321,27 +2605,9 @@ constexpr int backlogSpillAt = MAX_MSGLEN / 2;  // his unsent message's bytes pa
 constexpr int backlogMost    = 4 * 1024 * 1024; // a backlog past this: he is dropped
 static_assert(MAX_MSGLEN <= NET_MAXMESSAGE, "a backlog's part is sent as one reliable message");
 
-struct ReliableBacklog
+struct ReliableBacklog : WholeMessages
 {
-    int head{};
-    int firstPart{};
-    int remaining() const
-    {
-        return static_cast<int>(data.size()) - head;
-    }
-    void compact()
-    {
-        if (head == 0 || head < remaining())
-            return;
-        data.erase(data.data(), data.data() + head);
-        ends.erase(ends.data(), ends.data() + firstPart);
-        for (int& end : ends)
-            end -= head;
-        head = firstPart = 0;
-    }
-    za::Vector<za::U8> data;       // whole messages, oldest first
-    za::Vector<int>    ends;       // the end of each frame's part in data, ascending (each a message boundary)
-    double             since{0.0}; // when it began
+    double since{};
 };
 seat::PerConnection<ReliableBacklog, seat::Replication::Authoritative> backlogs{"backlogs"};
 
@@ -2457,6 +2723,12 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
     ReliableBacklog& b       = backlogs.get(slot);
     sizebuf_t&       m       = client->message;
     const bool       canSend = maysend && NET_CanSendMessage(client->netconnection);
+    if (canSend && client->spawned && b.data.empty())
+    {
+        auto& missing = heldBroadcast.get(slot).missingRopes;
+        if (!missing.empty())
+            climbrope::retryInitial(m, missing);
+    }
     noteReliable(slot, m.cursize, canSend && (m.cursize > 0 || !b.data.empty()));
     if (b.data.empty())
     {
@@ -2473,9 +2745,7 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
     }
     if (m.cursize > 0)
     {
-        b.compact();
-        b.data.insert(b.data.data() + b.data.size(), m.data, m.data + m.cursize);
-        b.ends.pushBack(static_cast<int>(b.data.size()));
+        b.append(m);
         SZ_Clear(&m);
         reliableStats.get(slot).last = 0;
     }
@@ -2489,10 +2759,8 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
         return 1;
     }
     // The longest run of whole parts that fits one message (a part is at most his message's maxsize, MAX_MSGLEN).
-    int n     = 0;
-    int parts = b.firstPart;
-    while (parts < static_cast<int>(b.ends.size()) && b.ends[parts] - b.head <= MAX_MSGLEN)
-        n = b.ends[parts++] - b.head;
+    int       parts;
+    const int n = b.prefix(MAX_MSGLEN, parts);
     if (parts == b.firstPart)
     {
         m.overflowed = true; // (can't be: a part larger than his message's buffer)
@@ -3622,11 +3890,11 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg, int loaded)
         worldtext::serverWriteAll(msg);
         tips::serverWriteAll(msg);
         serverrules::serverWriteAll(msg);
-        agarmor::serverWriteAll(msg);      // (the armed humanoids' armour: vr_agarmor.cpp)
-        arenaxray::serverWriteAll(msg);    // (the arena's last foes, seen through walls: vr_arenaxray.cpp)
-        attach::serverWriteAll(msg);       // (the weapons' attachments: vr_attach.cpp)
-        humlook::serverWriteAll(msg);      // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
-        climbrope::serverWriteAll(msg);    // (the climbable ropes: vr_climbrope.cpp)
+        agarmor::serverWriteAll(msg);   // (the armed humanoids' armour: vr_agarmor.cpp)
+        arenaxray::serverWriteAll(msg); // (the arena's last foes, seen through walls: vr_arenaxray.cpp)
+        attach::serverWriteAll(msg);    // (the weapons' attachments: vr_attach.cpp)
+        humlook::serverWriteAll(msg);   // (the armed humanoids' recolours by weapon: vr_humlook.cpp)
+        climbrope::serverWriteAll(msg, heldBroadcast.get(slot).missingRopes); // (the climbable ropes: vr_climbrope.cpp)
         mpavatar::serverWriteAll(msg);     // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
         playercolour::serverWriteAll(msg); // (every player's colour and clothes flag: vr_playercolour.cpp, clothhue)
         teleport::serverWriteAll(msg); // (that this server follows an aim through teleporters: vr_portals_gates.cpp)
@@ -3947,6 +4215,8 @@ extern "C" void VR_UpdatePlacedEntities()
 
 extern "C" void VR_ServerFrameBegin()
 {
+    datagrams.get().ordered.flush(sv.reliable_datagram);
+    datagrams.get().weaponRemovals.retry(sv.reliable_datagram);
     qvr::heldpose::placeBots();         // (bots3: each bot's weapons as every client draws them)
     qvr::meleeshow::serverFrameBegin(); // (Show Melee Arcs: the last frame's swings for remote clients forgotten)
 }
@@ -3955,7 +4225,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
 {
     QVR_TRACY_SCOPE(zoneFrameEnd, "VR server frame end"); // (profiling builds only, as the steps' zones)
     QVR_TRACY_CALL("sv end: weapon insts",
-                   sweepWeaponInsts()); // the weapons' records nothing has any more: freed, their ids gone
+                   sweepWeaponInsts(
+                       datagrams.get().weaponRemovals)); // the weapons' records nothing has any more: freed, their ids gone
     QVR_TRACY_CALL("sv end: tips", tips::serverFrame()); // the map tips whose entity is gone (before its slot is reused)
 
     // Paused (!worldRan: single player's menu or console, `pause`, the ragdoll tool's or Rig Studio's hold) the world
@@ -4065,6 +4336,15 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
 
 namespace qvr::server
 {
+effects::Slots& effectSlots()
+{
+    return datagrams.get().effects;
+}
+void publishOrdered(const sizebuf_t& msg)
+{
+    datagrams.get().ordered.submit(sv.reliable_datagram, msg);
+}
+
 
 bool isBot(int slot)
 {

@@ -175,13 +175,12 @@ inline DiskCounts diskCounts;
 
 inline za::SizeT heldBytes(const Tree& t)
 {
-    return mem::heldBytes(t.nodes) + mem::heldBytes(t.planes) + mem::heldBytes(t.heads) + mem::heldBytes(t.index) +
-           mem::heldBytes(t.keptHeads);
+    return mem::memberBytes(t);
 }
 
 inline za::SizeT heldBytes(const KeptMap& k)
 {
-    return heldBytes(k.brushes) + heldBytes(k.player) + mem::heldBytes(k.monsters);
+    return mem::memberBytes(k);
 }
 
 float          widthSetting();

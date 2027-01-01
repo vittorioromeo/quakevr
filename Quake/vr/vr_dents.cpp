@@ -23,6 +23,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -77,15 +78,15 @@ struct Dent
 // dented or painted; fading between near one), its rest triangles' parts, and its table's rows for the shader.
 struct Flesh
 {
-    za::Vector<float>  weight;                        // each .mdl vertex's
-    za::Vector<float>  drawn;                         // ... in the drawn vertices' order (the shader's gl_VertexID)
-    za::Vector<za::U8> triPart;                       // each rest triangle's part (its first corner's bone; 255 none)
-    za::Vector<za::U8> triOff;                        // 1: a triangle with a corner of no flesh (no dent placed on it)
-    float              partHalf[ragdoll::maxBones]{}; // each bone's half width (half its rest points' middle extent)
-    bool               partHead[ragdoll::maxBones]{}; // the head and what hangs on it (a jaw)
-    int                row{-1};                       // its table's first row after the bodies' (-1: none, all flesh)
-    bool               written{false};
-    int                notFlesh{0}, loose{0}, labelled{0}, collapsed{0}, faded{0}; // vertices (the info)
+    za::Vector<float>                   weight;     // each .mdl vertex's
+    za::Vector<float>                   drawn;      // ... in the drawn vertices' order (the shader's gl_VertexID)
+    za::Vector<za::U8>                  triPart;    // each rest triangle's part (its first corner's bone; 255 none)
+    za::Vector<za::U8>                  triOff;     // 1: a triangle with a corner of no flesh (no dent placed on it)
+    za::Array<float, ragdoll::maxBones> partHalf{}; // each bone's half width (half its rest points' middle extent)
+    za::Array<bool, ragdoll::maxBones>  partHead{}; // the head and what hangs on it (a jaw)
+    int                                 row{-1};    // its table's first row after the bodies' (-1: none, all flesh)
+    bool                                written{false};
+    int notFlesh{0}, loose{0}, labelled{0}, collapsed{0}, faded{0}; // vertices (the info)
 };
 
 // Rig bones that are a weapon, not flesh, though they stay in the hand as the body dies (a loose piece and a dropped
@@ -108,7 +109,7 @@ constexpr NotFleshBone notFleshBones[] = {
 
 [[nodiscard]] za::SizeT heldBytes(const Flesh& f)
 {
-    return mem::heldBytes(f.weight) + mem::heldBytes(f.drawn) + mem::heldBytes(f.triPart) + mem::heldBytes(f.triOff);
+    return mem::memberBytes(f);
 }
 
 struct Body

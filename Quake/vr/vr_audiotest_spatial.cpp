@@ -387,6 +387,46 @@ void testClicks(Result& res)
               cm.bad == 0 && cs.bad == 0 && cm.edge < 0.02f && cm.interior < 0.02f && cs.edge < 0.02f &&
                   cs.interior < 0.02f);
 
+    // The tone replaced on its voice by silence (as a saw's stop does), at eight places of its wave: no step larger
+    // than the tone's own.
+    const Sound hush = makeSound(testRate, false, [](int, unsigned&) { return 0.f; });
+    float       own  = 0.f;
+    float       cut  = 0.f;
+    for (int k = 0; k < 8; k++)
+    {
+        const int         n = m.frameSize();
+        za::Vector<float> l(n), rr(n);
+        VoiceInput        in;
+        in.gain    = 1.f;
+        in.pos     = at(37.f, 13.f);
+        float last = 0.f;
+        m.stop(0);
+        for (int b = 0; b < 8; b++)
+        {
+            if (b == 0 || b == 6)
+            {
+                m.start(0, b == 0 ? snd.cache() : hush.cache(), b == 0 ? k * 12.5 : 0.0);
+            }
+            m.set(0, in);
+            za::fill(l, 0.f);
+            za::fill(rr, 0.f);
+            m.render(1, lis, f, nullptr, l.data(), rr.data());
+            for (int i = 0; i < n; i++)
+            {
+                const float step = za::abs(l[i] - last);
+                last             = l[i];
+                if (b >= 2)
+                {
+                    float& most = b < 6 ? own : cut;
+                    most        = za::max(most, step);
+                }
+            }
+        }
+    }
+    m.stop(0);
+    Con_Printf("snd_test clicks: the tone's own largest step %.0f; replaced by silence, %.0f\n", own, cut);
+    res.check("clicks: a loop replaced by silence ends without a step", own > 0.f && cut <= own);
+
     // 16 voices at once (the game's: one a pool task each), each its own direction, turning; on the pool, then on
     // one thread.
     for (int parallel = 1; parallel >= 0; parallel--)

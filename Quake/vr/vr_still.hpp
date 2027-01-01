@@ -6,6 +6,7 @@
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 #include <glm/vec3.hpp>
 
@@ -73,9 +74,9 @@ public:
     // those older than `keep` seconds are dropped.
     void add(double time, const glm::vec3* values, double keep);
 
-    // Whether the samples of the last `seconds` (at least `minSamples` of them, reaching back that far) all stayed
-    // within their channels' tolerances: then `mean` holds each channel's average (directions normalised).
-    [[nodiscard]] bool still(double now, double seconds, za::Vector<glm::vec3>& mean, int minSamples = 3);
+    // Averages (directions normalised) until the next check, or empty if the window is incomplete,
+    // has fewer than minSamples or exceeds any tolerance.
+    [[nodiscard]] za::Span<const glm::vec3> still(double now, double seconds, int minSamples = 3);
     // The largest deviation of each channel found by the last still() (units or degrees), to show or debug.
     [[nodiscard]] const za::Vector<float>& deviations() const
     {
@@ -86,6 +87,7 @@ private:
     za::Vector<Channel>   spec;
     za::Vector<double>    times;
     za::Vector<glm::vec3> values; // times.size() * spec.size()
+    za::Vector<glm::vec3> means;
     za::Vector<float>     devs;
 };
 

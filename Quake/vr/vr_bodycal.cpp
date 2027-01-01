@@ -3470,9 +3470,8 @@ void viewFrame(const hands::State& s)
     {
         ses.recent.erase(ses.recent.begin());
     }
-    za::Vector<glm::vec3> mean;
-    const bool            still = ses.window.still(now, stillSeconds, mean);
-    if (!still)
+    const auto mean = ses.window.still(now, stillSeconds);
+    if (mean.empty())
     {
         if (now - ses.subStart > hintAfter)
         {
