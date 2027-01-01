@@ -293,8 +293,8 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
                         (solid == SOLID_TRIGGER || (solid == SOLID_NOT_BUT_TOUCHABLE && movetype == MOVETYPE_NONE)) &&
                         (model->type == mod_alias || model->type == mod_brush);
     // .vr_rigid (a cache line of its own on AD's big edicts) read only where it decides (questopt5-19: the brush
-    // entities, the monsters, the decorations never need it; sv_perf_off 32768 reads it for every one, as before).
-    const bool rigid = (tossed || pinnedAny || pickup || (static_cast<int>(sv_perf_off.value) & 32768)) && isRigid(ent);
+    // entities, the monsters, the decorations never need it).
+    const bool rigid = (tossed || pinnedAny || pickup) && isRigid(ent);
     // Pinned by the toolgun (frozen, or in the physgun's beam): a kinematic body where its entity is, as a pickup hanging.
     if (rigid && pinnedAny && toolPinned(num))
     {
@@ -1757,30 +1757,10 @@ void syncEntities(float dt)
     bool         propsWait  = false; // (some left for the next frame)
     world->syncingEntities  = true;
     world->brushesMoved.clear();
-    // questopt5-19: the next edict's fields this visit reads asked for ahead (the edicts are pages apart: each visit's
-    // reads missed the caches one after another; a hint only, the order and the results as before). sv_perf_off 32768: none.
-    const bool prefetch = !(static_cast<int>(sv_perf_off.value) & 32768);
-    const int  rigidOfs = fields().vr_rigid;
+    // (The next one looked for after each visit: a visit can give a later edict a body.)
     for (int num = nextSynced(0); num < qcvm->num_edicts; num = nextSynced(num))
     {
         edict_t* ent = EDICT_NUM(num);
-        if (prefetch)
-        {
-            const int ahead = nextSynced(num);
-            if (ahead < qcvm->num_edicts)
-            {
-                const byte* a = reinterpret_cast<const byte*>(EDICT_NUM(ahead));
-                __builtin_prefetch(a);
-                __builtin_prefetch(a + offsetof(edict_t, v.movetype));
-                __builtin_prefetch(a + offsetof(edict_t, v.mins));
-                __builtin_prefetch(a + offsetof(edict_t, v.flags));
-                __builtin_prefetch(a + offsetof(edict_t, v.health));
-                if (rigidOfs >= 0)
-                {
-                    __builtin_prefetch(a + offsetof(edict_t, v) + static_cast<za::SizeT>(rigidOfs) * 4);
-                }
-            }
-        }
         growSlotsTo(num);
         Slot&      s    = slotOf(num);
         const Kind want = ent->free ? Kind::None : kindOf(ent, num, carried);
