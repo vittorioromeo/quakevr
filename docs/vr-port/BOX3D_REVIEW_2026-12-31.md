@@ -224,9 +224,9 @@ didn't measure how far a corner of the drawn rock then stands out of its hull; `
 
 Besides 1.1, 1.3 and 1.4. *Run* means I reproduced it. The others are from reading the code, by two agents unless marked *once*.
 
-**Fixed since, each with a test that failed before** (ROUND30.md): the closed doors ("physfive"), the armour models (another session), and on 1
-January 2027 every other bug of both tables ("physbugs, 1" to "4") but two: the Linux builds, which are mended on `agent/slimwave0`, and the
-Rig Studio's override tracks, which need a look at the old keys first. 1.5's bug and 1.9 went with them.
+**Fixed since** (ROUND30.md): the closed doors ("physfive"), the armour models and the Linux builds (other sessions), and on 1 January 2027 every
+other bug of both tables, each with a test that failed before ("physbugs, 1" to "4"), but one: the Rig Studio's override tracks, which need a look
+at the old keys first. 1.5's bug and 1.9 went with them.
 
 ### In play
 
