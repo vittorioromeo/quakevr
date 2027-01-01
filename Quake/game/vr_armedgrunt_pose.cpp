@@ -37,7 +37,7 @@ namespace qc
 {
 
 // meleetell: its held melee weapon's class (the engine's agTellClass)
-[[nodiscard]] static int VR_AGP_TellClass (Ent g_)
+int VR_AGP_TellClass (Ent g_)
 {
 	const Ent p = E (g_)->vr_ag_prop;
 	if (!p)
@@ -3750,12 +3750,19 @@ void VR_AGP_Spawn (Ent g_)
 	g_.set (&qfields::vr_ag_poser, Ent (e));
 }
 
+// The swing's whoosh; its hit sounds are the weapon's.
+void VR_AGP_Whoosh (Ent g_)
+{
+	QCPP_VM ();
+	const bool blade = g_->vr_ag_wid == WID_SWORD && qc::VR_AGP_Heavy (g_->vr_ag_prop) == 0.0f;
+	qc::VR_SoundVaried (g_, qk::CHAN_WEAPON, blade ? QS ("knight/sword1.wav") : QS ("weapons/ax1.wav"), 1.0f, qk::ATTN_NORM);
+}
+
 // vr_armedgrunt_pose.qc:3048
 void VR_AGP_Begin (float act)
 {
 	QCPP_FN (VR_AGP_Begin);
 	float t1 = F (87048); // (read before written on a path: the VM's slot)
-	float blade;
 	int t0;
 	float last = E (G->self)->vr_ag_act_kind;
 	game::self ().set (&qfields::vr_ag_act, act);
@@ -3833,13 +3840,9 @@ void VR_AGP_Begin (float act)
 	game::self ().set (&qfields::vr_ag_saw_bites, 0.0f);
 	game::self ().set (&qfields::vr_ag_act_tick, G->time);
 	game::self ().set (&qfields::vr_ag_aim, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (act == qk::VR_AGP_SWING)
+	if (act == qk::VR_AGP_SWING && !qc::VR_FA_Strikes (game::self ())) // (a blow on the move: as it is let go)
 	{
-		// float blade = (self.vr_ag_wid == WID_SWORD) && !VR_AGP_Heavy(self.vr_ag_prop);
-		blade = (E (G->self)->vr_ag_wid == 13.0f) && !qc::VR_AGP_Heavy (Ent (QI (E (G->self)->vr_ag_prop.bits ())));
-		int w = blade != 0.0f ? QS ("knight/sword1.wav").id () : QS ("weapons/ax1.wav").id ();
-		// (the swing's whoosh; its hit sounds are the weapon's)
-		qc::VR_SoundVaried (G->self, qk::CHAN_WEAPON, game::Str (w), 1.0f, qk::ATTN_NORM);
+		VR_AGP_Whoosh (game::self ());
 	}
 	game::playFrame (game::Fn (fnum::vr_agp_act));
 }
@@ -3983,7 +3986,8 @@ void VR_AGP_Frame ()
 	// (vr_agrunt_strike_demo's: at the air, standing)
 	int t0 = QI (E (G->self)->vr_ag_demo);
 	float demo = QF (t0) && float ((QF (t0) != 0.0f) && QCPP_ENOT (E (G->self)->enemy));
-	if (!QI (demo))
+	const bool tactic = qc::VR_FA_Strikes (game::self ()); // (a blow on the move: its manoeuvre turns it, steps it, moves its legs)
+	if (!QI (demo) && !tactic)
 	{
 		if ((E (G->self)->vr_ag_act == qk::VR_AGP_PUNCH) || (E (G->self)->vr_ag_act == qk::VR_AGP_SWING) ||
 		    (E (G->self)->vr_ag_act == qk::VR_AGP_SAW) || (E (G->self)->vr_ag_act == qk::VR_AGP_THRUST))
@@ -4019,7 +4023,7 @@ void VR_AGP_Frame ()
 		                                           {G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr});
 		F (OFS_RETURN) = legs >= 0.0f ? legs : F (OFS_RETURN);
 	}
-	game::self ().set (&qfields::frame, F (OFS_RETURN));
+	game::self ().set (&qfields::frame, tactic ? qc::VR_FA_BlowLegs (game::self ()) : F (OFS_RETURN));
 	if ((E (G->self)->vr_ag_act == qk::VR_AGP_SHOVE) || (E (G->self)->vr_ag_act == qk::VR_AGP_CAST))
 	{
 		// (no step in: the shove and the cast are from where it stands, as the model's frames were)
@@ -4082,7 +4086,7 @@ void VR_AGP_Frame ()
 				to.z = 0.0f;
 				step = qbi::min_ (step, qbi::vlen (to) - keep);
 			}
-			if (step > 0.25f && !qc::VR_FA_Strikes (game::self ()))
+			if (step > 0.25f && !tactic)
 			{
 				qc::ai_charge (game::self (), step);
 			}

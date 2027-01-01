@@ -5934,6 +5934,43 @@ struct qglobals
 	int _51077[36968];
 	float vr_cst_active; // not saved
 	float vr_coop_restart_at; // 88046, not saved
+	// test 322 (vr_foeai_melee_test.cpp)
+	float vr_fmt_cs; // 88047, not saved
+	float vr_fmt_bad; // 88048, not saved
+	glm::vec3 vr_fmt_home; // 88049, not saved
+	float vr_fmt_yaw; // 88052, not saved
+	float vr_fmt_t0; // 88053, not saved
+	float vr_fmt_begun; // 88054, not saved
+	float vr_fmt_d0; // 88055, not saved
+	float vr_fmt_dmg0; // 88056, not saved
+	float vr_fmt_top; // 88057, not saved
+	float vr_fmt_z0; // 88058, not saved
+	float vr_fmt_left; // 88059, not saved
+	float vr_fmt_right; // 88060, not saved
+	float vr_fmt_put; // 88061, not saved
+	float vr_fmt_put_at; // 88062, not saved
+	float vr_fmt_hits; // 88063, not saved
+	glm::vec3 vr_fmt_chances; // 88064, not saved
+	float vr_fmt_keep[7]; // 88067, not saved
+	// test 319 (vr_foeai_test.cpp)
+	float vr_fat_cs; // 88074, not saved: the case
+	float vr_fat_bad; // 88075, not saved: cases failed
+	glm::vec3 vr_fat_home; // 88076, not saved: where you stand
+	float vr_fat_yaw; // 88079, not saved
+	float vr_fat_t0; // 88080, not saved: when the case began
+	float vr_fat_clip; // 88081, not saved: its gun's, the frame before
+	float vr_fat_eyes; // 88082, not saved: its eyes' height on its feet
+	float vr_fat_lowest; // 88083, not saved: ... the lowest they came
+	float vr_fat_deepest; // 88084, not saved: the deepest it went down (.vr_fa_crouch_n)
+	float vr_fat_near_at; // 88085, not saved: when you stepped up to it
+	float vr_fat_up_at; // 88086, not saved: ... and it was up
+	float vr_fat_downs; // 88087, not saved: times it went down
+	float vr_fat_shots; // 88088, not saved: shots fired on its knee
+	float vr_fat_down; // 88089, not saved: on its knee now
+	float vr_fat_up; // 88090, not saved: ... up again once
+	float vr_fat_chance; // 88091, not saved: the settings as they were
+	float vr_fat_foeai; // 88092, not saved
+	float vr_fat_others[7]; // 88093, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

@@ -28,6 +28,17 @@ enum class Glide : unsigned char
 	blocked, // it got no further this frame: a wall, a ledge, somebody
 	done, // its time over
 };
+
+// A blow on the move (VR_FA_BlowOnTheMove).
+enum class Blow : unsigned char
+{
+	drawing, // its arms on their way back
+	held, // drawn back, and waiting
+	striking, // let go, not there yet
+	landed, // past the moment it lands or misses, its arms on their way out of it
+	over, // its arms free again
+	lost, // parried, hurt, knocked down: stop there
+};
 } // namespace foeai
 
 namespace qc
@@ -54,6 +65,20 @@ foeai::Glide VR_FA_GlideFrame (game::Ent g);
 bool VR_FA_Shoots (game::Ent g); // a gun of shells, nails or cells in its hands, not an ogre's (the crouch, the cover)
 bool VR_FA_Level (game::Ent g, glm::vec3 to, float step); // the floor goes on from it to `to`, nothing between
 
+// A blow on the move (vr_foeai_melee.cpp): its weapon drawn back and held there as long as it takes while its body goes
+// where its manoeuvre takes it, let go so that blade and body arrive together. For a manoeuvre VR_FA_Strikes knows:
+// VR_FA_Begin first, then VR_FA_BlowBegin, then VR_FA_BlowOnTheMove every server frame till it is over or lost. The blow
+// takes no step and turns to nobody by itself: the manoeuvre does both (VR_FA_Glide, VR_FA_TurnTo).
+void VR_FA_BlowBegin (game::Ent g, int stroke, bool runs); // stroke: a swing's 0 to 3 (overhead, diagonal, flat, rising), -1 any
+foeai::Blow VR_FA_BlowOnTheMove (game::Ent g, float arrives); // `arrives`: seconds till it is where the blow is to land
+float VR_FA_BlowTakes (game::Ent g); // seconds from letting it go to its landing
+void VR_FA_BlowStays (game::Ent g); // this frame, its arms stay where the strike ended
+float VR_FA_BlowLegs (game::Ent g); // its legs' frame under the blow: its run's, as far as it has run, or its stand's
+float VR_FA_BlowArc (game::Ent g); // the blow's arc, times this
+void VR_FA_TurnTo (game::Ent g, float yaw, float speed); // this frame's share of a turn, `speed` degrees a second
+int VR_AGP_TellClass (game::Ent g); // its held melee weapon's class (meleetell::classSword ..: vr_armedgrunt_pose.cpp)
+void VR_AGP_Whoosh (game::Ent g); // its swing's sound (there too)
+
 // Each tactic's own: a step of its run (true: made), its manoeuvre's server frame.
 bool VR_FA_EvadeStep (game::Ent self, float d);
 void VR_FA_EvadeFrame (game::Ent g);
@@ -63,6 +88,8 @@ bool VR_FA_CoverReload (game::Ent self);
 float VR_FA_CoverAttack (game::Ent self, float d);
 bool VR_FA_MeleeStep (game::Ent self, float d);
 void VR_FA_MeleeFrame (game::Ent g);
+bool VR_FA_MeleeWeave (game::Ent self); // ai_run, no attack begun: true, it has come at you from the side
+void VR_AGFoeMelee_Frame (); // (test 322: vr_foeai_melee_test.cpp)
 float VR_FA_MeleeAttack (game::Ent self, float d);
 bool VR_FA_ChargeStep (game::Ent self, float d);
 void VR_FA_ChargeFrame (game::Ent g);

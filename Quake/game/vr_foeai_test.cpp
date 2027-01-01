@@ -18,8 +18,6 @@
 
 #ifdef QVR_TESTS
 
-	#include <stdio.h>
-
 namespace
 {
 namespace bi = game::bi;
@@ -48,31 +46,15 @@ constexpr float kFar = 420.0f; // units it begins from you
 constexpr float kFor = 11.0f; // s a case may take
 constexpr float kUp = 1.0f; // s it may take to be up again once you are near
 
-struct Run
-{
-	int cs;
-	glm::vec3 home;
-	float yaw;
-	float t0;
-	float clip; // its gun's, the frame before
-	float eyes; // its eyes' height on its feet
-	float lowest; // ... the lowest they came
-	float deepest; // the deepest it went down (.vr_fa_crouch_n)
-	float nearAt; // when you stepped up to it
-	float upAt; // ... and it was up
-	int downs; // times it went down
-	int shots; // shots fired on its knee
-	bool down, up; // on its knee now; up again once
-	int bad;
-	float chance, cover, evade, foeai; // the settings as they were
-	char say[240]; // (a check's words: the engine's string keeps the pointer)
-};
-Run fc;
+// The other tactics, off meanwhile: some crouch too (a lunge's wind-up).
+constexpr const char* kOthers[] =
+    {"vr_foeai_evade", "vr_foeai_cover", "vr_foeai_cover_reload", "vr_foeai_lunge", "vr_foeai_runby", "vr_foeai_leap", "vr_foeai_charge"};
+constexpr int kOther = (int)Q_COUNTOF (kOthers);
 
-void Verdict (bool ok)
+void Verdict (QG_VIEW* G, Str say, bool ok)
 {
-	qc::VR_AGT_Check (Str (PR_SetEngineString (fc.say)), ok ? 1.0f : 0.0f);
-	fc.bad += ok ? 0 : 1;
+	qc::VR_AGT_Check (say, ok ? 1.0f : 0.0f);
+	G->vr_fat_bad += ok ? 0.0f : 1.0f;
 }
 
 Ent Spawn (QG_VIEW* G, const Ent you, const Case& c)
@@ -80,8 +62,8 @@ Ent Spawn (QG_VIEW* G, const Ent you, const Case& c)
 	const Ent was = G->self;
 	const Ent g = bi::spawn ();
 	G->self = g;
-	const float a = fc.yaw * 0.0174532925f;
-	const glm::vec3 at = fc.home + glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * kFar;
+	const float a = G->vr_fat_yaw * 0.0174532925f;
+	const glm::vec3 at = G->vr_fat_home + glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * kFar;
 	bi::setorigin (g, at);
 	E (g)->angles = glm::vec3 (0.0f, bi::vectoyaw (E (you)->origin - at), 0.0f);
 	E (g)->weapon = c.wid;
@@ -110,109 +92,112 @@ void VR_FAT_Frame ()
 	E (p)->velocity = glm::vec3 (0.0f);
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (fc.cs == 0)
+		if (G->vr_fat_cs == 0.0f)
 		{
-			fc.home = E (p)->origin;
-			fc.yaw = E (p)->angles.y;
-			fc.bad = 0;
-			fc.foeai = qvr::vr_foeai.value;
-			fc.chance = qvr::vr_foeai_crouch_chance.value;
-			fc.cover = qvr::vr_foeai_cover.value;
-			fc.evade = qvr::vr_foeai_evade.value;
+			G->vr_fat_home = E (p)->origin;
+			G->vr_fat_yaw = E (p)->angles.y;
+			G->vr_fat_bad = 0.0f;
+			G->vr_fat_foeai = qvr::vr_foeai.value;
+			G->vr_fat_chance = qvr::vr_foeai_crouch_chance.value;
 			bi::tune_set (QS ("vr_foeai_crouch_chance"), QS ("1"));
-			Cvar_SetValueQuick (&qvr::vr_foeai_cover, 0.0f);
-			Cvar_SetValueQuick (&qvr::vr_foeai_evade, 0.0f);
+			static_assert (kOther <= (int)Q_COUNTOF (G->vr_fat_others));
+			for (int i = 0; i < kOther; i++)
+			{
+				G->vr_fat_others[i] = Cvar_VariableValue (kOthers[i]);
+				Cvar_SetValue (kOthers[i], 0.0f);
+			}
 		}
-		if (fc.cs >= kCases)
+		if (G->vr_fat_cs >= (float)kCases)
 		{
-			snprintf (fc.say, sizeof fc.say, "foecrouch: %d of %d cases failed", fc.bad, kCases);
-			Verdict (fc.bad == 0);
-			Cvar_SetValueQuick (&qvr::vr_foeai, fc.foeai);
-			bi::tune_set (QS ("vr_foeai_crouch_chance"), bi::ftos (fc.chance));
-			Cvar_SetValueQuick (&qvr::vr_foeai_cover, fc.cover);
-			Cvar_SetValueQuick (&qvr::vr_foeai_evade, fc.evade);
-			fc.cs = 0;
+			Verdict (G,
+			         bi::sprintf (QS ("foecrouch: %.0f of %.0f cases failed"), G->vr_fat_bad, (float)kCases),
+			         G->vr_fat_bad == 0.0f);
+			Cvar_SetValueQuick (&qvr::vr_foeai, G->vr_fat_foeai);
+			bi::tune_set (QS ("vr_foeai_crouch_chance"), bi::ftos (G->vr_fat_chance));
+			for (int i = 0; i < kOther; i++)
+			{
+				Cvar_SetValue (kOthers[i], G->vr_fat_others[i]);
+			}
+			G->vr_fat_cs = 0.0f;
 			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
 			return;
 		}
-		const Case& c = cases[fc.cs];
+		const Case& c = cases[(int)G->vr_fat_cs];
 		Cvar_SetValueQuick (&qvr::vr_foeai, c.tactics ? 1.5f : 0.0f);
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
-		bi::setorigin (p, fc.home);
+		bi::setorigin (p, G->vr_fat_home);
 		G->vr_agt_grunt = Spawn (G, p, c);
 		qc::VR_AGT_Hunt (G->vr_agt_grunt);
-		fc.t0 = G->time;
-		fc.clip = Clip (G->vr_agt_grunt);
-		fc.eyes = fc.lowest = E (G->vr_agt_grunt)->view_ofs.z;
-		fc.deepest = fc.nearAt = fc.upAt = 0.0f;
-		fc.downs = fc.shots = 0;
-		fc.down = fc.up = false;
+		G->vr_fat_t0 = G->time;
+		G->vr_fat_clip = Clip (G->vr_agt_grunt);
+		G->vr_fat_eyes = G->vr_fat_lowest = E (G->vr_agt_grunt)->view_ofs.z;
+		G->vr_fat_deepest = G->vr_fat_near_at = G->vr_fat_up_at = 0.0f;
+		G->vr_fat_downs = G->vr_fat_shots = 0.0f;
+		G->vr_fat_down = G->vr_fat_up = false;
 		G->vr_agt_step = 1.0f;
 		return;
 	}
-	const Case& c = cases[fc.cs];
+	const Case& c = cases[(int)G->vr_fat_cs];
 	const Ent g = G->vr_agt_grunt;
 	const bool alive = !g.ed ()->free && E (g)->health > 0.0f;
 	if (alive)
 	{
 		const float low = E (g)->vr_fa_crouch_n, clip = Clip (g);
-		fc.deepest = qbi::max_ (fc.deepest, low);
-		fc.lowest = qbi::min_ (fc.lowest, E (g)->view_ofs.z);
-		fc.shots += low > 0.9f && clip < fc.clip ? 1 : 0;
-		fc.clip = clip;
-		if (!fc.down && low > 0.9f)
+		G->vr_fat_deepest = qbi::max_ (G->vr_fat_deepest, low);
+		G->vr_fat_lowest = qbi::min_ (G->vr_fat_lowest, E (g)->view_ofs.z);
+		G->vr_fat_shots += low > 0.9f && clip < G->vr_fat_clip ? 1.0f : 0.0f;
+		G->vr_fat_clip = clip;
+		if (!G->vr_fat_down && low > 0.9f)
 		{
-			fc.down = true;
-			fc.downs++;
-			if (c.near && fc.nearAt == 0.0f)
+			G->vr_fat_down = true;
+			G->vr_fat_downs += 1.0f;
+			if (c.near && G->vr_fat_near_at == 0.0f)
 			{
 				glm::vec3 to = E (p)->origin - E (g)->origin;
 				to.z = 0.0f;
 				bi::setorigin (p, E (g)->origin + qbi::normalize (to) * 100.0f);
-				fc.nearAt = G->time;
+				G->vr_fat_near_at = G->time;
 			}
 		}
-		else if (fc.down && low <= 0.0f)
+		else if (G->vr_fat_down && low <= 0.0f)
 		{
-			fc.down = false;
-			fc.up = true;
-			fc.upAt = fc.upAt == 0.0f ? G->time : fc.upAt;
+			G->vr_fat_down = false;
+			G->vr_fat_up = true;
+			G->vr_fat_up_at = G->vr_fat_up_at == 0.0f ? G->time : G->vr_fat_up_at;
 		}
 	}
-	const bool seen = c.crouches && fc.up && (c.near || fc.shots > 0);
-	if (alive && !seen && G->time < fc.t0 + kFor)
+	const bool seen = c.crouches && G->vr_fat_up && (c.near || G->vr_fat_shots > 0);
+	if (alive && !seen && G->time < G->vr_fat_t0 + kFor)
 	{
 		return;
 	}
 	bool ok = alive;
 	if (c.crouches)
 	{
-		ok = ok && fc.up && fc.lowest < fc.eyes - 4.0f && E (g)->view_ofs.z > fc.eyes - 0.5f;
-		ok = ok && (c.near ? fc.upAt > 0.0f && fc.upAt - fc.nearAt <= kUp : fc.shots > 0);
+		ok = ok && G->vr_fat_up && G->vr_fat_lowest < G->vr_fat_eyes - 4.0f && E (g)->view_ofs.z > G->vr_fat_eyes - 0.5f;
+		ok = ok && (c.near ? G->vr_fat_up_at > 0.0f && G->vr_fat_up_at - G->vr_fat_near_at <= kUp : G->vr_fat_shots > 0);
 	}
 	else
 	{
-		ok = ok && fc.deepest == 0.0f;
+		ok = ok && G->vr_fat_deepest == 0.0f;
 	}
-	snprintf (fc.say,
-	          sizeof fc.say,
-	          "foecrouch: %s: down %d times (%.2f deep), %d shots from its knee, its eyes %.0f to %.0f, %s%.1f s",
-	          c.name,
-	          fc.downs,
-	          fc.deepest,
-	          fc.shots,
-	          fc.eyes,
-	          fc.lowest,
-	          c.near ? "up after " : "in ",
-	          c.near ? fc.upAt - fc.nearAt : G->time - fc.t0);
-	Verdict (ok);
+	Verdict (G,
+	         bi::sprintf (QS ("foecrouch: %s: down %.0f times (%.2f deep), %.0f shots from its knee, its eyes down to %.0f, %s %.1f s"),
+	                      Str (PR_SetEngineString (c.name)),
+	                      G->vr_fat_downs,
+	                      G->vr_fat_deepest,
+	                      G->vr_fat_shots,
+	                      G->vr_fat_lowest,
+	                      c.near ? QS ("up after") : QS ("in"),
+	                      c.near ? G->vr_fat_up_at - G->vr_fat_near_at : G->time - G->vr_fat_t0),
+	         ok);
 	if (!g.ed ()->free)
 	{
 		qc::VR_AGT_Remove (g);
 	}
 	G->vr_agt_grunt = G->world;
-	fc.cs++;
+	G->vr_fat_cs += 1.0f;
 	G->vr_agt_step = 0.0f;
 }
 
