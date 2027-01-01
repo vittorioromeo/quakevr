@@ -669,8 +669,9 @@ void beforeStep(float dt)
         }
         // Floating, it bobs: never asleep. Sunk, it may sleep once it rests on something (the pool's floor, another
         // prop): there its lift and drag only hold it still, as on land (a pool full of rocks no longer stepped every
-        // frame); not while it sinks (a slow one would fall asleep half way down).
-        const bool sleepless = wet && (floats ? !rests : !touching);
+        // frame); not while it sinks (a slow one would fall asleep half way down). A cut-off limb may lie on another
+        // part than this, its root.
+        const bool sleepless = wet && (floats ? !rests : !touching && !limbTouches(num));
         if (sleepless != s.sleepless)
         {
             b3Body_EnableSleep(s.body, !sleepless);

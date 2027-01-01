@@ -1,4 +1,4 @@
-// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | two | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
+// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | two | water | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
 //   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
@@ -11,6 +11,9 @@
 // And with two players on the server, by "vr_physbugs_bodies_test two":
 //   pressed     a falling grunt one player walks into lets him through after a quarter of a second, and only him: it
 //               still stops the other, who stands beside it (B4-08).
+// And on map vrliquidtest, by "vr_physbugs_bodies_test water":
+//   sunk_limbs  limbs cut off in a pool sink, lie still on its floor and fall asleep, whichever of their parts they lie
+//               on (D1-04).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
@@ -31,7 +34,9 @@
     #include "Zancle/Base/Strcmp.hpp"
     #include "Zancle/Base/Strncmp.hpp"
     #include "Zancle/Container/Array.hpp"
+    #include "Zancle/Math/Cos.hpp"
     #include "Zancle/Math/MinMax.hpp"
+    #include "Zancle/Math/Sin.hpp"
     #include "tunables/vr_tunables_misc_r.hpp"
     #include "vr_api_config.h"
     #include "vr_api_phys.h"
@@ -51,12 +56,14 @@ namespace
 {
 constexpr const char* bodiesTestName = "physbugs_bodies";
 
-// Which run a case belongs to: the server's own, the one with its frames drawn, the one with two players.
+// Which run a case belongs to: the server's own, the one with its frames drawn, the one with two players,
+// the one on the map with pools.
 enum class Run
 {
     Server,
     Drawn,
-    Two
+    Two,
+    Water
 };
 
 struct BodiesTest
@@ -83,7 +90,8 @@ qvr::seat::SharedWorld<BodiesTest, qvr::seat::Replication::Authoritative> bodies
 }
 
 constexpr glm::vec3 playerAt{-150.f, -250.f, 24.f};
-constexpr glm::vec3 middle{-150.f, 10.f, 25.f}; // the hall's floor, before him
+constexpr glm::vec3 poolSide{840.f, -320.f, 60.f}; // vrliquidtest's bay 8: beside its pool (water z 0..48)
+constexpr glm::vec3 middle{-150.f, 10.f, 25.f};    // the hall's floor, before him
 
 void report(bool ok, const char* what)
 {
@@ -451,6 +459,102 @@ void standBeside(int player, int num, const glm::vec2& way, bool walks)
     return true;
 }
 
+// Whether jointed limb `l` moves (any of its parts, over 3 units a second), and whether it is awake.
+[[nodiscard]] bool limbMoves(const Limb& l, bool& awake)
+{
+    bool moves = false;
+    awake      = false;
+    for (int b = 0; b < maxLimbParts; b++)
+    {
+        const b3BodyId body = b == l.root ? l.base : l.body[static_cast<za::SizeT>(b)];
+        if (B3_IS_NON_NULL(body) && b3Body_IsValid(body))
+        {
+            awake = awake || b3Body_IsAwake(body);
+            moves = moves || glm::length(world->toU(b3Body_GetLinearVelocity(body))) > 3.f;
+        }
+    }
+    return moves;
+}
+
+// The limbs in the pool thrown about: each its own way, the same each time.
+void stirLimbs()
+{
+    for (Limb& l : world->limbs)
+    {
+        const float     turn = static_cast<float>(l.num * 7);
+        const glm::vec3 up{za::cos(turn) * 1.5f, za::sin(turn) * 1.5f, 3.f}; // m/s
+        for (int b = 0; l.num > 0 && l.made && b < maxLimbParts; b++)
+        {
+            const b3BodyId body = b == l.root ? l.base : l.body[static_cast<za::SizeT>(b)];
+            if (B3_IS_NON_NULL(body) && b3Body_IsValid(body))
+            {
+                b3Body_SetAwake(body, true);
+                b3Body_SetLinearVelocity(body, b3v(up));
+            }
+        }
+    }
+}
+
+[[nodiscard]] bool sunkLimbs()
+{
+    BodiesTest& t = now();
+    constexpr const char* cuts[] = {"1", "2", "3", "4", "6", "7", "1", "3"}; // (vr_test_cut's: an arm, the other, a leg..)
+    constexpr int grunts = static_cast<int>(za::getArraySize(cuts));
+    constexpr int waves = 3, wave = 300;
+    if (t.frames <= waves * wave)
+    {
+        const int at = (t.frames - 1) % wave + 1;
+        for (int i = 0; at == 1 && i < grunts; i++)
+        {
+            (void)spawn("monster_army",
+                        glm::vec3{790.f + 75.f * static_cast<float>(i % 4), i < 4 ? -450.f : -560.f, 25.f},
+                        90.f);
+        }
+        if (at >= 60 && at < 60 + grunts * 10 && at % 10 == 0)
+        {
+            Cvar_Set("vr_test_cut", cuts[(at - 60) / 10]);
+            testOn(0, "VR_TestCut_Frame", 0.f); // (the nearest living one, killed by the cut)
+        }
+        for (RagdollBodies& r : world->ragdolls) // (only the limbs: a body that stirs would keep those on it awake)
+        {
+            if (edict_t* e = at == wave - 10 && r.num > 0 ? qvr::progs::edictAt(r.num) : nullptr)
+            {
+                ED_Free(e);
+            }
+        }
+        return false;
+    }
+    if (t.frames == waves * wave + 1)
+    {
+        stirLimbs();
+    }
+    if (t.frames < waves * wave + 72 * 27)
+    {
+        return false;
+    }
+    int limbs = 0, restless = 0, moving = 0;
+    for (const Limb& l : world->limbs)
+    {
+        bool awake = false;
+        if (l.num <= 0 || !l.made || l.stiff)
+        {
+            continue;
+        }
+        limbs++;
+        const bool moves = limbMoves(l, awake);
+        moving += moves;
+        restless += !moves && awake;
+    }
+    Con_Printf("%s: sunk_limbs: %d jointed limbs 27 s after a stir: %d moving, %d lying still but awake\n",
+               bodiesTestName,
+               limbs,
+               moving,
+               restless);
+    report(limbs >= 10, "sunk_limbs: ten limbs of two parts or more in the pool");
+    report(moving + restless == 0, "sunk_limbs: all lie asleep on its floor");
+    return true;
+}
+
 struct Case
 {
     const char* name;
@@ -461,7 +565,8 @@ constexpr Case cases[] = {{"gun_inside", gunInside},
                           {"shoulder", shoulder},
                           {"worn_tank", wornTank, Run::Drawn},
                           {"claw", claw, Run::Drawn},
-                          {"pressed", pressed, Run::Two}};
+                          {"pressed", pressed, Run::Two},
+                          {"sunk_limbs", sunkLimbs, Run::Water}};
 
 void nextCase(int kase)
 {
@@ -485,9 +590,11 @@ void bodiesTest_f()
 {
     const progs::ServerVm vm;
     edict_t*              player = world && svs.maxclients >= 1 ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
-    if (!player || ZA_STRCMP(PR_GetString(pr_global_struct->mapname), "vrtesthall") != 0)
+    const bool            water  = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "water");
+    const char*           map    = water ? "vrliquidtest" : "vrtesthall";
+    if (!player || ZA_STRCMP(PR_GetString(pr_global_struct->mapname), map) != 0)
     {
-        Con_Printf("%s: FAIL needs map vrtesthall\n", bodiesTestName);
+        Con_Printf("%s: FAIL needs map %s\n", bodiesTestName, map);
         testkit::verdict(bodiesTestName, 0, 1);
         return;
     }
@@ -497,6 +604,7 @@ void bodiesTest_f()
     t.player      = NUM_FOR_EDICT(player);
     t.run         = Cmd_Argc() < 2                     ? Run::Server
                     : !ZA_STRCMP(Cmd_Argv(1), "drawn") ? Run::Drawn
+                    : !ZA_STRCMP(Cmd_Argv(1), "water") ? Run::Water
                     : !ZA_STRCMP(Cmd_Argv(1), "two")   ? Run::Two
                                                        : Run::Server;
     int first     = 0;
@@ -508,7 +616,7 @@ void bodiesTest_f()
             t.alone = true;
         }
     }
-    store(playerAt, player->v.origin);
+    store(water ? poolSide : playerAt, player->v.origin);
     store(glm::vec3{0.f}, player->v.velocity);
     player->v.flags = static_cast<float>(static_cast<int>(player->v.flags) | FL_GODMODE | FL_NOTARGET);
     SV_LinkEdict(player, false);

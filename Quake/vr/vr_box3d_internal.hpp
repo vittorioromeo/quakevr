@@ -1836,6 +1836,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
 bool                      addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held);
 void                      syncLimbs(float dt, double now);
 void                      limbKnocked(int num, const glm::vec3& change);
+[[nodiscard]] bool        limbTouches(int num);
 void                      limbsInLiquids(float dt);
 void                      writeLimbs(double messageTime);
 // The middle of the part whose name begins with `name` on the cut-off limb nearest `from` that has one; its number, 0 none.
