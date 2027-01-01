@@ -693,3 +693,58 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
 - **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
 - **Tests**: `vr_pickup_test` 33 to 43, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
+
+## physbugs, 1: items, blades and boxes in the hands (agent/physbugs, 2027-01-01)
+
+Section 2 of `BOX3D_REVIEW_2026-12-31.md`: every bug below was seen failing in a test on `next`, and the test passes with its fix.
+
+- **Buzzes that never came**: taking a health or ammo box, gripping a gib on a blade, a gib bursting on it and a cut-off head staying on it buzz the
+  hand that does it; an item walked over buzzes both. They were sent to the item or the gib, not the player (`weapons.cpp`, `items.cpp`, `vr_skewer.cpp`).
+- **Gibs stabbed off a wall** stay on the blade when their time on the wall is over; one stabbed in flight no longer sticks to a wall from the blade.
+- **Crate boards** lie about for their full time once let go of, however long they were carried (`vr_crates.cpp`).
+- **Arcane Dimensions' hidden health boxes** no longer heal a flat-screen player who walks over them after a load. They become objects once their
+  trigger shows them (`items.cpp` MakeItemGrabbable).
+- **A box held in both hands** stays with the still hand when the other is yanked away: the box as drawn is asked, not the model's, five times
+  bigger (`vr_carry2h.cpp`).
+- **A weapon tuned in the running game** sticks and cuts by its new settings at once, attachment offsets too (`vr_axestick.cpp`).
+- Test: `physbugs_items_test.sh <tree> [buzz|wallgib|board|hidden|yank|tuned]` (`vr_physbugs_items_test` 1 to 6).
+
+## physbugs, 2: the grappling hook and climbing (agent/physbugs, 2027-01-01)
+
+- **A monster knocked down with the hook in it** gets up again, and the reel brings its lying body (`vr_grapple.cpp`).
+- **A hooked quad, pentagram or ring** falls when the hook lets go of it and floats above the floor as it was placed (`vr_grapple.cpp`).
+- **The hook's drawn rope** stands still while paused and swings at its own speed in splitscreen: one step for each moment of the game's time
+  (`vr_rope.cpp`). A holstered gun's rope comes out of it, not out of another one lying near (`vr_client.cpp`).
+- **Standing on a crate with a hand on a ledge** costs no stamina: the ground under the feet may be a prop. Hanging over the crate still tires.
+- **A push out of water onto a brush entity's bank** takes the same short push as the world's own (`vr_climb.cpp`).
+- **Mantle When (Let Go, Jump)** mantles wherever the automatic mantle does, also flush against a wall: one test for all three, the old copy is gone.
+- **A climbing hand** sounds of wood on a wooden crate and on a wooden door's edge: a prop's own material, else the texture's mark before its name
+  (`vr_physsound.cpp`). Its line in BACKLOG.md is gone. `vr_climb_debug 1` also prints the entity a hold is on.
+- Test: `physbugs_climb_test.sh <tree> [downed pickup rope holster crate bank sound when]`.
+
+## physbugs, 3: bodies and stones (agent/physbugs, 2027-01-01)
+
+- **Bodies meet**: one thrown at another no longer passes through it because of the other's held gun or a stuck blade (`vr_box3d_ragdoll.cpp`).
+- **Shoulders**: a monster killed as it lay keeps its arms on its shoulders, as one killed standing does.
+- **Falling bodies drawn evenly**: one with something worn showed 30 of 60 frames twice at 144 Hz, none now (`vr_ragdoll.cpp`).
+- **A dead shambler's claws**: hands and blades meet them wherever they are drawn, out to 123 units (`vr_modelcollide.cpp`).
+- **Two players at a falling enemy**: it gives way after 0.25 s, only to the one walking into it. Both pushing at once still add up (about half the
+  time, as before; `vr_box3d_ragbody.cpp`).
+- **Sunken limbs** fall asleep whichever part they lie on (`vr_box3d_step.cpp`, `vr_box3d_limb.cpp`).
+- **Loose stones come to rest**: a rock's hull has 14 corners, not 24 to 36. 22 of 861 tosses on e2m2, the firing range and ad_sepulcher and 7 of 213
+  on e1m3 never slept before, none now. A drawn corner is at most 0.56 units outside the hull (with 12 corners: 0.72; `vr_box3d_mesh.cpp`).
+- **Profiler**: "box3d write" is the writes alone, the rest is "box3d callbacks"; older "write" timings don't compare.
+- Test: `physbugs_bodies_test.sh <tree>` (`vr_physbugs_bodies_test`), a case for each.
+
+## physbugs, 4: limb models, the knight's frames, tools (agent/physbugs, 2027-01-01)
+
+- **Cut limbs** get the skin edge fill (no dark slivers, `vr_skinedge.cpp`), and one cut at both ends a bloody cap over each cut (`vr_limbmodel.cpp`).
+- **The knight's walk, sword blow and two deaths, and Shub's death**, no longer play one frame early: their models name a frame twice, and 54 of
+  the knight's 97 rows and 8 of Shub's 66 were one too low. When his sword hurts is unchanged, so his chop is seen 0.1 s earlier against it, as in id's
+  game. What follows his numbers moved too: the armed knights' feet and stoop, AD's two armed knights' models and ragdolls.
+- **Shub's tables for AD and the third mission pack keep 58 to 65**: those mods' own progs show these. Copper's are the same; its progs weren't at hand.
+- **In a release**, Clean Slate, the Ragdoll Tool's respawn and the Death Studio's Play clear living monsters; the studio's Limb Cut, which needs the
+  tests, isn't shown there. The Ragdoll Tool no longer lists "Two-Hand Throw (Judo)", which did nothing.
+- **Tests**: `monster_frames_check.py` holds every `orig_mon_*.cpp` table against an owned id1's models and progs; `physbugs_tools_test.sh`; the verdict
+  check sees each `vr_box3d_*` test; `vr_crush_test` uses limp grunts and passes each time; the directional parry (`vr_agrunt_test 78`) reads the
+  knight's chop at 0.65 s, the same two pictures as before.
