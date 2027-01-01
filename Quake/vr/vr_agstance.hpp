@@ -84,6 +84,9 @@ constexpr float chestOver = 0.55f; // where its weapon is held against its chest
 // Shares of the hips' height over the soles; degrees.
 constexpr float lungeDrop    = 0.27f; // the pelvis down in a lunge
 constexpr float lungeForward = 0.22f; // ... and forward
+constexpr float lungeRise    = 0.1f;  // ... up first, half way into it: it springs
+constexpr float leapTwist = 1.8f; // degrees its chest winds up (arched back) and comes round (bent) in a leap, a degree
+constexpr float leapTwistMax = 28.f;
 constexpr float swayLean     = 12.f;  // degrees the whole body tips at a full lean, about the floor
 constexpr float chestLean    = 20.f;  // ... and its chest further, about its waist
 constexpr float swayPitch    = 0.3f;  // the pitch's share about the floor (the rest at the waist)
@@ -113,9 +116,22 @@ constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
     return about(tip(s.pitch * swayPitch, s.lean * swayLean), glm::vec3{0.f, 0.f, b.sole});
 }
 
+// (in a leap it winds up to its weapon's side as it arches back, and comes round as it bends; not in a roll)
 [[nodiscard]] inline glm::quat chestTurn(const Stance& s)
 {
-    return tip(s.pitch * (1.f - swayPitch), s.lean * chestLean);
+    const glm::quat bent = tip(s.pitch * (1.f - swayPitch), s.lean * chestLean);
+    if (s.tuck <= 0.f || s.roll > 0.f)
+    {
+        return bent;
+    }
+    const float wound = za::clamp(s.pitch * leapTwist, -leapTwistMax, leapTwistMax) * s.tuck;
+    return bent * glm::angleAxis(wound * degToRad, glm::vec3{0.f, 0.f, 1.f});
+}
+
+// How far a lunge `l` deep has its pelvis down (of the hips' height).
+[[nodiscard]] constexpr float lungeDown(float l)
+{
+    return lungeDrop * l - lungeRise * 4.f * l * (1.f - l);
 }
 
 // The roll's turn: the body turned the way it goes while it is down, then once over, its middle kept low.
@@ -155,7 +171,7 @@ constexpr float rollMiddle   = 0.3f;  // ... its middle this far over its pelvis
 {
     const glm::vec3      down{(0.1f * s.crouch + lungeForward * s.lunge) * b.hips,
                               0.f,
-                              -(crouchDrop * s.crouch + lungeDrop * b.hips * s.lunge)};
+                              -(crouchDrop * s.crouch + lungeDown(s.lunge) * b.hips)};
     const rigpose::Rigid sway   = swayOf(s, b);
     const glm::vec3      waist  = rigpose::apply(sway, b.waist + down);
     const glm::vec3      held   = waist + chestTurn(s) * (p - b.waist);

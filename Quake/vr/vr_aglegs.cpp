@@ -77,6 +77,7 @@ constexpr float kneelToes     = 0.55f; // its ankle this share of its foot's len
 constexpr float stepLift      = 0.1f;  // a foot lifted this much (of the hips' height) as it steps
 constexpr float toeOver       = 0.3f;  // units: the kneeling foot's toes over the floor
 constexpr float onUp          = 0.12f; // the legs fully on by this take weight
+constexpr float onUpMoving    = 0.45f; // ... by this much of a lunge or a leap: out of its run's own legs, no snap
 constexpr float onOut         = 0.2f;  // seconds: back to the frame's legs when no take comes (a death, a stale pose)
 constexpr float reachMost     = 60.f;  // degrees: the pelvis bent at most this much further for the hand's reach
 constexpr float reachShare    = 0.95f; // ... until its shoulder is within this share of its arm of the handle
@@ -104,6 +105,8 @@ struct Ent
     bool            stance{false};       // a stance's legs, not a take's
     bool            planted{false}; // the planted foot down where it stays (its drift measured from plantAt, world)
     glm::vec3       plantAt{0.f};
+    float           air{0.f};      // seconds its legs are drawn up in a leap
+    bool            rolled{false}; // ... drawn up for a roll
 };
 
 struct Stats
@@ -384,7 +387,8 @@ void layLeg(const LegRest& L, Ent& st, int s, const glm::vec3& H, glm::vec3 A, c
 }
 
 // A stance's legs (agstance::Stance): its right knee down (the gun's side) and its left foot ahead in a crouch; its
-// left foot far ahead and its right leg stretched behind in a lunge; both drawn up in a leap or a roll.
+// left foot far ahead and its right leg stretched behind in a lunge; both drawn up in a roll; in a leap too, the left
+// one leading, the right one behind, with a small kick.
 constexpr glm::vec3 crouchTurn{16.f, 6.f, -3.f}; // the pelvis in a crouch: yaw, pitch, roll (degrees)
 constexpr glm::vec3 lungeTurn{14.f, 14.f, 0.f};
 constexpr float     lungeFront  = 0.82f; // the front foot ahead of its hip (of the hips' height)
@@ -393,6 +397,17 @@ constexpr float     lungeHeel   = 42.f;  // degrees the rear foot stands on its 
 constexpr float     tuckForward = 0.2f;  // a drawn-up ankle ahead of its hip
 constexpr float     tuckUnder   = 0.34f; // ... and under it
 constexpr float     tuckToes    = 25.f;  // degrees its foot hangs
+constexpr float     lungeLift   = 0.22f; // the front foot over the floor half way into a lunge
+struct LeapLeg
+{
+    float forward; // the ankle ahead of its hip (of the hips' height)
+    float under;
+    float toes;  // degrees
+    float kicks; // forward and back by this much
+    float knee;  // the knee's pole ahead of the hip
+};
+constexpr LeapLeg leapLegs[2]{{-0.34f, 0.6f, 62.f, -0.2f, 0.55f}, {0.34f, 0.52f, 8.f, 0.2f, 1.f}};
+constexpr float   leapKick = 0.34f; // seconds a kick there and back takes
 
 void poseStance(const Model&            m,
                 Ent&                    st,
@@ -412,13 +427,14 @@ void poseStance(const Model&            m,
     const float     drop   = st.kind == agpose::ogre ? za::max(deep, toKnee) : deep;
     const glm::vec3 crouchOff{pelvisForward * hh, 0.f, -drop};
     const glm::vec3 lungeOff{agstance::lungeForward * hh, 0.f, -agstance::lungeDrop * hh};
+    const glm::vec3 spring{0.f, 0.f, (agstance::lungeDrop * share[1] - agstance::lungeDown(share[1])) * hh};
     const auto      pelvisAt = [&](const glm::vec3& o, const glm::vec3& t)
     {
         const glm::quat q = turnQuat(t);
         return rigpose::Rigid{q, m.P0 + o - q * m.P0};
     };
-    st.pelvis    = pelvisAt(crouchOff * share[0] + lungeOff * share[1], crouchTurn * share[0] + lungeTurn * share[1]);
-    st.reachBend = 0.f;
+    st.pelvis = pelvisAt(crouchOff * share[0] + lungeOff * share[1] + spring, crouchTurn * share[0] + lungeTurn * share[1]);
+    st.reachBend                 = 0.f;
     const rigpose::Rigid hipsNow = compose(agstance::swayOf(s, b), st.pelvis);
     for (int i = 0; i < 2; i++)
     {
@@ -452,15 +468,20 @@ void poseStance(const Model&            m,
             const float     sp = geom::smoothstep(0.f, 0.8f, share[1], 1e-4f);
             A += (to - L.A) * sp;
             pole += (glm::vec3{H1.x + ahead * 0.5f + hh, H1.y, H1.z - 0.4f * hh} - pole0) * sp;
-            lift += i == 1 ? za::sin(pi * sp) : 0.f;
+            A.z += i == 1 ? lungeLift * hh * za::sin(pi * sp) : 0.f;
             phi += heel * sp;
         }
         if (share[2] > 0.f)
         {
-            const glm::vec3 to = H + glm::vec3{tuckForward * hh, 0.f, -tuckUnder * hh};
+            const LeapLeg&  leap    = leapLegs[i];
+            const float     kick    = st.rolled ? 0.f : za::sin(2.f * pi * st.air / leapKick) * leap.kicks;
+            const float     forward = st.rolled ? tuckForward : leap.forward + kick;
+            const float     under   = st.rolled ? tuckUnder : leap.under - za::abs(kick) * 0.3f;
+            const glm::vec3 to      = H + glm::vec3{forward * hh, 0.f, -under * hh};
             A += (to - L.A) * share[2];
-            pole += (H + glm::vec3{hh, (i == 0 ? -0.15f : 0.15f) * hh, 0.1f * hh} - pole0) * share[2];
-            phi += tuckToes * d2r * share[2];
+            pole += (H + glm::vec3{(st.rolled ? 1.f : leap.knee) * hh, (i == 0 ? -0.15f : 0.15f) * hh, 0.1f * hh} - pole0) *
+                    share[2];
+            phi += (st.rolled ? tuckToes : leap.toes) * d2r * share[2];
         }
         A.z += stepLift * hh * za::min(lift, 1.f);
         layLeg(L, st, i, H, A, pole, phi);
@@ -650,7 +671,10 @@ bool solve(const entity_t*         e,
         st->kind = kind;
     }
     st->tumble         = rigpose::Rigid{};
-    const float target = want ? geom::smoothstep(0.f, onUp, st->w, 1e-4f) : 0.f;
+    st->rolled         = stance.roll > 0.f || (st->rolled && stance.tuck > 0.002f);
+    st->air            = stance.tuck > 0.002f ? st->air + dt : 0.f;
+    const bool  moving = !taking && !st->rolled && za::max(stance.lunge, stance.tuck) > stance.crouch;
+    const float target = want ? geom::smoothstep(0.f, moving ? onUpMoving : onUp, st->w, 1e-4f) : 0.f;
     st->on             = za::max(target, st->on - dt / onOut);
     if (st->on <= 0.f)
     {

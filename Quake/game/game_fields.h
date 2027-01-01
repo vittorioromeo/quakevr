@@ -3572,5 +3572,14 @@ struct qfields
 	float vr_fb_asidefor; // 4638: ... for this try
 	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
 	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
+	// foe tactics, blades: round you (vr_foeai_melee.cpp)
+	float vr_fm_seat; // 4641: the side of you it goes to (the world's yaw, from you to it)
+	float vr_fm_seat_next; // 4642: ... when it next looks who else comes, and shares the sides out
+	float vr_fm_seats; // 4643: ... how many they are, itself too
+	float vr_fm_late; // 4644: ... how far the last of them is off its own (degrees)
+	float vr_fm_round_at; // 4645: ... since when it is on its way round; 0 it is not
+	float vr_fm_round_last; // 4646: ... its last step of it
+	float vr_fm_side; // 4647: its strike in passing: 1 on its weapon's side, -1 on the other, backhand
+	float vr_fm_gone; // 4648: when its lunge or its leap went off
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

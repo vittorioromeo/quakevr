@@ -2,7 +2,9 @@
 //   foemelee: a grunt with a sword, one with an axe and a knight, each told to lunge, to strike in passing and to leap: it
 //   does, its blow reaches you standing still while it is at it, it ends on the floor (past you, for the strike in passing;
 //   in the air between, for the leap). A lunge reaches you walking backwards, misses you out of its line, stops at a parry.
-//   One that weaves goes to both sides and arrives. An ogre does none of it.
+//   One that weaves goes to both sides and arrives. An ogre does none of it. A lunge goes no further than it may, you
+//   running from it or not, and never in its held stride. A strike in passing, forehand and backhand, reaches you a small
+//   step aside of it and misses you a real one aside. Three from in front are round you as the first of them strikes.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
@@ -37,6 +39,9 @@ enum class You : unsigned char
 	parry,
 	watch, // it weaves
 	ogre,
+	flee, // running backwards, from as it winds up
+	tiny, // a small step aside as it steers no more
+	three, // three of them, from in front
 };
 
 struct Case
@@ -47,6 +52,7 @@ struct Case
 	float wid;
 	float from; // units away it begins
 	You you;
+	float backhand {0.0f}; // how often it passes you on its other side
 };
 
 constexpr Case kCases[] = {
@@ -62,12 +68,28 @@ constexpr Case kCases[] = {
     {"lunge, you walking backwards", foeai::lunge, 0.0f, WID_SWORD, 150.0f, You::back},
     {"lunge, you out of its line", foeai::lunge, 0.0f, WID_SWORD, 200.0f, You::aside},
     {"lunge, parried", foeai::lunge, 0.0f, WID_SWORD, 200.0f, You::parry},
+    {"lunge, you running from it", foeai::lunge, 0.0f, WID_SWORD, 200.0f, You::flee},
+    {"in passing, a small step aside", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::tiny},
+    {"in passing, a real step aside", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::aside},
+    {"backhand, a grunt's sword", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::stand, 1.0f},
+    {"backhand, a knight", foeai::runBy, 2.0f, WID_SWORD, 380.0f, You::stand, 1.0f},
+    {"backhand, a small step aside", foeai::runBy, 0.0f, WID_AXE, 380.0f, You::tiny, 1.0f},
+    {"backhand, a real step aside", foeai::runBy, 0.0f, WID_AXE, 380.0f, You::aside, 1.0f},
+    {"three from 420 units", foeai::none, 2.0f, WID_SWORD, 420.0f, You::three},
+    {"three from 520 units", foeai::none, 2.0f, WID_SWORD, 520.0f, You::three},
+    {"three from 620 units", foeai::none, 0.0f, WID_SWORD, 620.0f, You::three},
     {"weave", foeai::none, 0.0f, WID_SWORD, 560.0f, You::watch},
     {"an ogre with a sword", foeai::none, armed::ogre, WID_SWORD, 380.0f, You::ogre},
 };
 constexpr int kCount = (int)Q_COUNTOF (kCases);
 constexpr float kCaseTime = 8.0f; // s a case may take
-constexpr float kBackSpeed = 200.0f;
+constexpr float kBackSpeed = 100.0f;
+constexpr float kFleeSpeed = 320.0f;
+constexpr float kFleeFor = 1.0f; // s
+constexpr float kTiny = 18.0f; // units aside
+constexpr float kReal = 80.0f;
+constexpr float kOpen = 120.0f; // degrees between the outermost two of three, seen from you
+constexpr int kThrees = 3; // ... such cases; most of them
 constexpr float kBackFrom = 250.0f; // units ahead of where you stand you begin to walk back
 
 // The settings it needs, with their values for it.
@@ -108,6 +130,8 @@ void KeepSettings ()
 	                               qvr::vr_foeai_runby_chance.value,
 	                               qvr::vr_foeai_leap_chance.value);
 	Chances (1.0f, 1.0f, 1.0f);
+	G->vr_fmt_back = qvr::vr_foeai_runby_backhand.value;
+	G->vr_fmt_open = 0.0f;
 	for (int i = 0; i < kKept; i++)
 	{
 		G->vr_fmt_keep[i] = Cvar_VariableValue (kSettings[i].name);
@@ -119,6 +143,7 @@ void PutBackSettings ()
 {
 	QCPP_VM ();
 	Chances (G->vr_fmt_chances.x, G->vr_fmt_chances.y, G->vr_fmt_chances.z);
+	bi::tune_set (QS ("vr_foeai_runby_backhand"), bi::sprintf (QS ("%g"), G->vr_fmt_back));
 	for (int i = 0; i < kKept; i++)
 	{
 		Cvar_SetValue (kSettings[i].name, G->vr_fmt_keep[i]);
@@ -139,13 +164,58 @@ void Say (Str what, bool ok)
 	G->vr_fmt_bad += ok ? 0.0f : 1.0f;
 }
 
+glm::vec3 Left ()
+{
+	return glm::vec3 (-Ahead ().y, Ahead ().x, 0.0f);
+}
+
+Ent Spawned (float kind, float wid, glm::vec3 at)
+{
+	QCPP_VM ();
+	const Ent g = bi::spawn ();
+	{
+		const game::SelfScope scope (g);
+		bi::setorigin (g, at);
+		g.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (-Ahead ()), 0.0f));
+		g.set (&qfields::weapon, wid);
+		qc::VR_AM_Spawn (kind);
+	}
+	qc::VR_AGT_Hunt (g);
+	return g;
+}
+
+// It strikes, or has begun to.
+bool AtIt (Ent g)
+{
+	const int act = (int)g->vr_fa_act;
+	return act == foeai::lunge || act == foeai::runBy || act == foeai::leap || g->vr_ag_act == qk::VR_AGP_SWING;
+}
+
+// The widest angle between two of the three, seen from you (degrees).
+float Open (Ent p)
+{
+	QCPP_VM ();
+	const Ent all[] = {G->vr_agt_grunt, G->vr_fmt_mate[0], G->vr_fmt_mate[1]};
+	float most = 0.0f;
+	for (const Ent& a : all)
+	{
+		for (const Ent& b : all)
+		{
+			const float off = bi::anglemod (bi::vectoyaw (a->origin - p->origin) - bi::vectoyaw (b->origin - p->origin));
+			most = qbi::max_ (most, qbi::min_ (off, 360.0f - off));
+		}
+	}
+	return most;
+}
+
 void Begin (const Case& c)
 {
 	QCPP_VM ();
 	const Ent p = G->vr_agt_player;
 	qc::VR_AGT_ClearWeapons ();
 	qc::VR_AGPT_EmptyHand (p);
-	const bool any = c.you == You::ogre;
+	const bool any = c.you == You::ogre || c.you == You::three;
+	bi::tune_set (QS ("vr_foeai_runby_backhand"), bi::sprintf (QS ("%g"), c.backhand));
 	Set ("vr_foeai_lunge", any || c.act == foeai::lunge ? "1" : "0");
 	Set ("vr_foeai_runby", any || c.act == foeai::runBy ? "1" : "0");
 	Set ("vr_foeai_leap", any || c.act == foeai::leap ? "1" : "0");
@@ -153,16 +223,13 @@ void Begin (const Case& c)
 	const glm::vec3 you = G->vr_fmt_home + Ahead () * (c.you == You::back ? kBackFrom : 0.0f);
 	bi::setorigin (p, you);
 	p.set (&qfields::vr_fm_struck, 0.0f);
-	const Ent g = bi::spawn ();
+	G->vr_agt_grunt = Spawned (c.kind, c.wid, you + Ahead () * c.from);
+	if (c.you == You::three)
 	{
-		const game::SelfScope scope (g);
-		bi::setorigin (g, you + Ahead () * c.from);
-		g.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (-Ahead ()), 0.0f));
-		g.set (&qfields::weapon, c.wid);
-		qc::VR_AM_Spawn (c.kind);
+		G->vr_fmt_mate[0] = Spawned (0.0f, WID_SWORD, you + Ahead () * (c.from + 40.0f) + Left () * 110.0f);
+		G->vr_fmt_mate[1] = Spawned (0.0f, WID_AXE, you + Ahead () * (c.from + 40.0f) - Left () * 110.0f);
 	}
-	G->vr_agt_grunt = g;
-	qc::VR_AGT_Hunt (g);
+	G->vr_fmt_aside = G->vr_fmt_gone = G->vr_fmt_held = G->vr_fmt_took = 0.0f;
 	G->vr_fmt_t0 = G->time;
 	G->vr_fmt_begun = G->vr_fmt_put = false;
 	G->vr_fmt_top = G->vr_fmt_left = G->vr_fmt_right = G->vr_fmt_d0 = 0.0f;
@@ -181,14 +248,34 @@ void Move (const Case& c, Ent p)
 		at = at + Ahead () * (kBackFrom - gone);
 		goes = Ahead () * (gone < kBackFrom + 60.0f ? -kBackSpeed : 0.0f);
 	}
-	else if (c.you == You::aside && G->vr_fmt_put)
+	else if (c.you == You::flee && G->vr_fmt_begun)
 	{
-		at = at + glm::vec3 (-Ahead ().y, Ahead ().x, 0.0f) * 90.0f;
+		const float ran = G->time - G->vr_fmt_begun_at;
+		at = at - Ahead () * (qbi::min_ (kFleeFor, ran) * kFleeSpeed);
+		goes = Ahead () * (ran < kFleeFor ? -kFleeSpeed : 0.0f);
 	}
+	at = at + Left () * G->vr_fmt_aside;
 	at.z = p->origin.z;
 	bi::setorigin (p, at);
 	p.set (&qfields::velocity, goes);
 	p.set (&qfields::health, 100.0f);
+}
+
+// It has just gone off, or steers no more: what you do about it.
+void Goes (const Case& c, Ent g, float side)
+{
+	QCPP_VM ();
+	G->vr_fmt_put = true;
+	G->vr_fmt_put_at = G->time;
+	G->vr_fmt_go = g->origin;
+	if (c.you == You::parry)
+	{
+		qc::VR_Parry_InterruptFor (g, G->vr_agt_player, 1.0f);
+	}
+	else if (c.you == You::aside || c.you == You::tiny)
+	{
+		G->vr_fmt_aside = (c.you == You::tiny ? kTiny : kReal) * (side > 0.0f ? -1.0f : 1.0f); // (away from it)
+	}
 }
 } // namespace
 
@@ -248,6 +335,20 @@ void VR_AGFoeMelee_Frame ()
 		                   G->vr_fmt_left,
 		                   G->vr_fmt_right);
 	}
+	else if (c.you == You::three)
+	{
+		const bool strikes = alive && (AtIt (g) || AtIt (G->vr_fmt_mate[0]) || AtIt (G->vr_fmt_mate[1]));
+		const float open = alive ? Open (p) : 0.0f;
+		over = over || strikes;
+		G->vr_fmt_open += strikes && open >= kOpen ? 1.0f : 0.0f;
+		// (most of them: the last one tells)
+		const bool last = kCases[(int)G->vr_fmt_cs + 1].you != You::three;
+		ok = strikes && (!last || G->vr_fmt_open * 2.0f > (float)kThrees);
+		say = bi::sprintf (QS ("foemelee: %s: the first strikes after %.1f s, the outermost two %.0f degrees apart round you"),
+		                   Str (PR_SetEngineString (c.name)),
+		                   after,
+		                   open);
+	}
 	else if (c.you == You::ogre)
 	{
 		G->vr_fmt_begun = G->vr_fmt_begun || act == foeai::lunge || act == foeai::runBy || act == foeai::leap;
@@ -262,6 +363,7 @@ void VR_AGFoeMelee_Frame ()
 		if (!G->vr_fmt_begun && alive && act == c.act)
 		{
 			G->vr_fmt_begun = true;
+			G->vr_fmt_begun_at = G->time;
 			G->vr_fmt_d0 = ahead;
 			G->vr_fmt_dmg0 = G->vr_ag_player_dmg;
 			G->vr_fmt_z0 = g->origin.z;
@@ -272,19 +374,25 @@ void VR_AGFoeMelee_Frame ()
 			G->vr_fmt_hits = G->vr_ag_player_dmg > G->vr_fmt_dmg0 ? 1 : G->vr_fmt_hits;
 			if (!G->vr_fmt_put && act == c.act && g->vr_fm_phase == 1.0f)
 			{
-				G->vr_fmt_put = true; // (it has just gone off)
-				G->vr_fmt_put_at = G->time;
-				if (c.you == You::parry)
-				{
-					qc::VR_Parry_InterruptFor (g, p, 1.0f);
-				}
+				Goes (c, g, side);
+			}
+			if (G->vr_fmt_put && act == foeai::lunge && g->vr_fa_speed > 0.0f)
+			{
+				// (how far, how long, and how much of it in its stride already)
+				const float gone = qbi::vlen (g->origin - G->vr_fmt_go);
+				G->vr_fmt_held += g->vr_fa_lunge_n > 0.95f ? gone - G->vr_fmt_gone : 0.0f;
+				G->vr_fmt_gone = gone;
+				G->vr_fmt_took = G->time - G->vr_fmt_put_at;
 			}
 			over = over || act != c.act;
 		}
 		const bool floor = alive && ((int)g->flags & (int)qk::FL_ONGROUND) != 0;
 		const bool hit = G->vr_fmt_hits != 0;
 		const bool quick = G->vr_fmt_put && G->time - G->vr_fmt_put_at < 0.2f;
-		ok = G->vr_fmt_begun && act != c.act && floor && hit == (c.you == You::stand || c.you == You::back) &&
+		const bool reaches = c.you == You::stand || c.you == You::back || c.you == You::tiny;
+		const bool bounded = c.act != foeai::lunge || (G->vr_fmt_gone <= qvr::vr_foeai_lunge_far.value + 8.0f &&
+		                                               G->vr_fmt_took < 0.5f && G->vr_fmt_held < 20.0f);
+		ok = G->vr_fmt_begun && act != c.act && floor && (hit == reaches || c.you == You::flee) && bounded &&
 		     (c.act != foeai::runBy || ahead < -40.0f) && (c.act != foeai::leap || G->vr_fmt_top > 20.0f) &&
 		     (c.you != You::parry || quick);
 		say = bi::sprintf (QS ("foemelee: %s: %s from %.0f units, %s, ends %.0f ahead of you%s, %.0f the highest"),
@@ -295,6 +403,14 @@ void VR_AGFoeMelee_Frame ()
 		                   ahead,
 		                   floor ? QS ("") : QS (" IN THE AIR"),
 		                   G->vr_fmt_top);
+		if (c.act == foeai::lunge)
+		{
+			say = bi::sprintf (QS ("%s, %.0f units in %.2f s, %.0f of them in its stride"),
+			                   say,
+			                   G->vr_fmt_gone,
+			                   G->vr_fmt_took,
+			                   G->vr_fmt_held);
+		}
 	}
 	if (!over)
 	{
@@ -304,6 +420,13 @@ void VR_AGFoeMelee_Frame ()
 	if (!g.ed ()->free)
 	{
 		qc::VR_AGT_Remove (g);
+	}
+	for (Ent& mate : G->vr_fmt_mate)
+	{
+		if (c.you == You::three && !mate.ed ()->free)
+		{
+			qc::VR_AGT_Remove (mate);
+		}
 	}
 	G->vr_agt_grunt = G->world;
 	G->vr_fmt_cs += 1.0f;
