@@ -1128,19 +1128,48 @@ constexpr float bodyDragSpeed = 0.4f; // m/s
 
 void noteBodySlide(int num, const Slot& s, float dt)
 {
-    float      bestSlip = 0.f, bestPress = 0.f, bestMass = 0.f, massSum = 0.f;
-    glm::vec3  at       = s.origin, momentum{0.f};
-    const auto consider = [&](b3BodyId body)
+    const auto eachAwake = [&](const auto& visit)
     {
-        float slip = 0.f, press = 0.f;
-        if (B3_IS_NULL(body) || !b3Body_IsValid(body) || !b3Body_IsAwake(body))
+        const auto part = [&](b3BodyId body)
         {
+            if (B3_IS_NON_NULL(body) && b3Body_IsValid(body) && b3Body_IsAwake(body))
+            {
+                visit(body);
+            }
+        };
+        if (s.ragdoll < 0)
+        {
+            part(s.body);
             return;
         }
+        const RagdollBodies& r = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
+        for (int b = 0; b < r.count; b++)
+        {
+            if (!partCut(r, b))
+            {
+                part(r.body[static_cast<za::SizeT>(b)]);
+            }
+        }
+    };
+    // The whole body's speed first: reading every part's contacts is the dear half, and a body that lies has them all.
+    float     massSum = 0.f;
+    glm::vec3 momentum{0.f};
+    eachAwake([&](b3BodyId body)
+    {
         const float     m = b3Body_GetMass(body);
         const glm::vec3 v = glmv(b3Body_GetLinearVelocity(body));
         momentum += glm::vec3{v.x, v.y, 0.f} * m;
         massSum += m;
+    });
+    if (!(massSum > 0.f && glm::length(momentum) >= bodyDragSpeed * massSum))
+    {
+        return;
+    }
+    float     bestSlip = 0.f, bestPress = 0.f, bestMass = 0.f;
+    glm::vec3 at = s.origin;
+    eachAwake([&](b3BodyId body)
+    {
+        float slip = 0.f, press = 0.f;
         if (!bodySlide(body, dt, catCorpse, slip, press))
         {
             return;
@@ -1152,23 +1181,8 @@ void noteBodySlide(int num, const Slot& s, float dt)
             bestMass  = b3Body_GetMass(body);
             at        = world->toU(b3Body_GetPosition(body));
         }
-    };
-    if (s.ragdoll >= 0)
-    {
-        const RagdollBodies& r = world->ragdolls[static_cast<za::SizeT>(s.ragdoll)];
-        for (int b = 0; b < r.count; b++)
-        {
-            if (!partCut(r, b))
-            {
-                consider(r.body[static_cast<za::SizeT>(b)]);
-            }
-        }
-    }
-    else
-    {
-        consider(s.body);
-    }
-    if (bestSlip > 0.f && massSum > 0.f && glm::length(momentum) >= bodyDragSpeed * massSum)
+    });
+    if (bestSlip > 0.f)
     {
         physsound::slide(num, physsound::Material::Flesh, bestMass, bestSlip, bestPress, at, true);
     }
@@ -1254,51 +1268,45 @@ void noteFallSpeeds(float dt)
         {
             continue;
         }
-        float  mass = 0.f, down = 0.f;
+        float  mass     = 0.f;
         b3Vec3 momentum = b3Vec3_zero;
         for (int b = 0; b < r.count; b++)
-        {
-            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
-            if (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose || B3_IS_NULL(body) || !b3Body_IsValid(body))
-            {
-                continue;
-            }
-            const float m = b3Body_GetMass(body);
-            mass += m;
-            down -= b3Body_GetLinearVelocity(body).z * m;
-            momentum = b3MulAdd(momentum, m, b3Body_GetLinearVelocity(body));
-        }
-        r.bodyMass  = mass;
-        r.bodySpeed = mass > 0.f ? b3Length(momentum) / mass : 0.f;
-        // A part far faster than anything throws one (unstableSpeed): the ragdoll shaking itself apart (a judo-thrown
-        // mummy's tucked flesh, welded in its chest, whirling: ragdoll::derive's looseSpeck). Said once a ragdoll,
-        // nothing changed (its landings still count; the cause is to be found).
-        for (int b = 0; b < r.count && !r.warnedUnstable; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
             if (partCut(r, b) || B3_IS_NULL(body) || !b3Body_IsValid(body))
             {
                 continue;
             }
-            const float speed = b3Length(b3Body_GetLinearVelocity(body)) * world->m2u;
-            if (speed < unstableSpeed)
+            const b3Vec3 v = b3Body_GetLinearVelocity(body);
+            const float  m = b3Body_GetMass(body);
+            // A part far faster than anything throws one (unstableSpeed): the ragdoll shaking itself apart (a
+            // judo-thrown mummy's tucked flesh, welded in its chest, whirling: ragdoll::derive's looseSpeck). Said once
+            // a ragdoll, nothing changed (its landings still count; the cause is to be found). A loose weapon's too.
+            if (const float speed = b3Length(v) * world->m2u; !(speed < unstableSpeed) && !r.warnedUnstable)
+            {
+                r.warnedUnstable  = true;
+                const char* say   = "ragdoll: %d %s's %s at %.0f u/s (spin %.0f rad/s, %.2f kg): unstable?\n";
+                const float spin  = b3Length(b3Body_GetAngularVelocity(body));
+                const char* klass = PR_GetString(EDICT_NUM(r.num)->v.classname);
+                if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
+                {
+                    Con_Printf(say, r.num, klass, r.rig->bones[b].name, speed, spin, m);
+                }
+                else
+                {
+                    Con_DPrintf(say, r.num, klass, r.rig->bones[b].name, speed, spin, m);
+                }
+            }
+            if (r.rig->bones[b].joint == ragdoll::Joint::Loose)
             {
                 continue;
             }
-            r.warnedUnstable  = true;
-            const char* say   = "ragdoll: %d %s's %s at %.0f u/s (spin %.0f rad/s, %.2f kg): unstable?\n";
-            const float spin  = b3Length(b3Body_GetAngularVelocity(body));
-            const char* klass = PR_GetString(EDICT_NUM(r.num)->v.classname);
-            if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
-            {
-                Con_Printf(say, r.num, klass, r.rig->bones[b].name, speed, spin, b3Body_GetMass(body));
-            }
-            else
-            {
-                Con_DPrintf(say, r.num, klass, r.rig->bones[b].name, speed, spin, b3Body_GetMass(body));
-            }
+            mass += m;
+            momentum = b3MulAdd(momentum, m, v);
         }
-        r.fallDown = mass > 0.f ? za::max(down / mass + gravity, 0.f) : 0.f;
+        r.bodyMass  = mass;
+        r.bodySpeed = mass > 0.f ? b3Length(momentum) / mass : 0.f;
+        r.fallDown  = mass > 0.f ? za::max(-momentum.z / mass + gravity, 0.f) : 0.f;
     }
 }
 
@@ -1899,7 +1907,7 @@ void callBodyHits(float dt)
     int                              count = 0;
     const int mark  = Temp_Mark(); // (the temporary stack: zone.h; one query's finds, each edict once)
     const int space = qcvm->num_edicts;
-    edict_t** list  = static_cast<edict_t**>(Temp_Alloc(static_cast<za::SizeT>(space) * sizeof(edict_t*)));
+    edict_t** list  = nullptr; // (made for the first body fast enough)
     for (RagdollBodies& r : world->ragdolls)
     {
         // Its meetings (vr_ragknock): those it did not meet last frame are over; the rest wait to be met again.
@@ -1929,11 +1937,11 @@ void callBodyHits(float dt)
         {
             continue;
         }
-        float                                     mass     = 0.f;
-        b3Vec3                                    momentum = b3Vec3_zero;
-        glm::vec3                                 lo{1e9f}, hi{-1e9f};
-        za::Array<BodyHitPart, ragdoll::maxBones> parts{};
-        int                                       partCount = 0;
+        // Its middle's speed first: most bodies go too slowly to strike, and their parts' boxes are the dear half.
+        float                             mass     = 0.f;
+        b3Vec3                            momentum = b3Vec3_zero;
+        za::Array<int, ragdoll::maxBones> bones;
+        int                               partCount = 0;
         for (int b = 0; b < r.count; b++)
         {
             const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
@@ -1941,19 +1949,11 @@ void callBodyHits(float dt)
             {
                 continue;
             }
-            const float m = b3Body_GetMass(body);
+            const float  m = b3Body_GetMass(body);
+            const b3Vec3 v = b3Body_GetLinearVelocity(body);
             mass += m;
-            const b3Vec3 v    = b3Body_GetLinearVelocity(body);
-            momentum          = b3MulAdd(momentum, m, v);
-            const b3AABB box  = b3Body_ComputeAABB(body);
-            BodyHitPart& part = parts[static_cast<za::SizeT>(partCount++)];
-            part.mass         = m;
-            part.vel          = world->toU(v);
-            part.lo           = world->toU(box.lowerBound);
-            part.hi           = world->toU(box.upperBound);
-            part.trunk = r.rig->bones[b].joint == ragdoll::Joint::Root || r.rig->bones[b].role == modelmeta::BoneRole::Chest;
-            lo = glm::min(lo, part.lo);
-            hi = glm::max(hi, part.hi);
+            momentum                                   = b3MulAdd(momentum, m, v);
+            bones[static_cast<za::SizeT>(partCount++)] = b;
         }
         if (mass <= 0.f)
         {
@@ -1968,6 +1968,26 @@ void callBodyHits(float dt)
         if (speed < least)
         {
             continue;
+        }
+        za::Array<BodyHitPart, ragdoll::maxBones> parts;
+        glm::vec3                                 lo{1e9f}, hi{-1e9f};
+        for (int i = 0; i < partCount; i++)
+        {
+            const int      b    = bones[static_cast<za::SizeT>(i)];
+            const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+            const b3AABB   box  = b3Body_ComputeAABB(body);
+            BodyHitPart&   part = parts[static_cast<za::SizeT>(i)];
+            part.mass           = b3Body_GetMass(body);
+            part.vel            = world->toU(b3Body_GetLinearVelocity(body));
+            part.lo             = world->toU(box.lowerBound);
+            part.hi             = world->toU(box.upperBound);
+            part.trunk = r.rig->bones[b].joint == ragdoll::Joint::Root || r.rig->bones[b].role == modelmeta::BoneRole::Chest;
+            lo = glm::min(lo, part.lo);
+            hi = glm::max(hi, part.hi);
+        }
+        if (!list)
+        {
+            list = static_cast<edict_t**>(Temp_Alloc(static_cast<za::SizeT>(space) * sizeof(edict_t*)));
         }
         // A thrown one strikes at thrownKeep of its fastest since the throw at least: its limbs dragging on the floor or
         // catching on the way slow its middle before it meets the monster (the throw's speed is what the thrower gave it).
