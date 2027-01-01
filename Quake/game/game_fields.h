@@ -3469,5 +3469,28 @@ struct qfields
 	float vr_fa_glide_till; // 4509: its glide's end
 	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
 	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
+	float vr_fa_cv_next; // 4512: foe tactics, cover (vr_foeai_cover.cpp): when it next thinks of it
+	float vr_fa_cv_find; // 4513: ... what it looks for now (Find); 0 nothing
+	float vr_fa_cv_stage; // 4514: ... its search's stage
+	float vr_fa_cv_far; // 4515: ... the last prop looked at was this far; -1 the props are done
+	float vr_fa_cv_ways; // 4516: ... places beside it left to look at
+	float vr_fa_cv_yaw; // 4517: ... how far off its own line they begin
+	glm::vec3 vr_fa_cv_a; // 4518: ... a place in your sight, then the spot to judge; on its way: the next corner
+	glm::vec3 vr_fa_cv_b; // 4521: ... a place out of it
+	float vr_fa_cv_side; // 4524: ... the side it would lean out to
+	glm::vec3 vr_fa_cv_best; // 4525: ... the best spot so far
+	float vr_fa_cv_how_best; // 4528: ... how it would fire from there; 0 none found
+	float vr_fa_cv_score; // 4529: ... how far it is, about
+	glm::vec3 vr_fa_cv_spot; // 4530: its spot
+	float vr_fa_cv_how; // 4533: ... how it fires from there (How)
+	float vr_fa_cv_phase; // 4534: ... down, or out for its shots
+	float vr_fa_cv_until; // 4535: ... till then
+	float vr_fa_cv_for; // 4536: ... it stays there till then
+	float vr_fa_cv_shots; // 4537: ... shots left this time out
+	float vr_fa_cv_misses; // 4538: ... times out without one
+	float vr_fa_cv_lit; // 4539: ... since when you see it, down; 0 you don't
+	float vr_fa_cv_check; // 4540: ... when it next looks whether it is still hidden, or its way still goes
+	float vr_fa_cv_blocked; // 4541: ... steps on its way that went nowhere
+	float vr_fa_cv_reload; // 4542: its gun empty, to be loaded behind cover: since when; 0 no
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

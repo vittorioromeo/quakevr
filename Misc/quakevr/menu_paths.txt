@@ -4203,6 +4203,17 @@ vr_foeai_roll_time|2|Tunables|Roll: Time|Advanced Settings > Debug > Tunables > 
 vr_foeai_crouch_chance|2|Tunables|Crouch: Chance|Advanced Settings > Debug > Tunables > Crouch: Chance
 vr_foeai_crouch_for|2|Tunables|Crouch: At Least For|Advanced Settings > Debug > Tunables > Crouch: At Least For
 vr_foeai_crouch_accuracy|2|Tunables|Crouch: More Accurate By|Advanced Settings > Debug > Tunables > Crouch: More Accurate By
+vr_foeai_cover_chance|2|Tunables|Cover: Chance|Advanced Settings > Debug > Tunables > Cover: Chance
+vr_foeai_cover_reach|2|Tunables|Cover: How Far It Looks|Advanced Settings > Debug > Tunables > Cover: How Far It Looks
+vr_foeai_cover_speed|2|Tunables|Cover: Speed to It|Advanced Settings > Debug > Tunables > Cover: Speed to It
+vr_foeai_cover_share|2|Tunables|Cover: Share of a Group|Advanced Settings > Debug > Tunables > Cover: Share of a Group
+vr_foeai_cover_for|2|Tunables|Cover: Stays For|Advanced Settings > Debug > Tunables > Cover: Stays For
+vr_foeai_cover_rest|2|Tunables|Cover: In the Open After|Advanced Settings > Debug > Tunables > Cover: In the Open After
+vr_foeai_cover_wait|2|Tunables|Cover: Down Between Its Shots|Advanced Settings > Debug > Tunables > Cover: Down Between Its Shots
+vr_foeai_cover_stand|2|Tunables|Cover: Round an Edge Standing|Advanced Settings > Debug > Tunables > Cover: Round an Edge Standing
+vr_foeai_cover_round|2|Tunables|Cover: The Other Side|Advanced Settings > Debug > Tunables > Cover: The Other Side
+vr_foeai_cover_clear|2|Tunables|Cover: Gun Clear of the Edge|Advanced Settings > Debug > Tunables > Cover: Gun Clear of the Edge
+vr_foeai_cover_close|2|Tunables|Cover: Comes Out Within|Advanced Settings > Debug > Tunables > Cover: Comes Out Within
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval

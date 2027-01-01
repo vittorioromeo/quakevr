@@ -164,6 +164,9 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 Flat-screen or VR: Shoot the prone Dwell zombie once: it lies flat until hit, then stands up without a jump. {tags:flatscreen,vr,enemies,dwell} {test:dwell_zombie_lying}
 Flat-screen or VR: Fire at the knight's feet as he runs, then at the gunners: bodies tumble away and guns drop. No twitching or rattling. {tags:flatscreen,vr,enemies,physics,audio} {test:launcher_six}
+Flat-screen or VR: Stand still: armed grunts go down behind the crates, come up or lean out to fire, and hide again, while one or two keep coming at you. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover}
+Flat-screen or VR: Walk round the pillar once the grunt is behind it: it sees you beside it and comes out. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_pillar}
+Flat-screen or VR: Let both fire their two shells: each runs behind something, loads on one knee there, and only then shows itself again. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_reload}
 
 [10. Things in your hand, sounds and liquids]
 

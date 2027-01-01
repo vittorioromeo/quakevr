@@ -1,0 +1,20 @@
+# foe_cover: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md), as often as it goes: four of them, low crates and two pillars of crates.
+title Armed grunts and an enforcer fight from behind crates
+map vrtesthall
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_cover_chance 1
+cvar vr_foeai_crouch 0
+cvar vr_foeai_evade 0
+spawn "Wooden Crate" 240 20
+spawn "Wooden Crate" 240 -16
+spawn "Large Crate" 270 150
+spawn "Large Crate" 270 150 52
+spawn "Large Crate" 290 -150
+spawn "Large Crate" 290 -150 52
+spawn "Armed Grunt: Shotgun" 440 60 0 180
+spawn "Armed Grunt: Nailgun" 480 130 0 180
+spawn "Armed Grunt: Shotgun" 480 -120 0 180
+spawn "Armed Enforcer: Nailgun" 520 0 0 180
+hint They run behind the crates, go down, and come up over the low ones or lean out round the tall ones to fire, then down again. One or two stay out and keep at you. Walk round a crate: the one behind it gives it up. Throw a grenade behind it, break it: the same.

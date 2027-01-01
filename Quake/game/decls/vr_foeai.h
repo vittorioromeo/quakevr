@@ -52,6 +52,9 @@ void VR_FA_End (game::Ent g); // ... and its manoeuvre over
 void VR_FA_Glide (game::Ent g, glm::vec3 way, float speed, float seconds); // over the floor, every server frame
 foeai::Glide VR_FA_GlideFrame (game::Ent g);
 bool VR_FA_Shoots (game::Ent g); // a gun of shells, nails or cells in its hands, not an ogre's (the crouch, the cover)
+// Where the middle of its chest, its gun held against it, is in a stance: ahead of its origin, to its left, up.
+glm::vec3 VR_FA_Held (game::Ent g, float crouch, float lean);
+void VR_AGFoeCover_Frame (); // (test 321)
 bool VR_FA_Level (game::Ent g, glm::vec3 to, float step); // the floor goes on from it to `to`, nothing between
 
 // Each tactic's own: a step of its run (true: made), its manoeuvre's server frame.

@@ -849,3 +849,14 @@ memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The 
 - **The level's Box3D mesh is built once** (`vr_box3d_mesh.cpp`, `vr_box3d_carve.cpp`), in chunks only; `vr_box3d_level_chunk` and the one-shape mode are
   gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
   another way. Before anybody wakes, ad_sepulcher has the same entities.
+
+## Foe tactics: cover
+
+Armed humanoids with a gun of shells, nails or cells (never ogres) fight from cover (`vr_foeai_cover`, `vr_foeai_cover_reload`; Combat > Foe Tactics).
+
+- **They go behind something near**: a crate, a pillar, a wall's corner. Down on one knee out of your sight, up over the top or leaning out round the
+  edge for a shot or two, down again, then perhaps round the other edge. Part of a group always stays out and keeps at you.
+- **You drive them out**: get round it, come close, break or push the crate, drop a grenade beside it.
+- **An empty gun is loaded behind cover**, or on one knee where they stand when there is none and you are far enough off.
+- Their eyes go out with their lean, so they see you round the edge (`vr_foeai.cpp`, `FollowEyes`).
+- `Quake/game/vr_foeai_cover.cpp`, test 321 (`vr_foeai_cover_test.cpp`), scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`; how it searches: FOE_TACTICS.md.

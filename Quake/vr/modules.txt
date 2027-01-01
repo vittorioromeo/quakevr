@@ -160,7 +160,7 @@ server authoritative game/vr_flatembedwalk_test game/vr_flatgate_test game/vr_fl
 server authoritative game/vr_flatholster game/vr_flatitems_test game/vr_flatkeys_test game/vr_flatmove_test
 server authoritative game/vr_flatreload game/vr_flatswap_test game/vr_flatthrust_test game/vr_flipgate_test
 server authoritative game/vr_flipgrip_test game/vr_floataxe_test game/vr_foegrab game/vr_foegrab_throw game/vr_fog
-server authoritative game/vr_foeai game/vr_foeai_charge game/vr_foeai_cover game/vr_foeai_evade game/vr_foeai_melee
+server authoritative game/vr_foeai game/vr_foeai_charge game/vr_foeai_cover game/vr_foeai_cover_test game/vr_foeai_evade game/vr_foeai_melee
 server authoritative game/vr_footstep_test game/vr_gameutil game/vr_gibprops_test game/vr_grab game/vr_grapple
 server authoritative game/vr_grapple_test game/vr_grenade game/vr_grenfuse_test game/vr_gunlevel_test
 server authoritative game/vr_gunprep game/vr_handgrabutil game/vr_haptics game/vr_highlights game/vr_hitreact
