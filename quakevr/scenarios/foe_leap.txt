@@ -1,0 +1,16 @@
+# foe_leap: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' jump slash (docs/vr-port/FOE_TACTICS.md), as often as it goes.
+title Armed humanoids with blades leap at you with a blow from overhead
+map vrtesthall
+god
+give "Knight's Sword" main
+cvar vr_foeai 1
+cvar vr_foeai_weave 0
+cvar vr_foeai_lunge 0
+cvar vr_foeai_runby 0
+cvar vr_foeai_leap 1
+cvar vr_foeai_evade 0
+cvar vr_foeai_leap_chance 1
+spawnarmed monster_vr_knight 13 0 420 0 0 180
+spawn "Armed Grunt: Sword" 620 -140 0 180
+spawn "Armed Grunt: Axe" 620 140 0 180
+hint A crouch with the blade over the head, a real leap, the blow as they land by you; they stay down a moment. Step aside while they are in the air, or parry.

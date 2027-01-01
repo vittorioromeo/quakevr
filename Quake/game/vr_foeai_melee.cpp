@@ -34,6 +34,16 @@ constexpr float kWindUp = 0.0f;
 constexpr float kGoing = 1.0f;
 constexpr float kSpent = 2.0f; // its blow done, still in its stride: your chance
 
+constexpr float kPassNear = 170.0f, kPassFar = 420.0f; // units away you are for a strike in passing
+constexpr float kPassOn = 110.0f; // units it runs on past you
+constexpr float kPassLock = 110.0f; // units from you on it steers after you no more
+constexpr float kPassEarly = 34.0f; // units before it is beside you its blade lands
+constexpr float kLeapNear = 120.0f, kLeapFar = 260.0f;
+constexpr float kLeapMost = 340.0f; // units a second over the floor, at most
+constexpr float kLeapEarly = 0.05f; // s before its feet are down its blade lands
+constexpr float kWeaveNear = 120.0f, kWeaveFar = 750.0f; // units away you are for it to weave
+constexpr float kDegToRad = 0.0174532925f;
+
 glm::vec3 Flat (glm::vec3 v)
 {
 	v.z = 0.0f;
@@ -212,6 +222,199 @@ void LungeFrame (Ent g)
 	}
 	Finish (g, QS ("foeai: its lunge over"));
 }
+
+// ---- The strike in passing: one run past your side, its blade held ready on that side all the way
+
+// Beside you, seen along `dir`: on its left hand's side with its weapon in its right hand (you go by on its right).
+glm::vec3 Beside (Ent g, glm::vec3 you, glm::vec3 dir)
+{
+	const bool left = g->vr_ag_prop2 && g->vr_ag_act_hand == 1.0f;
+	const float side = qvr::vr_foeai_runby_side.value * (left ? -1.0f : 1.0f);
+	return you + glm::vec3 (-dir.y, dir.x, 0.0f) * side;
+}
+
+bool PassBegin (Ent self, glm::vec3 dir, float d)
+{
+	QCPP_VM ();
+	const glm::vec3 you = self->origin + dir * d;
+	const glm::vec3 way = qbi::normalize (Flat (Beside (self, you, dir) - self->origin));
+	if (!qc::VR_FA_Level (self, self->origin + way * (d + kPassOn), 18.0f))
+	{
+		return false;
+	}
+	constexpr int kFlat = 2; // right to left, level
+	Start (self, foeai::runBy, 0.0f, kFlat, true);
+	qc::VR_FA_Glide (self, way, qvr::vr_foeai_runby_speed.value, 4.0f);
+	self.set (&qfields::vr_fa_pitch, 9.0f);
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: runs past from %.0f units"), d));
+	return true;
+}
+
+void PassFrame (Ent g)
+{
+	QCPP_VM ();
+	const foeai::Glide glide = qc::VR_FA_GlideFrame (g);
+	const glm::vec3 you = Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin);
+	const float speed = qbi::max_ (50.0f, qvr::vr_foeai_runby_speed.value);
+	float ahead = qdot (you, g->vr_fa_way);
+	if (g->vr_fm_phase == kWindUp && ahead > kPassLock)
+	{
+		// (after where you will be, in a long curve: a share of the turn a frame)
+		const float takes = ahead / speed;
+		const glm::vec3 to = you + FoeGoes (g) * (takes * 0.8f);
+		const glm::vec3 want = qbi::normalize (Flat (Beside (g, to, qbi::normalize (to))));
+		const float share = qbi::min_ (1.0f, G->frametime * 4.0f);
+		g.set (&qfields::vr_fa_way, qbi::normalize (g->vr_fa_way + (want - g->vr_fa_way) * share));
+		ahead = qdot (you, g->vr_fa_way);
+	}
+	else if (g->vr_fm_phase == kWindUp)
+	{
+		Phase (g, kGoing, (ahead + kPassOn) / speed);
+	}
+	// (its front turned to you as far as its legs let it, its run straight on)
+	const float way = bi::vectoyaw (g->vr_fa_way);
+	float off = bi::anglemod (bi::vectoyaw (you) - way);
+	off = off > 180.0f ? off - 360.0f : off;
+	const bool past = ahead < 0.0f;
+	qc::VR_FA_TurnTo (g, way + (past ? 0.0f : qbi::max_ (-40.0f, qbi::min_ (40.0f, off))), 260.0f);
+
+	const bool stuck = glide == foeai::Glide::blocked;
+	const foeai::Blow blow = qc::VR_FA_BlowOnTheMove (g, stuck ? 0.0f : (ahead - kPassEarly) / speed);
+	if (blow == foeai::Blow::lost)
+	{
+		Finish (g, QS ("foeai: its strike in passing stopped"));
+		return;
+	}
+	if (stuck)
+	{
+		g.set (&qfields::vr_fa_speed, 0.0f); // (you, or a wall, in its way: its blow where it stands)
+		g.set (&qfields::vr_fm_ran, 0.0f);
+		g.set (&qfields::vr_fm_till, 0.0f);
+	}
+	const bool struck = blow == foeai::Blow::landed || blow == foeai::Blow::over;
+	if (struck && (g->vr_fm_phase == kGoing && G->time >= g->vr_fm_till))
+	{
+		Finish (g, QS ("foeai: past you"));
+	}
+	else if (G->time - g->vr_fa_act_at > 4.0f)
+	{
+		Finish (g, QS ("foeai: its strike in passing took too long"));
+	}
+}
+
+// ---- The jump slash
+
+float Gravity ()
+{
+	return qbi::max_ (100.0f, ::sv_gravity.value);
+}
+
+bool LeapBegin (Ent self, glm::vec3 dir, float d)
+{
+	QCPP_VM ();
+	const glm::vec3 from = self->origin;
+	const glm::vec3 lands = from + dir * (d - StopsAt (self));
+	if (!qc::VR_FA_Level (self, lands, 18.0f))
+	{
+		return false;
+	}
+	// (room over its head, up and across)
+	const float up = qvr::vr_foeai_leap_up.value;
+	const glm::vec3 top (0.0f, 0.0f, up * up / (2.0f * Gravity ()) + 10.0f);
+	bi::tracebox (from, self->mins, self->maxs, from + top, 1.0f, self);
+	if (G->trace_fraction < 1.0f)
+	{
+		return false;
+	}
+	bi::tracebox (from + top, self->mins, self->maxs, lands + top, 1.0f, self);
+	if (G->trace_fraction < 1.0f)
+	{
+		return false;
+	}
+	constexpr int kOverhead = 0;
+	Start (self, foeai::leap, qvr::vr_foeai_leap_windup.value * qvr::meleetell::skillWindup (), kOverhead, false);
+	self.set (&qfields::vr_fa_crouch, 0.7f);
+	self.set (&qfields::vr_fa_pitch, 6.0f);
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: leaps from %.0f units"), d));
+	return true;
+}
+
+void LeapGo (Ent g)
+{
+	QCPP_VM ();
+	const float up = qbi::max_ (60.0f, qvr::vr_foeai_leap_up.value);
+	const float takes = 2.0f * up / Gravity ();
+	const glm::vec3 way = Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin) + FoeGoes (g) * takes;
+	const float far = qbi::max_ (0.0f, qbi::vlen (way) - StopsAt (g));
+	const glm::vec3 over = qbi::normalize (way) * qbi::min_ (kLeapMost, far / takes);
+	qc::VR_FA_Stand (g);
+	g.set (&qfields::vr_fa_tuck, 0.8f);
+	g.set (&qfields::vr_fa_pitch, 12.0f);
+	g.set (&qfields::vr_fm_yaw, bi::vectoyaw (way));
+	bi::setorigin (g, g->origin + glm::vec3 (0.0f, 0.0f, 1.0f));
+	g.set (&qfields::velocity, glm::vec3 (over.x, over.y, up));
+	g.set (&qfields::flags, (float)((int)g->flags & ~(int)qk::FL_ONGROUND));
+	Phase (g, kGoing, takes);
+}
+
+void LeapFrame (Ent g)
+{
+	QCPP_VM ();
+	const bool stands = ((int)g->flags & (int)qk::FL_ONGROUND) != 0;
+	if (g->vr_fm_phase == kWindUp)
+	{
+		qc::VR_FA_TurnTo (g, bi::vectoyaw (Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin) + FoeGoes (g) * 0.3f), 300.0f);
+		const foeai::Blow blow = qc::VR_FA_BlowOnTheMove (g, 10.0f);
+		if (blow >= foeai::Blow::landed || !stands)
+		{
+			Finish (g, QS ("foeai: its leap stopped as it wound up"));
+		}
+		else if (blow == foeai::Blow::held && G->time >= g->vr_fm_till)
+		{
+			LeapGo (g);
+		}
+		return;
+	}
+	qc::VR_FA_TurnTo (g, g->vr_fm_yaw, 500.0f);
+	if (g->vr_fm_phase == kSpent)
+	{
+		const foeai::Blow blow = qc::VR_FA_BlowOnTheMove (g, 0.0f);
+		if (blow == foeai::Blow::lost || blow == foeai::Blow::over || G->time >= g->vr_fm_till)
+		{
+			Finish (g, QS ("foeai: its leap over"));
+		}
+		else if (blow == foeai::Blow::landed)
+		{
+			qc::VR_FA_BlowStays (g);
+		}
+		return;
+	}
+	const float up = G->time - (g->vr_fm_till - 2.0f * qvr::vr_foeai_leap_up.value / Gravity ()); // (s in the air)
+	const bool down = stands && up > 0.1f;
+	const foeai::Blow blow = qc::VR_FA_BlowOnTheMove (g, down ? 0.0f : g->vr_fm_till - kLeapEarly - G->time);
+	if (G->time > g->vr_fm_till - 0.12f && g->vr_fa_tuck != 0.0f)
+	{
+		g.set (&qfields::vr_fa_tuck, 0.0f); // (its feet out for the floor, into the stride it lands in)
+		g.set (&qfields::vr_fa_lunge, 0.7f);
+		g.set (&qfields::vr_fa_pitch, 24.0f);
+	}
+	if (blow == foeai::Blow::lost)
+	{
+		Finish (g, QS ("foeai: its leap stopped"));
+		return;
+	}
+	if (down)
+	{
+		g.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		g.set (&qfields::vr_fa_tuck, 0.0f);
+		g.set (&qfields::vr_fa_lunge, 0.7f);
+		Phase (g, kSpent, qbi::max_ (0.1f, qvr::vr_foeai_leap_recover.value) * qvr::meleetell::skillRecover ());
+	}
+	else if (up > 2.5f)
+	{
+		Finish (g, QS ("foeai: its leap took too long"));
+	}
+}
 } // namespace
 
 namespace qc
@@ -338,11 +541,45 @@ bool VR_FA_MeleeStep (Ent self, float)
 
 void VR_FA_MeleeFrame (Ent g)
 {
-	LungeFrame (g);
+	switch ((int)g->vr_fa_act)
+	{
+		case foeai::runBy:
+			PassFrame (g);
+			break;
+		case foeai::leap:
+			LeapFrame (g);
+			break;
+		default:
+			LungeFrame (g);
+			break;
+	}
 }
 
-bool VR_FA_MeleeWeave (Ent)
+// From side to side in long curves, its front to you: no two of them in step.
+bool VR_FA_MeleeWeave (Ent self)
 {
+	QCPP_VM ();
+	if (self->vr_fa_act != 0.0f || !VR_FA_On (qvr::vr_foeai_weave.value) || !G->enemy_vis || !Bladed (self) ||
+	    G->time < self->vr_fm_straight || self->vr_ag_seek || self->vr_ag_tug_pl || self->vr_ai_gate > 0.0f)
+	{
+		return false;
+	}
+	const glm::vec3 to = qc::VR_AI_Origin (self, self->enemy) - self->origin;
+	const float d = qbi::vlen (Flat (to));
+	if (d < kWeaveNear || d > kWeaveFar || qbi::fabs (to.z) > kLevel)
+	{
+		return false;
+	}
+	const float turns = G->time / qbi::max_ (0.3f, qvr::vr_foeai_weave_time.value) +
+	                    (float)NUM_FOR_EDICT (self.ed ()) * 0.381966f;
+	const float most = qvr::vr_foeai_weave_angle.value * qbi::min_ (1.0f, (d - kWeaveNear) / 80.0f);
+	self.set (&qfields::ideal_yaw, G->enemy_yaw);
+	bi::ChangeYaw ();
+	if (qc::VR_AG_Walk (self, G->enemy_yaw + most * qbi::sin (turns * 360.0f * kDegToRad), G->movedist) != 0.0f)
+	{
+		return true;
+	}
+	self.set (&qfields::vr_fm_straight, G->time + 1.5f); // (a wall, a ledge, somebody: its path, as before)
 	return false;
 }
 
@@ -371,6 +608,16 @@ float VR_FA_MeleeAttack (Ent self, float)
 	if (G->time - foe->vr_fm_struck < kOneAtATime * qvr::meleetell::skillWindup () && foe->vr_fm_struck <= G->time)
 	{
 		return -1.0f; // (one at a time)
+	}
+	if (d >= kPassNear && d <= kPassFar && VR_FA_On (qvr::vr_foeai_runby.value) &&
+	    VR_FA_Chance (qvr::vr_foeai_runby_chance.value) && PassBegin (self, dir, d))
+	{
+		return 1.0f;
+	}
+	if (d >= kLeapNear && d <= kLeapFar && VR_FA_On (qvr::vr_foeai_leap.value) &&
+	    VR_FA_Chance (qvr::vr_foeai_leap_chance.value) && LeapBegin (self, dir, d))
+	{
+		return 1.0f;
 	}
 	if (d <= qvr::vr_foeai_lunge_far.value + leaves * 0.3f && VR_FA_On (qvr::vr_foeai_lunge.value) &&
 	    VR_FA_Chance (qvr::vr_foeai_lunge_chance.value) && LungeBegin (self, dir, d))

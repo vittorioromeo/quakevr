@@ -8,6 +8,7 @@
 #include "cvar.h"
 #include "vr/vr_meleetell.hpp" // (meleeonly: test 79 quickens the swing)
 #include "decls/vr_armedgrunt.h"
+#include "decls/vr_foeai.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -3094,6 +3095,12 @@ void VR_AGTest_Frame ()
 	if (t == 291.0f)
 	{
 		qc::VR_AGStand_Frame ();
+		return;
+	}
+	// (foemelee: the blades' tactics: vr_foeai_melee_test.cpp)
+	if (t == 322.0f)
+	{
+		qc::VR_AGFoeMelee_Frame ();
 		return;
 	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
