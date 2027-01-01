@@ -54,6 +54,25 @@ go down on one knee (`vr_foeai_crouch_chance`), for `vr_foeai_crouch_for` second
 accurate. It gets up when you are within 130 units, when it hasn't seen you for 1.2 seconds, when it loses patience. Never an
 ogre.
 
+## The ogre's charge
+
+`vr_foeai_charge.cpp`, test 325 (`ogrecharge`), scene `foe_charge`. An armed ogre with a blade, a club or its saw in either hand, you in
+sight between 170 and 500 units away on the same floor. A gun in front: it takes the blade first (`VR_AG_Swap`). Not again for 7 seconds or
+so, less on the harder skills; one ogre at a time at the same player. The ogres without `.vr_ag` (id's own) don't.
+
+1. **Wind-up** (0.45 s, times the skill's): it stands, leans back, its weapon over its head, and roars. It turns with you till 0.12 s before
+   it goes: a step begun in time is a step out of its line.
+2. **It goes** at 470 units a second where you were heading, bent forward, turning 10 degrees a second at most and not at all from 110 units
+   on. Its run's frames go by the units it runs.
+3. **It meets you** (38 units off its line at most): one hit, 1.2 times its weapon's own (`vr_agrunt_saw_dmg_ogre` or
+   `VR_AG_WeaponBlowDmg`), dealt by its body; the blow on the move (`VR_FA_BlowBegin`) is only for the look (`.vr_ag_act_hit` 2). You slide 150
+   units back and to the side you are on, lifted a little (`VR_EnemyShove_Push`: not with Enemy Shoves off).
+4. **Parried** (`VR_Parry`, as any blow): it stops and reels for 1.2 s whatever its poise; you are pushed a quarter as far.
+5. **Missed**: 110 units on, then 1.1 s with its weapon down, turning slowly. **A wall**: it runs into it and reels. A ledge: it stops.
+
+Monsters in its way are shoved aside unhurt, props fly (`Clears`: one box traced every 0.1 s while it runs). Cost otherwise: nothing but
+its dice, seven times a second; a charge that may begin costs five traces at most.
+
 ## Blades
 
 An armed humanoid (never an ogre, no chainsaw) with a weapon of the melee class, you in sight, no more than 30 units above or
@@ -104,7 +123,7 @@ A wall that moves (a door, a lift) is never climbed. All of it is in fields, so 
 ## Looking at it
 
 `vr_foeai_show` (Tunables > Combat > Foe Tactics - Stance > Show a Stance) holds every armed humanoid in one stance. Scenes:
-`foe_stances`, `foe_stances_ad`, `foe_crouch`.
+`foe_stances`, `foe_stances_ad`, `foe_crouch`, `foe_charge`.
 
 The older tests run with `vr_foeai 0` (`Misc/quakevr/test_baseline.cfg`): they are about what armed humanoids do without
 the tactics. A tactic's own test or scene sets it to 1.

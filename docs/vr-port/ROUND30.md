@@ -861,3 +861,11 @@ there and strikes at you.
 - `Quake/game/vr_foeai_climb.cpp`, one line in `VR_NAV_Step` (`vr_ai_props.cpp`). How it works: FOE_TACTICS.md.
 - `vr_agcam_ent` now takes any entity's number, not only an armed humanoid's.
 - Test `vr_agrunt_test 323` (e1m2), scenes `foe_climb` and `foe_climb_e1m2`.
+## Foe tactics: ogres charge (foecharge)
+
+Armed ogres with a melee weapon (their chainsaw above all) now charge you from 170 to 500 units: a short lean back with the weapon up and a
+roar, then straight at you. A hit hurts by its weapon and throws you back and aside; a step aside makes it run past and stand open to you; a
+parry or a wall stops it and it reels. Monsters in its way are shoved aside, props fly. Setting: Combat > Foe Tactics > Ogre Charges.
+
+- `vr_foeai_charge.cpp`, its numbers Tunables > Combat > Foe Tactics - Charge; `VR_FA_Level` can look through monsters and props.
+- Test 325 `ogrecharge`, scene `foe_charge`, notes in `FOE_TACTICS.md`.

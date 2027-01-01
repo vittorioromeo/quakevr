@@ -400,6 +400,7 @@ void VR_AGLO_Frame (); // (vr_loadouts_test.cpp: hand-written)
 void VR_AGOV_Frame (); // (vr_ogrevariants_test.cpp: hand-written)
 void VR_AGMeet_Frame (); // (vr_ogrereach_test.cpp: hand-written)
 void VR_AGStand_Frame ();
+void VR_AGCharge_Frame (); // (vr_foeai_charge_test.cpp)
 void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_AGOT_Frame (); // (vr_ogretough_test.cpp: hand-written)
 void VR_AGHO_Frame (); // (vr_ogrepress_test.cpp: hand-written)

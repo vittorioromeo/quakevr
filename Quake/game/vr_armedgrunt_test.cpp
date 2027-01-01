@@ -3103,6 +3103,11 @@ void VR_AGTest_Frame ()
 		qc::VR_FAT_Frame ();
 		return;
 	}
+	if (t == 325.0f) // (ogrecharge: vr_foeai_charge_test.cpp)
+	{
+		qc::VR_AGCharge_Frame ();
+		return;
+	}
 	// (foemelee: the blades' tactics: vr_foeai_melee_test.cpp)
 	if (t == 322.0f)
 	{

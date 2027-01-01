@@ -4222,6 +4222,22 @@ vr_foeai_climb_wait|2|Tunables|Climb: Thinks of It After|Advanced Settings > Deb
 vr_foeai_climb_speed|2|Tunables|Climb: Speed|Advanced Settings > Debug > Tunables > Climb: Speed
 vr_foeai_climb_knock|2|Tunables|Climb: Knocked Off By|Advanced Settings > Debug > Tunables > Climb: Knocked Off By
 vr_foeai_climb_detour|2|Tunables|Climb: Longest Way Round|Advanced Settings > Debug > Tunables > Climb: Longest Way Round
+vr_foeai_charge_chance|2|Tunables|Charge: Chance|Advanced Settings > Debug > Tunables > Charge: Chance
+vr_foeai_charge_every|2|Tunables|Charge: Not Again For|Advanced Settings > Debug > Tunables > Charge: Not Again For
+vr_foeai_charge_near|2|Tunables|Charge: From at Least|Advanced Settings > Debug > Tunables > Charge: From at Least
+vr_foeai_charge_far|2|Tunables|Charge: From at Most|Advanced Settings > Debug > Tunables > Charge: From at Most
+vr_foeai_charge_windup|2|Tunables|Charge: Wind-Up|Advanced Settings > Debug > Tunables > Charge: Wind-Up
+vr_foeai_charge_speed|2|Tunables|Charge: Speed|Advanced Settings > Debug > Tunables > Charge: Speed
+vr_foeai_charge_turn|2|Tunables|Charge: Turns After You|Advanced Settings > Debug > Tunables > Charge: Turns After You
+vr_foeai_charge_wide|2|Tunables|Charge: Half Its Width|Advanced Settings > Debug > Tunables > Charge: Half Its Width
+vr_foeai_charge_damage|2|Tunables|Charge: Damage|Advanced Settings > Debug > Tunables > Charge: Damage
+vr_foeai_charge_throw|2|Tunables|Charge: Throws You|Advanced Settings > Debug > Tunables > Charge: Throws You
+vr_foeai_charge_aside|2|Tunables|Charge: Throws You Aside|Advanced Settings > Debug > Tunables > Charge: Throws You Aside
+vr_foeai_charge_lift|2|Tunables|Charge: Throws You Up|Advanced Settings > Debug > Tunables > Charge: Throws You Up
+vr_foeai_charge_shove|2|Tunables|Charge: Shoves Monsters|Advanced Settings > Debug > Tunables > Charge: Shoves Monsters
+vr_foeai_charge_past|2|Tunables|Charge: Runs On|Advanced Settings > Debug > Tunables > Charge: Runs On
+vr_foeai_charge_recover|2|Tunables|Charge: Spent For|Advanced Settings > Debug > Tunables > Charge: Spent For
+vr_foeai_charge_stagger|2|Tunables|Charge: Staggers For|Advanced Settings > Debug > Tunables > Charge: Staggers For
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval

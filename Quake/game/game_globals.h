@@ -5978,6 +5978,31 @@ struct qglobals
 	float vr_fkt_pitched; // 88103, not saved: its body was to the wall
 	float vr_fkt_foeai; // 88104, not saved: the settings as they were
 	float vr_fkt_climb; // 88105, not saved
+	// test 325 (vr_foeai_charge_test.cpp)
+	float vr_fcht_cs; // 88106, not saved
+	float vr_fcht_bad; // 88107, not saved
+	glm::vec3 vr_fcht_home; // 88108, not saved
+	float vr_fcht_yaw; // 88111, not saved
+	float vr_fcht_was[6]; // 88112, not saved
+	float vr_fcht_chance; // 88118, not saved
+	float vr_fcht_t0; // 88119, not saved
+	float vr_fcht_goes; // 88120, not saved
+	float vr_fcht_ended; // 88121, not saved
+	float vr_fcht_from; // 88122, not saved
+	float vr_fcht_dmg0; // 88123, not saved
+	float vr_fcht_dmg; // 88124, not saved
+	float vr_fcht_hits; // 88125, not saved
+	float vr_fcht_back; // 88126, not saved
+	float vr_fcht_aside; // 88127, not saved
+	float vr_fcht_reels; // 88128, not saved
+	glm::vec3 vr_fcht_you; // 88129, not saved
+	glm::vec3 vr_fcht_atgo; // 88132, not saved
+	glm::vec3 vr_fcht_way; // 88135, not saved
+	float vr_fcht_ran; // 88138, not saved
+	float vr_fcht_other; // 88139, not saved
+	glm::vec3 vr_fcht_other0; // 88140, not saved
+	float vr_fcht_health0; // 88143, not saved
+	game::Ent vr_fcht_thing; // 88144, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

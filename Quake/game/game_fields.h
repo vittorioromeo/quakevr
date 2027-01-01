@@ -3508,5 +3508,13 @@ struct qfields
 	float vr_fc_rise; // 4557: units climbed
 	float vr_fc_hard; // 4558: knocked off, not let go
 	float vr_fc_struck; // 4559: when it can next strike from the edge
+	// foe tactics, the ogre's charge (vr_foeai_charge.cpp)
+	float vr_fch_phase; // 4560: how far its charge is (its Phase)
+	float vr_fch_till; // 4561: ... that phase's end
+	float vr_fch_next; // 4562: when it next thinks of one
+	float vr_fch_hit; // 4563: ... it has met a player
+	float vr_fch_look; // 4564: ... when it next looks at what is in its way
+	float vr_fch_stuck; // 4565: ... when it last got further
+	float vr_fch_at; // 4566: a player: when one last began at them
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)
