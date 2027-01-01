@@ -13,4 +13,4 @@ cvar vr_foeai_evade 0
 spawnarmed monster_vr_knight 13 0 420 0 0 180
 spawn "Armed Grunt: Sword" 620 -140 0 180
 spawn "Armed Grunt: Axe" 620 140 0 180
-hint A short crouch with the blade drawn back, then a long stride at you with the blow in it. Back off: they still reach you. Step out of their line, or parry: they stand spent in their stride for a moment.
+hint A short crouch with the blade drawn back, a driving step or two, a long stride with the blow in it. Run backwards: it ends short of you, never further than 190 units. Step out of its line, or parry.

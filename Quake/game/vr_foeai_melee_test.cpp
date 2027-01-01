@@ -5,6 +5,7 @@
 //   One that weaves goes to both sides and arrives. An ogre does none of it. A lunge goes no further than it may, you
 //   running from it or not, and never in its held stride. A strike in passing, forehand and backhand, reaches you a small
 //   step aside of it and misses you a real one aside. Three from in front are round you as the first of them strikes.
+//   On vrfoeslopes instead: up and down gentle slopes and over hills as on the flat, none of them on stairs or a steep one.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
@@ -42,6 +43,7 @@ enum class You : unsigned char
 	flee, // running backwards, from as it winds up
 	tiny, // a small step aside as it steers no more
 	three, // three of them, from in front
+	never, // it begins none of them
 };
 
 struct Case
@@ -53,6 +55,32 @@ struct Case
 	float from; // units away it begins
 	You you;
 	float backhand {0.0f}; // how often it passes you on its other side
+	float x {0.0f}; // vrfoeslopes: where you stand
+	float y {0.0f};
+	float yaw {90.0f}; // ... and the way to it: 90 uphill from you, 270 downhill
+};
+
+// (the lanes: make_vrfoeslopes_map.py)
+constexpr float kStairs8 = 128.0f, kStairs16 = 384.0f, kSlope10 = 896.0f, kSlope20 = 1152.0f, kSlope30 = 1408.0f,
+                kHills = -160.0f;
+constexpr Case kSlopes[] = {
+    {"lunge, down 10 degrees", foeai::lunge, 0.0f, WID_SWORD, 300.0f, You::stand, 0.0f, kSlope10, 120.0f, 90.0f},
+    {"lunge, up 10 degrees", foeai::lunge, 0.0f, WID_SWORD, 300.0f, You::stand, 0.0f, kSlope10, 420.0f, 270.0f},
+    {"lunge, down 20 degrees", foeai::lunge, 2.0f, WID_SWORD, 260.0f, You::stand, 0.0f, kSlope20, 40.0f, 90.0f},
+    {"lunge, up 20 degrees", foeai::lunge, 2.0f, WID_SWORD, 260.0f, You::stand, 0.0f, kSlope20, 220.0f, 270.0f},
+    {"lunge, over the hills", foeai::lunge, 0.0f, WID_AXE, 300.0f, You::stand, 0.0f, kHills, 100.0f, 90.0f},
+    {"in passing, down 10 degrees", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::stand, 0.0f, kSlope10, 130.0f, 90.0f},
+    {"in passing, up 10 degrees", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::stand, 1.0f, kSlope10, 400.0f, 270.0f},
+    {"in passing, down 20 degrees", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::stand, 1.0f, kSlope20, 130.0f, 90.0f},
+    {"in passing, up 20 degrees", foeai::runBy, 2.0f, WID_SWORD, 380.0f, You::stand, 0.0f, kSlope20, 180.0f, 270.0f},
+    {"in passing, over the hills", foeai::runBy, 0.0f, WID_SWORD, 380.0f, You::stand, 0.0f, kHills, 60.0f, 90.0f},
+    {"leap, down 10 degrees", foeai::leap, 0.0f, WID_SWORD, 300.0f, You::stand, 0.0f, kSlope10, 120.0f, 90.0f},
+    {"leap, up 10 degrees", foeai::leap, 0.0f, WID_SWORD, 300.0f, You::stand, 0.0f, kSlope10, 420.0f, 270.0f},
+    {"leap, over the hills", foeai::leap, 0.0f, WID_SWORD, 300.0f, You::stand, 0.0f, kHills, 100.0f, 90.0f},
+    {"down the stairs of 8", foeai::none, 0.0f, WID_SWORD, 340.0f, You::never, 0.0f, kStairs8, 60.0f, 90.0f},
+    {"up the stairs of 8", foeai::none, 0.0f, WID_SWORD, 360.0f, You::never, 0.0f, kStairs8, 140.0f, 270.0f},
+    {"down the stairs of 16", foeai::none, 2.0f, WID_SWORD, 300.0f, You::never, 0.0f, kStairs16, 30.0f, 90.0f},
+    {"down 30 degrees", foeai::none, 0.0f, WID_SWORD, 300.0f, You::never, 0.0f, kSlope30, 50.0f, 90.0f},
 };
 
 constexpr Case kCases[] = {
@@ -81,7 +109,25 @@ constexpr Case kCases[] = {
     {"weave", foeai::none, 0.0f, WID_SWORD, 560.0f, You::watch},
     {"an ogre with a sword", foeai::none, armed::ogre, WID_SWORD, 380.0f, You::ogre},
 };
-constexpr int kCount = (int)Q_COUNTOF (kCases);
+
+bool OnSlopes ()
+{
+	QCPP_VM ();
+	return QCPP_SEQ (G->mapname, QS ("vrfoeslopes"));
+}
+
+int Count ()
+{
+	return OnSlopes () ? (int)Q_COUNTOF (kSlopes) : (int)Q_COUNTOF (kCases);
+}
+
+const Case& Now ()
+{
+	QCPP_VM ();
+	const int i = (int)G->vr_fmt_cs;
+	return OnSlopes () ? kSlopes[i] : kCases[i];
+}
+
 constexpr float kCaseTime = 8.0f; // s a case may take
 constexpr float kBackSpeed = 100.0f;
 constexpr float kFleeSpeed = 320.0f;
@@ -208,13 +254,27 @@ float Open (Ent p)
 	return most;
 }
 
+// A humanoid's or your own place on the floor at `at`.
+glm::vec3 OnFloor (glm::vec3 at, Ent but)
+{
+	QCPP_VM ();
+	const glm::vec3 low (-16.0f, -16.0f, -24.0f), high (16.0f, 16.0f, 32.0f);
+	bi::tracebox (glm::vec3 (at.x, at.y, 250.0f), low, high, glm::vec3 (at.x, at.y, -64.0f), 1.0f, but);
+	return G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f);
+}
+
 void Begin (const Case& c)
 {
 	QCPP_VM ();
+	if (OnSlopes ())
+	{
+		G->vr_fmt_yaw = c.yaw;
+		G->vr_fmt_home = OnFloor (glm::vec3 (c.x, c.y, 0.0f), G->vr_agt_player);
+	}
 	const Ent p = G->vr_agt_player;
 	qc::VR_AGT_ClearWeapons ();
 	qc::VR_AGPT_EmptyHand (p);
-	const bool any = c.you == You::ogre || c.you == You::three;
+	const bool any = c.you == You::ogre || c.you == You::three || c.you == You::never;
 	bi::tune_set (QS ("vr_foeai_runby_backhand"), bi::sprintf (QS ("%g"), c.backhand));
 	Set ("vr_foeai_lunge", any || c.act == foeai::lunge ? "1" : "0");
 	Set ("vr_foeai_runby", any || c.act == foeai::runBy ? "1" : "0");
@@ -223,7 +283,8 @@ void Begin (const Case& c)
 	const glm::vec3 you = G->vr_fmt_home + Ahead () * (c.you == You::back ? kBackFrom : 0.0f);
 	bi::setorigin (p, you);
 	p.set (&qfields::vr_fm_struck, 0.0f);
-	G->vr_agt_grunt = Spawned (c.kind, c.wid, you + Ahead () * c.from);
+	const glm::vec3 from = you + Ahead () * c.from;
+	G->vr_agt_grunt = Spawned (c.kind, c.wid, OnSlopes () ? OnFloor (from, p) : from);
 	if (c.you == You::three)
 	{
 		G->vr_fmt_mate[0] = Spawned (0.0f, WID_SWORD, you + Ahead () * (c.from + 40.0f) + Left () * 110.0f);
@@ -296,9 +357,9 @@ void VR_AGFoeMelee_Frame ()
 			G->vr_fmt_bad = 0;
 			KeepSettings ();
 		}
-		if (G->vr_fmt_cs >= kCount)
+		if (G->vr_fmt_cs >= Count ())
 		{
-			say = bi::sprintf (QS ("foemelee: %.0f of %.0f cases failed"), G->vr_fmt_bad, (float)kCount);
+			say = bi::sprintf (QS ("foemelee: %.0f of %.0f cases failed"), G->vr_fmt_bad, (float)Count ());
 			Say (say, G->vr_fmt_bad == 0.0f);
 			PutBackSettings ();
 			bi::setorigin (p, G->vr_fmt_home);
@@ -306,11 +367,11 @@ void VR_AGFoeMelee_Frame ()
 			G->vr_fmt_cs = 0;
 			return;
 		}
-		Begin (kCases[(int)G->vr_fmt_cs]);
+		Begin (Now ());
 		G->vr_agt_step = 1.0f;
 		return;
 	}
-	const Case& c = kCases[(int)G->vr_fmt_cs];
+	const Case& c = Now ();
 	const Ent g = G->vr_agt_grunt;
 	Move (c, p);
 	const float after = G->time - G->vr_fmt_t0;
@@ -349,14 +410,19 @@ void VR_AGFoeMelee_Frame ()
 		                   after,
 		                   open);
 	}
-	else if (c.you == You::ogre)
+	else if (c.you == You::ogre || c.you == You::never)
 	{
 		G->vr_fmt_begun = G->vr_fmt_begun || act == foeai::lunge || act == foeai::runBy || act == foeai::leap;
-		over = over || G->vr_fmt_begun || after > 4.0f;
+		// (its plain blow: it has come as near as it goes)
+		over = over || G->vr_fmt_begun || after > 6.0f || (alive && g->vr_ag_act != 0.0f && act == foeai::none);
 		ok = alive && !G->vr_fmt_begun;
-		say = bi::sprintf (QS ("foemelee: %s: %s"),
-		                   Str (PR_SetEngineString (c.name)),
-		                   G->vr_fmt_begun ? QS ("began one of them") : QS ("none of them"));
+		say = G->vr_fmt_begun
+		          ? bi::sprintf (QS ("foemelee: %s: began number %.0f from %.0f units, %.0f over you"),
+		                         Str (PR_SetEngineString (c.name)),
+		                         (float)act,
+		                         ahead,
+		                         to.z)
+		          : bi::sprintf (QS ("foemelee: %s: none of them"), Str (PR_SetEngineString (c.name)));
 	}
 	else
 	{

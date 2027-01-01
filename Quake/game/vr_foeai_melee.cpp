@@ -28,7 +28,9 @@ constexpr float kLevel = 30.0f; // you this far above or below it: none of these
 constexpr float kGentle = 0.45f; // ... a slope between: units up a unit along, the steepest they use
 constexpr float kSlopeUp = 0.9f; // ... its plane's own up
 constexpr float kFoot = 24.0f; // units from one look at the floor to the next
-constexpr float kRise = 12.0f; // ... the most it goes up or down between: no stairs, no edge
+constexpr float kRise = 12.0f; // ... the most it goes up or down between
+constexpr float kEdge = 6.0f; // ... and the most of that its slope doesn't tell: no stairs, no edge
+constexpr float kFeetApart = 8.0f; // units to the left and to the right of its way it looks, in turn
 constexpr float kYours = 26.0f; // units your feet may be over or under the floor it ends on
 constexpr float kShort = 44.0f; // units from you a lunge with a short weapon ends
 constexpr float kLeadMost = 320.0f; // units a second of yours it reckons with
@@ -43,7 +45,8 @@ constexpr float kComing = 3.0f; // running at you, its side and its blow not sho
 constexpr float kDriveLong = 1.3f; // a lunge's driving steps, times its run's own
 constexpr float kPassEarly = 30.0f; // units before it is beside you its blade lands
 constexpr float kLeapMost = 400.0f; // units a second over the floor, at most
-constexpr float kLeapRise = 24.0f; // units up it leaps at most
+constexpr float kLeapRise = 38.0f; // units up it leaps at most
+constexpr float kLeapOver = 18.0f; // ... and this much over where it lands
 constexpr float kLeapEarly = 0.05f; // s before its feet are down its blade lands
 constexpr float kDegToRad = 0.0174532925f;
 
@@ -89,11 +92,22 @@ bool Goes (Ent g, glm::vec3 way, float far, float at)
 	constexpr float step = 18.0f;
 	constexpr int looks = 2; // at the floor, for each box moved on
 	const glm::vec3 up (0.0f, 0.0f, step);
-	const float feet = g->mins.z;
+	// (its box on a slope touches with a corner: its middle is over the floor by `lies`)
+	const glm::vec3 under = g->origin + glm::vec3 (0.0f, 0.0f, g->mins.z);
+	bi::traceline (under + up * 0.1f, under - up, 1.0f, g);
+	const float lies = under.z - G->trace_endpos.z;
+	if (G->trace_fraction >= 1.0f || lies > kRise || G->trace_plane_normal.z < kSlopeUp)
+	{
+		return false;
+	}
+	const float feet = g->mins.z - lies;
 	const float yours = g->enemy->origin.z + g->enemy->mins.z;
 	glm::vec3 from = g->origin;
 	float gone = 0.0f;
+	float side = kFeetApart;
 	bool met = false;
+	glm::vec3 was = under - glm::vec3 (0.0f, 0.0f, lies); // (the last place looked at, its slope)
+	glm::vec3 slope = G->trace_plane_normal;
 	while (gone < far)
 	{
 		glm::vec3 to = from;
@@ -102,7 +116,8 @@ bool Goes (Ent g, glm::vec3 way, float far, float at)
 			const float on = qbi::min_ (kFoot, far - gone);
 			gone += on;
 			to = to + way * on;
-			const glm::vec3 foot = to + glm::vec3 (0.0f, 0.0f, feet);
+			side = -side;
+			const glm::vec3 foot = to + glm::vec3 (-way.y * side, way.x * side, feet);
 			bi::traceline (foot + up, foot - up, 1.0f, g);
 			const float rise = G->trace_endpos.z - foot.z;
 			if (G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f || G->trace_plane_normal.z < kSlopeUp ||
@@ -110,7 +125,17 @@ bool Goes (Ent g, glm::vec3 way, float far, float at)
 			{
 				return false;
 			}
-			to.z += rise;
+			const glm::vec3 n = G->trace_plane_normal;
+			const glm::vec3 moved = G->trace_endpos - was;
+			const float tells = -0.5f * (qdot (Flat (slope), moved) / slope.z + qdot (Flat (n), moved) / n.z);
+			if (qbi::fabs (moved.z - tells) > kEdge)
+			{
+				return false;
+			}
+			was = G->trace_endpos;
+			slope = n;
+			// (the floor under its middle)
+			to.z += rise + qdot (Flat (n), Flat (foot - to)) / n.z;
 			if (!met && gone >= at)
 			{
 				met = true;
@@ -224,7 +249,8 @@ bool LungeBegin (Ent self, glm::vec3 dir, float d, float leaves)
 	const float waits = qvr::vr_foeai_lunge_windup.value * qvr::meleetell::skillWindup ();
 	const float far = d - stop + qbi::max_ (0.0f, leaves) * (waits + qbi::max_ (0.0f, d - stop) / speed);
 	const glm::vec3 eyes = self->origin + self->view_ofs * 0.5f;
-	if (far > LungeMost () || (far > 8.0f && !Goes (self, dir, far, far)) ||
+	const float looks = qbi::max_ (kFoot, far); // (its long stride wants an even floor too)
+	if (far > LungeMost () || !Goes (self, dir, looks, looks) ||
 	    qc::VR_AG_FriendHold (self, eyes, qc::VR_AG_FriendSpread (self->vr_ag_wid)) != 0.0f)
 	{
 		return false;
@@ -462,6 +488,12 @@ float Gravity ()
 	return qbi::max_ (100.0f, ::sv_gravity.value);
 }
 
+// How hard it jumps up to get to a floor `rise` higher.
+float LeapUp (float rise)
+{
+	return qbi::max_ (qvr::vr_foeai_leap_up.value, qbi::sqrt (2.0f * Gravity () * qbi::max_ (0.0f, rise + kLeapOver)));
+}
+
 bool LeapBegin (Ent self, glm::vec3 dir, float d)
 {
 	QCPP_VM ();
@@ -474,7 +506,7 @@ bool LeapBegin (Ent self, glm::vec3 dir, float d)
 		return false;
 	}
 	// (room over its head, up and across)
-	const float up = qvr::vr_foeai_leap_up.value;
+	const float up = LeapUp (rise);
 	const glm::vec3 top (0.0f, 0.0f, up * up / (2.0f * Gravity ()) + 10.0f);
 	bi::tracebox (from, self->mins, self->maxs, from + top, 1.0f, self);
 	if (G->trace_fraction < 1.0f)
@@ -497,9 +529,9 @@ bool LeapBegin (Ent self, glm::vec3 dir, float d)
 void LeapGo (Ent g)
 {
 	QCPP_VM ();
-	const float up = qbi::max_ (60.0f, qvr::vr_foeai_leap_up.value);
 	// (up or down a slope to you: there a little sooner, or later)
 	const float rise = qbi::min_ (kLeapRise, g->enemy->origin.z + g->enemy->mins.z - (g->origin.z + g->mins.z));
+	const float up = qbi::max_ (60.0f, LeapUp (rise));
 	const float takes = (up + qbi::sqrt (qbi::max_ (0.0f, up * up - 2.0f * Gravity () * rise))) / Gravity ();
 	const glm::vec3 way = Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin) + FoeGoes (g) * takes;
 	const float far = qbi::max_ (0.0f, qbi::vlen (way) - StopsAt (g));
@@ -581,7 +613,7 @@ void LeapFrame (Ent g)
 
 constexpr int kRoundMost = 8;
 constexpr float kThere = 14.0f; // degrees off its side: there
-constexpr float kLate = 45.0f; // degrees the last of them may be off as the first strikes
+constexpr float kLate = 36.0f; // degrees the last of them may be off as the first strikes
 
 // Who comes, in the order they are in round you, from behind the widest gap between two of them on; then each to its place
 // in a fan about where they are now on average: nobody crosses another's way, nobody goes further than it has to.

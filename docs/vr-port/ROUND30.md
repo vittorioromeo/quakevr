@@ -908,3 +908,14 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
 - Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
 - Scenes `foe_breach`, `foe_breach_e3m4`.
+
+## Foe tactics, second round: blades that come round you
+
+- **Three from in front end up round you.** They share the sides of you out and run there on wide curves; none lunges before the others are about there.
+- **The lunge is short and quick**: 540 units a second (was 380), driving steps and then the stride, never over 190 units, however you back off.
+- **The strike in passing takes either side of you**, forehand or backhand, and shows which only 220 units off; nearer by you, so a small step
+  no longer saves you, a real one does.
+- **The jump slash** is a little faster; its legs split and kick, its chest winds up and turns into the blow.
+- All of them go up and down gentle slopes and over hills; on stairs and steep slopes none begins.
+- `vr_foeai_melee.cpp`, the legs in `vr_aglegs.cpp` (`poseStance`) and `vr_agstance.hpp`; test 322 on vrtesthall and vrfoeslopes; scenes `foe_weave`,
+  `foe_lunge`, `foe_runby`, `foe_leap`, `foe_slopes`.

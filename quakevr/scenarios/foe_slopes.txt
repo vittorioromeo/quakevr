@@ -1,0 +1,18 @@
+# foe_slopes: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics with blades (docs/vr-port/FOE_TACTICS.md) on slopes and stairs.
+title Armed humanoids with blades on a slope: lunges, runs past you, jump slashes
+map vrfoeslopes
+god
+give "Knight's Sword" main
+cvar vr_foeai 1
+cvar vr_foeai_weave 1
+cvar vr_foeai_lunge 1
+cvar vr_foeai_lunge_chance 0.6
+cvar vr_foeai_runby 1
+cvar vr_foeai_runby_chance 0.4
+cvar vr_foeai_leap 1
+cvar vr_foeai_leap_chance 0.4
+cvar vr_foeai_evade 0
+spawnarmed monster_vr_knight 13 0 900 0 100 180
+spawn "Armed Grunt: Sword" 900 -200 100 180
+spawn "Armed Grunt: Axe" 900 100 100 180
+hint Meet them on the slope, 20 degrees here and 10 to its left: their lunges, leaps and runs past you go up and down it, feet on the ground. On the stairs at the far left they only walk up and strike.

@@ -26,7 +26,7 @@ A tactic never poses a bone. It asks for a stance and the engine does the rest:
 | --- | --- |
 | `vr_fa_crouch` 0..1 | down on one knee, its weapon still on you |
 | `vr_fa_lunge` 0..1 | a long split stride, the left foot ahead |
-| `vr_fa_tuck` 0..1 | its legs drawn up: a leap, a roll |
+| `vr_fa_tuck` 0..1 | its legs drawn up: a roll; split and kicking in a leap, its chest wound up by its pitch |
 | `vr_fa_lean` -1..1 | out to its right (-) or left (+), from the hips and the waist |
 | `vr_fa_pitch` degrees | bent forward, or back (-): a charge, a wind-up |
 | `vr_fa_roll_at`, `_for`, `_yaw` | a roll begun then, so long, that way (world yaw) |
@@ -77,20 +77,30 @@ its dice, seven times a second; a charge that may begin costs five traces at mos
 ## Blades
 
 An armed humanoid (never an ogre, no chainsaw) with a weapon of the melee class, you in sight, no more than 30 units above or
-below it. Two or three times a second it thinks of one of these, in this order; a foe that has just begun one at you (0.7 s on
-Normal) holds the others back.
+below it, or as much more as a slope of 24 degrees between you makes. Two or three times a second it thinks of one of these, in this
+order; a foe that has just begun one at you (0.7 s on Normal) holds the others back.
 
 | What | From | How it goes |
 | --- | --- | --- |
-| Strike in passing | 170 to 420 units | runs at your side, not at you (`vr_foeai_runby_side`: the side its weapon hand is on), the weapon drawn back all the way, steers after you till 110 units before, slashes flat across you, runs on 110 units, turns round |
-| Jump slash | 120 to 260 | a deep crouch, the weapon over its head (`vr_foeai_leap_windup`), a real jump to where you will be, the blow as it lands, down in its stride for `vr_foeai_leap_recover` |
-| Lunge | up to `vr_foeai_lunge_far`, further when you back off | a crouch (`_windup`), a long stride to where you will be at `_speed`, the blow in it, down in it for `_recover` |
+| Strike in passing | 170 to 420 units | runs straight at you; from 220 units (`_tell`) it draws its weapon back and swerves to one side of you, its weapon's with a forehand or the other with a backhand (`_backhand`: how often), as near as your two bodies let it; steers after you till 75 units before; strikes flat across you, runs on 110 units, turns round |
+| Jump slash | 120 to 260 | a deep crouch, the weapon over its head (`_windup`), a real jump to where you will be, its legs split and kicking, its chest arched and wound up; both come round with the blow as it lands; down in its stride for `_recover` |
+| Lunge | as far as `vr_foeai_lunge_far` gets it to you | a short crouch (`_windup`), one to three driving steps at `_speed` and into the long stride, its foot down and its blade there as it arrives, down in it for `_recover` |
 
-Once it goes off it turns no more: a step out of its line and the lunge misses (its blow's arc is 0.7 of a plain one's). The
-skill shortens wind-up and recovery as it does a plain blow's. It asks for a level floor all the way (`VR_FA_Level`), the leap
-for room over its head too. On the way in it weaves: up to `vr_foeai_weave_angle` to one side and the other, once in
-`vr_foeai_weave_time`, each foe at its own moment, straight again from 200 units on; where `walkmove` refuses a step (a ledge, a
-wall) it runs its usual path for a second and a half.
+Once a lunge goes off it turns no more, and its length is set: to where you were heading, never more than `vr_foeai_lunge_far`. A step out
+of its line and it misses (its blow's arc is 0.7 of a plain one's); backing off fast, it ends short of you. The skill shortens wind-up and
+recovery as it does a plain blow's.
+
+**Round you** (`ShareOut`, `RoundStep`). Alone, it weaves: up to `vr_foeai_weave_angle` to one side and the other, once in
+`vr_foeai_weave_time`. Several that are after you share the sides of you out, two or three times a second: sorted by where they are round you, each gets
+a place in a fan about their middle, `vr_foeai_round_apart` from the next (two of them a third further, many nearer). So nobody crosses another's
+way, and they leave your view to both sides where you can see them go. Each runs a curve that gets it to its side about
+`vr_foeai_round_ring` units from you, a little faster, then straight in. Until the last one is within 36 degrees of its own, or for
+`vr_foeai_round_patience` seconds, none lunges, runs past or leaps; one that is there first goes to and fro before you. Where `walkmove` refuses
+a step (a ledge, a wall) it runs its usual path for a second.
+
+**Slopes and stairs** (`Goes`). A look at the floor every 24 units of the way, left and right of it in turn, and a box for every second one.
+Slopes up to 25 degrees, hills too, are as the flat; a stair (a rise the slope doesn't tell, 6 units), an edge, a steeper slope, somebody in the
+way: not begun. A leap goes up 38 units at most, harder then.
 
 **The blow on the move** is under all three, for any manoeuvre that strikes while its body goes (the ogre's charge):
 `VR_FA_BlowBegin`, then `VR_FA_BlowOnTheMove (g, seconds till it arrives)` every server frame. It holds the blow's own clock
@@ -98,9 +108,10 @@ wall) it runs its usual path for a second and a half.
 the usual one in everything else: its arc, its damage, parries and blocks. A parry, pain or a knockdown answers
 `Blow::lost`, and the manoeuvre ends there. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
 
-Traces: none while it weaves or winds up. A thought costs 3 for a strike in passing, 5 for a leap, 3 and the friends' check for
-a lunge, at most all of them in one step when every one is refused. Test 322; scenes `foe_lunge`, `foe_runby`, `foe_leap`,
-`foe_weave`.
+Traces: none while it weaves or winds up. A thought costs one and a half for each 24 units of its way: about 30 for a strike in
+passing from afar (twice that with no room on the first side), 14 for a leap, 12 and the friends' check for a lunge; only when its dice said
+yes. Sharing the sides out: one search round you, two or three times a second each. Test 322 (on vrtesthall the moves, on vrfoeslopes the slopes and
+stairs); scenes `foe_lunge`, `foe_runby`, `foe_leap`, `foe_weave` (three round you), `foe_slopes`.
 
 ## Fiends climb walls
 
@@ -214,7 +225,7 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Crouch in the open | `foe_crouch` | Foe Tactics - Crouch; how deep and how fast: - Stance | `vr_foeai_crouch_*` |
 | Dodges | `foe_evade`, `foe_evade_ogres` | Foe Tactics - Evade | `vr_foeai_evade_*` |
 | Cover, and the reload behind it | `foe_cover`, `foe_cover_pillar`, `foe_cover_reload` | Foe Tactics - Cover | `vr_foeai_cover_*` |
-| Weave | `foe_weave` | Foe Tactics - Blades | `vr_foeai_weave_*` |
+| Weave, and round you | `foe_weave` | Foe Tactics - Blades | `vr_foeai_weave_*`, `vr_foeai_round_*` |
 | Lunge | `foe_lunge` | Foe Tactics - Blades | `vr_foeai_lunge_*` |
 | Strike in passing | `foe_runby` | Foe Tactics - Blades | `vr_foeai_runby_*` |
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |

@@ -13,4 +13,4 @@ cvar vr_foeai_runby_chance 1
 spawnarmed monster_vr_knight 13 0 420 0 0 180
 spawn "Armed Grunt: Sword" 620 -140 0 180
 spawn "Armed Grunt: Axe" 620 140 0 180
-hint They run at your side, not at you, the blade drawn back all the way, slash across you as they go by, run on and turn round. Step away from the blade, or parry it.
+hint They run straight at you, then show their side: the blade drawn back, past your left or your right, forehand or backhand. A small step does not save you: move well away, or parry.
