@@ -203,6 +203,27 @@ search waits for it). The navmesh learns of the hole as of any other.
 `vr_agrunt_debug 1` prints each phase, 2 each wall it tried and why not. `vr_foeai_hunt 1` sets every idle monster on you, for
 scenes with a wall between. `vr_agcam_ent <number>` films any monster, out of your sight too.
 
+## Tuning it
+
+Each move has its switch in Combat > Foe Tactics, a line on the checklist (section "Armed enemies", "Foe tactics") whose Test opens its scene, and its
+numbers in Advanced Settings > Debug > Tunables. They act at once, are kept in `tunables.cfg`, and `tune_reset <name>` puts one back. In the
+console: `tune vr_foeai_lunge` lists the lunge's.
+
+| Move | Scene | Tunables > Combat > | Names |
+| --- | --- | --- | --- |
+| Crouch in the open | `foe_crouch` | Foe Tactics - Crouch; how deep and how fast: - Stance | `vr_foeai_crouch_*` |
+| Dodges | `foe_evade`, `foe_evade_ogres` | Foe Tactics - Evade | `vr_foeai_evade_*` |
+| Cover, and the reload behind it | `foe_cover`, `foe_cover_pillar`, `foe_cover_reload` | Foe Tactics - Cover | `vr_foeai_cover_*` |
+| Weave | `foe_weave` | Foe Tactics - Blades | `vr_foeai_weave_*` |
+| Lunge | `foe_lunge` | Foe Tactics - Blades | `vr_foeai_lunge_*` |
+| Strike in passing | `foe_runby` | Foe Tactics - Blades | `vr_foeai_runby_*` |
+| Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
+| Ogre's charge | `foe_charge` | Foe Tactics - Charge | `vr_foeai_charge_*` |
+| Fiend up a wall | `foe_climb_e1m2`, `foe_climb` | Foe Tactics - Climb | `vr_foeai_climb_*` |
+| Shambler through a wall | `foe_breach`, `foe_breach_e3m4` | Foe Tactics - Breach | `vr_foeai_breach_*` |
+
+Most scenes set their move's chance to 1, or its wait short, so that it comes at once: tune a chance or a wait in an ordinary fight.
+
 ## What it costs
 
 Measured 2027-01-01 on the PC (ThinLTO build, 90 Hz ticks, `vr_svtickprof` with a `SvProfNamedScope` at each entry point), a tick's average over

@@ -60,8 +60,6 @@ constexpr float kOnTheWay = 2.5f; // s it may be on its way
 constexpr float kGunRight = 2.0f; // ... and to its right
 constexpr float kMuzzle = 22.0f; // units its muzzle is ahead of its chest, about
 constexpr float kApart = 60.0f; // units between two spots
-constexpr float kOutFor = 1.7f; // s it stays out without a shot
-constexpr float kDriven = 0.4f; // s in your sight, down in its cover, before it gives it up
 constexpr float kStep = 18.0f;
 constexpr float kBlocked = 12.0f; // steps to one side on its way, at most
 constexpr float kGrenade = 170.0f; // units: a live grenade this near, no cover there
@@ -797,7 +795,7 @@ void HoldStep (Ent g)
 			{
 				g.set (&qfields::vr_fa_cv_lit, G->time);
 			}
-			else if (G->time - g->vr_fa_cv_lit >= kDriven)
+			else if (G->time - g->vr_fa_cv_lit >= qvr::vr_foeai_cover_seen.value)
 			{
 				Leave (g, 0.8f, QS ("foeai: you see it in its cover: out of it"));
 				return;
@@ -844,7 +842,7 @@ void HoldStep (Ent g)
 		return;
 	}
 	g.set (&qfields::vr_fa_cv_phase, (float)Phase::out);
-	g.set (&qfields::vr_fa_cv_until, G->time + kOutFor);
+	g.set (&qfields::vr_fa_cv_until, G->time + qvr::vr_foeai_cover_out.value);
 	g.set (&qfields::vr_fa_cv_shots, qbi::random () < 0.35f ? 2.0f : 1.0f);
 	g.set (&qfields::vr_fa_lean, LeanOf (how));
 	// (low as it leans out, if its gun clears the edge so)
@@ -1011,7 +1009,7 @@ float VR_FA_CoverAttack (Ent self, float)
 		return 0.0f;
 	}
 	self.set (&qfields::vr_fa_cv_shots, self->vr_fa_cv_shots - 1.0f);
-	self.set (&qfields::vr_fa_cv_until, G->time + kOutFor + 0.9f);
+	self.set (&qfields::vr_fa_cv_until, G->time + qvr::vr_foeai_cover_out.value + 0.9f);
 	const bool native = qc::VR_AGR_NativeAlone (self) != 0.0f;
 	QCALLD (self->th_missile);
 	if (native)

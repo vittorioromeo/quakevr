@@ -25,10 +25,6 @@ namespace
 using game::Ent;
 namespace bi = game::bi;
 
-constexpr float kThink = 2.5f; // s between its thoughts of a crouch, about
-constexpr float kNear = 190.0f; // units: you nearer than this, it stays on its feet
-constexpr float kBreak = 130.0f; // ... and gets up
-constexpr float kFar = 1100.0f;
 constexpr float kLost = 1.2f; // s without seeing you before it gets up
 
 float FoeFlat (glm::vec3 v)
@@ -125,24 +121,25 @@ bool CrouchStep (Ent self)
 	}
 	if (self->vr_fa_stance_till > 0.0f)
 	{
-		if (G->time < self->vr_fa_stance_till && far > kBreak && G->time - self->vr_fa_seen < kLost &&
-		    !qc::VR_AG_Rushing (self))
+		if (G->time < self->vr_fa_stance_till && far > qvr::vr_foeai_crouch_up.value &&
+		    G->time - self->vr_fa_seen < kLost && !qc::VR_AG_Rushing (self))
 		{
 			qc::ai_run (0.0f); // (it fires as its run does: VR_FA_Hold)
 			return true;
 		}
 		self.set (&qfields::vr_fa_stance_till, 0.0f);
 		self.set (&qfields::vr_fa_crouch, 0.0f);
-		self.set (&qfields::vr_fa_next, G->time + kThink * (1.0f + qbi::random ()));
+		self.set (&qfields::vr_fa_next, G->time + qvr::vr_foeai_crouch_every.value * (1.0f + qbi::random ()));
 		return false;
 	}
 	if (G->time < self->vr_fa_next)
 	{
 		return false;
 	}
-	self.set (&qfields::vr_fa_next, G->time + kThink * (0.6f + 0.8f * qbi::random ()));
-	if (!sees || far < kNear || far > kFar || !qc::VR_FA_Shoots (self) || qc::VR_AG_Rushing (self) ||
-	    !qc::VR_FA_On (qvr::vr_foeai_crouch.value) || !qc::VR_FA_Chance (qvr::vr_foeai_crouch_chance.value))
+	self.set (&qfields::vr_fa_next, G->time + qvr::vr_foeai_crouch_every.value * (0.6f + 0.8f * qbi::random ()));
+	if (!sees || far < qvr::vr_foeai_crouch_near.value || far > qvr::vr_foeai_crouch_far.value ||
+	    !qc::VR_FA_Shoots (self) || qc::VR_AG_Rushing (self) || !qc::VR_FA_On (qvr::vr_foeai_crouch.value) ||
+	    !qc::VR_FA_Chance (qvr::vr_foeai_crouch_chance.value))
 	{
 		return false;
 	}

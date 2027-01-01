@@ -56,7 +56,6 @@ constexpr float kPitch = 84.0f; // degrees: its back to the room
 constexpr float kReach = 29.0f; // units it climbs with one claw
 constexpr float kApart = 60.0f; // two climbs' feet
 constexpr float kHangAt = 0.2f; // the share of its way over the edge where it hangs while you are in its way
-constexpr float kHangs = 4.0f; // s it does before it lets go
 constexpr float kLeftFrame = 59.0f; // its strokes' (attack) frames: the left claw reaching, four of them
 constexpr float kRightFrame = 65.0f; // ... the right
 constexpr float kLeapFrame = 29.0f; // $leap3 ..
@@ -729,7 +728,7 @@ void VR_FC_Rig (Ent self)
 		r.set (&qfields::vr_fc_stall, r->vr_fc_stall + dt);
 		u = kHangAt;
 		StrikeAtEdge (g, r);
-		if (r->vr_fc_stall > kHangs)
+		if (r->vr_fc_stall > qvr::vr_foeai_climb_hang.value)
 		{
 			LetGo (g, r, false);
 			return;

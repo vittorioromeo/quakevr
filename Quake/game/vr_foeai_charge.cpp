@@ -29,7 +29,6 @@ using game::Ent;
 namespace bi = game::bi;
 
 constexpr float kLevel = 30.0f; // you this far above or below it: no charge
-constexpr float kLocks = 110.0f; // units from you on it turns after you no more
 constexpr float kMeets = 60.0f; // units ahead of its middle yours is as they meet (48: their boxes side by side)
 constexpr float kBehind = 20.0f; // ... and behind it: past you
 constexpr float kTall = 60.0f;
@@ -37,7 +36,6 @@ constexpr float kLooks = 0.1f; // s between two looks at what is in its way
 constexpr float kAhead = 48.0f; // units it looks ahead
 constexpr float kStuck = 0.2f; // s it pushes at what doesn't give way
 constexpr float kAimed = 0.12f; // s before it goes it has made up its mind where
-constexpr float kApart = 2.5f; // s between two charges at the same player
 
 // .vr_fch_phase
 constexpr float kWindUp = 0.0f;
@@ -236,7 +234,7 @@ void Going (Ent g)
 	QCPP_VM ();
 	const float speed = qbi::max_ (50.0f, g->vr_fa_speed);
 	glm::vec3 to = Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin);
-	if (g->vr_fch_phase == kGoing && qdot (to, g->vr_fa_way) > kLocks)
+	if (g->vr_fch_phase == kGoing && qdot (to, g->vr_fa_way) > qvr::vr_foeai_charge_lock.value)
 	{
 		// (a little after you, no more: a step aside beats it)
 		float turn = bi::anglemod (bi::vectoyaw (to) - bi::vectoyaw (g->vr_fa_way));
@@ -329,7 +327,7 @@ bool Begins (Ent self)
 	{
 		return false;
 	}
-	if ((G->time - foe->vr_fch_at < kApart && foe->vr_fch_at <= G->time) ||
+	if ((G->time - foe->vr_fch_at < qvr::vr_foeai_charge_apart.value && foe->vr_fch_at <= G->time) ||
 	    !qc::VR_FA_Chance (qvr::vr_foeai_charge_chance.value) || qc::VR_AGG_HoldFire (self) != 0.0f ||
 	    qc::visible (self, foe) == 0.0f)
 	{

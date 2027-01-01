@@ -1397,9 +1397,13 @@ QVR_TUNABLE(vr_foeai_roll_time, "0.72", SLIDER, "Roll: Time", 0.3f, 1.5f, 0.02f,
 
 // Combat > Foe Tactics - Crouch
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Crouch")
-QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it goes down on one knee each time it thinks of it, every 2.5 seconds or so with you in sight (vr_foeai_crouch_chance).")
+QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it goes down on one knee each time it thinks of it with you in sight (vr_foeai_crouch_chance).")
 QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
 QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
+QVR_TUNABLE(vr_foeai_crouch_every, "2.5", SLIDER, "Crouch: Thinks of It Every", 0.5f, 10.0f, 0.1f, "%.1f s", 0.2f, 60.0f, "How long between two thoughts of going down on one knee, about (vr_foeai_crouch_every).")
+QVR_TUNABLE(vr_foeai_crouch_near, "190", SLIDER, "Crouch: From at Least", 0.0f, 600.0f, 10.0f, "%.0f u", 0.0f, 2000.0f, "You nearer than this, it stays on its feet (vr_foeai_crouch_near).")
+QVR_TUNABLE(vr_foeai_crouch_far, "1100", SLIDER, "Crouch: From at Most", 200.0f, 3000.0f, 50.0f, "%.0f u", 0.0f, 8000.0f, "You further off than this, it stays on its feet (vr_foeai_crouch_far).")
+QVR_TUNABLE(vr_foeai_crouch_up, "130", SLIDER, "Crouch: Gets Up Within", 0.0f, 600.0f, 10.0f, "%.0f u", 0.0f, 2000.0f, "It gets up when you come this near (vr_foeai_crouch_up).")
 
 // Combat > Foe Tactics - Blades
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Blades")
@@ -1410,13 +1414,22 @@ QVR_TUNABLE(vr_foeai_lunge_speed, "380", SLIDER, "Lunge: Speed", 150.0f, 800.0f,
 QVR_TUNABLE(vr_foeai_lunge_recover, "0.4", SLIDER, "Lunge: Stays Down After", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 4.0f, "How long it stays in its stride with its weapon spent: your chance (vr_foeai_lunge_recover).")
 QVR_TUNABLE(vr_foeai_weave_angle, "40", SLIDER, "Weave: How Far Aside", 0.0f, 70.0f, 2.0f, "%.0f deg", 0.0f, 80.0f, "How far off the straight way to you it goes at most, to one side and then the other (vr_foeai_weave_angle).")
 QVR_TUNABLE(vr_foeai_weave_time, "2.6", SLIDER, "Weave: There and Back", 0.6f, 5.0f, 0.1f, "%.1f s", 0.3f, 20.0f, "How long it takes from one side to the other and back: long calm curves, or a zigzag (vr_foeai_weave_time).")
-QVR_TUNABLE(vr_foeai_runby_chance, "0.12", SLIDER, "Passing: Chance", 0.0f, 1.0f, 0.02f, "%.2f", 0.0f, 1.0f, "The chance that it runs past you with a slash each time it thinks of it, two or three times a second while you are 170 to 420 units away (vr_foeai_runby_chance).")
+QVR_TUNABLE(vr_foeai_runby_chance, "0.12", SLIDER, "Passing: Chance", 0.0f, 1.0f, 0.02f, "%.2f", 0.0f, 1.0f, "The chance that it runs past you with a slash each time it thinks of it, two or three times a second while you are at the right distance (vr_foeai_runby_chance).")
 QVR_TUNABLE(vr_foeai_runby_speed, "260", SLIDER, "Passing: Speed", 100.0f, 600.0f, 10.0f, "%.0f u/s", 50.0f, 1200.0f, "How fast it runs past you (vr_foeai_runby_speed).")
 QVR_TUNABLE(vr_foeai_runby_side, "50", SLIDER, "Passing: This Far Beside You", 36.0f, 100.0f, 2.0f, "%.0f u", 34.0f, 200.0f, "How far from your middle its own goes by (vr_foeai_runby_side).")
-QVR_TUNABLE(vr_foeai_leap_chance, "0.15", SLIDER, "Jump Slash: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it leaps at you each time it thinks of it, two or three times a second while you are 120 to 260 units away (vr_foeai_leap_chance).")
+QVR_TUNABLE(vr_foeai_leap_chance, "0.15", SLIDER, "Jump Slash: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it leaps at you each time it thinks of it, two or three times a second while you are at the right distance (vr_foeai_leap_chance).")
 QVR_TUNABLE(vr_foeai_leap_windup, "0.46", SLIDER, "Jump Slash: Wind-Up", 0.1f, 1.5f, 0.02f, "%.2f s", 0.05f, 4.0f, "How long it crouches with its weapon over its head before it jumps. Times the difficulty's (vr_foeai_leap_windup).")
 QVR_TUNABLE(vr_foeai_leap_up, "250", SLIDER, "Jump Slash: How High", 100.0f, 500.0f, 10.0f, "%.0f u/s", 60.0f, 800.0f, "How hard it jumps up: 250 is about 40 units high, 0.6 s in the air (vr_foeai_leap_up).")
 QVR_TUNABLE(vr_foeai_leap_recover, "0.5", SLIDER, "Jump Slash: Stays Down After", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 4.0f, "How long it stays down where it landed with its weapon spent: your chance (vr_foeai_leap_recover).")
+QVR_TUNABLE(vr_foeai_weave_near, "120", SLIDER, "Weave: From at Least", 40.0f, 400.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "Nearer than this it comes straight at you, and weaves fully from 80 units further (vr_foeai_weave_near).")
+QVR_TUNABLE(vr_foeai_weave_far, "750", SLIDER, "Weave: From at Most", 200.0f, 2000.0f, 50.0f, "%.0f u", 0.0f, 8000.0f, "Further off than this it runs its usual way (vr_foeai_weave_far).")
+QVR_TUNABLE(vr_foeai_runby_near, "170", SLIDER, "Passing: From at Least", 100.0f, 500.0f, 10.0f, "%.0f u", 60.0f, 2000.0f, "You nearer than this, it does not run past you (vr_foeai_runby_near).")
+QVR_TUNABLE(vr_foeai_runby_far, "420", SLIDER, "Passing: From at Most", 200.0f, 1000.0f, 10.0f, "%.0f u", 60.0f, 2000.0f, "You further off than this, it does not run past you (vr_foeai_runby_far).")
+QVR_TUNABLE(vr_foeai_runby_lock, "110", SLIDER, "Passing: Steers Until", 0.0f, 300.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "This far before you it steers after you no more: more room to step aside with a greater one (vr_foeai_runby_lock).")
+QVR_TUNABLE(vr_foeai_runby_past, "110", SLIDER, "Passing: Runs On", 30.0f, 300.0f, 10.0f, "%.0f u", 0.0f, 600.0f, "How far it runs on behind you before it turns round (vr_foeai_runby_past).")
+QVR_TUNABLE(vr_foeai_leap_near, "120", SLIDER, "Jump Slash: From at Least", 60.0f, 400.0f, 10.0f, "%.0f u", 40.0f, 1000.0f, "You nearer than this, it does not leap (vr_foeai_leap_near).")
+QVR_TUNABLE(vr_foeai_leap_far, "260", SLIDER, "Jump Slash: From at Most", 100.0f, 500.0f, 10.0f, "%.0f u", 60.0f, 1000.0f, "You further off than this, it does not leap; its height and speed still bound how far it gets (vr_foeai_leap_far).")
+QVR_TUNABLE(vr_foeai_blades_apart, "0.7", SLIDER, "Two Foes' Strikes Apart", 0.0f, 4.0f, 0.1f, "%.1f s", 0.0f, 30.0f, "After one foe lunges, passes or leaps at you, the others wait this long. Times the difficulty's (vr_foeai_blades_apart).")
 // Combat > Foe Tactics - Climb
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Climb")
 QVR_TUNABLE(vr_foeai_climb_height, "320", SLIDER, "Climb: Highest Wall", 60.0f, 800.0f, 20.0f, "%.0f u", 52.0f, 2000.0f, "The highest wall a fiend climbs to get to you (vr_foeai_climb_height).")
@@ -1424,6 +1437,7 @@ QVR_TUNABLE(vr_foeai_climb_wait, "1.5", SLIDER, "Climb: Thinks of It After", 0.0
 QVR_TUNABLE(vr_foeai_climb_speed, "115", SLIDER, "Climb: Speed", 40.0f, 300.0f, 5.0f, "%.0f u/s", 20.0f, 600.0f, "How fast a fiend climbs, on Normal (vr_foeai_climb_speed).")
 QVR_TUNABLE(vr_foeai_climb_knock, "22", SLIDER, "Climb: Knocked Off By", 2.0f, 200.0f, 2.0f, "%.0f damage", 1.0f, 2000.0f, "This much damage within half a second knocks a climbing fiend off its wall; a shotgun's whole blast is 24 (vr_foeai_climb_knock).")
 QVR_TUNABLE(vr_foeai_climb_detour, "2400", SLIDER, "Climb: Longest Way Round", 200.0f, 8000.0f, 100.0f, "%.0f u", 0.0f, 100000.0f, "With a way to you on foot longer than this, a fiend climbs too (vr_foeai_climb_detour).")
+QVR_TUNABLE(vr_foeai_climb_hang, "4", SLIDER, "Climb: Hangs at the Edge", 0.5f, 15.0f, 0.5f, "%.1f s", 0.0f, 60.0f, "How long it hangs at the edge and strikes at you while you stand in its way, before it lets go (vr_foeai_climb_hang).")
 
 // Combat > Foe Tactics - Charge
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Charge")
@@ -1443,6 +1457,8 @@ QVR_TUNABLE(vr_foeai_charge_shove, "420", SLIDER, "Charge: Shoves Monsters", 0.0
 QVR_TUNABLE(vr_foeai_charge_past, "110", SLIDER, "Charge: Runs On", 0.0f, 400.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "How far it runs on after it has missed you (vr_foeai_charge_past).")
 QVR_TUNABLE(vr_foeai_charge_recover, "1.1", SLIDER, "Charge: Spent For", 0.0f, 4.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it stands with its weapon down after a miss, turning round slowly: your chance. Half of it after a hit (vr_foeai_charge_recover).")
 QVR_TUNABLE(vr_foeai_charge_stagger, "1.2", SLIDER, "Charge: Staggers For", 0.0f, 4.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it reels after a parry that stopped its charge (vr_foeai_charge_stagger).")
+QVR_TUNABLE(vr_foeai_charge_lock, "110", SLIDER, "Charge: Turns Until", 0.0f, 300.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "This far before you it turns after you no more (vr_foeai_charge_lock).")
+QVR_TUNABLE(vr_foeai_charge_apart, "2.5", SLIDER, "Two Ogres' Charges Apart", 0.0f, 10.0f, 0.5f, "%.1f s", 0.0f, 60.0f, "After one ogre charges you, the others wait this long (vr_foeai_charge_apart).")
 // Combat > Foe Tactics - Evade
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Evade")
 QVR_TUNABLE(vr_foeai_evade_chance, "0.7", SLIDER, "Notices It: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "The chance that an armed humanoid looking its way notices a grenade or a rocket (more on harder skills, times Foe Tactics) (vr_foeai_evade_chance).")
@@ -1460,6 +1476,7 @@ QVR_TUNABLE(vr_foeai_evade_ogre_chance, "0.5", SLIDER, "Ogres: Chance", 0.0f, 1.
 QVR_TUNABLE(vr_foeai_evade_ogre_hurt, "0.3", SLIDER, "Ogres: Hurt By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "It only bothers when the blast would take this share of the health it has left (vr_foeai_evade_ogre_hurt).")
 QVR_TUNABLE(vr_foeai_evade_ogre_side, "110", SLIDER, "Ogres: Step", 30.0f, 200.0f, 5.0f, "%.0f", 10.0f, 400.0f, "How far its step takes it (vr_foeai_evade_ogre_side).")
 QVR_TUNABLE(vr_foeai_evade_ogre_rest, "8", SLIDER, "Ogres: Not Again For", 0.0f, 30.0f, 1.0f, "%.0f s", 0.0f, 120.0f, "How long after that step it stands its ground (vr_foeai_evade_ogre_rest).")
+QVR_TUNABLE(vr_foeai_evade_hear, "150", SLIDER, "Hears a Grenade Within", 0.0f, 600.0f, 10.0f, "%.0f u", 0.0f, 2000.0f, "A grenade this near is heard, whichever way it looks (vr_foeai_evade_hear).")
 // Combat > Foe Tactics - Cover
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Cover")
 QVR_TUNABLE(vr_foeai_cover_chance, "0.6", SLIDER, "Cover: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for cover each time it thinks of it, every 2 seconds or so with you in sight (vr_foeai_cover_chance).")
@@ -1473,6 +1490,8 @@ QVR_TUNABLE(vr_foeai_cover_stand, "0.3", SLIDER, "Cover: Round an Edge Standing"
 QVR_TUNABLE(vr_foeai_cover_round, "0.5", SLIDER, "Cover: The Other Side", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for the other edge of its cover after a shot round one (vr_foeai_cover_round).")
 QVR_TUNABLE(vr_foeai_cover_clear, "3", SLIDER, "Cover: Gun Clear of the Edge", 0.0f, 12.0f, 0.5f, "%.1f", -8.0f, 30.0f, "Units its gun is past the edge it leans out round. Less: more of it hidden behind (vr_foeai_cover_clear).")
 QVR_TUNABLE(vr_foeai_cover_close, "140", SLIDER, "Cover: Comes Out Within", 60.0f, 400.0f, 10.0f, "%.0f", 0.0f, 1000.0f, "You nearer than this: it leaves its cover (vr_foeai_cover_close).")
+QVR_TUNABLE(vr_foeai_cover_out, "1.7", SLIDER, "Cover: Waits Out for a Shot", 0.3f, 6.0f, 0.1f, "%.1f s", 0.1f, 30.0f, "How long it stays out of its cover without a shot at you before it goes down again (vr_foeai_cover_out).")
+QVR_TUNABLE(vr_foeai_cover_seen, "0.4", SLIDER, "Cover: Gives It Up When Seen", 0.0f, 3.0f, 0.1f, "%.1f s", 0.0f, 30.0f, "How long you may see it, down in its cover, before it gives that cover up (vr_foeai_cover_seen).")
 // Combat > Foe Tactics - Breach
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Breach")
 QVR_TUNABLE(vr_foeai_breach_wait, "3", SLIDER, "Breach: After", 0.5f, 15.0f, 0.5f, "%.1f s", 0.0f, 120.0f, "How long a shambler that hunts you has no way to you on foot before it looks for a wall to break; shorter on a higher skill and with more of the tactics (vr_foeai_breach_wait).")

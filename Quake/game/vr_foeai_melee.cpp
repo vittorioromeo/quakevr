@@ -26,7 +26,6 @@ namespace bi = game::bi;
 constexpr float kLevel = 30.0f; // you this far above or below it: none of these
 constexpr float kShort = 44.0f; // units from you a lunge with a short weapon ends
 constexpr float kLeadMost = 320.0f; // units a second of yours it reckons with
-constexpr float kOneAtATime = 0.7f; // s between two foes' lunges at the same player, on Normal
 constexpr float kStale = 0.2f; // s its blow's frames may be late: later, something else has it
 
 // .vr_fm_phase
@@ -34,14 +33,9 @@ constexpr float kWindUp = 0.0f;
 constexpr float kGoing = 1.0f;
 constexpr float kSpent = 2.0f; // its blow done, still in its stride: your chance
 
-constexpr float kPassNear = 170.0f, kPassFar = 420.0f; // units away you are for a strike in passing
-constexpr float kPassOn = 110.0f; // units it runs on past you
-constexpr float kPassLock = 110.0f; // units from you on it steers after you no more
 constexpr float kPassEarly = 34.0f; // units before it is beside you its blade lands
-constexpr float kLeapNear = 120.0f, kLeapFar = 260.0f;
 constexpr float kLeapMost = 340.0f; // units a second over the floor, at most
 constexpr float kLeapEarly = 0.05f; // s before its feet are down its blade lands
-constexpr float kWeaveNear = 120.0f, kWeaveFar = 750.0f; // units away you are for it to weave
 constexpr float kDegToRad = 0.0174532925f;
 
 glm::vec3 Flat (glm::vec3 v)
@@ -238,7 +232,7 @@ bool PassBegin (Ent self, glm::vec3 dir, float d)
 	QCPP_VM ();
 	const glm::vec3 you = self->origin + dir * d;
 	const glm::vec3 way = qbi::normalize (Flat (Beside (self, you, dir) - self->origin));
-	if (!qc::VR_FA_Level (self, self->origin + way * (d + kPassOn), 18.0f))
+	if (!qc::VR_FA_Level (self, self->origin + way * (d + qvr::vr_foeai_runby_past.value), 18.0f))
 	{
 		return false;
 	}
@@ -257,7 +251,7 @@ void PassFrame (Ent g)
 	const glm::vec3 you = Flat (qc::VR_AI_Origin (g, g->enemy) - g->origin);
 	const float speed = qbi::max_ (50.0f, qvr::vr_foeai_runby_speed.value);
 	float ahead = qdot (you, g->vr_fa_way);
-	if (g->vr_fm_phase == kWindUp && ahead > kPassLock)
+	if (g->vr_fm_phase == kWindUp && ahead > qvr::vr_foeai_runby_lock.value)
 	{
 		// (after where you will be, in a long curve: a share of the turn a frame)
 		const float takes = ahead / speed;
@@ -269,7 +263,7 @@ void PassFrame (Ent g)
 	}
 	else if (g->vr_fm_phase == kWindUp)
 	{
-		Phase (g, kGoing, (ahead + kPassOn) / speed);
+		Phase (g, kGoing, (ahead + qvr::vr_foeai_runby_past.value) / speed);
 	}
 	// (its front turned to you as far as its legs let it, its run straight on)
 	const float way = bi::vectoyaw (g->vr_fa_way);
@@ -566,13 +560,13 @@ bool VR_FA_MeleeWeave (Ent self)
 	}
 	const glm::vec3 to = qc::VR_AI_Origin (self, self->enemy) - self->origin;
 	const float d = qbi::vlen (Flat (to));
-	if (d < kWeaveNear || d > kWeaveFar || qbi::fabs (to.z) > kLevel)
+	if (d < qvr::vr_foeai_weave_near.value || d > qvr::vr_foeai_weave_far.value || qbi::fabs (to.z) > kLevel)
 	{
 		return false;
 	}
 	const float turns = G->time / qbi::max_ (0.3f, qvr::vr_foeai_weave_time.value) +
 	                    (float)NUM_FOR_EDICT (self.ed ()) * 0.381966f;
-	const float most = qvr::vr_foeai_weave_angle.value * qbi::min_ (1.0f, (d - kWeaveNear) / 80.0f);
+	const float most = qvr::vr_foeai_weave_angle.value * qbi::min_ (1.0f, (d - qvr::vr_foeai_weave_near.value) / 80.0f);
 	self.set (&qfields::ideal_yaw, G->enemy_yaw);
 	bi::ChangeYaw ();
 	if (qc::VR_AG_Walk (self, G->enemy_yaw + most * qbi::sin (turns * 360.0f * kDegToRad), G->movedist) != 0.0f)
@@ -605,16 +599,17 @@ float VR_FA_MeleeAttack (Ent self, float)
 		return -1.0f; // (its plain blow, from where it stands)
 	}
 	self.set (&qfields::vr_fm_next, G->time + 0.25f + 0.25f * qbi::random ());
-	if (G->time - foe->vr_fm_struck < kOneAtATime * qvr::meleetell::skillWindup () && foe->vr_fm_struck <= G->time)
+	if (G->time - foe->vr_fm_struck < qvr::vr_foeai_blades_apart.value * qvr::meleetell::skillWindup () &&
+	    foe->vr_fm_struck <= G->time)
 	{
 		return -1.0f; // (one at a time)
 	}
-	if (d >= kPassNear && d <= kPassFar && VR_FA_On (qvr::vr_foeai_runby.value) &&
+	if (d >= qvr::vr_foeai_runby_near.value && d <= qvr::vr_foeai_runby_far.value && VR_FA_On (qvr::vr_foeai_runby.value) &&
 	    VR_FA_Chance (qvr::vr_foeai_runby_chance.value) && PassBegin (self, dir, d))
 	{
 		return 1.0f;
 	}
-	if (d >= kLeapNear && d <= kLeapFar && VR_FA_On (qvr::vr_foeai_leap.value) &&
+	if (d >= qvr::vr_foeai_leap_near.value && d <= qvr::vr_foeai_leap_far.value && VR_FA_On (qvr::vr_foeai_leap.value) &&
 	    VR_FA_Chance (qvr::vr_foeai_leap_chance.value) && LeapBegin (self, dir, d))
 	{
 		return 1.0f;

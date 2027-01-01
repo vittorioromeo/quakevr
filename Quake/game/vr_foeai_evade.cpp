@@ -29,7 +29,6 @@ constexpr float kAhead = 0.35f; // s of a grenade's roll looked ahead
 constexpr float kFlight = 0.8f; // ... of its flight
 constexpr float kFlying = 250.0f; // units a second: faster than this it flies, and goes off on whom it hits
 constexpr float kPasses = 90.0f; // units: a flying one that comes this near
-constexpr float kHeard = 150.0f; // units: one this near is heard, whichever way it looks
 constexpr float kOwn = 0.8f; // s its own grenade is left alone as it leaves the gun
 constexpr float kRocketFar = 1600.0f; // units of a rocket's way looked at
 constexpr float kRocketNear = 100.0f; // a rocket fired nearer than this: no time
@@ -121,7 +120,7 @@ void Notice (Ent t, Ent g, float soonest, float latest)
 	const float far = qbi::vlen (to);
 	const float a = g->angles.y * 0.0174532925f;
 	const bool sees = to.x * qbi::cos (a) + to.y * qbi::sin (a) > far * 0.2f;
-	const bool hears = !Rocket (t) && far < kHeard;
+	const bool hears = !Rocket (t) && far < qvr::vr_foeai_evade_hear.value;
 	if (!sees && !hears)
 	{
 		return;
