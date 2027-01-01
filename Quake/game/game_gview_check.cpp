@@ -16,7 +16,7 @@ QGV_TYPE (game::Fn, 1);
 QGV_TYPE (game::Str, 1);
 QGV_TYPE (glm::vec3, 3);
 QGV_TYPE (int, 1);
-static_assert (sizeof (qglobals) == 88215 * sizeof (int), "qglobals: a member the model missed");
+static_assert (sizeof (qglobals) == 88224 * sizeof (int), "qglobals: a member the model missed");
 
 // game_ent.h's view for game::self () / other ()
 static_assert (offsetof (game::SelfOther, self) == offsetof (qglobals, self) && ZA_IS_SAME (decltype (game::SelfOther::self), decltype (qglobals::self)), "SelfOther::self");

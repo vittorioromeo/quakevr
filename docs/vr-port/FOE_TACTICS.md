@@ -155,7 +155,7 @@ never an ogre.
 
 **The search.** Every 2 seconds or so with you in sight, 180 to 1200 units away (`vr_foeai_cover_chance`), a stage or two at
 each step of its run: the nearest solid props in turn (not an explosive one), then what your sight
-meets on its way to places beside it and behind it, 40 units apart: a pillar, a corner, a low wall. There the shadow's edge,
+meets on its way to places beside it and behind it, 40 units apart, turning about you: a pillar, a corner, a low wall. There the shadow's edge,
 then the spot close behind. A spot will do when there is a way of at most 2.5 seconds
 to it on the navmesh, room to stand, no line from your eyes to its crouched chest, and one from its gun to you: leaning out
 round the edge, or standing up over the top. The nearest wins, a little by luck. At most 7 traces a step (a friend in your
@@ -164,8 +164,12 @@ line adds one or two); three stages a step while its gun is empty, at most 17.
 **Behind it.** Down on one knee, leaning away from the edge, for `vr_foeai_cover_wait` seconds up to twice that; out, one shot or
 two (a nailgun: bursts), down. Round a tall one it may go to the other edge next (`vr_foeai_cover_round`). It leaves when you see
 it while it is down for 0.4 seconds (you went round it, the crate broke or was pushed), within `vr_foeai_cover_close` units of you,
-for a grenade beside it, when it was out twice without a line to you, and after `vr_foeai_cover_for` seconds or so. Two never share
+when its gun is gone from its hands, when it was out twice without a line to you, and after `vr_foeai_cover_for` seconds or so. Two never share
 a spot; of those fighting you only `vr_foeai_cover_share` are in cover at a time (more by skill), never all.
+
+**A live grenade** within 170 units: what the dodging (above) leaves to it, it runs off it until it goes off, and no spot that near
+one will do. Against its crate it goes along it (`VR_FA_WalkOff`). You walking from side to side 450 units off: in and out of
+cover once or twice in 15 seconds.
 
 **Reloading.** Its gun empty, it looks for cover at once, stepping back, for at most 0.7 seconds; goes there, loads on one knee,
 fights on from there. None near: loaded where it stands, on one knee with you more than 320 units away.

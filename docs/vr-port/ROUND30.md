@@ -875,7 +875,8 @@ Armed humanoids with a gun of shells, nails or cells (never ogres) fight from co
 
 - **They go behind something near**: a crate, a pillar, a wall's corner. Down on one knee out of your sight, up over the top or leaning out round the
   edge for a shot or two, down again, then perhaps round the other edge. Part of a group always stays out and keeps at you.
-- **You drive them out**: get round it, come close, break or push the crate, drop a grenade beside it.
+- **You drive them out**: get round it, come close, break or push the crate, drop a grenade beside it (they run off and don't come back while it is
+  live). A crate broken in their face can knock the gun from their hands: they get up and go for it.
 - **An empty gun is loaded behind cover**, or on one knee where they stand when there is none and you are far enough off.
 - Their eyes go out with their lean, so they see you round the edge (`vr_foeai.cpp`, `FollowEyes`).
 - `Quake/game/vr_foeai_cover.cpp`, test 321 (`vr_foeai_cover_test.cpp`), scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`; how it searches: FOE_TACTICS.md.

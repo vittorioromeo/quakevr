@@ -3545,5 +3545,7 @@ struct qfields
 	float vr_fa_cv_check; // 4600: ... when it next looks whether it is still hidden, or its way still goes
 	float vr_fa_cv_blocked; // 4601: ... steps on its way that went nowhere
 	float vr_fa_cv_reload; // 4602: its gun empty, to be loaded behind cover: since when; 0 no
+	float vr_fa_cv_look; // 4603: in cover: when it next looks for a grenade
+	float vr_fa_cv_off; // 4604: ... it runs off one, till it goes off then
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)
