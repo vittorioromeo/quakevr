@@ -203,6 +203,21 @@ search waits for it). The navmesh learns of the hole as of any other.
 `vr_agrunt_debug 1` prints each phase, 2 each wall it tried and why not. `vr_foeai_hunt 1` sets every idle monster on you, for
 scenes with a wall between. `vr_agcam_ent <number>` films any monster, out of your sight too.
 
+## What it costs
+
+Measured 2027-01-01 on the PC (ThinLTO build, 90 Hz ticks, `vr_svtickprof` with a `SvProfNamedScope` at each entry point), a tick's average over
+20 seconds, everything the tactics call included:
+
+| Fight | The whole tick | The tactics | With `vr_foeai 0` |
+| --- | --- | --- | --- |
+| 32 armed humanoids (`bench_armed_mix32`) | 0.88 ms | 0.03 ms | 0.001 ms |
+| 40 monsters, Quake's and AD's (`bench_crowd_ad`) | 1.59 ms | 0.015 ms | 0.001 ms |
+
+The longest single call took 0.09 ms of its own. Sixteen in view all down on one knee (`armour_dknights16` with `vr_foeai_show 1`) add 0.05 ms to a
+frame's CPU time, nothing to the GPU's. Whole frames of a fight can't be compared with the tactics on and off: the fight goes another way, with
+other deaths and bodies (the same four benchmarks: 30 percent less to 7 percent more). A shambler's wall is the one costly moment: see its
+section. Not measured: the Quest.
+
 ## Looking at it
 
 `vr_foeai_show` (Tunables > Combat > Foe Tactics - Stance > Show a Stance) holds every armed humanoid in one stance. Scenes:
