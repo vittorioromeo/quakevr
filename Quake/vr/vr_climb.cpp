@@ -2072,7 +2072,8 @@ struct ClimbBody final : pmove::Body
     {
         VectorCopy(ent->v.origin, origin);
         VectorCopy(ent->v.velocity, velocity);
-        flags = static_cast<int>(ent->v.flags);
+        flags      = static_cast<int>(ent->v.flags);
+        waterLevel = static_cast<int>(ent->v.waterlevel); // (pmove::hangMantle: a push out of water)
     }
     void store()
     {
@@ -2965,7 +2966,9 @@ void takeHold(edict_t*                   ent,
                    hanging ? ", both hands" : "",
                    how,
                    retryAge >= 0.f ? va(", pressed %.0f ms before, in the air", static_cast<double>(retryAge) * 1000.0) : "",
-                   g.prop ? va(", prop %d (%s, %.0f kg)", g.entNum, g.light ? "light" : "heavy", propMass) : "");
+                   g.prop         ? va(", prop %d (%s, %.0f kg)", g.entNum, g.light ? "light" : "heavy", propMass)
+                   : g.entNum > 0 ? va(", on entity %d", g.entNum)
+                                  : "");
     }
     if (vr_climb_debug.value >= 2.f)
     {
