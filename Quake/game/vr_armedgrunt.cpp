@@ -1239,6 +1239,10 @@ float VR_AG_ShoveCloseIn (float dist)
 float VR_AG_WalkFire (Ent self, float dt, float firing)
 {
 	QCPP_FN (VR_AG_WalkFire);
+	if (self->vr_fa_act == (float)foeai::toCover)
+	{
+		return qc::VR_FA_WalkFire (self, dt);
+	}
 	float t1 = F (77511); // (read before written on a path: the VM's slot)
 	float v = qvr::vr_agrunt_range_walkfire.value;
 	float t0 = v <= 0.0f || qc::VR_FA_Planted (self);

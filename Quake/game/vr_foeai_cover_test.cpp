@@ -2,7 +2,9 @@
 //   foecover: a grunt by something low and by something tall, and an enforcer: each goes behind it, hidden from your eyes
 //   while it is down, comes out to fire, goes back. You go round it: it leaves. Its gun empty: loaded behind it. Two and one
 //   pillar: never both behind it. A live grenade beside it: off, and not back to it; its crate broken, or pushed away: out. You
-//   walking from side to side: seldom in and out. Nothing near, and an ogre with a gun: no cover.
+//   walking from side to side: seldom in and out. Nothing near, and an ogre with a gun: no cover. Hurt as it waits, loads or is
+//   out of its cover, or on one knee in the open, every armed kind; you dead and back; its gun gone: it fights on. It has just
+//   found you, cover to one side: there before its first shot. Cover behind it: backwards to it, its gun on you, firing.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
@@ -41,6 +43,19 @@ enum class What : unsigned char
 	pushed, // ... or away from in front of it
 	strafed, // you walk from side to side for a while: how often it goes in and out
 	none, // it never goes
+	hurt, // .when: it fires again soon after
+	died, // you, and back again: the same
+	dropped, // on one knee in the open, its gun gone: up
+	first, // from where it finds you straight there
+	backs, // ... backwards, its gun on you, firing on its way
+};
+
+enum class When : unsigned char
+{
+	waits, // down behind its cover
+	loads,
+	out, // ... of it, to fire
+	open, // on one knee, nothing before it
 };
 
 struct Case
@@ -51,6 +66,7 @@ struct Case
 	float wid;
 	float high; // what it may hide behind: so high (0: nothing there; -1: a large crate)
 	bool evades = false; // vr_foeai_evade on
+	When when = When::waits;
 };
 
 constexpr Case kCases[] = {
@@ -67,6 +83,21 @@ constexpr Case kCases[] = {
     {"a grunt, you walking from side to side", What::strafed, 0.0f, WID_SHOTGUN, 100.0f},
     {"a grunt, nothing near", What::none, 0.0f, WID_SHOTGUN, 0.0f},
     {"an ogre with a shotgun", What::none, armed::ogre, WID_SHOTGUN, 100.0f},
+    {"a grunt, hurt as it waits", What::hurt, 0.0f, WID_SHOTGUN, 100.0f},
+    {"a grunt, hurt as it loads", What::hurt, 0.0f, WID_SUPER_SHOTGUN, 100.0f, false, When::loads},
+    {"a grunt, hurt as it is out", What::hurt, 0.0f, WID_SHOTGUN, 100.0f, false, When::out},
+    {"an enforcer, hurt as it loads", What::hurt, 1.0f, WID_SUPER_SHOTGUN, 34.0f, false, When::loads},
+    {"a knight with a gun, hurt as it waits", What::hurt, 2.0f, WID_SHOTGUN, 100.0f},
+    {"a death knight with a gun, hurt as it is out", What::hurt, 3.0f, WID_SHOTGUN, 100.0f, false, When::out},
+    {"AD's death guard with a gun, hurt as it waits", What::hurt, qk::VR_AM_DGUARD, WID_SHOTGUN, 100.0f},
+    {"AD's crossbow knight with a gun, hurt as it loads", What::hurt, qk::VR_AM_DCROSSBOW, WID_SUPER_SHOTGUN, 100.0f, false, When::loads},
+    {"a grunt on one knee in the open, hurt", What::hurt, 0.0f, WID_SHOTGUN, 0.0f, false, When::open},
+    {"a grunt, you dead and back", What::died, 0.0f, WID_SHOTGUN, 100.0f},
+    {"a grunt on one knee in the open, its gun gone", What::dropped, 0.0f, WID_SHOTGUN, 0.0f, false, When::open},
+    {"a grunt that has just found you, a pillar to one side", What::first, 0.0f, WID_SHOTGUN, 100.0f},
+    {"a grunt that has just found you, something low to one side", What::first, 0.0f, WID_NAILGUN, 34.0f},
+    {"a grunt, a pillar behind it", What::backs, 0.0f, WID_SHOTGUN, 100.0f},
+    {"an enforcer, a pillar behind it", What::backs, 1.0f, WID_NAILGUN, 100.0f},
 };
 constexpr int kCount = (int)Q_COUNTOF (kCases);
 constexpr float kCaseTime = 20.0f; // s a case may take
@@ -79,6 +110,12 @@ constexpr float kAside = 160.0f; // units to either side
 constexpr float kAbreast = 150.0f; // units from pillar to pillar there
 constexpr float kStrafeTime = 15.0f; // s
 constexpr float kFuse = 2.2f; // s
+constexpr float kAgain = 4.0f; // s after it is hurt it has fired again
+constexpr float kLoads = 1.0f; // ... and it had to load again
+constexpr float kFirstAside = 190.0f; // units it stands to one side of the cover it should run to first
+constexpr float kBacksAt = 250.0f; // it stands so far off, the cover behind it
+constexpr float kBacksTo = 400.0f;
+constexpr float kDead = 0.5f; // s you are
 
 struct Setting
 {
@@ -143,10 +180,11 @@ void Say (Str what, bool ok)
 Ent Foe (const Case& c, float aside)
 {
 	QCPP_VM ();
+	const float far = c.what == What::strafed ? kFoeAt + kFurther : c.what == What::backs ? kBacksAt : kFoeAt;
 	const Ent g = bi::spawn ();
 	{
 		const game::SelfScope scope (g);
-		bi::setorigin (g, G->vr_fct_home + Ahead () * (kFoeAt + (c.what == What::strafed ? kFurther : 0.0f)) + Across () * aside);
+		bi::setorigin (g, G->vr_fct_home + Ahead () * far + Across () * aside);
 		g.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (-Ahead ()), 0.0f));
 		g.set (&qfields::weapon, c.wid);
 		qc::VR_AM_Spawn (c.kind);
@@ -163,7 +201,9 @@ void Begin (const Case& c)
 	qc::VR_AGPT_EmptyHand (p);
 	G->vr_fct_panel = G->vr_fct_mate = G->vr_fct_nade = G->world;
 	Cvar_Set ("vr_foeai_evade", c.evades ? "1" : "0");
-	const float pillar = kPillarAt + (c.what == What::strafed ? kFurther : 0.0f);
+	Cvar_Set ("vr_foeai_crouch", c.when == When::open ? "1" : "0");
+	Cvar_Set ("vr_foeai_cover", c.when == When::open ? "0" : "1");
+	const float pillar = c.what == What::strafed ? kPillarAt + kFurther : c.what == What::backs ? kBacksTo : kPillarAt;
 	if (c.high < 0.0f)
 	{
 		const Ent crate = bi::spawn ();
@@ -187,7 +227,9 @@ void Begin (const Case& c)
 		panel.set (&qfields::owner, G->vr_fct_panel);
 		G->vr_fct_panel = panel;
 	}
-	G->vr_agt_grunt = Foe (c, 40.0f);
+	G->vr_agt_grunt = Foe (c, c.what == What::first ? kFirstAside : 40.0f);
+	G->vr_fct_near = 99999.0f;
+	G->vr_fct_faces = G->vr_fct_goes = 0.0f;
 	if (c.what == What::two)
 	{
 		G->vr_fct_mate = Foe (c, -40.0f);
@@ -217,6 +259,26 @@ void Grenade (Ent g)
 	qc::VR_Grenade_Make (t, game::Fn (fnum::GrenadeExplode), kFuse, 1.0f);
 	G->vr_fct_nade = t;
 	g.set (&qfields::health, 400.0f);
+}
+
+// It is as the case wants it before it is hurt.
+bool IsThen (Ent g, When when)
+{
+	QCPP_VM ();
+	const bool hides = g->vr_fa_act == (float)foeai::inCover, kneels = g->vr_fa_crouch_n > 0.95f;
+	const float loading = G->time - g->vr_agp_rl_at;
+	switch (when)
+	{
+		case When::waits:
+			return hides && kneels && g->vr_fa_cv_phase == 0.0f;
+		case When::loads:
+			return hides && g->vr_agp_rl_at > 0.0f && loading > 0.3f && loading < 0.6f;
+		case When::out:
+			return hides && g->vr_fa_cv_phase != 0.0f;
+		case When::open:
+			return kneels && g->vr_fa_act == 0.0f;
+	}
+	return false;
 }
 
 bool IsHiding (Ent g)
@@ -276,7 +338,8 @@ void VR_AGFoeCover_Frame ()
 	const Ent g = G->vr_agt_grunt;
 	const Ent mate = G->vr_fct_mate;
 	const float after = G->time - G->vr_fct_t0;
-	p.set (&qfields::health, 100.0f);
+	const bool dead = c.what == What::died && G->vr_fct_round != 0.0f && G->time - G->vr_fct_round < kDead;
+	p.set (&qfields::health, dead ? 0.0f : 100.0f);
 	glm::vec3 goes (0.0f, 0.0f, 0.0f);
 	const bool alive = !g.ed ()->free && g->health > 0.0f;
 	const bool hides = alive && IsHiding (g);
@@ -391,6 +454,65 @@ void VR_AGFoeCover_Frame ()
 				over = over || live > kFuse + 0.2f;
 			}
 			break;
+		case What::hurt:
+		case What::died:
+		case What::dropped:
+			if (G->vr_fct_round == 0.0f)
+			{
+				if (alive && IsThen (g, c.when))
+				{
+					G->vr_fct_round = G->time;
+					G->vr_fct_shots = g->vr_ag_total_shots;
+					g.set (&qfields::health, 400.0f);
+					if (c.what == What::hurt)
+					{
+						const game::SelfScope scope (g);
+						QCALLD (g->th_pain, p, 20.0f);
+					}
+					else if (c.what == What::dropped)
+					{
+						qc::VR_AG_DropHeld (g, Across () * 120.0f);
+						qc::VR_AGT_ClearWeapons ();
+					}
+				}
+				break;
+			}
+			if (c.what == What::dropped)
+			{
+				ok = alive && g->vr_fa_crouch == 0.0f && g->vr_fa_crouch_n < 0.1f;
+				over = over || ok || G->time - G->vr_fct_round > 1.5f;
+				break;
+			}
+			if (alive && !dead && c.what == What::died && !g->enemy)
+			{
+				qc::VR_AGT_Hunt (g);
+			}
+			ok = alive && g->vr_ag_total_shots > G->vr_fct_shots;
+			over = over || ok ||
+			       G->time - G->vr_fct_round > kAgain + (c.what == What::died    ? kDead + 2.0f
+			                                             : c.when == When::loads ? kLoads
+			                                                                     : 0.0f);
+			break;
+		case What::first:
+			if (alive)
+			{
+				G->vr_fct_near = qbi::min_ (G->vr_fct_near, qbi::vlen (g->origin - p->origin));
+				ok = hides && g->vr_ag_total_shots == 0.0f && after < 4.5f &&
+				     G->vr_fct_near > qbi::vlen (g->origin - p->origin) - 24.0f;
+				over = over || hides || after > 6.0f;
+			}
+			break;
+		case What::backs:
+			if (alive && g->vr_fa_act == (float)foeai::toCover)
+			{
+				const float off = bi::anglemod (bi::vectoyaw (p->origin - g->origin) - g->angles.y);
+				G->vr_fct_goes += 1.0f;
+				G->vr_fct_faces += off < 30.0f || off > 330.0f ? 1.0f : 0.0f;
+				G->vr_fct_shots = g->vr_ag_total_shots;
+			}
+			ok = hides && G->vr_fct_goes > 0.0f && G->vr_fct_faces > 0.8f * G->vr_fct_goes && G->vr_fct_shots > 0.0f;
+			over = over || hides;
+			break;
 		case What::strafed:
 			// (none at all: you were out of its line each time it looked; only hopping in and out is wrong)
 			ok = G->vr_fct_enters <= 3.0f;
@@ -433,6 +555,25 @@ void VR_AGFoeCover_Frame ()
 		                 after,
 		                 G->vr_fct_enters,
 		                 G->vr_fct_leaves));
+	}
+	else if (c.what == What::hurt || c.what == What::died || c.what == What::dropped)
+	{
+		bi::dprint (
+		    bi::sprintf (QS ("foecover: that came %.1f s in, over %.2f s later, its tactic %.0f, on its knee %.1f, shots %.0f\n"),
+		                 G->vr_fct_round - G->vr_fct_t0,
+		                 G->time - G->vr_fct_round,
+		                 alive ? g->vr_fa_act : -1.0f,
+		                 alive ? g->vr_fa_crouch_n : 0.0f,
+		                 alive ? g->vr_ag_total_shots - G->vr_fct_shots : 0.0f));
+	}
+	else if (c.what == What::first || c.what == What::backs)
+	{
+		bi::dprint (
+		    bi::sprintf (QS ("foecover: on its way: %.0f shots, nearest to you %.0f, facing you %.0f of %.0f frames\n"),
+		                 alive ? g->vr_ag_total_shots : 0.0f,
+		                 G->vr_fct_near,
+		                 G->vr_fct_faces,
+		                 G->vr_fct_goes));
 	}
 	else if (c.what == What::grenade)
 	{

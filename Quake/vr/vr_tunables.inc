@@ -1480,6 +1480,9 @@ QVR_TUNABLE(vr_foeai_evade_hear, "150", SLIDER, "Hears a Grenade Within", 0.0f, 
 // Combat > Foe Tactics - Cover
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Cover")
 QVR_TUNABLE(vr_foeai_cover_chance, "0.6", SLIDER, "Cover: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for cover each time it thinks of it, every 2 seconds or so with you in sight (vr_foeai_cover_chance).")
+QVR_TUNABLE(vr_foeai_cover_first, "1", SLIDER, "Cover: First Thing", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for cover the moment it finds you, before it fires or comes nearer (vr_foeai_cover_first).")
+QVR_TUNABLE(vr_foeai_cover_back, "200", SLIDER, "Cover: Backwards to It From", 0.0f, 600.0f, 10.0f, "%.0f", 0.0f, 2000.0f, "Units: its cover behind it or to its side no further than this, it steps there with its gun on you and fires; further, it runs (vr_foeai_cover_back).")
+QVR_TUNABLE(vr_foeai_cover_step, "0.9", SLIDER, "Cover: Speed Backwards", 0.2f, 2.0f, 0.05f, "%.2fx", 0.1f, 4.0f, "How fast it steps backwards or aside to its cover, times its run (vr_foeai_cover_step).")
 QVR_TUNABLE(vr_foeai_cover_reach, "400", SLIDER, "Cover: How Far It Looks", 100.0f, 800.0f, 20.0f, "%.0f", 50.0f, 2000.0f, "Units: cover no further from it than this (vr_foeai_cover_reach).")
 QVR_TUNABLE(vr_foeai_cover_speed, "1.5", SLIDER, "Cover: Speed to It", 0.5f, 3.0f, 0.05f, "%.2fx", 0.2f, 5.0f, "How fast it runs to its cover, times its run (vr_foeai_cover_speed).")
 QVR_TUNABLE(vr_foeai_cover_share, "0.6", SLIDER, "Cover: Share of a Group", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How many of a group are in cover at a time; the others keep at you. Never all of them, and always one may (vr_foeai_cover_share).")

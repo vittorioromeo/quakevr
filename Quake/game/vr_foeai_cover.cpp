@@ -61,8 +61,10 @@ constexpr float kGunRight = 2.0f; // ... and to its right
 constexpr float kMuzzle = 22.0f; // units its muzzle is ahead of its chest, about
 constexpr float kApart = 60.0f; // units between two spots
 constexpr float kStep = 18.0f;
-constexpr float kBlocked = 12.0f; // steps to one side on its way, at most
+constexpr float kBlocked = 20.0f; // steps to one side on its way, at most
 constexpr float kGrenade = 170.0f; // units: a live grenade this near, no cover there
+constexpr float kClimb = 120.0f; // units a slope or a stair takes it up or down to its spot, at most
+constexpr int kAtOnce = 6; // stages a step of the search it makes as it finds you
 constexpr float kGoodEnough = 260.0f; // a spot of this score ends the search
 
 glm::vec3 Flat (glm::vec3 v)
@@ -74,6 +76,25 @@ glm::vec3 Flat (glm::vec3 v)
 glm::vec3 Left (const glm::vec3& f)
 {
 	return {-f.y, f.x, 0.0f};
+}
+
+// `at`, its feet on the floor there: no trace on a level floor, one on a slope or a stair.
+glm::vec3 OnFloor (Ent g, glm::vec3 at)
+{
+	QCPP_VM ();
+	const glm::vec3 feet = at + glm::vec3 (0.0f, 0.0f, g->mins.z);
+	if (bi::pointcontents (feet + glm::vec3 (0.0f, 0.0f, 2.0f)) != qk::CONTENT_SOLID &&
+	    bi::pointcontents (feet - glm::vec3 (0.0f, 0.0f, 4.0f)) == qk::CONTENT_SOLID)
+	{
+		return at;
+	}
+	const glm::vec3 most (0.0f, 0.0f, qbi::min_ (kClimb, kStep + qbi::vlen (Flat (at - g->origin))));
+	bi::traceline (feet + most, feet - most, 1.0f, g);
+	if (G->trace_fraction < 1.0f)
+	{
+		at.z = G->trace_endpos.z - g->mins.z;
+	}
+	return at;
 }
 
 glm::vec3 FoeEye (Ent foe)
@@ -100,11 +121,12 @@ bool Hides (Ent g, const glm::vec3& at, const glm::vec3& eye, float lean)
 	for (int i = 0; i < 3; i++)
 	{
 		bi::traceline (from, chest, 0.0f, past);
-		if (G->trace_fraction >= 1.0f || G->trace_ent == g)
+		const Ent by = G->trace_ent;
+		const bool itself = by == g && qbi::vlen (Flat (g->origin - at)) > 24.0f; // (backing off to there)
+		if (G->trace_fraction >= 1.0f || (by == g && !itself))
 		{
 			return false;
 		}
-		const Ent by = G->trace_ent;
 		if (!by || ((int)by->flags & ((int)qk::FL_MONSTER | (int)qk::FL_CLIENT)) == 0)
 		{
 			return !by || qc::VR_Prop_Metal (by) == 0.0f;
@@ -159,6 +181,19 @@ void StartSearch (Ent g, Find what)
 	g.set (&qfields::vr_fa_cv_stage, (float)Stage::prop);
 }
 
+// The floor a prop stands on: where its own feet are, or the map's right under it (up or down a slope or a stair).
+float FloorBy (Ent e, float feet)
+{
+	if (qbi::fabs (e->absmin.z - feet) < 16.0f)
+	{
+		return feet;
+	}
+	const glm::vec3 middle = (e->absmin + e->absmax) * 0.5f;
+	const bool stands = qbi::fabs (e->absmin.z - feet) < kClimb &&
+	                    bi::pointcontents (glm::vec3 (middle.x, middle.y, e->absmin.z - 6.0f)) == qk::CONTENT_SOLID;
+	return stands ? e->absmin.z : feet;
+}
+
 // The next nearest prop it could hide behind: a low one's middle, a tall one's edge. No trace.
 void LookAtProp (Ent g, const glm::vec3& eye)
 {
@@ -174,8 +209,8 @@ void LookAtProp (Ent g, const glm::vec3& eye)
 		const Ent e (i);
 		const float d = qbi::vlen (Flat ((e->absmin + e->absmax) * 0.5f - g->origin));
 		if (d <= last || d >= nearest || qc::VR_AI_IsSolidProp (e) == 0.0f || qc::VR_Prop_Metal (e) != 0.0f ||
-		    e->absmax.z < feet + 28.0f || e->absmin.z > feet + 16.0f || e->absmax.x - e->absmin.x < 20.0f ||
-		    e->absmax.y - e->absmin.y < 20.0f || qbi::vlen (e->velocity) > 20.0f)
+		    e->absmax.z < FloorBy (e, feet) + 28.0f || e->absmin.z > FloorBy (e, feet) + 16.0f ||
+		    e->absmax.x - e->absmin.x < 20.0f || e->absmax.y - e->absmin.y < 20.0f || qbi::vlen (e->velocity) > 20.0f)
 		{
 			continue;
 		}
@@ -194,7 +229,8 @@ void LookAtProp (Ent g, const glm::vec3& eye)
 	const glm::vec3 way = qbi::normalize (Flat (middle - eye));
 	const float behind = half.x * qbi::fabs (way.x) + half.y * qbi::fabs (way.y) + HalfAlong (g, way) + 5.0f;
 	glm::vec3 spot = middle + way * behind;
-	const float standing = g->origin.z + qc::VR_FA_Held (g, 0.0f, 0.0f).z;
+	const float floor = FloorBy (best, feet);
+	const float standing = floor - g->mins.z + qc::VR_FA_Held (g, 0.0f, 0.0f).z;
 	float side = 0.0f;
 	if (best->absmax.z > standing - 3.0f)
 	{
@@ -204,8 +240,8 @@ void LookAtProp (Ent g, const glm::vec3& eye)
 		const float wide = half.x * qbi::fabs (l.x) + half.y * qbi::fabs (l.y);
 		spot = spot + l * (side * qbi::max_ (0.0f, wide * 1.06f - Inset (g, side)));
 	}
-	spot.z = g->origin.z;
-	g.set (&qfields::vr_fa_cv_a, spot);
+	spot.z = floor - g->mins.z;
+	g.set (&qfields::vr_fa_cv_a, OnFloor (g, spot));
 	g.set (&qfields::vr_fa_cv_side, side);
 	g.set (&qfields::vr_fa_cv_stage, (float)Stage::judge);
 }
@@ -244,8 +280,25 @@ float WayTo (Ent g, const glm::vec3& to, glm::vec3& corner, glm::vec3& end)
 	return missed > 14.0f || (n == most && missed > 2.0f) ? -1.0f : far + missed;
 }
 
+// What your sight meets on its way to `at`: something it could be hidden by, and the place close behind that. 1 trace.
+bool Shadow (Ent g, const glm::vec3& from, const glm::vec3& eye, const glm::vec3& way, glm::vec3& dark)
+{
+	QCPP_VM ();
+	bi::traceline (from, eye, 0.0f, g);
+	const Ent by = G->trace_ent;
+	if (G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f || by == g->enemy ||
+	    (by && (((int)by->flags & (int)qk::FL_MONSTER) != 0 || qc::VR_Prop_Metal (by) != 0.0f)))
+	{
+		return false;
+	}
+	const glm::vec3 behind = Flat (G->trace_endpos) + way * (g->maxs.x + 8.0f);
+	dark = glm::vec3 (behind.x, behind.y, g->origin.z);
+	return qbi::vlen (Flat (dark - g->origin)) <= qvr::vr_foeai_cover_reach.value;
+}
+
 // What your sight meets on its way to the next few places beside it and behind it: their shadow, and a place in your
-// sight beside that. At most 3 traces, and 4 in the step that finds one.
+// sight beside that. For each the line to its chest far behind, then one to its feet where it is now (what is low). At most
+// 5 traces, and 4 in the step that finds one; on a slope or a stair one or two more for each place.
 void LookAhead (Ent g, const glm::vec3& eye)
 {
 	QCPP_VM ();
@@ -253,9 +306,8 @@ void LookAhead (Ent g, const glm::vec3& eye)
 	const glm::vec3 l = Left (way);
 	const float dist = qbi::max_ (1.0f, qbi::vlen (Flat (g->origin - eye)));
 	constexpr float apart = 40.0f;
-	constexpr float deeper = 110.0f;
-	const float reach = qvr::vr_foeai_cover_reach.value;
-	for (int i = 0; i < 3 && g->vr_fa_cv_ways > 0.0f; i++)
+	constexpr float depths[] = {240.0f, 110.0f, 0.0f};
+	for (int i = 0; i < 2 && g->vr_fa_cv_ways > 0.0f; i++)
 	{
 		// (from its own line outwards, to either side in turn)
 		const int n = kWays - (int)g->vr_fa_cv_ways;
@@ -265,27 +317,26 @@ void LookAhead (Ent g, const glm::vec3& eye)
 		const float turn = qbi::max_ (-1.4f, qbi::min_ (out / dist, 1.4f));
 		const glm::vec3 to = way * qbi::cos (turn) + l * qbi::sin (turn);
 		const glm::vec3 you (eye.x, eye.y, g->origin.z);
-		glm::vec3 at = you + to * (dist + deeper);
-		if (bi::pointcontents (at) == qk::CONTENT_SOLID)
+		glm::vec3 dark (0.0f);
+		bool found = false;
+		for (const float deeper : depths)
 		{
-			at = you + to * dist;
-			if (bi::pointcontents (at) == qk::CONTENT_SOLID)
+			const glm::vec3 at = OnFloor (g, you + to * (dist + deeper));
+			if (bi::pointcontents (at) != qk::CONTENT_SOLID)
 			{
-				continue;
+				found = Shadow (g, HeldAt (g, at, eye, 1.0f, 0.0f), eye, to, dark);
+				break;
 			}
 		}
-		const glm::vec3 chest = HeldAt (g, at, eye, 1.0f, 0.0f);
-		bi::traceline (chest, eye, 0.0f, g);
-		const Ent by = G->trace_ent;
-		if (G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f || by == g->enemy ||
-		    (by && (((int)by->flags & (int)qk::FL_MONSTER) != 0 || qc::VR_Prop_Metal (by) != 0.0f)))
+		if (!found)
 		{
-			continue;
+			const glm::vec3 feet = you + to * dist + glm::vec3 (0.0f, 0.0f, g->mins.z + 6.0f);
+			found = bi::pointcontents (feet) != qk::CONTENT_SOLID && Shadow (g, feet, eye, to, dark) &&
+			        Hides (g, dark, eye, 0.0f);
 		}
-		const glm::vec3 behind = Flat (G->trace_endpos) + to * (g->maxs.x + 8.0f);
-		const glm::vec3 dark (behind.x, behind.y, g->origin.z);
 		glm::vec3 corner (0.0f), end (0.0f);
-		if (qbi::vlen (dark - g->origin) > reach || WayTo (g, dark, corner, end) < 0.0f)
+		dark = found ? OnFloor (g, dark) : dark;
+		if (!found || WayTo (g, dark, corner, end) < 0.0f)
 		{
 			continue;
 		}
@@ -299,7 +350,7 @@ void LookAhead (Ent g, const glm::vec3& eye)
 			for (int j = 0; j < 2; j++)
 			{
 				glm::vec3& was = j == 0 ? inner : outer;
-				const glm::vec3 next = dark + home * (j == 0 ? (float)k : -(float)k);
+				const glm::vec3 next = OnFloor (g, dark + home * (j == 0 ? (float)k : -(float)k));
 				if (!Hides (g, next, eye, 0.0f))
 				{
 					g.set (&qfields::vr_fa_cv_a, next);
@@ -357,8 +408,8 @@ void FindEdge (Ent g, const glm::vec3& eye)
 		side = qdot (inward, Left (-way)) > 0.0f ? -1.0f : 1.0f; // (out the way it came in)
 		spot = spot + inward * Inset (g, side);
 	}
-	spot.z = g->origin.z;
-	g.set (&qfields::vr_fa_cv_a, spot);
+	spot.z = dark.z;
+	g.set (&qfields::vr_fa_cv_a, OnFloor (g, spot));
 	g.set (&qfields::vr_fa_cv_side, side);
 	g.set (&qfields::vr_fa_cv_stage, (float)Stage::judge);
 }
@@ -455,9 +506,27 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 		return;
 	}
 	spot = G->trace_endpos;
-	if (!Hides (g, spot, eye, 0.0f))
+	bool hides = Hides (g, spot, eye, 0.0f);
+	// (a slope's top, a landing's edge: the further back, the more of it is hidden)
+	for (int i = 0; i < 2 && !hides && side == 0.0f && qbi::fabs (spot.z - g->enemy->origin.z) > kStep; i++)
+	{
+		const glm::vec3 back = OnFloor (g, spot + deeper * 1.8f);
+		bi::tracebox (back + up, g->mins, g->maxs, back - up, 0.0f, g);
+		if (G->trace_startsolid != 0.0f || G->trace_fraction >= 1.0f)
+		{
+			break;
+		}
+		spot = G->trace_endpos;
+		hides = Hides (g, spot, eye, 0.0f);
+	}
+	if (!hides)
 	{
 		Judged (QS ("in your sight"), spot, side);
+		return;
+	}
+	if (!qc::VR_FA_KneelsAt (g, spot, bi::vectoyaw (eye - spot)))
+	{
+		Judged (QS ("no floor to kneel on"), spot, side);
 		return;
 	}
 	int how = How::nowhere;
@@ -525,22 +594,37 @@ bool MayHide (Ent g)
 		}
 		const int act = (int)e->vr_fa_act;
 		all++;
-		hidden += act == foeai::toCover || act == foeai::inCover ? 1 : 0;
+		hidden += act == foeai::toCover || act == foeai::inCover || e->vr_fa_cv_eager != 0.0f ? 1 : 0;
 	}
 	const float share = qvr::vr_foeai_cover_share.value * qc::VR_AGAI_Skill (0.8f, 1.1f, 1.2f);
 	const int most = (int)qbi::max_ (1.0f, qbi::min_ (qbi::floor ((float)all * share + 0.5f), (float)(all - 1)));
 	return hidden < most;
 }
 
+// (vr_agrunt_debug: what it did before its first cover)
+void TellFirst (Ent g)
+{
+	QCPP_VM ();
+	if (g->vr_fa_cv_met > 0.0f && qvr::vr_agrunt_debug.value != 0.0f)
+	{
+		qc::VR_AG_Log (bi::sprintf (QS ("foeai: its first cover: %.0f shots before, %.0f units nearer to you"),
+		                            g->vr_ag_total_shots,
+		                            g->vr_fa_cv_met - qbi::vlen (Flat (g->enemy->origin - g->origin))));
+	}
+	g.set (&qfields::vr_fa_cv_met, -1.0f);
+}
+
 void GoThere (Ent g)
 {
 	QCPP_VM ();
+	TellFirst (g);
 	qc::VR_FA_Stand (g);
 	qc::VR_FA_Begin (g, foeai::toCover, kOnTheWay + 0.4f);
 	g.set (&qfields::vr_fa_cv_spot, g->vr_fa_cv_best);
 	g.set (&qfields::vr_fa_cv_how, g->vr_fa_cv_how_best);
 	g.set (&qfields::vr_fa_cv_check, 0.0f);
 	g.set (&qfields::vr_fa_cv_blocked, 0.0f);
+	g.set (&qfields::vr_fa_cv_round, 0.0f);
 	g.set (&qfields::vr_fa_cv_lit, 0.0f);
 }
 
@@ -550,6 +634,7 @@ void Leave (Ent g, float rest, game::Str why)
 	QCPP_VM ();
 	qc::VR_FA_End (g);
 	g.set (&qfields::vr_fa_cv_find, 0.0f);
+	g.set (&qfields::vr_fa_cv_eager, 0.0f);
 	g.set (&qfields::vr_fa_cv_how_best, 0.0f);
 	g.set (&qfields::vr_fa_cv_next, G->time + rest * (0.8f + 0.5f * qbi::random ()) / qc::VR_AGAI_Skill (0.8f, 1.2f, 1.4f));
 	qc::VR_AG_Log (why);
@@ -591,8 +676,96 @@ void StandStill (Ent g, float yaw)
 	g.set (&qfields::frame, qc::VR_AM_StandFrame (g, qbi::floor (G->time * 10.0f)));
 }
 
-// On its way: along the navmesh at a run, its gun on you unless its way leads off from you. At most 1 trace.
-void WalkStep (Ent g, float d)
+// Its gun's own shot from here, if its line to you is clear: begun. At most 2 traces (and a friend's).
+bool Fires (Ent g, const glm::vec3& eye, float rest)
+{
+	QCPP_VM ();
+	// (its gun up as it would be: it carries it lower until it fires; what else of you shows: VR_AG_Expose)
+	if (!FiresFrom (g, g->origin, eye, g->vr_fa_crouch_n, g->vr_fa_lean_n) &&
+	    (qc::VR_AG_XOn (g, g->enemy) == 0.0f || qc::VR_AG_Expose (g, 1.0f) == 0.0f))
+	{
+		Held (QS ("no line to you"));
+		return false;
+	}
+	if (qc::VR_AG_FriendHold (g, qc::weaponmuzzle (g->vr_ag_prop), qc::VR_AG_FriendSpread (g->vr_ag_wid)) != 0.0f)
+	{
+		return false;
+	}
+	const bool native = qc::VR_AGR_NativeAlone (g) != 0.0f;
+	QCALLD (g->th_missile);
+	if (native)
+	{
+		qc::VR_AGR_NativeFinished (g);
+	}
+	else
+	{
+		qc::VR_AGAI_AttackFinished (g, rest);
+	}
+	return true;
+}
+
+// `step` units on towards its next corner, round what the navmesh knows nothing of (a crate); its legs' frame by the way it
+// has gone, backwards as it backs off. False: no way.
+bool GoOn (Ent g, float step)
+{
+	QCPP_VM ();
+	const glm::vec3 was = g->origin;
+	glm::vec3 to = Flat (g->vr_fa_cv_a - was);
+	if (qbi::vlen (to) < 4.0f)
+	{
+		g.set (&qfields::vr_fa_cv_check, 0.0f);
+		to = Flat (g->vr_fa_cv_spot - was);
+	}
+	const float yaw = bi::vectoyaw (to);
+	step = qbi::min_ (step, qbi::vlen (to));
+	bool gone = bi::walkmove (yaw, step) != 0.0f;
+	if (!gone && qbi::vlen (Flat (g->vr_fa_cv_spot - was)) < 9.0f)
+	{
+		g.set (&qfields::vr_fa_cv_spot, was); // (near enough: something is in the way of the last of it)
+		return true;
+	}
+	if (!gone)
+	{
+		if (g->vr_fa_cv_round == 0.0f)
+		{
+			// (the side of it that is the shorter way, and that side till it is round it)
+			QCPP_VM ();
+			bi::tracebox (was, g->mins, g->maxs, was + qbi::normalize (to) * 40.0f, 0.0f, g);
+			const Ent by = G->trace_ent;
+			const glm::vec3 middle = by ? (by->absmin + by->absmax) * 0.5f : was, l = Left (qbi::normalize (to));
+			const float side = qdot (was - middle, l) + (by ? qdot (g->vr_fa_cv_spot - middle, l) : 0.0f);
+			g.set (&qfields::vr_fa_cv_round, side > 0.0f || (side == 0.0f && g->lefty != 0.0f) ? 1.0f : -1.0f);
+		}
+		const float hand = g->vr_fa_cv_round;
+		constexpr float turns[] = {0.0f, 45.0f, 90.0f, 120.0f, -45.0f, -90.0f};
+		constexpr float shares[] = {1.0f, 0.4f};
+		g.set (&qfields::vr_fa_cv_blocked, g->vr_fa_cv_blocked + 1.0f);
+		for (const float share : shares)
+		{
+			for (const float turn : turns)
+			{
+				gone = gone || (g->vr_fa_cv_blocked <= kBlocked && bi::walkmove (yaw + turn * hand, step * share) != 0.0f);
+			}
+		}
+	}
+	const glm::vec3 way = Flat (g->origin - was);
+	const float far = qbi::vlen (way), a = g->angles.y * 0.0174532925f;
+	const bool back = qdot (way, glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f)) < -0.3f * far;
+	g.set (&qfields::vr_fa_cv_gait, g->vr_fa_cv_gait + (back ? -far : far));
+	g.set (&qfields::frame, qc::VR_FA_RunFrame (g, g->vr_fa_cv_gait));
+	return gone;
+}
+
+// The units it goes in `seconds`: at a run, or stepping backwards or aside, its gun on you.
+float Pace (Ent g, float seconds, bool steps)
+{
+	const float share = steps ? qvr::vr_foeai_cover_step.value : qvr::vr_foeai_cover_speed.value;
+	return 100.0f * seconds * qc::VR_AG_Speed (g) * qbi::max_ (0.1f, share);
+}
+
+// On its way along the navmesh: a cover behind it or to its side and near, it steps there with its gun on you and fires;
+// else it runs. At most 4 traces.
+void WalkStep (Ent g)
 {
 	QCPP_VM ();
 	const Ent foe = g->enemy;
@@ -632,41 +805,22 @@ void WalkStep (Ent g, float d)
 		}
 		g.set (&qfields::vr_fa_cv_a, left < 24.0f ? spot : corner);
 	}
-	glm::vec3 to = Flat (g->vr_fa_cv_a - g->origin);
-	if (qbi::vlen (to) < 4.0f)
-	{
-		g.set (&qfields::vr_fa_cv_check, 0.0f);
-		to = Flat (spot - g->origin);
-	}
-	const float yaw = bi::vectoyaw (to);
-	const bool back = qdot (qbi::normalize (to), qbi::normalize (Flat (eye - g->origin))) < -0.45f && left > 60.0f;
-	g.set (&qfields::ideal_yaw, back ? yaw : bi::vectoyaw (eye - g->origin));
+	const glm::vec3 to = Flat (g->vr_fa_cv_a - g->origin);
+	const float at = qdot (qbi::normalize (to), qbi::normalize (Flat (eye - g->origin))); // (1: its way is straight at you)
+	const bool steps = at < 0.35f && left <= qvr::vr_foeai_cover_back.value && qc::visible (g, foe) != 0.0f;
+	const float yaw = bi::vectoyaw (eye - g->origin);
+	g.set (&qfields::ideal_yaw, steps || at >= 0.35f || left < 60.0f ? yaw : bi::vectoyaw (to));
 	bi::ChangeYaw ();
-	const float most = qbi::max_ (d, 6.0f) * qc::VR_AG_Speed (g) * qbi::max_ (0.2f, qvr::vr_foeai_cover_speed.value);
-	const float step = qbi::min_ (most, qbi::vlen (to));
-	if (bi::walkmove (yaw, step) != 0.0f)
+	const float off = bi::anglemod (yaw - g->angles.y);
+	if (steps && left > 24.0f && (off < 25.0f || off > 335.0f) && G->time >= g->attack_finished &&
+	    g->vr_fa_cv_reload <= 0.0f && qc::VR_AG_Spent (g->vr_ag_prop) == 0.0f && Fires (g, eye, 0.5f))
 	{
+		g.set (&qfields::vr_fa_act_till, g->vr_fa_act_till + 1.0f); // (it goes on under the shot: VR_FA_WalkFire)
 		return;
 	}
-	if (left < 9.0f)
+	if (GoOn (g, Pace (g, 0.1f, steps)))
 	{
-		g.set (&qfields::vr_fa_cv_spot, g->origin); // (near enough: something is in the way of the last of it)
 		return;
-	}
-	// (round what it hides behind: the navmesh knows nothing of a crate)
-	const float hand = g->lefty != 0.0f ? 1.0f : -1.0f;
-	constexpr float turns[] = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f};
-	g.set (&qfields::vr_fa_cv_blocked, g->vr_fa_cv_blocked + 1.0f);
-	constexpr float shares[] = {1.0f, 0.4f};
-	for (const float share : shares)
-	{
-		for (const float turn : turns)
-		{
-			if (g->vr_fa_cv_blocked <= kBlocked && bi::walkmove (yaw + turn * hand, step * share) != 0.0f)
-			{
-				return;
-			}
-		}
 	}
 	if (left < 30.0f && Hides (g, g->origin, eye, 0.0f))
 	{
@@ -786,6 +940,10 @@ void HoldStep (Ent g)
 	}
 	// Down.
 	StandStill (g, bi::vectoyaw (eye - g->origin));
+	if (g->vr_fa_cv_reload <= 0.0f && qc::VR_AG_Spent (g->vr_ag_prop) != 0.0f && g->vr_ag_reserve > 0.0f)
+	{
+		g.set (&qfields::vr_fa_cv_reload, G->time); // (hurt as it loaded: again)
+	}
 	if (G->time >= g->vr_fa_cv_check)
 	{
 		g.set (&qfields::vr_fa_cv_check, G->time + 0.2f);
@@ -811,6 +969,7 @@ void HoldStep (Ent g)
 		if (g->vr_fa_crouch_n > 0.7f)
 		{
 			g.set (&qfields::vr_fa_cv_reload, 0.0f);
+			g.set (&qfields::vr_fa_cv_find, 0.0f); // (loaded, it fires from here first)
 			g.set (&qfields::vr_fa_cv_until, G->time + 0.3f + 0.5f * qbi::random ());
 			qc::VR_AG_Log (QS ("foeai: reloading behind its cover"));
 			qc::vr_ag_reload1 (g);
@@ -851,12 +1010,58 @@ void HoldStep (Ent g)
 	g.set (&qfields::vr_fa_crouch, low ? 1.0f : 0.0f);
 }
 
+// It has just found you: cover first, before its first shot and before it comes nearer. It stands and looks, kAtOnce stages a
+// step. True: it has made its step.
+bool FirstThing (Ent g)
+{
+	QCPP_VM ();
+	if (g->vr_fa_cv_eager == 0.0f)
+	{
+		if (g->vr_fa_cv_foe == g->enemy || !qc::VR_FA_On (qvr::vr_foeai_cover.value) || !qc::VR_FA_Shoots (g))
+		{
+			return false;
+		}
+		const float far = qbi::vlen (Flat (g->enemy->origin - g->origin));
+		if (far > kFar || qc::visible (g, g->enemy) == 0.0f)
+		{
+			return false; // (not yet)
+		}
+		g.set (&qfields::vr_fa_cv_foe, g->enemy);
+		g.set (&qfields::vr_fa_cv_next, G->time + kThink * (0.7f + 0.6f * qbi::random ()));
+		if (far < kNearest || qc::VR_AG_Rushing (g) || !qc::VR_FA_Chance (qvr::vr_foeai_cover_first.value) || !MayHide (g))
+		{
+			return false;
+		}
+		StartSearch (g, Find::cover);
+		g.set (&qfields::vr_fa_cv_eager, 1.0f);
+	}
+	for (int i = 0; i < kAtOnce && g->vr_fa_cv_find != 0.0f; i++)
+	{
+		SearchStep (g);
+	}
+	if (g->vr_fa_cv_find != 0.0f)
+	{
+		StandStill (g, bi::vectoyaw (g->enemy->origin - g->origin));
+		return true;
+	}
+	g.set (&qfields::vr_fa_cv_eager, 0.0f);
+	if (g->vr_fa_cv_how_best == 0.0f || !MayHide (g) || !IsFree (g, g->vr_fa_cv_best))
+	{
+		return false;
+	}
+	g.set (&qfields::vr_fa_cv_for, 0.0f);
+	GoThere (g);
+	qc::VR_AG_Log (QS ("foeai: to cover, first thing"));
+	return true;
+}
+
 // An empty gun and no cover for it: loaded where it is, on one knee with you far enough off.
 void ReloadHere (Ent g)
 {
 	QCPP_VM ();
 	g.set (&qfields::vr_fa_cv_reload, 0.0f);
-	if (qbi::vlen (Flat (g->enemy->origin - g->origin)) > 320.0f)
+	const glm::vec3 to = g->enemy->origin - g->origin;
+	if (qbi::vlen (Flat (to)) > 320.0f && qc::VR_FA_KneelsAt (g, g->origin, bi::vectoyaw (to)))
 	{
 		g.set (&qfields::vr_fa_crouch, 1.0f);
 		g.set (&qfields::vr_fa_stance_till, G->time + qc::VR_AG_ReloadTime (g) + 0.3f);
@@ -872,9 +1077,13 @@ namespace qc
 bool VR_FA_CoverStep (Ent self, float d)
 {
 	QCPP_VM ();
+	if (self->vr_fa_cv_met == 0.0f)
+	{
+		self.set (&qfields::vr_fa_cv_met, qbi::vlen (Flat (self->enemy->origin - self->origin)));
+	}
 	if (self->vr_fa_act == (float)foeai::toCover)
 	{
-		WalkStep (self, d);
+		WalkStep (self);
 		return true;
 	}
 	if (self->vr_fa_act == (float)foeai::inCover)
@@ -925,6 +1134,10 @@ bool VR_FA_CoverStep (Ent self, float d)
 		{
 			self.set (&qfields::frame, qc::VR_AM_StandFrame (self, qbi::floor (G->time * 10.0f)));
 		}
+		return true;
+	}
+	if (FirstThing (self))
+	{
 		return true;
 	}
 	if (self->vr_fa_cv_find != 0.0f)
@@ -983,8 +1196,32 @@ bool VR_FA_CoverReload (Ent self)
 		return false;
 	}
 	self.set (&qfields::vr_fa_cv_reload, G->time);
+	self.set (&qfields::vr_fa_cv_eager, 0.0f);
 	StartSearch (self, Find::cover);
 	return true;
+}
+
+// A frame of a shot on its way: on it goes, its gun on you.
+float VR_FA_WalkFire (Ent self, float dt)
+{
+	QCPP_VM ();
+	if (G->time - self->vr_ag_rwalk_at < 0.09f || self->health <= 0.0f)
+	{
+		return 0.0f; // (once a frame: an aim cone's wait calls its frame again)
+	}
+	self.set (&qfields::vr_ag_rwalk_at, G->time);
+	if (qbi::vlen (Flat (self->vr_fa_cv_spot - self->origin)) < 2.0f)
+	{
+		self.set (&qfields::frame, qc::VR_AM_StandFrame (self, 0.0f));
+		return 0.0f;
+	}
+	if (self->vr_fa_cv_check <= 0.0f)
+	{
+		glm::vec3 corner (0.0f), end (0.0f);
+		const bool goes = WayTo (self, self->vr_fa_cv_spot, corner, end) >= 0.0f;
+		self.set (&qfields::vr_fa_cv_a, goes ? corner : self->vr_fa_cv_spot);
+	}
+	return GoOn (self, Pace (self, dt, true)) ? 1.0f : 0.0f;
 }
 
 // Out of its cover, its stance there: it fires, if its gun's line reaches you (VR_AG_Expose) past what it is behind.
@@ -997,29 +1234,12 @@ float VR_FA_CoverAttack (Ent self, float)
 		return 0.0f;
 	}
 	const Ent foe = self->enemy;
-	// (its gun up as it would be: it carries it lower until it fires; what else of you shows: VR_AG_Expose)
-	if (!FiresFrom (self, self->origin, FoeEye (foe), self->vr_fa_crouch_n, self->vr_fa_lean_n) &&
-	    (qc::VR_AG_XOn (self, foe) == 0.0f || qc::VR_AG_Expose (self, 1.0f) == 0.0f))
-	{
-		Held (QS ("no line to you"));
-		return 0.0f;
-	}
-	if (qc::VR_AG_FriendHold (self, qc::weaponmuzzle (self->vr_ag_prop), qc::VR_AG_FriendSpread (self->vr_ag_wid)) != 0.0f)
+	if (!Fires (self, FoeEye (foe), self->vr_fa_cv_shots > 1.0f ? 0.2f : 1.0f))
 	{
 		return 0.0f;
 	}
 	self.set (&qfields::vr_fa_cv_shots, self->vr_fa_cv_shots - 1.0f);
 	self.set (&qfields::vr_fa_cv_until, G->time + qvr::vr_foeai_cover_out.value + 0.9f);
-	const bool native = qc::VR_AGR_NativeAlone (self) != 0.0f;
-	QCALLD (self->th_missile);
-	if (native)
-	{
-		qc::VR_AGR_NativeFinished (self);
-	}
-	else
-	{
-		qc::VR_AGAI_AttackFinished (self, self->vr_fa_cv_shots > 0.0f ? 0.2f : 1.0f);
-	}
 	return 1.0f;
 }
 

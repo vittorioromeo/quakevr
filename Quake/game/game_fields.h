@@ -3572,5 +3572,11 @@ struct qfields
 	float vr_fb_asidefor; // 4638: ... for this try
 	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
 	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
+	// foe tactics: cover, second round (vr_foeai_cover.cpp)
+	game::Ent vr_fa_cv_foe; // 4641: whom it has found, and looked for cover from at once
+	float vr_fa_cv_eager; // 4642: ... that search is under way
+	float vr_fa_cv_gait; // 4643: on its way there: the units it has gone, backwards less: its legs' frame
+	float vr_fa_cv_round; // 4644: ... the side it goes round something in its way: 1 its left, -1 its right, 0 nothing yet
+	float vr_fa_cv_met; // 4645: how far off you were when it found you (vr_agrunt_debug: what it did before its first cover)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

@@ -1248,6 +1248,10 @@ void ai_run (float dist)
 	}
 	// (its stagger cut short: a knockdown, a grab)
 	qc::VR_Parry_Unsway (G->self);
+	if (qc::VR_FA_GiveBack (game::self ()))
+	{
+		return; // (id's run after its pain: an armed humanoid's own again, its tactics in it: vr_foeai.cpp)
+	}
 	// VR: struck a moment ago: shorter steps (vr_hitreact.qc)
 	dist = qc::VR_HitReact_Dist (game::self (), dist);
 	G->movedist = dist;
