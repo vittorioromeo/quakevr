@@ -65,25 +65,34 @@ namespace detail
     return w;
 }
 
-// Keeps the part of `w` behind the plane (dot(p, n) <= d), its order kept.
+// Consecutive edges share an endpoint. Keep its signed distance, including for the closing edge.
+static void clipInto(const Winding& in, Winding& out, const glm::dvec3& n, double d)
+{
+    out.clear();
+    const auto count = in.size();
+    if (!count)
+        return;
+
+    const auto*  pts   = in.data();
+    const double first = glm::dot(pts[0], n) - d;
+    double       da    = first;
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        const auto&  a  = pts[i];
+        const auto&  b  = pts[i + 1 == count ? 0 : i + 1];
+        const double db = i + 1 == count ? first : glm::dot(b, n) - d;
+        if (da <= onEpsilon)
+            out.pushBack(a);
+        if ((da > onEpsilon && db < -onEpsilon) || (da < -onEpsilon && db > onEpsilon))
+            out.pushBack(a + (b - a) * (da / (da - db)));
+        da = db;
+    }
+}
+
 void clipWinding(Winding& w, const glm::dvec3& n, double d)
 {
-    Winding         out;
-    const za::SizeT count = w.size();
-    for (za::SizeT i = 0; i < count; i++)
-    {
-        const glm::dvec3& a  = w[i];
-        const glm::dvec3& b  = w[(i + 1) % count];
-        const double      da = glm::dot(a, n) - d, db = glm::dot(b, n) - d;
-        if (da <= onEpsilon)
-        {
-            out.pushBack(a);
-        }
-        if ((da > onEpsilon && db < -onEpsilon) || (da < -onEpsilon && db > onEpsilon))
-        {
-            out.pushBack(a + (b - a) * (da / (da - db)));
-        }
-    }
+    Winding out;
+    clipInto(w, out, n, d);
     w = ZA_MOVE(out);
 }
 
@@ -97,26 +106,23 @@ void clipWinding(Winding& w, const glm::dvec3& n, double d)
 Winding faceWinding(const Brush& b, za::SizeT i)
 {
     const Face& f = b.faces[i];
-    Winding     w = baseWinding(f.normal, f.dist);
-    for (za::SizeT j = 0; j < b.faces.size() && w.size() >= 3; j++)
+    // Alternate scratch windings. Moving an inline winding after each plane copies all its vertices.
+    Winding w[2]{baseWinding(f.normal, f.dist), {}};
+    int     current = 0;
+    for (za::SizeT j = 0; j < b.faces.size() && w[current].size() >= 3; j++)
     {
         if (j != i)
         {
-            clipWinding(w, b.faces[j].normal, b.faces[j].dist);
+            clipInto(w[current], w[current ^ 1], b.faces[j].normal, b.faces[j].dist);
+            current ^= 1;
         }
     }
-    for (glm::dvec3& p : w)
-    {
-        p = glm::dvec3{weld(p.x), weld(p.y), weld(p.z)};
-    }
-    // (corners welded onto one another: dropped)
     Winding u;
-    for (const glm::dvec3& p : w)
+    for (const glm::dvec3& p : w[current])
     {
-        if (u.empty() || glm::length(p - u.back()) > weldEpsilon)
-        {
-            u.pushBack(p);
-        }
+        const glm::dvec3 q{weld(p.x), weld(p.y), weld(p.z)};
+        if (u.empty() || glm::length(q - u.back()) > weldEpsilon)
+            u.pushBack(q);
     }
     while (u.size() > 1 && glm::length(u.front() - u.back()) <= weldEpsilon)
     {

@@ -108,6 +108,7 @@ enum DecalsKind : int
     BloodDrop,
     Scorch,
     Hole,
+    GlassWeb,
     // The gore's (vr_gore.cpp):
     Splatter, // a hit's spray: a blot and droplets flung along the cell's +x (the spray's way)
     Streak,   // runs of blood down a wall, from a blot at the cell's -x end to +x (down)
@@ -132,15 +133,15 @@ enum DecalsKind : int
 }
 
 // The atlas: 8 x 5 cells of 256 texels (2048 x 1280 RGBA, mipmapped: 14 MB). Blood splats 0-5, drops 6-7, scorches
-// 8-10, chips 11-15, splatters 16-19, streaks 20-22, pools 23-25, splotches 26-28, scuffs 29-30, footprints 31-33,
-// handprints 34-35, smears 36-37, flows 38-39.
+// 8-10, chips 11-14, glass 15, splatters 16-19, streaks 20-22, pools 23-25, splotches 26-28, scuffs 29-30, footprints
+// 31-33, handprints 34-35, smears 36-37, flows 38-39.
 constexpr int cellSize             = 256;
 constexpr int cellsPerRow          = 8;
 constexpr int cellRows             = 5;
 constexpr int atlasWidth           = cellSize * cellsPerRow;
 constexpr int atlasHeight          = cellSize * cellRows;
-constexpr int firstCell[KindCount] = {0, 6, 8, 11, 16, 20, 23, 26, 29, 31, 34, 36, 38};
-constexpr int cellCount[KindCount] = {6, 2, 3, 5, 4, 3, 3, 3, 2, 3, 2, 2, 2};
+constexpr int firstCell[KindCount] = {0, 6, 8, 11, glassCell, 16, 20, 23, 26, 29, 31, 34, 36, 38};
+constexpr int cellCount[KindCount] = {6, 2, 3, 4, 1, 4, 3, 3, 3, 2, 3, 2, 2, 2};
 // Every kind has cells, contiguous, and they all fit in the atlas (buildAtlas writes each cell's texels; a cell past
 // the last row would write past the image).
 constexpr bool atlasCellsValid()
@@ -187,6 +188,7 @@ struct Decal
     float     grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
     float     growFrom  = 1.f;   // from this part of it
     bool      fromStart = false; // spreading from its -u end (a run down a wall), not its middle
+    bool      explosion = false; // the initial explosion mark, before a physical crater can replace it
     float     darken    = 0.f;   // how much darker it gets as it spreads and dries
     glm::vec3 normal{0.f};       // the surface's it was laid on,
     float     depth = 0.f;       // how far from that plane a face takes it (0 after brush removal)
@@ -317,6 +319,55 @@ struct ChipShape
     za::Vector<Crack> cracks;
     za::Vector<Blob>  flecks;
 };
+
+// Fine radial splits joined by incomplete rings. Use one of the chip cells so the shader,
+// the permanent layer and the memory cost of the atlas are unchanged. Random rotation on placement.
+void glassWeb(za::Vector<Crack>& cracks)
+{
+    constexpr int spokes = 13;
+    for (int i = 0; i < spokes; ++i)
+    {
+        const float     a = (i + 0.6f * frand()) * (6.2831853f / spokes);
+        const glm::vec2 along{za::cos(a), za::sin(a)}, across{-along.y, along.x};
+        Crack           line{{along * 0.17f}, 0.010f};
+        for (int j = 0; j < 4; ++j)
+        {
+            const float distance = 0.35f + j * 0.165f + frand() * 0.12f;
+            line.points.pushBack(along * distance + across * ((frand() - 0.5f) * 0.08f));
+        }
+        cracks.pushBack(ZA_MOVE(line));
+    }
+    for (int i = 0; i < spokes; ++i)
+    {
+        for (int j = 1; j <= 3; ++j)
+        {
+            if (frand() * 4.f > 4.f - j)
+                continue;
+            const auto a = cracks[i].points[j], b = cracks[(i + 1) % spokes].points[j];
+            cracks.pushBack({{a, (a + b) * (0.44f + 0.10f * frand()), b}, 0.006f});
+        }
+    }
+}
+
+[[nodiscard]] glm::vec3 glassTexel(const ChipShape& shape, glm::vec2 p)
+{
+    float nearest = 1.f;
+    for (const Crack& c : shape.cracks)
+    {
+        for (za::SizeT i = 1; i < c.points.size(); ++i)
+        {
+            float       t;
+            const float d = segmentDistance(p, c.points[i - 1], c.points[i], t);
+            nearest       = za::min(nearest, d - c.width);
+        }
+    }
+    const float groove = smoothstep(0.002f, -0.003f, nearest);
+    const float edge   = smoothstep(0.012f, 0.f, nearest);
+    const auto  split  = glm::mix(glm::vec3{1.f}, glm::vec3{1.55f, 1.86f, 2.f}, edge);
+    return glm::mix(glm::vec3{1.f},
+                    glm::mix(split, glm::vec3{0.20f, 0.28f, 0.37f}, groove),
+                    smoothstep(0.96f, 0.48f, glm::length(p)));
+}
 
 // A chip, variant `seed`: a crater knocked into the surface, its rim thrown up round it, cracks
 // running out and a halo of dust and flecks. Its relief (the crater's depth, the rim's height, in
@@ -821,6 +872,8 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
             // A chip's cracks (a few, jagged, out from the crater's edge) and flecks.
             ChipShape          chip;
             za::Vector<Crack>& cracks = chip.cracks;
+            if (kind == GlassWeb)
+                glassWeb(cracks);
             if (kind == Hole)
             {
                 for (int i = 0; i < 70; i++)
@@ -883,6 +936,10 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     if (kind == Hole)
                     {
                         f = chipTexel(seed, chip, p);
+                    }
+                    else if (kind == GlassWeb)
+                    {
+                        f = glassTexel(chip, p);
                     }
                     else if (kind == Footprint || kind == Handprint)
                     {
@@ -1173,7 +1230,7 @@ struct DecalClip
     // The boxes made in the game (vr_brushes.cpp): their faces in the footprint's box, as the world's.
     brushes::facesIn(lo,
                      hi,
-                     [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id)
+                     [&](za::Span<const glm::vec3> face, const glm::vec3& sn, int id)
     {
         if (corners >= maxCorners || face.size() < 3 || glm::dot(sn, n) < 0.5f ||
             za::fabs(glm::dot(d.centre - face[0], sn)) > depth)
@@ -1384,7 +1441,7 @@ bool addOnEntity(int ent, const Decal& d)
     bool            shows  = true;
     brushes::facesIn(d.centre - extent,
                      d.centre + extent,
-                     [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id)
+                     [&](za::Span<const glm::vec3> face, const glm::vec3& sn, int id)
     {
         // (the faces clipToWorld laid it on)
         if (!shows || face.size() < 3 || glm::dot(sn, d.normal) < 0.5f ||
@@ -1468,7 +1525,7 @@ bool add(DecalsKind         kind,
     for (za::SizeT k = 0; k < decals.size() && k < 16; k++)
     {
         const Decal& e = decals[decals.size() - 1 - k];
-        if (cl.time - e.born < 0.1 && glm::distance(e.centre, where) < 2.f && o.delay <= 0.f)
+        if (kind != GlassWeb && cl.time - e.born < 0.1 && glm::distance(e.centre, where) < 2.f && o.delay <= 0.f)
         {
             return false;
         }
@@ -1509,6 +1566,7 @@ bool add(DecalsKind         kind,
     d.grow      = o.grow;
     d.growFrom  = za::clamp(o.growFrom, 0.f, 1.f);
     d.fromStart = o.fromStart;
+    d.explosion = blast && !o.bakeNow;
     d.darken    = za::clamp(o.darken * (big ? za::clamp(vr_gore_decal_dark.value, 0.f, 2.f) : 1.f), 0.f, 0.9f);
     d.normal    = n;
     d.depth     = big ? za::clamp(halfV * 0.35f, 4.f, 12.f) : 3.f;
@@ -2025,6 +2083,35 @@ bool drillPitNow(const int key, float& radius, float& depth, float& spin)
     depth  = d->carve.x * d->pitDeep;
     spin   = d->pitSpin;
     return true;
+}
+
+bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born)
+{
+    MarkOptions o;
+    if (blast && !glass)
+    {
+        // The explosion mark can land on the unbroken wall or deep in the new
+        // crater, depending on when the cut publishes. Replace that temporary
+        // mark with one rim on the original plane. Leave other impacts alone.
+        for (za::SizeT k = 0; k < decals.size() && k < 16; ++k)
+        {
+            const auto   i = decals.size() - 1 - k;
+            const Decal& e = decals[i];
+            if (!e.explosion || glm::abs(born - e.born) > 0.25 || glm::dot(normal, e.normal) < 0.35f)
+                continue;
+            const auto  delta = at - e.centre;
+            const float depth = glm::dot(delta, normal);
+            if (depth < -2.f || depth > radius * 1.3f || glm::length(delta - normal * depth) > 4.f)
+                continue;
+            o.along   = e.u;
+            o.variant = e.cell - firstCell[Scorch];
+            decals.eraseAt(i);
+            worldDirty = true;
+            break;
+        }
+    }
+    o.bakeNow = true;
+    return add(glass ? GlassWeb : Scorch, at, normal, za::min(224.f, radius * (glass ? 5.3f : 4.2f)), o, {}, true);
 }
 
 void chip(const glm::vec3& org)
@@ -3488,7 +3575,7 @@ void count_f()
         kinds[Blood],
         kinds[BloodDrop],
         kinds[Scorch],
-        kinds[Hole],
+        kinds[Hole] + kinds[GlassWeb],
         kinds[Splatter],
         kinds[Streak],
         kinds[Pool],

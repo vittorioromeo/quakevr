@@ -20,11 +20,33 @@ struct IslandBit
 
 void throwIslands(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed);
 void bore(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed);
-void rubbleFx(za::Vector<IslandBit>& bits,
-              const glm::dvec3&      centre,
-              const glm::dvec3&      normal,
-              double                 radius,
-              za::U32                seed,
-              const char*            texture,
-              double                 standOff);
+// Values share the existing effect byte of a geomod edit. No extra messages or bytes for weapon hits.
+// The opposite mouth is already on the wire as the end of the cut's spine.
+enum class Effect : za::U8
+{
+    None,
+    Blast,
+    Drill,
+    Chip,
+    Exit,
+    Hot,
+    HotExit
+};
+struct Burst
+{
+    Effect             effect{Effect::None};
+    char               texture[16]{};
+    glm::vec3          at{0.f}, normal{0.f, 0.f, 1.f}, tip{0.f};
+    float              radius{};
+    za::U32            seed{};
+    [[nodiscard]] bool through() const
+    {
+        return effect == Effect::Exit || effect == Effect::HotExit;
+    }
+    [[nodiscard]] bool hot() const
+    {
+        return effect == Effect::Hot || effect == Effect::HotExit;
+    }
+};
+void rubbleFx(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst);
 } // namespace qvr::carveview

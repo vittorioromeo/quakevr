@@ -11,6 +11,7 @@
 // wind is heard, times the usual. lightning, 0 to 1: how strong a storm's flashes are (0: no storm); flashmin and
 // flashmax: seconds between two strikes; strikenear and strikefar: how many km off they are; bolts, 0 to 1: how many
 // show a bolt; thunder: how loud it is, times the usual. A key left out is as usual.
+dwell d1m7 length 0.63 speed 1.02 size 0.73 angle 6.1 winddir 237.9 wind 0 splash 0.98 sound 0 drops 0 wetdark 0 wetlights 0.16 gustmax 12 windsound 0 flashmin 24.25 flashmax 83.18 strikenear 0.53 strikefar 2.79 bolts 0.31 thunder 0
 id1 e1m1 rain 0.51 speed 0.85 size 0.82 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 13
 id1 e1m2 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 129 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
 id1 e1m4 rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.08 wetdark 0.27 wetlights 0.09 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
@@ -27,5 +28,5 @@ id1 e4m2 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 254 wind 1 gust 0.57 sou
 id1 e4m5 rain 1.68 length 0.52 speed 1.05 size 0.7 angle 8 winddir 123 wind 2.01 gust 1 splash 0.97 puddles 0.55 wetdark 0.68 wetlights 0.18 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35
 id1 e4m7 rain 0.51 speed 0.85 size 0.82 winddir 73 wind 1 gust 0.57 puddles 0.55 wetdark 0.12 wetlights 0.1 gustlength 5.4 gustturn 5
 id1 e4m8 rain 0.32 speed 0.77 size 0.64 angle 5 winddir 129 wind 1 gust 0.57 sound 0.8 puddles 0.5 wetdark 0.11 wetlights 0.16 gustlength 5.6 gustturn 11
-quakevr vrspillway rain 1.15 length 0.72 speed 0.95 size 1.08 angle 2 wind 0.7 gust 0.45 splash 1 sound 0.65 puddles 0.45 wetdark 0.12 wetlights 0.52 lightning 0.65
+quakevr vrspillway rain 1.15 length 0.72 speed 0.95 size 1.08 angle 2 wind 0.7 gust 0.45 sound 0.65 puddles 0.45 wetdark 0.12 wetlights 0.52 lightning 0.65
 quakevr vrstart rain 0.65 length 0.52 speed 0.89 size 1.14 angle 15 wind 2.01 gust 1 splash 0.99 puddles 0.62 wetdark 0.8 wetlights 1.26 gustmax 12 lightning 0.6 flashmin 25 flashmax 90 strikenear 0.5 strikefar 2.6 bolts 0.35

@@ -663,6 +663,43 @@ void lightSurface(Work& wk, const msurface_t* s, const Light* lights, bool darkp
 
 jobs::Site lightSite{"dynamic lightmap surfaces"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
 
+// Lights arrive in index order for the world and for each brush. A stable
+// sort by surface therefore also keeps the sum in the same light order.
+// Reuse the reach buffer until lightSurface needs it. A moving rocket can
+// light several thousand small faces in one frame.
+void sortPairs(za::Vector<glm::ivec2>& pairs)
+{
+    if (pairs.size() < 768)
+    {
+        za::quickSort(pairs.begin(), pairs.end(), [](const glm::ivec2& p, const glm::ivec2& q) {
+            return p.x != q.x ? p.x < q.x : p.y < q.y;
+        });
+        return;
+    }
+    auto& tmp = dlightmapScratch.reach;
+    tmp.resize(pairs.size());
+    for (unsigned shift = 0; shift < 32; shift += 8)
+    {
+        za::SizeT pos[257]{}; // counts one ahead, then the start of each bucket
+        unsigned  more = 0;
+        for (const auto& pair : pairs)
+        {
+            const unsigned k = static_cast<unsigned>(pair.x) >> shift;
+            ++pos[(k & 255u) + 1];
+            more |= k >> 8;
+        }
+        for (int i = 1; i < 256; ++i)
+            pos[i] += pos[i - 1];
+        for (const auto& pair : pairs)
+        {
+            tmp[pos[(static_cast<unsigned>(pair.x) >> shift) & 255u]++] = pair;
+        }
+        pairs.swap(tmp);
+        if (!more)
+            break;
+    }
+}
+
 // The pairs sorted by surface, each surface lit once with its lights (quest90: on the pool's threads, then written in
 // their order here: the same texels as one after another).
 void lightPairs(const Light* lights, bool darkplaces, float angle)
@@ -674,9 +711,7 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
     const float             reach    = vr_gl_world_dlmap_reach.value;
     int                     texels   = 0;
     works.clear();
-    za::quickSort(pairs.begin(), pairs.end(), [](const glm::ivec2& p, const glm::ivec2& q) {
-        return p.x != q.x ? p.x < q.x : p.y < q.y;
-    });
+    sortPairs(pairs);
     for (za::SizeT i = 0; i < pairs.size();)
     {
         za::SizeT j = i + 1;
@@ -882,7 +917,10 @@ constexpr float replacedMove = 64.f; // units: further in one step of vr_gl_worl
 void build(bool late)
 {
     frameStamp++;
-    if (madeFor != lightmap_texture || dlWidth != lightmap_width || dlHeight != lightmap_height || !dlImage.id)
+    // A restart can reuse the same lightmap handle and size. The map cache
+    // drops the CPU atlas, so also clear the old blast light on the GPU.
+    if (written.atlas.empty() || madeFor != lightmap_texture || dlWidth != lightmap_width ||
+        dlHeight != lightmap_height || !dlImage.id)
     {
         written.blocks.clear(); // a new map's lightmap: a new light texture, dark
         atlasValid = false;

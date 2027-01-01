@@ -2148,9 +2148,10 @@ void drawDestruction(const bool maskKeys)
     {
         ImGui::TextDisabled("%s", geomodtex::statusLine(win.name, i));
     }
-    const geomodtex::Marks m        = geomodtex::marksOf(win.name);
-    constexpr const char*  labels[] = {"Auto (Its Name)", "Plain", "Metal", "Stone", "Brick", "Rock", "Wood", "Dirt"};
-    int                    chosen   = m.material + 1;
+    const geomodtex::Marks m = geomodtex::marksOf(win.name);
+    constexpr const char* labels[] = {"Auto (Its Name)", "Plain", "Metal", "Stone", "Brick", "Rock", "Wood", "Dirt", "Glass"};
+    static_assert(IM_ARRAYSIZE(labels) == static_cast<int>(Material::Count) + 1);
+    int chosen = m.material + 1;
     ImGui::SetNextItemWidth(230.f);
     if (ImGui::Combo("Material", &chosen, labels, IM_ARRAYSIZE(labels)))
     {

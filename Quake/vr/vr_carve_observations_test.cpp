@@ -11,6 +11,8 @@
 #include "client.h"
 #include "gl_model.h"
 #include "console.h"
+#include "cmd.h"
+#include "vr_testkit.hpp"
 #include "vr_api_render.h"
 #include "vr_amb_moss.hpp"
 #include "vr_amb_webs.hpp"
@@ -32,6 +34,7 @@
 #include "vr_model_observations.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_rubble.hpp"
+#include "vr_aftermath.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_water.hpp"
 #include "vr_worldrelight.hpp"
@@ -126,9 +129,74 @@ int drawn(int num)
     }
     return -1;
 }
+// Client fixtures use the same chunk pool and the same once-per-world clock in every view.
+QVR_DEBUG_CMD void rubbleTest()
+{
+    const char*           phase = Cmd_Argv(1);
+    testkit::Tally        t;
+    constexpr const char* tag = "rubble_test";
+    if (!q_strcasecmp(phase, "clear"))
+    {
+        rubble::clear();
+    }
+    else if (!q_strcasecmp(phase, "pile") && Cmd_Argc() == 7)
+    {
+        const glm::vec3 at{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5))};
+        const int       n = Q_atoi(Cmd_Argv(6));
+        for (int i = 0; i < n && i < 1024; ++i)
+        {
+            const glm::vec3 p{static_cast<float>(i % 3) * 2.6f,
+                              static_cast<float>((i / 9) % 4) * 4.f,
+                              static_cast<float>(i / 3) * 0.13f};
+            rubble::fling(Cmd_Argv(2), at + p, {0.f, 0.f, -16.f}, 0.9f, i * 271u + 1);
+        }
+        t.check(rubble::liveCount() > 0, tag, "pieces spawned");
+    }
+    else if (!q_strcasecmp(phase, "blast") && Cmd_Argc() == 5)
+    {
+        rubble::scatter({Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))});
+    }
+    else if (!q_strcasecmp(phase, "check"))
+    {
+        const auto a  = rubble::activity();
+        const auto fx = aftermath::activity();
+        Con_Printf("aftermath: %d mouths, %d events, %d flakes, %d glows, %d sounds, %d cracks, %d scorches\n",
+                   fx.mouths,
+                   fx.wakes,
+                   fx.flakes,
+                   fx.glows,
+                   fx.sounds,
+                   fx.cracks,
+                   fx.scorches);
+        const int live = rubble::liveCount(), moving = rubble::movingCount();
+        Con_Printf("rubble: %d pieces, %d moving, %d stacked, %d rolled, %d scattered, %d dropped, %d footsteps\n",
+                   live,
+                   moving,
+                   a.stacked,
+                   a.rolled,
+                   a.scattered,
+                   a.dropped,
+                   a.footsteps);
+        const int   values[] = {live, live, moving, a.stacked, a.rolled, a.scattered, a.dropped, a.footsteps};
+        const char* what[] =
+            {"minimum live", "maximum live", "maximum moving", "stacked", "rolled", "scattered", "dropped", "footsteps"};
+        for (int i = 0; i < 8 && i + 2 < Cmd_Argc(); ++i)
+        {
+            const int v = Q_atoi(Cmd_Argv(i + 2));
+            t.check(i == 1 || i == 2 ? values[i] <= v : values[i] >= v, tag, what[i]);
+        }
+        t.check(moving <= live, tag, "moving is a subset");
+    }
+    else
+    {
+        t.check(false, tag, "clear | pile <texture> <position> <count> | blast <position> | check [limits]");
+    }
+    t.verdict(tag);
+}
 } // namespace
 void registerView()
 {
+    Cmd_AddCommand("vr_rubble_test", rubbleTest);
     static constexpr View probes{
         shadows,
         received,

@@ -20,7 +20,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 // QVR BEGIN: includes (the includes rounds: quakedef.h split)
-#include "sys.h"
 #include "common.h"
 #include "net.h"
 #include "vr/vr_host_status.h"
@@ -185,97 +184,93 @@ static int IntAlign(int value)
 }
 
 
+// QVR BEGIN: several server ticks can run before the client reads (e.g. loading Dwell's d1m7). Keep
+// the reliable payload in the receiver's otherwise unused send buffer. Only its header goes in the
+// datagram queue, so delivery stays in order even if the sender disconnects before the read.
 int Loop_GetMessage (qsocket_t *sock)
 {
-	int		ret;
-	int		length;
+	int type, length, used;
 
-	if (sock->receiveMessageLength == 0)
+	if (!sock->receiveMessageLength)
 		return 0;
 
-	ret = sock->receiveMessage[0];
+	type = sock->receiveMessage[0];
 	length = sock->receiveMessage[1] + (sock->receiveMessage[2] << 8);
-	// alignment byte skipped here
 	SZ_Clear (&net_message);
-	SZ_Write (&net_message, &sock->receiveMessage[4], length);
+	if (type == 1)
+	{
+		SZ_Write (&net_message, sock->sendMessage, length);
+		sock->sendMessageLength -= length;
+		if (sock->sendMessageLength)
+			memmove (sock->sendMessage, sock->sendMessage + length, sock->sendMessageLength);
+		else if (sock->driverdata)
+			((qsocket_t *)sock->driverdata)->canSend = true;
+		used = 4;
+	}
+	else
+	{
+		SZ_Write (&net_message, sock->receiveMessage + 4, length);
+		used = IntAlign (length + 4);
+	}
 
-	length = IntAlign(length + 4);
-	sock->receiveMessageLength -= length;
-
+	sock->receiveMessageLength -= used;
 	if (sock->receiveMessageLength)
-		memmove (sock->receiveMessage, &sock->receiveMessage[length], sock->receiveMessageLength);
+		memmove (sock->receiveMessage, sock->receiveMessage + used, sock->receiveMessageLength);
+	return type;
+}
 
-	if (sock->driverdata && ret == 1)
-		((qsocket_t *)sock->driverdata)->canSend = true;
 
-	return ret;
+static int Loop_QueueMessage (qsocket_t *sock, sizebuf_t *data, int type)
+{
+	qsocket_t *peer = (qsocket_t *)sock->driverdata;
+	byte *header;
+	int used;
+
+	if (!peer)
+		return -1;
+
+	if (type == 1)
+	{
+		used = 4;
+		if (peer->receiveMessageLength > NET_MAXMESSAGE - used || data->cursize > NET_MAXMESSAGE - peer->sendMessageLength)
+			return -1;
+	}
+	else
+	{
+		// Leave room for one reliable header and NET_SendToAll's unconditional reconnect or disconnect.
+		used = IntAlign (data->cursize + 4);
+		if (used > NET_MAXMESSAGE - 8 - peer->receiveMessageLength)
+			return 0;
+	}
+
+	header = peer->receiveMessage + peer->receiveMessageLength;
+	header[0] = type;
+	header[1] = data->cursize & 0xff;
+	header[2] = data->cursize >> 8;
+	peer->receiveMessageLength += used;
+	if (type == 1)
+	{
+		Q_memcpy (peer->sendMessage + peer->sendMessageLength, data->data, data->cursize);
+		peer->sendMessageLength += data->cursize;
+		sock->canSend = false;
+	}
+	else
+		Q_memcpy (header + 4, data->data, data->cursize);
+	return 1;
 }
 
 
 int Loop_SendMessage (qsocket_t *sock, sizebuf_t *data)
 {
-	byte *buffer;
-	int  *bufferLength;
-
-	if (!sock->driverdata)
-		return -1;
-
-	bufferLength = &((qsocket_t *)sock->driverdata)->receiveMessageLength;
-
-	if ((*bufferLength + data->cursize + 4) > NET_MAXMESSAGE)
-		Sys_Error("Loop_SendMessage: overflow");
-
-	buffer = ((qsocket_t *)sock->driverdata)->receiveMessage + *bufferLength;
-
-	// message type
-	*buffer++ = 1;
-
-	// length
-	*buffer++ = data->cursize & 0xff;
-	*buffer++ = data->cursize >> 8;
-
-	// align
-	buffer++;
-
-	// message
-	Q_memcpy(buffer, data->data, data->cursize);
-	*bufferLength = IntAlign(*bufferLength + data->cursize + 4);
-
-	sock->canSend = false;
-	return 1;
+	return Loop_QueueMessage (sock, data, 1);
 }
 
 
 int Loop_SendUnreliableMessage (qsocket_t *sock, sizebuf_t *data)
 {
-	byte *buffer;
-	int  *bufferLength;
-
-	if (!sock->driverdata)
-		return -1;
-
-	bufferLength = &((qsocket_t *)sock->driverdata)->receiveMessageLength;
-
-	if ((*bufferLength + data->cursize + sizeof(byte) + sizeof(short)) > NET_MAXMESSAGE)
-		return 0;
-
-	buffer = ((qsocket_t *)sock->driverdata)->receiveMessage + *bufferLength;
-
-	// message type
-	*buffer++ = 2;
-
-	// length
-	*buffer++ = data->cursize & 0xff;
-	*buffer++ = data->cursize >> 8;
-
-	// align
-	buffer++;
-
-	// message
-	Q_memcpy(buffer, data->data, data->cursize);
-	*bufferLength = IntAlign(*bufferLength + data->cursize + 4);
-	return 1;
+	return Loop_QueueMessage (sock, data, 2);
 }
+// QVR END
 
 
 qboolean Loop_CanSendMessage (qsocket_t *sock)

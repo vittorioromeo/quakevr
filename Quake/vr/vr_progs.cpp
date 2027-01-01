@@ -52,6 +52,7 @@
 #include "vr_ropesim.hpp"
 #include "vr_crates.hpp"
 #include "vr_debris.hpp"
+#include "vr_breach.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
@@ -1529,6 +1530,8 @@ extern "C" void VR_OnLoadGame()
     qvr::shootlights::restoreAfterLoad(); // (the saved game's shot-out lamps broken again)
 
     qvr::geomoddoors::restoreDamage(qvr::progs::saveInfo.world);
+    qvr::breach::restoreAfterLoad(qvr::progs::saveInfo.world);
+    qvr::debris::restoreLoose(qvr::progs::saveInfo.world);
     for (const auto& line : qvr::progs::saveInfo.world)
         qvr::box3d::restoreToolLine(line.cStr());
     qvr::progs::saveInfo.world.clear();

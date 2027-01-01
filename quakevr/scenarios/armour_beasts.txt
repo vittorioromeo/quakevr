@@ -1,9 +1,21 @@
-# armour_beasts: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The beasts' armour (ROUND26.md,
-# "beastarmour"; vr_beastarmour.cpp): a rottweiler (green), an ogre (yellow), a scrag (red) and a fiend (yellow) ahead in
-# full sets, calm (vr_agarmor_test 16 makes you notarget), in the test hall; a shotgun to break their pieces.
 title Armoured beasts: a rottweiler, an ogre, a scrag and a fiend in full armour
 map vrtesthall
+start 0 -288 25 90
 god
+notarget
+cvar vr_agogre 0
+cvar vr_agarmor_beasts 1
+cvar vr_agarmor_skill0 1
+cvar vr_agarmor_skill0_pieces 10
+cvar vr_agarmor_skill1 1
+cvar vr_agarmor_skill1_pieces 10
+cvar vr_agarmor_skill2 1
+cvar vr_agarmor_skill2_pieces 10
+cvar vr_agarmor_skill3 1
+cvar vr_agarmor_skill3_pieces 10
 give "Shotgun" main
-cmd vr_agarmor_test 16
-hint Walk round them: barding and a spiked collar on the dog, a three-piece cuirass, helmet, pauldrons, bracers and tassets on the ogre, a mask and plates on the scrag, back and shoulder plates on the fiend. Shoot a piece until it cracks off and falls.
+spawn "Rottweiler" 150 100
+spawn "Ogre" 170 34
+spawn "Scrag" 150 -34 24
+spawn "Fiend" 170 -100
+hint Look under the four armoured monsters. Each should cast one soft shadow about as wide as its body.

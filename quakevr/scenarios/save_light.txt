@@ -1,0 +1,14 @@
+title Saving light, stance and wall damage
+map e1m1
+start 480 -352 89 90
+god
+notarget
+cvar vr_flashlight 1
+cvar vr_lighter 1
+cvar vr_geomod 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_rubble 1
+cvar vr_geomod_aftermath 1
+give "Rocket Launcher" main
+cmd give r 20
+cmd vr_flashlight_toggle

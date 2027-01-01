@@ -1,6 +1,6 @@
 // vr_armedgrunt_bayonet_test.cpp -- the game code of QuakeC's vr_armedgrunt_bayonet_test.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
-// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+// The live bayonet preview below is also used by Rig Studio in release builds.
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
@@ -18,8 +18,6 @@
 #include "game_ent.h"
 #include "vr/vr_weapon_ids.h"
 
-#ifdef QVR_TESTS
-
 namespace
 {
 using game::Ent;
@@ -32,6 +30,7 @@ using game::Str;
 namespace qc
 {
 
+#ifdef QVR_TESTS
 // vr_armedgrunt_bayonet_test.qc:36
 float VR_AGBY_ShotAt (float i)
 {
@@ -565,95 +564,112 @@ void VR_AGBY_StripFrame ()
 	}
 }
 
-// vr_armedgrunt_bayonet_test.qc:365
+#endif // QVR_TESTS
+
+// Rig Studio uses the same live preview in shipping builds. Only the motion
+// measurements and verdict belong to the test harness.
 void VR_AGBY_LoopStop ()
 {
 	QCPP_FN (VR_AGBY_LoopStop);
-	if (G->vr_agt_grunt.bits () && (G->vr_agt_grunt == G->vr_agby_lg))
-	{
-		// (the loop's grunt only: the map's own kept)
-		qc::VR_AGT_Remove (G->vr_agby_lg);
-		G->vr_agby_lg = G->world;
-	}
-	if (G->vr_agby_tgt)
-	{
-		bi::remove (G->vr_agby_tgt);
-		G->vr_agby_tgt = G->world;
-	}
-	qc::VR_AGT_Print (QS ("agbyloop: stopped"));
-	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
+	// The dummy marks our actor and is removed with it, along with its weapon and record.
+	const Ent dummy = G->vr_agby_tgt;
+	if (dummy && QCPP_SEQ (dummy->classname, QS ("vr_agby_dummy")) && dummy->owner == G->vr_agby_lg)
+		qc::VR_RigStudio_Remove (G->vr_agby_lg);
+	G->vr_agby_lg = G->world;
+	G->vr_agby_tgt = G->world;
+	bi::dprint (QS ("agtest: agbyloop: stopped\n"));
 }
 
-// vr_armedgrunt_bayonet_test.qc:381
-void VR_AGBY_LoopFrame (float atYou)
+void VR_AGBY_LoopFrame (float command)
 {
 	QCPP_FN (VR_AGBY_LoopFrame);
-	int p = G->vr_agt_player.ofs ();
-	int g_ = G->vr_agt_grunt.ofs ();
-	float t0 = (G->vr_agt_step == 0.0f) || QCPP_ENOT (g_) || (E (g_)->health <= 0.0f) || (g_ != G->vr_agby_lg.ofs ());
-	if (QI (t0))
+	// Consume the buttons once. The preview lives in this map and never
+	// enters the combat tests, which change health and server rules.
+	if (command != 0.f)
 	{
 		if (G->vr_agby_lg)
+			qc::VR_AGBY_LoopStop ();
+		if (command != 243.f && command != 244.f && command != 245.f)
+			return;
+		bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
+		if (command == 245.f)
+			return;
+		const Ent player = bi::find (G->world, fld::classname, QS ("player"));
+		if (!player)
+			return;
+		// In a small room keep the actor on this side of the nearest wall.
+		bi::makevectors (glm::vec3 (0.f, player->angles.y, 0.f));
+		bi::traceline (player->origin, player->origin + G->v_forward * 134.f, 1.f, player);
+		const float ahead = qbi::vlen (G->trace_endpos - player->origin) - 24.f;
+		if (ahead < 36.f)
 		{
-			t0 = E (G->vr_agby_lg)->health > 0.0f;
+			bi::bprint (QS ("Rig Studio: face an open space to play the bayonet thrust.\n"));
+			return;
 		}
-		if (G->vr_agby_lg.bits () && t0)
+		const SelfScope scope (player);
+		const float kind = qbi::rint (qbi::max_ (0.f, qbi::min_ (qk::VR_AM_ROWS - 1.f, qvr::vr_agrunt_test_kind.value)));
+		const Ent actor = qc::VR_StudioSubject (kind, ahead, WID_SHOTGUN, 0.f);
+		if (!actor)
+			return;
+		const Ent gun = actor->vr_ag_prop;
+		if (!gun || !gun->weaponinst)
 		{
-			// (a loop before: its grunt only, the map's own kept)
-			qc::VR_AGT_Remove (G->vr_agby_lg);
+			qc::VR_RigStudio_Remove (actor);
+			return;
 		}
-		I (OFS_RETURN) = qc::VR_AGBY_Spawn (WID_SHOTGUN, 110.0f, QS ("1")).ofs ();
-		g_ = I (OFS_RETURN);
-		G->vr_agt_grunt = Ent (I (OFS_RETURN));
-		G->vr_agby_lg = Ent (g_);
-		G->vr_agby_min = 999.0f;
-		G->vr_agby_home = E (g_)->origin;
-		if (!G->vr_agby_tgt)
-		{
-			G->vr_agby_tgt = Ent (bi::spawn ().ofs ());
-			G->vr_agby_tgt.set (&qfields::classname, QS ("vr_agby_dummy"));
-		}
-		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
-		bi::setmodel (G->vr_agby_tgt, Str (atYou != 0.0f ? QS ("").id () : QS ("progs/player.mdl").id ()));
-		bi::setorigin (G->vr_agby_tgt, E (g_)->origin + (G->v_right * 60.0f));
-		bi::setsize (G->vr_agby_tgt, glm::vec3 (-8.0f, -8.0f, -24.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
-		bi::vectoyaw (E (g_)->origin - E (G->vr_agby_tgt)->origin);
-		QSETF (G->vr_agby_tgt, fld::angles_y, 715351, F (OFS_RETURN));
-		G->vr_agby_loops = 0.0f;
-		// (its gun up, aimed at its target)
-		G->vr_agby_next = G->time + 1.20000005f;
-		G->vr_agt_step = 1.0f;
-		float t1 = qc::VR_AGBY_Has (Ent (g_));
-		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (QS ("agbyloop: a %s with a bayonet (%g) thrusting on a loop at %s (vr_agrunt_test 245 stops it)"),
-		                 E (g_)->classname.bits (),
-		                 t1,
-		                 atYou != 0.0f ? QS ("you").id () : QS ("a dummy, side on").id ())
-		        .bits ())));
-		if (qvr::vr_agrunt_freeze.value != 0.0f)
-		{
-			qc::VR_AGT_Print (QS ("agbyloop: Hold Still (vr_agrunt_freeze) is on: it stands frozen until it is off"));
-		}
+		gun->weaponinst.set (&qfields::wi_attach, qk::VR_ATT_BAYONET);
+		G->vr_agby_lg = actor;
+		G->vr_agby_home = actor->origin;
+		const Ent dummy = bi::spawn ();
+		G->vr_agby_tgt = dummy;
+		dummy.set (&qfields::classname, QS ("vr_agby_dummy"));
+		dummy.set (&qfields::owner, actor);
+		if (command == 244.f)
+			dummy.set (&qfields::enemy, player);
+		else
+			bi::setmodel (dummy, QS ("progs/player.mdl"));
+		bi::makevectors (glm::vec3 (0.f, player->angles.y, 0.f));
+		bi::setorigin (dummy, actor->origin + G->v_right * 60.f);
+		bi::setsize (dummy, glm::vec3 (-8.f, -8.f, -24.f), glm::vec3 (8.f, 8.f, 32.f));
+		dummy.set (&qfields::angles, glm::vec3 (0.f, bi::vectoyaw (actor->origin - dummy->origin), 0.f));
+		G->vr_agby_next = G->time + 1.2f;
+#ifdef QVR_TESTS
+		G->vr_agby_loops = 0.f;
+		G->vr_agby_min = 999.f;
+		if (::scratch2.value > 0.f)
+			qc::VR_Test_BeginFlags (QS ("agtest"), qk::VR_TEST_LOUD);
+#endif
+		if (qvr::vr_agrunt_freeze.value)
+			bi::bprint (QS ("Rig Studio: turn off Hold Still to play the bayonet thrust.\n"));
 		return;
 	}
-	int t = atYou != 0.0f ? p : G->vr_agby_tgt.ofs ();
-	Ent (g_).set (&qfields::enemy, Ent (t));
-	if (E (g_)->vr_ag_act == qk::VR_AGP_THRUST)
+	const Ent actor = G->vr_agby_lg;
+	const Ent dummy = G->vr_agby_tgt;
+	if (!dummy || QCPP_SNE (dummy->classname, QS ("vr_agby_dummy")) || dummy->owner != actor || actor->health <= 0.f ||
+	    !actor->vr_ag_prop)
 	{
+		qc::VR_AGBY_LoopStop ();
+		return;
+	}
+	const Ent target = dummy->enemy ? dummy->enemy : dummy;
+	actor.set (&qfields::enemy, target);
+	if (actor->vr_ag_act == qk::VR_AGP_THRUST)
+	{
+#ifdef QVR_TESTS
 		G->vr_agby_min = qbi::min_ (G->vr_agby_min, G->vr_agp_thrust_out);
 		G->vr_agby_max = qbi::max_ (G->vr_agby_max, G->vr_agp_thrust_out);
+#endif
 		return;
 	}
-	Ent (g_).set (&qfields::nextthink, G->time + 1.0f);
-	if (qbi::vlen (E (g_)->origin - G->vr_agby_home) > 0.5f)
-	{
-		bi::setorigin (Ent (g_), G->vr_agby_home);
-	}
-	bi::vectoyaw (E (t)->origin - E (g_)->origin);
-	QSETF (g_, fld::angles_y, 715413, F (OFS_RETURN));
-	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
-	Ent (g_).set (&qfields::vr_ag_aim, G->v_forward);
-	if ((G->vr_agby_loops > 0.0f) && (G->vr_agby_min < 999.0f))
+	actor.set (&qfields::nextthink, G->time + 1.f);
+	if (qbi::vlen (actor->origin - G->vr_agby_home) > .5f)
+		bi::setorigin (actor, G->vr_agby_home);
+	const glm::vec3 angles (0.f, bi::vectoyaw (target->origin - actor->origin), 0.f);
+	actor.set (&qfields::angles, angles);
+	bi::makevectors (angles);
+	actor.set (&qfields::vr_ag_aim, G->v_forward);
+#ifdef QVR_TESTS
+	if (::scratch2.value > 0.f && (G->vr_agby_loops > 0.0f) && (G->vr_agby_min < 999.0f))
 	{
 		float ok = ((G->vr_agby_min < -1.0f) && (G->vr_agby_max > 10.0f)) && qbi::fabs (G->vr_agp_thrust_out) < 1.0f;
 		qc::VR_Test_Count (ok);
@@ -664,32 +680,24 @@ void VR_AGBY_LoopFrame (float atYou)
 		                                        G->vr_agby_max)
 		                               .bits ())));
 		G->vr_agby_min = 999.0f;
-		float most = ::scratch2.value;
-		if ((most > 0.0f) && (G->vr_agby_loops >= most))
+		if (G->vr_agby_loops >= ::scratch2.value)
 		{
 			qc::VR_Test_VerdictPart (QS ("agbyloop:"));
 			qc::VR_AGBY_LoopStop ();
 			return;
 		}
 	}
+#endif
 	if (G->time < G->vr_agby_next)
-	{
 		return;
-	}
-	{
-		const SelfScope selfScope {Ent (g_)};
-		qc::VR_AGP_Thrust ();
-		// (no blow dealt: harmless, at you too)
-		game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
-	}
-	G->vr_agby_loops = G->vr_agby_loops + 1.0f;
-	G->vr_agby_min = 0.0f;
-	G->vr_agby_max = 0.0f;
-	float t90 = qc::VR_AGP_Length (Ent (g_));
-	G->vr_agby_next = (G->time + t90) + 0.800000012f;
+	const SelfScope scope (actor);
+	qc::VR_AGP_Thrust ();
+	actor.set (&qfields::vr_ag_act_hit, 2.f); // harmless, even aimed at the player
+#ifdef QVR_TESTS
+	G->vr_agby_loops += 1.f;
+	G->vr_agby_min = 0.f;
+	G->vr_agby_max = 0.f;
+#endif
+	G->vr_agby_next = G->time + qc::VR_AGP_Length (actor) + .8f;
 }
 } // namespace qc
-
-// The function table's entries of the typed functions (the parameters from OFS_PARM*).
-
-#endif // QVR_TESTS

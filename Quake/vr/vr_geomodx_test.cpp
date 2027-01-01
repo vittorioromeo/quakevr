@@ -223,46 +223,6 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
 
 } // namespace
 
-// A missile the player's main hand fires (`fn`: W_FireRocket, W_FireGrenade), as its trigger would; null: none made.
-edict_t* fireMissile(edict_t* player, const char* fn)
-{
-    const func_t f = progs::findFunction(fn);
-    if (!f)
-    {
-        return nullptr;
-    }
-    za::Vector<int> before;
-    for (int i = 1; i < qcvm->num_edicts; ++i)
-    {
-        if (!EDICT_NUM(i)->free && EDICT_NUM(i)->v.owner == EDICT_TO_PROG(player))
-        {
-            before.pushBack(i);
-        }
-    }
-    pr_global_struct->time = qcvm->time;
-    pr_global_struct->self = EDICT_TO_PROG(player);
-    G_FLOAT(OFS_PARM0)     = 1.f; // (HAND_MAIN)
-    PR_ExecuteProgram(f);
-    for (int i = qcvm->num_edicts - 1; i >= 1; --i)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free || e->v.owner != EDICT_TO_PROG(player) || !e->v.touch)
-        {
-            continue;
-        }
-        bool old = false;
-        for (const int b : before)
-        {
-            old = old || b == i;
-        }
-        if (!old)
-        {
-            return e;
-        }
-    }
-    return nullptr;
-}
-
 namespace
 {
 
@@ -352,9 +312,9 @@ bool rocketAt(edict_t* player, int i)
     return true;
 }
 
-void perfStart(edict_t* player, testkit::Tally& t, const char* name)
+// Give perfcheck the same time window for blastat's selected wall as for perf rocket.
+void beginPerf()
 {
-    const char*        kind = Cmd_Argc() > 2 ? Cmd_Argv(2) : "rocket";
     za::Vector<double> cpu;
     for (int k = 0; k < 64; ++k)
     {
@@ -369,6 +329,12 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     perf.since     = profile::nextFrameSerial() + 1; // (the blasts come frames later: this frame is the test's)
     perf.cpuBefore = cpu.empty() ? 0.0 : cpu[cpu.size() / 2];
     blastcarve::resetStats();
+}
+
+void perfStart(edict_t* player, testkit::Tally& t, const char* name)
+{
+    const char* kind = Cmd_Argc() > 2 ? Cmd_Argv(2) : "rocket";
+    beginPerf();
     bool ok = !spots.empty();
     if (!strcmp(kind, "sweep"))
     {
@@ -1453,6 +1419,8 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
                             {"city4_6", Material::Brick},
                             {"wizwood1_2", Material::Wood},
                             {"stone1_3", Material::Stone},
+                            {"glass01", Material::Glass},
+                            {"window02", Material::Glass},
                             {"wall9_8", Material::Unknown},
                             {"", Material::Unknown}};
         for (const Mat& m : mats)
@@ -1601,7 +1569,7 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
                 }
             }
         }
-        Con_Printf("geomodx: material -- %d of %d walls read: %d metal, %d stone, %d brick, %d rock, %d wood, %d dirt, %d unknown\n",
+        Con_Printf("geomodx: material -- %d of %d walls read: %d metal, %d stone, %d brick, %d rock, %d wood, %d dirt, %d glass, %d unknown\n",
                    read,
                    static_cast<int>(spots.size() - first),
                    counts[1],
@@ -1610,6 +1578,7 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
                    counts[4],
                    counts[5],
                    counts[6],
+                   counts[7],
                    counts[0]);
         t.check(spots.size() > first && read >= static_cast<int>(spots.size() - first) * 9 / 10,
                 name,
@@ -1626,6 +1595,7 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
                                                  : sm == Material::Brick ? &vr_blastmat_brick
                                                  : sm == Material::Rock  ? &vr_blastmat_rock
                                                  : sm == Material::Wood  ? &vr_blastmat_wood
+                                                 : sm == Material::Glass ? &vr_blastmat_glass
                                                                          : nullptr;
             const ResetCvar           softScale{softCvar ? *softCvar : vr_blastmat_dirt, 1.5f};
             const Spot&               a  = spots[static_cast<za::SizeT>(metal)];
@@ -2566,18 +2536,12 @@ QVR_DEBUG_CMD void test_f()
     {
         // geomodfix: one real rocket straight at wall i's middle (geomodrender_test: its crater seen from `view i`)
         const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
-        blastcarve::resetStats();
+        beginPerf();
+        perf.blasts       = 1;
         settleState       = Settle{};
         settleState.since = profile::nextFrameSerial();
-        edict_t* rocket   = t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's")
-                                ? fireMissile(player, "W_FireRocket")
-                                : nullptr;
-        t.check(rocket != nullptr, name, "a rocket fired");
-        if (rocket)
-        {
-            const Spot& s = spots[static_cast<za::SizeT>(i)];
-            place(rocket, s.hit + s.normal * 64.0, -s.normal * 1000.0);
-        }
+        if (t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's"))
+            t.check(rocketAt(player, i), name, "a rocket fired");
     }
     else if (!strcmp(phase, "blastview"))
     {

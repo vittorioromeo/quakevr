@@ -31,6 +31,7 @@
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_framestep.hpp"
+#include "vr_players_iter.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_mem_reset.hpp"
@@ -42,6 +43,11 @@
 #include "vr_units.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_rubble.hpp"
+#include "vr_savefx.hpp"
+#include "vr_carve_view.hpp"
+#include "vr_api_render.h"
+#include "vr_blastkinds.hpp"
+#include "vr_aftermath.hpp"
 #include "vr_textweaks.hpp"
 
 namespace qvr::rubble
@@ -49,6 +55,7 @@ namespace qvr::rubble
 namespace
 {
 
+using blastcarve::Material;
 constexpr const char* prefix    = "progs/vr_rubble.mdl#";
 constexpr int         capacity  = 512; // the most the pool holds (vr_geomod_rubble_max clamped to it)
 constexpr int         shapes    = 6;   // the model's frames: six blocks
@@ -68,7 +75,12 @@ struct Chunk
     double    born{0.0}, die{0.0}, nextCheck{0.0};
     int       shape{0};
     int       model{0}; // index into State::models
-    bool      resting{false};
+    unsigned  id{}, baseId{};
+    int       base{-1};
+    za::U8    layer{}, rolls{};
+    float     height{};
+    bool      keep{};
+    bool      resting{false}, posed{false};
     bool      worldSupported{false}; // last scheduled probe hit the static BSP
     bool      heard{false};          // (yardmaps) its landing played
     za::U8    sound{0};              // a physsound::Material: what it is made of
@@ -77,7 +89,12 @@ struct Chunk
 
 struct State
 {
-    za::Vector<Chunk>     chunks;                                                     // the oldest first
+    za::Vector<Chunk>     chunks; // stable slots, an id of zero is vacant
+    za::SizeT             cursor{};
+    int                   live{};
+    Activity              activity;
+    double                nextFoot{};
+    glm::vec3             feet[MAX_SCOREBOARD]{};
     cells::Subscriber     supports{"rubble", cells::KindBox | cells::KindBrush, 1.f}; // the world's changes under them
     cells::Taken          dirty;                                                      // ... taken (reused)
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
@@ -190,7 +207,9 @@ constexpr int faceCorners[6][4] = {
     za::U32 s = nameKey(tex->name) | 1u;
 
     // The blocks: each corner of the cube pushed about, the block's proportions varied (slabs, wedges, lumps).
-    glm::vec3 pos[shapes][8];
+    const auto material = blastcarve::materialOf(tex->name);
+    const bool vertical = material == Material::Wood && geomod::verticalGrain(tex->name);
+    glm::vec3  pos[shapes][8];
     for (auto& shapePos : pos)
     {
         const glm::vec3 prop{vrand::xorshiftRange(s, 0.6f, 1.2f),
@@ -201,7 +220,30 @@ constexpr int faceCorners[6][4] = {
             const glm::vec3 jitter{vrand::xorshiftRange(s, -0.35f, 0.35f),
                                    vrand::xorshiftRange(s, -0.35f, 0.35f),
                                    vrand::xorshiftRange(s, -0.35f, 0.35f)};
-            shapePos[c] = (corner(c) + jitter) * prop * half;
+            // The six frames still share one skin and twelve triangles.
+            glm::vec3 p = (corner(c) + jitter) * prop;
+            switch (material)
+            {
+                case Material::Wood:
+                    p *= glm::vec3{1.95f, c & 1 ? 0.19f : 0.65f, 0.45f};
+                    break;
+                case Material::Glass:
+                    p *= glm::vec3{1.3f, c & 1 ? 0.10f : 0.96f, 0.15f};
+                    break;
+                case Material::Metal:
+                    p.z = p.z * 0.22f + ((c & 3) == 3 ? 0.3f : 0.f);
+                    break;
+                case Material::Brick:
+                    p = (corner(c) + jitter * 0.4f) * prop * glm::vec3{1.35f, 1.f, 1.f};
+                    break;
+                case Material::Rock:
+                case Material::Stone:
+                    p.x *= c & 4 ? 0.62f : 1.15f;
+                    break;
+                default:
+                    break;
+            }
+            shapePos[c] = p * half;
         }
     }
     // Each face's corners in clockwise order seen from outside (as the cube's), its patch of the skin.
@@ -291,9 +333,11 @@ constexpr int faceCorners[6][4] = {
     // The texture coordinates: each face a patch of the skin at a texel a unit (the block's 8 units: 8 texels).
     for (int face = 0; face < 6; ++face)
     {
-        const int axis = face / 2, u = (axis + 1) % 3, v = (axis + 2) % 3;
-        const int offS = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(w - 10)));
-        const int offT = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(h - 10)));
+        const int  axis = face / 2;
+        const bool turn = material == Material::Wood && axis && (vertical == (axis == 2));
+        const int  u = (axis + (turn ? 2 : 1)) % 3, v = (axis + (turn ? 1 : 2)) % 3;
+        const int  offS = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(w - 10)));
+        const int  offT = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(h - 10)));
         for (int k = 0; k < 4; ++k)
         {
             const glm::vec3 c = corner(order[face][k]);
@@ -386,15 +430,15 @@ constexpr int faceCorners[6][4] = {
 // its next bounce).
 constexpr float  landSpeed = 140.f; // into the surface, units a second: slower lands unheard
 constexpr double landGap   = 0.07;  // seconds between two landings heard
-void             landed(Chunk& c, float into)
+void             landed(Chunk& c, float into, double now)
 {
     const float volume = static_cast<float>(vr_geomod_rubble_sound.value);
-    if (c.heard || into < landSpeed || volume <= 0.f || cl.time - state.lastLanding < landGap)
+    if (c.heard || into < landSpeed || volume <= 0.f || now - state.lastLanding < landGap)
     {
         return;
     }
     c.heard           = true;
-    state.lastLanding = cl.time;
+    state.lastLanding = now;
     physsound::localImpact(static_cast<physsound::Material>(c.sound),
                            c.size >= 1.f ? 1 : 0,
                            c.pos,
@@ -402,27 +446,169 @@ void             landed(Chunk& c, float into)
                            za::clamp(1.25f - 0.25f * c.size, 0.8f, 1.3f));
 }
 
+void retire(Chunk& c)
+{
+    if (c.id)
+    {
+        c.id = 0;
+        --state.live;
+    }
+}
+
+void trimChunks(int limit)
+{
+    while (state.chunks.size() > static_cast<za::SizeT>(limit))
+    {
+        retire(state.chunks.back());
+        state.chunks.popBack();
+    }
+}
+
+// Fill vacancies, then overwrite in a ring. This avoids moving every entity for every fragment.
+// A pile references both a slot and its occupant so eviction wakes anything sitting on it.
+Chunk& newChunk(int limit)
+{
+    trimChunks(limit);
+    if (state.live == static_cast<int>(state.chunks.size()) && state.live < limit)
+        state.chunks.pushBack(Chunk{});
+    if (state.cursor >= state.chunks.size())
+        state.cursor = 0;
+    if (state.live < static_cast<int>(state.chunks.size()))
+    {
+        while (state.chunks[state.cursor].id)
+            state.cursor = (state.cursor + 1) % state.chunks.size();
+        ++state.live;
+    }
+    Chunk& c = state.chunks[state.cursor++];
+    c        = {};
+    c.id     = static_cast<unsigned>(++state.thrown);
+    return c;
+}
+
+float thickness(Material m)
+{
+    switch (m)
+    {
+        case Material::Wood:
+            return 0.27f;
+        case Material::Glass:
+            return 0.11f;
+        case Material::Metal:
+            return 0.19f;
+        default:
+            return 0.6f;
+    }
+}
+
 glm::vec3 supportEnd(const Chunk& c)
 {
     return c.pos - glm::vec3{0.f, 0.f, c.size * half + 2.f};
 }
 
-void step(Chunk& c, float dt)
+void wake(Chunk& c)
+{
+    c.base    = -1;
+    c.layer   = 0;
+    c.rolls   = 0;
+    c.resting = c.worldSupported = c.heard = c.posed = false;
+    c.born                                           = cl.time;
+}
+
+// Only the last, slow bounce looks for neighbours. Never do pairwise physics on sleeping chunks.
+bool pile(Chunk& c)
+{
+    int       best = -1;
+    float     high = c.pos.z;
+    glm::vec3 offset{};
+    float     radius{};
+    for (za::SizeT i = 0; i < state.chunks.size(); ++i)
+    {
+        const Chunk& base = state.chunks[i];
+        if (!base.id || !base.keep || !base.resting || base.layer >= 3)
+            continue;
+        glm::vec3   delta = c.pos - base.pos;
+        const float h     = base.pos.z + base.height + c.height;
+        if (h <= high || h - c.pos.z > 24.f || delta.z > c.height + base.height)
+            continue;
+        delta.z           = 0.f;
+        const float reach = (base.size + c.size) * half * 0.84f;
+        if (glm::dot(delta, delta) < reach * reach)
+        {
+            best   = static_cast<int>(i);
+            high   = h;
+            radius = reach;
+            offset = delta;
+        }
+    }
+    if (best < 0)
+        return false;
+    auto top         = c.pos;
+    top.z            = high;
+    const auto clear = worldtrace::move(c.pos, {}, {}, top, MOVE_NOMONSTERS);
+    if (!clear || clear->startsolid || clear->fraction < 1.f)
+        return false;
+    c.pos = top;
+    if (glm::dot(offset, offset) > radius * radius * 0.45f && c.rolls < 2)
+    {
+        const auto side = glm::normalize(offset);
+        c.vel           = side * 42.f;
+        c.vel.z         = 14.f;
+        c.spin          = glm::vec3{-side.y, side.x, 0.f} * 10.f;
+        ++c.rolls;
+        ++state.activity.rolled;
+        return true;
+    }
+    const Chunk& base = state.chunks[static_cast<za::SizeT>(best)];
+    c.base            = best;
+    c.baseId          = base.id;
+    c.layer           = base.layer + 1;
+    ++state.activity.stacked;
+    return false;
+}
+
+void settle(Chunk& c, const glm::vec3& n, double now)
+{
+    if (c.keep && pile(c))
+        return;
+    c.vel       = {};
+    c.spin      = {};
+    c.resting   = true;
+    c.nextCheck = now + 0.5;
+    // Lay the broad face down, keeping its heading. Splinters should never stand on end.
+    auto across = glm::cross(n, c.rot * glm::vec3{1.f, 0.f, 0.f});
+    if (glm::dot(across, across) < 0.001f)
+        across = glm::cross(n, glm::vec3{1.f, 0.f, 0.f});
+    across = glm::normalize(across);
+    c.rot  = glm::quat_cast(glm::mat3{glm::cross(across, n), across, n});
+}
+
+void step(Chunk& c, float dt, double now)
 {
     if (c.resting)
     {
-        if (cl.time < c.nextCheck)
+        if (c.base >= 0)
+        {
+            const auto idx = static_cast<za::SizeT>(c.base);
+            if (idx >= state.chunks.size() || state.chunks[idx].id != c.baseId || !state.chunks[idx].resting)
+            {
+                wake(c);
+                ++state.activity.dropped;
+            }
+            return;
+        }
+        if (now < c.nextCheck)
         {
             return;
         }
         // Even a skipped probe advances the clock. A later carve must wake this piece on the same tick.
-        c.nextCheck = cl.time + 0.5;
+        c.nextCheck = now + 0.5;
         if (c.worldSupported)
             return;
         const auto down = worldtrace::move(c.pos, glm::vec3{0.f}, glm::vec3{0.f}, supportEnd(c), MOVE_NOMONSTERS);
         if (down.hasValue() && down.value().fraction >= 1.f && !down.value().startsolid)
         {
-            c.resting = false; // the floor under it carved away
+            wake(c); // the floor under it carved away
+            ++state.activity.dropped;
         }
         // MOVE_NOMONSTERS can only stop on BSP solids. Keep polling doors, lifts, ambiguous starts and
         // remote traces (no edict to distinguish a moving brush from the world).
@@ -433,11 +619,10 @@ void step(Chunk& c, float dt)
     c.vel.z -= gravity * dt;
     const glm::vec3             to = c.pos + c.vel * dt;
     const za::Optional<trace_t> tr = worldtrace::move(c.pos, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NOMONSTERS);
-    const float                 r  = c.size * half * 0.6f;
+    const float                 r  = c.height;
     if (tr.hasValue() && tr.value().startsolid)
     {
-        c.resting   = true; // (born in solid: lies where it is)
-        c.nextCheck = cl.time + 0.5;
+        retire(c); // hidden inside a solid, no support probes or draw slots
         return;
     }
     if (!tr.hasValue() || tr.value().fraction >= 1.f)
@@ -450,17 +635,14 @@ void step(Chunk& c, float dt)
         const glm::vec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
         c.pos          = glm::vec3{t.endpos[0], t.endpos[1], t.endpos[2]} + n * za::min(r, 1.f);
         const float vn = glm::dot(c.vel, n);
-        landed(c, -vn);
+        landed(c, -vn, now);
         const glm::vec3 tan = c.vel - n * vn;
         c.vel               = tan * slide - n * (vn * bounce);
         c.spin *= 0.6f;
         if (n.z > 0.7f && glm::length(c.vel) < restSpeed)
         {
-            c.vel       = glm::vec3{0.f};
-            c.spin      = glm::vec3{0.f};
-            c.resting   = true;
-            c.nextCheck = cl.time + 0.5;
-            c.pos += n * (r - za::min(r, 1.f)); // lying on it
+            c.pos += n * (r - za::min(r, 1.f));
+            settle(c, n, now);
         }
     }
     const float turn = glm::length(c.spin) * dt;
@@ -475,7 +657,7 @@ void addToScene(Chunk& c)
     qmodel_t*   model = c.model >= 0 && c.model < static_cast<int>(state.models.size())
                             ? state.models[static_cast<za::SizeT>(c.model)]
                             : nullptr;
-    const float left  = static_cast<float>(c.die - cl.time);
+    const float left  = c.keep ? fadeTime : static_cast<float>(c.die - cl.time);
     const float alpha = za::clamp(left / fadeTime, 0.f, 1.f);
     if (!model || cl_numvisedicts >= MAX_VISEDICTS || alpha <= 0.f)
     {
@@ -486,6 +668,7 @@ void addToScene(Chunk& c)
     {
         e = entity_t{};
         e.lerpflags |= LERP_RESETANIM | LERP_RESETMOVE;
+        c.posed = false;
     }
     e.model    = model;
     e.frame    = c.shape;
@@ -493,18 +676,36 @@ void addToScene(Chunk& c)
     e.colormap = vid.colormap;
     e.scale = static_cast<unsigned char>(za::clamp(units::worldScale() * ENTSCALE_DEFAULT * c.size + 0.5f, 1.f, 255.f));
     e.alpha = alpha >= 1.f ? ENTALPHA_DEFAULT : static_cast<unsigned char>(ENTALPHA_ENCODE(alpha));
-    const glm::mat3 m = glm::mat3_cast(c.rot);
-    const glm::vec3 a = hands::anglesFromVectors(m[0], m[2]);
-    const glm::vec3 angles{-a.x, a.y, a.z}; // alias models' pitch is the other way
-    for (int i = 0; i < 3; i++)
+    // Keep a settled piece's transform across frames, stereo eyes and extra seats.
+    if (!c.posed)
     {
-        e.origin[i] = c.pos[i];
-        e.angles[i] = angles[i];
+        const glm::mat3 m = glm::mat3_cast(c.rot);
+        const glm::vec3 a = hands::anglesFromVectors(m[0], m[2]);
+        const glm::vec3 angles{-a.x, a.y, a.z}; // alias models' pitch is the other way
+        for (int i = 0; i < 3; i++)
+        {
+            e.origin[i] = c.pos[i];
+            e.angles[i] = angles[i];
+        }
+        c.posed = c.resting;
     }
     cl_visedicts[cl_numvisedicts++] = &e;
 }
 
 } // namespace
+
+void burst(const carveview::Burst& hit)
+{
+    if (hit.effect == carveview::Effect::None || !hit.texture[0] || vr_geomod_rubble.value == 0.f)
+        return;
+    const int count = countFor(hit.texture, hit.radius);
+    if (!count)
+        return;
+    aftermath::begin(hit, cl);
+    spawn(hit.texture, hit.at, hit.normal, hit.radius, count, hit.seed);
+    if (hit.through())
+        spawn(hit.texture, hit.tip, -hit.normal, hit.radius * 1.4f, count, hit.seed ^ 0x7f4a7c15u);
+}
 
 int countFor(const char* texture, const float radius)
 {
@@ -523,28 +724,21 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
     const glm::vec3 n   = glm::length(normal) > 1e-4f ? glm::normalize(normal) : glm::vec3{0.f, 0.f, 1.f};
     const glm::vec3 ref = glm::abs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
     const glm::vec3 t1 = glm::normalize(glm::cross(n, ref)), t2 = glm::cross(n, t1);
-    // Dust: puffs over the crater's opening, drifting out of it.
-    (void)particles::spawn(at + n * 4.f, n, particles::Preset::WallDust, 48);
-    for (int i = 0; i < 4; ++i)
-    {
-        const float     ang = 1.5707963f * static_cast<float>(i) + vrand::xorshiftRange(s, 0.f, 1.f);
-        const glm::vec3 rim = at + (t1 * glm::cos(ang) + t2 * glm::sin(ang)) * (radius * 0.6f) + n * 2.f;
-        (void)particles::spawn(rim, n, particles::Preset::WallDust, 24);
-    }
+    if (!vr_geomod_aftermath.value && count > 0)
+        (void)particles::spawn(at + n * 4.f, n, particles::Preset::WallDust, za::min(48, count * 4));
+
     const int limit = most();
     const int model = limit > 0 && count > 0 ? modelFor(texture) : -1;
     if (model < 0)
     {
         return;
     }
-    const float life = za::max(static_cast<float>(vr_geomod_rubble_life.value), 0.f);
+    const float life   = za::max(static_cast<float>(vr_geomod_rubble_life.value), 0.f);
+    const float height = half * thickness(blastcarve::materialOf(texture));
+    const auto  sound  = static_cast<za::U8>(physsound::materialOfTexture(texture));
     for (int i = 0; i < count; ++i)
     {
-        if (static_cast<int>(state.chunks.size()) >= limit)
-        {
-            state.chunks.erase(state.chunks.begin()); // the oldest go first
-        }
-        Chunk           c;
+        Chunk&          c    = newChunk(limit);
         const float     ang  = vrand::xorshiftRange(s, 0.f, 6.2831853f);
         const float     dist = radius * 0.6f * glm::sqrt(vrand::xorshiftRange(s, 0.f, 1.f));
         const glm::vec3 side = t1 * glm::cos(ang) + t2 * glm::sin(ang);
@@ -554,15 +748,17 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
         c.spin               = glm::vec3{vrand::xorshiftRange(s, -12.f, 12.f),
                                          vrand::xorshiftRange(s, -12.f, 12.f),
                                          vrand::xorshiftRange(s, -12.f, 12.f)};
-        c.rot   = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
-        c.size  = vrand::xorshiftRange(s, 0.3f, 1.0f) * za::clamp(radius / 40.f, 0.6f, 1.6f);
-        c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
-        c.model = model;
-        c.sound = static_cast<za::U8>(physsound::materialOfTexture(texture));
-        c.born  = cl.time;
-        c.die   = cl.time + life * vrand::xorshiftRange(s, 0.8f, 1.2f) + fadeTime;
-        state.chunks.pushBack(c);
-        ++state.thrown;
+        c.rot    = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
+        c.size   = vrand::xorshiftRange(s, 0.3f, 1.0f) * za::clamp(radius / 40.f, 0.6f, 1.6f);
+        c.shape  = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
+        c.model  = model;
+        c.sound  = sound;
+        c.born   = cl.time;
+        c.die    = c.born + life * vrand::xorshiftRange(s, 0.8f, 1.2f) + fadeTime;
+        c.height = c.size * height;
+        c.keep   = vr_geomod_rubble_keep.value && c.size >= 0.44f;
+        if (c.keep && !(i % 3))
+            c.vel *= 0.28f; // heavier pieces slump at the foot of the wall
     }
 }
 
@@ -578,29 +774,25 @@ void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float
     {
         return;
     }
-    if (static_cast<int>(state.chunks.size()) >= limit)
-    {
-        state.chunks.erase(state.chunks.begin()); // the oldest go first
-    }
     za::U32 s = seed | 1u;
-    Chunk   c;
-    c.pos   = at;
-    c.vel   = vel;
-    c.spin  = glm::vec3{vrand::xorshiftRange(s, -20.f, 20.f),
-                        vrand::xorshiftRange(s, -20.f, 20.f),
-                        vrand::xorshiftRange(s, -20.f, 20.f)};
-    c.rot   = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
-    c.size  = size;
-    c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
-    c.model = model;
-    c.sound = static_cast<za::U8>(physsound::materialOfTexture(texture));
-    c.born  = cl.time;
+    Chunk&  c = newChunk(limit);
+    c.pos     = at;
+    c.vel     = vel;
+    c.spin    = glm::vec3{vrand::xorshiftRange(s, -20.f, 20.f),
+                          vrand::xorshiftRange(s, -20.f, 20.f),
+                          vrand::xorshiftRange(s, -20.f, 20.f)};
+    c.rot     = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
+    c.size    = size;
+    c.shape   = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
+    c.model   = model;
+    c.sound   = static_cast<za::U8>(physsound::materialOfTexture(texture));
+    c.born    = cl.time;
     // (a drill's crumbs: half a crater's chunks' life)
-    c.die = cl.time +
+    c.die = c.born +
             za::max(static_cast<float>(vr_geomod_rubble_life.value), 0.f) * 0.5f * vrand::xorshiftRange(s, 0.8f, 1.2f) +
             fadeTime;
-    state.chunks.pushBack(c);
-    ++state.thrown;
+    c.height = c.size * half * thickness(blastcarve::materialOf(texture));
+    c.keep   = vr_geomod_rubble_keep.value && c.size >= 0.44f;
 }
 
 bool colourOf(const char* texture, glm::vec3& out)
@@ -654,40 +846,120 @@ void forgetColours()
     state.colours.clear();
 }
 
+Activity activity()
+{
+    return state.activity;
+}
+
+void scatter(const glm::vec3& at)
+{
+    if (!state.live || !vr_geomod_rubble.value)
+        return;
+    constexpr float reach = 168.f;
+    for (auto& c : state.chunks)
+    {
+        if (!c.id || !c.resting)
+            continue;
+        const glm::vec3 delta = c.pos - at;
+        const float     d2    = glm::dot(delta, delta);
+        if (d2 >= reach * reach)
+            continue;
+        const auto tr = worldtrace::move(at, {}, {}, c.pos, MOVE_NOMONSTERS);
+        if (tr && (tr->startsolid || tr->fraction < 0.98f))
+            continue;
+        const float d     = glm::sqrt(d2);
+        const float speed = (1.f - d / reach) * 360.f / (0.65f + c.size);
+        wake(c);
+        c.vel   = delta * (speed / za::max(d, 1.f));
+        c.vel.z = glm::abs(c.vel.z) * 0.4f + speed * 0.75f;
+        c.spin  = glm::vec3{-c.vel.y, c.vel.x, c.vel.z} * 0.055f;
+        ++state.activity.scattered;
+    }
+}
+
+namespace
+{
+void footsteps(double now)
+{
+    if (!vr_geomod_aftermath.value || now < state.nextFoot)
+        return;
+    state.nextFoot = now + 0.12;
+
+    // Each seat can see a different group of players, but all step in the same rubble.
+    bool       seen[MAX_SCOREBOARD]{};
+    const auto visit = [&](const PlayerSample& player)
+    {
+        const int slot = player.entNum - 1;
+        if (slot < 0 || slot >= MAX_SCOREBOARD || seen[slot])
+            return;
+        seen[slot]         = true;
+        const auto& pos    = player.feet;
+        auto&       last   = state.feet[slot];
+        const auto  delta  = pos - last;
+        const float travel = delta.x * delta.x + delta.y * delta.y;
+        if (travel < 100.f)
+            return;
+        last = pos;
+        if (travel > 96.f * 96.f || glm::abs(delta.z) > 16.f)
+            return;
+        for (const auto& c : state.chunks)
+        {
+            if (!c.id || !c.resting)
+                continue;
+            const auto diff = c.pos - pos;
+            if (glm::abs(diff.z) > 9.f || glm::dot(diff, diff) > 16.f * 16.f)
+                continue;
+            (void)particles::spawn(c.pos, {0.f, 0.f, 1.f}, particles::Preset::WallDust, 4);
+            ++state.activity.footsteps;
+            break;
+        }
+    };
+    seat::forEachLocalSeat([&](const SeatCtx& view)
+    {
+        if (view.signedOn())
+            forEachVisiblePlayer(view, visit);
+    });
+}
+} // namespace
+
 void step(const WorldStep& now)
 {
-    za::SizeT kept = 0;
-    for (za::SizeT i = 0; i < state.chunks.size(); ++i)
-    {
-        if (now.now() >= state.chunks[i].die)
-        {
-            continue;
-        }
-        if (kept != i)
-        {
-            state.chunks[kept] = state.chunks[i];
-        }
-        ++kept;
-    }
-    state.chunks.resize(kept);
     const float dt = now.seconds(0.05);
     if (dt > 0.f)
+        aftermath::step(now.now());
+    if (dt <= 0.f || !state.live)
+        return;
+    trimChunks(vr_geomod_rubble.value ? most() : 0);
+    const bool changed = cells::take(state.supports, state.dirty);
+    for (Chunk& c : state.chunks)
     {
-        const bool changed = cells::take(state.supports, state.dirty);
-        for (Chunk& c : state.chunks)
+        if (!c.id)
+            continue;
+        if (!vr_geomod_rubble_keep.value)
+            c.keep = false;
+        if ((!c.keep && now.now() >= c.die) || (!c.resting && now.now() - c.born > 12.0))
         {
-            if (changed && c.worldSupported && state.dirty.meets(supportEnd(c), c.pos))
-                c.worldSupported = false;
-            step(c, dt);
+            retire(c);
+            continue;
         }
+        if (changed && c.resting && state.dirty.meets(supportEnd(c), c.pos))
+        {
+            c.worldSupported = false;
+            c.nextCheck      = 0.0;
+        }
+        step(c, dt, now.now());
     }
+    footsteps(now.now());
 }
 
 void draw()
 {
+    if (!state.live)
+        return;
     for (Chunk& c : state.chunks)
     {
-        addToScene(c);
+        if (c.id)
+            addToScene(c);
     }
 }
 
@@ -701,6 +973,83 @@ void forgetModels()
     state.modelKeys.clear();
 }
 mem::Reset rubbleModelSlotsReset{"rubble", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetModels};
+} // namespace
+
+// Store sleeping pieces bottom first. A smaller pool on load can take any prefix
+// without losing its supports. A texture key is enough to find a precached model.
+void saveFx(savefx::Writer& w)
+{
+    if (!state.live || !vr_geomod_rubble_keep.value)
+        return;
+    za::U16 saved[capacity]{};
+    za::U16 written = 0;
+    for (int layer = 0; layer <= 3; ++layer)
+        for (za::SizeT i = 0; i < state.chunks.size(); ++i)
+        {
+            const Chunk& c = state.chunks[i];
+            if (!c.id || !c.keep || !c.resting || c.layer != layer)
+                continue;
+            const auto base = static_cast<za::SizeT>(c.base);
+            if (layer && (base >= state.chunks.size() || c.baseId != state.chunks[base].id || !saved[base]))
+                continue;
+            saved[i] = ++written;
+            w.u16(layer ? saved[base] : 0);
+            w.u32(state.modelKeys[c.model]);
+            w.u8(static_cast<za::U8>(c.shape));
+            w.f32(c.size);
+            for (int k = 0; k < 3; ++k)
+                w.f32(c.pos[k]);
+            for (int k = 0; k < 4; ++k)
+                w.f32(c.rot[k]);
+        }
+}
+
+namespace
+{
+void restorePiles()
+{
+    float     shift{};
+    auto      r     = savefx::take(savefx::Section::Rubble, cl.mapname, shift);
+    const int limit = most();
+    while (r.ok && r.p < r.end && state.live < limit && vr_geomod_rubble_keep.value)
+    {
+        const int  base  = static_cast<int>(r.u16()) - 1;
+        const auto key   = r.u32();
+        za::SizeT  model = 0;
+        while (model < state.modelKeys.size() && state.modelKeys[model] != key)
+            ++model;
+        const auto* texture = model < state.models.size() && state.models[model] ? textureOf(state.models[model]->name) : nullptr;
+        if (!texture || base >= state.live || (base >= 0 && state.chunks[base].layer >= 3))
+            return;
+        Chunk& c = newChunk(limit);
+        c.shape  = r.u8();
+        c.size   = r.f32();
+        for (int k = 0; k < 3; ++k)
+            c.pos[k] = r.f32();
+        for (int k = 0; k < 4; ++k)
+            c.rot[k] = r.f32();
+        const bool valid = c.size > 0.f && c.size <= 3.f && glm::length(c.pos) < 1e6f &&
+                           glm::abs(glm::length(c.rot) - 1.f) < 0.001f;
+        if (!r.ok || c.shape >= shapes || !valid)
+        {
+            retire(c);
+            return;
+        }
+        c.model  = static_cast<int>(model);
+        c.sound  = static_cast<za::U8>(physsound::materialOfTexture(texture));
+        c.height = c.size * half * thickness(blastcarve::materialOf(texture));
+        c.heard = c.keep = c.resting = true;
+        c.born                       = cl.time;
+        c.die                        = c.born + fadeTime;
+        c.nextCheck                  = c.born + (state.live % 32) / 64.0;
+        if (base >= 0)
+        {
+            c.base   = base;
+            c.baseId = state.chunks[base].id;
+            c.layer  = state.chunks[base].layer + 1;
+        }
+    }
+}
 } // namespace
 
 void prepare()
@@ -718,6 +1067,8 @@ void prepare()
     {
         return;
     }
+    // The scene keeps pointers into the pool. Reserve once so an explosion need not move live entities.
+    state.chunks.reserve(static_cast<za::SizeT>(most()));
     for (int i = 0; i < w->numtextures; ++i)
     {
         const texture_t* t = w->textures[i];
@@ -726,17 +1077,32 @@ void prepare()
             (void)modelFor(t->name);
         }
     }
+    // A second hit can strike the exposed inside of a cut. These textures aren't
+    // in the BSP. Include them in the model table before decoding saved piles.
+    (void)modelFor(geomod::rockName);
+    (void)modelFor(geomod::coreName);
+    for (const char* name : geomod::insideNames)
+        if (geomod::usesInside(name))
+            (void)modelFor(name);
+    restorePiles();
 }
 
 void clear()
 {
+    aftermath::clear();
     state.chunks.clear();
+    state.cursor   = 0;
+    state.live     = 0;
+    state.activity = {};
+    state.nextFoot = 0.0;
+    for (auto& p : state.feet)
+        p = glm::vec3{1e6f};
     state.lastLanding = -1.0;
 }
 
 int liveCount()
 {
-    return static_cast<int>(state.chunks.size());
+    return state.live;
 }
 
 int movingCount()
@@ -744,7 +1110,7 @@ int movingCount()
     int n = 0;
     for (const Chunk& c : state.chunks)
     {
-        n += c.resting ? 0 : 1;
+        n += c.id && !c.resting ? 1 : 0;
     }
     return n;
 }
@@ -777,3 +1143,8 @@ byte* derivedFile(const char* name, unsigned int* path_id)
 }
 
 } // namespace qvr::rubble
+
+extern "C" void VR_RubbleBlast(const vec3_t pos)
+{
+    qvr::rubble::scatter({pos[0], pos[1], pos[2]});
+}

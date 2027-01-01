@@ -34,5 +34,22 @@ for map in vrstart e1m1; do
 		check $ok "carve cost: $map $kind, the median worst frame $med ms (budget $BUDGET ms; the goal 2)"
 	done
 done
+# A cold vrstart takes tens of seconds to compile its collision. COLD_WORKERS=2
+# or 5 also exercises the first shot while monsters use the original hulls.
+# Leave mid-build, return and compare each kept tree with a fresh one.
+if [ -n "${COLD_WORKERS:-}" ]; then
+	cold="vr_jobs_threads $COLD_WORKERS;vr_hull_cache 0;vr_hull_keep 2;vr_hull_defer 1;vr_geomod 1;sv_random_seed 4;"
+	cold+="map vrstart;wait60;god;notarget;impulse 9;$T find 13;$T view 0;wait5;$T perf rocket;wait110;$T perfcheck cold $FRAME;"
+	cold+="map vrdestruct;wait30;sv_random_seed 4;map vrstart;wait40;vr_hull_keeptest;vr_hull_preloadtest;"
+	log=$(bash "$KIT/run.sh" "$AGENT" -Script "${cold}echo COLD_DONE;toggleconsole;quit" \
+		-Filter "^geomodx|^vr_hull_(keep|preload)test:|COLD_DONE" -QuitOn "COLD_DONE" -Timeout 600 2>&1 | tr -d '\r')
+	echo "$log" | grep -aE '^geomodx: perf cold -- hole after|^vr_hull_(keep|preload)test: (PASS|FAIL)|FAIL'
+	expect_verdict "$log" "geomodx_perf_cold" "cold start: first rocket carved"
+	# Allow scheduling noise in a busy suite. A starved pool can take hundreds of frames.
+	frames=$(echo "$log" | sed -n 's/^geomodx: perf cold -- hole after \([0-9][0-9]*\) server frames.*/\1/p')
+	check "$(( ${frames:-0} > 0 && ${frames:-0} <= 12 ))" "cold start: first hole after ${frames:-no} frames"
+	check "$(echo "$log" | grep -ac '^vr_hull_keeptest: PASS (8 trees.*kept from its last load')" "cold start: all eight trees match a fresh build"
+	check "$(echo "$log" | grep -ac '^vr_hull_preloadtest: PASS')" "cold start: brush model traces agree"
+fi
 verdict
 exit $fail

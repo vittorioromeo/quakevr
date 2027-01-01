@@ -18,6 +18,7 @@
 #       N* (A-B*): run by the dispatcher's fall-through (`if(req) { ... }` past its numbered branches), no branch of its own
 dispatch vr_agrunt_test Quake/game/vr_armedgrunt_test.cpp VR_AGTest_Frame t
 dispatch vr_agrunt_test Quake/game/vr_armedgrunt_play_test.cpp VR_AGPT_Frame t within 20-39
+dispatch vr_agrunt_test Quake/game/world.cpp StartFrame loop
 dispatch vr_ad_test Quake/game/vr_ad_bridge_test.cpp AD_Test request
 dispatch vr_ad_test Quake/game/vr_ad_test.cpp AD_RulesTest request within 10+
 dispatch vr_rv_test Quake/game/vr_revolver_test.cpp VR_Revolver_TestFrame req

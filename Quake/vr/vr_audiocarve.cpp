@@ -217,16 +217,8 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
     // Also mark any region that owns a cross-region triangle overlapping a newly touched cell, and build all dirty
     // regions in a single pass over wholeTris.
     za::Vector<za::U8> dirtyRegions = r.regions;
-    if (!r.split && !r.cells.empty())
+    if (!r.newlyDetached.empty())
     {
-        za::Vector<za::U8> touchedCell(w.cellTris.size(), za::U8{0});
-        for (const int c : r.cells)
-        {
-            if (c >= 0 && static_cast<za::SizeT>(c) < touchedCell.size())
-            {
-                touchedCell[static_cast<za::SizeT>(c)] = 1;
-            }
-        }
         for (const WholeTri& wt : w.wholeTris)
         {
             const int first = wt.lo[0] + w.dims[0] * (wt.lo[1] + w.dims[1] * wt.lo[2]);
@@ -241,7 +233,7 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
                 {
                     for (int x = wt.lo[0]; x <= wt.hi[0]; x++)
                     {
-                        if (touchedCell[static_cast<za::SizeT>(x + w.dims[0] * (y + w.dims[1] * z))])
+                        if (r.newlyDetached[static_cast<za::SizeT>(x + w.dims[0] * (y + w.dims[1] * z))])
                         {
                             dirtyRegions[static_cast<za::SizeT>(g)] = 1;
                             break;
@@ -519,7 +511,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
         return;
     }
     const double start = Sys_DoubleTime();
-    // Coalesce rapid explosion bursts in live play so Steam Audio's Embree BVH isn't rebuilt/committed on every
+    // Coalesce rapid explosion bursts in live play so Steam Audio's scene isn't rebuilt/committed on every
     // intermediate promote/merge/cut step. Keep the first carve and vr_fixed_frames tests immediate.
     if (started && vr_fixed_frames.value == 0.f && lastBuildAt > 0.0 && start - lastBuildAt < 0.25)
     {
@@ -554,11 +546,6 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
                 {
                     const za::SizeT c = static_cast<za::SizeT>(x + dims[0] * (y + dims[1] * z));
                     dirty[c]          = 1;
-                    if (!detached[c])
-                    {
-                        detached[c]                                                        = 1;
-                        req.regions[static_cast<za::SizeT>(regionOf(static_cast<int>(c)))] = 1;
-                    }
                 }
             }
         }
@@ -626,24 +613,28 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     });
     for (za::SizeT c = 0; c < n; c++)
     {
-        if (hash[c] != pieceHash[c])
+        if (dirty[c] || hash[c] != pieceHash[c])
         {
             dirty[c] = 1;
+            req.cells.pushBack(static_cast<int>(c));
+            // Once detached, the cell no longer contributes to any base mesh. Subsequent
+            // edits only change the carved mesh, including on maps with one huge region.
             if (!detached[c])
             {
                 detached[c]                                                        = 1;
                 req.regions[static_cast<za::SizeT>(regionOf(static_cast<int>(c)))] = 1;
+                if (regions > 1 && !req.split && prefix)
+                {
+                    if (req.newlyDetached.empty())
+                    {
+                        req.newlyDetached.assign(n, za::U8{0});
+                    }
+                    req.newlyDetached[c] = 1;
+                }
             }
         }
     }
-    pieceHash = ZA_MOVE(hash);
-    for (za::SizeT c = 0; c < n; c++)
-    {
-        if (dirty[c])
-        {
-            req.cells.pushBack(static_cast<int>(c));
-        }
-    }
+    pieceHash  = ZA_MOVE(hash);
     int remade = 0;
     for (const za::U8 g : req.regions)
     {
@@ -678,13 +669,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     }
     req.boxes    = boxes;
     req.detached = detached;
-    za::Vector<int> keep;
-    for (za::SizeT g = 0; g < regions; g++)
-    {
-        keep.pushBack(regionKey(static_cast<int>(g)));
-    }
-    keep.pushBack(cellsKey);
-    int apart = 0;
+    int apart    = 0;
     for (za::SizeT c = 0; c < n; c++)
     {
         apart += detached[c];
@@ -692,7 +677,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     st.cells    = static_cast<int>(n);
     st.detached = apart;
     lastBuildAt = start;
-    (void)sim.buildParts(make, this, ZA_MOVE(keep));
+    (void)sim.buildParts(make, this);
     st.lastCells   = static_cast<int>(req.cells.size());
     st.lastRegions = remade;
     st.gatherMs    = (Sys_DoubleTime() - start) * 1000.0;

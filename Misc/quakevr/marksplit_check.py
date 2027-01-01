@@ -24,6 +24,17 @@ def load(p):
 
 good = bool(shots)
 for eye, names in eyes.items():
+    if sys.argv[3:] == ["torch"]:
+        if len(names) != 2:
+            good = False
+            continue
+        wall, cut = map(load, names)
+        # Allow a moving flame, loose chips and the hole itself. Losing
+        # light on the surrounding rectangle darkened ~2% of each eye.
+        darker = (wall[:, :, 0] - cut[:, :, 0] > 96).mean()
+        print("eye %s: %.3f%% much darker after impact" % (eye, 100 * darker))
+        good = good and darker < 0.01
+        continue
     if not names or len(names) % 4:
         print("eye %s: %d pictures" % (eye, len(names)))
         good = False

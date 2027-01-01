@@ -74,10 +74,11 @@ private:
     // What a build reads (the pool's): written by the main thread only while no build is pending.
     struct Request
     {
-        bool                       split{false}; // the map's faces cut into the cells first (the first carve's)
-        za::Vector<za::U8>         regions;      // the base's made again (by region)
-        za::Vector<int>            cells;        // made again
-        za::Vector<glm::dvec3>     boxes;        // all of them (lo, hi pairs)
+        bool                       split{false};  // the map's faces cut into the cells first (the first carve's)
+        za::Vector<za::U8>         regions;       // the base's made again (by region)
+        za::Vector<int>            cells;         // made again
+        za::Vector<za::U8>         newlyDetached; // only needed to find triangles spanning multiple base regions
+        za::Vector<glm::dvec3>     boxes;         // all of them (lo, hi pairs)
         za::Vector<za::U8>         detached;
         za::Vector<brushes::Brush> pieceBrushes; // polygonized on the worker thread in make()
         float                      upm{1.f};

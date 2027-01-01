@@ -106,6 +106,7 @@ struct MapLights
 {
     const qmodel_t*   world{nullptr};
     za::Vector<Light> lights;
+    za::Vector<float> margins; // conservative box padding for each compiled surface
     bool              sun{false};
     double            sunValue{0.0};
     glm::dvec3        sunDir{0.0, 0.0, -1.0}; // the way it shines
@@ -208,6 +209,57 @@ void ensureWorldSurfaceCells()
     return glm::dvec3{za::cos(p) * za::cos(y), za::cos(p) * za::sin(y), za::sin(p)};
 }
 
+struct SurfaceVerts
+{
+    const qmodel_t&   w;
+    const msurface_t& s;
+
+    [[nodiscard]] glm::dvec3 operator()(int k) const
+    {
+        const int    e = w.surfedges[s.firstedge + k];
+        const float* v = w.vertexes[e >= 0 ? w.edges[e].v[0] : w.edges[-e].v[1]].position;
+        return glm::dvec3{v[0], v[1], v[2]};
+    }
+
+    [[nodiscard]] glm::dvec3 centre() const
+    {
+        glm::dvec3 c{0.0};
+        for (int k = 0; k < s.numedges; ++k)
+            c += (*this)(k) / static_cast<double>(s.numedges);
+        return c;
+    }
+
+    // firstLitSurface allows half a unit past *each edge*. At acute corners that can be far outside
+    // the box. Shrinking a candidate about the centre by d / (d + 0.5) puts its projection back inside
+    // every edge, where d is the centre's minimum clearance. Leave degenerate faces on the exact path.
+    [[nodiscard]] float queryMargin() const
+    {
+        if (s.numedges < 3 || !s.plane)
+            return 1e30f;
+        const glm::dvec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+        const auto       c     = centre();
+        auto             a     = (*this)(s.numedges - 1);
+        double           depth = 1e30, span = 0.0, winding = 0.0;
+        for (int i = 0; i < s.numedges; ++i)
+        {
+            const auto   b      = (*this)(i);
+            const auto   edge   = glm::cross(n, b - a);
+            const double side   = glm::dot(edge, c - a);
+            const double length = glm::length(edge);
+            if (length < 1e-5 || winding * side < 0.0 || za::abs(glm::dot(n, a) - s.plane->dist) > 1.0)
+                return 1e30f;
+            winding = side;
+            depth   = za::min(depth, za::abs(side) / length);
+            span    = za::max(span, glm::length(a - c));
+            a       = b;
+        }
+        // Include the plane tolerance, vertex roundoff and conversion to float.
+        return depth > 1e-5 && glm::dot(n, n) > 0.9 ? static_cast<float>(3.0 + 0.51 * span / depth) : 1e30f;
+    }
+};
+
+jobs::Site marginSite{"brush light face bounds"}; // seat-shared: one timing counter for the compiled map
+
 const MapLights& lights()
 {
     MapLights&      m = mapLights;
@@ -225,6 +277,18 @@ const MapLights& lights()
     if (!w || !w->entities)
     {
         return m;
+    }
+    if (geomod::enabled() && w->surfaces && w->numsurfaces > 0)
+    {
+        m.margins.resize(static_cast<za::SizeT>(w->numsurfaces));
+        jobs::parallelFor(marginSite,
+                          m.margins.size(),
+                          512,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
+            for (auto k = begin; k < end; ++k)
+                m.margins[k] = SurfaceVerts{*w, w->surfaces[k]}.queryMargin();
+        });
     }
     struct Named
     {
@@ -458,15 +522,9 @@ const MapLights& lights()
             {
                 continue;
             }
-            glm::dvec3 c{0.0};
-            for (int k = 0; k < s.numedges; k++)
-            {
-                const int    e = w->surfedges[s.firstedge + k];
-                const float* v = w->vertexes[e >= 0 ? w->edges[e].v[0] : w->edges[-e].v[1]].position;
-                c += glm::dvec3{v[0], v[1], v[2]} / static_cast<double>(s.numedges);
-            }
-            const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
-            Light        l    = t.light;
+            const glm::dvec3 c    = SurfaceVerts{*w, s}.centre();
+            const double     side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+            Light            l    = t.light;
             l.origin = c + glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * (side * t.offset);
             l.generated = true;
             l.surface   = i;
@@ -1178,14 +1236,9 @@ void faceFrame(Job& j, const Face& f)
 // of the other past it).
 [[nodiscard]] bool facesMeet(const qmodel_t& w, const msurface_t& s, const Face& f)
 {
-    const auto vert = [&](int k)
-    {
-        const int    e = w.surfedges[s.firstedge + k];
-        const float* v = w.vertexes[e >= 0 ? w.edges[e].v[0] : w.edges[-e].v[1]].position;
-        return glm::dvec3{v[0], v[1], v[2]};
-    };
-    const auto corner = [&](int k) { return f.poly[static_cast<za::SizeT>(k)]; };
-    const auto parted = [&](const auto& a, int na, const auto& b, int nb)
+    const SurfaceVerts vert{w, s};
+    const auto         corner = [&](int k) { return f.poly[static_cast<za::SizeT>(k)]; };
+    const auto         parted = [&](const auto& a, int na, const auto& b, int nb)
     {
         glm::dvec3 middle{0.0};
         for (int k = 0; k < na; k++)
@@ -1837,16 +1890,26 @@ namespace
 {
 
 // The first world surface with a lightmap that segment a -> b crosses, and where (RecursiveLightPoint's walk of the
-// render BSP, any way, not only down); false: none. Reads only the world (any thread).
+// render BSP, any way, not only down). The optional face bounds belong to the same prepared world.
 // NOLINTNEXTLINE(misc-no-recursion): the BSP's depth
 bool firstLitSurface(const qmodel_t& w, const mnode_t* node, glm::dvec3 a, const glm::dvec3& b, const msurface_t*& hit, glm::dvec3& at)
 {
     while (node && node->contents >= 0)
     {
-        const mplane_t*  pl = node->plane;
-        const glm::dvec3 n{pl->normal[0], pl->normal[1], pl->normal[2]};
-        const double     front = glm::dot(a, n) - pl->dist, back = glm::dot(b, n) - pl->dist;
-        const int        near = front < 0.0 ? 1 : 0;
+        const mplane_t* pl = node->plane;
+        double          front, back;
+        if (pl->type < 3)
+        {
+            front = a[pl->type] - pl->dist;
+            back  = b[pl->type] - pl->dist;
+        }
+        else
+        {
+            const glm::dvec3 n{pl->normal[0], pl->normal[1], pl->normal[2]};
+            front = glm::dot(a, n) - pl->dist;
+            back  = glm::dot(b, n) - pl->dist;
+        }
+        const int near = front < 0.0 ? 1 : 0;
         if ((back < 0.0) == (front < 0.0))
         {
             node = node->children[near];
@@ -1863,6 +1926,14 @@ bool firstLitSurface(const qmodel_t& w, const mnode_t* node, glm::dvec3 a, const
             if ((s->flags & (SURF_DRAWTILED | SURF_DRAWSKY | SURF_DRAWTURB)) || !s->samples || !s->texinfo)
             {
                 continue;
+            }
+            const auto index = static_cast<za::SizeT>(node->firstsurface) + i;
+            if (index < mapLights.margins.size() && w.surfaces == mapLights.world->surfaces)
+            {
+                const double pad = mapLights.margins[index];
+                if (mid.x < s->mins[0] - pad || mid.x > s->maxs[0] + pad || mid.y < s->mins[1] - pad ||
+                    mid.y > s->maxs[1] + pad || mid.z < s->mins[2] - pad || mid.z > s->maxs[2] + pad)
+                    continue;
             }
             if (surfaceHolds(&w, s, mid, 0.5))
             {
@@ -2132,17 +2203,8 @@ bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, doub
     {
         return false;
     }
-    const auto vert = [&](int k)
-    {
-        const int    e = m->surfedges[s.firstedge + k];
-        const float* v = m->vertexes[e >= 0 ? m->edges[e].v[0] : m->edges[-e].v[1]].position;
-        return glm::dvec3{v[0], v[1], v[2]};
-    };
-    glm::dvec3 c{0.0};
-    for (int k = 0; k < s.numedges; k++)
-    {
-        c += vert(k) / static_cast<double>(s.numedges);
-    }
+    const SurfaceVerts vert{*m, s};
+    const glm::dvec3   c = vert.centre();
     for (int k = 0; k < s.numedges; k++)
     {
         const glm::dvec3 a = vert(k), b = vert((k + 1) % s.numedges);
@@ -2446,9 +2508,7 @@ bool carveDelta(const void*                   surf,
     f.dist            = s.plane->dist * side;
     for (int k = 0; k < s.numedges; k++)
     {
-        const int    e = w->surfedges[s.firstedge + k];
-        const float* v = w->vertexes[e >= 0 ? w->edges[e].v[0] : w->edges[-e].v[1]].position;
-        f.poly.pushBack(glm::dvec3{v[0], v[1], v[2]});
+        f.poly.pushBack(SurfaceVerts{*w, s}(k));
     }
     const float* sv = s.texinfo->vecs[0];
     const float* tv = s.texinfo->vecs[1];

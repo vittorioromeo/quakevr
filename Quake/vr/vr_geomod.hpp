@@ -28,6 +28,11 @@ struct texture_s; // (gl_model.h)
 struct qmodel_s;  // (gl_model.h)
 struct edict_s;   // (progs.h)
 
+namespace qvr::brushes
+{
+struct Face;
+}
+
 namespace qvr::geomod
 {
 [[nodiscard]] bool visibleInOpening(const struct qmodel_s* world,
@@ -164,7 +169,13 @@ void                                        setBoxes(const za::Vector<glm::dvec3
 
 // The texture of the surface at `at` facing `normal` (out of the solid): a runtime brush's face there (a promoted
 // piece, a chunk), else the world's own surface; false (out empty): none (geomodkinds: the wall's material).
-bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16]);
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], brushes::Face* alignment);
+// True when the BSP's wood grain runs along the vertical texture coordinate.
+[[nodiscard]] bool verticalGrain(const char* texture);
+inline bool        textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
+{
+    return textureAt(at, normal, out, nullptr);
+}
 
 // A world brush's kind (the classification: 0 breakable, 1 bedrock, 2 the sky's; -1 none), by its index.
 [[nodiscard]] int kindOf(int worldBrush);

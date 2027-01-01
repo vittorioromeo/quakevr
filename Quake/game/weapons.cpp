@@ -8,6 +8,7 @@
 #include "game_consts.h"
 #include "game_texts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
+#include "vr/vr_breach.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
 #include "vr_gibblast.h"
@@ -2519,6 +2520,21 @@ void VR_Proj_Begin (Ent self, float xKind, float xDamage)
 		qc::VR_ShotPush (G->other, self->origin, self->origin, dir, qk::QVR_SHOTPUSH_NAIL, 1.0f);
 	}
 	qc::VR_TouchTrace (self, self->origin - (dir * 8.0f), self->origin + (dir * 8.0f));
+	if (xKind == qk::QVR_PROJ_BOLT && xDamage > 0.f && G->trace_ent == G->other && G->trace_fraction < 1.f &&
+	    !G->trace_startsolid && !E (G->other)->takedamage)
+	{
+		const Ent owner (self->owner.ofs ());
+		const bool heavy = self->touch.num () == game::Fn (fnum::superspike_touch).num () ||
+		                   self->touch.num () == game::Fn (fnum::superlavaspike_touch).num ();
+		qvr::breach::hit (heavy ? qvr::breach::Weapon::SuperNail : qvr::breach::Weapon::Nail,
+		                  owner.ed (),
+		                  G->other.ed (),
+		                  G->trace_endpos,
+		                  G->trace_plane_normal,
+		                  dir,
+		                  xDamage,
+		                  !self->dmg && owner->super_damage_finished > G->time);
+	}
 	G->vr_proj_target = G->other;
 	G->vr_proj_at = G->trace_ent == G->other ? G->trace_endpos : self->origin;
 	qc::VR_AgArmor_Flight (G->other, self->origin - (dir * ((qbi::vlen (self->velocity) * G->frametime) + 2.0f)), dir);
@@ -2618,6 +2634,14 @@ void TraceAttack (float damage, glm::vec3 dir)
 		// QVR: a lamp of a light texture struck: its glass, its light (shootlights, vr_shootlights.cpp; the world's or
 		// a brush model's -- a door, a lift, a rising pillar)
 		qvr::shootlights::bullet (G->trace_endpos, dir, damage, G->trace_ent.ed ());
+		qvr::breach::hit (qvr::breach::Weapon::Pellet,
+		                  G->self.ed (),
+		                  G->trace_ent.ed (),
+		                  G->trace_endpos,
+		                  G->trace_plane_normal,
+		                  dir,
+		                  damage,
+		                  E (G->self)->super_damage_finished > G->time);
 	}
 }
 
@@ -3135,7 +3159,7 @@ float VR_LightningHit (Ent t, Ent from, float damage, glm::vec3 xDir)
 }
 
 // weapons.qc:2835
-void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
+void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage, float priorTravel)
 {
 	QCPP_FN (LightningDamage);
 	const glm::vec3 f = qc::beamSide (p2 - p1);
@@ -3153,7 +3177,18 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	touched[0] = G->trace_ent.ofs ();
 	// QVR: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
 	if (G->trace_fraction < 1.0f)
+	{
 		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage, G->trace_ent.ed ());
+		qvr::breach::hit (qvr::breach::Weapon::Lightning,
+		                  from.ed (),
+		                  G->trace_ent.ed (),
+		                  G->trace_endpos,
+		                  G->trace_plane_normal,
+		                  G->trace_endpos - p1,
+		                  damage,
+		                  from->super_damage_finished > G->time,
+		                  priorTravel);
+	}
 	qc::VR_ShotPush (G->trace_ent, p1, G->trace_endpos, p2 - p1, qk::QVR_SHOTPUSH_LIGHTNING, damage / 30.0f);
 	// and one held in the other hand
 	qc::VR_Gib_TraceHeld (game::self (), p1, p2);
@@ -3483,7 +3518,8 @@ void W_FireLightning (float xHand)
 	bi::makeforward (qc::VRGetWeaponFireRot (game::self (), xHand));
 	glm::vec3 from = qc::VR_ShotBackPoint (game::self (), xHand, org, G->v_forward);
 	// traceline(from, org + v_forward*600, TRUE | MOVE_PORTALS, self);
-	bi::traceline (from, org + (G->v_forward * 600.0f), 4097.0f, G->self);
+	const glm::vec3 end = org + G->v_forward * qvr::breach::beamReach;
+	bi::traceline (from, end, 4097.0f, G->self);
 	float through = bi::portal_crossings () > 0.0f;
 	// (the gun held through a gate: the bolt may strike you from the start)
 	float fromImage = bi::portal_from_image ();
@@ -3491,6 +3527,11 @@ void W_FireLightning (float xHand)
 	glm::vec3 gateIn = through != 0.0f ? bi::portal_entry (0.0f) : boltEnd;
 	glm::vec3 boltFrom = through != 0.0f ? bi::portal_exit (bi::portal_crossings () - 1.0f) : org;
 	glm::vec3 boltDir = through != 0.0f ? bi::portal_turn (G->v_forward) : G->v_forward;
+	// The portal trace fraction covers the entire path. Save the distance before the
+	// last exit now, while this trace is current. Crossing a gate grants no extra range.
+	const float prior = through
+	                        ? qbi::max_ (0.f, G->trace_fraction * qbi::vlen (end - from) - qbi::vlen (boltEnd - boltFrom))
+	                        : 0.f;
 	if (qvr::vr_lg_water.value != 0.0f)
 	{
 		// into water from the open: electrified
@@ -3526,7 +3567,7 @@ void W_FireLightning (float xHand)
 		// (the far piece strikes you too: your own image)
 		G->vr_lightning_hitpass = MOVE_HITPASS;
 	}
-	qc::LightningDamage (from, boltEnd + (boltDir * 4.0f), G->self, qvr::vr_dmg_lightning.value);
+	qc::LightningDamage (from, boltEnd + (boltDir * 4.0f), G->self, qvr::vr_dmg_lightning.value, prior);
 	if (selfStruck != 0.0f)
 	{
 		// (VR_LightningHit's point)
@@ -3916,6 +3957,46 @@ Ent launch_spike (glm::vec3 org, glm::vec3 dir)
 	return Ent (newmis);
 }
 
+// This runs only after a real cut, with the original shooter still in the same edict lifetime.
+// A super spike sheds its casing. Its core flies and collides like a normal nail and cannot pierce again.
+bool VR_ContinueShot (edict_t* shooter,
+                      const glm::vec3& from,
+                      const glm::vec3& dir,
+                      float damage,
+                      qvr::breach::Weapon weapon,
+                      float travelled)
+{
+	QCPP_VM ();
+	const Ent owner (EDICT_TO_PROG (shooter));
+	const game::SelfScope asShooter (owner);
+	if (weapon == qvr::breach::Weapon::Lightning)
+	{
+		// Breaching a wall must never extend the reach of a lightning pulse.
+		const float reach = qbi::min_ (384.f, qvr::breach::beamReach - travelled);
+		if (reach <= 0.f)
+			return false;
+		bi::traceline (from, from + dir * reach, 768.f, owner);
+		const Ent victim = G->trace_ent;
+		if (G->trace_fraction < 1.f && !G->trace_startsolid && victim->takedamage && !victim->wetsuit_finished)
+		{
+			const float saved = owner->damage_weapon;
+			const glm::vec3 hit = G->trace_endpos;
+			qc::VR_DamageCredit_SetWeapon (owner, WID_LIGHTNING);
+			if (qc::VR_LightningHit (victim, owner, damage, dir))
+				qc::VR_HitBloodSplash (victim, hit, damage * 5.f);
+			owner.set (&qfields::damage_weapon, saved);
+		}
+		return true;
+	}
+	if (qcvm->num_edicts + 64 >= qcvm->max_edicts)
+		return false;
+	const Ent core = qc::launch_spike (from, dir);
+	core.set (&qfields::dmg, damage);
+	core.set (&qfields::velocity, dir * (0.72f * qc::VR_NailSpeed ()));
+	qc::VR_DamageCredit_SetWeapon (core, weapon == qvr::breach::Weapon::SuperNail ? WID_SUPER_NAILGUN : WID_NAILGUN);
+	return true;
+}
+
 // weapons.qc:3563
 void W_FireSuperSpikes (float xHand)
 {
@@ -4035,13 +4116,17 @@ void spike_touch ()
 		bi::remove (G->self);
 		return;
 	}
-	float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_nail.value, 9.0f);
+	// Only the core launched after an actual breach carries residual nail damage.
+	const Ent nail = game::self ();
+	const float t90 = nail->dmg > 0.f && QCPP_SEQ (nail->classname, QS ("spike"))
+	                      ? nail->dmg
+	                      : qc::VR_WpnDmg (Ent (QI (nail->owner.bits ())), qvr::vr_dmg_nail.value, 9.0f);
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BOLT, t90);
 	qc::makeforward_mdl (E (G->self)->angles);
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		// (its part: VR_Proj_Begin)
-		F (OFS_RETURN) = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_nail.value, 9.0f);
+		F (OFS_RETURN) = t90;
 		float adjDmg = F (OFS_RETURN) * G->vr_proj_factor;
 		// (ropes8c: a chain's or a pole's sparks or splinters)
 		float t0 = qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), adjDmg);

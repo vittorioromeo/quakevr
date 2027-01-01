@@ -29,6 +29,7 @@ CMake files are left out. The changes:
 
 - Tracy (`src/core.h`, `src/core.c`): the frame mark above, and the default pool's allocations through `vr_tracy.h`
   (replayed on an on-demand reconnect; `TRACY.md`).
+- Sphere contacts (`src/triangle_manifold.c`) skip triangles that collapse when transformed to a fragment's local frame. A tiny edge on `vrstart` could round to zero length and send a non-finite contact into the solver. `vr_geomodphys_test floor` covers the collapsed edge and a valid neighbour.
 - Mesh contact storage (`src/contact.c`, `src/physics_world.h` and `src/physics_world.c`): each world retains up to 128 empty triangle arrays with room for at most 32
   triangles each. Creation and destruction transfer ownership on the serial path. Active contacts still update
   their own caches in parallel. World teardown releases the spares and snapshots omit them.

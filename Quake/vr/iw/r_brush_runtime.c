@@ -104,7 +104,7 @@ R_RuntimeBrushGrow -- QVR (brushgrow)
 The reserve grown to VR_RuntimeBrushSlots's slots where it is: what a rebuild makes (R_RuntimeBrushRebuild below),
 without making the world's part again. The new slots' lightmap rectangles taken after the old ones (AllocBlock goes on
 where the load's packing stopped: the same places a rebuild gives them), the texture made taller only if they need
-more rows (TexMgr_GrowLightmap: the old rows copied on the GPU, the new ones uploaded; the world's vertices keep their
+more rows (TexMgr_GrowLightmap: the old rows copied on the GPU, the new ones cleared; the world's vertices keep their
 lightmap coordinates, divided by lightmap_vheight: R_LightmapVScale); the brush buffers made larger with the world's
 vertices, indices, commands and vertex commands copied on the GPU with the old slots' (their brushes and floods as
 written: not written again), the new slots' and the groups' commands empty (the groups written again after:
@@ -127,7 +127,7 @@ static qboolean R_RuntimeBrushGrow (void)
 	const int		slotsend = firstcmd + want * QVR_BRUSH_SLOT_CMDS * 3; // (the slots' and groups' commands end)
 	const int		keepcmd = firstcmd + had * QVR_BRUSH_SLOT_CMDS; // (the world's and the old slots' commands kept)
 	bmodel_draw_indirect_t *tail;
-	int				i, s, x, y, yblocks, newh, litsum = 0, numindexes, numverts;
+	int				i, s, yblocks, newh, litsum = 0, numindexes, numverts;
 
 	for (i = 0; i < gl_bmodel_litcmd_count && gl_bmodel_litcmd_cap; i++)
 		litsum += gl_bmodel_litcmd_cap[i];
@@ -181,8 +181,10 @@ static qboolean R_RuntimeBrushGrow (void)
 	}
 
 	t1 = Sys_DoubleTime ();
-	// The texels: the new rows as a load makes them (no surface there: black, grey in an unlit map), the new slots grey
-	// (the light straight on in the lux). Within lightmap_caprows the rows are there already, never written: zero.
+	// Each new slot has empty commands until its owner uploads the geometry and all
+	// the light rows it samples (including directions). Floods write their own light
+	// too. Leave unused rectangles alone, including those in the existing rows.
+	// Within lightmap_caprows the CPU pages are already zero on first access.
 	if (newh > lightmap_caprows)
 	{
 		const size_t	texels = (size_t) lightmap_width * newh, from = (size_t) lightmap_width * lightmap_caprows;
@@ -201,39 +203,15 @@ static qboolean R_RuntimeBrushGrow (void)
 		}
 		lightmap_caprows = newh;
 	}
-	if (newh > oldh && !cl.worldmodel->lightdata) // (an unlit map: grey, as R_BuildLightmaps fills it)
-	{
-		size_t t;
-		for (t = (size_t) lightmap_width * oldh; t < (size_t) lightmap_width * newh; t++)
-			lightmap_data[t] = 0xff808080u;
-	}
 	for (s = had; s < want; s++)
 	{
 		const lightmap_t *slm = &lightmaps[brush_reserve_lmblock[s * 3]];
 		brush_reserve_lmxy[s * 2] = slm->xofs + brush_reserve_lmblock[s * 3 + 1];
 		brush_reserve_lmxy[s * 2 + 1] = slm->yofs + brush_reserve_lmblock[s * 3 + 2];
-		for (y = 0; y < QVR_BRUSH_SLOT_LMH; y++)
-			for (x = 0; x < QVR_BRUSH_SLOT_LMW; x++)
-			{
-				const size_t at = (size_t) (brush_reserve_lmxy[s * 2 + 1] + y) * lightmap_width + brush_reserve_lmxy[s * 2] + x;
-				lightmap_data[at] = 0xff808080u;
-				if (lux_data)
-					lux_data[at] = 0xffff8080u;
-			}
 	}
 	lightmap_height = newh;
 	brush_reserve.slots = want;
 	t2 = Sys_DoubleTime ();
-	R_LightPagesHold ();
-	for (s = had; s < want; s++) // (the new slots in the old rows, before those are copied; the growth's upload has the others)
-		if (brush_reserve_lmxy[s * 2 + 1] < oldh)
-		{
-			const qvk_rect r = {brush_reserve_lmxy[s * 2], brush_reserve_lmxy[s * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
-			R_LightPart (0, r);
-			if (lux_texture)
-				R_LightPart (1, r);
-		}
-	R_LightPagesRelease ();
 	if (newh > oldh)
 	{
 		if (!TexMgr_GrowLightmap (lightmap_texture, newh, (byte *) lightmap_data) ||

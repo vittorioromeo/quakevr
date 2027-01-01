@@ -1,0 +1,10 @@
+title Rig Studio: looping a bayonet thrust in the hall
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+# The studio holds the subject still, then restores this value for the live thrust.
+cvar vr_agrunt_freeze 0
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_panel posedata 1
+cmd vr_rigstudio_posekey kind 0 class 1 pose 21

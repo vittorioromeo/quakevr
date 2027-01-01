@@ -1,6 +1,7 @@
 // Carve replay protocol. The sender and receiver share the same record and checksum.
 #pragma once
 #include "vr_geomod_net.hpp"
+#include "vr_geomod.hpp"
 #include <string.h>
 namespace qvr::geomodnet::wire
 {
@@ -34,15 +35,7 @@ constexpr int messageRoom = 16000; // ... and only while it holds less than this
 constexpr int maxSlots    = 16;    // (MAX_SCOREBOARD)
 constexpr int floodSlots  = 64;    // of a client's brush room, kept from the carving for its floods' surfaces
 
-struct Rubble
-{
-    bool      on{false};
-    bool      drill{false}; // drillfx: a drill's hole's piece: its burst (vr_drillfx.cpp), not a crater's rubble
-    char      texture[16]{};
-    glm::vec3 at{0.f}, normal{0.f, 0.f, 1.f};
-    float     radius{0.f};
-    za::U32   seed{0};
-};
+using Rubble = carveview::Burst;
 
 // One edit of the carved world (the server's record; a client's decoded one).
 struct Op
@@ -60,6 +53,7 @@ struct Op
     Rubble                         rubble;
     bool                           asIs{false}; // its pieces as they are (Loaded, or the server's answer)
     bool                           reply{false};
+    bool                           live{false}; // client only, captured before this edit can wait behind a repair
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -121,6 +115,22 @@ inline int removedId(const brushes::Brush& b)
 {
     return b.id;
 }
+// Every world piece's, in id order (vr_geomod_net hash: the server's and a replica's compared).
+[[nodiscard]] inline za::U32 worldHash(int& pieces)
+{
+    Hash h;
+    pieces = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (geomod::isWorldPiece(b.group))
+        {
+            h.brush(b);
+            ++pieces;
+        }
+    });
+    return h.h;
+}
+
 template <class T>
 [[nodiscard]] inline za::U32 checksum(const za::Vector<brushes::Brush>& made, const za::Vector<T>& removed)
 {

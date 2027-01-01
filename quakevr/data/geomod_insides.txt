@@ -6,7 +6,7 @@
 // One rule a line, the first that matches a wall wins:
 //   texture <glob> <inside>     the wall's texture name matched by the glob (* any run, ? any one; either case)
 //   material <name> <inside>    the wall's material, read off its texture's name as the craters' sizes read it
-//                               (vr_blastkinds.cpp's patterns): unknown metal stone brick rock wood dirt
+//                               (vr_geomod_materials.cpp) unknown metal stone brick rock wood dirt glass
 // An inside: metal (dark brushed steel plates, rivets, scratches), wood (raw splintered timber), stone (a broken stone
 // core), brick (broken brick courses in mortar), concrete (grey aggregate), dirt (dark soil: clods, pebbles, root
 // hairs), rock (the bedrock's dark stone), wall (the wall's own texture: as before), or the name of a texture of the
@@ -33,4 +33,5 @@ material stone stone
 material brick brick
 material rock rock
 material dirt dirt
+material glass wall
 material unknown concrete

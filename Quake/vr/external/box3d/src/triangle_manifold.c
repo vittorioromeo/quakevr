@@ -65,10 +65,11 @@ void b3CollideTriangleAndSphere( b3LocalManifold* manifold, int capacity, const 
 	b3Vec3 v1 = triangleA[0], v2 = triangleA[1], v3 = triangleA[2];
 	b3Plane plane = b3MakePlaneFromPoints( v1, v2, v3 );
 
+	// QVR: transforming a sliver of a clipped mesh into sphere space can round two
+	// corners together. Without a plane the closest-point test can divide by zero.
 	float offset = b3PlaneSeparation( plane, center );
-	if ( offset < 0.0f )
+	if ( offset < 0.0f || b3LengthSquared( plane.normal ) == 0.0f )
 	{
-		// Cull back side collision
 		return;
 	}
 
@@ -81,7 +82,7 @@ void b3CollideTriangleAndSphere( b3LocalManifold* manifold, int capacity, const 
 	float squaredDistance = b3DistanceSquared( closest.point, center );
 	float speculativeDistance = B3_SPECULATIVE_DISTANCE;
 	float maxDistance = radius + speculativeDistance;
-	if ( squaredDistance > maxDistance * maxDistance )
+	if ( !( squaredDistance <= maxDistance * maxDistance ) )
 	{
 		return;
 	}

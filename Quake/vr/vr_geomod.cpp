@@ -50,6 +50,8 @@
 #include "vr_api_core.h"
 #include "vr_geomod_index.hpp"
 #include "vr_geomodtex.hpp"
+#include "vr_breach.hpp"
+#include "vr_debris.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_shootlights.hpp"
@@ -1100,8 +1102,7 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
                     }
                     if (lo < -1.0 && hi > 1.0)
                     {
-                        sides[0] = deform::clipKeepInside(b, n, d, tex);
-                        sides[1] = deform::clipKeepInside(b, -n, -d, tex);
+                        sides[0] = deform::clipKeepInside(b, n, d, tex, nullptr, &sides[1]);
                         glm::dvec3 l0{}, h0{}, l1{}, h1{};
                         split = sides[0].faces.size() >= 4 && sides[1].faces.size() >= 4 &&
                                 brushes::bounds(sides[0], l0, h0) && brushes::bounds(sides[1], l1, h1);
@@ -1134,28 +1135,6 @@ void textureFaces(brushes::Brush& b, int model)
         }
     });
     b.faces = faces;
-}
-
-// A piece within a brush's planes (maxFaces): halved along its longest side until it is.
-void fitFaces(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
-{
-    if (static_cast<int>(b.faces.size()) <= brushes::maxFaces)
-    {
-        out.pushBack(b);
-        return;
-    }
-    glm::dvec3 lo{}, hi{};
-    if (depth > 6 || !brushes::bounds(b, lo, hi))
-    {
-        return; // (dropped: a sliver)
-    }
-    const glm::dvec3 size = hi - lo;
-    const int        axis = size.x >= size.y && size.x >= size.z ? 0 : (size.y >= size.z ? 1 : 2);
-    glm::dvec3       n{0.0};
-    n[axis]        = 1.0;
-    const double d = (lo[axis] + hi[axis]) * 0.5;
-    fitFaces(deform::clipKeepInside(b, n, d, tex), tex, out, depth + 1);
-    fitFaces(deform::clipKeepInside(b, -n, -d, tex), tex, out, depth + 1);
 }
 
 [[nodiscard]] za::Vector<deform::FacetPlane> boxFacets(const glm::dvec3& lo, const glm::dvec3& hi)
@@ -1276,32 +1255,22 @@ int outsidePieces(const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTe
 // The world brushes meeting a box (the sky's left out): promoted there.
 void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out, const EntityList& ents = state)
 {
-    hull::worldSolidsMeeting(0,
-                             hull::worldSolidCount(),
-                             lo,
+    // The world's brushes come first, then the static entities'. The hull already knows
+    // each leaf's contents. Rebuilding every face here just to reject sky is expensive
+    // on detailed submodels, and happens both in flight and on the impact tick.
+    hull::worldSolidsMeeting(lo,
                              hi,
-                             [&](int i)
+                             [&](int i, int contents)
     {
-        if (state.kind[static_cast<za::SizeT>(i)] != skyKind)
+        if (i < ents.worldCount)
         {
-            out.pushBack(i);
+            if (state.kind[static_cast<za::SizeT>(i)] != skyKind)
+                out.pushBack(i);
+            return;
         }
-    });
-    // geomodents: the static brush entities' brushes after them (refreshEntities' list; the sky's left out too)
-    hull::worldSolidsMeeting(ents.worldCount,
-                             ents.worldCount + static_cast<int>(ents.brushSub.size()),
-                             lo,
-                             hi,
-                             [&](int i)
-    {
-        int        contents = 0;
-        glm::dvec3 blo{}, bhi{};
-        if (ents.brushSub[static_cast<za::SizeT>(i - ents.worldCount)] != 0 &&
-            hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
-            contents == CONTENTS_SOLID)
-        {
+        const auto sub = static_cast<za::SizeT>(i - ents.worldCount);
+        if (contents == CONTENTS_SOLID && sub < ents.brushSub.size() && ents.brushSub[sub])
             out.pushBack(i);
-        }
     });
 }
 
@@ -1674,7 +1643,7 @@ void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
 
 // World brush i's pieces inside lo..hi (clipped to the box and the map's, split by the world's looks, less the earlier
 // boxes, split at the protected zones' cores, fitted to a brush's planes) into `out`; how many of them are bedrock.
-// Pure data: any thread (promote's pool).
+// A negative result refuses the entire promotion. Pure data on the promotion pool.
 int piecesOf(int                         i,
              const EntityList&           ents,
              bool                        insides,
@@ -1752,7 +1721,8 @@ int piecesOf(int                         i,
         const brushes::Brush&      part   = parts[p];
         const bool                 isCore = p < cores.size() && cores[p];
         za::Vector<brushes::Brush> fitted;
-        fitFaces(part, inner, fitted, 0);
+        if (!deform::fitFaces(part, inner, fitted))
+            return -1;
         for (brushes::Brush& piece : fitted)
         {
             // The main texture's face first: the carve's cut faces take faces[0]'s (vr_deform.cpp carve).
@@ -1914,7 +1884,7 @@ bool startPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview
     else
         refreshEntities();
     brushesIn(lo, hi, g.met, predicted ? g.entities : state);
-    if (predicted && (g.met.size() < 12 || g.met.size() > Preview::directLimit))
+    if (predicted && (g.met.empty() || g.met.size() > Preview::directLimit))
     {
         cancelStaged();
         return false;
@@ -1926,9 +1896,10 @@ bool startPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview
     g.rocks.resize(g.met.size(), 0);
     if (!predicted)
         postCollision(g);
-    // Tiny promotions often finish on the impact tick already. Bound both the snapshot and
-    // the speculative work on more crowded walls, including zones which split a brush many ways.
-    if (preview && g.met.size() > 4 && g.met.size() <= Preview::directLimit && nearSurfaces.list.size() <= 1024)
+    // A close-fitting fracture box can touch very few brushes yet cut them into many pieces.
+    // Use the time in flight for any isolated wall. Tiny jobs begun at impact can finish on the tick.
+    if (preview && (predicted || g.met.size() > 4) && g.met.size() <= Preview::directLimit &&
+        nearSurfaces.list.size() <= 1024)
     {
         preview->view         = brushview::current();
         const auto* materials = brushes::materialView();
@@ -1975,9 +1946,17 @@ bool startPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview
                 j.rocks[k] = piecesOf(j.met[k], j.predicted ? j.entities : state, j.insides, j.lo, j.hi, j.rockTex, j.each[k]);
             }
         });
-        for (auto& list : j.each)
-            for (auto& piece : list)
+        for (za::SizeT k = 0; k < j.each.size(); ++k)
+        {
+            if (j.rocks[k] < 0)
+            {
+                j.bedrock = -1; // Never publish a partial replacement for a solid.
+                return;
+            }
+            j.bedrock += j.rocks[k];
+            for (auto& piece : j.each[k])
                 j.made.pushBack(ZA_MOVE(piece));
+        }
         j.each.clear();
         if (j.preview && j.made.size() <= (j.preview->direct ? Preview::directLimit : Preview::limit))
             j.preview->solve(j.made);
@@ -2113,11 +2092,13 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
         }
         g.job.wait();
         g.job = jobs::Future<void>{};
-        nearUnscope();
-        for (za::SizeT k = 0; k < g.met.size(); ++k)
+        if (g.bedrock < 0)
         {
-            g.bedrock += g.rocks[k];
+            Con_Printf("geomod: not carved: cannot split a world brush within the face limit\n");
+            cancelStaged();
+            return true;
         }
+        nearUnscope();
         const auto predicted = g.made.size();
         g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made);
         if (g.preview && predicted != g.made.size())
@@ -2380,7 +2361,7 @@ bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi)
     return false;
 }
 
-bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], brushes::Face* alignment)
 {
     out[0] = '\0';
     if (!serverReady())
@@ -2418,6 +2399,8 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
         if (!outside && on && on->texture[0])
         {
             q_strlcpy(out, on->texture, sizeof(out));
+            if (alignment)
+                *alignment = *on;
             found = true;
         }
     }
@@ -2462,12 +2445,16 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
         if (pos == 0 || neg == 0)
         {
             q_strlcpy(out, texOf(*s.s)->name, sizeof(out));
+            if (alignment)
+                alignTo(*alignment, *s.s);
             return true;
         }
     }
     if (fallback)
     {
         q_strlcpy(out, texOf(*fallback->s)->name, sizeof(out));
+        if (alignment)
+            alignTo(*alignment, *fallback->s);
         return true;
     }
     return false;
@@ -2593,6 +2580,8 @@ const char* saveLines(const char* prefix)
     box3d::appendSaveLines(saveText);
     geomoddoors::appendSaveLines(saveText);
     geomodwater::appendSaveLines(saveText);
+    breach::appendSaveLines(saveText);
+    debris::appendLoose(saveText);
     shootlights::appendSaveLines(saveText); // (the shot-out lamps: vr_shootlights.cpp)
     return saveText.cStr();
 }

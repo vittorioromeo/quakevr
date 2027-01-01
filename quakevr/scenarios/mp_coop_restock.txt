@@ -1,0 +1,10 @@
+title Co-op restocking in five seconds at the firing range
+mp coop
+map vrfiringrange
+start 64 -184 42 90
+god
+notarget
+cvar vr_mp_respawn_armor 1
+cvar vr_mp_respawn_quad 1
+cvar vr_mp_armor_delay 5
+cvar vr_mp_powerup_delay 5

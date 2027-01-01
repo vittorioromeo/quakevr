@@ -27,7 +27,7 @@ source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
 R="vr_menu_row vr_blastkind_rocket vr_blastkind_ad_other vr_blastmat vr_blastmat_metal vr_blastmat_dirt"
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T det1;map e1m1;wait15;god;notarget;\
-impulse 9;$T det2;$T plan;$T rocket;wait240;$T rocketcheck;$T big;$T off;$T budget;wait5;$T rubble;wait600;\
+impulse 9;vr_geomod_rubble_keep 0;$T det2;$T plan;$T rocket;wait240;$T rocketcheck;$T big;$T off;$T budget;wait5;$T rubble;wait600;\
 $T rubblegone;vr_blastmat 1;map e1m1;wait15;god;notarget;$T classify;$T kinds;$T material;\
 echo geomodx_menu off;vr_geomod 0;$R;echo geomodx_menu on;vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;$R;echo geomodx_menu mat;vr_blastmat 1;$R;\
 vr_menu_slider_step vr_blastkind_rocket 1;vr_menu_slider_step vr_blastmat_metal 1;\

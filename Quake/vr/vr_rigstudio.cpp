@@ -22,6 +22,7 @@
 #include "vr_attach.hpp"
 #include "vr_box3d.hpp"
 #include "vr_scenario.hpp"
+#include "vr_mem_reset.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -263,6 +264,24 @@ bool dazzleShown()
 }
 
 
+// The studio can stay open across maps. Model slots and the rig cache behind them
+// can both be reused before the next subject reaches the client. Keep the document,
+// but release its borrowed pointers and picks until takeModel binds the new subject.
+void forgetModel()
+{
+    if (st.open && st.rig)
+        st.rebindBones = st.numBones;
+    st.model      = nullptr;
+    st.rig        = nullptr;
+    st.numBones   = 0;
+    st.groupCount = 0;
+    st.geomFor    = false;
+    st.weightsGen = -1;
+    st.active     = -1;
+    rom.poseFor   = nullptr;
+}
+mem::Reset rigStudioModels{"rig studio", mem::ResetEvent::ModelSlots, mem::ResetPhase::State, &forgetModel};
+
 // The model to edit: the subject's (its data from the files, or empty).
 void takeModel(const qmodel_t* model)
 {
@@ -270,10 +289,31 @@ void takeModel(const qmodel_t* model)
     {
         return;
     }
-    st.model    = model;
-    st.rig      = model ? ragdoll::rigFor(const_cast<qmodel_t*>(model)) : nullptr;
-    st.numBones = st.rig ? st.rig->numBones : 0;
-    st.doc      = rigdata::ModelData{};
+    st.model      = model;
+    st.rig        = model ? ragdoll::rigFor(const_cast<qmodel_t*>(model)) : nullptr;
+    st.numBones   = st.rig ? st.rig->numBones : 0;
+    st.geomFor    = false;
+    st.weightsGen = -1;
+    st.groupCount = 0;
+    if (const aliashdr_t* hdr = hdrOf())
+    {
+        st.groupCount = rigdata::animGroups(hdr, st.groups, maxGroups);
+    }
+
+    // Keep unsaved edits and undo across a map change only when their bone and
+    // vertex indices still fit. A different campaign may supply a different rig.
+    bool resume    = st.open && st.rig && st.rebindBones > 0 && st.rebindBones == st.numBones &&
+                     st.doc.authored == st.rig->authored && !ZA_STRCMP(st.doc.model.cStr(), model->name) &&
+                     st.restVerts.size() == static_cast<za::SizeT>(st.rig->numVerts);
+    st.rebindBones = 0;
+    for (int b = 0; resume && b < st.numBones; b++)
+        resume = !ZA_STRCMP(st.doc.boneName[b].cStr(), st.rig->bones[b].name);
+    if (resume)
+    {
+        publish();
+        return;
+    }
+    st.doc = rigdata::ModelData{};
     if (st.rig)
     {
         if (const rigdata::ModelData* m = rigdata::of(model))
@@ -303,18 +343,11 @@ void takeModel(const qmodel_t* model)
     st.hidden   = 0;
     st.solo     = -1;
     st.selKeys.clear();
-    st.seq        = st.doc.seqs.empty() ? -1 : 0;
-    st.source     = Source::Rest;
-    st.frame      = 0.f;
-    st.geomFor    = false;
-    st.weightsGen = -1;
+    st.seq    = st.doc.seqs.empty() ? -1 : 0;
+    st.source = Source::Rest;
+    st.frame  = 0.f;
     st.docGen++;
     clearLive();
-    st.groupCount = 0;
-    if (const aliashdr_t* hdr = hdrOf())
-    {
-        st.groupCount = rigdata::animGroups(hdr, st.groups, maxGroups);
-    }
     if (st.rig)
     {
         Con_Printf("rigstudio: editing %s: %d bones, %d vertices, %d animations, %d sequences\n",
@@ -372,18 +405,33 @@ void open_f()
     {
         removeSubject(); // (opened again while open: the last subject never left standing beside the new one)
     }
-    st.ownerSeat  = seat::currentCtx({}).index();
-    st.open       = true;
-    st.staged     = false;
-    st.subject    = 0;
-    st.spawnAt    = -1.0;
-    st.model      = nullptr;
-    st.aim.placed = false; // (ahead of the subject where it stands)
+    st.ownerSeat = seat::currentCtx({}).index();
+    st.open      = true;
+    st.staged    = false;
+    st.subject   = 0;
+    st.spawnAt   = -1.0;
+    forgetModel();
+    st.rebindBones = 0;
+    st.aim.placed  = false; // (ahead of the subject where it stands)
     keepSettings();
     imgui::setTheme(static_cast<int>(vr_rigstudio_theme.value));
     // cltidy6: a checklist scene already on the studio's room (`map vrtesthall`, then `cmd vr_rigstudio <kind>`) keeps
     // its fresh map: the reload ended the scene under -flatscreenmode ("a new game started meanwhile").
     const bool sceneOnRoom = scenario::active() && inGame() && svstatus::local().onMap(vr_rigstudio_map.string);
+    if (sceneOnRoom && !here)
+    {
+        // A test supplies its own subject and tools. Otherwise Follow the Subject
+        // can replace its requested pose with the previous actor's Aim key.
+        if (Cmd_Argc() <= 3)
+            st.choice.weapon2 = 0;
+        st.tool = st.lastTool = Tool::Rotate;
+        st.subjKind = st.subjClass = -1;
+        st.showPoseData            = false;
+        st.pdFollow                = true;
+        st.pdPhase                 = 0;
+        st.bones                   = BoneLook::Octahedral;
+        st.swing                   = {};
+    }
     if ((here || sceneOnRoom) && inGame())
     {
         st.wantMap = false;

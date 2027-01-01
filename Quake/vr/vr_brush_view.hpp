@@ -1,7 +1,6 @@
 #pragma once
 #include <glm/vec3.hpp>
 #include "Zancle/Container/Vector.hpp"
-#include "Zancle/Vocabulary/FunctionRef.hpp"
 struct qmodel_s;
 namespace qvr::brushes
 {
@@ -13,7 +12,6 @@ namespace qvr::brushes::detail
 {
 struct Entry;
 struct Group;
-struct Built;
 struct LayoutInput;
 struct LaidLight;
 constexpr int slotRest = 4;
@@ -80,7 +78,3 @@ const char*     modelStatus(int ent, const qmodel_s* model);
 const qmodel_s* drawMap();
 const qmodel_s* loadingMap();
 } // namespace qvr::brushview
-namespace qvr::brushes
-{
-void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmodel_s*, const qmodel_s*)> visit);
-} // namespace qvr::brushes

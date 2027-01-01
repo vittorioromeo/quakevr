@@ -934,41 +934,47 @@ void instanceStep(const char* name, bool& open)
 // r_showbboxes' skeletons; 2: a shadow map's caster, depth only: nothing of the light, glows or surface (all zero).
 extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], const void* aliashdr, int kind, vraliasinstance_t* out)
 {
+    const auto* hdr = static_cast<const aliashdr_t*>(aliashdr);
+    // Generated crater chips share all the model lighting, material and retro
+    // settings. They never have rig, weapon, wound or character state.
+    const bool  chip  = modelmeta::has(e->model, modelmeta::Trait::Rubble);
+    const float shell = !chip && gloveShellWorn(e)
+                            ? CLAMP(0.f, vr_glove_thickness.value, 4.f) *
+                                  (gloveShells(e) == 2 ? handrig::rigUnitsPerMm : handrig::bodyUnitsPerMm)
+                            : 0.f;
+    if (kind == 2 || chip)
+        ZA_MEMSET(out, 0, sizeof(*out));
     out->portalclip[0] = out->portalclip[1] = out->portalclip[2] = 0.f;
     out->portalclip[3]                                           = 1.f;
-    const aliashdr_t* hdr                                        = static_cast<const aliashdr_t*>(aliashdr);
-    // a glove's shell's thickness (vr_glove_thickness, mm), in the hand's model units (its casters' too)
-    const float shell = gloveShellWorn(e) ? CLAMP(0.f, vr_glove_thickness.value, 4.f) *
-                                                (gloveShells(e) == 2 ? handrig::rigUnitsPerMm : handrig::bodyUnitsPerMm)
-                                          : 0.f;
-    if (kind == 2)
-    {
-        ZA_MEMSET(out, 0, sizeof(*out));
-        out->portalclip[3] = 1.f;
-        out->gloveshell[0] = shell;
-        return;
-    }
-    out->gloveshell[0] = shell;
+    out->gloveshell[0]                                           = shell;
     out->gloveshell[1] = out->gloveshell[2] = out->gloveshell[3] = 0.f;
-    bool stepOpen                                                = false;
-    instanceStep("inst stump", stepOpen); // ("inst light" in four: questopt5-9)
-    ragdoll::stumpLook(e, out->stump);    // a ragdoll's stumps' flesh (the shaders' StumpFlesh)
-    avatar::dollStumpLook(e, hdr, out->stump);
+    if (kind == 2)
+        return;
+    bool stepOpen = false;
+    if (!chip)
+    {
+        instanceStep("inst stump", stepOpen); // ("inst light" in four: questopt5-9)
+        ragdoll::stumpLook(e, out->stump);    // a ragdoll's stumps' flesh (the shaders' StumpFlesh)
+        avatar::dollStumpLook(e, hdr, out->stump);
+    }
     const bool standard = kind == 1;
     const bool lit      = standard && !r_fullbright_cheatsafe && !r_lightmap_cheatsafe;
     instanceStep("inst light dir", stepOpen);
     VR_AliasLightDir(e, out->lightdir);
     instanceStep("inst ambient", stepOpen);
     VR_AliasAmbient(e, matrix, hdr, lit, &out->ambient[0][0]); // directional ambient (vr_model_ambient_dir)
-    instanceStep("inst morph glow", stepOpen);
-    VR_AliasMorph(e, hdr, &out->ambient[0][0]); // a gun morphing into its other ammo's model
-    out->glow[0] = VR_EntityGlow(e);
+    if (!chip)
+    {
+        instanceStep("inst morph glow", stepOpen);
+        VR_AliasMorph(e, hdr, &out->ambient[0][0]); // a gun morphing into its other ammo's model
+        out->glow[0] = VR_EntityGlow(e);
+    }
     instanceStep("inst normal", stepOpen);
     gltexture_t* skin     = hdr->gltextures[e->skinnum >= 0 && e->skinnum < hdr->numskins ? e->skinnum : 0][0];
     const int    authored = TexMgr_NormalMapAuthored(skin); // its skin's normal map is an authored file's
     // the shader's shading on a par with the world (+), its bumps (vr_normalmap_models)
     out->glow[1] = (VR_ModelLightParity() ? 1.f : -1.f) * (1.f + VR_ModelBumps(e, authored));
-    out->glow[2] = VR_EntityFullbrightBoost(e); // the held weapons' sights glow (vr_weapon_glow)
+    out->glow[2] = chip ? 0.f : VR_EntityFullbrightBoost(e); // the held weapons' sights glow (vr_weapon_glow)
     if (standard) // its parallax depth in units; an authored map's heights (vr_parallax_authored) negative: the shader
     {             // walks them in all the world's steps
         const int heights = TexMgr_NormalMapParallax(skin);
@@ -987,6 +993,16 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     VR_AliasAO(e, out->ao); // dynamic ambient occlusion (vr_ao.cpp)
     out->ao[2] = VR_ModelNormalMapScale(
         authored); // how much its normal map bends the normal (authored ones their own strength)
+    instanceStep("inst retro look", stepOpen);
+    VR_RetroAlias(e, hdr, standard ? 1 : 0, out->retro, out->retropart); // retro textures (vr_retro.cpp): its set, its skin's Quake size
+    out->retro[3] = standard ? VR_RetroLightSkinScale(e->model, hdr, e->skinnum)
+                             : 0.f; // retro lighting (vr_retrolight.cpp): its Quake texels' share
+    if (chip)
+    {
+        if (stepOpen)
+            VR_ProfileEnd();
+        return;
+    }
     if (vr_rig_plain.value != 0.f && out->glow[0] == 0.f && rigModel(e))
     {
         // qtune (vr_rig_plain, Standalone): your own body, hands, held guns and gear (~2.5 ms of the Quest 3's gib
@@ -1016,8 +1032,6 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         ZA_MEMSET(out->dent, 0, sizeof(out->dent));
         ZA_MEMSET(out->dentscale, 0, sizeof(out->dentscale));
     }
-    instanceStep("inst retro look", stepOpen);
-    VR_RetroAlias(e, hdr, standard ? 1 : 0, out->retro, out->retropart); // retro textures (vr_retro.cpp): its set, its skin's Quake size
     if (standard) // bare forearms: the hands in your body's light (its direction and the light round it)
     {
         view::bareShade(e, out->lightdir, out->ambient);
@@ -1075,8 +1089,6 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
         ZA_MEMSET(out->hotblade, 0, sizeof(out->hotblade));
         ZA_MEMSET(out->barrel, 0, sizeof(out->barrel));
     }
-    out->retro[3] = standard ? VR_RetroLightSkinScale(e->model, hdr, e->skinnum)
-                             : 0.f; // retro lighting (vr_retrolight.cpp): its Quake texels' share
     if (stepOpen)
     {
         VR_ProfileEnd();

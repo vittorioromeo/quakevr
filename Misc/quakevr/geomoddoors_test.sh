@@ -57,15 +57,19 @@ expect_all "$log" geomoddoors_took 2 "the heaviest solid piece and a light one t
 GM="+grabright;vr_mock_button main grip 1"; GMU="-grabright;vr_mock_button main grip 0"
 GO="+graboff;vr_mock_button off grip 1"; GOU="-graboff;vr_mock_button off grip 0"
 PARK="vr_mock_hand main 0.25 1.1 -0.2 0 0 0;vr_mock_hand off -0.25 1.1 -0.2 0 0 0"
+# Reach again for the second grip. The first hand can move a light piece a hand's width
+# before the second closes, so its original position can now be empty.
+# Test the wedge on an untouched crate. On a tilted one in the heap the player can end up standing on top.
 touch() { # <what to face> <label>
 	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
-	printf '%s' "$T face $1 4;wait10;$T reach both 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
+	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$T reach off 4;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
 }
 log=$(bash $KIT/run.sh $AGENT -Script "sv_random_seed $SEED;vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
-$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)\
+$(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;wait72;$(touch bit small)\
 tune vr_geomod_door_bits_light 2;$T keepmark;vr_waitprint 1200 geomoddoors: light pieces picked;vr_waitprint 1200 geomoddoors: debris gone;$T kept;tune_reset vr_geomod_door_bits_light;\
-$T face heavy 4;wait10;$T letby;$T face crate 4;wait10;vr_debug_box3d 1;$T wedged;wait3;vr_debug_box3d 0;$T wedged check;wait30;$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
+$T face heavy 4;wait10;$T letby;wait30;$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;\
+map e1m1;wait120;god;notarget;$T face crate 4;wait10;vr_debug_box3d 1;$T wedged;wait3;vr_debug_box3d 0;$T wedged check;echo geomoddoors: touch done;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint|^box3d: \d+ in player" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -aE "^geomoddoors: (facing|the [0-9.]+ kg thing|light piece|[0-9]+ light pieces|piece [0-9]+: before|thing [0-9]+ sunk|the wedged)|^geomoddoors_(took|kept|keepmark|letby|wedged): FAIL|timed out"
 # doorgrab6: by default only vr_geomod_door_bits_light light pieces stay (12; here 2, more than that lie after one

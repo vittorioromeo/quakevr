@@ -278,6 +278,7 @@ bool Simulation::create(int rate, int frameSize, IPLReflectionEffectType reflect
         reflectionsSecondValid = false;
     }
     lastDirect = lastReflections = -1e9;
+    roomChanged                  = false;
     return true;
 }
 
@@ -338,17 +339,16 @@ void Simulation::partsNow()
     applyParts(partsBuilding.get());
 }
 
-bool Simulation::buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user, za::Vector<int>&& keep)
+bool Simulation::buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user)
 {
     if (!simulator || !scene || partsBuilding.valid())
     {
         return false;
     }
     // (the scene outlives the build: releaseScene waits for it first)
-    partsBuilding = jobs::async([api = sa, target = scene, make, user, keep = ZA_MOVE(keep), epoch = sceneEpoch]() mutable
+    auto work = [api = sa, target = scene, make, user, epoch = sceneEpoch]() mutable
     {
         PartsBuilt out;
-        out.keep           = ZA_MOVE(keep);
         out.epoch          = epoch;
         const double     a = Sys_DoubleTime();
         za::Vector<Part> parts;
@@ -362,7 +362,8 @@ bool Simulation::buildParts(void (*make)(void* user, za::Vector<Part>& out), voi
         out.makeMs  = (b - a) * 1000.0;
         out.buildMs = (Sys_DoubleTime() - b) * 1000.0;
         return out;
-    });
+    };
+    partsBuilding = sceneLane ? sceneLane->async(ZA_MOVE(work)) : jobs::async(ZA_MOVE(work));
     return true;
 }
 
@@ -388,11 +389,11 @@ void Simulation::applyParts(PartsBuilt&& p)
         }
         return false;
     };
-    // The parts made again and those no longer kept, out.
+    // Only the parts being replaced leave the scene.
     for (za::SizeT i = worldParts.size(); i-- > 0;)
     {
         WorldPart& w = worldParts[i];
-        if (contains(p.keep, w.key) && !contains(p.keys, w.key))
+        if (!contains(p.keys, w.key))
         {
             continue;
         }
@@ -410,9 +411,8 @@ void Simulation::applyParts(PartsBuilt&& p)
     for (za::SizeT i = 0; i < p.built.size(); i++)
     {
         Built& b = p.built[i];
-        if (!b.mesh || !contains(p.keep, p.keys[i]))
+        if (!b.mesh)
         {
-            releaseBuilt(b);
             continue;
         }
         WorldPart w;
@@ -424,16 +424,17 @@ void Simulation::applyParts(PartsBuilt&& p)
         worldParts.pushBack(w);
     }
     // The map's own world out: the parts stand in for it from now on.
-    if (worldInScene && worldMesh)
+    if (worldMesh)
     {
         sa->iplStaticMeshRemove(worldMesh, scene);
+        sa->iplStaticMeshRelease(&worldMesh);
+        worldMesh = nullptr;
     }
-    worldInScene = false;
     sa->iplSceneCommit(scene);
-    lastReflections = -1e9; // (the room changed: its response again at once)
-    PartStats& st   = partStatsNow;
-    st.parts        = static_cast<int>(worldParts.size());
-    st.triangles    = 0;
+    roomChanged   = true; // Ignore the standing-still delay, preserving the reverb rate and CPU budget.
+    PartStats& st = partStatsNow;
+    st.parts      = static_cast<int>(worldParts.size());
+    st.triangles  = 0;
     for (const WorldPart& w : worldParts)
     {
         st.triangles += w.triangles;
@@ -448,7 +449,6 @@ void Simulation::releaseScene()
 {
     waitParts(); // (its meshes are the scene's)
     releaseParts();
-    worldInScene = true;
     partStatsNow = PartStats{};
     ++sceneEpoch;
     for (Instance& in : instances)
@@ -519,6 +519,7 @@ void Simulation::destroy()
     finishTasks();
     waitParts();
     releaseScene();
+    sceneLane.reset();
     for (IPLSource& src : sources)
     {
         if (src)
@@ -634,11 +635,12 @@ Simulation::Built Simulation::buildMesh(const steamaudio::Api* sa, IPLScene scen
 void Simulation::useBuilt(Built b)
 {
     releaseScene();
-    scene     = b.scene;
-    worldMesh = b.mesh;
-    triangles = b.triangles;
-    buildMs   = b.ms;
-    subScenes = ZA_MOVE(b.subScenes);
+    roomChanged = true;
+    scene       = b.scene;
+    worldMesh   = b.mesh;
+    triangles   = b.triangles;
+    buildMs     = b.ms;
+    subScenes   = ZA_MOVE(b.subScenes);
     if (scene)
     {
         sa->iplSimulatorSetScene(simulator, scene);
@@ -679,9 +681,22 @@ void Simulation::buildScene(Mesh&& world, za::Vector<SubMesh>&& subs)
             sa->iplSceneRelease(&old.scene);
         }
     }
-    building = jobs::async(
-        [api = sa, context = steamaudio::context(), mesh = ZA_MOVE(world), subMeshes = ZA_MOVE(subs)]() mutable
-    { return build(api, context, ZA_MOVE(mesh), ZA_MOVE(subMeshes)); });
+    // Building the map's acceleration structure can occupy a worker for hundreds of
+    // milliseconds. On small pools, keep one available for the next shot. Set up
+    // the low priority lane at map load, never during a hit.
+    if (jobs::workers() > 0 && jobs::workers() <= 2)
+    {
+        if (!sceneLane)
+            sceneLane = jobs::makeLane("qvr acoustics", jobs::workerNice);
+    }
+    else
+    {
+        sceneLane.reset();
+    }
+
+    auto work = [api = sa, context = steamaudio::context(), mesh = ZA_MOVE(world), subMeshes = ZA_MOVE(subs)]() mutable
+    { return build(api, context, ZA_MOVE(mesh), ZA_MOVE(subMeshes)); };
+    building = sceneLane ? sceneLane->async(ZA_MOVE(work)) : jobs::async(ZA_MOVE(work));
 }
 
 void Simulation::buildSceneNow(Mesh&& world)
@@ -1033,7 +1048,9 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
             runDirect(directJob);
     }
     // Only read the last worker's timing and run count after acquiring completion.
-    if (!reflectionsIdle || !s.reverb)
+    // On the shared acoustic lane a queued response would wait for the new mesh, then
+    // trace the *old* scene before we could commit it. Schedule it on the new scene instead.
+    if (!reflectionsIdle || !s.reverb || (sceneLane && partsBuilding.valid()))
         return;
 
     // The room's response: every reverbInterval, but no more than reverbDuty of a worker (the last run's time over it)
@@ -1052,17 +1069,18 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         const float dz = listener.origin.z - lastReflectionsAt.z;
         still          = dx * dx + dy * dy + dz * dz < s.reverbStill * s.reverbStill;
     }
-    if (still)
+    if (still && !roomChanged)
     {
         wait = za::max(wait, s.reverbStillTime);
     }
     if (now - lastReflections >= wait)
     {
+        roomChanged             = false;
         lastReflections         = now;
         lastReflectionsAt       = listener.origin;
         reflectionsJob.listener = listener;
         reflectionsJob.settings = s;
-        if (auto* pool = jobs::pool())
+        if (auto* pool = sceneLane ? sceneLane.get() : jobs::pool())
             reflectionsTask.post(*pool,
                                  [](void* ctx)
             {

@@ -174,18 +174,16 @@ public:
         return static_cast<int>(instances.size());
     }
 
-    // geomodaudio: the world in parts (the carved world: vr_audiocarve.hpp), each its own sub-scene placed in the scene
-    // as it is (no transform) under its `key`; from the first parts on they stand in for the map's own world mesh.
-    // buildParts runs `make` on the pool (it fills the parts' meshes: its `user` must live until partsPending() is
-    // false), makes their sub-scenes there too, and at the first update after with no task running puts them in (a
-    // part's older one of the same key out) and takes out every part whose key is not in `keep`; the room's response
-    // then runs again at once. One at a time: a call while one is pending is ignored (false).
+    // Each region and the carved cells have stable keys over this scene's lifetime.
+    // Replace only the keys returned by make (an empty mesh removes the old part).
+    // Only one build can be pending. Its input must live until partsPending() is false.
+    // Commit at the next idle simulation update and refresh reverb at the configured rate.
     struct Part
     {
         int  key{0};
         Mesh mesh;
     };
-    bool               buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user, za::Vector<int>&& keep);
+    bool               buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user);
     [[nodiscard]] bool partsPending() const
     {
         return partsBuilding.valid();
@@ -294,13 +292,14 @@ private:
     IPLSource                        reverbSource{nullptr};
     IPLSource                        reverbSecond{nullptr}; // (the same place: idle unless SimSettings::second)
 
-    IPLScene             scene{nullptr};
-    IPLStaticMesh        worldMesh{nullptr};
-    int                  triangles{0};
-    double               buildMs{0.0};
-    jobs::Future<Built>  building;
-    za::Vector<SubScene> subScenes; // by submodel number
-    za::Vector<Instance> instances;
+    IPLScene                  scene{nullptr};
+    IPLStaticMesh             worldMesh{nullptr};
+    int                       triangles{0};
+    double                    buildMs{0.0};
+    za::UniquePtr<jobs::Pool> sceneLane;
+    jobs::Future<Built>       building;
+    za::Vector<SubScene>      subScenes; // by submodel number
+    za::Vector<Instance>      instances;
     // instances' index + 1 by key (an entity number; 0: none), so placeInstance finds one without a scan per entity.
     za::Vector<int> instanceAt;
     void            indexInstances();
@@ -319,14 +318,12 @@ private:
     {
         za::Vector<int>   keys;
         za::Vector<Built> built;
-        za::Vector<int>   keep;
         unsigned          epoch{0};
         double            makeMs{0.0}, buildMs{0.0};
     };
     za::Vector<WorldPart>    worldParts;
     jobs::Future<PartsBuilt> partsBuilding;
-    unsigned                 sceneEpoch{0};      // a new scene each: parts built for an older one are dropped
-    bool                     worldInScene{true}; // the map's own world mesh still in the scene (no parts yet)
+    unsigned                 sceneEpoch{0}; // a new scene each: parts built for an older one are dropped
     PartStats                partStatsNow;
     void                     applyParts(PartsBuilt&& p);
     void                     releaseBuilt(Built& b);
@@ -338,6 +335,7 @@ private:
     ReflectionsJob reflectionsJob; // the same for reflections
     double         lastDirect{-1e9};
     double         lastReflections{-1e9};
+    bool           roomChanged{false};
     IPLVector3     lastReflectionsAt{0.f, 0.f, 0.f}; // the listener's place at the last run (Steam Audio's metres)
 
     mutable za::AtomicMutex             mutex; // guards what follows

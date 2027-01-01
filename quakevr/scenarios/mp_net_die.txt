@@ -4,7 +4,11 @@ mp coop
 map vrtesthall
 start 0 -288 25 90
 health 5
+cvar vr_mp_death_mode 0
+cvar vr_mp_friendly_fire 1
+cvar teamplay 0
 cvar vr_body_tweak_upper_arm 10
 cvar vr_body_tweak_forearm 10
-spawnarmed monster_vr_grunt 4 0 140 0
-hint Look at your long arms and let the grunt shoot you: your corpse has the same arms, on your friend's screen too. The rows are Upper Arm and Forearm on Advanced Settings > Body > Arms and Pauldrons.
+spawn "Shotgun" 90 40
+spawn "Shells" 120 40
+hint Wait for your friend to join, then have them shoot you. You should respawn automatically. Both of you should see the long arms on your old body.

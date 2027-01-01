@@ -238,16 +238,17 @@ za::StringView group(const std::cmatch& m, int g)
 
 // toolgun_weapons: every weapon id (Quake/vr/vr_weapon_ids.h) has a row in the toolgun's Weapons section.
 //
-// The spawn lists are hand-kept (vr_toolgun.cpp, vr_toolgun_packs.inc, vr_ad_spawnguns.inc); a new weapon id (WID_*)
-// with no row is a weapon the toolgun cannot spawn (the grappling gun was). A row spells its id as `"weapon", <n>.f`
-// or as QVR_AD_GUN's third argument. WID_FIST (0) is the empty hand, WID_ADELIMINATOR (24) is gone.
+// The spawn lists are hand-kept (vr_toolgun_catalog.cpp, vr_toolgun_packs.inc, vr_ad_spawnguns.inc); a new weapon id
+// (WID_*) with no row is a weapon the toolgun cannot spawn (the grappling gun was). A row spells its id as `"weapon",
+// <n>.f` or as QVR_AD_GUN's third argument. WID_FIST (0) is the empty hand, WID_ADELIMINATOR (24) is gone.
 int checkToolgunWeapons(const Ctx& ctx, const Args&, Out& out)
 {
     const Set<long long> exempt = {0, 24};
     Set<long long>       rows;
     const std::regex     plainRe(R"re("weapon"\s*,\s*(\d+)\.f)re");
     const std::regex     adRe(R"re(QVR_AD_GUN\([^,]*,[^,]*,\s*(\d+)\s*,)re");
-    for (const char* f : {"Quake/vr/vr_toolgun.cpp", "Quake/vr/vr_toolgun_packs.inc", "Quake/vr/vr_ad_spawnguns.inc"})
+    for (const char* f :
+         {"Quake/vr/vr_toolgun_catalog.cpp", "Quake/vr/vr_toolgun_packs.inc", "Quake/vr/vr_ad_spawnguns.inc"})
     {
         const za::String text = readText(ctx.tree / f);
         for (const std::regex* re : {&plainRe, &adRe})

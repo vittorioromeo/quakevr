@@ -154,10 +154,11 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		glm::vec3 entry = bi::portal_entry (0.0f);
 		glm::vec3 exit = bi::portal_exit (bi::portal_crossings () - 1.0f);
 		glm::vec3 turned = bi::portal_turn (qbi::normalize (dir));
+		const float prior = qbi::max_ (0.f, G->trace_fraction * qbi::vlen (end - from) - qbi::vlen (finish - exit));
 		qc::VR_AI_Beam (game::self (), type, from, entry, 0.0f);
 		qc::VR_AI_Beam (game::self (), type, exit, finish, 1.0f);
 		qc::LightningDamage (from, entry, G->self, damage);
-		qc::LightningDamage (exit, finish + (turned * 4.0f), G->self, damage);
+		qc::LightningDamage (exit, finish + (turned * 4.0f), G->self, damage, prior);
 		if (qvr::vr_lg_water.value)
 			qc::VR_LGWater_Beam (exit, finish);
 		return;

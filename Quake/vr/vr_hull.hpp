@@ -51,8 +51,8 @@ void holesDebugDraw(const glm::vec3& view, float yaw);
 // The map load's builds on the game's thread pool, made while the server spawns the map: VR_OnSpawnServerBeforeLoad
 // starts the map as brushes and the player's compiled hull, VR_OnEntitySpawned each monster width's hull as the first
 // monster of that width spawns (VR_OnSpawnServerSpawned any left).
-// Their first use waits for them; finishLoads() too (the map's memory about to go, shutdown). The results are those
-// of the builds on one thread.
+// finishLoads cancels unfinished monster builds and joins all readers before the map goes away.
+// Completed trees match the build on one thread and can be kept for reload.
 void beforeLoad();
 void entitySpawned(const edict_t* ent);
 void spawned();
@@ -231,9 +231,8 @@ bool carvedSubTrace(int              sub,
 bool carvedSubParts(int sub, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
-// ... f(i) for each one from `first` up to `end` whose bounds meet the box lo..hi, in order: the brushes looked up
-// once for all (worldSolidBounds does it, and walks the map's submodels, for each).
-void worldSolidsMeeting(int first, int end, const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i)> f);
+// Visit bounds overlapping lo..hi in index order (world first, then submodels), without building face polygons.
+void worldSolidsMeeting(const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i, int contents)> f);
 // ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
 // floods' lists, vr_geomod_water.cpp); false: no such one.
 bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes);

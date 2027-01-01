@@ -2362,7 +2362,7 @@ void reliableStatsLine(int slot, bool reset); // (mpoverflow: below, with the ba
 
 // vr_net_reliable_test <entity> <bytes>: a reliable message of about that many bytes to that player's client (nops,
 // then "mp_reliable: <bytes> bytes" printed there when it arrives): the reliable window's resends measured (mp_test.py
-// retransmit, B12b).
+// retransmit, B12b). The optional "datagram" queues the same bytes immediately on a local seat, as a preceding tick.
 void netReliableTest_f()
 {
     if (Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "cleanup"))
@@ -2493,15 +2493,28 @@ void netReliableTest_f()
         Con_Printf("vr_net_reliable_test: no player %d\n", e);
         return;
     }
-    const char* const mark = va("mp_reliable: %d bytes\n", atoi(Cmd_Argv(2)));
-    const int         room = c->message.maxsize - c->message.cursize - static_cast<int>(ZA_STRLEN(mark)) - 2;
-    const int         n    = za::max(0, za::min(atoi(Cmd_Argv(2)), room));
+    const int         start = c->message.cursize;
+    const char* const mark  = va("mp_reliable: %d bytes\n", atoi(Cmd_Argv(2)));
+    const int         room  = c->message.maxsize - start - static_cast<int>(ZA_STRLEN(mark)) - 2;
+    const int         n     = za::max(0, za::min(atoi(Cmd_Argv(2)), room));
     for (int i = 0; i < n; i++)
     {
         MSG_WriteByte(&c->message, svc_nop);
     }
     MSG_WriteByte(&c->message, svc_print);
     MSG_WriteString(&c->message, mark);
+#ifndef QVR_NO_TESTS
+    if (Cmd_Argc() == 4 && !ZA_STRCMP(Cmd_Argv(3), "datagram") && SV_IsLocalClient(c))
+    {
+        sizebuf_t packet = c->message;
+        packet.data += start;
+        packet.cursize -= start;
+        packet.maxsize -= start;
+        c->message.cursize = start;
+        NET_SendUnreliableMessage(c->netconnection, &packet);
+        return;
+    }
+#endif
     Con_Printf("vr_net_reliable_test: %d bytes to player %d\n", n, e);
 }
 

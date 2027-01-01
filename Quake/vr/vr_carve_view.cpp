@@ -74,29 +74,15 @@ void boreImpl(const glm::vec3& centre, const glm::vec3& normal, float radius, co
     if (cls.state == ca_connected && !cls.demoplayback)
         drillfx::carved(centre, normal, radius, texture, seed);
 }
-void rubbleFxImpl(za::Vector<IslandBit>& bits,
-                  const glm::dvec3&      centre,
-                  const glm::dvec3&      normal,
-                  double                 radius,
-                  za::U32                seed,
-                  const char*            texture,
-                  double                 standOff)
+void rubbleFxImpl(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst)
 {
     if (cls.state != ca_connected || cls.demoplayback)
     {
         bits.clear();
         return;
     }
-    {
-        QVR_CARVE_PERF(Rubble);
-        throwIslands(bits, centre, seed);
-    }
-    if (texture[0] && vr_geomod_rubble.value != 0.f)
-    {
-        const auto size  = static_cast<float>(radius);
-        const int  count = rubble::countFor(texture, size);
-        QVR_CARVE_PERF(Rubble);
-        rubble::spawn(texture, glm::vec3{centre - normal * (radius * standOff)}, glm::vec3{normal}, size, count, seed);
-    }
+    QVR_CARVE_PERF(Rubble);
+    throwIslands(bits, centre, burst.seed);
+    rubble::burst(burst);
 }
 } // namespace qvr::carveview

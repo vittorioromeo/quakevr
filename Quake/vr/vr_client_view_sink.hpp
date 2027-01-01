@@ -62,6 +62,7 @@ struct Verdict;
 namespace carveview
 {
 struct IslandBit;
+struct Burst;
 using See = za::FunctionRef<void(const char*, const float*, const float*, int, int, bool)>;
 } // namespace carveview
 namespace carvesupport
@@ -135,11 +136,7 @@ struct Hooks
     void (*carveviewBore)(const glm::vec3& c, const glm::vec3& n, float r, const char* tex, za::U32 seed) = nullptr;
     void (*carveviewRubbleFx)(za::Vector<carveview::IslandBit>& bits,
                               const glm::dvec3&                 centre,
-                              const glm::dvec3&                 normal,
-                              double                            radius,
-                              za::U32                           seed,
-                              const char*                       texture,
-                              double                            standOff)                                 = nullptr;
+                              const carveview::Burst&           burst)                                    = nullptr;
     void (*carvesupportApplyToSeats)(const qmodel_s*                 world,
                                      za::U32                         grid,
                                      za::U32                         serial,

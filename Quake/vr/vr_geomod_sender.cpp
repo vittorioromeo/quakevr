@@ -154,8 +154,8 @@ void writeEdit(Writer& w, const Op& op)
 
 void writeRubble(Writer& w, const Rubble& r)
 {
-    w.u8(r.on ? (r.drill ? 2 : 1) : 0); // (2: the drill's burst, drillfx)
-    if (r.on)
+    w.u8(static_cast<int>(r.effect));
+    if (r.effect != carveview::Effect::None)
     {
         w.str(r.texture);
         w.f32(r.at.x);
@@ -501,20 +501,14 @@ void Recorder::pieces()
     commit(static_cast<Op&&>(op));
 }
 
-void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed, bool drill)
+void noteRubble(const carveview::Burst& burst)
 {
     if (!recordsHere() || lastCut >= server.history.size())
     {
         return;
     }
-    Record& r         = server.history[lastCut];
-    r.op.rubble.on    = true;
-    r.op.rubble.drill = drill;
-    q_strlcpy(r.op.rubble.texture, texture, sizeof(r.op.rubble.texture));
-    r.op.rubble.at     = at;
-    r.op.rubble.normal = normal;
-    r.op.rubble.radius = radius;
-    r.op.rubble.seed   = seed;
+    Record& r   = server.history[lastCut];
+    r.op.rubble = burst;
     r.wire.clear(); // (made again with it, if not sent yet)
     lastCut = none;
 }
@@ -725,6 +719,23 @@ void printSenderStats()
     }
 }
 
+// Dedicated hosts have the same records as a listen server and no client view.
+QVR_DEBUG_CMD void serverNet_f()
+{
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "hash"))
+    {
+        int        pieces{};
+        const auto hash = worldHash(pieces);
+        Con_Printf("geomodnet_hash: side=server pieces=%d boxes=%d hash=%08x records=%d\n",
+                   pieces,
+                   geomod::boxCount(),
+                   hash,
+                   recordedEdits());
+        return;
+    }
+    printSenderStats();
+}
+
 // These operations use the same clipping and promotion code as local blasts.
 // A checksum mismatch is undone before the client requests the server's pieces.
 // A replay's pieces undone: those it made removed, those it removed made again (their ids), the boxes as before.
@@ -840,6 +851,8 @@ void registerSender()
           printSenderStats,
           [] { geomod::joinStaged(); },
           geomod::stagedPreviewRunning});
+    if (isDedicated)
+        Cmd_AddCommand("vr_geomod_net", serverNet_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_replica", replica_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_resend", resend_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_room", room_f);

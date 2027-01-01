@@ -395,60 +395,8 @@ namespace
 
 } // namespace
 
-// The convex brush b cut by the plane (n, d), keeping the part where dot(x, n) <= d: b's faces that still meet that
-// side (their planes unchanged -- a cut only trims a face, never turns it), plus the cut face (n, d) when the plane
-// actually passed through. An empty brush when b lay wholly on the discarded side. `tex` is the cut face's texture.
-brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex)
+static brushes::Face cutFace(const glm::dvec3& n, double d, const char* tex, const glm::dvec3* grain)
 {
-    brushes::Brush out;
-    bool           anyInside = false;    // a kept face meets the inside side
-    bool           anyCut    = false;    // a face straddles the plane: it passed through
-    double         sLo = 0.0, sHi = 0.0; // how far b's corners lie inside (-) and past (+) the plane
-    brushes::forEachPolygon(b,
-                            [&](int face, const glm::dvec3* pts, int cnt)
-    {
-        bool faceIn = false, faceOut = false;
-        for (int i = 0; i < cnt; ++i)
-        {
-            const double s = glm::dot(pts[i], n) - d;
-            sLo            = za::min(sLo, s);
-            sHi            = za::max(sHi, s);
-            if (s <= 1e-6)
-            {
-                faceIn = true;
-            }
-            else
-            {
-                faceOut = true;
-            }
-        }
-        if (!faceIn)
-        {
-            return; // this face lies wholly on the discarded side: it goes
-        }
-        anyInside = true;
-        out.faces.pushBack(b.faces[face]); // the face's plane, texture and alignment are unchanged by the cut
-        if (faceOut)
-        {
-            anyCut = true;
-        }
-    });
-    // A plane that only grazes b (past it, or into it, by under cutSnap) does not cut it: the slab it would take is no
-    // volume, only the rounding of a plane met again (geomodslot2: the drill's carves, the same cylinder from another
-    // point of its axis, its facets 1e-4 off the last one's, cut the hole's wall into slabs that thin and a few
-    // thousand long -- 600 pieces a bore, their spikes past the world drawn black across the wall).
-    if (sHi <= cutSnap)
-    {
-        return b; // all of it inside (or the plane only grazing it)
-    }
-    if (sLo >= -cutSnap)
-    {
-        return {}; // all of it past the plane
-    }
-    if (!anyInside || !anyCut)
-    {
-        return out; // empty, or the plane only touched: no cut face
-    }
     brushes::Face cf;
     cf.normal = n; // outward from the kept part, toward the discarded side
     cf.dist   = d;
@@ -461,60 +409,163 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
         cf.uAxis = glm::abs(n.x) >= glm::abs(n.y) ? glm::dvec3{0, 1, 0} : glm::dvec3{1, 0, 0};
         cf.vAxis = glm::dvec3{0, 0, -1};
     }
-    out.faces.pushBack(cf);
-    return out;
-}
-
-namespace
-{
-
-// The naive cut, the fallback when the sequential one would overflow a brush's planes: each facet's outside taken from
-// the whole chunk (one clip each, so at most one more plane than the chunk had). The pieces overlap -- their union is
-// still chunk \ shape, and the overlap is coplanar with the same texture, so it draws as the chunk would -- but every
-// piece stays within maxFaces.
-za::Vector<brushes::Brush> decomposeNaive(const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
-{
-    za::Vector<brushes::Brush> pieces;
-    glm::dvec3                 lo{-1e9}, hi{1e9};
-    (void)brushes::bounds(chunk, lo, hi);
-    for (const FacetPlane& f : facets)
+    if (grain)
     {
-        brushes::Brush piece = clipKeepInside(chunk, -f.n, -f.d, tex); // keep dot(x, n) >= d
-        if (hasVolumeWithin(piece, lo, hi) && piece.faces.size() <= brushes::maxFaces)
+        const auto along = *grain - n * glm::dot(n, *grain);
+        if (glm::dot(along, along) > 0.1)
         {
-            pieces.pushBack(piece);
+            cf.uAxis = glm::normalize(along);
+            cf.vAxis = glm::cross(cf.uAxis, n);
         }
     }
-    return pieces;
+    return cf;
 }
 
-} // namespace
+// Both halves of a cut need the same face polygons. Classify their corners once, retaining
+// the original face order and each side's own on-plane tolerance.
+brushes::Brush clipKeepInside(const brushes::Brush& b,
+                              const glm::dvec3&     n,
+                              double                d,
+                              const char*           tex,
+                              const glm::dvec3*     grain,
+                              brushes::Brush*       outside)
+{
+    brushes::Brush inside;
+    if (outside)
+        *outside = {};
+    bool   cutIn = false, cutOut = false;
+    double lo = 0.0, hi = 0.0;
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        double least = 1e30, most = -1e30;
+        for (int i = 0; i < cnt; ++i)
+        {
+            const double s = glm::dot(pts[i], n) - d;
+            least          = za::min(least, s);
+            most           = za::max(most, s);
+        }
+        lo = za::min(lo, least);
+        hi = za::max(hi, most);
+        if (least <= 1e-6)
+        {
+            inside.faces.pushBack(b.faces[face]);
+            cutIn |= most > 1e-6;
+        }
+        if (outside && most >= -1e-6)
+        {
+            outside->faces.pushBack(b.faces[face]);
+            cutOut |= least < -1e-6;
+        }
+    });
+    // Grazing within cutSnap leaves the whole brush on the kept side. Without
+    // this a repeated drill stroke can leave long spikes thinner than a texel.
+    if (hi <= cutSnap || lo >= -cutSnap)
+    {
+        if (outside)
+            *outside = lo >= -cutSnap ? b : brushes::Brush{};
+        return hi <= cutSnap ? b : brushes::Brush{};
+    }
+    if (cutIn)
+        inside.faces.pushBack(cutFace(n, d, tex, grain));
+    if (cutOut)
+        outside->faces.pushBack(cutFace(-n, -d, tex, grain));
+    return inside;
+}
 
-// "chunk \ shape" as convex brushes: the sequential, disjoint walk over the shape's facets described above. A chunk the
-// shape contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces. If any piece
-// would carry more than maxFaces planes, the naive cut takes the chunk instead.
-za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
+// Keep even the seventeenth face of a chipped pillar. Halve only the overflowing
+// piece. A long column split across its length can keep all its sides, so prefer
+// a cut that reduces the face count. Bounded even on degenerate source geometry.
+bool fitFaces(brushes::Brush b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
+{
+    if (b.faces.size() <= brushes::maxFaces)
+    {
+        out.pushBack(ZA_MOVE(b));
+        return true;
+    }
+    glm::dvec3 lo{}, hi{};
+    if (depth > 6 || !brushes::bounds(b, lo, hi))
+        return false;
+    auto size = hi - lo;
+    for (int k = 0; k < 3; ++k)
+    {
+        const int axis = size.x >= size.y && size.x >= size.z ? 0 : (size.y >= size.z ? 1 : 2);
+        size[axis]     = -1.;
+        glm::dvec3 n{0.};
+        n[axis]          = 1.;
+        const double   d = (lo[axis] + hi[axis]) * 0.5;
+        brushes::Brush c;
+        auto           a = clipKeepInside(b, n, d, tex, nullptr, &c);
+        if (k < 2 && za::max(a.faces.size(), c.faces.size()) >= b.faces.size())
+            continue;
+        if (!hasVolumeWithin(a, lo, hi) || !hasVolumeWithin(c, lo, hi))
+            continue;
+        return fitFaces(ZA_MOVE(a), tex, out, depth + 1) && fitFaces(ZA_MOVE(c), tex, out, depth + 1);
+    }
+    return false;
+}
+
+// Walk the facets in sequence, then keep the attached corners, splinters or
+// glass shards. If the solid cannot be represented, leave that chunk intact.
+za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
+                                          const za::Vector<FacetPlane>& facets,
+                                          const char*                   tex,
+                                          ShapeKind                     profile)
 {
     za::Vector<brushes::Brush> pieces;
     brushes::Brush             region = chunk;
     glm::dvec3                 lo{-1e9}, hi{1e9};
     (void)brushes::bounds(chunk, lo, hi);
-    for (const FacetPlane& f : facets)
+    const za::SizeT stride = profile == ShapeKind::Courses && facets.size() == 12 ? 3
+                             : profile == ShapeKind::Splinters && facets.size() == 14
+                                 ? 2
+                                 : 0;
+    const auto      count  = facets.size() - 2 * stride;
+
+    // The first and last octagon normals are symmetric about the grain once projected
+    // onto the wall. Recover it from the planes so replay needs no extra texture data.
+    glm::dvec3 grain{};
+    const bool wood = stride == 2 && tex && !q_strcasecmp(tex, geomod::insideNames[1]);
+    if (wood)
     {
-        brushes::Brush outside = clipKeepInside(region, -f.n, -f.d, tex); // the part past this facet: outside the shape
-        if (hasVolumeWithin(outside, lo, hi))
+        const auto project = [&](const glm::dvec3& n)
         {
-            if (outside.faces.size() > brushes::maxFaces)
-            {
-                return decomposeNaive(chunk, facets, tex);
-            }
-            pieces.pushBack(outside);
-        }
-        region = clipKeepInside(region, f.n, f.d, tex); // the part inside this facet goes on
+            const auto v = n - facets[0].n * glm::dot(n, facets[0].n);
+            return v / za::max(1e-10, glm::length(v));
+        };
+        grain = project(facets[2].n) + project(facets[9].n);
+    }
+    const auto clip = [&](const brushes::Brush& b, za::SizeT index, double sign, brushes::Brush* outside = nullptr)
+    {
+        const auto& f = facets[index];
+        return clipKeepInside(b, sign * f.n, sign * f.d, tex, wood ? &grain : nullptr, outside);
+    };
+    const auto keep = [&](brushes::Brush piece)
+    { return !hasVolumeWithin(piece, lo, hi) || fitFaces(ZA_MOVE(piece), tex, pieces); };
+    for (za::SizeT i = 0; i < count; ++i)
+    {
+        brushes::Brush outside;
+        region = clip(region, i, 1.0, &outside);
+        if (!keep(ZA_MOVE(outside)))
+            return {chunk};
+        // A flat-ended tool can split a whole wall on both caps before a side
+        // rejects it. If the intersection is empty, the fragments add back up
+        // to the original brush. Keep its continuous faces and alignment.
+        if (region.faces.empty() && profile == ShapeKind::Taper)
+            return {chunk};
         if (!hasVolume(region))
-        {
-            break;
-        }
+            return pieces;
+    }
+    // Within the remaining core, retain the intersection of each gate's outside
+    // with the outside of its adjoining plane(s). This takes one promotion.
+    for (za::SizeT i = count; i < facets.size(); i += stride)
+    {
+        const auto side = clip(region, i, -1.0);
+        if (!hasVolume(side))
+            continue;
+        for (za::SizeT j = i + 1; j < i + stride; ++j)
+            if (!keep(clip(side, j, -1.0)))
+                return {chunk};
     }
     return pieces;
 }
@@ -551,6 +602,7 @@ void cutGather(const Carve& s, CutWork& w)
 {
     // The chunks to work on, collected first (copies: the solve may run on the pool, the frames going on).
     w.insides = vr_geomod_insides.value != 0.f;
+    w.profile = s.kind;
     w.chunks.clear();
     w.pieces.clear();
     w.built.clear();
@@ -595,7 +647,7 @@ void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild)
             const brushes::Brush& chunk = w.chunks[k];
             // (geomodinsides: the cut faces the wall's inside, by its main texture -- faces[0])
             const char* tex = geomod::insideTexture(chunk.faces.empty() ? w.fallback : chunk.faces[0].texture, w.insides);
-            w.pieces[k] = decomposeChunk(chunk, facets, tex);
+            w.pieces[k] = decomposeChunk(chunk, facets, tex, w.profile);
             for (brushes::Brush& p : w.pieces[k])
             {
                 p.group = chunk.group;
@@ -706,6 +758,12 @@ namespace
             return "capsule";
         case ShapeKind::Cylinder:
             return "cylinder";
+        case ShapeKind::Courses:
+            return "courses";
+        case ShapeKind::Splinters:
+            return "splinters";
+        case ShapeKind::Taper:
+            return "taper";
     }
     return "shape";
 }
@@ -929,9 +987,14 @@ bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt)
 
 void promoteBox(const Carve& s, glm::dvec3& lo, glm::dvec3& hi)
 {
+    shapeBounds(s, lo, hi);
+    snapPromotion(lo, hi);
+}
+
+void snapPromotion(glm::dvec3& lo, glm::dvec3& hi)
+{
     // The region: the shape's bounds and a margin, its sides on 8k+4 (the maps' brushes on 8 and 16: no sliver of a
     // brush is left under a unit between a side and a face).
-    shapeBounds(s, lo, hi);
     for (int i = 0; i < 3; ++i)
     {
         lo[i] = glm::floor((lo[i] - 8.0 - 4.0) / 8.0) * 8.0 + 4.0;

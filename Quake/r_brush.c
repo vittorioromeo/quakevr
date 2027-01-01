@@ -1063,6 +1063,7 @@ void R_BuildBModelVertexBuffer (void) // QVR: Vulkan brush buffers
 // upload to GPU
 	gl_bmodel_vbo_size = varray_bytes;
 	gl_bmodel_vbo = qvk_buffer_create ("brushverts", varray_bytes, varray);
+	VR_EnvmapWorldChanged (); // QVR: growing the reserve preserves the map vertices
 	VR_HeapFree (varray); // QVR: the engine's counted heap
 }
 

@@ -144,6 +144,37 @@ void runCarveProbe(testkit::Tally& t, qmodel_s* world, const TestWall& w, CarveB
             "the second blast made only its own cells again");
     t.check(carved.stats().lastRegions <= 2, name, "the second blast made at most two of the base's regions again");
     check("after the second", true);
+    // Hold the listener still. An edit should avoid waiting the stationary interval,
+    // while still obeying the rate limit when many edits finish in quick succession.
+    const auto  listener = coordinates(lis, -w.normal, w.side / 160.f, glm::vec3{0.f, 0.f, 1.f}, upm);
+    SimSettings room;
+    room.reverb          = true;
+    room.rays            = 512;
+    room.bounces         = 4;
+    room.reverbStill     = 1.f;
+    room.reverbInterval  = 0.25;
+    room.reverbStillTime = 2.0;
+    const auto runs      = [&](double now)
+    {
+        sim.update(listener, nullptr, 0, room, now);
+        (void)occlusion(sim, lis, src, upm); // waits for the scheduled simulation
+        return sim.runs().reflections;
+    };
+    const int initial = runs(1.0);
+    // The thin strip between the two holes is already in detached cells. Check actual
+    // rebuilt triangles as well as the reported dirty regions, including the worker.
+    const int apart = carved.stats().detached;
+    t.check(blast(second + w.side * (38.f / 160.f), 16.0), name, "chipped the strip between the holes");
+    t.check(update("another hit in those cells"), name, "the touched cells rebuilt");
+    const Simulation::PartStats parts = sim.partStats();
+    t.check(carved.stats().detached == apart && carved.stats().lastRegions == 0 && parts.builtTris > 0 &&
+                parts.builtTris < parts.triangles,
+            name,
+            "a repeat hit reused the base acoustic mesh");
+    check("after the chip", true);
+    t.check(runs(1.1) == initial, name, "the new hole respected the reverb rate limit");
+    t.check(runs(1.3) == initial + 1, name, "the room changed before the standing-still timeout");
+    t.check(runs(1.6) == initial + 1, name, "the unchanged room uses the longer interval again");
     const Cost after = simCost(sim, lis, upm);
     Con_Printf(
         "geomodaudio: the simulations' cost (medians of 5): direct %.2f ms with the map's mesh (%d triangles), %.2f ms in parts; "

@@ -1257,7 +1257,7 @@ Quake/vr/vr_brainjiggle.cpp|peak 1
 Quake/vr/vr_brush_action.cpp|@qcvm 1
 Quake/vr/vr_brush_action.cpp|@sv 1
 Quake/vr/vr_brush_view.cpp|@cl 8
-Quake/vr/vr_brush_view.cpp|@cl_entities 3
+Quake/vr/vr_brush_view.cpp|@cl_entities 2
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushes.cpp|@qcvm 3
 Quake/vr/vr_brushes.cpp|@sv 32
@@ -1730,16 +1730,7 @@ Quake/vr/vr_emissive.cpp|torches 1
 Quake/vr/vr_envmap.cpp|@cl 5
 Quake/vr/vr_envmap.cpp|@cl_entities 1
 Quake/vr/vr_envmap.cpp|active 1
-Quake/vr/vr_envmap.cpp|builtGeneration 1
-Quake/vr/vr_envmap.cpp|builtVbo 1
-Quake/vr/vr_envmap.cpp|builtVboSize 1
-Quake/vr/vr_envmap.cpp|builtWorld 1
-Quake/vr/vr_envmap.cpp|colorBuffer 1
 Quake/vr/vr_envmap.cpp|cubes 1
-Quake/vr/vr_envmap.cpp|indexBuffer 1
-Quake/vr/vr_envmap.cpp|levelLiquids 1
-Quake/vr/vr_envmap.cpp|numIndices 1
-Quake/vr/vr_envmap.cpp|texRanges 1
 Quake/vr/vr_explosiondebris.cpp|@currentCtx 5
 Quake/vr/vr_explosiondebris.cpp|@r_refdef 5
 Quake/vr/vr_explosiondebris_server.cpp|@SV_Move 2

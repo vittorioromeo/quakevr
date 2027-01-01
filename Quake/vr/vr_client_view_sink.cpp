@@ -315,16 +315,10 @@ void bore(const glm::vec3& centre, const glm::vec3& normal, float radius, const 
         h->carveviewBore(centre, normal, radius, texture, seed);
 }
 
-void rubbleFx(za::Vector<IslandBit>& bits,
-              const glm::dvec3&      centre,
-              const glm::dvec3&      normal,
-              double                 radius,
-              za::U32                seed,
-              const char*            texture,
-              double                 standOff)
+void rubbleFx(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->carveviewRubbleFx)
-        h->carveviewRubbleFx(bits, centre, normal, radius, seed, texture, standOff);
+        h->carveviewRubbleFx(bits, centre, burst);
 }
 } // namespace carveview
 

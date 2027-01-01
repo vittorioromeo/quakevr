@@ -53,6 +53,7 @@
 #include "vr_carveperf.hpp"
 #include "vr_ladders.hpp"
 #include "vr_geomodprotect_test.hpp"
+#include "vr_geomodx_test.hpp"
 #include "vr_carveislands_test.hpp"
 #include "vr_voicerelay.hpp"
 #include "vr_closequarters.hpp"
@@ -176,6 +177,7 @@ extern "C" void VR_ServerInit()
         flatkick::restaggerTestInit(); // vr_flat_restagger_test (Debug > Tests; stagger2)
     }
 #ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_breach_test", geomodx::breachTest);
     Cmd_AddCommand("vr_contact_test", playerhit::contactTest_f);
     Cmd_AddCommand("vr_outside_test", outside::test_f);
     #ifndef QVR_DEDICATED

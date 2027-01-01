@@ -323,6 +323,9 @@ static hull_walk_t SV_HullWalk (hull_t *hull, int num, float p1f, float p2f, vec
 	while (SV_HullPointContents (hull, hull->firstclipnode, mid)
 	== CONTENTS_SOLID)
 	{ // shouldn't really happen, but does occasionally
+		// QVR: a non-finite fraction can never back up past zero. Don't loop forever on a bad physics trace.
+		if (IS_NAN (frac))
+			return HULL_HIT;
 		frac -= 0.1;
 		if (frac < 0)
 		{

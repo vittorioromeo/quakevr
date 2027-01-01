@@ -56,22 +56,6 @@ namespace qvr::geomodnet
 using namespace wire;
 namespace
 {
-// Every world piece's, in id order (vr_geomod_net hash: the server's and a replica's compared).
-[[nodiscard]] za::U32 worldHash(int& pieces)
-{
-    Hash h;
-    pieces = 0;
-    brushes::forEach([&](const brushes::Brush& b)
-    {
-        if (geomod::isWorldPiece(b.group))
-        {
-            h.brush(b);
-            ++pieces;
-        }
-    });
-    return h.h;
-}
-
 // ---------------------------------------------------------------------------------------------------------------------
 // xplatmath: where two machines' pieces part. A replay that was not the server's says where its pieces first differ
 // from the server's (when those come: the field, both values and their bits); vr_geomod_net dump writes every brush's
@@ -395,12 +379,12 @@ void readEdit(Op& op)
     }
 }
 
-void readRubble(Rubble& r)
+void readRubble(Op& op)
 {
-    const int on = MSG_ReadByte();
-    r.on         = on != 0;
-    r.drill      = on == 2;
-    if (r.on)
+    Rubble& r = op.rubble;
+    r.effect  = static_cast<carveview::Effect>(MSG_ReadByte());
+    r.tip     = glm::vec3{op.shape.b};
+    if (r.effect != carveview::Effect::None)
     {
         q_strlcpy(r.texture, MSG_ReadString(), sizeof(r.texture));
         r.at.x     = readF32();
@@ -421,10 +405,10 @@ struct Replica
 {
     za::U32                    expect{0}; // the next record's number
     bool                       waiting{false};
-    bool                       waitDrill{false}; // play this live bore's break when its replacement pieces arrive
-    za::U32                    waitSeq{0};       // the record whose pieces it asked for
-    za::Vector<Op>             held;             // records come while it waits (made after the answer)
-    Op                         incoming;         // pieces as they are, coming (Begin .. End)
+    bool                       waitEffect{false}; // play this live break once its replacement pieces arrive
+    za::U32                    waitSeq{0};        // the record whose pieces it asked for
+    za::Vector<Op>             held;              // records come while it waits (made after the answer)
+    Op                         incoming;          // pieces as they are, coming (Begin .. End)
     bool                       receiving{false};
     int                        replayed{0}, mismatches{0}, answers{0}, loaded{0};
     bool                       forceMismatch{false};
@@ -453,16 +437,12 @@ mem::Reset clientStateReset{"geomod net replica", mem::ResetEvent::ClientWorld, 
 
 void throwRubble(const Rubble& r)
 {
-    if (r.on && r.drill)
+    if (r.effect == carveview::Effect::Drill)
     {
         drillfx::carved(r.at, r.normal, r.radius, r.texture, r.seed); // (its own settings: vr_drill_fx)
         return;
     }
-    if (!r.on || vr_geomod_rubble.value == 0.f)
-    {
-        return;
-    }
-    rubble::spawn(r.texture, r.at, r.normal, r.radius, rubble::countFor(r.texture, r.radius), r.seed);
+    rubble::burst(r);
 }
 
 void tell(const char* command)
@@ -494,9 +474,9 @@ bool applyAsIs(const Op& op)
                    before);
         Con_Printf("This map is carved more than there is room for here (%d brushes: vr_brush_budget_mb): new holes are not shown.\n",
                    brushes::capacity());
-        replica.full      = true;
-        replica.waiting   = false;
-        replica.waitDrill = false;
+        replica.full       = true;
+        replica.waiting    = false;
+        replica.waitEffect = false;
         replica.held.clear();
         tell("vr_geomod_room 0");
         return false;
@@ -523,7 +503,7 @@ void replay(const Op& op)
 {
     const za::Vector<glm::dvec3> before = geomod::boxList();
     brushes::Journal             j;
-    const bool                   ok  = runtime().edit(op, replica.live, j);
+    const bool                   ok  = runtime().edit(op, op.live, j);
     za::U32                      sum = checksum(j.made, j.removed);
     if (replica.forceMismatch)
     {
@@ -532,7 +512,7 @@ void replay(const Op& op)
     }
     ++replica.replayed;
     const bool match = ok && sum == op.sum;
-    if (replica.live && (!op.rubble.drill || match))
+    if (op.live && match)
     {
         throwRubble(op.rubble);
     }
@@ -552,9 +532,9 @@ void replay(const Op& op)
     replica.mismatched    = j.made;
     replica.mismatchedSeq = op.seq;
     runtime().undo(j, before);
-    replica.waiting   = true;
-    replica.waitDrill = replica.live && op.rubble.on && op.rubble.drill;
-    replica.waitSeq   = op.seq;
+    replica.waiting    = true;
+    replica.waitEffect = op.live && op.rubble.effect != carveview::Effect::None;
+    replica.waitSeq    = op.seq;
     ask(op.seq);
 }
 
@@ -568,9 +548,9 @@ void process(Op&& op)
     {
         Con_Printf("geomodnet: record %u never came (%u did): its pieces asked for\n", replica.expect, op.seq);
         ++replica.lost;
-        replica.waiting   = true;
-        replica.waitDrill = false;
-        replica.waitSeq   = replica.expect;
+        replica.waiting    = true;
+        replica.waitEffect = false;
+        replica.waitSeq    = replica.expect;
         replica.held.pushBack(static_cast<Op&&>(op));
         ask(replica.waitSeq);
         return;
@@ -597,10 +577,10 @@ void handle(Op&& op)
             return;
         }
         replica.expect = op.seq + 1;
-        if (replica.waitDrill)
+        if (replica.waitEffect)
         {
             throwRubble(op.rubble);
-            replica.waitDrill = false;
+            replica.waitEffect = false;
         }
         ++replica.answers;
         replica.waiting     = false;
@@ -622,13 +602,10 @@ void handle(Op&& op)
         replica.forceLose = false; // (vr_geomod_net lose: the test's lost record)
         return;
     }
+    // A gap or a repair can delay historic edits past the live marker.
+    op.live = replica.live;
     if (replica.waiting)
     {
-        // History queued behind a mismatch may only be processed after the live marker.
-        if (!replica.live)
-        {
-            op.rubble.on = false;
-        }
         replica.held.pushBack(static_cast<Op&&>(op));
         return;
     }
@@ -759,7 +736,7 @@ void parse()
                 op.ids.pushBack(MSG_ReadShort());
             }
             op.sum = static_cast<za::U32>(MSG_ReadLong());
-            readRubble(op.rubble);
+            readRubble(op);
             if (!msg_badread && isReplica())
             {
                 handle(static_cast<Op&&>(op));
@@ -779,7 +756,7 @@ void parse()
             }
             (void)MSG_ReadShort(); // piece count on the wire (End closes the record)
             op.sum = static_cast<za::U32>(MSG_ReadLong());
-            readRubble(op.rubble);
+            readRubble(op);
             replica.incoming  = static_cast<Op&&>(op);
             replica.receiving = true;
             break;

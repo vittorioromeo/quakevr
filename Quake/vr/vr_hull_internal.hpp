@@ -194,9 +194,14 @@ za::SizeT      keepLimit();
 float          hitWidthSetting();
 void           collidingSubs(za::Vector<za::SizeT>& subs);
 float          classWidth(int klass, float size, float quake);
-int         buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch = nullptr, bool report = true);
-const Tree& treeFor(const Brushes& b, za::SizeT sub, const glm::vec3& ext, const char* target = nullptr);
-trace_t     treeTrace(const Tree& t, int head, const glm::vec3& start, const glm::vec3& end);
+int            buildTree(Tree&                   t,
+                         const Brushes&          b,
+                         za::SizeT               sub,
+                         const glm::dvec3*       watch  = nullptr,
+                         bool                    report = true,
+                         const za::Atomic<bool>* stop   = nullptr);
+const Tree&    treeFor(const Brushes& b, za::SizeT sub, const glm::vec3& ext, const char* target = nullptr);
+trace_t        treeTrace(const Tree& t, int head, const glm::vec3& start, const glm::vec3& end);
 // A box (mins..maxs about the point) through a model (sub; hull0 its hull 0) as the box's tree answers, without the tree.
 [[nodiscard]] trace_t sweepModel(
     const Brushes&   b,

@@ -1,0 +1,14 @@
+title Rig Studio: the Enforcer's horizontal axe swing at half speed
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_scenario_hint_time 2
+cmd vr_rigstudio monster_vr_enforcer 2
+cmd vr_rigstudio_view bones off
+cmd vr_rigstudio_posekey kind 1 class 24 pose 16 swing 1
+cmd vr_rigstudio_strike loop 1 speed 0.5
+# Let the stage pick its spot before orbiting the subject.
+cmd wait
+cmd wait
+cmd vr_rigstudio_view camera 74 -45 9

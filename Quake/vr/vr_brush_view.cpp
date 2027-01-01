@@ -1,6 +1,9 @@
 #include "vr_api_fs.h"
 #include "vr_brush_view.hpp"
-#include "vr_brushes_internal.hpp"
+#include "vr_brush_query_internal.hpp"
+#include "vr_worldcells.hpp"
+#include "vr_entlists.hpp"
+#include "Zancle/Container/Bitset.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_runtime.h"
 #include "vr_api_render.h"
@@ -35,25 +38,52 @@ namespace qvr::brushes
 using detail::Built;
 namespace
 {
-template <class Fn>
-void forEachDrawn(Fn&& f)
+// The registry can hold thousands of pieces after a fight. Only the cells
+// touched by this mark or ray can contribute a static face. Standalone brush
+// entities may still be interpolating to their new position after an edit.
+void forEachDrawn(const glm::vec3&                                                           lo,
+                  const glm::vec3&                                                           hi,
+                  za::FunctionRef<void(const Built&, int, const qmodel_t*, const entity_t&)> f)
 {
-    brushModels([&](const Built& b, int id, int num, const qmodel_t* drawn, const qmodel_t* piece)
+    if (detail::liveBrushes.entries.empty())
+        return;
+    // IDs are one-based and bounded by the slot budget. Visiting set bits keeps
+    // registry order for clipping limits and equal-distance hits, without a sort.
+    za::Bitset<QVR_BRUSH_MAX_SLOTS + 1> ids;
+    const auto                          include = [&](int id)
     {
-        if (num >= cl.num_entities)
+        if (id > 0 && id <= QVR_BRUSH_MAX_SLOTS)
+            ids.set(static_cast<za::SizeT>(id));
+    };
+    cells::forEachIn(cells::brushIndex(), lo, hi, include);
+    const entity_t* const entities = cl_entities;
+    for (const int num : entlists::here(ENTLIST_BRUSH))
+        if (const auto* m = entities[num].model; m && m->brush_kind == MOD_BRUSH_RUNTIME)
+            include(m->brush_id);
+    ids.forEachSet([&](za::SizeT bit)
+    {
+        const int   id = static_cast<int>(bit);
+        const auto* e  = detail::entryOf(id);
+        if (!e || !e->built || e->built->surfaces.empty())
             return;
-        const auto& ent = cl_entities[num];
-        if (ent.model == drawn)
-            f(b, id, piece, ent);
+        const auto* g = detail::groupAt(e->group);
+        if (g && e->hidden)
+            return;
+        const int   num   = g ? g->edict : e->edict;
+        const auto* model = g ? g->model : e->model;
+        if (model && num > 0 && num < cl.num_entities && entities[num].model == model)
+            f(*e->built, id, e->model, entities[num]);
     });
 }
 } // namespace
-void facesIn(const glm::vec3&                                                                          lo,
-             const glm::vec3&                                                                          hi,
-             za::FunctionRef<void(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int id)> f)
+void facesIn(const glm::vec3&                                                                       lo,
+             const glm::vec3&                                                                       hi,
+             za::FunctionRef<void(za::Span<const glm::vec3> poly, const glm::vec3& normal, int id)> f)
 {
-    za::Vector<glm::vec3> poly;
-    forEachDrawn([&](const Built& b, int id, const qmodel_t*, const entity_t& ent)
+    za::SmallVector<glm::vec3, maxFaces> poly;
+    forEachDrawn(lo,
+                 hi,
+                 [&](const Built& b, int id, const qmodel_t*, const entity_t& ent)
     {
         const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
 
@@ -83,7 +113,7 @@ void facesIn(const glm::vec3&                                                   
             {
                 n = -n;
             }
-            f(poly, n, id);
+            f({poly.data(), poly.size()}, n, id);
         }
     });
 }
@@ -100,7 +130,9 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
     fraction        = 1.f;
     glm::vec3 curLo = glm::min(start, end);
     glm::vec3 curHi = glm::max(start, end);
-    forEachDrawn([&](const Built& b, int, const qmodel_t* model, const entity_t& ent)
+    forEachDrawn(curLo,
+                 curHi,
+                 [&](const Built& b, int, const qmodel_t* model, const entity_t& ent)
     {
         const glm::vec3 origin{ent.origin[0], ent.origin[1], ent.origin[2]};
         if (glm::any(glm::lessThan(origin + b.maxs, curLo)) || glm::any(glm::greaterThan(origin + b.mins, curHi)))

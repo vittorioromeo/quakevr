@@ -98,7 +98,7 @@ game::Ent VR_LaunchRocket (game::Ent, glm::vec3, glm::vec3);
 game::Ent VR_FireRocketMissile (float);
 game::Ent W_FireRocket (float);
 float VR_LightningHit (game::Ent, game::Ent, float, glm::vec3);
-void LightningDamage (glm::vec3, glm::vec3, game::Ent, float);
+void LightningDamage (glm::vec3, glm::vec3, game::Ent, float, float priorTravel = 0.f);
 glm::vec3 VR_LGWater_Zap (glm::vec3, glm::vec3);
 void VR_Lightning_Burn (game::Ent self, glm::vec3, glm::vec3);
 void VR_LGWater_ZapBelow (glm::vec3);

@@ -1,0 +1,13 @@
+title Reel in a fallen grunt or a floating Quad
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_ragdoll 1
+cvar vr_grapple_rope 1
+cvar vr_grapple_trigger_release 0
+cvar vr_knockdown_chance 100
+cvar vr_agrunt_repl 0
+give "Grappling Gun" main
+spawn "Grunt" 188 0
+spawn "Quad Damage" 228 115

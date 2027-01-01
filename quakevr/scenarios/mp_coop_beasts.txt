@@ -1,14 +1,23 @@
-# mp_coop_beasts: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The beasts' armour on a remote
-# client (ROUND26.md, "beastmp"): a coop game you host in the test hall, an ogre and a scrag in full yellow armour ahead
-# (vr_agarmor_test 25 makes you notarget); join from a second game to see them as a remote client.
-title Coop host with an armoured ogre and scrag: join from a second game and compare their armour
+title Co-op host: compare the ogre and scrag armour with a second player
 mp coop
 map vrtesthall
 start 0 -288 25 90
 god
+notarget
+cvar vr_agogre 0
+cvar vr_agarmor_beasts 1
+cvar vr_agarmor_skill0 1
+cvar vr_agarmor_skill0_pieces 10
+cvar vr_agarmor_skill1 1
+cvar vr_agarmor_skill1_pieces 10
+cvar vr_agarmor_skill2 1
+cvar vr_agarmor_skill2_pieces 10
+cvar vr_agarmor_skill3 1
+cvar vr_agarmor_skill3_pieces 10
 give "Shotgun" main
-cmd vr_agarmor_test 25
+spawn "Ogre" 170 40
+spawn "Scrag" 150 -40 24
 spawn "Shotgun" 60 40
 spawn "Shells" 60 60
 cvar vr_scenario_hint_time 30
-hint Host on the PC: Multiplayer > New Game first, then Test; the Quest joins after. Shoot a plate off the ogre: both of you see it fall.
+hint Host this test on PC and join from the Quest. Shoot a plate off the ogre on the left. Both players should see it fall.

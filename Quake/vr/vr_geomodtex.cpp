@@ -98,7 +98,7 @@ constexpr const char* fileHead =
     "// quakevr/data/geomod_textures.txt -- each texture's destruction marks (texmarksmat; Quake/vr/vr_geomodtex.hpp).\n"
     "// Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and\n"
     "// vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:\n"
-    "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
+    "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt|glass>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
     "//             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>] [lightstrength <x>]\n"
     "// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);\n"
     "// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);\n"
@@ -571,7 +571,7 @@ void tex_f()
     if (Cmd_Argc() < 2)
     {
         Con_Printf(
-            "vr_geomod_tex <texture> [material <unknown|metal|stone|brick|rock|wood|dirt|auto>] [size x] [resist x] "
+            "vr_geomod_tex <texture> [material <unknown|metal|stone|brick|rock|wood|dirt|glass|auto>] [size x] [resist x] "
             "[debris x] [weight x]\n");
         return;
     }

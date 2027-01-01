@@ -208,6 +208,12 @@ void AD_NailPierce (Ent xBody)
 	Ent (n).set (&qfields::angles, E (nail)->angles);
 	Ent (n).set (&qfields::nextthink, E (nail)->nextthink);
 	Ent (n).set (&qfields::vr_ad_pierced, E (nail)->vr_ad_pierced + 1.0f);
+	// Piercing a body must not restore a spent nail's damage or let Quad bore a second wall.
+	if (E (nail)->dmg > 0.0f && QCPP_SEQ (E (nail)->classname, QS ("spike")))
+	{
+		Ent (n).set (&qfields::dmg, E (nail)->dmg);
+		qc::VR_DamageCredit_Inherit (Ent (n), Ent (nail));
+	}
 	if (qbi::random () < 0.200000003f)
 	{
 		qc::SpawnMeatSpray (game::self (), E (nail)->origin, dir * 100.0f);

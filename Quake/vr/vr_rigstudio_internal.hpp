@@ -223,7 +223,8 @@ struct Studio
     const qmodel_t*      model{nullptr};
     const ragdoll::Rig*  rig{nullptr};
     int                  numBones{0};
-    rigdata::ModelData   doc; // the working copy (published to the game on each edit)
+    int                  rebindBones{0}; // an open document waiting for the same skeleton after a model cache reset
+    rigdata::ModelData   doc;            // the working copy (published to the game on each edit)
     bool                 dirtyRig{false};
     za::Vector<za::U8>   dirtySeq; // per sequence
     za::Vector<Snapshot> undo, redo;

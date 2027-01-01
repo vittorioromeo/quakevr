@@ -4023,7 +4023,19 @@ namespace
     }
     if (!hit)
     {
-        return c;
+        // A sloping facet can open only the corner of a cell. Its nearest flooded centre
+        // is then diagonal, with all six face neighbours still solid. Try just that corner
+        // and require open space between them, never borrowing across a surviving wall.
+        const glm::ivec3 d  = ci + glm::ivec3{glm::sign(q - middleOf(ci))};
+        const auto       it = state.cells.find(keyOf(d.x, d.y, d.z));
+        if (it == state.cells.end() || it->second.lid || it->second.air || !state.world ||
+            compiledAt(state.world, q) != CONTENTS_SOLID)
+            return c;
+        trace_t path{};
+        if (!hull::carvedTrace(glm::vec3{q}, {}, {}, glm::vec3{middleOf(d)}, false, path) || path.startsolid ||
+            path.allsolid || path.fraction < 1.f)
+            return c;
+        hit = &it->second;
     }
     const double h = settled ? state.sources[hit->source].level : riseHeight(state.rises[hit->rise], realtime);
     if (q.z >= h)

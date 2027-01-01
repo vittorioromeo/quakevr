@@ -46,6 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_phys.h"
+#include "vr/vr_brush_clip.h"
 #include "cvar_type.h"
 // QVR END
 
@@ -970,7 +971,9 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 			continue;
 		// QVR END
 		if (trace.allsolid || trace.startsolid ||
-		trace.fraction < clip->trace.fraction)
+		trace.fraction < clip->trace.fraction ||
+		(clip->bodymove && VR_PreferBrushPlane (&trace, &clip->trace) && // QVR: same slope as prediction
+			VR_HullIsGroup (touch) && VR_HullIsGroup (clip->trace.ent)))
 		{
 			trace.ent = touch;
 		 	if (clip->trace.startsolid)

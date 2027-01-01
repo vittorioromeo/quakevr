@@ -173,7 +173,8 @@ for mode in ${@:-vr flat save aim wall arms pvp hold through flatpit}; do
 		# drillburn s1 (-flatscreenmode, splitscreen co-op, e1m1): a second seat joins; stood on the bit, the drill's
 		# and then the chainsaw's cut of him against a gun's shot and a sword's blow in every mode (co-op, teamplay
 		# 1 and 2, deathmatch, teams); the drill binds no player, the holder is never cut; the chainsaw's cut kills him.
-		S="${DRILL_PRE:-}deathmatch 0;coop 1;maxplayers 4;map e1m1;wait15;$GIVE;$T held;seat_fill 2;wait150;$T pvp"
+		# Allow co-op hits here so teamplay, including its no-damage case, controls the comparison.
+		S="${DRILL_PRE:-}vr_mp_friendly_fire 1;deathmatch 0;coop 1;maxplayers 4;map e1m1;wait15;$GIVE;$T held;seat_fill 2;wait150;$T pvp"
 		S="$S;vr_test_give_flags 0;impulse 149;wait15;impulse 230;wait20;$T pvp kill;wait30;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode -noudp" -Clean -Script "$S" -QuitOn "drill: done" \
 			-Filter "$FLT|teammate|killed by" -Timeout 300 >"$LOG" 2>&1

@@ -3030,12 +3030,6 @@ void VR_AGTest_Frame ()
 		qc::VR_AGBY_StripFrame ();
 		return;
 	}
-	// (... thrusting on a loop: thrusttune)
-	if ((t == 243.0f) || (t == 244.0f))
-	{
-		qc::VR_AGBY_LoopFrame (float (t == 244.0f));
-		return;
-	}
 	// else if(t == 246) { VR_AGRR_Frame(); } // (a downed shotgun and nailgun grunt fire at their standing rate x vr_agrunt_ragfire_rate: vr_armedgrunt_ragrate_test.cpp)
 	if (t == 246.0f)
 	{
@@ -3231,12 +3225,6 @@ void VR_AGTest_Frame ()
 	if (t == 247.0f)
 	{
 		qc::VR_BulletOrigin_Frame ();
-		return;
-	}
-	// (... its loop stopped)
-	if (t == 245.0f)
-	{
-		qc::VR_AGBY_LoopStop ();
 		return;
 	}
 	// (a worn pack's LOD as its wearer leaves his PVS: vr_armedgrunt_lod_test.qc)

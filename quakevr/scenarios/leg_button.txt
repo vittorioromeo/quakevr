@@ -7,4 +7,3 @@ god
 notarget
 cmd vr_button_spawn wall 27 12
 cmd vr_button_spawn floor 24 -12 14
-hint Leg trackers on and aligned (Options > Body): touch the wall button slowly with your left boot, then tread on the floor button with your right one. Then kick the wall button. Without trackers the kick key does it.

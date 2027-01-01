@@ -95,13 +95,7 @@ namespace carveview
 void replicaBrushesImpl(See see);
 void throwIslandsImpl(za::Vector<IslandBit>& bits, const glm::dvec3& from, za::U32 seed);
 void boreImpl(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed);
-void rubbleFxImpl(za::Vector<IslandBit>& bits,
-                  const glm::dvec3&      centre,
-                  const glm::dvec3&      normal,
-                  double                 radius,
-                  za::U32                seed,
-                  const char*            texture,
-                  double                 standOff);
+void rubbleFxImpl(za::Vector<IslandBit>& bits, const glm::dvec3& centre, const Burst& burst);
 } // namespace carveview
 namespace carvesupport
 {

@@ -1703,8 +1703,8 @@ static void TexMgr_LoadLightmap (gltexture_t *glt, byte *data)
 /*
 ================
 TexMgr_GrowLightmap -- QVR (brushgrow): a lightmap texture (SRC_LIGHTMAP) made `height` rows tall, its width kept:
-the rows it had copied on the GPU into a new image, only the new rows uploaded, from `data` (the new size's texels, its
-copy from now on: reloads read it). false: not done (not a lightmap, not taller): the caller makes it again whole.
+the rows it had copied on the GPU into a cleared image. The new rows are unused runtime slots. `data` is the CPU
+copy for reloads. false: not done (not a lightmap, not taller): the caller makes it again whole.
 The copy runs after this frame's uploads: what else is to be written into the old rows goes in before this call.
 ================
 */
@@ -1723,8 +1723,9 @@ qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
 	glt->source_height = height;
 	glt->source_offset = (src_offset_t) data;
 	TexMgr_UploadBegin (glt, QVK_RGBA8);
+	// Clear in the upload stream before the copy. Never stage megabytes of unused slots.
+	qvk_image_clear (glt->image, (const float[4]) {0, 0, 0, 0});
 	qvk_copy (qvk_stream_cmd (QVK_BEFORE), glt->image, 0, 0, 0, 0, old, 0, 0, (qvk_rect) {0, 0, glt->width, oldh});
-	qvk_image_write (glt->image, 0, 0, (qvk_rect) {0, oldh, glt->width, height - oldh}, data + (size_t) oldh * glt->width * 4, glt->width * 4);
 	qvk_image_destroy (&old);
 	TexMgr_SetFilterModes (glt);
 	return true;

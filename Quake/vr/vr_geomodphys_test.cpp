@@ -46,6 +46,7 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include <box3d/collision.h>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -581,6 +582,21 @@ QVR_DEBUG_CMD void test_f()
     const glm::dvec3 up{0.0, 0.0, 1.0};
     if (!strcmp(phase, "floor"))
     {
+        // A 200-rocket run on vrstart rounded one corner into its neighbour in a fragment's local frame.
+        // The collapsed face must be ignored, and the same sphere must still hit an intact floor.
+        b3LocalManifoldPoint point{};
+        b3LocalManifold      contact{};
+        contact.points = &point;
+        const b3Sphere chip{{0.f, 0.f, 0.04f}, 0.05f};
+        b3Vec3         floor[] = {{-1.f, -1.f, 0.f}, {-1.f, -1.f, 0.f}, {0.f, 1.f, 0.f}};
+        b3CollideTriangleAndSphere(&contact, 1, floor, &chip);
+        t.check(!contact.pointCount, name, "a collapsed edge cannot give a fragment an invalid impulse");
+        floor[1].x = 1.f;
+        b3CollideTriangleAndSphere(&contact, 1, floor, &chip);
+        t.check(contact.pointCount == 1 && contact.normal.z > 0.99f && glm::abs(point.separation + 0.01f) < 1e-5f,
+                name,
+                "the neighbouring floor supports the fragment");
+
         const bool found = clearFloor(player, false, st.floorAt);
         if (t.check(found, name, "a clear floor near the start"))
         {

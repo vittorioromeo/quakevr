@@ -822,13 +822,15 @@ void restoreSettings()
 // measuring tag...; not its `cvar` lines, put back above): each non-archived vr_ setting that differs from the scene's
 // start, printed (SCNLEAK: runall counts it failed) and put back, so the next scene starts clean (his note of
 // 2026-11-23 23:03:39). The archived ones are his settings (a change made in the menus during a test stays).
-// Not toggles: the game's own state (the run's seed, the blood tallies), the menus' shown presets (a run set-up's new game
-// sets Handedness and Gore, kept as his) and the studios' panels' mirrors of their
+// Not toggles: the game's own state (run seed, current map's weather seed, blood tallies),
+// the menus' shown presets (a run set-up's new game sets Handedness and Gore, kept as his)
+// and the studios' panels' mirrors of their
 // subject (a grip's fields: setting one back would write it into his grips); the view's readouts for the tests
 // (vr_test_handblood / vr_test_attachblood, vr_wounds.cpp: set every frame, -1 with no weapon drawn in the main hand;
 // testdebt3: 31 of a shard's 49 scenes "leaked" it).
 constexpr const char* leakNotToggles[] =
     {"vr_run_seed",
+     "vr_weather_seed",
      "vr_blood_tally",
      "vr_handedness",
      "vr_gore_preset",
@@ -1576,7 +1578,9 @@ void where()
 
 static bool launch(const char* id, const char* hint)
 {
-    Scenario s;
+    // Reading the next test can already switch campaigns and end the current one.
+    const bool replacing = state.status.phase == Active;
+    Scenario   s;
     state.startNotInstalled = false;
     if (!read(id, s))
     {
@@ -1654,8 +1658,11 @@ static bool launch(const char* id, const char* hint)
         }
         Cbuf_InsertText(va("map %s\n", Cmd_Quote(state.run.map.cStr()))); // (next: before the rest of a script)
     }
-    // The editor holds simulation time even across map changes. Close it
-    // before the next automated map starts, leaving interactive runs alone.
+    // Rig Studio stages its subject again on an ordinary map change. A new
+    // checklist test should start without the previous test's actor and camera.
+    if (replacing && Cmd_Exists("vr_rigstudio_close"))
+        Cbuf_InsertText("vr_rigstudio_close\n");
+    // The wave editor holds simulation time even across map changes.
     if (state.runAll && state.runAllCount > 1)
         Cbuf_InsertText("vr_waveeditor_close\n");
     if (!state.runAll)

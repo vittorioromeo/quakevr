@@ -76,6 +76,7 @@ Material materialOfTexture(const char* texture)
         case blastcarve::Material::Wood:
             return Material::Wood;
         case blastcarve::Material::Metal:
+        case blastcarve::Material::Glass:
             return Material::Metal;
         case blastcarve::Material::Brick:
             return Material::Brick;

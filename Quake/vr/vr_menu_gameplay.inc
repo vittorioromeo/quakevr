@@ -30,6 +30,13 @@
 
 [[nodiscard]] za::Vector<Item> pageGameplay()
 {
+    const char* off      = geomodOffWhy();
+    const char* impacts  = off ? off : !vr_geomod_impacts.value ? "Turn on Weapon Damage to Walls first." : nullptr;
+    const char* rubble   = off ? off : !vr_geomod_rubble.value ? "Turn on Crater Rubble first." : nullptr;
+    const char* material = off                          ? off
+                           : !vr_blastmat.value         ? "Turn on Materials Matter in Materials first."
+                           : !vr_geomod_roughness.value ? "Raise Crater Roughness first."
+                                                        : nullptr;
     return {
         header("Monsters"),
         row(opt::vr_enemy_liquid_damage),
@@ -49,9 +56,15 @@
         row(opt::vr_geomod),
         row(opt::vr_geomod_explosions).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_explosion_scale).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_impacts).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_penetration).unavailableBecause(impacts),
+        row(opt::vr_geomod_fractures).unavailableBecause(material),
         row(opt::vr_geomod_roughness).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_loose).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
-        row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_rubble_keep).unavailableBecause(rubble),
+        row(opt::vr_geomod_aftermath).unavailableBecause(rubble),
+        row(opt::vr_geomod_rubble_amount).unavailableBecause(rubble),
         row(opt::vr_geomod_insides).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_door_weight).unavailableBecause(geomodDoorsOffWhy()),
@@ -107,6 +120,7 @@
         row(opt::vr_blastmat_rock).unavailableBecause(matWhy),
         row(opt::vr_blastmat_wood).unavailableBecause(matWhy),
         row(opt::vr_blastmat_dirt).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_glass).unavailableBecause(matWhy),
     };
 }
 

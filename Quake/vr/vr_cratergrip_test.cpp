@@ -14,6 +14,7 @@
 //       grip as with Quake's.
 //   vr_cratergrip_test scene <holes> <apart>   (the checklist's scene) the holes dug in the open ground nearest him, `apart`
 //       units from each other at least; nothing walked. (`holes <holes> <grips> <apart>` walks out of holes there.)
+//   vr_cratergrip_test seams <holes> <apart>   the same scene, checking predicted floor contacts against the server's.
 // Each ends on "cratergrip_<phase>: N passed, M failed".
 
 #include "q_types.h"
@@ -37,9 +38,11 @@
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr_api_phys.h"
 #include "vr_blastcarve.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_geomodx_test.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -84,6 +87,7 @@ struct Test
 {
     Step                  step = Step::Idle;
     bool                  slopes{false};
+    bool                  checkSeams{false};
     za::Vector<glm::vec3> spots; // floors (holes), or where he stands on a slope
     za::Vector<glm::vec3> uphill;
     char                  holes[128]{};
@@ -523,6 +527,47 @@ void walkFrame(edict_t* pl)
     }
 }
 
+// At the join between two slopes both can be at fraction zero, within
+// Quake's 1/32 stop distance. A predicted step and an authoritative one
+// must choose the same floor even if the slopes belong to different cells.
+void seams(edict_t* pl)
+{
+    vec3_t mins, maxs;
+    if (!VR_HullMoveBox(pl, pl->v.mins, pl->v.maxs, mins, maxs))
+    {
+        VectorCopy(pl->v.mins, mins);
+        VectorCopy(pl->v.maxs, maxs);
+    }
+    int checked = 0, mismatches = 0;
+    for (int i = 0; i < test.spot; ++i)
+    {
+        const glm::vec3 mid = test.spots[static_cast<za::SizeT>(i)];
+        for (int x = -16; x <= 16; ++x)
+        {
+            for (int y = -16; y <= 16; ++y)
+            {
+                const glm::vec3 p = mid + glm::vec3{0.25f * static_cast<float>(x), 0.25f * static_cast<float>(y), 0.f};
+                const trace_t   drop = boxMove(pl, p + glm::vec3{0.f, 0.f, 28.f}, p - glm::vec3{0.f, 0.f, 128.f});
+                if (drop.startsolid || drop.fraction >= 1.f)
+                    continue;
+                const glm::vec3 at     = geom::vec(drop.endpos) - glm::vec3{0.f, 0.f, 0.02f};
+                const glm::vec3 to     = at - glm::vec3{0.f, 0.f, 2.f};
+                const trace_t   server = boxMove(pl, at, to);
+                if (server.fraction != 0.f || server.startsolid)
+                    continue;
+                ++checked;
+                trace_t predicted{};
+                if (!geomodnet::worldTrace(&at.x, mins, maxs, &to.x, predicted) || predicted.startsolid ||
+                    predicted.fraction != 0.f || geom::vec(server.plane.normal) != geom::vec(predicted.plane.normal))
+                    ++mismatches;
+            }
+        }
+    }
+    test.tally.check(checked > 0 && mismatches == 0,
+                     "cratergrip",
+                     va("matching ground normals (%d differences in %d steps)", mismatches, checked));
+}
+
 void step(edict_t* pl)
 {
     switch (test.step)
@@ -534,7 +579,9 @@ void step(edict_t* pl)
             {
                 test.tally.check(!test.hole[0], "cratergrip", "a floor for every hole");
                 Cbuf_InsertText("-forward\n");
-                finish(test.grips.empty() ? "scene" : "holes");
+                if (test.checkSeams)
+                    seams(pl);
+                finish(test.checkSeams ? "seams" : test.grips.empty() ? "scene" : "holes");
                 return;
             }
             if (!blastNext(pl))
@@ -672,8 +719,9 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("cratergrip: %d floors on %s\n", static_cast<int>(test.spots.size()), sv.name);
         test.step = Step::Dig;
     }
-    else if (!strcmp(phase, "scene") && Cmd_Argc() > 3)
+    else if ((!strcmp(phase, "scene") || !strcmp(phase, "seams")) && Cmd_Argc() > 3)
     {
+        test.checkSeams = !strcmp(phase, "seams");
         q_strlcpy(test.holes, Cmd_Argv(2), sizeof(test.holes));
         test.hole = test.holes;
         spotsNear(pl, static_cast<float>(atof(Cmd_Argv(3))));
@@ -683,7 +731,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else
     {
-        Con_Printf("vr_cratergrip_test holes <holes> <grips> [<apart>] | slopes | scene <holes> <apart>\n");
+        Con_Printf("vr_cratergrip_test holes <holes> <grips> [<apart>] | slopes | scene/seams <holes> <apart>\n");
         return;
     }
     setGrip();

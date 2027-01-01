@@ -6,6 +6,9 @@ map e1m1
 mp coop
 god
 notarget
+give "Shotgun" main
+cmd give s 60
+spawn "Explosive Box" 150 0
 cvar vr_flat_upscale 4
 cvar vr_flat_dlss_mode 1
-hint Play with -flatscreenmode. Press A (or Start) on a second controller (and more): each player's tile is upscaled by DLSS on its own, sharp and steady, with no smearing or ghosts from another tile when either player turns. Then set Upscaling to FSR with Render Scale 75% and TAA on: each tile looks the same way.
+hint Join with Start on a second controller and move apart. Shoot the box and turn. Both views should stay sharp and steady, without black frames or trails from the other view.

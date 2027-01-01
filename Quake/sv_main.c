@@ -1361,8 +1361,6 @@ qboolean SV_SendClientDatagram (client_t *client)
 	//johnfitz -- if client is nonlocal, use smaller max size so packets aren't fragmented
 	if (!SV_IsLocalClient (client)) // QVR: was its address string compared with "LOCAL"
 		msg.maxsize = DATAGRAM_MTU;
-	else // QVR: the loopback's one buffer takes this and the reliable message sent after it (whose overflow is a Sys_Error)
-		msg.maxsize = q_max (1024, q_min (msg.maxsize, NET_MAXMESSAGE - 16 - client->message.cursize));
 	//johnfitz
 
 	spanAt = VR_EventSpanBegin (&msg, client); // QVR: (mpjitter) the span of its one-shot events (before its svc_time)

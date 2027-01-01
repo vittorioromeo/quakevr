@@ -45,6 +45,7 @@ enum class Section : za::U8
     GearLights  = 12,
     Sprint      = 13,
     SawCord     = 14,
+    Rubble      = 15, // vr_rubble.cpp: the host's settled pieces and their supports
     Count
 };
 

@@ -127,6 +127,15 @@ void selftest_f()
     const auto        check = [&](bool ok, const char* what) { tally.check(ok, "brush selftest", what); };
     const char*       tex   = textureCount() > 0 ? textureAt(0)->name : "base";
     za::Vector<Brush> samples;
+    {
+        const Brush fence = box(glm::dvec3{0.0}, glm::dvec3{32.0}, "{qvr_pinebough");
+        za::String  text, error;
+        toText(fence, text);
+        Brush back;
+        check(fromText(text, back, error) && back.faces.size() == fence.faces.size() &&
+                  !q_strcasecmp(back.faces[0].texture, "{qvr_pinebough"),
+              "masked texture survives a save");
+    }
     samples.pushBack(box(glm::dvec3{-32.0, 16.0, 0.0}, glm::dvec3{48.0, 80.0, 72.0}, tex));
     {
         // A wedge: a box whose top slopes (its normal 45 degrees up), offsets and a scale on its faces.

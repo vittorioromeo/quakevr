@@ -1485,21 +1485,21 @@ bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi)
     return true;
 }
 
-void worldSolidsMeeting(int first, int end, const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i)> f)
+void worldSolidsMeeting(const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i, int contents)> f)
 {
     const Brushes* b = serverBrushes();
     if (!b)
     {
         return;
     }
-    const int n = za::min(end, static_cast<int>(carved.numBrushes));
-    for (int i = za::max(first, 0); i < n; ++i)
+    const int n = static_cast<int>(carved.numBrushes);
+    for (int i = 0; i < n; ++i)
     {
         const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
         if (br.mins.x < hi.x && br.mins.y < hi.y && br.mins.z < hi.z && br.maxs.x > lo.x && br.maxs.y > lo.y &&
             br.maxs.z > lo.z)
         {
-            f(i);
+            f(i, carved.contents[static_cast<za::SizeT>(i)]);
         }
     }
 }
@@ -2455,6 +2455,8 @@ public:
         return finish(out, -1) && bounded(out);
     }
 
+    const za::Atomic<bool>* stop = nullptr;
+
     // Debugging (vr_hull_leafdebug): the leaf holding this point is described as it is made.
     const glm::dvec3* watch        = nullptr;
     const Brushes*    debugBrushes = nullptr;
@@ -2533,6 +2535,11 @@ public:
     // The tree of the pieces; its root (a node, or a leaf's contents). region: the node's space (only when watching).
     int build(Frags& frags, Poly* region = nullptr)
     {
+        if (stop && stop->loadRelaxed())
+        {
+            ++*empty_;
+            return CONTENTS_EMPTY; // unwind only, buildTree will discard this tree
+        }
         bool watched = false;
         if (watch && region)
         {
@@ -3295,10 +3302,13 @@ struct Merge
 jobs::Site speculateSite{"hull speculate"}; // (its parallelFor: vr_jobs_sites)
 
 // A unit of the tree's top (its pieces), over base; its sides' units at once below it.
-void speculate(Unit& u, const TreeBuilder& base, Frags&& frags, int depth, LoadTree* progress)
+void speculate(Unit& u, const TreeBuilder& base, Frags&& frags, int depth, LoadTree* progress, int slots)
 {
+    if (base.stop && base.stop->loadRelaxed())
+        return;
     u.baseCount = base.count();
     TreeBuilder tb{base, u.planes, u.nodes, u.solid, u.empty, u.log};
+    tb.stop          = base.stop;
     u.kept           = depth >= 0;
     const auto built = [&] // (its share of the whole: half its parent's)
     {
@@ -3349,6 +3359,21 @@ void speculate(Unit& u, const TreeBuilder& base, Frags&& frags, int depth, LoadT
             u.kids[side]         = za::makeUnique<Unit>();
             u.kids[side]->parent = &u;
         }
+        // Keep the worker bound across both branches. Splitting a long
+        // chain of tiny sides would strand most of the slots in the joins.
+        bool parallel = !tb.stop;
+        int  childSlots[2]{slots, slots};
+        if (slots > 1)
+        {
+            const auto left = sides[0].size(), right = sides[1].size();
+            const auto small = za::min(left, right);
+            if (small >= shareMin && za::max(left, right) <= 4 * small)
+            {
+                parallel      = true;
+                childSlots[0] = (slots + (left > right ? 1 : 0)) / 2;
+                childSlots[1] = slots - childSlots[0];
+            }
+        }
         jobs::parallelFor(speculateSite,
                           2,
                           1,
@@ -3356,9 +3381,10 @@ void speculate(Unit& u, const TreeBuilder& base, Frags&& frags, int depth, LoadT
         {
             for (za::SizeT i = begin; i < end; ++i)
             {
-                speculate(*u.kids[i], tb, ZA_MOVE(sides[i]), depth - 1, progress);
+                speculate(*u.kids[i], tb, ZA_MOVE(sides[i]), depth - 1, progress, childSlots[i]);
             }
-        });
+        },
+                          parallel);
     }
     u.rebounded = tb.rebounded;
     u.folded    = tb.folded;
@@ -3461,7 +3487,8 @@ void growAllOnPool(TreeBuilder&                    tb,
                    const za::Vector<const Brush*>& list,
                    const glm::dvec3&               ext,
                    Frags&                          frags,
-                   LoadTree*                       progress)
+                   LoadTree*                       progress,
+                   za::SizeT                       slots)
 {
     struct Run
     {
@@ -3503,11 +3530,13 @@ void growAllOnPool(TreeBuilder&                    tb,
     za::Vector<Run> runs((list.size() + growRun - 1) / growRun);
     jobs::parallelFor(growSite,
                       runs.size(),
-                      1,
+                      slots ? (runs.size() + slots - 1) / slots : 1,
                       [&](za::SizeT begin, za::SizeT end)
     {
         for (za::SizeT r = begin; r < end; ++r)
         {
+            if (tb.stop && tb.stop->loadRelaxed())
+                return;
             Run&            run = runs[r];
             TreeBuilder     lb{tb, run.planes, run.nodes, run.solid, run.empty, run.log};
             const za::SizeT last = za::min(list.size(), (r + 1) * growRun);
@@ -3534,6 +3563,8 @@ void growAllOnPool(TreeBuilder&                    tb,
             }
         }
     });
+    if (tb.stop && tb.stop->loadRelaxed())
+        return;
     za::Vector<za::SizeT> touched; // (a brush's) the run's planes it gave numbers to
     for (za::SizeT r = 0; r < runs.size(); ++r)
     {
@@ -3603,10 +3634,11 @@ void growAllOnPool(TreeBuilder&                    tb,
 } // namespace
 namespace detail
 {
-int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch, bool report)
+int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch, bool report, const za::Atomic<bool>* stop)
 {
     const auto  t0 = za::Clock::nowNanoseconds();
     TreeBuilder tb{t};
+    tb.stop         = stop;
     tb.watch        = watch;
     tb.debugBrushes = &b;
     const glm::dvec3         ext{t.ext};
@@ -3630,6 +3662,8 @@ int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch,
     {
         for (const Brush* br : list)
         {
+            if (stop && stop->loadRelaxed())
+                break;
             Frag f;
             if (tb.grow(b, *br, ext, f))
             {
@@ -3638,14 +3672,22 @@ int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch,
         }
     };
     int root = 0;
-    if (!watch && jobs::parallel() && jobs::pool())
+    // A deferred monster tree can monopolise the whole pool for seconds on
+    // vrstart. Leave workers for the live world and audio. Zero means the
+    // full pool at load time. One takes the existing serial path.
+    const int workers = jobs::workers();
+    const int slots   = !stop ? 0 : workers < 4 ? 1 : workers * 2 / 3;
+    if (!watch && slots != 1 && jobs::parallel() && jobs::pool())
     {
         Merge      m;
         const auto g0 = za::Clock::nowNanoseconds();
-        growAllOnPool(tb, b, list, ext, frags, progress);
+        growAllOnPool(tb, b, list, ext, frags, progress, static_cast<za::SizeT>(slots));
         const auto g1 = za::Clock::nowNanoseconds();
         Unit       top;
-        speculate(top, tb, ZA_MOVE(frags), shareDepth, progress);
+        speculate(top, tb, ZA_MOVE(frags), shareDepth, progress, slots);
+        if (stop && stop->loadRelaxed())
+            return 0;
+        tb.stop       = nullptr; // finish a complete tree's short merge and checkpoint
         const auto g2 = za::Clock::nowNanoseconds();
         m.start       = tb.count();
         m.owner.clear();
@@ -3683,6 +3725,8 @@ int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch,
         growAll();
         Poly region = watch ? boxPoly(glm::dvec3{-bogus * 0.5}, glm::dvec3{bogus * 0.5}) : Poly{};
         root        = tb.build(frags, watch ? &region : nullptr);
+        if (stop && stop->loadRelaxed())
+            return 0; // keep heads[0] empty, never checkpoint or write an unfinished build
     }
     if (root < 0)
     {
@@ -4562,13 +4606,13 @@ za::Vector<Tree*> claimTrees(const mclipnode_t* clipnodes, const za::Vector<glm:
 }
 
 // The world model's tree in t (after the map's brushes are built); the pieces cut back.
-int compileWorldTree(Tree& t, const Brushes& b)
+int compileWorldTree(Tree& t, const Brushes& b, const za::Atomic<bool>* stop)
 {
     if (t.heads.size() < b.subs.size())
     {
         t.heads.resize(b.subs.size(), -1);
     }
-    return t.heads[0] < 0 ? buildTree(t, b, 0, nullptr, false) : 0;
+    return t.heads[0] < 0 ? buildTree(t, b, 0, nullptr, false, stop) : 0;
 }
 
 void reportTree(const Tree& t, int rebounded)
@@ -5137,11 +5181,12 @@ constexpr za::U64 buildBytesPerBrush = 16u << 10;
 // A tree to compile (and write to the disk, when it took long enough: disk.mode not 0).
 struct GateWork
 {
-    Tree*          tree    = nullptr;
-    const Brushes* brushes = nullptr;
-    DiskJob        disk;
-    za::U64        cost   = 0; // its estimate (bytes)
-    za::U64        budget = 0; // vr_hull_build_mb when it was handed out (bytes; the main thread's read)
+    Tree*                   tree    = nullptr;
+    const Brushes*          brushes = nullptr;
+    DiskJob                 disk;
+    const za::Atomic<bool>* stop   = nullptr; // a deferred tree, cancelled when leaving the map
+    za::U64                 cost   = 0;       // its estimate (bytes)
+    za::U64                 budget = 0;       // vr_hull_build_mb when it was handed out (bytes; the main thread's read)
 };
 
 struct BuildGate
@@ -5175,7 +5220,7 @@ GateWork gateWork(Tree& t, const Brushes& b, DiskJob d, za::U64 budget)
 void compileWork(const GateWork& w)
 {
     Tree& t   = *w.tree;
-    t.cutBack = compileWorldTree(t, *w.brushes);
+    t.cutBack = compileWorldTree(t, *w.brushes, w.stop);
     if (w.disk.mode != 0 && (t.ms >= diskMinMs || writeEveryTree) && t.heads[0] >= 0)
     {
         diskWrite(t, w.disk, t.cutBack);
@@ -5274,7 +5319,9 @@ void diskOrCompile(Tree& t, const Brushes& b, GateWork w)
             fresh.ext          = t.ext;
             fresh.forClipnodes = t.forClipnodes;
             fresh.heads.resize(b.subs.size(), -1);
-            (void)buildTree(fresh, b, 0, nullptr, false);
+            (void)buildTree(fresh, b, 0, nullptr, false, w.stop);
+            if (w.stop && w.stop->loadRelaxed())
+                return;
             const bool same = fresh.heads[0] == t.heads[0] && fresh.solidLeaves == t.solidLeaves &&
                               fresh.emptyLeaves == t.emptyLeaves && fresh.nodes.size() == t.nodes.size() &&
                               fresh.planes.size() == t.planes.size() &&
@@ -5345,8 +5392,9 @@ void postTree(Tree* t)
 // A job's progress (the job writes it, the main thread reads it: on the heap, where a move of its job leaves it).
 struct JobProgress
 {
-    za::Atomic<int>    done{0}; // how many of the trees are ready (stored with release, read with acquire)
-    za::Vector<double> readyAt; // when each was (written before its `done`)
+    za::Atomic<int>    done{0};        // how many of the trees are ready (stored with release, read with acquire)
+    za::Vector<double> readyAt;        // when each was (written before its `done`)
+    za::Atomic<bool>   leaving{false}; // stop at the next brush or split on map change
 };
 
 struct BackgroundJob
@@ -5354,6 +5402,7 @@ struct BackgroundJob
     za::Vector<Tree*>          trees; // made in this order
     za::UniquePtr<JobProgress> progress;
     int                        reported = 0; // of those, reported (the main thread's)
+    za::UniquePtr<jobs::Pool>  lane;
     jobs::Future<void>         job;
     double                     posted = 0.0;
     bool                       load = false; // the load's deferred trees (vr_hull_defer), else a size first met in play
@@ -5400,7 +5449,7 @@ void finishBackground(za::SizeT i)
     BackgroundJob& j = background.list[i];
     j.job.get();
     reportReady(j);
-    if (j.load)
+    if (j.load && readyCount(j) == static_cast<int>(j.trees.size()))
     {
         int read = 0;
         for (const Tree* t : j.trees)
@@ -5515,17 +5564,26 @@ void startJob(za::Vector<Tree*> trees, bool load)
         disks.pushBack(diskJob(*t, sv.worldmodel, built.key));
     }
     BackgroundJob j = newJob(trees, load);
-    j.job           = jobs::async(
-        [trees    = ZA_MOVE(trees),
-         subs     = ZA_MOVE(subs),
-         disks    = ZA_MOVE(disks),
-         progress = j.progress.get(),
-         budget   = buildBudget()]() mutable
+    // A one-worker pool needs its sole worker for the live world.
+    if (jobs::workers() == 1)
+        j.lane = jobs::makeLane("qvr hulls", jobs::workerNice);
+    auto build = [trees    = ZA_MOVE(trees),
+                  subs     = ZA_MOVE(subs),
+                  disks    = ZA_MOVE(disks),
+                  progress = j.progress.get(),
+                  stop     = &j.progress->leaving,
+                  budget   = buildBudget()]() mutable
     {
         for (za::SizeT i = 0; i < trees.size(); ++i)
         {
             Tree& t = *trees[i];
-            diskOrCompile(t, built, gateWork(t, built, ZA_MOVE(disks[i]), budget));
+            if (stop->loadRelaxed())
+                return;
+            GateWork w = gateWork(t, built, ZA_MOVE(disks[i]), budget);
+            w.stop     = stop;
+            diskOrCompile(t, built, ZA_MOVE(w));
+            if (stop->loadRelaxed())
+                return;
             if (!t.heads.empty() && t.heads[0] >= 0)
             {
                 za::Vector<Tree*> one;
@@ -5536,7 +5594,8 @@ void startJob(za::Vector<Tree*> trees, bool load)
             progress->readyAt[i] = Sys_DoubleTime();
             progress->done.storeRelease(static_cast<int>(i + 1));
         }
-    });
+    };
+    j.job = j.lane ? j.lane->async(ZA_MOVE(build)) : jobs::async(ZA_MOVE(build));
     background.list.pushBack(ZA_MOVE(j));
 }
 
@@ -6332,6 +6391,11 @@ void spawned()
 
 void finishLoads()
 {
+    // Leaving the map with a fresh cache can otherwise wait tens of seconds
+    // for monster sizes. The player's trees and completed checkpoints stay.
+    if (!writeEveryTree)
+        for (auto& j : background.list)
+            j.progress->leaving.storeRelaxed(true);
     joinCarved(); // (the next carve's pieces: postCarved)
     settle();
     joinBackground(); // (the trees compiled in play: they read the old world)
@@ -7421,15 +7485,27 @@ extern "C" int VR_HullClipBSP(edict_t*     ent,
     return qvr::hull::clipBSP(ent, start, boxmins, boxmaxs, end, *trace, rocket != 0);
 }
 
+// Two parts of a crater can belong to different cells, each a solid entity.
+// Resolve both the tie break and the clip through the same live group.
+static qmodel_t* hullGroupModel(const edict_t* ent)
+{
+    const int index = static_cast<int>(ent->v.modelindex);
+    qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    return model && qvr::brushes::isGroup(model) ? model : nullptr;
+}
+
+extern "C" int VR_HullIsGroup(const edict_t* ent)
+{
+    return ent && ent->v.solid == static_cast<float>(SOLID_BSP) && hullGroupModel(ent);
+}
+
 extern "C" int VR_HullClipGroup(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
 {
     // geomoddraw: a group's pieces met through their boxes (brushes::clipBox's parts tree), not its merged hull, whose
     // chained pieces split a long trace at each plane of each (a crater's hundreds: milliseconds a trace). The box is the
     // hull's own (hull 0, 1 or 2 for the move's size, as SV_HullForEntity picks), so the pieces meet it as the hull did.
-    const int index = static_cast<int>(ent->v.modelindex);
-    qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    if (!model || !qvr::brushes::isGroup(model) || ent->v.angles[0] != 0.f || ent->v.angles[1] != 0.f ||
-        ent->v.angles[2] != 0.f)
+    qmodel_t* model = hullGroupModel(ent);
+    if (!model || ent->v.angles[0] != 0.f || ent->v.angles[1] != 0.f || ent->v.angles[2] != 0.f)
     {
         return 0;
     }

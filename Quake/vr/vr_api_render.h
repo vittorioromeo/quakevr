@@ -80,6 +80,7 @@ extern "C"
     void VR_DebugViewTrace(int multiview); // R_SetupView: vr_debug_views (vr_viewtrace.cpp)
     // Both eyes in one view (vr_stereo_single.cpp, docs/vr-port/STEREO.md).
     int  VR_StereoSinglePhase(void); // 1 while a view of both eyes is set up and drawn, else 0
+    void VR_RubbleBlast(const vec3_t pos);
     void VR_GrassImpulse(const vec3_t pos,
                          float        radius,
                          float        strength); // cl_tent.c: radial blast/impact shockwave on grass (vr_grass.cpp)
@@ -462,6 +463,7 @@ extern "C"
                             float                  cube[24]); // instance: the light around it, 6 faces (vr_ambient.cpp)
     void    VR_AliasSurface(const struct entity_s* e,
                             float out[4]); // instance: rim light, reflections' strength and blur (vr_envmap.cpp)
+    void    VR_EnvmapWorldChanged(void);   // r_brush.c rebuilt the static vertex layout
     qvk_tex VR_EnvCubeTexture(void);       // the reflections' cube map (0: none yet; vr_envmap.cpp)
     qvk_tex VR_WaterCubeTexture(void);     // the water's reflections' cube map (0: none this frame; vr_envmap.cpp)
     void    VR_PortalSetup(
@@ -507,6 +509,7 @@ extern "C"
     void VR_PushMapLights(void);    // R_PushDlights, after the dynamic lights
     void VR_WorldLightsCheck(void); // R_PushDlights, after every light: whether one reaches the world's surfaces (C4t)
     int  VR_WorldUnlitDecalTwin(void); // qworld: retro decals keep the unlit form (vr_gl_world_unlit not 0)
+    int VR_WorldGroupsLit(void); // the map takes its dynamic lights from the texture, the runtime groups still need the loop
     int VR_WorldUnlit(void); // R_ChooseBModelProgram: nonzero: none reaches them, the world's program without the lights' loop (vr_gl_world_unlit)
     int VR_WorldLitSpheres(float spheres[][4],
                            int*  bmodels); // R_MarkVisSurfaces: -1 no split by surface; else the lights

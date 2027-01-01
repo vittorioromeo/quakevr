@@ -5,7 +5,6 @@
 #include "vr_carve_view.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
-#include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -44,10 +43,11 @@
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
-#include "vr_random.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
+#include "vr_breach.hpp"
+#include "vr_debris.hpp"
 #include "vr_geom.hpp"
 #include "vr_worldcells.hpp"
 
@@ -57,11 +57,8 @@ namespace
 {
 
 
-constexpr double squash       = 0.8; // the crater's depth along the surface's normal, of its radius
-constexpr double standOff     = 0.2; // its centre this share of the radius out of the surface (a bowl, not a ball)
-constexpr double damageToR    = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
-constexpr double reachShare   = 0.8;       // a surface this share of the radius away is near enough to crater
-constexpr int    sphereFacets = 18;        // sphere: the drill's round hole's facets (rounder: more pieces a carve)
+constexpr double damageToR  = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
+constexpr double reachShare = 0.8;       // a surface this share of the radius away is near enough to crater
 
 constexpr double roundMargin = 16.0; // the world pieces round a cut listed for its merge: this far
 constexpr double shellMargin = 32.0; // carvebits: ... and this far past there, for its islands alone
@@ -126,6 +123,7 @@ struct Request
     bool   rubble;
     int    queuedAt;
     double queuedTime;
+    int    spot{-1}; // an impact held until this edit succeeds or is refused
 };
 
 // Isolated regions can be solved from the promotion's ordered pieces without reading the live
@@ -138,7 +136,6 @@ struct Forecast : geomod::Preview
     za::Vector<int>       freeIds;
     bool                  solved{};
     unsigned              worldVersion{};
-    char                  texture[16]{};
     bool                  unchanged() const override
     {
         return brushes::editSerial() == first.serial && worldVersion == geomod::version() &&
@@ -158,7 +155,7 @@ struct Pending : Request
 {
     Step                    step{Step::Stage};
     bool                    small{true}; // set before the merge worker starts
-    char                    rubbleTexture[16]{};
+    carveview::Burst        burst;
     MergeWork               merge;
     deform::CutWork         cut;
     za::UniquePtr<Forecast> forecast;
@@ -186,11 +183,16 @@ struct State
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
+void discardFlight()
+{
+    geomod::discardPrediction();
+    state.flight = {};
+}
+
 void reset()
 {
     state.head = 0;
-    geomod::discardPrediction();
-    state.flight  = {};
+    discardFlight();
     state.missile = state.expire = 0;
     state.active                 = {}; // Join the pool job before dropping its inputs.
     state.queue.clear();
@@ -199,48 +201,8 @@ void reset()
 }
 mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
 
-// FNV-1a over a few numbers: the crater's seed.
-[[nodiscard]] za::U32 hashInts(const int* v, int n)
-{
-    za::U32 h = 2166136261u;
-    for (int i = 0; i < n; ++i)
-    {
-        za::U32 x = static_cast<za::U32>(v[i]);
-        for (int b = 0; b < 4; ++b)
-        {
-            h ^= (x >> (b * 8)) & 0xffu;
-            h *= 16777619u;
-        }
-    }
-    return h ? h : 1u;
-}
-
-[[nodiscard]] double draw(za::U32& s, double lo, double hi)
-{
-    return static_cast<double>(vrand::xorshiftRange(s, static_cast<float>(lo), static_cast<float>(hi)));
-}
-
-// A turn from three seeded angles (Euler, any: it only scatters the facets' directions).
-[[nodiscard]] glm::dmat3 randomTurn(za::U32& s)
-{
-    const double a = draw(s, 0.0, 6.2831853), b = draw(s, 0.0, 6.2831853), c = draw(s, 0.0, 6.2831853);
-    double       ca = 0.0, sa = 0.0, cb = 0.0, sb = 0.0, cc = 0.0, sc = 0.0; // (portable: the same crater everywhere)
-    geom::portableSinCos(a, sa, ca);
-    geom::portableSinCos(b, sb, cb);
-    geom::portableSinCos(c, sc, cc);
-    const glm::dmat3 rz{ca, sa, 0.0, -sa, ca, 0.0, 0.0, 0.0, 1.0};
-    const glm::dmat3 ry{cb, 0.0, -sb, 0.0, 1.0, 0.0, sb, 0.0, cb};
-    const glm::dmat3 rx{1.0, 0.0, 0.0, 0.0, cc, sc, 0.0, -sc, cc};
-    return rz * ry * rx;
-}
-
 // The texture of the face the crater opens: of the brushes it reaches, the face nearest its centre that faces it.
-void considerTexture(const Plan&           p,
-                     const brushes::Brush& b,
-                     const glm::dvec3&     lo,
-                     const glm::dvec3&     hi,
-                     double&               best,
-                     char (&out)[16])
+void considerTexture(Plan& p, const brushes::Brush& b, const glm::dvec3& lo, const glm::dvec3& hi, double& best)
 {
     const glm::dvec3 q = glm::clamp(p.centre, lo, hi);
     if (glm::length(q - p.centre) > p.shape.radius)
@@ -254,14 +216,13 @@ void considerTexture(const Plan&           p,
         if (s >= -1.0 && w < best && f.texture[0] && f.texture[0] != '*' && q_strncasecmp(f.texture, "sky", 3))
         {
             best = w;
-            q_strlcpy(out, f.texture, sizeof(out));
+            q_strlcpy(p.texture, f.texture, sizeof(p.texture));
         }
     }
 }
 
-void pickTexture(const Plan& p, char (&out)[16])
+void pickTexture(Plan& p)
 {
-    out[0]      = '\0';
     double best = 1e30;
     // (worldcells: the brushes in the cells within the radius, in the registry's order: not every brush's polygons)
     za::Vector<int> near;
@@ -274,8 +235,7 @@ void pickTexture(const Plan& p, char (&out)[16])
         {
             continue;
         }
-        const brushes::Brush& b = *bp;
-        considerTexture(p, b, lo, hi, best, out);
+        considerTexture(p, *bp, lo, hi, best);
     }
 }
 
@@ -567,7 +527,7 @@ void probePairs(za::Vector<MergeItem>& near, const za::Vector<za::SizeT>& items,
     });
 }
 
-void mergeSolve(MergeWork& w, bool parallel = false)
+void mergeSolve(MergeWork& w, bool direct = false)
 {
     za::Vector<MergeItem>& near = w.near;
     if (near.size() < 2)
@@ -610,8 +570,10 @@ void mergeSolve(MergeWork& w, bool parallel = false)
         {
             za::Vector<za::SizeT> items(order.begin() + static_cast<za::PtrDiffT>(start),
                                         order.begin() + static_cast<za::PtrDiffT>(end));
-            bool                  probe     = parallel && items.size() >= 24 && near.size() <= 384;
-            bool                  mergedAny = true;
+            // Probe smaller groups while a rocket is in flight. A later volley
+            // on a heavily cut wall also pays for the parallel pass.
+            bool probe     = items.size() >= (direct ? 24 : 64) && near.size() <= 384;
+            bool mergedAny = true;
             while (mergedAny && items.size() >= 2)
             {
                 mergedAny = false;
@@ -863,10 +825,9 @@ void dropIslands(MergeWork& m)
         }
     }
     carveislands::Found found = carveislands::find(pieces, m.world, m.islandMax);
-    for (za::SizeT k = 0; k < pieces.size(); ++k)
-        m.islands = static_cast<int>(found.volumes.size());
-    m.islandsLeft = found.left;
-    m.islandNotes = ZA_MOVE(found.notes);
+    m.islands                 = static_cast<int>(found.volumes.size());
+    m.islandsLeft             = found.left;
+    m.islandNotes             = ZA_MOVE(found.notes);
     for (za::SizeT k = 0; k < pieces.size(); ++k)
     {
         const carveislands::Piece& p = pieces[k];
@@ -898,7 +859,7 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     m.outRemove.clear();
     m.outMade.clear();
     m.outBuilt.clear();
-    m.chunks = static_cast<int>(c.chunks.size());
+    m.chunks = 0;
     m.fewer  = 0;
     m.gone.clear();
     m.islandBits.clear();
@@ -911,16 +872,23 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
         m.beyond.clear();
         return;
     }
-    // The chunks leave the list (each is removed either way: contained, or cut) ...
-    za::Vector<int> chunkIds;
-    for (const brushes::Brush& chunk : c.chunks)
+    // A clipped brush is a new piece with no id. A near miss returns the original
+    // with its id intact. Leave those neighbours in the merge, avoiding the swap,
+    // model build, upload, relight and support notifications for unchanged pieces.
+    const auto untouched = [&](za::SizeT k)
+    { return c.profile == deform::ShapeKind::Taper && c.pieces[k].size() == 1 && c.pieces[k][0].id == c.chunks[k].id; };
+    for (za::SizeT k = 0; k < c.chunks.size(); ++k)
     {
-        chunkIds.pushBack(chunk.id);
-        m.outRemove.pushBack(chunk.id);
+        if (untouched(k))
+            continue;
+        m.outRemove.pushBack(c.chunks[k].id);
     }
-    const auto isChunk = [&chunkIds](int id)
+    m.chunks = static_cast<int>(m.outRemove.size());
+    if (!m.chunks)
+        return;
+    const auto isChunk = [&m](int id)
     {
-        for (const int k : chunkIds)
+        for (const int k : m.outRemove)
         {
             if (k == id)
             {
@@ -947,6 +915,8 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     za::Vector<brushes::Brush> loose;
     for (za::SizeT k = 0; k < c.pieces.size(); ++k)
     {
+        if (untouched(k))
+            continue;
         for (const brushes::Brush& p : c.pieces[k])
         {
             MergeItem it;
@@ -1129,6 +1099,7 @@ void Forecast::solveRegion(const za::Vector<brushes::Brush>& pieces)
         });
     deform::CutWork cut{};
     cut.insides = insides;
+    cut.profile = plan.shape.kind;
     for (const auto& it : mergedPieces)
         if (!geomod::isUncarvable(it.b.group) && deform::cutReaches(plan.shape, it.lo, it.hi))
             cut.chunks.pushBack(it.b);
@@ -1158,11 +1129,13 @@ void Forecast::survivors(int nextSlot)
 {
     if (!settled.chunks)
         return;
-    double          best      = 1e30;
-    za::Vector<int> available = freeIds;
+    const bool      inferTexture = !plan.texture[0];
+    double          best         = 1e30;
+    za::Vector<int> available    = freeIds;
     for (const auto& it : mergedPieces)
     {
-        considerTexture(plan, it.b, it.lo, it.hi, best, texture);
+        if (inferTexture)
+            considerTexture(plan, it.b, it.lo, it.hi, best);
         bool removed = false;
         for (const int id : settled.outRemove)
             removed |= id == it.b.id;
@@ -1434,10 +1407,11 @@ void startMerge(Pending& job, int pieces)
 void startCut(Pending& job)
 {
     QVR_CARVE_PERF(Cut);
-    // A bore is centred on the face the bit touched. Prefer that material to a neighbouring face at a seam.
-    if (job.rubble || !geomod::textureAt(job.p.centre, job.p.normal, job.rubbleTexture))
+    // Only a missing face needs a guess from nearby pieces. The nearest one can
+    // be trim protruding in front of the actual wall, especially after promotion.
+    if (!job.p.texture[0] && (job.rubble || !geomod::textureAt(job.p.centre, job.p.normal, job.p.texture)))
     {
-        pickTexture(job.p, job.rubbleTexture);
+        pickTexture(job.p);
     }
     deform::cutGather(job.p.shape, job.cut);
     // Both gathers read the same brush revision. Run the dependent solves in order on one worker
@@ -1516,27 +1490,33 @@ bool finishHole(Pending& job, int made, int cut, int fewer)
     ++state.stats.holes;
     state.last    = job.p;
     state.hasLast = true;
-    if (job.rubble && job.rubbleTexture[0])
+    auto& fx      = job.burst;
+    fx.at         = glm::vec3{job.p.centre};
+    fx.normal     = glm::vec3{job.p.normal};
+    fx.radius     = static_cast<float>(job.p.radius);
+    fx.seed       = job.p.seed;
+    fx.tip        = glm::vec3{job.p.shape.b};
+    q_strlcpy(fx.texture, job.p.texture, sizeof(fx.texture));
+    if (job.spot >= 0)
     {
-        // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
-        const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
-        geomodnet::noteRubble(job.rubbleTexture,
-                              glm::vec3{open},
-                              glm::vec3{job.p.normal},
-                              static_cast<float>(job.p.radius),
-                              job.p.seed);
+        const progs::ServerVm vm;
+        breach::published(job.spot, fx);
+        job.spot = -1;
     }
     else if (!job.rubble)
+        fx.effect = carveview::Effect::Drill;
+    else if (fx.texture[0])
     {
-        // The bore breaks through on this commit, just as on a remote client's live replay.
-        const glm::vec3 centre{job.p.centre}, normal{job.p.normal};
-        const float     radius = static_cast<float>(job.p.radius);
-        geomodnet::noteRubble(job.rubbleTexture, centre, normal, radius, job.p.seed, true);
-        carveview::bore(centre, normal, radius, job.rubbleTexture, job.p.seed);
+        fx.at     = glm::vec3{job.p.centre - job.p.normal * (job.p.radius * standOff)};
+        fx.effect = carveview::Effect::Blast;
+    }
+    geomodnet::noteRubble(fx);
+    if (!job.rubble)
+    {
+        carveview::bore(fx.at, fx.normal, fx.radius, fx.texture, fx.seed);
+        fx.effect = carveview::Effect::None;
         if (job.merge.islandBits.empty())
-        {
-            return true; // no rubble step left, release the held brush rebakes now
-        }
+            return true;
     }
     // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
     job.step = Step::Rubble;
@@ -1547,13 +1527,27 @@ bool finishHole(Pending& job, int made, int cut, int fewer)
 // the planes. Compare the entire plan before adopting any work done in flight.
 bool samePlan(const Plan& a, const Plan& b)
 {
-    if (a.centre != b.centre || a.normal != b.normal || a.radius != b.radius || a.seed != b.seed ||
+    if (a.centre != b.centre || a.normal != b.normal || a.lo != b.lo || a.hi != b.hi || a.radius != b.radius ||
+        a.seed != b.seed || a.shape.kind != b.shape.kind || a.shape.a != b.shape.a || a.shape.b != b.shape.b ||
         a.shape.radius != b.shape.radius || a.facets.size() != b.facets.size())
         return false;
     for (za::SizeT i = 0; i < a.facets.size(); ++i)
         if (a.facets[i].n != b.facets[i].n || a.facets[i].d != b.facets[i].d)
             return false;
     return true;
+}
+
+// A second volley often lands wholly inside the region a previous one promoted.
+// Test the actual tool with solid to spare on every side. A mere overlap still
+// needs promotion, including when a shot just reaches the far side of the wall.
+bool alreadyPromoted(const Plan& p)
+{
+    const auto& boxes = geomod::boxList();
+    for (auto i = boxes.size(); i >= 2; i -= 2)
+        if (glm::all(glm::greaterThanEqual(p.lo, boxes[i - 2] + 1.0)) &&
+            glm::all(glm::lessThanEqual(p.hi, boxes[i - 1] - 1.0)))
+            return true;
+    return false;
 }
 
 // One step of the queue's first crater; true when it is done (carved, or refused).
@@ -1569,20 +1563,29 @@ bool step(Pending& job, double until)
             {
                 return false;
             }
-            QVR_CARVE_PERF(Promote);
-            glm::dvec3 lo{}, hi{};
-            deform::promoteBox(job.p.shape, lo, hi);
             if (state.flight && !state.flush && geomod::previewRunning())
                 return false; // never join an unfinished prediction on a live tick
+            if (job.spot >= 0 && alreadyPromoted(job.p))
+            {
+                if (state.flight)
+                    discardFlight();
+                state.stats.pieces    = 0;
+                state.stats.promoteMs = 0.0;
+                startCut(job); // no new world pieces to merge first
+                job.step = Step::Cut;
+                return false;
+            }
+            QVR_CARVE_PERF(Promote);
             if (state.flight && until > 0.0 && samePlan(state.flight->plan, job.p) && geomod::acceptPromotion(*state.flight))
+            {
                 job.forecast = ZA_MOVE(state.flight);
+            }
             else
             {
                 if (state.flight)
-                {
-                    geomod::discardPrediction();
-                    state.flight = {};
-                }
+                    discardFlight();
+                glm::dvec3 lo = job.p.lo, hi = job.p.hi;
+                deform::snapPromotion(lo, hi);
                 if (until > 0.0)
                     job.forecast = za::makeUnique<Forecast>(job.p);
                 if (!hull::carvedWorldModel() || !geomod::stage(lo, hi, job.forecast.get()))
@@ -1626,7 +1629,8 @@ bool step(Pending& job, double until)
                 auto& f = *job.forecast;
                 noteIslands(f.settled);
                 job.merge.islandBits = ZA_MOVE(f.settled.islandBits);
-                q_strlcpy(job.rubbleTexture, f.texture, sizeof(job.rubbleTexture));
+                if (!job.p.texture[0])
+                    q_strlcpy(job.p.texture, f.plan.texture, sizeof(job.p.texture));
                 return finishHole(job,
                                   static_cast<int>(f.settled.outMade.size()),
                                   f.settled.chunks,
@@ -1704,49 +1708,18 @@ bool step(Pending& job, double until)
         }
         case Step::Rubble:
         {
-            carveview::rubbleFx(job.merge.islandBits,
-                                job.p.centre,
-                                job.p.normal,
-                                job.p.radius,
-                                job.p.seed,
-                                job.rubble ? job.rubbleTexture : "",
-                                standOff);
+            debris::eject(job.burst);
+            carveview::rubbleFx(job.merge.islandBits, job.p.centre, job.burst);
             return true; // (carvefast6: the cut's pieces were merged with it: no merge after)
         }
     }
     return true;
 }
 
-// The sphere that holds a plan's polyhedron (what the carve reaches, the promoted box): its corners' farthest.
-void holdFacets(Plan& p)
-{
-    brushes::Brush poly;
-    for (const deform::FacetPlane& f : p.facets)
-    {
-        brushes::Face face;
-        face.normal = f.n;
-        face.dist   = f.d;
-        poly.faces.pushBack(face);
-    }
-    double far = p.radius;
-    brushes::forEachPolygon(poly,
-                            [&](int, const glm::dvec3* pts, int cnt)
-    {
-        for (int i = 0; i < cnt; ++i)
-        {
-            far = za::max(far, glm::length(pts[i] - p.centre));
-        }
-    });
-    p.shape.kind   = deform::ShapeKind::Sphere;
-    p.shape.a      = p.centre;
-    p.shape.b      = p.centre;
-    p.shape.radius = far + 0.5;
-}
-
 // A crater queued (its checks passed): `rubble` false for the drill's bore (it throws its own chips).
-void enqueue(Plan&& p, bool rubble)
+void enqueue(Plan&& p, bool rubble, int spot = -1)
 {
-    state.queue.pushBack(Request{ZA_MOVE(p), rubble, state.frame, Sys_DoubleTime()});
+    state.queue.pushBack(Request{ZA_MOVE(p), rubble, state.frame, Sys_DoubleTime(), spot});
 }
 
 // Whether a crater has room: its brush slots free (vr_geomod_blast_reserve), a carved box left, room for each pending box even in a chain reaction.
@@ -1758,83 +1731,6 @@ void enqueue(Plan&& p, bool rubble)
 }
 
 } // namespace
-
-Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double roughness)
-{
-    Plan p;
-    p.normal = glm::length(normal) > 1e-6 ? glm::normalize(normal) : glm::dvec3{0.0, 0.0, 1.0};
-    p.radius = radius;
-    p.centre = hit + p.normal * (radius * standOff);
-    // The seed: the place (quarter units), the surface's way, the size -- nothing else, so the same blast is the
-    // same crater.
-    const int key[7] = {static_cast<int>(glm::floor(hit.x * 4.0 + 0.5)),
-                        static_cast<int>(glm::floor(hit.y * 4.0 + 0.5)),
-                        static_cast<int>(glm::floor(hit.z * 4.0 + 0.5)),
-                        static_cast<int>(glm::floor(p.normal.x * 64.0 + 0.5)),
-                        static_cast<int>(glm::floor(p.normal.y * 64.0 + 0.5)),
-                        static_cast<int>(glm::floor(p.normal.z * 64.0 + 0.5)),
-                        static_cast<int>(glm::floor(radius * 4.0 + 0.5))};
-    p.seed           = hashInts(key, 7);
-    za::U32 s        = p.seed;
-    roughness        = za::clamp(roughness, 0.0, 1.0);
-    // Facets: a Fibonacci sphere's directions (any count, evenly spread), fewer for small blasts, turned at random.
-    const int        n    = za::clamp(static_cast<int>(6.0 + radius * 0.25 + 0.5), 12, 24);
-    const glm::dmat3 turn = randomTurn(s);
-    const double     gold = 2.39996322972865332; // the golden angle
-    for (int i = 0; i < n; ++i)
-    {
-        const double z  = 1.0 - 2.0 * (i + 0.5) / n;
-        const double r  = glm::sqrt(za::max(0.0, 1.0 - z * z));
-        double       sg = 0.0, cg = 0.0;
-        geom::portableSinCos(gold * i, sg, cg);
-        const glm::dvec3 d = turn * glm::dvec3{r * cg, r * sg, z};
-        // The plane tangent to the ellipsoid (the sphere squashed along the normal): its support along d.
-        const double k  = glm::dot(d, p.normal);
-        const double sp = glm::sqrt(za::max(1e-9, 1.0 + (squash * squash - 1.0) * k * k));
-        // Pushed in and out: rock broken off, a few facets cut deeper (a chunk gone).
-        double jitter = draw(s, -0.22, 0.12);
-        if (draw(s, 0.0, 1.0) < 0.2)
-        {
-            jitter -= 0.2;
-        }
-        deform::FacetPlane f;
-        f.n = d;
-        f.d = glm::dot(d, p.centre) + radius * sp * (1.0 + roughness * jitter);
-        p.facets.pushBack(f);
-    }
-    holdFacets(p);
-    return p;
-}
-
-Plan sphere(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
-{
-    Plan p;
-    p.normal = glm::length(normal) > 1e-6 ? glm::normalize(normal) : glm::dvec3{0.0, 0.0, 1.0};
-    p.radius = radius;
-    p.centre = centre;
-    // The seed: the place (quarter units) and the size; its facets an even Fibonacci sphere's, turned by it.
-    const int key[4]      = {static_cast<int>(glm::floor(centre.x * 4.0 + 0.5)),
-                             static_cast<int>(glm::floor(centre.y * 4.0 + 0.5)),
-                             static_cast<int>(glm::floor(centre.z * 4.0 + 0.5)),
-                             static_cast<int>(glm::floor(radius * 4.0 + 0.5))};
-    p.seed                = hashInts(key, 4);
-    za::U32          s    = p.seed;
-    const glm::dmat3 turn = randomTurn(s);
-    const double     gold = 2.39996322972865332; // the golden angle
-    for (int i = 0; i < sphereFacets; ++i)
-    {
-        const double z  = 1.0 - 2.0 * (i + 0.5) / sphereFacets;
-        const double r  = glm::sqrt(za::max(0.0, 1.0 - z * z));
-        double       sg = 0.0, cg = 0.0;
-        geom::portableSinCos(gold * i, sg, cg);
-        deform::FacetPlane f;
-        f.n = turn * glm::dvec3{r * cg, r * sg, z};
-        f.d = glm::dot(f.n, centre) + radius;
-        p.facets.pushBack(f);
-    }
-    holdFacets(p);
-    return p;
-}
 
 double radiusFor(float damage, Kind kind, Material material)
 {
@@ -1873,10 +1769,10 @@ const char* outcomeName(Outcome o)
 
 namespace
 {
-double impactRadius(const glm::vec3& hit, const glm::vec3& normal, float damage, Kind kind, Stats& st)
+double impactRadius(const glm::vec3& hit, const glm::vec3& normal, float damage, Kind kind, Stats& st, brushes::Face& face)
 {
     // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
-    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
+    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture, &face);
     st.lastKind = kind;
     // texmarksmat: the texture's own marks on its material's (Materials Matter on): its resistance takes from the
     // damage (a weak blast may carve nothing), its size scales the crater that carves.
@@ -1891,6 +1787,12 @@ double impactRadius(const glm::vec3& hit, const glm::vec3& normal, float damage,
     }
     st.lastRadius = radius;
     return radius;
+}
+
+Plan impactPlan(const glm::vec3& hit, const glm::vec3& normal, const Stats& st, const brushes::Face& face)
+{
+    const Material m = vr_geomod_fractures.value && vr_blastmat.value ? st.lastMaterial : Material::Unknown;
+    return plan(glm::dvec3{hit}, glm::dvec3{normal}, st.lastRadius, vr_geomod_roughness.value, m, face);
 }
 
 double carveDeadline()
@@ -1946,13 +1848,14 @@ void predictRocket(int missile)
     bool            brushModel = false;
     if (reach <= 0.f || !findSurface(geom::vec(touch.endpos), v, reach, e, hit, normal, brushModel) || brushModel)
         return;
-    Stats        scratch{};
-    const double radius = impactRadius(hit, normal, damage, Kind::Rocket, scratch);
+    Stats         scratch{};
+    brushes::Face face;
+    const double  radius = impactRadius(hit, normal, damage, Kind::Rocket, scratch, face);
     if (radius <= 0.0 || Sys_DoubleTime() + 0.00015 >= until || !brushes::trySyncLighting())
         return;
-    auto f = za::makeUnique<Forecast>(plan(glm::dvec3{hit}, glm::dvec3{normal}, radius, vr_geomod_roughness.value));
-    glm::dvec3 lo{}, hi{};
-    deform::promoteBox(f->plan.shape, lo, hi);
+    auto       f  = za::makeUnique<Forecast>(impactPlan(hit, normal, scratch, face));
+    glm::dvec3 lo = f->plan.lo, hi = f->plan.hi;
+    deform::snapPromotion(lo, hi);
     if (Sys_DoubleTime() + 0.00015 < until && geomod::predictPromotion(lo, hi, *f))
         state.flight = ZA_MOVE(f);
 }
@@ -2017,12 +1920,13 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     {
         return done(Outcome::BrushModel);
     }
-    const double radius = impactRadius(hit, normal, damage, kind, state.stats);
+    brushes::Face face;
+    const double  radius = impactRadius(hit, normal, damage, kind, state.stats, face);
     if (radius <= 0.0)
     {
         return done(Outcome::Small);
     }
-    Plan       p = plan(glm::dvec3{hit}, glm::dvec3{normal}, radius, static_cast<double>(vr_geomod_roughness.value));
+    Plan       p = impactPlan(hit, normal, state.stats, face);
     glm::dvec3 lo{}, hi{};
     deform::shapeBounds(p.shape, lo, hi);
     if (geomod::skyIn(lo - 8.0, hi + 8.0))
@@ -2059,10 +1963,23 @@ Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
     return Outcome::Queued;
 }
 
+bool wound(Plan&& p, int spot)
+{
+    if (!roomFor())
+        return false;
+    glm::dvec3 lo{}, hi{};
+    deform::shapeBounds(p.shape, lo, hi);
+    if (geomod::skyIn(lo - 8.0, hi + 8.0))
+        return false;
+    enqueue(ZA_MOVE(p), true, spot);
+    return true;
+}
+
 void serverFrame()
 {
-    const bool enabled = geomod::enabled() && vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel;
-    if (enabled)
+    breach::submit(state.flush);
+    const bool enabled = sv.active && sv.worldmodel && geomod::enabled();
+    if (enabled && (vr_geomod_explosions.value || vr_geomod_impacts.value))
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
@@ -2072,11 +1989,8 @@ void serverFrame()
     if (state.queue.empty())
     {
         if (state.flight && host_framecount >= state.expire && !geomod::previewRunning())
-        {
-            geomod::discardPrediction();
-            state.flight = {};
-        }
-        if (missile && enabled)
+            discardFlight();
+        if (missile && enabled && vr_geomod_explosions.value)
             predictRocket(missile);
         return;
     }
@@ -2117,6 +2031,8 @@ void serverFrame()
             }
             return;
         }
+        if (state.active->spot >= 0)
+            breach::refused(state.active->spot);
         state.active = {};
         if (++state.head == state.queue.size())
         {
@@ -2190,6 +2106,7 @@ bool lastPlan(Plan& out)
 // this the crater was lost, or half its world left promoted with no cut.
 extern "C" void VR_GeomodBeforeSave(void)
 {
+    qvr::breach::submit(true);
     if (qvr::blastcarve::pending() > 0)
     {
         qvr::blastcarve::flush();

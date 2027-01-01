@@ -122,7 +122,7 @@ struct Tokens
     za::SizeT      at{0};
     char           token[64]{};
 
-    bool next()
+    bool next(bool texture = false)
     {
         while (at < text.size())
         {
@@ -148,7 +148,11 @@ struct Tokens
             return false;
         }
         const char c = text[at];
-        if (c == '(' || c == ')' || c == '[' || c == ']' || c == '{' || c == '}')
+        // A masked texture such as vrstart's {qvr_pinebough contains a literal
+        // brace. The grammar expects a name immediately after the three points.
+        const auto punctuation = [texture](char ch)
+        { return ch == '(' || ch == ')' || ch == '[' || ch == ']' || (!texture && (ch == '{' || ch == '}')); };
+        if (punctuation(c))
         {
             token[0] = c;
             token[1] = '\0';
@@ -159,8 +163,7 @@ struct Tokens
         while (at < text.size() && n + 1 < sizeof(token))
         {
             const char d = text[at];
-            if (d == ' ' || d == '\t' || d == '\r' || d == '\n' || d == '(' || d == ')' || d == '[' || d == ']' ||
-                d == '{' || d == '}')
+            if (d == ' ' || d == '\t' || d == '\r' || d == '\n' || punctuation(d))
             {
                 break;
             }
@@ -814,7 +817,7 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
         {
             f.dist = za::round(f.dist);
         }
-        if (!t.next())
+        if (!t.next(true))
         {
             error = "a face without a texture";
             return false;

@@ -202,6 +202,7 @@ extern "C"
                        const float*    end,
                        trace_t*        trace,
                        int rocket); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
+    int VR_HullIsGroup(const struct edict_s* ent); // SV_ClipToLinks resolves equal contacts between crater groups
     // geomoddraw: SV_ClipMoveToEntity for a crater group's entity (its pieces' boxes, not its merged hull): nonzero if
     // it traced
     int VR_HullClipGroup(struct edict_s* ent,

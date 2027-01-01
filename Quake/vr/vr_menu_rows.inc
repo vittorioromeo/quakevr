@@ -1000,10 +1000,27 @@ QVR_SLIDER_BYNAME(vr_geomod_explosion_scale,
                   "The craters' radius times this (a rocket's: 40 units, a metre). Bigger craters spend the map's room "
                   "for carved pieces faster.")
 QVR_SLIDER_BYNAME(vr_geomod_roughness, "Crater Roughness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How broken a crater's edge is: 0 a smooth faceted bowl, 1 rough rock.")
-QVR_TOGGLE_BYNAME(vr_geomod_rubble,
-                  "Crater Rubble",
-                  "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
-                  "puff of dust.")
+QVR_TOGGLE_BYNAME(
+    vr_geomod_impacts,
+    "Weapon Damage to Walls",
+    "Repeated hits in one spot chip away cover. Try the axe on timber or aim a nailgun at a thin wall. Monsters can wear down cover too.")
+QVR_TOGGLE_BYNAME(vr_geomod_penetration,
+                  "Piercing Shots",
+                  "Super nails, Quad nails and lightning can pierce thin cover. A shot that gets through deals less damage.")
+QVR_TOGGLE_BYNAME(
+    vr_geomod_fractures,
+    "Material Fractures",
+    "Split timber along its grain, knock bricks out in steps and tear through metal. Uses Materials Matter and Crater Roughness.")
+QVR_TOGGLE_BYNAME(vr_geomod_loose,
+                  "Throwable Rubble",
+                  "Breaking timber, brick or stone can free a piece you can grab and throw at enemies.")
+QVR_TOGGLE_BYNAME(vr_geomod_rubble, "Crater Rubble", "Chunks of the wall and dust thrown out when it breaks.")
+QVR_TOGGLE_BYNAME(vr_geomod_rubble_keep,
+                  "Keep Rubble",
+                  "Leave chunks on the floor until newer ones replace them. Explosions can scatter them again. Off lets them fade.")
+QVR_TOGGLE_BYNAME(vr_geomod_aftermath,
+                  "Crumbling Edges",
+                  "Dust and chips fall from fresh breaks. Glass cracks, metal sparks and hot edges cool.")
 QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
 QVR_TOGGLE_BYNAME(vr_geomod_insides,
                   "Show Wall Insides",
@@ -1149,6 +1166,7 @@ QVR_SLIDER_BYNAME(vr_blastmat_brick, "Brick", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f,
 QVR_SLIDER_BYNAME(vr_blastmat_rock, "Rock", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Natural rock (rock, cliffs, caves): its craters times this.")
 QVR_SLIDER_BYNAME(vr_blastmat_wood, "Wood", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Wood (planks, crates, bark): its craters times this.")
 QVR_SLIDER_BYNAME(vr_blastmat_dirt, "Dirt", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Dirt, ground, grass, mud and sand: their craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_glass, "Glass", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Glass panes and windows. Scales how easily they break.")
 
 // vr_menu_gameplay.inc: pageEnemyShoves
 QVR_TOGGLE(vr_enemy_shove,
@@ -7082,8 +7100,19 @@ QVR_TOGGLE(vr_weight_stamina, "Heavier When Tired", "As your stamina (Parry Stam
 QVR_TOGGLE_BYNAME(vr_body_interactions,
                   "Body Picks Up Items",
                   "Pick up items and level weapons by walking over them. Thrown and dropped weapons still need your hands.")
-QVR_CYCLE(vr_disablehaptics, "Event Vibration", "Game events such as firing a weapon vibrate VR controllers and gamepads. Audio Rumble is separate in Gamepad settings.", {0.f, "On"}, {1.f, "Off"})
-QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ext(0.f, 2.f), "How strongly VR controllers and gamepads vibrate for game events. Audio Rumble has its own level.")
+QVR_CYCLE(vr_disablehaptics,
+          "Event Vibration",
+          "Game events such as firing a weapon vibrate VR controllers and gamepads. Audio Rumble is separate in Gamepad settings.",
+          {0.f, "On"},
+          {1.f, "Off"})
+QVR_SLIDER(vr_haptics_strength,
+           "Vibration Strength",
+           0.f,
+           1.f,
+           0.1f,
+           "%.1f",
+           ext(0.f, 2.f),
+           "How strongly VR controllers and gamepads vibrate for game events. Audio Rumble has its own level.")
 QVR_CYCLE_BYNAME(
     vr_reload_mode,
     "Weapon Reloading Mode",

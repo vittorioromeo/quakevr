@@ -5,6 +5,7 @@
 #include <glm/geometric.hpp>
 #include "common.h"
 #include "world.h"
+#include "vr_brush_clip.h"
 #include "gl_model.h"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
@@ -60,7 +61,8 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
     const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
     const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
     const glm::vec3 lo = glm::min(s, e) + mn - 1.f, hi = glm::max(s, e) + mx + 1.f;
-    const auto      piece = [&](const brushes::Brush& b)
+    bool            hitPiece = false;
+    const auto      piece    = [&](const brushes::Brush& b)
     {
         qmodel_t* m = nullptr;
         glm::vec3 o{0.f};
@@ -84,8 +86,10 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
         {
             pt.endpos[i] += o[i];
         }
-        if (pt.allsolid || pt.startsolid || pt.fraction < t.fraction)
+        if (pt.allsolid || pt.startsolid || pt.fraction < t.fraction ||
+            (hitPiece && mn.x < mx.x && VR_PreferBrushPlane(&pt, &t)))
         {
+            hitPiece       = true;
             const bool was = t.startsolid;
             t              = pt;
             t.startsolid   = t.startsolid || was;

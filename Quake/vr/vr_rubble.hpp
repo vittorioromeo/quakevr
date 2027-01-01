@@ -1,6 +1,6 @@
 // vr_rubble.hpp -- a crater's rubble (the carved world's explosions, vr_blastcarve.hpp): chunks of the carved wall's
 // own stone thrown out of the crater -- falling at the world's gravity, bouncing off the level (worldtrace::move: the
-// local server's carved world while hosting), tumbling, settling on the floor, fading out after vr_geomod_rubble_life
+// local server's carved world while hosting), tumbling, settling on the floor in persistent heaps or fading with vr_geomod_rubble_life
 // -- and a puff of dust (particles' WallDust) over the crater. The client's own: no entities, no network; at most
 // vr_geomod_rubble_max at once (the oldest go first). A settled piece on static world geometry rechecks its
 // support only after nearby changes. Moving and unknown supports keep their regular probes.
@@ -18,10 +18,25 @@
 namespace qvr
 {
 class WorldStep;
+namespace carveview
+{
+struct Burst;
 }
+namespace savefx
+{
+struct Writer;
+}
+} // namespace qvr
 
 namespace qvr::rubble
 {
+struct Activity
+{
+    int stacked{}, rolled{}, scattered{}, dropped{}, footsteps{};
+};
+[[nodiscard]] Activity activity();
+void                   scatter(const glm::vec3& at);
+void                   burst(const carveview::Burst& hit);
 
 // `count` chunks of `texture` (one of the map's) thrown out of a crater whose opening is at `at`, its surface facing
 // `normal`, `radius` its size; dust over it. The stream from `seed`. Nothing with vr_geomod_rubble 0 or no map.
@@ -38,8 +53,9 @@ void forgetColours(); // (textweaks: a look changed) ... worked out again when n
 
 void step(const WorldStep& now); // the chunks thrown, settling and fading
 void draw();                     // ... into the current seat's scene
-void prepare();                  // a map's load: the last one's gone
-void clear();                    // every chunk gone now (Debug > Cheats' cleanups)
+void prepare();                  // a map's load: restore its piles, if saved
+void saveFx(savefx::Writer& w);
+void clear(); // every chunk gone now (Debug > Cheats' cleanups)
 
 [[nodiscard]] int liveCount();   // chunks now
 [[nodiscard]] int movingCount(); // ... of which not settled

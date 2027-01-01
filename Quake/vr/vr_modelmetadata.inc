@@ -203,4 +203,5 @@ QVR_MODEL_TRAIT(GibBrain, Prefix, "progs/gib_brain")
 QVR_MODEL_TRAIT(FuelTank, Prefix, "progs/vr_fueltank")
 QVR_MODEL_TRAIT(BeastArmour, Prefix, "progs/vrbarmor_")
 QVR_MODEL_TRAIT(Doll, Prefix, "progs/vrdoll")
+QVR_MODEL_TRAIT(Rubble, Prefix, "progs/vr_rubble.mdl#")
 // clang-format on

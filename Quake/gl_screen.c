@@ -2405,6 +2405,13 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 		// A headset may skip its layers. The window still belongs to the desk player.
 		if (CL_SeatDesk () > 0)
 			SCR_DrawDeskSeat ();
+		else if (!eyes && VR_NoWindow ())
+		{
+			// A paused headset needs no desktop image. Keep the view and hand poses
+			// current without compiling flat world pipelines for an invisible window.
+			if (!con_forcedup)
+				V_SetupView ();
+		}
 		else if (!eyes)
 		{
 			VR_WindowViewBegin ();

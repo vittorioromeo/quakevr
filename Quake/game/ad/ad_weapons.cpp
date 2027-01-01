@@ -12,6 +12,7 @@
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/weapons.h"
+#include "vr/vr_breach.hpp"
 #include "vr/vr_shootlights.hpp" // AD support: shootlights (a lamp of a light texture hit)
 #include "gview/ad/ad_weapons.h"
 #include "game_fields.h"
@@ -100,7 +101,16 @@ void ad_TraceAttack (float ad_damage, glm::vec3 ad_dir)
 	glm::vec3 ad_org = G->trace_endpos - (ad_dir * 4.0f);
 	// AD support: a lamp of a light texture struck (shootlights, vr_shootlights.cpp)
 	if (G->trace_fraction < 1.0f)
+	{
 		qvr::shootlights::bullet (G->trace_endpos, qbi::normalize (ad_vel), ad_damage, G->trace_ent.ed ());
+		qvr::breach::hit (qvr::breach::Weapon::Pellet,
+		                  G->self.ed (),
+		                  G->trace_ent.ed (),
+		                  G->trace_endpos,
+		                  G->trace_plane_normal,
+		                  ad_dir,
+		                  ad_damage);
+	}
 	if (!QI (qc::ad_check_skycontent (game::self (), ad_org)))
 	{
 		if (E (G->trace_ent)->takedamage != 0.0f)
@@ -199,7 +209,16 @@ void ad_LightningDamage (glm::vec3 ad_lstart, glm::vec3 ad_lfinish, Ent ad_lsour
 	bi::traceline (ad_lstart, ad_lfinish, 0.0f, ad_lsource);
 	// AD support: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
 	if (G->trace_fraction < 1.0f)
+	{
 		qvr::shootlights::projectile (G->trace_endpos, ad_lfinish - ad_lstart, ad_ldamage, G->trace_ent.ed ());
+		qvr::breach::hit (qvr::breach::Weapon::Lightning,
+		                  ad_lsource.ed (),
+		                  G->trace_ent.ed (),
+		                  G->trace_endpos,
+		                  G->trace_plane_normal,
+		                  G->trace_endpos - ad_lstart,
+		                  ad_ldamage);
+	}
 	if (E (G->trace_ent)->takedamage > qk::DAMAGE_NO)
 	{
 		ad_lighthit = 1.0f;

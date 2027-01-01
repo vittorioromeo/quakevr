@@ -2,7 +2,7 @@
 // its name reads (vr_blastkinds.hpp materialOf: its crater's size, its inside's look, a door's weight), and multipliers
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
-//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
+//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt|glass>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
 //             [lightshoot <0|1>] [lighthealth <x>] [lightcut <0-255>] [lightgrow <0-2>] [lightstrength <x>]
 // shootlights (vr_shootlights.hpp): whether its lamps are shot out (unmarked: a glowing texture, not animated, is)
 // and their health, times.

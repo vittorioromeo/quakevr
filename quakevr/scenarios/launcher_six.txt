@@ -1,0 +1,15 @@
+title Six grenades down the hall
+map vrtesthall
+start 0 -288 25 90
+god
+cvar vr_geomod 0
+cvar vr_reload_mode 3
+cvar vr_reload_mode_gl -1
+cvar vr_flat_autoreload 0
+cvar vr_ragdoll 1
+cvar vr_corpse_nogib 2
+give "Grenade Launcher" main
+cmd give r 36
+spawn "Knight" 390 0
+spawn "Armed Grunt: Shotgun" 450 140
+spawn "Armed Grunt: Nailgun" 450 -140

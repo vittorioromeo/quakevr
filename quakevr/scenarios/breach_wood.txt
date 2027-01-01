@@ -1,0 +1,15 @@
+title Chop through the boards behind the store
+map vrdestruct
+start 673 262 26 180
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_impacts 1
+cvar vr_geomod_fractures 1
+cvar vr_geomod_insides 1
+cvar vr_geomod_rubble 1
+cvar vr_geomod_rubble_keep 1
+cvar vr_geomod_aftermath 1
+cvar vr_geomod_loose 1
+give "Axe" main

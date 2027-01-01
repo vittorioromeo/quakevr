@@ -175,6 +175,8 @@ static void CL_ExplosionQVR (vec3_t pos, dlight_t *dl)
 {
 	VR_TuneDlight (QVR_DLIGHT_EXPLOSION, 0, dl);
 	CL_SeatHazeTE (pos, 1.f); // heat haze (vr/vr_haze.cpp)
+	if (CL_SeatEffectFirst (SEATFX_VR, 0x7401, pos))
+		VR_RubbleBlast (pos);
 	VR_GrassImpulse (pos, 180.f, 1.8f); // grass blast shockwave (vr/vr_grass.cpp)
 	VR_GrassBurn (pos, 1.f); // the grass under it burnt (vr/vr_grassburn.cpp)
 	VR_AmbWebsHit (pos, 120.f, true); // the cobwebs near it burnt (vr/vr_amb_webs.cpp)

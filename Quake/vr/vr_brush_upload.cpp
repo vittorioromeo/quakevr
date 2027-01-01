@@ -117,6 +117,26 @@ mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
 
 // A brush's faces as its light sees them (world space): each surface's plane, polygon and texture axes, in the
 // surfaces' order (the model's: the faces with area).
+[[nodiscard]] const float* corner(const Built& b, const msurface_t& s, int i)
+{
+    const int   se   = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
+    const auto& edge = b.edges[static_cast<za::SizeT>(se >= 0 ? se : -se)];
+    return b.vertexes[edge.v[se >= 0 ? 0 : 1]].position;
+}
+
+[[nodiscard]] glm::vec3 centreOf(const Built& b, const msurface_t& s)
+{
+    glm::vec3 centre{0.f};
+    for (int i = 0; i < s.numedges; ++i)
+        centre += geom::vec(corner(b, s, i)) / static_cast<float>(s.numedges);
+    return centre;
+}
+
+[[nodiscard]] glm::vec3 outward(const msurface_t& s)
+{
+    return geom::vec(s.plane->normal) * ((s.flags & SURF_PLANEBACK) ? -1.f : 1.f);
+}
+
 void litFaces(const Brush& brush, const Built& b, za::Vector<brushlight::Face>& out)
 {
     out.clear();
@@ -130,10 +150,7 @@ void litFaces(const Brush& brush, const Built& b, za::Vector<brushlight::Face>& 
         lf.dist   = f.dist;
         for (int i = 0; i < s.numedges; i++)
         {
-            const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-            const float* v  = b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                 : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                  .position;
+            const float* v = corner(b, s, i);
             lf.poly.pushBack(glm::dvec3{v[0], v[1], v[2]} + glm::dvec3{b.origin});
         }
         lf.s = glm::dvec4{f.uAxis / (f.scaleU != 0.0 ? f.scaleU : 1.0), f.uOffset};
@@ -185,6 +202,16 @@ void prepareLayout(const LayoutInput& in, const Brush& b, Prebuilt& pre)
     litFaces(b, *pre.built, out.faces);
     brushlight::layout(out.faces, out.maps, in.luxel);
     brushlight::seed(in.world, out.faces, out.maps, in.styles, in.shade, b.group == geomod::bedrockGroup ? in.bedrock : 1.0, out.texels);
+    if (in.decals && in.world)
+    {
+        out.draw.reserve(pre.built->surfaces.size());
+        for (const msurface_t& s : pre.built->surfaces)
+        {
+            const glm::vec3 centre = centreOf(*pre.built, s);
+            const int hint = s.plane ? permdecals::worldSurfaceHint(in.world, centre + pre.built->origin, outward(s)) : -1;
+            out.draw.pushBack({centre, hint});
+        }
+    }
     pre.light = light.release();
 }
 
@@ -277,6 +304,7 @@ void captureLayout(LayoutInput& in)
     in.luxel            = vr_brush_luxel.value;
     in.worldChanges     = worldrelight::changes();
     in.layoutGeneration = layJob.generation;
+    in.decals           = permdecals::on();
 }
 
 bool currentLayout(const LayoutInput& in)
@@ -492,6 +520,12 @@ void postHiddenLayouts(double until)
 // are a shown one's new texels (the bake's).
 void writeSlots(bool all, bool settle)
 {
+    if (!all && !liveBrushes.uploadsPending && !layJob.job.valid())
+    {
+        uploadGroups(); // A swap can change a group even when all its slots were written ahead.
+        return;
+    }
+    liveBrushes.uploadsPending = false;
     {
         QVR_CARVE_PERF(Light);
         (void)takeLayouts(settle || all);
@@ -542,11 +576,13 @@ void writeSlots(bool all, bool settle)
         }
         if (e.built && !e.built->surfaces.empty() && (!e.lightReady || e.maps.size() != e.built->surfaces.size()))
         {
-            return; // (its light still on the pool)
+            liveBrushes.uploadsPending = true; // its light is still on the pool
+            return;
         }
         const bool urgent = all || settle || (shown(e) && e.uploaded != e.revision);
         if (!urgent && budgeted > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budget)
         {
+            liveBrushes.uploadsPending = true;
             return;
         }
         budgeted += urgent ? 0 : 1;
@@ -696,20 +732,15 @@ void upload(int slot, Entry* e)
             s.vbo_firstvert = -1;
             continue;
         }
-        s.vbo_firstvert           = firstVert + static_cast<int>(verts.size());
-        const brushlight::Map& m  = e->maps[static_cast<za::SizeT>(k)];
-        const texture_t*       t  = b.textures[static_cast<za::SizeT>(s.texinfo->texnum)];
-        const float            tw = t && t->width ? static_cast<float>(t->width) : 64.f,
-                               th = t && t->height ? static_cast<float>(t->height) : 64.f;
-        glm::vec3              centre{0.f};
-        for (int i = 0; i < s.numedges; i++)
-        {
-            const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-            const float* v  = b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                 : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                  .position;
-            centre += geom::vec(v) / static_cast<float>(s.numedges);
-        }
+        s.vbo_firstvert                 = firstVert + static_cast<int>(verts.size());
+        const brushlight::Map& m        = e->maps[static_cast<za::SizeT>(k)];
+        const texture_t*       t        = b.textures[static_cast<za::SizeT>(s.texinfo->texnum)];
+        const float            tw       = t && t->width ? static_cast<float>(t->width) : 64.f,
+                               th       = t && t->height ? static_cast<float>(t->height) : 64.f;
+        const auto*            prepared = e->stagedLight && e->stagedLight->draw.size() == b.surfaces.size()
+                                              ? &e->stagedLight->draw[static_cast<za::SizeT>(k)]
+                                              : nullptr;
+        const glm::vec3        centre   = prepared ? prepared->centre : centreOf(b, s);
         const unsigned styles = static_cast<unsigned>(m.styles[0]) | (static_cast<unsigned>(m.styles[1]) << 8) |
                                 (static_cast<unsigned>(m.styles[2]) << 16) | (static_cast<unsigned>(m.styles[3]) << 24);
         // Preserve baked permanent decals (blood, scorches) on untouched exterior faces of geomod-promoted brushes
@@ -718,28 +749,21 @@ void upload(int slot, Entry* e)
         int worldSurf = -1, pieceFace = -1;
         if (s.plane && permdecals::on())
         {
-            const float     flip = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
-            const glm::vec3 fn   = geom::vec(s.plane->normal) * flip;
-            worldSurf            = permdecals::worldSurfaceForFace(centre + b.origin, fn);
+            const glm::vec3 fn = outward(s);
+            worldSurf = permdecals::worldSurfaceForFace(centre + b.origin, fn, prepared ? prepared->world : permdecals::noWorldHint);
             if (worldPiece)
             {
                 facePoly.clear();
                 for (int i = 0; i < s.numedges; i++)
                 {
-                    const int se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-                    facePoly.pushBack(b.origin + geom::vec(b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                                              : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                                               .position));
+                    facePoly.pushBack(b.origin + geom::vec(corner(b, s, i)));
                 }
                 pieceFace = permdecals::pieceFace(slot, k, facePoly, fn, worldSurf);
             }
         }
         for (int i = 0; i < s.numedges; i++)
         {
-            const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-            const float* v  = b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                 : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                  .position;
+            const float* v = corner(b, s, i);
             glvert_t     gv{};
             VectorCopy(v, gv.pos);
             if (pieceFace >= 0)
@@ -1065,7 +1089,7 @@ void rebake_f()
             if (e)
             {
                 e->lightReady = false;
-                e->dirty      = true;
+                e->requestUpload();
             }
         }
         return;
@@ -1074,7 +1098,7 @@ void rebake_f()
     if (id)
     {
         entryOf(id)->lightReady = false;
-        entryOf(id)->dirty      = true;
+        entryOf(id)->requestUpload();
     }
 }
 
@@ -1270,17 +1294,27 @@ void updateView()
         return;
     }
     QVR_CARVE_PERF(Bake);
-    for (auto& e : liveBrushes.entries)
+    if (liveBrushes.rebakesPending)
     {
-        if (e && e->rebake && e->fullBake)
+        liveBrushes.rebakesPending = false;
+        for (auto& e : liveBrushes.entries)
         {
-            e->rebake = false; // (light.exe's light kept: the next full bake has the change)
-        }
-        if (e && e->rebake && e->lightReady && e->built && !e->built->surfaces.empty())
-        {
-            e->rebake = false;
-            e->lightSerial++;
-            queueRebake(*e);
+            if (!e || !e->rebake)
+                continue;
+            if (e->fullBake)
+            {
+                e->rebake = false; // keep light.exe's light until the next full bake
+            }
+            else if (e->lightReady && e->built && !e->built->surfaces.empty())
+            {
+                e->rebake = false;
+                e->lightSerial++;
+                queueRebake(*e);
+            }
+            else
+            {
+                liveBrushes.rebakesPending = true;
+            }
         }
     }
     worldrelight::frame();
@@ -1355,9 +1389,10 @@ void updateView()
             e->fadeStart = realtime;
             e->fadeStep  = -1;
         }
-        e->texels                = ZA_MOVE(texels);
-        e->baked                 = true;
-        e->dirty                 = e->dirty || !fade;
+        e->texels = ZA_MOVE(texels);
+        e->baked  = true;
+        if (!fade)
+            e->requestUpload();
         lighting.worldLightStale = lighting.worldLightStale || worldLightOvertook(*e);
     });
     // carvefast3: a brush's bake reads the world's light (its fill; a carved world's piece, the surfaces it lies on),
@@ -1372,7 +1407,7 @@ void updateView()
         {
             if (e && e->lightReady && !e->fullBake && !e->rebake && worldLightOvertook(*e))
             {
-                e->rebake = true;
+                e->requestRebake();
             }
         }
     }
@@ -1381,12 +1416,15 @@ void updateView()
 
 bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
 {
-    bool waiting = brushlight::pending() > 0 || !lighting.fading.empty() || !worldrelight::idle();
+    // With baking disabled, report the initial light. A queued rebake cannot
+    // finish in that mode, so waiting for it here would starve the console.
+    const bool bake    = vr_brush_bake.value != 0.f;
+    bool       waiting = (bake && brushlight::pending() > 0) || !lighting.fading.empty() || !worldrelight::idle();
     for (auto& e : liveBrushes.entries)
     {
-        waiting = waiting || (e && (e->rebake || e->dirty || !e->lightReady));
+        waiting = waiting || (e && ((bake && e->rebake) || e->dirty || needsLight(*e)));
     }
-    if (!waiting && !lighting.rebakeCheck)
+    if (bake && !waiting && !lighting.rebakeCheck)
     {
         lighting.rebakeCheck = true;
         lighting.bakeLanded = lighting.bakeChanged = 0;
@@ -1394,7 +1432,7 @@ bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
         {
             if (e && e->lightReady && !e->fullBake && e->built && !e->built->surfaces.empty())
             {
-                e->rebake = true;
+                e->requestRebake();
             }
         }
         waiting = true;
@@ -1404,8 +1442,8 @@ bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
         return false;
     }
     lighting.rebakeCheck = false;
-    landed               = lighting.bakeLanded;
-    changed              = lighting.bakeChanged;
+    landed               = bake ? lighting.bakeLanded : 0;
+    changed              = bake ? lighting.bakeChanged : 0;
     lightHash            = 2166136261u; // (every brush's light and light directions, in the ids' order)
     for (auto& e : liveBrushes.entries)
     {
@@ -1461,7 +1499,10 @@ void installed(Entry& e)
     bindSlot(e);
     if (vr_brush_bake.value != 0.f && e.lightReady && !e.fullBake && !e.built->surfaces.empty())
     {
-        queueRebake(e);
+        if (e.stagedLight && e.stagedLight->faces.size() == e.maps.size())
+            brushlight::queue(e.brush.id, e.lightSerial, ZA_MOVE(e.stagedLight->faces), e.maps);
+        else
+            queueRebake(e);
     }
 }
 void clearLighting()

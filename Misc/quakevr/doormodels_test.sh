@@ -14,10 +14,11 @@ has() { grep -aqE "$1" <<<"$2" && echo 1 || echo 0; }
 log=$(run "vr_geomod 1;map e1m1;wait15;god;vr_brush_selftest;vr_geomoddoors fill 500;wait10;vr_geomoddoors fill 500;wait10;vr_geomoddoors fill 500;wait10;save doormodels_t;wait5;load doormodels_t;wait60;vr_geomoddoors fill 0;echo doormodels: done")
 echo "$log"
 expect_verdict "$log" "brush selftest" "the brush self-test"
-check $(has "geomoddoors_fill: made=500 refused=0 precached=19" "$log") "1500 pieces' models made"
+# The starting precache count depends on the loaded games. Count the actual batches.
+check $([ "$(grep -ac '^geomoddoors_fill: made=500 refused=0 ' <<<"$log")" = 3 ] && echo 1 || echo 0) "1500 pieces' models made"
 check $(has "geomoddoors_fill: made=0 .*precached=[1-9][0-9][0-9] " "$log") "the save with them loads"
 FILL="vr_geomoddoors fill 500;wait10;" # (over frames, as a game makes them)
-log=$(run "vr_geomod 1;map e1m1;wait15;god;$FILL$FILL$FILL$FILL$FILL$FILL$FILL$FILLvr_geomoddoors fill 0;echo doormodels: done")
+log=$(run "vr_geomod 1;map e1m1;wait15;god;$FILL$FILL$FILL$FILL$FILL$FILL$FILL${FILL}vr_geomoddoors fill 0;echo doormodels: done")
 echo "$log"
 check $(has "geomoddoors_fill: made=[0-9]+ refused=1 " "$log") "the pieces' models stop short of the engine's table"
 check $(has "geomoddoors_fill: made=0 .*known=[1-3][0-9][0-9][0-9] of 4096" "$log") "the map goes on, the table not full"

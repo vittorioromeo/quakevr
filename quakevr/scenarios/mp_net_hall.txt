@@ -6,6 +6,9 @@ start 0 -288 25 90
 god
 notarget
 cvar teamplay 0
+cvar vr_mp_friendly_fire 1
+cvar vr_mp_death_mode 0
+cvar vr_mp_respawn_quad 0
 give "Shotgun" main
 cmd give s 100
 spawn "Nailgun" 110 -50

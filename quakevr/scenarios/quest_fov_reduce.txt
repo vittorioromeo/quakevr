@@ -6,4 +6,4 @@ notarget
 cvar vr_fov_reduce 0
 cvar vr_gadget_fps 1
 cvar vr_scenario_hint_time 60
-cmd menu_vr title Options - Display and Graphics
+cmd menu_vr title Display and Scaling

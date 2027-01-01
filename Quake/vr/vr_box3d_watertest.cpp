@@ -244,6 +244,13 @@ void damageFrame()
             nextDamageCase();
             return;
         }
+        // The previous axe strike can alert the next target. Keep the grunt at its mark for
+        // the throw so this tests contact in water, independent of which dodge the AI chooses.
+        store(gruntAt[t.kase], m->v.origin);
+        store(glm::vec3{0.f}, m->v.velocity);
+        if (m->v.nextthink > 0.f)
+            m->v.nextthink += 1.f;
+        SV_LinkEdict(m, false);
         const bool wet = SV_PointContents(m->v.origin) == CONTENTS_WATER;
         Con_Printf("%s: case %d: grunt %d at %.0f %.0f %.0f, health %g, %s\n",
                    waterTestName,

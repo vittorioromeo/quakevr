@@ -31,6 +31,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_envmap.hpp"
+#include "vr_device.hpp"
 #include "vr_geom.hpp"
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -69,17 +70,12 @@ constexpr float moveUnits    = 4.f; // how far the hands move before the cube fo
 constexpr int   wantedFrames = 30;  // frames the cube is kept up to date after a model last used it
 static_assert(sizeof(qvk_block_envmap::Styles) == sizeof(r_lightbuffer.lightstyles));
 
-qvk_buffer colorBuffer{}; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
-qvk_buffer indexBuffer{}; // the world's faces but the sky, as triangles, a texture's together
-int        numIndices = 0;
-
 // A texture's triangles in the index buffer (the water cube draws them with it bound).
 struct TexRange
 {
     texture_t* texture;
     int        first, count;
 };
-za::Vector<TexRange> texRanges;
 
 // The world's level water and slime faces seen from above (not teleports' or lava's), for the water cube's place:
 // the face's height, its box across, the leaf over it (its PVS bit).
@@ -90,13 +86,18 @@ struct LevelLiquid
     glm::vec2 mid;  // its vertices' centroid
     int       leaf; // the one over it, in the PVS's bits (the leaf's number less 1)
 };
-za::Vector<LevelLiquid> levelLiquids;
 
-// What the buffers were made for.
-const qmodel_t* builtWorld      = nullptr;
-int             builtGeneration = -1;
-qvk_buffer      builtVbo{};
-za::SizeT       builtVboSize = 0;
+struct WorldMesh
+{
+    qvk_buffer              colorBuffer{}; // albedo and emissive RGBA8 per static vertex
+    qvk_buffer              indexBuffer{}; // all but sky, grouped by texture
+    int                     numIndices{};
+    za::Vector<TexRange>    texRanges;
+    za::Vector<LevelLiquid> levelLiquids;
+    const qmodel_t*         builtWorld{};
+    int                     builtGeneration{-1};
+};
+mem::Device<WorldMesh> worldMesh;
 
 // The weapons' cube of one seat.
 struct WeaponCube
@@ -204,14 +205,12 @@ void averageColors(za::Span<const gltexture_t* const>                           
 
 void destroyWorld()
 {
-    qvk_buffer_destroy(&colorBuffer);
-    qvk_buffer_destroy(&indexBuffer);
-    numIndices = 0;
-    texRanges.clear();
-    levelLiquids.clear();
-    builtWorld   = nullptr;
-    builtVbo     = {};
-    builtVboSize = 0;
+    qvk_buffer_destroy(&worldMesh.colorBuffer);
+    qvk_buffer_destroy(&worldMesh.indexBuffer);
+    worldMesh.numIndices = 0;
+    worldMesh.texRanges.clear();
+    worldMesh.levelLiquids.clear();
+    worldMesh.builtWorld = nullptr;
     for (SeatCubes& c : cubes)
     {
         c.weapon.facesDone   = 0;
@@ -230,9 +229,11 @@ void destroyWorld()
 void buildWorld()
 {
     destroyWorld();
-    const double    start    = Sys_DoubleTime();
-    qmodel_t*       m        = cl.worldmodel;
-    const za::SizeT numVerts = gl_bmodel_vbo_size / sizeof(glvert_t);
+    const double start = Sys_DoubleTime();
+    qmodel_t*    m     = cl.worldmodel;
+    // Only the static prefix is indexed. Its vertices survive an in-place growth
+    // of the runtime slots, so neither the colours nor the cubes need rebuilding.
+    const za::SizeT numVerts = static_cast<za::SizeT>(R_RuntimeBrushReserve()->firstvert);
     if (!m || !gl_bmodel_vbo.id || !numVerts)
     {
         return;
@@ -309,7 +310,7 @@ void buildWorld()
             l.leaf = leaf && leaf->contents != CONTENTS_SOLID ? static_cast<int>(leaf - m->leafs) - 1 : -1;
             if (l.leaf >= 0 && leaf->contents == CONTENTS_EMPTY)
             {
-                levelLiquids.pushBack(l);
+                worldMesh.levelLiquids.pushBack(l);
             }
         }
         auto it = colors.find(t);
@@ -354,30 +355,28 @@ void buildWorld()
     for (texture_t* t : textureOrder)
     {
         const za::Vector<za::U32>& list = byTexture.find(t)->second;
-        texRanges.pushBack(TexRange{t, static_cast<int>(indices.size()), static_cast<int>(list.size())});
+        worldMesh.texRanges.pushBack(TexRange{t, static_cast<int>(indices.size()), static_cast<int>(list.size())});
         for (const za::U32 index : list)
         {
             indices.pushBack(index);
         }
     }
 
-    builtWorld      = m;
-    builtGeneration = worldGeneration();
-    builtVbo        = gl_bmodel_vbo;
-    builtVboSize    = gl_bmodel_vbo_size;
+    worldMesh.builtWorld      = m;
+    worldMesh.builtGeneration = worldGeneration();
     if (indices.empty())
     {
         return;
     }
-    colorBuffer = qvk_buffer_create("vr envmap colours",
-                                    static_cast<za::U32>(perVertex.size() * sizeof(perVertex[0])),
-                                    perVertex.data());
-    indexBuffer = qvk_buffer_create("vr envmap indices",
-                                    static_cast<za::U32>(indices.size() * sizeof(indices[0])),
-                                    indices.data());
-    numIndices  = static_cast<int>(indices.size());
+    worldMesh.colorBuffer = qvk_buffer_create("vr envmap colours",
+                                              static_cast<za::U32>(perVertex.size() * sizeof(perVertex[0])),
+                                              perVertex.data());
+    worldMesh.indexBuffer = qvk_buffer_create("vr envmap indices",
+                                              static_cast<za::U32>(indices.size() * sizeof(indices[0])),
+                                              indices.data());
+    worldMesh.numIndices  = static_cast<int>(indices.size());
     Con_DPrintf("VR envmap: %d triangles, %d textures, built in %.1f ms\n",
-                numIndices / 3,
+                worldMesh.numIndices / 3,
                 static_cast<int>(colors.size()),
                 (Sys_DoubleTime() - start) * 1000.0);
 }
@@ -461,17 +460,17 @@ void drawFace(qvk_image tex, qvk_image depth, int face, const glm::vec3& at, con
     qvk_draw_desc d{.state      = &state,
                     .block      = &block,
                     .blocksize  = sizeof(block),
-                    .vertices   = {qvk_all(gl_bmodel_vbo), qvk_all(colorBuffer)},
-                    .indices    = qvk_all(indexBuffer),
+                    .vertices   = {qvk_all(gl_bmodel_vbo), qvk_all(worldMesh.colorBuffer)},
+                    .indices    = qvk_all(worldMesh.indexBuffer),
                     .indexbytes = 4};
     if (!textured)
     {
-        d.count = static_cast<za::U32>(numIndices);
+        d.count = static_cast<za::U32>(worldMesh.numIndices);
         qvk_draw(cmd, &d);
     }
     else
     {
-        for (const TexRange& r : texRanges)
+        for (const TexRange& r : worldMesh.texRanges)
         {
             const texture_t* t = R_TextureAnimation(r.texture, 0);
             if (!t || !t->gltexture)
@@ -492,13 +491,12 @@ void drawFace(qvk_image tex, qvk_image depth, int face, const glm::vec3& at, con
 // The world's buffers for this map (made again for a new one, or the brush models' vertices made again).
 [[nodiscard]] bool ensureWorld()
 {
-    if (builtWorld != cl.worldmodel || builtGeneration != worldGeneration() || builtVbo.id != gl_bmodel_vbo.id ||
-        builtVboSize != gl_bmodel_vbo_size)
+    if (worldMesh.builtWorld != cl.worldmodel || worldMesh.builtGeneration != worldGeneration())
     {
         QVR_PROFILE("env cube build");
         buildWorld();
     }
-    return numIndices != 0;
+    return worldMesh.numIndices != 0;
 }
 
 // ----------------------------------------------------------------------------
@@ -554,7 +552,7 @@ using Cube = WaterCubes::Cube;
     const LevelLiquid* best     = nullptr;
     const LevelLiquid* bestHere = nullptr; // at the front cube's height
     float              bestDist = range, bestHereDist = range;
-    for (const LevelLiquid& l : levelLiquids)
+    for (const LevelLiquid& l : worldMesh.levelLiquids)
     {
         if (l.z > head.z - 1.f || (vis && !(vis[l.leaf >> 3] & (1 << (l.leaf & 7)))))
         {
@@ -599,7 +597,7 @@ void update(WaterCubes& w, const SeatCtx& ctx, const glm::vec3& eye, bool turn)
     {
         return;
     }
-    if (!ensureWorld() || levelLiquids.empty() || !ensureTargets(w))
+    if (!ensureWorld() || worldMesh.levelLiquids.empty() || !ensureTargets(w))
     {
         return;
     }
@@ -671,7 +669,7 @@ void prepare()
             {
                 (void)ensureTargets(cubes[i].weapon);
             }
-            if (vr_water_reflections.value > 0.f && !levelLiquids.empty())
+            if (vr_water_reflections.value > 0.f && !worldMesh.levelLiquids.empty())
             {
                 (void)wet::ensureTargets(cubes[i].water);
             }
@@ -974,6 +972,12 @@ extern "C" void VR_AliasSurface(const entity_t* e, float out[4])
     out[1] = metal * strength;
     out[2] = lod;
     out[3] = vr_weapon_reflections.value >= 2.f ? 1.f : 0.f; // debug: the cube as a mirror, all over the model
+}
+
+// The static vertex layout changed. Rebuild only if a view asks for reflections.
+extern "C" void VR_EnvmapWorldChanged(void)
+{
+    qvr::envmap::worldMesh.builtWorld = nullptr;
 }
 
 // The reflections' cube map for the alias shader (0: none yet).

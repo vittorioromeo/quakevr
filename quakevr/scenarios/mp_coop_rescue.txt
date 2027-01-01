@@ -1,0 +1,17 @@
+title Co-op rescue with a second player
+mp coop
+map vrtesthall
+start 0 -288 25 90
+notarget
+cvar teamplay 0
+cvar vr_mp_friendly_fire 1
+cvar vr_mp_death_mode 1
+cvar vr_mp_downed_ragdoll 1
+cvar vr_ragdoll 1
+cvar vr_coop_markers 1
+cvar vr_coop_markers_icons 1
+give "Shotgun" main
+cmd give s 100
+spawn "Shotgun" 90 60
+spawn "Shells" 120 60
+cvar vr_scenario_hint_time 40

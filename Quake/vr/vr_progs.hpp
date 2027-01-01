@@ -348,6 +348,23 @@ struct ServerVm
     ServerVm& operator=(const ServerVm&) = delete;
 };
 
+[[nodiscard]] inline bool serverReady()
+{
+    return sv.active && sv.worldmodel;
+}
+
+// The unallocated tail only. Freed edicts below it may still be awaiting reuse.
+[[nodiscard]] inline int spareEdicts()
+{
+    const auto& vm = sv.qcvm;
+    return vm.max_edicts - vm.num_edicts;
+}
+
+[[nodiscard]] inline int serverEdictCount()
+{
+    return sv.qcvm.num_edicts;
+}
+
 // The client slot of server edict number `num` (a player's: 1 .. svs.maxclients), else -1. With clientSlot, the one
 // place for the range check the per-player stores each wrote by hand (REVIEW_MP_2026-11-18 finding 17).
 [[nodiscard]] inline int clientSlotOfNum(int num)
@@ -360,12 +377,12 @@ struct ServerVm
 // Measured against sv.qcvm's edicts, whichever VM is current, and never NUM_FOR_EDICT's Host_Error on a foreign pointer.
 [[nodiscard]] inline int clientSlot(const edict_t* player)
 {
-    if (!player || !sv.active || !sv.qcvm.edicts || sv.qcvm.edict_size <= 0 ||
-        (const byte*)player < (const byte*)sv.qcvm.edicts)
+    const auto& vm = sv.qcvm;
+    if (!player || !sv.active || !vm.edicts || vm.edict_size <= 0 || (const byte*)player < (const byte*)vm.edicts)
     {
         return -1;
     }
-    return clientSlotOfNum(static_cast<int>(((const byte*)player - (const byte*)sv.qcvm.edicts) / sv.qcvm.edict_size));
+    return clientSlotOfNum(static_cast<int>(((const byte*)player - (const byte*)vm.edicts) / vm.edict_size));
 }
 
 // Reverse mapping. Remote clients and non-player entities have no local seat.
@@ -383,11 +400,12 @@ struct ServerVm
 // The local server's edict `num` in use (null: not hosting, out of range or free). Any current VM.
 [[nodiscard]] inline edict_t* edictAt(int num)
 {
-    if (!sv.active || num <= 0 || num >= sv.qcvm.num_edicts)
+    const auto& vm = sv.qcvm;
+    if (!sv.active || num <= 0 || num >= vm.num_edicts)
     {
         return nullptr;
     }
-    edict_t* ed = reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(sv.qcvm.edicts) + num * sv.qcvm.edict_size);
+    edict_t* ed = reinterpret_cast<edict_t*>(reinterpret_cast<byte*>(vm.edicts) + num * vm.edict_size);
     return ed->free ? nullptr : ed;
 }
 

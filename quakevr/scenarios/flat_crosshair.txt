@@ -1,0 +1,9 @@
+title Switch between Visor, Classic and Off
+map vrtesthall
+god
+notarget
+cvar vr_flat_xhair 1
+cvar crosshair 0
+give "Shotgun" main
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Crosshair

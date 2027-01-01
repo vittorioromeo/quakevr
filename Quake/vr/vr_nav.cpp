@@ -3569,9 +3569,15 @@ void runObstacleBatch(NavClass& c)
         for (const ObstacleTile& t : c.obsTiles)
             slots[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = -1;
     }
+    // A volley can dirty dozens of tiles. On large pools, starting them all at once can
+    // stall the foreground for a frame. Carved batches have a landing allowance per tile.
+    // Group their work without changing the order of the results or their landing frame.
+    constexpr int carveLanes = 8;
+    const auto    tiles      = c.obsTiles.size();
+    const za::SizeT chunk = c.obsCarveTiles > 0 && jobs::workers() > carveLanes ? (tiles + carveLanes - 1) / carveLanes : 1;
     jobs::parallelFor(tileSite,
-                      c.obsTiles.size(),
-                      1,
+                      tiles,
+                      chunk,
                       [&](za::SizeT begin, za::SizeT end)
     {
         for (za::SizeT i = begin; i < end; ++i)

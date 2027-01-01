@@ -5,4 +5,3 @@ god
 notarget
 cvar vr_bodytrack_slime_contacts 1
 cmd vr_physics_spawn vr_crate 44
-hint Leg trackers on and aligned (Options > Body). Push the crate slowly with the tip of your boot, then with your shin: it moves only where your drawn leg touches it. Debug > Physics Shapes draws the legs' shapes in amber.

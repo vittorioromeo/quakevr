@@ -445,7 +445,7 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	// what R_AddBModelPassCalls leaves out:
 	int						relief;		// 0 nothing, 1 what has no parallax relief, 2 what has it (R_PlanSolid)
 	int						part;		// 0 all, 1 unlit or unmarked, 2 lit or marked, 3 marked with hole tests
-	bool					nogroups;	// the carved world's groups (R_PlanOpaque)
+	enum { GROUPS_ALL, GROUPS_SKIP, GROUPS_ONLY } groups; // carved pieces in the depth and lighting passes
 	bool					prepass;	// the opaque solids' depth first
 	bool					split;		// drawn split by the relief
 	// on the GPU:
@@ -755,7 +755,7 @@ static uint16_t r_world_solid_program; // QVR: qworld, the opaque world's last p
 static uint16_t R_ChooseBModelProgram (bool oit, bool alphatest, bool pdo)
 {
 	const int	dither = R_WorldDither ();
-	const bool	unlit = !oit && R_WorldSplitForms () && VR_WorldUnlit (); // no light reaches the world: no lights' loop (C4t)
+	const bool	unlit = !oit && bplan.groups != GROUPS_ONLY && R_WorldSplitForms () && VR_WorldUnlit ();
 	if (!alphatest && r_framedata.decalclock[3] > 0.5f) // QVR: the decals with retro textures (VR_DecalsFrame: their set)
 	{
 		if (!pdo && unlit && VR_WorldUnlitDecalTwin ()) // QVR: qworld, still unlit
@@ -870,7 +870,7 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 		for (; i < to && ents[i]->model == model && !ents[i]->frame == !frame && bmodel_portal_counts[i] && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)
 			numinst += bmodel_portal_counts[i];
 
-		if (bplan.nogroups && VR_IsBrushGroup (e)) // QVR
+		if (bplan.groups != GROUPS_ALL && (bplan.groups == GROUPS_ONLY) != !!VR_IsBrushGroup (e)) // QVR
 			continue;
 		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
 		// its part of a split (bplan.part): by a mark on it, else by the lights
@@ -1115,9 +1115,9 @@ static void R_PlanOpaque (int count)
 		groups = VR_IsBrushGroup (bplan.ents[i]);
 	if (groups)
 	{
-		bplan.nogroups = true;
+		bplan.groups = GROUPS_SKIP;
 		R_PlanSolid (count);
-		bplan.nogroups = false;
+		bplan.groups = GROUPS_ALL;
 		for (i = 0; i < bplan.numbatches; i++)
 			bplan.batches[i].noshade = true;
 		bplan.prepass = false;

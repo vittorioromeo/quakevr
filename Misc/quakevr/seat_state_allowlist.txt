@@ -74,6 +74,7 @@ Quake/vr/vr_box3d_mesh.cpp|meshSite jobs::Site Process-wide worker statistics fo
 Quake/vr/vr_box3d_mesh.cpp|moverHullSite jobs::Site Process-wide worker statistics for box3d mover hulls.
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepSite jobs::Site Process-wide worker statistics for box3d gun pieces ahead.
 Quake/vr/vr_brush_upload.cpp|laySite jobs::Site Process-wide worker statistics for brush light laid out.
+Quake/vr/vr_brushlight.cpp|marginSite jobs::Site Process-wide timings for the compiled map's light query bounds.
 Quake/vr/vr_convex.cpp|cutsSite jobs::Site Process-wide worker statistics for convex cuts.
 Quake/vr/vr_decals.cpp|atlasSite jobs::Site Process-wide worker statistics for decal atlas.
 Quake/vr/vr_deform.cpp|cutSite jobs::Site Process-wide worker statistics for deform cut.
@@ -391,6 +392,7 @@ Quake/vr/vr_avatar.cpp|avatarModelSlotsReset mem::Reset ModelSlots State registr
 Quake/vr/vr_barrelmask.cpp|barrelmaskModelSlotsReset mem::Reset ModelSlots State registration for barrelmask calls forgetModels.
 Quake/vr/vr_modelwatch.cpp|modelwatchModelSlotsReset mem::Reset ModelSlots State registration for modelwatch calls forget.
 Quake/vr/vr_posecheck.cpp|posecheckModelSlotsReset mem::Reset ModelSlots State registration for posecheck calls forgetRanges.
+Quake/vr/vr_rigstudio.cpp|rigStudioModels mem::Reset ModelSlots invalidates the shared editor's model and rig before any seat can reuse their slots.
 Quake/vr/vr_rubble.cpp|rubbleModelSlotsReset mem::Reset ModelSlots State registration for rubble calls forgetModels.
 Quake/vr/vr_sightalign.cpp|sightalignModelSlotsReset mem::Reset ModelSlots State registration for sightalign calls resetCaches.
 Quake/vr/vr_view_diag.cpp|viewModelSlotsReset mem::Reset ModelSlots State registration for view calls resetCaches.
@@ -907,3 +909,7 @@ Quake/vr/vr_slidesound.cpp|voices ClientScene The mixer tracks one slide and cra
 Quake/vr/vr_soundmix.cpp|rulesCache AssetCache Sound file category rules from the mounted game data apply to every local listener.
 Quake/vr/vr_drillsound.cpp|drills ClientScene The shared mix follows both hands of each player entity and releases the drill loops with the map.
 Quake/vr/vr_gunsfx.cpp|layers ClientScene Layer sound handles shared by all gunshots are valid for one client world.
+Quake/vr/vr_envmap.cpp|worldMesh Device Static reflection geometry and its source layout belong to the same GPU buffers for every view.
+Quake/vr/vr_aftermath.cpp|scene ClientScene A crater emits into the shared particle pool once per world step and expires with the map.
+Quake/vr/vr_breach.cpp|world SharedWorld The server combines damage on the same surface from all players and restores it with the map.
+Quake/vr/vr_breach_test.cpp|dummy SharedWorld One target on the test server measures damage from any shooter and expires on map change.

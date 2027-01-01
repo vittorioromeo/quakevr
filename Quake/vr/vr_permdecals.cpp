@@ -827,7 +827,7 @@ void keep(const Stamp& s)
 
 // ---- Saves -------------------------------------------------------------------------------------------------------
 //
-// The stamps go into the saved game as comment lines (COM_Parse skips them): "// qvrdecals 1 map <model> n <count>",
+// The stamps go into the saved game as comment lines (COM_Parse skips them): "// qvrdecals 1 map <model> n <count> atlas 2",
 // then "// qvrd <base64>" lines of 35-byte records (the middle in 1/8 units, the half extents in 1/64, the normal in
 // 1/32767, the depth in 1/4 units, the darkness, the cell, the model), baked again once the saved game's map has loaded.
 
@@ -841,6 +841,7 @@ struct SaveState
     za::String         lines;
     za::Vector<za::U8> pending;
     char               pendingMap[MAX_QPATH] = {};
+    int                atlasVersion          = 1;
     int                pendingAfterLoad      = -1; // the map load it waits for (-1: none)
     int                mapLoads              = 0;
     za::Vector<Stamp>  live; // the live ring's marks for the save being written
@@ -1335,23 +1336,21 @@ bool anyBlood()
     return bloodBaked;
 }
 
-int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
+namespace
 {
-    if (!laidOut() || !map.model || map.faces.empty())
-    {
-        return -1;
-    }
-    const qmodel_t* m     = map.model;
-    const int       first = m->firstmodelsurface;
-    const int       end   = za::min(first + m->nummodelsurfaces, static_cast<int>(map.faces.size()));
-    int             best  = -1;
-    const auto      faces = [&](const mnode_t& node)
+int findSurface(const qmodel_t* m, const glm::vec3& worldCentre, const glm::vec3& normal, za::Span<const Layout> pages)
+{
+    const int  first = m->firstmodelsurface;
+    const int  limit = pages.empty() ? m->numsurfaces : static_cast<int>(pages.size());
+    const int  end   = za::min(first + m->nummodelsurfaces, limit);
+    int        best  = -1;
+    const auto faces = [&](const mnode_t& node)
     {
         for (unsigned k = 0; k < node.numsurfaces; k++)
         {
             const int idx = static_cast<int>(node.firstsurface + k);
             if (idx < first || idx >= end || (best >= 0 && idx >= best) ||
-                map.faces[static_cast<za::SizeT>(idx)].across == 0)
+                (!pages.empty() && !pages[static_cast<za::SizeT>(idx)].across))
             {
                 continue;
             }
@@ -1405,6 +1404,23 @@ int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
         }
     }
     return best;
+}
+} // namespace
+
+int worldSurfaceHint(const qmodel_t* world, const glm::vec3& worldCentre, const glm::vec3& normal)
+{
+    return findSurface(world, worldCentre, normal, {});
+}
+
+int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal, int hint)
+{
+    if (!laidOut() || hint == -1)
+        return -1;
+    // The first geometric match wins if it has pages. A skipped face (water, fence,
+    // full atlas, etc.) may hide another match, so retry with the layout in that case.
+    if (hint >= 0 && static_cast<za::SizeT>(hint) < map.faces.size() && map.faces[static_cast<za::SizeT>(hint)].across)
+        return hint;
+    return findSurface(map.model, worldCentre, normal, map.faces);
 }
 
 namespace
@@ -1811,7 +1827,7 @@ const char* saveLines(const za::Vector<Stamp>& live)
     {
         encode(i < stamps.size() ? stamps[i] : live[i - stamps.size()], bytes.data() + i * recordBytes);
     }
-    s.lines += va("// qvrdecals 1 map %s n %d\n", map.name, static_cast<int>(count));
+    s.lines += va("// qvrdecals 1 map %s n %d atlas 2\n", map.name, static_cast<int>(count));
     za::SizeT column = 0;
     for (za::SizeT i = 0; i < bytes.size(); i += 3)
     {
@@ -1844,7 +1860,9 @@ void readSaveLines(const char* text)
     s.pendingAfterLoad = -1;
     const char* header = text ? ZA_STRSTR(text, "\n// qvrdecals 1 map ") : nullptr;
     int         count  = 0;
-    if (!header || sscanf(header + 1, "// qvrdecals 1 map %63s n %d", s.pendingMap, &count) != 2 || count <= 0)
+    s.atlasVersion     = 1; // optional suffix, so older engines can still read these stamps
+    if (!header || sscanf(header + 1, "// qvrdecals 1 map %63s n %d atlas %d", s.pendingMap, &count, &s.atlasVersion) < 2 ||
+        count <= 0)
     {
         return;
     }
@@ -1895,7 +1913,10 @@ int restore()
         int baked = 0;
         for (int i = 0; i < count; i++)
         {
-            const Stamp st = decode(s.pending.data() + static_cast<za::SizeT>(i) * recordBytes);
+            Stamp st = decode(s.pending.data() + static_cast<za::SizeT>(i) * recordBytes);
+            // Old bullet chips must remain chips when loaded with the glass atlas.
+            if (s.atlasVersion == 1 && st.cell == decals::glassCell)
+                --st.cell;
             if (bakeOn(st) > 0)
             {
                 keep(st);

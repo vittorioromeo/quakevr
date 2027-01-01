@@ -24,12 +24,29 @@
 #include "Zancle/Base/SizeT.hpp"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
 
 
 struct texture_s;
 
+namespace qvr::carveview
+{
+struct Burst;
+}
+namespace qc
+{
+void VR_Loose_Setup(edict_t* e, int kind);
+}
+
 namespace qvr::debris
 {
+// A few actual light props coexist with the cosmetic client pool.
+inline constexpr int   looseLimit = 6;
+void                   eject(const carveview::Burst& h);
+[[nodiscard]] edict_t* looseAt(int index);
+void                   appendLoose(za::String& text);
+void                   restoreLoose(const za::Vector<za::String>& lines);
+
 
 // What a map-start plan (the rocks', the crates') is made from, hashed: equal keys make the same plan, so a restart of
 // the map (a death in AD: their 200-250 ms) takes the last one again. planKey: the map (its name, the

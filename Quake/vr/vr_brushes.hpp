@@ -301,7 +301,7 @@ void rebakeIn(const glm::vec3& lo, const glm::vec3& hi);
 // carvefast3 (a test's; vr_brush_rebake check): once the bakes, the fades and the world's relight are done, every
 // brush baked again as it is and waited for -- false while it waits (asked again each frame); true at the end: the
 // bakes landed, those that came out other than the light their brush had (none, if the rebakes the carves asked for
-// left none out), and a hash of every brush's light.
+// left none out), and a hash of every brush's light. With baking off, hash the existing light without queuing work.
 [[nodiscard]] bool rebakeCheck(int& landed, int& changed, za::U32& lightHash);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
@@ -448,9 +448,9 @@ bool clipBox(const qmodel_t*  model,
 
 // The client's brush faces whose box meets lo..hi (world space: the entities as drawn), as polygons (world space,
 // clockwise seen from outside) with their outward normals and their brush's id: the decals laid on them.
-void facesIn(const glm::vec3&                                                                          lo,
-             const glm::vec3&                                                                          hi,
-             za::FunctionRef<void(const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int id)> f);
+void facesIn(const glm::vec3&                                                                       lo,
+             const glm::vec3&                                                                       hi,
+             za::FunctionRef<void(za::Span<const glm::vec3> poly, const glm::vec3& normal, int id)> f);
 // Whether a brush other than `except` is in the way from `a` to `b` (the listen server's brushes where they are made:
 // the bake's shadows).
 // skylight3: worldPieces: only the carved world's own pieces (geomod::isWorldPiece: what is left of its brushes), no

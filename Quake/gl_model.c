@@ -819,6 +819,7 @@ static void Mod_LoadTextures (lump_t *l, const char *bspfile) // QVR: source of 
 		// QVR BEGIN (maptex): no picture in the file, its name and size only (a shipped map built with id's textures:
 		// bsp_strip_textures.py): filled from the player's own Quake maps by name, or a plain check (vr/vr_maptex.cpp)
 		const qboolean stripped = loadmodel->bspversion != BSPVERSION_QUAKE64 && mt->offsets[0] == 0;
+		tx->stripped = stripped;
 		// QVR END
 		if (!stripped && loadmodel->bspversion != BSPVERSION_QUAKE64) // QVR: stripped pixels filled by the client
 		{

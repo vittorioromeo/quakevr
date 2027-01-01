@@ -141,6 +141,7 @@ struct State
     cells::Taken           taken;
     Stats                  stats;
     bool                   wasOn{true};
+    bool                   fadesPending{};
     bool                   warmed{false}; // carvefast6: this world's lights and fixtures read (frameBody, its start)
     za::Vector<int>        switched;      // geomodlights: the lights switched this frame (vr_lightfixtures.hpp)
     za::Vector<glm::vec3> rebakeAfter; // ... their reach (lo, hi): the brushes there baked again once the world's relit
@@ -193,6 +194,8 @@ void dropAll()
         state.gatherJob.get(); // (its world gone: what it found is dropped)
     }
     state.relit.clear();
+    state.fadesPending = false;
+    state.stats.fading = 0;
     state.sight.clear();
     state.want.clear();
     state.queue.clear();
@@ -644,7 +647,8 @@ void apply(int item, const za::Vector<float>& delta)
         r.fade.clear();
         return;
     }
-    const int unit = za::max(static_cast<int>(vr_brush_bake_world_step_light.value), 1);
+    state.fadesPending = true;
+    const int unit     = za::max(static_cast<int>(vr_brush_bake_world_step_light.value), 1);
     const int left = fading ? za::max(r.steps - za::max(r.step, 0), 0) : 0; // (a fade under way: what was left of it)
     r.steps        = za::max(za::max((most + unit - 1) / unit, left), 1);
     r.start        = realtime;
@@ -654,6 +658,9 @@ void apply(int item, const za::Vector<float>& delta)
 // The fades a frame: each surface's rectangle at its step (from -> to, byte by byte), at most `cap` uploads.
 void fades()
 {
+    // Thousands of surfaces can keep their changed samples long after the last visible transition.
+    if (!state.fadesPending)
+        return;
     const double    fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
     const int       steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
     int             cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
@@ -702,6 +709,7 @@ void fades()
         state.relit.erase(item);
     }
     state.stats.fading = fading;
+    state.fadesPending = fading != 0;
 }
 
 } // namespace

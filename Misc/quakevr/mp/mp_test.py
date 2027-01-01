@@ -3402,6 +3402,11 @@ RULES = {
     # (revmp: the destructible world's: what a blast takes, doors, materials; where an enforcer's fuel tank, a target, is)
     "vr_geomod_explosion_scale": ("1.5", "0.5", "1.5"),
     "vr_geomod_doors": (None, "0", "1"),
+    "vr_geomod_impacts": ("0", "1", "0"),
+    "vr_geomod_penetration": ("0", "1", "0"),
+    "vr_geomod_fractures": (None, "0", "1"),
+    "vr_geomod_loose": (None, "0", "1"),
+    "vr_blastmat_glass": ("1.5", "0.5", "1.5"),
     "vr_blastkind_rocket": ("2", "0.5", "2"),
     "vr_blastmat_metal": ("0.25", "1", "0.25"),
     "vr_adgun_tank_worn_enforcer_up": ("2", "5", "2"),
@@ -3410,7 +3415,8 @@ RULES = {
 }
 # (the rubble: each client's own, thrown from the host's records)
 NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
-             "vr_geomod_rubble": "0", "vr_geomod_rubble_amount": "0.5"}
+             "vr_geomod_rubble": "0", "vr_geomod_rubble_amount": "0.5",
+             "vr_geomod_rubble_keep": "0", "vr_geomod_aftermath": "0"}
 
 
 NEXTRUN_PICKS = ("vr_runpick_glasscannon", "vr_runpick_meleeonly", "vr_runpick_ironman", "vr_runpick_pickups",
@@ -3725,10 +3731,9 @@ def rules(s):
     b.cmd("skill 3; vr_flat_holster_menu_dump")
     _, bar = b.wait(r"level bar \(", 10, since, "B's level bar")
     s.check("B's level bar shows the game's skill, not his own", "SKILL Normal," in bar, bar.strip())
-    kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
-                                                             "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
-                vr_geomod_rubble_amount="own")
+                vr_geomod_rubble_amount="own", vr_geomod_rubble_keep="own", vr_geomod_aftermath="own")
+    kinds = {k: rs.get(k, {}).get("kind") for k in want}
     # (The pages are the menus', a client's: B's report alone counts the unset ones. A dedicated server starts no client
     # since the client/server split, 2026-12-16, and says only its count and kinds.)
     s.check("every setting on a rule page has its kind (none unset); the rules', a preference's and a sound's as written",
@@ -10786,7 +10791,7 @@ def geomodwater(s):
 
 
 TELECARVE_BLASTS = ("728 1856 -40 0 0 1", "752 1820 0 -1 0 0", "752 1892 0 -1 0 0", "768 1856 0 -1 0 0",
-                    "790 1856 0 -1 0 0")  # telecarve_test.sh's: e2m1's gate's floor, both sides, the wall behind
+                    "790 1856 8 -1 0 0")  # telecarve_test.sh's: e2m1's gate's floor, both sides, the wall behind
 
 
 def telecarve(s):
@@ -11384,6 +11389,146 @@ def geomod_aim(s, b, spot, rad, thick):
                 "%s" % beside)
 
 
+def breach(s, listen=False, flat="B", lag=0.0, jitter=0.0, loss=0.0):
+    """Breach a stand and a shipping container. Live clients see both sides once, including
+    through edit repair. A late joiner gets the geometry with no historic burst."""
+    def away(srv, a, ea):
+        a.cmd("god; notarget")
+        put_at(srv, a, ea, (0, -340, 32), 270)
+
+    srv, a, b, ea, eb = join(s, listen=listen, flat=flat, level="vrdestruct", first=away,
+                             lag=lag, jitter=jitter, loss=loss,
+                             srv_first="vr_geomod 1; vr_geomod_protect 0; vr_geomod_impacts 1; "
+                                       "vr_geomod_penetration 1; vr_geomod_loose 1")
+    b.cmd("god; notarget")
+    put_at(srv, b, eb, (60, -446, 32), 270)
+    for inst in (a, b):
+        inst.cmd("vr_geomod_rubble 1; vr_geomod_aftermath 1; vr_rubble_test clear")
+
+    def shoot(until):
+        b.cmd("vr_weapon_grip_mode 1; impulse 9")
+        time.sleep(0.25)
+        b.cmd("impulse 157")
+        time.sleep(0.45)
+        b.cmd("+attack")
+        try:
+            for _ in range(90):
+                if until():
+                    break
+        finally:
+            b.cmd("-attack")
+
+    def late_join():
+        c = s.client("C").start()
+        c.cmd(s.connect_cmd(c))
+        _, joined = c.wait(r"mp_event: .*joined map=vrdestruct", 120, what="C joined the yard")
+        return c, int(fields(joined)["self"])
+
+    def phase(cmd):
+        ok, line = geomod_verdict(s, srv, "vr_breach_test " + cmd, "breach_" + cmd.split()[0])
+        s.check(cmd, ok, line)
+
+    def progress():
+        since = srv.mark()
+        srv.cmd("vr_breach_test check")
+        _, line = srv.wait(r"breach: \d+ hits,", 10, since, "combat cut counters")
+        return [int(n) for n in re.findall(r"(\d+) (?:hits|cuts|exits|continued|refused)", line)]
+
+    def sync(what, cuts, others):
+        for _ in range(90):
+            totals = progress()
+            if totals[1] >= cuts:
+                break
+        want, got = geomod_synced(s, srv, others)
+        s.check(what, totals[1] >= cuts and not totals[4] and int(want.get("pieces", 0)) > 0 and
+                all(all(o.get(k) == want[k] for k in ("records", "pieces", "boxes", "hash")) for o in got),
+                "server %s, replicas %s" % (want, got))
+
+    def mouths(inst, expected):
+        since = inst.mark()
+        inst.cmd("vr_rubble_test check")
+        _, line = inst.wait(r"aftermath: ", 20, since, "mouths seen by " + inst.name)
+        s.check("%s received %d mouths" % (inst.name, expected), "aftermath: %d mouths," % expected in line,
+                line.strip())
+
+    replicas = [b] if listen else [a, b]
+    phase("strike axe 20 1 -132 480 22 0 -1 0")
+    sync("the first axe cut on every client", 1, replicas)
+    b.cmd("vr_geomod_net mismatch")
+    since = b.mark()
+    phase("strike axe 100 1 -132 480 22 0 -1 0")
+    _, line = b.wait(r"geomodnet: record \d+'s pieces taken as they are", 30, since, "B's repair")
+    s.check("B recovered the second cut", "the server's" in line and "NOT" not in line, line.strip())
+    sync("matching after repair", 2, replicas)
+    phase("probe -132 480 22 -132 372 22 108 108")
+    phase("loose 1")
+    for inst in (a, b):
+        mouths(inst, 3)
+
+    phase("target 15 -630 42")
+    phase("strike bolt 30 1 15 -480 42 0 -1 0")
+    sync("the beam pierced both sides", 3, replicas)
+    phase("hurt 1 29")
+    phase("check 3 3 2 1 0")
+    for inst in (a, b):
+        mouths(inst, 5)
+
+    c, ec = late_join()
+    sync("late join with identical holes", 3, replicas + [c])
+    mouths(c, 0)
+    phase("strike bolt 30 1 -50 -480 62 0 -1 0")
+    sync("the next live hit on all three", 4, replicas + [c])
+    mouths(c, 2)
+
+    # One player turns the extra effects off. All three still receive the same
+    # holes, including the late joiner on the far side of the panel.
+    b.cmd("vr_geomod_aftermath 0")
+    mouths(b, 7)
+
+    # C steps behind two fresh sections of the same steel wall. Both beams must
+    # really exit. Only one should hurt the teammate, on both server and client.
+    c.cmd("notarget")
+    for enabled, x in enumerate((-28, -6)):
+        srv.cmd("vr_mp_friendly_fire %d" % enabled)
+        rules_until(s, c, ["vr_mp_friendly_fire"], lambda r, h: float(r["vr_mp_friendly_fire"]["value"]) == enabled,
+                    "C has the new friendly fire setting")
+        put_at(srv, c, ec, (x, -630, 32), 90)
+        before = inventories(srv)[0][ec - 1]
+        phase("strike bolt 30 1 %d -480 40 0 -1 0" % x)
+        sync("the beam opens the wall in front of C", 5 + enabled, replicas + [c])
+        phase("check %d %d %d %d 0" % (5 + enabled, 5 + enabled, 4 + enabled, 3 + enabled))
+        after = inventories(srv)[0][ec - 1]
+        hp = client_stat_until(c, "health", lambda v: v == after["health"])
+        damage = before["health"] - hp
+        protected = damage == 0 and before["armor"] == after["armor"]
+        s.check("piercing respects friendly fire %d" % enabled,
+                hp == after["health"] and (0 < damage < 30 if enabled else protected),
+                "C took %d damage" % damage)
+    mouths(a, 11)
+    mouths(b, 7)
+    mouths(c, 6)
+    b.cmd("vr_geomod_aftermath 1")
+    srv.cmd("vr_mp_friendly_fire 0")
+    # The nail can set off both explosive boxes inside the shipping container.
+    put_at(srv, c, ec, (-111, 474, 28), 180)
+
+    # A real client input takes the normal weapon, physics and networking paths.
+    shoot(lambda: progress()[3] > 4)
+    totals = progress()
+    s.check("B's own super nail punched through", totals[3] > 4, "counters %s" % totals)
+    sync("remote firing changed all three worlds", 7, replicas + [c])
+
+    if listen:  # The hand placement fixture belongs to the interactive host.
+        # C joined after the stand broke. Pick up that same networked entity with C's own grip.
+        since = srv.mark()
+        phase("loose 1")
+        _, line = srv.wait(r"breach: prop 0 .* ent \d+ at ", 10, since, "loose timber")
+        prop = int(re.search(r" ent (\d+) at ", line).group(1))
+        put_at(srv, b, eb, (-75, 540, 28), 225)
+        srv.cmd("developer 1; vr_debug_carry 2")
+        geomoddoors_take(s, srv, c, ec, [b], prop=prop)
+
+
 def geomod(s):
     """geomodD (2026-12-10, 'telling the multiplayer clients when and where a hole was created, so that they can
     replicate it'): a listen host A carves e1m1 (a cylinder through a wall, a scripted blast, a real rocket and grenade);
@@ -11818,7 +11963,7 @@ def geomoddoors_match(host, seen, door, tol=2.0):
     return "%d pieces too far: %s" % (len(far), far[:4]) if far else ""
 
 
-def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20, leaves=("*1", "*2")):
+def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20, leaves=("*1", "*2"), faded=False):
     """Host A's and `inst`'s pieces of the double door (`leaves`) read until they match (a definite end: `reads` reads)
     -> (host, seen, why)."""
     host, seen, why = [], [], "not read"
@@ -11826,14 +11971,17 @@ def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20, leaves=("*1", "*2")):
         host = sum((geomoddoors_seen(s, a, m) for m in leaves), [])
         seen = sum((geomoddoors_seen(s, inst, m) for m in leaves), [])
         why = geomoddoors_match(host, seen, door, tol)
+        # Both views can still match the last snapshot before the server removed the light pieces.
+        if faded and any(geomoddoors_depth(nm) == 3 for _, nm, _ in host):
+            why = "awaiting the host's snapshot after the fade"
         if not why:
             break
     return host, seen, why
 
 
-def geomoddoors_take(s, a, taker, ent, others):
+def geomoddoors_take(s, a, taker, ent, others, prop=None):
     """doorgrab4: `taker` (the host A itself, or a remote player: entity `ent`) takes the lightest solid piece of the
-    broken door by his own hand's touch. The host's phases stand him before it and say where his hand goes
+    broken door or the loose prop from a breach by his own hand's touch. The host's phases stand him before it and say where his hand goes
     (vr_geomoddoors_test as, face, reach); his own client's mock hand goes there and grips. The server then has it in
     his hand (took); every client (`others` and his own) draws it where the server has it, and again once he has
     lifted it 16 units; then he lets go. Needs the server's grip log (vr_debug_carry 2, developer 1)."""
@@ -11849,28 +11997,46 @@ def geomoddoors_take(s, a, taker, ent, others):
 
     def drawn(name, at, tol=12.0, reads=20):
         """Each client's place of piece `name`, read until all are within `tol` units of `at` -> (places, whether)."""
-        leaf, got = "*%s" % re.search(r"#(\d+)_", name).group(1), {}
+        leaf, got = name if prop else "*%s" % re.search(r"#(\d+)_", name).group(1), {}
         for _ in range(reads):  # (a definite end)
-            got = {i.name: next((at_ for _, nm, at_ in geomoddoors_seen(s, i, leaf) if nm == name), None)
+            got = {i.name: next((at_ for eid, nm, at_ in geomoddoors_seen(s, i, leaf)
+                                 if nm == name and (not prop or eid == prop)), None)
                    for i in [taker] + others}
             if all(at_ and math.dist(at_, at) <= tol for at_ in got.values()):
                 return got, True
         return got, False
 
     a.cmd("vr_geomoddoors_test as %d" % (ent if remote else 0))
-    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test face light 6", "geomoddoors_face")
-    s.check("%s is stood before the lightest solid piece" % who, ok, line)
+    kind = "prop" if prop else "light"
+    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test face %s 2" % kind, "geomoddoors_face")
+    s.check("%s is stood before the %s" % (who, "loose timber" if prop else "lightest solid piece"), ok, line)
     taker.cmd("vr_mock_hand_to_absolute 1")
     if remote:
         taker.quiet(r"mp_predict_corr: ", 1.0, 20, "%s settled before the piece" % who)
     since = a.mark()
-    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test reach main 4", "geomoddoors_reach")
-    if remote:  # (the host's own hand: the phase put it there itself)
+    # Move and grip in one input frame. An empty fist can knock a loose piece away
+    # while the harness waits for the server to report its placement.
+    grip = "; +grabright; vr_mock_button main grip 1"
+    # Facing the piece changes the host's yaw. Let its new tracked fist pose reach the server first.
+    reach = "wait; wait; wait; vr_geomoddoors_test reach main 4"
+    ok, line = geomod_verdict(s, a, reach if remote else reach + grip, "geomoddoors_reach")
+    if not ok:
+        raise StepFailed("could not reach %s: %s" % (kind, line))
+    if remote:
         _, l = a.wait(r"geomoddoors: for player %d: vr_mock_hand_to main" % ent, 10, since, "where %s's hand goes" % who)
-        taker.cmd(re.search(r"(vr_mock_hand_to main \S+ \S+ \S+)", l).group(1))
-    taker.cmd("wait; wait; +grabright; vr_mock_button main grip 1")
-    a.wait(r"grip: taken \d+ progs/vr_doorbit", 10, since, "the server's take by %s's hand" % who)
+        hand = re.search(r"(vr_mock_hand_to main \S+ \S+ \S+)", l).group(1)
+        taker.cmd(hand + grip)
+    pickup = r"grip: taken %d " % prop if prop else r"grip: taken \d+ progs/vr_doorbit"
+    a.wait(pickup, 10, since, "the server's take by %s's hand" % who)
+    # The pickup may still be moving into the hand. Compare against its held position.
     ok, line, thing = took(1, "%s-takes-it" % who)
+    for _ in range(10):
+        if not ok or not thing:
+            break
+        prev = thing[1]
+        ok, line, thing = took(1, "%s-holds-it" % who)
+        if thing and math.dist(thing[1], prev) < 0.5:
+            break
     s.check("%s takes a piece by his own hand's touch: the server has it in his hand" % who, ok and thing is not None, line)
     if thing:
         name, at = thing
@@ -11978,8 +12144,8 @@ def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None, a_at
     since = a.mark()
     a.cmd("tune vr_geomod_door_bits_light 0")
     a.wait(r"geomoddoors: debris gone", 60, since, "the light pieces faded (none may lie about)")
+    host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves, faded=True)
     a.cmd("tune_reset vr_geomod_door_bits_light")
-    host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
     levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
     s.check("the light pieces gone on B too, the solid ones where the host's lie", not why and 3 not in levels
             and 2 in levels, "%s; B's levels %s" % (why, levels))
@@ -18972,6 +19138,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             shoot(s, lag or SHOOT_LAG, jitter or SHOOT_JITTER)
         elif test == "mp_mpsync":
             mpsync(s)
+        elif test == "mp_breach":
+            breach(s, args.listen, args.flat or "B", lag, jitter, loss)
         elif test == "mp_geomod":
             geomod(s)
         elif test == "mp_geomoddoors":
@@ -19208,6 +19376,7 @@ SUITE = [
     ("mp_shoot", ()),
     ("mp_shoot_lag", (SHOOT_LAG, SHOOT_JITTER, 0.0)),
     ("mp_mpsync", ()),
+    ("mp_breach", ()),
     ("mp_geomod", ()),
     ("mp_geomoddoors", ()),
     ("mp_geomoddoors_ad", ()),
@@ -19358,8 +19527,8 @@ def main_run(args):
             if any(l.strip().split(";")[0] in ("quit", "map", "disconnect") or l.startswith("map ") for l in f):
                 print("mp_test: %s runs a script (a kit run's: map/quit); --reset-autoexec empties it" % autoexec)
                 sys.exit(2)
-    if args.test == "coop":
-        ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
+    if args.test in ("coop", "breach"):
+        ok = run(args, "mp_" + args.test, args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test == "voice":

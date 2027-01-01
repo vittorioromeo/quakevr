@@ -48,9 +48,16 @@ struct LayoutInput
     brushlight::StyleLevels styles{};
     double                  shade{}, bedrock{}, luxel{};
     unsigned                worldChanges{}, layoutGeneration{};
+    bool                    decals{};
 };
 struct LaidLight
 {
+    struct Surface
+    {
+        glm::vec3 centre;
+        int       world;
+    };
+    za::Vector<Surface>          draw;
     za::Vector<brushlight::Face> faces;
     za::Vector<brushlight::Map>  maps;
     brushlight::Texels           texels;
@@ -65,6 +72,8 @@ struct Entry
     za::UniquePtr<Built> retired; // the one before (a pointer into it kept a frame somewhere is still good)
     za::U32              revision{0};
     bool                 dirty{false}; // its slot to write (upload)
+    void                 requestUpload();
+    void                 requestRebake();
     // geomodperf3: made but not shown yet (create's `hidden`: a crater's pieces, made over a few frames): its entity
     // has no model and is not linked (not sent, not drawn, not collided) until show(); a save leaves it out.
     bool hidden{false};
@@ -92,10 +101,11 @@ struct Entry
     // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
     // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
     // entity, not in the registry: registry.staged's).
-    int     slot{-1};
-    za::U32 uploaded{0};
-    za::U32 layKey{0};
-    bool    staged{false};
+    int        slot{-1};
+    za::U32    uploaded{0};
+    za::U32    layKey{0};
+    bool       staged{false};
+    LaidLight* stagedLight{}; // borrowed from the swap until install or swapDrop
     // geomodcap2: a world piece's (geomod's world, bedrock and core pieces: groupable) own model (no precached name, no
     // entity: built in world space), drawn and collided through its group's (Group), its index there (-1: none); its
     // slot's draw commands as written (copied into its group's).
@@ -147,6 +157,8 @@ struct Group
 // The writer joins readers before applying an edit or freeing models on reset.
 struct LiveBrushes
 {
+    // Set on every request. Only the matching full pass can clear one, retaining it for deferred work.
+    bool                             uploadsPending{false}, rebakesPending{false};
     za::Vector<za::UniquePtr<Entry>> entries;
     za::Vector<za::UniquePtr<Group>> groups;
     za::Vector<za::UniquePtr<Entry>> staged;            // hidden until the writer commits a swap
@@ -154,6 +166,18 @@ struct LiveBrushes
     za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
 };
 extern mem::Cache<LiveBrushes> liveBrushes;
+
+inline void Entry::requestUpload()
+{
+    dirty                      = true;
+    liveBrushes.uploadsPending = true;
+}
+
+inline void Entry::requestRebake()
+{
+    rebake                     = true;
+    liveBrushes.rebakesPending = true;
+}
 
 [[nodiscard]] inline Entry* entryOf(int id)
 {

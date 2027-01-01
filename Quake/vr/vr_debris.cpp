@@ -30,6 +30,12 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_debris.hpp"
+#include "vr_carve_view.hpp"
+#include "vr_blastkinds.hpp"
+#include "vr_geomodtex.hpp"
+#include "vr_entref.hpp"
+#include "vr_edictindex.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -74,6 +80,7 @@
 #include "vr_api_progs.h"
 
 #include <ctype.h>
+#include <stdio.h>
 
 namespace qvr::debris
 {
@@ -277,6 +284,8 @@ struct Placement
 // survives a restart, while model bounds and map-authored obstacles are reloaded.
 struct DebrisWorld
 {
+    EntRef                  loose[looseLimit];
+    int                     cursor{};
     double                  spawnStart{}, planMs{};
     bool                    hasPlan{};
     za::Vector<StaticThing> statics;
@@ -481,11 +490,12 @@ void obstaclesOf(za::Vector<Obstacle>& out, float extra)
 // another number times the chance.
 [[nodiscard]] float worldspawnKey(const char* wanted, float absent)
 {
-    if (!sv.worldmodel || !sv.worldmodel->entities)
+    const auto* map = sv.worldmodel;
+    if (!map || !map->entities)
     {
         return absent;
     }
-    const char* data = COM_Parse(sv.worldmodel->entities);
+    const char* data = COM_Parse(map->entities);
     if (!data || com_token[0] != '{')
     {
         return absent;
@@ -935,7 +945,7 @@ bool inList(const char* list, const char* name)
 
 bool enabledHere()
 {
-    return vr_debris.value != 0.f && sv.active && sv.worldmodel && (svs.maxclients == 1 || vr_debris_mp_max.value != 0.f) &&
+    return vr_debris.value != 0.f && progs::serverReady() && (svs.maxclients == 1 || vr_debris_mp_max.value != 0.f) &&
            !inList(vr_debris_exclude.string, sv.name) && worldspawnValue("_vr_debris") > 0.f;
 }
 
@@ -1449,6 +1459,195 @@ int putPlaced(edict_t* e)
     held::anglesFromAxes(glm::mat3{fwd, glm::cross(up, fwd), up}, e->v.angles, false);
     restOn(e, geom::vec(e->v.origin), up, *m, scale);
     return m->kind;
+}
+
+namespace
+{
+bool looseClass(edict_t* e)
+{
+    const char* name = PR_GetString(e->v.classname);
+    return !q_strcasecmp(name, "vr_rock") || !q_strcasecmp(name, "vr_brick") || !q_strcasecmp(name, "vr_crate_piece");
+}
+
+bool expendable(edict_t* e)
+{
+    // A thrown piece has zero speed at the top of its arc. Only recycle resting props.
+    const auto& f = fields();
+    if (!looseClass(e) || e->v.owner || !e->v.modelindex || static_cast<int>(e->v.movetype) != MOVETYPE_TOSS ||
+        !(static_cast<int>(e->v.flags) & FL_ONGROUND) || static_cast<int>(e->v.solid) == SOLID_NOT ||
+        f.carry_player < 0 || progs::fieldInt(e, f.carry_player) || glm::length(geom::vec(e->v.velocity)) >= 5.f)
+        return false;
+    // A slack grappling rope can leave its target at rest on the ground.
+    for (int i = edictindex::nextClassname(0, "hook"); i; i = edictindex::nextClassname(i, "hook"))
+        if (EDICT_NUM(i)->v.enemy == EDICT_TO_PROG(e))
+            return false;
+    return true;
+}
+
+int skinFor(const ModelInfo& model, const char* wall)
+{
+    if (model.skinLab.empty())
+        return 0; // no map-scatter plan on this map. Never read a file mid-combat.
+    const auto* map = sv.worldmodel;
+    for (int i = 0; i < map->numtextures; ++i)
+    {
+        const auto* t = map->textures[i];
+        if (!t || q_strcasecmp(t->name, wall))
+            continue;
+        const auto lab  = colourOf(t);
+        float      best = 1e9f;
+        int        skin = 0;
+        for (za::SizeT k = 0; k < model.skinLab.size(); ++k)
+        {
+            const auto  delta    = lab - model.skinLab[k];
+            const float distance = glm::dot(delta, delta);
+            if (distance < best)
+            {
+                best = distance;
+                skin = static_cast<int>(k);
+            }
+        }
+        return skin;
+    }
+    return 0;
+}
+} // namespace
+
+edict_t* looseAt(int index)
+{
+    return index >= 0 && index < looseLimit ? debrisWorld.get().loose[index].get() : nullptr;
+}
+
+void eject(const carveview::Burst& h)
+{
+    using blastcarve::Material;
+    // A broad second-stage chop can already break a thin board free. Blind
+    // pits need a larger bite. A nail puncture never sheds a full-sized prop.
+    if (!vr_geomod_loose.value || h.radius < (h.through() ? 14.f : 19.f) || !h.texture[0] ||
+        h.effect == carveview::Effect::None)
+        return;
+    const auto marks = geomodtex::marksOf(h.texture);
+    const auto mat   = blastcarve::materialOf(h.texture, marks);
+    const bool wood  = mat == Material::Wood;
+    const bool brick = mat == Material::Brick;
+    if (marks.debris <= 0.f || (!wood && !brick && mat != Material::Stone && mat != Material::Rock))
+        return;
+
+    const progs::ServerVm vm;
+    if (progs::spareEdicts() <= za::max(64.f, vr_debris_edicts_left.value))
+        return;
+    auto& w     = debrisWorld.get();
+    int   limit = looseLimit;
+    if (svs.maxclients > 1)
+    {
+        limit = 4;
+        if (vr_debris_mp_max.value >= 0.f)
+        {
+            const int placed = w.hasPlan ? static_cast<int>(kept.placements.size()) : 0;
+            limit            = za::min(limit, static_cast<int>(vr_debris_mp_max.value) - placed);
+        }
+    }
+    int slot = -1;
+    for (int i = 0; i < limit; ++i)
+    {
+        const int j = (w.cursor + i) % limit;
+        if (!w.loose[j])
+        {
+            slot = j;
+            break;
+        }
+        if (slot < 0 && expendable(w.loose[j].get()))
+            slot = j;
+    }
+    if (slot < 0)
+        return;
+
+    const auto& model    = w.models[brick ? 7 + (h.seed & 1u) : h.seed % 5u];
+    const char* name     = wood ? "progs/vr_plank3.mdl" : model.name();
+    const auto& precache = sv.model_precache;
+    const auto& models   = sv.models;
+    int         index    = 1;
+    while (index < MAX_MODELS && precache[index] && q_strcasecmp(precache[index], name))
+        ++index;
+    if (index >= MAX_MODELS || !precache[index] || !models[index])
+        return;
+
+    const glm::vec3 scale{wood ? 0.f : za::clamp(vr_world_scale.value, 0.5f, 3.f) - 1.f};
+    glm::vec3       lo{}, hi{};
+    held::modelBox(models[index], scale, {}, {}, lo, hi);
+    // Quake rounds boxes this small up to a player hull outside the cut.
+    // Check the way out and the model's corners with hull 0, as for map debris.
+    auto       normal = h.normal;
+    auto       at     = h.at + normal * 20.f;
+    const auto clear  = [](const glm::vec3& a, const glm::vec3& b)
+    {
+        const auto tr = worldtrace::serverLine(a, b, nullptr, MOVE_NORMAL);
+        return !tr.startsolid && tr.fraction == 1.f;
+    };
+    const auto fits = [&](const glm::vec3& mouth)
+    {
+        if (!clear(mouth + normal, at))
+            return false;
+        for (int i = 0; i < 8; ++i)
+            if (!clear(at, at + glm::vec3{i & 1 ? hi.x : lo.x, i & 2 ? hi.y : lo.y, i & 4 ? hi.z : lo.z}))
+                return false;
+        return true;
+    };
+    if (!fits(h.at))
+    {
+        // With the player close enough to chop, the entry is often occupied.
+        // A confirmed exit offers another clear path for the same single piece.
+        if (!h.through())
+            return;
+        normal = -normal;
+        at     = h.tip + normal * 20.f;
+        if (!fits(h.tip))
+            return;
+    }
+
+    if (edict_t* old = w.loose[slot].get())
+        ED_Free(old);
+    edict_t* e      = ED_Alloc();
+    e->v.model      = PR_SetEngineString(precache[index]);
+    e->v.modelindex = static_cast<float>(index);
+    e->v.skin       = wood ? 0.f : static_cast<float>(skinFor(model, h.texture));
+    geom::store(at, e->v.origin);
+    geom::store(lo, e->v.mins);
+    geom::store(hi, e->v.maxs);
+    geom::store(hi - lo, e->v.size);
+    progs::setFieldVec(e, fields().model_scale, scale);
+    qc::VR_Loose_Setup(e, wood ? 0 : model.kind);
+    // The impact cannot score a second hit. Only a subsequent deliberate throw arms damage.
+    geom::store(normal * 82.f + glm::vec3{0.f, 0.f, 53.f}, e->v.velocity);
+    progs::setFieldVec(e, fields().vr_spin, {3.f, h.seed & 1u ? -5.f : 5.f, 1.5f});
+    SV_LinkEdict(e, false);
+    w.loose[slot] = EntRef{e};
+    w.cursor      = (slot + 1) % limit;
+}
+
+void appendLoose(za::String& text)
+{
+    const auto& w = debrisWorld.get();
+    for (int i = 0; i < looseLimit; ++i)
+    {
+        const auto& ref = w.loose[(w.cursor + i) % looseLimit];
+        if (ref)
+            text += va("// qvrworld loose %d\n", ref.number());
+    }
+}
+
+void restoreLoose(const za::Vector<za::String>& lines)
+{
+    auto& w = debrisWorld.get();
+    int   n = 0;
+    for (const auto& line : lines)
+    {
+        int id = 0;
+        if (n < looseLimit && sscanf(line.cStr(), "loose %d", &id) == 1)
+            if (auto* e = progs::edictAt(id); e && looseClass(e))
+                w.loose[n++] = EntRef{e};
+    }
+    w.cursor = n % looseLimit;
 }
 
 void beforeLoad()

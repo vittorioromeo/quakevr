@@ -59,20 +59,30 @@ static void R_PlanParts (int from, int to, brushpass_t pass, qvk_state state, ui
 			 (program == QVK_WORLD_UNLIT_AT (dither, QVK_WORLD_UNLIT_MODE_SOLID, 0) || program == QVK_WORLD_UNLIT_DECAL_RETRO_AT (dither, 0)))
 		first = QVK_WORLD_UNLIT_NOMARKS_AT (dither, 0);
 
+	// The Quest's dynamic light texture covers the map's original faces. The
+	// crater slots have no texels in it. Draw just those pieces with the usual
+	// lights loop so a torch or flashlight still lights the edge of a hole.
+	const bool litgroups = bplan.groups == GROUPS_ALL && (pass == BP_ALPHATEST || r_framedata.parallax2[3] <= 0.f) &&
+		VR_WorldGroupsLit ();
 	const bool carved = first && pass == BP_SOLID && r_litreuse.carved;
-	for (k = first ? 1 : 0; k <= (first ? 2 + carved : 0); k++)
+	const int last = first ? 2 + carved : 0;
+	for (k = first ? 1 : 0; k <= last + litgroups; k++)
 	{
 		bmodel_batch_t *b;
-		state.program = k == 1 ? first : program;
+		if (litgroups)
+			bplan.groups = k > last ? GROUPS_ONLY : GROUPS_SKIP;
+		state.program = k > last ? R_ChooseBModelProgram (false, pass == BP_ALPHATEST, false) : k == 1 ? first : program;
 		b = R_BeginBatch (BL_OPAQUE, state);
 		b->depth = depth;
 		b->solid = pass == BP_SOLID;
-		b->uncarved = carved && k != 3;
-		bplan.part = k;
+		b->uncarved = k > last || (carved && k != 3);
+		bplan.part = k > last ? 0 : k;
 		R_AddBModelPassCalls (from, to, texbegin, texend, pass);
 		bplan.part = 0;
 		R_EndBatch (b);
 	}
+	if (litgroups)
+		bplan.groups = GROUPS_ALL;
 }
 
 /*

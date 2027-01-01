@@ -390,7 +390,7 @@ void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
             const glm::vec3 olo = other->built->origin + other->built->mins, ohi = other->built->origin + other->built->maxs;
             if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
             {
-                other->rebake = true;
+                other->requestRebake();
             }
         }
     });
@@ -462,7 +462,7 @@ void detail::rebuild(Entry& e, bool empty, bool texturesOnly, Prebuilt* pre)
         }
         rebakeNear(&e, lo, hi);
     }
-    e.dirty    = true;
+    e.requestUpload();
     e.uploaded = 0; // (apply drew it from nothing: its slot written before it is drawn again)
 }
 
@@ -928,10 +928,11 @@ namespace
                                                           // its group draws its slot's vertices at the origin)
     }
     e->revision = ++registry.stagedRevisions; // (editSerial unchanged: nothing made yet)
-    e->dirty    = true;
+    e->requestUpload();
     if (pre && pre->light && drawing())
     {
-        uploads.get()->useLayout(*e, *pre->light);
+        e->stagedLight = pre->light;
+        uploads.get()->useLayout(*e, *e->stagedLight);
     }
     za::U32 key = ++registry.nextStagedKey;
     if (key == 0)
@@ -1223,12 +1224,11 @@ int install(za::UniquePtr<Entry> ep)
     liveBrushes.entries[static_cast<za::SizeT>(id - 1)] = ZA_MOVE(ep);
     registry.byEdictStale                               = true;
     Entry&     e                                        = *liveBrushes.entries[static_cast<za::SizeT>(id - 1)];
-    const bool written                                  = e.uploaded == e.revision;
+    const bool written                                  = e.uploaded == e.revision && !e.dirty;
     e.staged                                            = false;
     e.hidden                                            = false;
     e.revision                                          = ++liveBrushes.revisions;
     liveBrushes.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
-    e.uploaded = written ? e.revision : 0;
     e.lightSerial++;
     placeInCells(id, e.built.get());
     if (!e.built->surfaces.empty())
@@ -1242,8 +1242,14 @@ int install(za::UniquePtr<Entry> ep)
         liveBrushes.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
+    // Precaching a static entity piece may call VR_RuntimeBrushModel. It attaches
+    // this same model to the name. The staged slot already holds its vertices.
+    e.uploaded = written ? e.revision : 0;
+    if (written)
+        e.dirty = false;
     if (auto* view = uploads.get())
         view->installed(e);
+    e.stagedLight = nullptr;
     // (carvefast4: a world piece's bounds from its model, built in world space from the same polygons: not built again)
     const bool bounded = e.built->worldSpace && !e.built->surfaces.empty();
     if (bounded && registry.aheadChecking) // (a test's: the same numbers as worked out from its faces)
@@ -1874,6 +1880,22 @@ int ofEntityAt(int num, const glm::vec3& at)
             const glm::vec3 lo = e->built->origin + e->built->mins, hi = e->built->origin + e->built->maxs;
             const glm::vec3 d  = glm::max(glm::max(lo - at, at - hi), glm::vec3{0.f});
             const float     d2 = glm::dot(d, d);
+            // The bounds of a tapered rim often cover an empty hole. Prefer the actual solid
+            // there (notably a reinforced core). A point trace stops 1/32 short of its face.
+            if (d2 <= 0.0625f * 0.0625f)
+            {
+                bool inside = true;
+                for (const auto& face : e->brush.faces)
+                {
+                    if (glm::dot(face.normal, glm::dvec3{at}) - face.dist > 0.0625)
+                    {
+                        inside = false;
+                        break;
+                    }
+                }
+                if (inside)
+                    return id;
+            }
             if (d2 < near)
             {
                 near = d2;
@@ -2081,21 +2103,6 @@ bool forEachPart(const qmodel_t* model, za::FunctionRef<void(za::Span<const glm:
     return true;
 }
 
-void brushModels(za::FunctionRef<void(const detail::Built&, int, int, const qmodel_t*, const qmodel_t*)> visit)
-{
-    for (const auto& ep : liveBrushes.entries)
-    {
-        if (!ep || !ep->built || ep->built->surfaces.empty())
-            continue;
-        const Group* g = groupAt(ep->group);
-        if (g && ep->hidden)
-            continue;
-        const int   num   = g ? g->edict : ep->edict;
-        const auto* model = g ? g->model : ep->model;
-        if (num > 0 && model)
-            visit(*ep->built, ep->brush.id, num, model, ep->model);
-    }
-}
 bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces)
 {
     // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the
@@ -2264,7 +2271,7 @@ void rebakeIn(const glm::vec3& lo, const glm::vec3& hi)
             const glm::vec3 elo = e->built->origin + e->built->mins, ehi = e->built->origin + e->built->maxs;
             if (glm::all(glm::lessThan(elo, hi)) && glm::all(glm::greaterThan(ehi, lo)))
             {
-                e->rebake = true;
+                e->requestRebake();
             }
         }
     });
@@ -2305,7 +2312,7 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
     {
         e->model = mod;
         apply(mod, e->built.get(), id, MOD_BRUSH_RUNTIME, id);
-        e->dirty    = true;
+        e->requestUpload();
         e->uploaded = 0;
     }
     else

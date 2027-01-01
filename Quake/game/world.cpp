@@ -10,6 +10,7 @@
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_arena.h"
+#include "decls/vr_armedgrunt.h"
 #include "vr_coop_rules.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
@@ -520,6 +521,10 @@ void StartFrame ()
 	qc::VR_Throw_SelfFrame ();
 	// VR: Debug > Show Hit Zones (vr_decap.qc; hitzones: was only in the tests' frame, never shipped)
 	qc::VR_Decap_DebugFrame ();
+	// Rig Studio's loop, including the original console shortcuts.
+	const float loop = qvr::vr_agrunt_test.value;
+	if (G->vr_agby_lg || loop == 243.f || loop == 244.f || loop == 245.f)
+		qc::VR_AGBY_LoopFrame (loop);
 #ifdef QVR_TESTS
 	// the tests' frames, once each (vr_testutil.qc)
 	qc::VR_TestsFrame ();

@@ -9,12 +9,19 @@
 
 namespace qvr::worldtrace
 {
+// Sweep the supplied hull through the server's world in the current VM.
+[[nodiscard]] inline trace_t serverBox(const glm::vec3& a, const glm::vec3& b, vec3_t mins, vec3_t maxs, edict_t* pass, int type)
+{
+    vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z};
+    return SV_Move(s, mins, maxs, e, type, pass);
+}
+
 // A line through the local server's world (SV_Move with a point box, MOVE_NOMONSTERS by default) passing the current
 // VM's world entity, or `pass` exactly (null passes nothing). The caller has the server's VM current and is hosting.
 [[nodiscard]] inline trace_t serverLine(const glm::vec3& a, const glm::vec3& b, edict_t* pass, int type = MOVE_NOMONSTERS)
 {
-    vec3_t s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, zero{0.f, 0.f, 0.f};
-    return SV_Move(s, zero, zero, e, type, pass);
+    vec3_t zero{};
+    return serverBox(a, b, zero, zero, pass, type);
 }
 
 [[nodiscard]] inline trace_t serverLine(const glm::vec3& a, const glm::vec3& b)

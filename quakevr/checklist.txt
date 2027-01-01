@@ -13,7 +13,7 @@
 # - Never reword a ticked line (checklist_ticks.txt). A section's name is its fold in the menu: keep names, each used once.
 # - "# Session: VR" or "# Session: Flat-screen" starts a session, "[N. name]" a section, "## name" a sub-heading. A line goes to the session it
 #   is best tried in. What a player meets often comes first, tools last.
-# Tags: quest vr flatscreen menus graphics weapons enemies physics body mods ad dwell quoth arena multiplayer splitscreen recording tools audio
+# Tags: quest vr flatscreen menus graphics weapons enemies physics destruction body saves mods ad dwell quoth arena multiplayer splitscreen recording tools audio
 
 # Session: VR
 
@@ -26,9 +26,6 @@
 [3. Limbs and grips]
 
 ## Limbs
-
-
-## Rocks, crates and gear
 
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
 VR: With leg trackers on, swing your shin low across the grunt's legs: every time it falls over sideways. {tags:vr,body,enemies} {test:leg_strikes}
@@ -46,21 +43,28 @@ VR: With leg trackers aligned, touch the low wall button slowly with your left b
 VR: Kick the low wall button, with a tracked leg or the kick key: the kick presses it once. {tags:vr,body} {test:leg_button}
 VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
+
+## Rocks, crates and gear
+
+VR: Toggle crouch, light your lighter and save in a new slot. Stand up, stow it and load: you're crouched with the flame in the same hand. {tags:vr,body,saves} {test:save_light}
 VR: Pick up the scarab key in front of you and turn it in your hand: it sits in your grip like the other keys do. {tags:vr,dwell} {test:dwell_scarab_key}
 VR: Run the drill, bring it close to one ear, sweep it past your face to the other ear and let go of the trigger: its sound crosses smoothly and ends without a click. {tags:vr,weapons,audio} {test:drill_range}
-VR: Stab a grunt's gib or head so it stays on your sword, then grip it with your other hand: that hand buzzes lightly. {tags:vr,weapons,physics} {test:vr_skewer_snap}
+VR: Tap a skewered head against a wall, then take it with your other hand: it stays on the sword until you grab it. That hand buzzes. {tags:vr,weapons,physics} {test:vr_skewer_snap}
 VR: Grip the large crate's top edge with both hands: you hear your hands slap wood, not stone. {tags:vr,physics,audio} {test:climb_prop_mantle}
+VR: Pull yourself up until you can see over the crate, pause, then release both grips: you climb on top only when you let go. {tags:vr,physics,body} {test:climb_prop_mantle}
+VR: Hook the grunt, hold B or Y to reel him in and kick him down: the rope follows him as he falls and gets back up. {tags:vr,weapons,physics,enemies} {test:grapple_fall}
 
 [4. Bots and the wrist display]
 
 VR: Open the menu beside the co-op bot and point with each hand: the laser starts at your fingertip. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Watch your co-op teammate's name, distance and marker as they move, and the arrow at the edge when they leave your view: all readable without being in the way. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
-VR: Change Options > HUD, Haptics and Sound > Player Marker Size: the marker and the arrow at the edge both change. {tags:vr,menus,multiplayer} {test:mp_coop_marker_size}
+VR: Adjust Advanced Settings > HUD and Menus > HUD Details > Player Marker Size: the bot's marker and edge arrow both change size. {tags:vr,menus,multiplayer} {test:mp_coop_marker_size}
 VR: Open the scoreboard with the wrist gadget's outer button: names readable, most frags first, your row highlighted. {tags:vr,menus,multiplayer} {test:mp_dm_scores}
 VR: Duel the sword bot: you can read each swing in time to parry. {tags:vr,multiplayer,weapons} {test:mp_dm_melee}
 VR: Grab a bot's weapon, then reach just beside it: only the direct grab takes it. {tags:vr,multiplayer,weapons} {test:mp_dm_disarm}
 VR: Let the axe bot hit your gun while you hold it with one hand, then with two: it comes loose more easily from one. {tags:vr,multiplayer,weapons} {test:mp_dm_axe}
 VR: Stand behind a teammate and wind up an overhead blow at the armed grunt: it guards against you. {tags:vr,multiplayer,enemies} {test:mp_coop_agrunt}
+VR: Let an Arena enemy hit you, then fly with the stick: the view stays level as you follow the bots. {tags:vr,multiplayer,arena,body} {test:arena_fallen_vr}
 VR: With OBS running and the Spectator Camera off, enter a level and look at your wrist gadget: a tip suggests the Spectator Camera, once a session. {tags:vr,recording,menus} {test:obs_spectator_tip}
 
 [5. Headset and desktop on one PC]
@@ -68,14 +72,14 @@ VR: With OBS running and the Spectator Camera off, enter a level and look at you
 VR: In Multiplayer > VR and Flatscreen pick a skill, open Desk Player Audio and go back: the skill is still picked. Start the game: the second player joins on the desktop by itself. {tags:vr,menus,splitscreen} {test:split_menu_vr}
 VR: Walk, turn, jump and crouch while a friend plays at the desk: neither moves the other's view, and the headset stays smooth. {tags:vr,splitscreen,body} {test:mp_coop_flatseat}
 VR: Take damage in each seat in turn: only the one who is hurt flinches or feels a buzz. {tags:vr,splitscreen,body} {test:mp_coop_flatseat_hurt}
-VR: Have the desk player walk away and shoot: you hear them more quietly than yourself, and no sound twice. Set Options > HUD, Haptics and Sound > Desk Player Volume to 0: only their sounds go. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
-VR: Set Options > HUD, Haptics and Sound > Desk Player Audio Output to other speakers: the desk player's sounds come from there and leave your headset. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
+VR: Have the desk player shoot, then mute Advanced Settings > Sound > Audio and Voice Settings > Desk Player Volume: only their shots go quiet. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
+VR: Switch Advanced Settings > Sound > Audio and Voice Settings > Desk Player Audio Output: only their sounds move to the other speakers. Switch back. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
 
 [6. Online, in the headset: host, Test, then join]
 
 ## Joining and bodies
 
-VR: Talk over voice chat while you both move (hold your off hand's upper button at your mouth): clear on both ends. {tags:vr,multiplayer,audio} {test:mp_net_hall}
+VR: Talk as you move before and after a campaign switch (off hand's upper button near your mouth): both voices stay clear. {tags:vr,multiplayer,audio,mods} {test:mp_net_hall}
 VR: As a guest, run and pull the turning stick down to slide: your view sinks smoothly and comes back up, with no jerk. {tags:vr,multiplayer,body} {test:mp_net_hall}
 VR: As a guest, lean and walk through the turning gate: your view turns once with the gate and your lean stays. {tags:vr,multiplayer,body} {test:mp_net_portal_turn}
 VR: Join a host whose Teleport Range is short: your own Teleport and turning settings stay, and you can't teleport farther than the host allows. {tags:vr,multiplayer,menus} {test:mp_net_teleport}
@@ -86,7 +90,7 @@ VR: As a guest, climb the big crate, then the slow lift beside it: your friend s
 VR: As a guest, grab one grunt with both hands, let go and do it again: your wrist gadget stays locked while you hold it. {tags:vr,multiplayer,body,enemies} {test:mp_net_bodies}
 VR: Throw a crate to each other: both of you see the same flight and catch. {tags:vr,multiplayer,physics} {test:mp_net_bodies}
 VR: Kill the grunt and swing its corpse by an arm: your friend sees the same, and the arm stays in your hand. {tags:vr,multiplayer,physics} {test:mp_net_bodies}
-VR: Raise Upper Arm and Forearm on Advanced Settings > Body > Arms and Pauldrons, then die: your corpse has the longer arms, for your friend too. {tags:vr,multiplayer,body} {test:mp_net_die}
+VR: Have your guest take the shotgun and shoot you: you respawn automatically, and both of you see the long arms on your old body. {tags:vr,multiplayer,body} {test:mp_net_die}
 
 ## Shared weapons
 
@@ -103,10 +107,11 @@ VR: Give your friend a lit torch and hold your free hand near its flame: the bur
 
 VR: On the Quest, stand in the hub's campfire and burn for a few seconds: the picture stays smooth. {tags:vr,quest,graphics} {test:hub_campfire}
 VR: On the Quest, throw or fire a grenade into the hub's thickest pines soon after you arrive: the first blast is as smooth as the later ones. {tags:vr,quest,graphics,physics} {test:hub_grove}
-VR: On the Quest, blow up the computer screens in e1m1's first room with one rocket: the first break is as smooth as the later ones. {tags:vr,quest,graphics,physics} {test:e1m1_screens}
+VR: Let Quest sleep, put it back on and fire at the grass beside the steps: the crater opens on impact and turning stays smooth. {tags:vr,quest,destruction,graphics} {test:hub_rocket_steps}
+VR: On the Quest, blow up the computer screens in e1m1's first room with one rocket: the first break is as smooth as the later ones. {tags:vr,quest,graphics,destruction,physics} {test:e1m1_screens}
 VR: Look over the hills and pines from the hub's lookout in the rain: the frame rate on your wrist holds. {tags:vr,quest,graphics} {test:hub_hills}
-VR: Walk round the hub's island: trees, grass, shore and panels are all there, with nothing seen through a wall. {tags:vr,quest,graphics} {test:hub_island}
-VR: Fire rockets and grenades into the walls in quick succession and look into the holes: they open at once, dark inside with no wall drawn across, and motion and sound stay smooth. {tags:vr,quest,graphics,physics,audio} {test:geomodx}
+VR: Walk the shore in the rain facing the portal: nearby foam and ripples stay visible, and no trees or panels show through walls. {tags:vr,quest,graphics} {test:hub_island}
+VR: Fire rockets and grenades into nearby walls: holes open at once, dark inside, with no flicker, stutter or sound cutouts. {tags:vr,quest,graphics,destruction,physics,audio} {test:geomodx}
 VR: Fight through a loud crowd: no dropouts, crackling or late sounds. {tags:vr,quest,audio,enemies} {test:quest_loud_fight}
 VR: Walk the first rooms of Scourge of Armagon with your flashlight lit: it stays smooth. {tags:vr,quest,graphics} {test:quest_hip_flashlight}
 VR: Fight the two near grunts with a crowd far behind them: no slowdown, and the near ones turn, aim and flinch at once. {tags:vr,quest,enemies} {test:quest_far_crowd}
@@ -114,19 +119,21 @@ VR: In the middle of a big fight, spawn more monsters with the toolgun: no hitch
 
 ## Display and comfort
 
-VR: Press Options > Graphics Presets > Standalone, then type vr_standalone_preset 1 in the console: the frame rate on your wrist goes to 72, then to 90. {tags:vr,quest,graphics,menus} {test:quest_hz}
+VR: On Quest 3, choose Options > Graphics Presets > Standalone, then Standalone: Quest 3 90 Hz: the wrist display settles near 72, then 90. {tags:vr,quest,graphics,menus} {test:quest_hz}
+VR: Try Options > Graphics Presets > Standalone: Quest 3 120 Hz in e1m1 and Arcane Dimensions: the wrist shows about 120 then 90. {tags:vr,quest,graphics,menus,ad} {test:quest_hz}
 VR: At Render Scale 0.6, read Controller Bindings, then open the weapon wheel: the text is readable, if softer than at 1 (Options > Display and Graphics). {tags:vr,quest,graphics,menus} {test:quest_renderscale}
-VR: Set Options > Display and Graphics > FOV Reduction to 10, then 20: only the edges of the view go dark, and the frame rate holds better. {tags:vr,quest,graphics} {test:quest_fov_reduce}
+VR: Set Advanced Settings > Graphics > Display and Scaling > FOV Reduction to 10, then 20: only the edges darken and the frame rate holds. {tags:vr,quest,graphics,menus} {test:quest_fov_reduce}
 VR: From the hub's lookout, set Options > Display and Graphics > Quest Foveation from High to Off: within a second the picture gets a little softer, and the game stays smooth. {tags:vr,quest,graphics,menus} {test:hub_hills_foveation}
 VR: Turn your head until the lit door is at the very edge of your view: it stays lit in both eyes. {tags:vr,quest,graphics} {test:quest_door_light}
 VR: With SpaceWarp on, strafe and turn near the walls and swing your weapons: no floating black squares, and the ammo display and the wrist gadget stay attached. {tags:vr,quest,graphics} {test:quest_spacewarp}
-VR: Turn on Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental): both eyes show the same picture, also at the left edge, and it runs no worse. {tags:vr,quest,graphics} {test:stereo_single_es}
+VR: Turn on Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental): both eyes show the same picture, also at the left edge, and it runs no worse. {tags:vr,quest,graphics,menus} {test:stereo_single_es}
 
 ## Armour and gore
 
 VR: Look closely at the armoured and the bare grunts under your head torch: no holes in them, and skin and plates look right. {tags:vr,quest,graphics,enemies} {test:quest_gore_close}
-VR: On Advanced Settings > Graphics > Models and Effects, turn on Lean Monster Shading, then Monster Armour: Flat Lights: the grunts and their armour still look good. {tags:vr,quest,graphics,enemies} {test:quest_gore_close}
+VR: On Advanced Settings > Graphics > Models and Effects, turn on Lean Monster Shading, then Monster Armour: Flat Lights: the grunts and their armour still look good. {tags:vr,quest,graphics,enemies,menus} {test:quest_gore_close}
 VR: Blow up the far grunts with rockets: the gibs and debris look like enough, and it stays smooth. {tags:vr,quest,graphics,enemies,physics} {test:quest_gore_close}
+VR: On the Quest, look at the floor under the armoured beasts: each has one soft round shadow about as wide as its body, not a near-black pool. {tags:vr,quest,graphics,enemies} {test:armour_beasts}
 
 ## Joining a PC host
 
@@ -137,9 +144,6 @@ VR: Join a PC host over weak Wi-Fi and have them change the level: you arrive to
 ## Steam Frame
 
 VR: On a Steam Frame, press A, B, D-pad down, D-pad up and the menu button: each does what Controller Bindings shows for it. {tags:vr,menus} {test:steamframe_buttons}
-VR: On the Quest, look at the floor under the armoured beasts: each has one soft round shadow about as wide as its body, not a near-black pool. {tags:vr,quest,graphics,enemies} {test:armour_beasts}
-VR: Press Options > Graphics Presets > Standalone: Quest 3 120 Hz, then play e1m1 and an Arcane Dimensions map: the frame rate on your wrist stays near 120 in the first and near 90 in the second. {tags:vr,quest,graphics,ad} {test:quest_hz}
-
 [8. Pose Studio and the wave editor]
 
 VR: Press Page and touch Grips, then Keys, then Snapshots: each opens at once and every row is readable. {tags:vr,tools,menus} {test:posestudio_pages}
@@ -157,15 +161,28 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 # Session: Flat-screen
 
 [9. Armed enemies]
-Flat-screen or VR: Shoot the zombie lying in front of you once: it lay flat on the floor like a corpse, and it gets up without a jump. {tags:flatscreen,vr,enemies,dwell} {test:dwell_zombie_lying}
 
+Flat-screen or VR: Shoot the prone Dwell zombie once: it lies flat until hit, then stands up without a jump. {tags:flatscreen,vr,enemies,dwell} {test:dwell_zombie_lying}
+Flat-screen or VR: Fire at the knight's feet as he runs, then at the gunners: bodies tumble away and guns drop. No twitching or rattling. {tags:flatscreen,vr,enemies,physics,audio} {test:launcher_six}
 
 [10. Things in your hand, sounds and liquids]
+
+## Destruction
+
+Flat-screen or VR: Chop the same board at chest height 2-3 times: it splits along the grain. Look behind you or through the gap for a loose plank. {tags:flatscreen,vr,destruction,weapons,physics} {test:breach_wood}
+Flat-screen or VR: With Quad, tap the Thunderbolt just below the seam, a fifth in from the left: the shot pierces steel and sets off both boxes. {tags:flatscreen,vr,destruction,weapons,graphics} {test:breach_steel}
+Flat-screen or VR: Shoot one spot left of the torch four times, then fire your off-hand rocket just above it: a stepped hole and a loose brick. {tags:flatscreen,vr,destruction,physics,weapons,audio} {test:breach_brick}
+Flat-screen or VR: Blast right of the arch, save in a new slot, turn off the light and load: the flashlight is on and the hole is unchanged. {tags:flatscreen,vr,destruction,graphics,saves} {test:save_light}
+
+## Weapons
+
+Flat-screen or VR: Bounce grenades at the grunts, fire all six and reload: the flatter arc is easy to judge and all six fit. {tags:flatscreen,vr,weapons} {test:launcher_six}
 
 [11. Hub, menus, arena and recording]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
+Flat-screen: Try Visor, Classic and Off under Advanced Settings > HUD and Menus > Crosshair: gun sight, centre mark, then no mark. Unused controls dim. {tags:flatscreen,menus,graphics} {test:flat_crosshair}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 Flat-screen: Turn off Options > Weapons and Bullet Time > Reloading, let the grunts kill you and press Respawn: Reloading is still off, and your shotgun fires on without a reload. {tags:flatscreen,menus,weapons} {test:runload}
 Flat-screen: Set Options > Weapons and Bullet Time > Reloading to Off, then back to On: with Off the shotgun's ammo is one number and R does nothing; with On its clip and your shells are two numbers again. {tags:flatscreen,menus,weapons} {test:flat_reload}
@@ -173,12 +190,19 @@ Flat-screen: Set Advanced Settings > Tips > Wrist Gadget Messages > Wrist Gadget
 
 [12. Splitscreen and bots]
 
-Flat-screen or VR: Kill the bot with the axe and cut an arm or a leg off the body: the stump is bloody, and the limb stays off the old body after the bot comes back. In split-screen, player two stays unharmed. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_limb}
+## Co-op
+
+Flat-screen or VR: Take red armour on the right and Quad on the left. Step back: each returns to its spot in five seconds. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_restock}
+Flat-screen: Take a hit in the Arena: Fire switches bots and Jump toggles free flight. If they win the wave, you return at full health with fists. {tags:flatscreen,arena,multiplayer} {test:arena_fallen_flat}
+
+## Bots and split-screen
+
+Flat-screen or VR: Kill the bot and chop its severed arm in two: both cuts look bloody, with no gaps. The bot returns whole and player two is unharmed. {tags:flatscreen,vr,multiplayer,splitscreen,physics,body} {test:mp_dm_limb}
 Flat-screen or VR: Take the red armour, die, then put on the green armour after you come back: your old body still wears the red plates. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_corpse_plates}
 Flat-screen or VR: Fight the axe bot with a sword on Easy: it feels like a beginner, slow to strike and leaving you openings. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_axe_easy}
 Flat-screen or VR: Let the bot see you, go through the door and round the corner: it comes after you through the door. {tags:flatscreen,vr,multiplayer} {test:mp_dm_door}
 Flat-screen or VR: Ride the lift up and leave your bot teammate below: it waits clear of the shaft, and gets on when the lift is down again. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_shaft}
-Flat-screen: Play a while in split-screen with DLSS on: both halves keep their picture, and neither goes black. {tags:flatscreen,splitscreen,graphics} {test:split_dlss}
+Flat-screen: Join with Start on a second pad. With DLSS on, watch the box explode from two angles: both views stay sharp and the smoke stays at the box. {tags:flatscreen,splitscreen,graphics,destruction} {test:split_dlss}
 
 [13. Online: host a game, press Test, then join]
 
@@ -188,30 +212,37 @@ Flat-screen or VR: As a guest in the hub, look at the Next Run panel while the h
 Flat-screen or VR: Host a game and open Multiplayer > New Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
 Flat-screen or VR: Join a friend who plays a campaign you don't have: a message in the middle of the screen names it, long enough to read. {tags:flatscreen,vr,multiplayer,mods} {test:mp_net_campaign}
 
+## Co-op rescue
+
+Flat-screen or VR: Shoot a teammate down. Crouch at REVIVE facing their chest for two seconds: they get up with 15 health and their gear. {tags:flatscreen,vr,multiplayer,splitscreen,body} {test:mp_coop_rescue}
+
 ## Seeing each other
 
 Flat-screen or VR: Watch the other player up close, best a friend in VR, as they walk, lean, slide and aim: legs, head, gun and worn gear stay with the body, with no jitter, floating hands or second gun. {tags:flatscreen,vr,multiplayer,body} {test:mp_net_hall}
-Flat-screen or VR: Shoot the other player, then let them take the Quad, the Pentagram and the Ring: wounds show where you hit, each glow covers the whole body and gear, and the wounds are gone after they die and come back. {tags:flatscreen,vr,multiplayer,body,graphics} {test:mp_net_hall}
+Flat-screen or VR: Shoot your guest's leg, then let them take the three power-ups: the wound stays under each glow and vanishes on respawn. {tags:flatscreen,vr,multiplayer,body,graphics} {test:mp_net_hall}
 Flat-screen or VR: Watch the other player press a wall button: you see their hand reach out and press it. {tags:flatscreen,vr,multiplayer,body} {test:mp_net_button}
 Flat-screen or VR: Shoot at the other player as they lean round the crates, crouch and lie down: shots hit where you see the body and miss where you don't. {tags:flatscreen,vr,multiplayer,body,weapons} {test:mp_net_cover}
 
 ## The shared world
 
-Flat-screen or VR: Blast the wall between the start map's water and lava rooms, then let the other player join: you both see the same hole with the obsidian plug in it, and it stops you both. {tags:flatscreen,vr,multiplayer,physics} {test:mp_obsidian}
+Flat-screen or VR: Blast the wall between the start map's water and lava rooms, then let the other player join: you both see the same hole with the obsidian plug in it, and it stops you both. {tags:flatscreen,vr,multiplayer,physics,destruction} {test:mp_obsidian}
+Flat-screen or VR: Blast the bricks left of the torch: both players see the same hole and the other player can pick up a brick. {tags:flatscreen,vr,destruction,physics,multiplayer,splitscreen} {test:mp_breach_brick}
 Flat-screen or VR: As a guest, shine your flashlight in a grunt's face: after a moment it shields its eyes, on the host's screen too. {tags:flatscreen,vr,multiplayer,enemies} {test:mp_net_dazzle}
-Flat-screen or VR: In a friend's co-op game, set Headshot Sound to 0 in your own menu and shoot a head: silent for you, still heard by your friend. Alone, the scene lets you try the slider. {tags:flatscreen,vr,multiplayer,audio} {test:mp_coop_ownsounds}
-Flat-screen or VR: Let the armed enemies shoot at one of you while the other watches: on both screens each face stays on the player it shoots at, and backpacks and fuel tanks sit still on their backs. {tags:flatscreen,vr,enemies,multiplayer} {test:mp_coop_agrunt}
+Flat-screen or VR: Shoot a grunt's head with Advanced Settings > Combat > Damage and Knockback > Headshot Sound at zero: only your guest hears the cue. {tags:flatscreen,vr,multiplayer,audio,menus} {test:mp_coop_ownsounds}
+Flat-screen or VR: Have your guest dodge the gunners: both players see the grunts track the guest and the fuel tank stay on its owner's back. {tags:flatscreen,vr,enemies,multiplayer} {test:mp_net_gunners}
 
 ## The Toolgun as a guest
 
-Flat-screen or VR: As a guest with the Toolgun out, look at the host's permanent crate and ladder: each has a gold label. Move the crate with the physgun: its label goes with it. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_net_toolgun}
-Flat-screen or VR: As a guest with the Toolgun out, preview a grunt with two different weapons, then spawn it: both hands hold what the preview showed. {tags:flatscreen,vr,multiplayer,tools,enemies} {test:mp_net_toolgun}
+Flat-screen or VR: As guest, move the host's permanent crate with the Physgun: your Toolgun shows a gold label on it and on the ladder. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_net_toolgun}
+Flat-screen or VR: As guest, preview a grunt with two different guns, then spawn it: only you see the preview. Both see the same guns on the grunt. {tags:flatscreen,vr,multiplayer,tools,enemies} {test:mp_net_toolgun}
 
 [14. Rig Studio and Texture Tweaks]
 
 ## Poses and grips
 
 Flat-screen: In the Rig Studio, pick Saw Swing under Pose and press Play: the armed ogre swings its saw. Drag a hand and the swing changes; Ctrl+Z puts it back. {tags:flatscreen,tools,enemies} {test:ogre_armed_studio}
+Flat-screen: In Rig Studio, scroll below Bayonet Thrust in Pose Studio Data and press Loop in the World: the editor closes and the grunt lunges repeatedly. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_bayonet}
+Flat-screen: Watch the Enforcer's slow axe swing from the side: his hand stays on the handle and his elbow bends smoothly as he reaches across. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_axe}
 Flat-screen: In the Rig Studio, move the Sword's Ready hand (Pose Keys tool, O), then step to Axe and Hammer with ]: both still stand in poses of their own. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_melee_classes}
 Flat-screen: In the Rig Studio, click the other square on the aimed shotgun (Pose Keys tool, O): it turns green and the off hand moves there. Tick This pose only: an amber note says this pose has its own grip. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_offhand_grip}
 Flat-screen: In the Rig Studio, click the other square on the shotgun, then File > Close Studio: the grunt standing in the hall holds his shotgun in the same place. {tags:flatscreen,tools,enemies,weapons} {test:rigstudio_grip_in_play}

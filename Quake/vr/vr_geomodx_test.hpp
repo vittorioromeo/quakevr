@@ -8,6 +8,7 @@ struct edict_s;
 namespace qvr::geomodx
 {
 void registerCommands();
+void breachTest();
 // The world model's bounds. Carving outside them produces uncut bedrock slabs.
 [[nodiscard]] bool insideMap(const glm::dvec3& p);
 // A missile the player's main hand fires (`fn`: W_FireRocket, W_FireGrenade), as its trigger would; null: none

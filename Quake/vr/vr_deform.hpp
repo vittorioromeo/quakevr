@@ -26,8 +26,11 @@ void registerCommands();
 enum class ShapeKind
 {
     Sphere,
-    Capsule, // a segment swept by a radius: round ends
-    Cylinder // the same segment, flat ends
+    Capsule,   // a segment swept by a radius: round ends
+    Cylinder,  // the same segment, flat ends
+    Courses,   // six planes around a brick opening and three for each narrower course
+    Splinters, // a tapered octagon, with two planes per attached wood or glass fragment
+    Taper      // a chip or puncture with two caps parallel to the struck face
 };
 
 // A shape: a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius.
@@ -54,13 +57,22 @@ void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
 // The convex brush b cut by the plane (n, d), the part where dot(x, n) <= d kept: its faces that still meet that side,
 // plus the cut face (texture `tex`, the world's alignment) when the plane passed through. Empty if none is left. A
 // plane within cutSnap of b's side (grazing it, or past it by less) leaves b whole (or empty): no slab of no volume.
+// Pass an empty brush in outside for the other half. It must be distinct from the input.
 constexpr double             cutSnap = 1.0 / 256.0;
-[[nodiscard]] brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex);
-// "chunk \ shape" (the convex shape's facets) as disjoint convex brushes (each within maxFaces; the naive, overlapping
-// cut where the sequential one would overflow a brush's planes). Cut faces get `tex`.
+[[nodiscard]] brushes::Brush clipKeepInside(
+    const brushes::Brush& b,
+    const glm::dvec3&     n,
+    double                d,
+    const char*           tex,
+    const glm::dvec3*     grain   = nullptr,
+    brushes::Brush*       outside = nullptr);
+// Append pieces that fit the brush plane budget. Discard the result on failure.
+[[nodiscard]] bool fitFaces(brushes::Brush b, const char* tex, za::Vector<brushes::Brush>& out, int depth = 0);
+// "chunk \ shape" as disjoint convex brushes. Cut faces get `tex`.
 [[nodiscard]] za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
                                                         const za::Vector<FacetPlane>& facets,
-                                                        const char*                   tex);
+                                                        const char*                   tex,
+                                                        ShapeKind                     profile = ShapeKind::Sphere);
 
 // The world's own walls carved (Path 3, vr_geomod.hpp): the world brushes around the shape promoted to runtime brushes
 // (vr_geomod's promote), then every runtime brush the shape reaches cut (the bedrock pieces left whole).
@@ -88,10 +100,12 @@ bool carveWorld(const Carve&                  s,
 // the shape reaches, copied), cutSolve (any thread: their pieces, on the job pool), cutApply (main thread: the chunks
 // removed and the pieces made, all or none, recorded for the remote clients; gathered and solved again there if a brush
 // changed since the gather). carveWorld's cut is the three at once: the same pieces, the same ids.
+void snapPromotion(glm::dvec3& lo, glm::dvec3& hi);
 void promoteBox(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
 struct CutWork
 {
     bool                                   insides{};
+    ShapeKind                              profile{};
     za::Vector<brushes::Brush>             chunks;       // the brushes the shape reaches (copies)
     za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
     char                                   fallback[16]; // (a chunk without faces: the current texture)

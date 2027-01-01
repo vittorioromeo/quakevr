@@ -1,10 +1,13 @@
 # World deformation: the destructible world
 
-How explosions, drills and the test commands carve the map's own walls while the game runs (Red Faction's way), and why
+How explosions, weapons, drills and the test commands carve the map's own walls while the game runs, and why
 it is built like this. For anyone who works on the carved world. "Path 3" below is the current system; Path 1 (walls of
 fine chunks) still works and lends it its CSG; Path 2 was removed. The dated history, with every measurement, is in
 [archive/DEFORMATION_LOG.md](archive/DEFORMATION_LOG.md) and, by work item ("geomodcap2", "carvefast6"...), in
 [ROUND28.md](archive/ROUND28.md).
+
+For weapon damage, material fractures, piercing shots, persistent piles and delayed effects, see
+[Combat damage to the world](DESTRUCTION_COMBAT.md). It covers the host rules, local settings, implementation and tests.
 
 The request (2026-12-09): "subtract" any three-dimensional shape from the existing brush geometry at run time, cleanly,
 adjusting every aspect of the geometry (collisions, baked lighting, navmesh...); connect two rooms by making a hole in
@@ -108,12 +111,10 @@ The hole is the shape's own surface, not cube steps. The pieces:
   the next facet; what is left inside every facet is the hole (dropped). The pieces are convex, do not overlap, and
   their union is exactly "chunk \ shape", so collision, drawing and light follow as for any brush. A chunk the shape
   contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces.
-- **The 16-plane bound.** A sequential piece carries the chunk's planes plus one per facet walked, so a very fine shape
-  on a large chunk could pass `maxFaces` (16). Where one would, that chunk falls back to the naive cut
-  (`decomposeNaive`: each facet's outside taken from the whole chunk, one clip each, so at most one more plane than the
-  chunk had) -- the pieces overlap there, but the overlap is coplanar and carries the same texture, so it draws as the
-  chunk would, and every piece stays within the bound. The brush budget (`vr_brush_budget_mb`) bounds how many brushes a
-  map holds at once; `create` reports refusals.
+- **The 16-plane bound.** A chip can add a seventeenth plane to a many-sided pillar. `fitFaces` bisects only
+  the overflowing piece, favouring an axis that reduces the face count. Both halves must have volume and stay inside
+  the source. If the bounded split fails, an existing chunk stays intact and a world promotion is refused as a unit.
+  The brush budget (`vr_brush_budget_mb`) still limits the number of pieces in the map.
 
 ### Known limitations of the chunk walls
 
@@ -262,12 +263,12 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   crater was 39 brushes and is now 23.
 - **The wall's inside** (`vr_geomod_insides`): a crater's own faces show the inside by the wall's material: torn steel,
   splintered timber, broken stone or brick, concrete (`quakevr/data/geomod_insides.txt`; ROUND28 "geomodinsides").
-- **Rubble** (`vr_rubble.cpp`, client side): chunks textured with the carved wall's own texture. The model is built in
-  memory, `progs/vr_rubble.mdl#<texture>`: six frames of jittered boxes, skin from the texture's 8-bit pixels, no id
-  asset written. The count is r/3.3 x `vr_geomod_rubble_amount`, at most 32 per blast. The chunks are thrown out of the
-  crater, bounce (0.3) and slide on point traces, settle, live `vr_geomod_rubble_life` (5 s, ±20%) and fade for 1 s.
-  At most `vr_geomod_rubble_max` (96) live at once, oldest first out. Dust comes from WallDust particles. Each chunk is
-  one alias entity with no collision, so it is cheap on the Quest.
+- **Rubble** (`vr_rubble.cpp`, client side) uses `progs/vr_rubble.mdl#<texture>`, built in memory with six shapes
+  for the material and a skin sampled from the surface. Each opening emits at most 32 pieces based on radius,
+  `vr_geomod_rubble_amount` and the texture's debris multiplier. Chips bounce (0.3) and slide on point traces.
+  Small chips live for `vr_geomod_rubble_life` (5 s, ±20%) and fade for 1 s. Larger ones can stay until the pool
+  (`vr_geomod_rubble_max`, 96 by default) needs their slots. The server separately tracks the handful of pieces
+  that can be picked up and thrown. See [Combat damage to the world](DESTRUCTION_COMBAT.md).
 - **Settings:** Advanced Settings > World: Explosions Carve Walls (`vr_geomod_explosions`), Crater Size
   (`vr_geomod_explosion_scale`), Crater Roughness, Crater Rubble, Rubble Amount, Show Wall Insides, Doors Can Be Blown
   Off, and the page Explosion Strength (a row for each kind of blast). All are saved cvars.

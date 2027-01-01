@@ -2268,8 +2268,8 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"model light grid", ambient::prepareGrid},
     {"rain's light", weather::prepareLight}, // (after the light grid)
     {"explosion debris", explosiondebris::prepare},
-    {"crater rubble", rubble::prepare},   // (the last map's rubble gone)
     {"carved rock", geomod::prepareRock}, // (the bedrock and core textures: 8-15 ms of a promote's frame, geomodcutpool)
+    {"crater rubble", rubble::prepare},   // after the material rules and inside textures on remote clients too
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
     {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw

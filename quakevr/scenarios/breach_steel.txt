@@ -1,0 +1,18 @@
+title Shoot through steel into two explosive boxes
+map vrdestruct
+start 76 -425 24 270
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_impacts 1
+cvar vr_geomod_fractures 1
+cvar vr_geomod_insides 1
+cvar vr_geomod_rubble 1
+cvar vr_geomod_rubble_keep 1
+cvar vr_geomod_aftermath 1
+cvar vr_geomod_penetration 1
+cvar vr_geomod_explosions 1
+give "Thunderbolt" main
+cmd give c 80
+cmd impulse 255

@@ -8,4 +8,4 @@ god
 give "Axe" main
 give "Shotgun" off
 bot passive 80 0
-hint Kill the bot with the axe, stepping after it, then chop an arm or a leg off the body. The bot comes back to its spot: the old body still lacks the limb, the new one is whole.
+hint Kill the bot with the axe, cut off an arm and chop it in two. Check both cuts, then compare the old body with the bot that comes back.

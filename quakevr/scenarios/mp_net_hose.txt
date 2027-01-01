@@ -6,6 +6,9 @@ map vrtesthall
 start 0 -288 25 90
 god
 notarget
+cvar vr_adgun_hose 1
+cvar vr_adgun_tank_world 1
+cvar vr_adgun_hosecut 1
+give "AD Flamethrower" main
 give "Knight's Sword" off
-cmd vr_ad_test 79
-hint Drop the flamethrower and slash its loose hose fast, across it: it parts where the blade met it, for both of you.
+hint Drop the flamethrower. Swing the sword across the lowest part of the hose. Both players should see it part where you cut it.

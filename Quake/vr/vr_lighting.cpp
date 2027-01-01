@@ -3920,6 +3920,11 @@ extern "C" int VR_WorldUnlitDecalTwin(void)
     return vr_gl_world_unlit.value != 0.f;
 }
 
+extern "C" int VR_WorldGroupsLit(void)
+{
+    return worldUnlit && r_framedata.numlights && qvr::dlightmap::frame() && VR_GeomodBoxesCount() > 0;
+}
+
 extern "C" int VR_WorldUnlit(void)
 {
     if (worldUnlit && !worldUnlitDraw)

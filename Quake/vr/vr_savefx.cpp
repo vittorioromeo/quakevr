@@ -4,6 +4,7 @@
 
 #include "vr_savefx.hpp"
 #include "vr_treeboughs.hpp"
+#include "vr_rubble.hpp"
 
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -294,6 +295,12 @@ void buildLines()
         Writer w{bytes};
         treeboughs::saveFx(w);
         section(fx.blob, Section::Boughs, bytes);
+    }
+    bytes.clear();
+    {
+        Writer w{bytes};
+        rubble::saveFx(w);
+        section(fx.blob, Section::Rubble, bytes);
     }
     if (fx.blob.empty())
     {
@@ -789,7 +796,7 @@ static_assert(
     for (const auto& g : gearNet::table)
         ++owners[static_cast<int>(g.state.section)];
     for (int tag = 0; tag < SECTIONS; ++tag)
-        if (owners[tag] != (tag > static_cast<int>(Section::Boughs) ? 1 : 0))
+        if (owners[tag] != (tag > static_cast<int>(Section::Boughs) && tag != static_cast<int>(Section::Rubble) ? 1 : 0))
             return false;
     return true;
 }(),

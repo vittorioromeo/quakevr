@@ -26,7 +26,8 @@ flat() { echo -n "map $1;wait15;god;notarget;$3;$(flatwalk "$4" "$5");$P at $2 $
 
 E="680 1856 -10 0 0 0"; EI="756 1856 0"; EX="576 -200"
 EF="$(c 728 1856 -40 0 0 1)"
-EA="$EF;$(c 752 1820 0 -1 0 0);$(c 752 1892 0 -1 0 0);$(c 768 1856 0 -1 0 0);$(c 790 1856 0 -1 0 0)"
+# Aim the last blast up at the lip. The fourth can clear the centre of the back wall.
+EA="$EF;$(c 752 1820 0 -1 0 0);$(c 752 1892 0 -1 0 0);$(c 768 1856 0 -1 0 0);$(c 790 1856 8 -1 0 0)"
 s1="$(gate e2m1 e2m1_floor "$EF" "$EI" "$E" "$EX" 200)$(gate e2m1 e2m1_all "$EA" "$EI" "$E" "$EX" 200)"
 s1="${s1}map e2m1;wait15;god;notarget;$EA;$T teledry $EI;$(walk "806 1856 -4 0 180 0");$P at e2m1_behind $EX 200;$P trips e2m1_behind 1;"
 s1="${s1}map e2m1;wait15;god;notarget;$EA;$T teledry $EI;save telecarve_t;wait5;load telecarve_t;wait15;$T teledry $EI;$(walk "$E");$P at e2m1_loaded $EX 200;$P trips e2m1_loaded 1;"

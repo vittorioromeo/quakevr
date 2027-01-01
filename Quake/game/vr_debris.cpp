@@ -4,6 +4,7 @@
 #include "bspfile.h"
 #include "protocol.h"
 #include "vr/vr_held.hpp"
+#include "vr/vr_debris.hpp"
 #include "vr/vr_burn_server.hpp"
 #include "vr/vr_hotmodels.hpp"
 #include "vr/vr_edictindex.hpp"
@@ -389,6 +390,17 @@ void VR_Debris_Setup (Ent e, float kind)
 	qc::VR_LightProp_Setup (e);
 	e.set (&qfields::touch, game::Fn (fnum::VR_Debris_Touch));
 	e.set (&qfields::vr_impact, game::Fn (fnum::VR_Debris_Impact));
+}
+
+// Same carry, hand contact, force grab, rigid body and thrown damage as map props.
+void VR_Loose_Setup (edict_t* edict, int kind)
+{
+	QCPP_VM ();
+	const Ent e (EDICT_TO_PROG (edict));
+	if (kind)
+		qc::VR_Debris_Setup (e, static_cast<float> (kind));
+	else
+		qc::VR_CratePiece_Setup (e);
 }
 
 /*QUAKED vr_debris_piece (0.6 0.5 0.4) (-6 -6 0) (6 6 8)

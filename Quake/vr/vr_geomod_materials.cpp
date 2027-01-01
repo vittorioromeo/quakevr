@@ -11,6 +11,8 @@
 #include "vr_brushes.hpp"
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
+#include "vr_map_resources.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_asset_cache.hpp"
 #include "vr_geomoddoors.hpp"
@@ -20,6 +22,37 @@
 
 namespace qvr::geomod
 {
+bool verticalGrain(const char* texture)
+{
+    const auto* m = mapresources::world();
+    if (!m || !texture[0])
+        return false;
+    for (int i = 0; i < m->numtextures; ++i)
+    {
+        const auto* t = m->textures[i];
+        if (!t || q_strcasecmp(t->name, texture) || t->width < 4 || t->height < 4)
+            continue;
+        // The kit strips id's textures. mapgeom.Tex lays the grain of those planks along V.
+        // A dedicated host has no replacement pixels. Never use a local copy for physics.
+        if (t->stripped)
+            return true;
+        // Contrast changes fastest across the grain. Use the indexed BSP pixels, never a renderer's replacement
+        // texture. Jitter the lattice so a repeating plank edge cannot fall between all samples.
+        const auto* pixels = reinterpret_cast<const byte*>(t + 1);
+        unsigned    across = 0, down = 0;
+        for (unsigned j = 0; j < 256; ++j)
+        {
+            const auto  x = (j * 73 + j / 16) % (t->width - 3);
+            const auto  y = (j * 31 + j / 11) % (t->height - 3);
+            const auto* p = pixels + y * t->width + x;
+            across += za::min(12, za::abs(int(p[0]) - int(p[3])));
+            down += za::min(12, za::abs(int(p[0]) - int(p[3 * t->width])));
+        }
+        return across > down;
+    }
+    return false;
+}
+
 const char* bedrockTexture()
 {
     const char* wanted = vr_geomod_bedrock_texture.string;
@@ -139,7 +172,7 @@ void loadInsides()
         const bool known = byTexture || r.material >= 0;
         if (!known)
         {
-            Con_Printf("\x02%s: no material \"%s\" (unknown metal stone brick rock wood dirt)\n", insidesPath, com_token);
+            Con_Printf("\x02%s: no material \"%s\" (unknown metal stone brick rock wood dirt glass)\n", insidesPath, com_token);
         }
         if ((data = COM_Parse(data)) == nullptr)
         {
@@ -227,6 +260,7 @@ struct MaterialPattern
     Material    m;
 };
 constexpr MaterialPattern materialPatterns[] = {
+    {"*glass*", Material::Glass}, {"*window*", Material::Glass},
     {"*wood*", Material::Wood},   {"*crate*", Material::Wood},   {"*plank*", Material::Wood},  {"*bark*", Material::Wood},
     {"*dirt*", Material::Dirt},   {"*ground*", Material::Dirt},  {"*grass*", Material::Dirt},  {"*mud*", Material::Dirt},
     {"*sand*", Material::Dirt},   {"*swamp*", Material::Dirt},   {"*earth*", Material::Dirt},  {"*soil*", Material::Dirt},
@@ -243,7 +277,7 @@ constexpr MaterialPattern materialPatterns[] = {
 };
 // clang-format on
 
-constexpr const char* materialNames[] = {"unknown", "metal", "stone", "brick", "rock", "wood", "dirt"};
+constexpr const char* materialNames[] = {"unknown", "metal", "stone", "brick", "rock", "wood", "dirt", "glass"};
 static_assert(sizeof(materialNames) / sizeof(materialNames[0]) == static_cast<int>(Material::Count));
 
 } // namespace
@@ -306,6 +340,8 @@ float materialScale(Material m)
             return za::max(0.f, vr_blastmat_wood.value);
         case Material::Dirt:
             return za::max(0.f, vr_blastmat_dirt.value);
+        case Material::Glass:
+            return za::max(0.f, vr_blastmat_glass.value);
         case Material::Unknown:
         case Material::Count:
             break;
@@ -334,6 +370,8 @@ namespace
             return 2.5f;
         case blastcarve::Material::Dirt:
             return 1.75f;
+        case blastcarve::Material::Glass:
+            return 1.2f;
         case blastcarve::Material::Unknown:
         case blastcarve::Material::Count:
             break;

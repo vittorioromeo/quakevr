@@ -36,6 +36,7 @@ extern	cvar_t		vid_contrast;
 
 // QVR: was extern float v_blend[4]; (splitscreen: per seat, client_seat.h blend)
 void V_Init (void);
+void V_SetupView (void); // QVR: update view and hand poses without drawing
 void V_RenderView (void);
 void V_CalcBlend (void);
 void V_UpdateBlend (void);

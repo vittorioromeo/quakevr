@@ -27,20 +27,40 @@
 
 namespace qvr::blastcarve
 {
+inline constexpr double standOff = 0.2; // blast centre's distance out from the face, in radii
 
-// A crater: its polyhedron (facets), the sphere that holds it (shape: what the carve reaches), where it is.
+// The facets make the cut. The enclosing shape selects candidate brushes for local and network replay.
 struct Plan
 {
     deform::Carve                  shape;
     za::Vector<deform::FacetPlane> facets;
+    glm::dvec3                     lo{}, hi{}; // actual bounds to promote around the facets
     glm::dvec3                     centre{0.0};
     glm::dvec3                     normal{0.0, 0.0, 1.0}; // the surface's, out of it
     double                         radius{0.0};           // the crater's nominal radius
     za::U32                        seed{0};
+    char                           texture[16]{}; // actual contact, before promotion can replace the face
 };
 
 // The crater of a blast whose surface point is `hit` (facing `normal`): deterministic in its arguments.
-[[nodiscard]] Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double roughness);
+[[nodiscard]] Plan plan(const glm::dvec3&    hit,
+                        const glm::dvec3&    normal,
+                        double               radius,
+                        double               roughness,
+                        Material             material = Material::Unknown,
+                        const brushes::Face& face     = {});
+
+// A chip or a shot along a line into a wall. Depth is along the ray. A breach flares toward its exit.
+[[nodiscard]] Plan chip(
+    const glm::dvec3&    hit,
+    const glm::dvec3&    normal,
+    const glm::dvec3&    direction,
+    double               radius,
+    double               depth,
+    bool                 through,
+    double               roughness,
+    Material             material,
+    const brushes::Face& face);
 
 // The crater radius a blast of `damage` gets (vr_geomod_explosion_scale, its kind's strength and its wall's material:
 // vr_blastkinds.hpp; clamped by the tunables); 0: too small.
@@ -90,6 +110,9 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 // vr_geomod_island_max) go in the same edit -- never made, or removed with the chunks; `debris`: they fall as rubble
 // chunks here (a remote client's own, as the crater's rubble; the server's are thrown in the crater's last step).
 int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made, bool debris = false);
+
+// Queue a staged weapon cut. The spot owns the shot until its cut is refused or published.
+[[nodiscard]] bool wound(Plan&& plan, int spot);
 
 // The drill's round hole (vr_drill.cpp, drill6): a polyhedron of even facets tangent to the sphere of `radius` round
 // `centre` (turned by a seed of the place: deterministic), `normal` the wall's (out of it). Queued and carved as a

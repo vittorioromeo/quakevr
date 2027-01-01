@@ -13,4 +13,4 @@ cvar vr_headshot_sound 0
 spawn "Grunt" 90 -40
 spawn "Grunt" 200 0
 spawn "Grunt" 260 60
-hint Headshot Sound is at 0 for this test: shoot a grunt in the head and there is no headshot sound. Set Advanced Settings > Combat > Damage and Knockback > Headshot Sound back up and shoot another: it is there. With a friend in your game, each of you hears it by your own setting.
+hint Headshot Sound starts at zero for the host. Shoot a grunt in the head. Your guest should hear the cue if their own volume is up.

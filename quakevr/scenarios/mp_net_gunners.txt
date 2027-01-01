@@ -1,0 +1,8 @@
+title Watch the armed grunts turn to follow their target
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Armed Grunt: Nailgun" 310 80
+spawn "Armed Grunt: Flamethrower" 340 -80

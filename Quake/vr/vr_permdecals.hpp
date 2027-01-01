@@ -25,6 +25,8 @@
 
 #include "vk/qvk.h"
 
+struct qmodel_s;
+
 namespace qvr::permdecals
 {
 
@@ -79,8 +81,12 @@ void clear();
 // Promoted runtime brushes (geomod destruction, vr_brush_upload.cpp): find the static world surface coplanar with
 // a rebuilt brush face (`worldCentre`, outward `normal`) so untouched exterior faces around a carved hole keep their
 // baked permanent decals seamlessly right up to the hole's edge (-1 if none, e.g. newly carved interior rock).
-[[nodiscard]] int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal);
-void              vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4]);
+// The pool searches only the immutable BSP. Upload checks the winner against the current atlas.
+// A search that found no surface (-1) is conclusive. Only an unprepared face needs a full search.
+inline constexpr int noWorldHint = -2;
+[[nodiscard]] int    worldSurfaceHint(const qmodel_s* world, const glm::vec3& worldCentre, const glm::vec3& normal);
+[[nodiscard]] int    worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal, int hint = noWorldHint);
+void                 vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4]);
 // The carved world's pieces' other faces (a crater's inside; a piece's face over several of the world's): pages of
 // their own while GPU slot `slot` holds them. pieceFace: face `k` of the slot's brush (`poly` in world space, `normal`
 // out of it) as it is uploaded: its place for vertexForPieceFace until the next call, the marks kept in its plane baked

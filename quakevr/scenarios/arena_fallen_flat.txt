@@ -6,7 +6,10 @@ map vrarena
 start 0 0 137 45
 health 1
 cvar vr_arena 1
+cvar vr_mp_death_mode 2
 cvar vr_arena_countdown 0
-bot active 128 -32
-bot active 128 32
-hint Let a foe hit you. Your body stays where it fell and you watch a teammate from behind: attack goes to the next one, jump flies free and back. You are back once the wave is over.
+cvar vr_arena_wave_size 0.4
+cvar vr_arena_foe_armor 0
+bot active 128 -32 "Shotgun"
+bot active 128 32 "Shotgun"
+hint Take a hit. Fire switches teammates and Jump toggles free flight. The next wave should put you back in the fight with full health and empty hands.

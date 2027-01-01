@@ -1,0 +1,12 @@
+title The hub hillside beside the wooden steps
+map vrstart
+start 232 -11 84 180
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_rubble 1
+cvar vr_geomod_aftermath 1
+cvar vr_gadget_fps 1
+give "Rocket Launcher" main
+cmd give r 40

@@ -1949,10 +1949,11 @@ bool gunParticle(const GunParticle& g)
                 p.additive = true;
                 p.lighting = Lighting::Emissive;
                 break;
+            case GunParticle::Dust:
             case GunParticle::Smoke:
                 p.cell     = CellSmoke;
                 p.spin     = vrand::range(rng, -1.2f, 1.2f);
-                p.lighting = Lighting::Emissive; // (its colour as the flash lit it: readable in the dark)
+                p.lighting = g.kind == GunParticle::Dust ? Lighting::Lit : Lighting::Emissive;
                 break;
             case GunParticle::Chip:
                 p.cell     = CellSpark;

@@ -4,6 +4,7 @@
 #include "vr/vr_clientprefs.hpp"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shared_world.hpp"
+#include "vr/vr_breach.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
 #include "game_consts.h"
 #include "decls/vr_melee.h"
@@ -2129,6 +2130,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 	if (xEnt == G->world.ofs () || E (xEnt)->solid == 4.0f)
 	{
 		qvr::shootlights::melee (xAt, xNormal, xDmg, PROG_TO_EDICT (xEnt));
+		qvr::breach::hit (qvr::breach::Weapon::Blunt, G->self.ed (), PROG_TO_EDICT (xEnt), xAt, xNormal, xFwd, xDmg);
 		const float size = qbi::min_ (999.0f, qbi::max_ (1.0f, qbi::rint (xDmg * 4.0f)));
 		bi::particle2 (xAt + (xNormal * 2.0f), xFwd * 7.0f, qk::QVR_DECAL_MELEEMARK, size);
 	}
@@ -3066,6 +3068,9 @@ void VR_Melee_WallMark (Ent self, float xHand, float xDmg, float xBlunt)
 	float blade = !xBlunt && !(tracked && E (b)->mh_c_blunt) &&
 	              ((kind == qk::VR_MKIND_SLASH) || (kind == qk::VR_MKIND_STAB)) &&
 	              ((thing == qk::VR_MTHING_SWORD) || (thing == qk::VR_MTHING_AXE) || (thing == qk::VR_MTHING_SAW));
+	const auto tool = blade ? (thing == qk::VR_MTHING_AXE ? qvr::breach::Weapon::Axe : qvr::breach::Weapon::Blade)
+	                        : qvr::breach::Weapon::Blunt;
+	qvr::breach::hit (tool, self.ed (), G->trace_ent.ed (), G->trace_endpos, G->trace_plane_normal, -G->trace_plane_normal, xDmg);
 	glm::vec3 n = G->trace_plane_normal;
 	glm::vec3 way = qbi::normalize (G->v_forward);
 	float mark = 0.0f;

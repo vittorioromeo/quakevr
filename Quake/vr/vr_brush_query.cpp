@@ -4,6 +4,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "world.h"
+#include "vr_brush_clip.h"
 #include "vr_brush_query_internal.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_brush_materials.hpp"
@@ -301,7 +302,7 @@ bool clipBox(const qmodel_t*  model,
                     return true;
                 }
                 const bool startsolid = trace.startsolid || t.startsolid;
-                if (t.fraction < trace.fraction)
+                if (t.fraction < trace.fraction || (mins.x < maxs.x && VR_PreferBrushPlane(&t, &trace)))
                 {
                     trace = t;
                 }
