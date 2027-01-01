@@ -1016,6 +1016,18 @@ void VR_Grapple_Rearm (Ent self, float xHand)
 	}
 }
 
+// Hook h leaves what it bit: a plain pickup (Bite made it fly, no gravity) falls on from its speed now, to float where it
+// lands as a placed one does. Asked before .enemy changes.
+static void letPickupFall (Ent h)
+{
+	const Ent t = h->enemy;
+	if (h->gh_state == qk::GS_BITTEN && t->movetype == qk::MOVETYPE_FLY && qc::VR_Grapple_IsPlainPickup (t))
+	{
+		t.set (&qfields::movetype, qk::MOVETYPE_TOSS);
+		t.set (&qfields::flags, t->flags - (float)((int)t->flags & (int)qk::FL_ONGROUND));
+	}
+}
+
 // vr_grapple.qc:893
 void VR_Grapple_Home (Ent h, game::Str xWhy)
 {
@@ -1067,6 +1079,7 @@ void VR_Grapple_Home (Ent h, game::Str xWhy)
 			qc::VR_SoundVaried (G->gg_ent, qk::CHAN_AUTO, QS ("weapons/tink1.wav"), 0.600000024f, qk::ATTN_NORM);
 		}
 	}
+	letPickupFall (h);
 	qc::VR_Carry_Forget (h);
 	qc::VR_Grapple_EndTrail (h);
 	h.set (&qfields::gh_tag, 0.0f);
@@ -1086,6 +1099,7 @@ void VR_Grapple_Loosen (Ent h, game::Str xWhy)
 			vel = E (E (h)->enemy)->velocity;
 		}
 	}
+	letPickupFall (h);
 	qc::VR_Grapple_SetState (h, qk::GS_LOOSE, xWhy);
 	h.set (&qfields::enemy, h);
 	h.set (&qfields::gh_kind, qk::GH_PROP);
@@ -1131,6 +1145,7 @@ void VR_Grapple_Retract (Ent h, game::Str xWhy)
 	qc::VR_Carry_Forget (h);
 	float t0 = E (h)->gh_state == qk::GS_BITTEN || E (h)->gh_state == qk::GS_LOOSE;
 	h.set (&qfields::gh_retract_rope, t0);
+	letPickupFall (h);
 	qc::VR_Grapple_SetState (h, qk::GS_RETRACT, xWhy);
 	h.set (&qfields::gh_retract_at, G->time);
 	// (VR_Grapple_ServiceRetract: how far it was, then)
@@ -1772,11 +1787,23 @@ void VR_Grapple_MoveMonster (Ent h, Ent m, glm::vec3 xDir, float xSpeed)
 	}
 }
 
+// A monster that is down (its ragdoll) comes by the part of it nearest the hook, at xVel; none while it gets up, nor on
+// the tick it went down (no body yet). Its entity's velocity is a knock to every part: never written here.
+static void pullDowned (Ent m, glm::vec3 xAt, glm::vec3 xVel)
+{
+	const float bone = m->vr_knockdown == 1.0f ? bi::ragdollbone (m, xAt) : -1.0f;
+	if (bone >= 0.0f)
+	{
+		bi::physicspush (m, bi::ragdollpoint (m, bone, glm::vec3 (0.0f), 2.0f), xVel);
+	}
+}
+
 // vr_grapple.qc:1570
 void VR_Grapple_Stagger (Ent m)
 {
 	QCPP_FN (VR_Grapple_Stagger);
-	if ((E (m)->health <= 0.0f) || !(E (m)->th_pain))
+	// (down or getting up: a pain's frames would replace the think that gets it up)
+	if ((E (m)->health <= 0.0f) || !(E (m)->th_pain) || (E (m)->vr_knockdown != 0.0f))
 	{
 		return;
 	}
@@ -2508,7 +2535,15 @@ void VR_Grapple_ServiceMonster (Ent h, float xHand, float xReeling)
 	{
 		return;
 	}
-	if (want > 1.0f)
+	if (E (m)->vr_knockdown != 0.0f)
+	{
+		const float absWant = want + qdot (self->velocity, n);
+		if (want > 1.0f && absWant > 0.0f)
+		{
+			pullDowned (Ent (m), qc::VR_Grapple_HookPoint (h), n * absWant);
+		}
+	}
+	else if (want > 1.0f)
 	{
 		qc::VR_Grapple_MoveMonster (h, Ent (m), n, want);
 		// else if(xReeling && d <= shortest + 4 && !(m.flags & (FL_FLY | FL_SWIM)))

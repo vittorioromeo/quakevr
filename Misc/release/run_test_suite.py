@@ -79,6 +79,7 @@ SUITE = [
     ("physbugs_bodies", "physbugs_bodies_test.sh", [], 600, False),
     ("fistcontact", "fistcontact_test.sh", [], 600, False),
     ("physbugs_tools", "physbugs_tools_test.sh", [], 600, False),
+    ("physbugs_climb", "physbugs_climb_test.sh", [], 900, False),
     ("grip_gap", "carry/grip_gap_test.py", [], 1800, False),
     ("flash_grab", "flashgrab/flash_grab_test.py", [], 3600, False),
     ("parryinterrupt", "parryinterrupt/test.py", [], 1800, False),

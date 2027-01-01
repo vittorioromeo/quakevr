@@ -15,8 +15,9 @@
 //   fades cross), each at the loudness of the slide as it starts (vr_physsound_scrape_min to vr_physsound_scrape_full
 //   m/s, by weight and how hard it is pressed). It starts once the prop has slid scrapeDelay s at scrapeStartVolume or
 //   louder (a bounce's graze, a faint shuffle in a pile don't); a frame not sliding stops it at once (both channels).
-// - Grabs. A climbing hand taking a hold (vr_climb.cpp): a palm's slap and a quiet tap of the hold's material, the
-//   texture under the hold (debris::materialOf's table: wood, metal, the rest stone), vr_physsound_grab loud.
+// - Grabs. A climbing hand taking a hold (vr_climb.cpp): a palm's slap and a quiet tap of the hold's material (wood,
+//   metal, the rest stone): a prop's own (materialOf), else the texture's under the hold (materialOfTexture),
+//   vr_physsound_grab loud.
 //
 // Everything goes through the server's datagram as Quake's sounds do (by precache index: nothing looked up by name as
 // they play); the recordings are precached at each map's start with Quake VR's progs (precache).
@@ -45,7 +46,6 @@
 #include "cvars/vr_cvars_snd.hpp"
 #include "cvars/vr_cvars_stealth.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
-#include "vr_debris.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_impact_catalog.hpp"
@@ -378,41 +378,6 @@ void stopScrape(int num, Body& b, const char* why)
     if (debug())
     {
         Con_Printf("physsound: %.2f %d scrape stops (%s)\n", qcvm->time, num, why);
-    }
-}
-
-// ---- The texture under a point (the grab's hold)
-
-// The texture's name under the hold at `at` (world) on `ent`'s brush model (nullptr: the world's), "" if none found.
-[[nodiscard]] const char* textureUnder(const glm::vec3& at, edict_t* ent)
-{
-    const int       index = ent ? static_cast<int>(ent->v.modelindex) : 1;
-    const qmodel_t* m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    if (!m || m->type != mod_brush || !m->nodes || !m->surfaces)
-    {
-        return "";
-    }
-    const glm::vec3 local = ent ? at - geom::vec(ent->v.origin) : at;
-    // Down onto the top (the hold is on it, a little in from the lip); else in towards the face under the lip.
-    const msurface_t* s = physsound::surfaceOnSegment(m, local + glm::vec3{0.f, 0.f, 4.f}, local - glm::vec3{0.f, 0.f, 12.f});
-    if (!s || !s->texinfo || !m->textures || s->texinfo->texnum < 0 || s->texinfo->texnum >= m->numtextures ||
-        !m->textures[s->texinfo->texnum])
-    {
-        return "";
-    }
-    return m->textures[s->texinfo->texnum]->name;
-}
-
-[[nodiscard]] GrabKind grabKindOf(const char* texture)
-{
-    switch (debris::materialOf(texture))
-    {
-        case debris::Material::Wood:
-            return GrabKind::Wood;
-        case debris::Material::Metal:
-            return GrabKind::Metal;
-        default:
-            return GrabKind::Stone;
     }
 }
 
@@ -892,38 +857,19 @@ void frameEnd()
     state.frames++;
 }
 
-void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
-{
-    const float volume = master() * za::max(vr_physsound_grab.value, 0.f);
-    if (volume <= 0.f || !sv.active)
-    {
-        return;
-    }
-    const char*    texture = textureUnder(at, holdEnt);
-    const GrabKind kind    = grabKindOf(texture);
-    const int      k       = static_cast<int>(kind);
-    // From the world, at the hold: heard there (the player's own entity is heard in both ears alike).
-    emit(0, 0, pick(grabSets[k], state.grabs[k]), volume, 2.f, at);
-    if (debug())
-    {
-        Con_Printf("physsound: %.2f %d grabs a hold on %s (%s): %s, volume %.2f\n",
-                   qcvm->time,
-                   player ? NUM_FOR_EDICT(player) : 0,
-                   texture[0] ? texture : "?",
-                   holdEnt ? PR_GetString(holdEnt->v.classname) : "the world",
-                   kind == GrabKind::Wood    ? "wood"
-                   : kind == GrabKind::Metal ? "metal"
-                                             : "stone",
-                   volume);
-    }
-}
-
 namespace
 {
+[[nodiscard]] GrabKind grabKindOf(Material material)
+{
+    return material == Material::Wood    ? GrabKind::Wood
+           : material == Material::Metal ? GrabKind::Metal
+                                         : GrabKind::Stone;
+}
+
 // What the face at `at` (world units, facing `normal`) of brush entity `wallEnt` (nullptr: the world) sounds of; its texture.
 GrabKind faceKind(const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, const char*& texture)
 {
-    // The texture there: into the wall's face from just off it (grab's walk, along the facing).
+    // The texture there: into the face from just off it.
     const int         index = wallEnt ? static_cast<int>(wallEnt->v.modelindex) : 1;
     const qmodel_t*   m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
     const glm::vec3   local = wallEnt ? at - geom::vec(wallEnt->v.origin) : at;
@@ -933,13 +879,25 @@ GrabKind faceKind(const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt
                                   ? m->textures[s->texinfo->texnum]->name
                                   : "";
     // (kicksound: its destruction mark first, materialOfTexture: a wooden door's picture is named as a metal one's.)
-    const Material madeOf = materialOfTexture(texture);
-    return madeOf == Material::Wood ? GrabKind::Wood : madeOf == Material::Metal ? GrabKind::Metal : GrabKind::Stone;
+    return grabKindOf(materialOfTexture(texture));
 }
 
 [[nodiscard]] const char* grabKindName(GrabKind kind)
 {
     return kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
+}
+
+// What the hold at `at` on `holdEnt` (nullptr: the world) sounds of: a prop (it turns, and a crate's picture has no
+// material's name) of what it is made of, else the face down onto the top there (the hold is on it, a little in from
+// the lip); its texture.
+[[nodiscard]] GrabKind holdKind(const glm::vec3& at, edict_t* holdEnt, const char*& texture)
+{
+    if (holdEnt && box3d::isBox3DProp(NUM_FOR_EDICT(holdEnt)))
+    {
+        const int index = static_cast<int>(holdEnt->v.modelindex);
+        return grabKindOf(materialOf(holdEnt, index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr));
+    }
+    return faceKind(at, glm::vec3{0.f, 0.f, 1.f}, holdEnt, texture);
 }
 
 // Whether a blow `volume` loud is heard at all: vr_physsound times it.
@@ -1011,6 +969,30 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
     return name;
 }
 } // namespace
+
+void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
+{
+    const float volume = master() * za::max(vr_physsound_grab.value, 0.f);
+    if (volume <= 0.f || !sv.active)
+    {
+        return;
+    }
+    const char*    texture = "";
+    const GrabKind kind    = holdKind(at, holdEnt, texture);
+    const int      k       = static_cast<int>(kind);
+    // From the world, at the hold: heard there (the player's own entity is heard in both ears alike).
+    emit(0, 0, pick(grabSets[k], state.grabs[k]), volume, 2.f, at);
+    if (debug())
+    {
+        Con_Printf("physsound: %.2f %d grabs a hold on %s (%s): %s, volume %.2f\n",
+                   qcvm->time,
+                   player ? NUM_FOR_EDICT(player) : 0,
+                   texture[0] ? texture : "?",
+                   holdEnt ? PR_GetString(holdEnt->v.classname) : "the world",
+                   grabKindName(kind),
+                   volume);
+    }
+}
 
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played)
 {
