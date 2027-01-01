@@ -41,6 +41,14 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #else
 #include <netinet/in.h>
 #endif
+// QVR BEGIN: NET_Random's system random source
+#if defined(_WIN32)
+#pragma comment (lib, "advapi32.lib")
+unsigned char __stdcall SystemFunction036 (void *buffer, unsigned long length); // (RtlGenRandom: no header declares it)
+#elif !defined(__APPLE__) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
+#include <unistd.h> // (getentropy)
+#endif
+// QVR END
 
 qsocket_t	*net_activeSockets = NULL;
 qsocket_t	*net_freeSockets = NULL;
@@ -290,6 +298,44 @@ const char *NET_QSocketGetQvrName (const qsocket_t *s)
 const char *NET_QSocketGetQvrKey (const qsocket_t *s)
 {
 	return s->qvrKey;
+}
+
+// QVR: (review 2026-11-18, finding 2) 32 random bits no other host can predict (a connection's first sequences, a room
+// request's nonce): the system's random source, with the clock and the caller's count mixed in (a failed call still differs)
+unsigned int NET_Random (unsigned int count)
+{
+	unsigned int	r = 0;
+	unsigned long long	x;
+
+#if defined(_WIN32)
+	SystemFunction036 (&r, sizeof (r));
+#elif defined(__APPLE__) || defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
+	r = arc4random ();
+#else
+	if (getentropy (&r, sizeof (r)) != 0)
+		r = 0;
+#endif
+	x = (unsigned long long) (Sys_DoubleTime () * 1e9) ^ ((unsigned long long) count << 32) ^ r; // (splitmix64)
+	x += 0x9E3779B97F4A7C15ull;
+	x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ull;
+	x = (x ^ (x >> 27)) * 0x94D049BB133111EBull;
+	return r ^ (unsigned int) (x ^ (x >> 31));
+}
+
+// QVR: (B25) vr_mp_clientkey made up when empty (16 random hex digits; kept in the config, so
+// the same game after a crash and a restart sends the same)
+const char *NET_PlayerKey (void)
+{
+	char		key[24];
+	unsigned	a, b;
+
+	if (Cvar_VariableString ("vr_mp_clientkey")[0])
+		return Cvar_VariableString ("vr_mp_clientkey");
+	a = NET_Random (1); // (mpfix A12: the system's random source; the clock, rand() and stack addresses before)
+	b = NET_Random (2);
+	q_snprintf (key, sizeof (key), "%08x%08x", a, b);
+	Cvar_Set ("vr_mp_clientkey", key);
+	return Cvar_VariableString ("vr_mp_clientkey");
 }
 // QVR END
 

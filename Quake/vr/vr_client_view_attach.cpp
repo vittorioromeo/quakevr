@@ -1,4 +1,5 @@
 #include "vr_client_view_sink.hpp"
+#include "vr_api_render.h"
 
 namespace qvr
 {
@@ -390,6 +391,7 @@ void attachAll()
     h.rig2DrawnBone              = rig2::drawnBoneImpl;
 #ifndef QVR_NO_TESTS
     h.agarmsOldWays = agarms::oldWaysImpl;
+    h.skinedgeFill  = VR_SkinEdgeFill;
 #endif
     h.agarmsDrawnArmBone       = agarms::drawnArmBoneImpl;
     h.agarmsReachErr           = agarms::reachErrImpl;

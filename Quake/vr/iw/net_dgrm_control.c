@@ -1,26 +1,10 @@
-// QVR: the connect requests' helpers: client keys, accepts, address cookies (SipHash), the control replies' budget, challenges.
+// QVR: the connect requests' helpers: accepts, address cookies (SipHash), the control replies' budget, challenges.
 // Moved as it was out of net_dgrm.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 // QVR: (B15) seconds without a message from a connection after which a connect request of the same name from its
 // address on another port is that player back from a crash (his game sends moves every frame while it runs)
 #define QVR_GHOST_SILENCE 3.0
-
-// QVR: (B25) vr_mp_clientkey made up when empty (16 random hex digits; kept in the config, so
-// the same game after a crash and a restart sends the same)
-const char *NET_PlayerKey (void)
-{
-	char		key[24];
-	unsigned	a, b;
-
-	if (Cvar_VariableString ("vr_mp_clientkey")[0])
-		return Cvar_VariableString ("vr_mp_clientkey");
-	a = DgrmRandom (); // (mpfix A12: the system's random source; the clock, rand() and stack addresses before)
-	b = DgrmRandom ();
-	q_snprintf (key, sizeof (key), "%08x%08x", a, b);
-	Cvar_Set ("vr_mp_clientkey", key);
-	return Cvar_VariableString ("vr_mp_clientkey");
-}
 
 // QVR: a connection's CCREP_ACCEPT (its first, and again for a duplicate request): the listening socket's port (a
 // NetQuake client switches to it), (B13) this server's network version (selective acks) and (review finding 2) the

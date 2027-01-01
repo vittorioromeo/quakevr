@@ -19,7 +19,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 */
 
-// QVR BEGIN: includes (the includes rounds: quakedef.h split; DgrmRandom's system random source)
+// QVR BEGIN: includes (the includes rounds: quakedef.h split)
 #include "q_limits.h"
 #include "q_items.h"
 #include "sys.h"
@@ -43,13 +43,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "cvar_type.h"
 #include "q_ctype.h" // QVR: (B23) room codes
-
-#if defined(_WIN32)
-#pragma comment (lib, "advapi32.lib")
-unsigned char __stdcall SystemFunction036 (void *buffer, unsigned long length); // (RtlGenRandom: no header declares it)
-#elif !defined(__APPLE__) && !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__)
-#include <unistd.h> // (getentropy)
-#endif
 // QVR END
 
 // This is enables a simple IP banning mechanism
@@ -89,7 +82,7 @@ static void ConnectProgress (const net_connect_t *request)
 // QVR END
 
 #include "net_room_status.h" // QVR: read-only local room status
-#include "vr/iw/net_dgrm_rooms.c" // QVR: the random source, the shared server socket and its queues, the room service and the NAT simulator (DgrmRandom, ReadShared, Room*, NatShim) (moved out as it was)
+#include "vr/iw/net_dgrm_rooms.c" // QVR: DgrmRandom, the shared server socket and its queues, the room service and the NAT simulator (ReadShared, Room*, NatShim) (moved out as it was)
 
 static char *StrAddr (struct qsockaddr *addr)
 {
@@ -1060,7 +1053,7 @@ void Datagram_Listen (qboolean state)
 }
 
 
-#include "vr/iw/net_dgrm_control.c" // QVR: the connect requests' helpers: client keys, accepts, address cookies (SipHash), the control replies' budget, challenges (moved out as it was)
+#include "vr/iw/net_dgrm_control.c" // QVR: the connect requests' helpers: accepts, address cookies (SipHash), the control replies' budget, challenges (moved out as it was)
 
 // QVR BEGIN: (B23) a datagram of the listening socket's that isn't a client's (in net_message: its length `len`, from `from`)
 static qsocket_t *_Datagram_ControlRequest (sys_socket_t acceptsock, const struct qsockaddr *from, int len)

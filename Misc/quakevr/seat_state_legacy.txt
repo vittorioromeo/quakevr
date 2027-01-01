@@ -1421,10 +1421,6 @@ Quake/vr/vr_config_diag.cpp|configTest 1
 Quake/vr/vr_continue.cpp|inspectRefusal 1
 Quake/vr/vr_continue.cpp|inspected 1
 Quake/vr/vr_continue.cpp|testPackage 1
-Quake/vr/vr_coopmarkers.cpp|@cl 18
-Quake/vr/vr_coopmarkers.cpp|@cl_entities 1
-Quake/vr/vr_coopmarkers.cpp|@cls 2
-Quake/vr/vr_coopmarkers.cpp|@loop:for(intslot=0;slot<cl.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
 Quake/vr/vr_coopmarkers.cpp|@loop:for(intslot=0;slot<net->cstate.maxclients&&slot<MAX_SCOREBOARD;slot++) 1
 Quake/vr/vr_coopmarkers.cpp|@r_refdef 14
 Quake/vr/vr_coopmarkers_server.cpp|@SV_Move 1

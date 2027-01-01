@@ -497,7 +497,7 @@ seat-index Quake/vr/vr_climb_view.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_climbrope_view.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_closeup_diag.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_collectfx.cpp 4  # 4 asks for this seat
-seat-index Quake/vr/vr_coopmarkers.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_coopmarkers.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_drill_view.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_drips.cpp 1  # vr_drips_soak, a console test: whoever typed it
 seat-index Quake/vr/vr_dynamite_fx.cpp 3  # 3 asks for this seat

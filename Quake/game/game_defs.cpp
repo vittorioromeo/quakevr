@@ -1015,7 +1015,7 @@ static const QCppInitS initstrings[] = {
 	{QG (VR_AT_CVARS_) + 46, {"vr_ammobox_drops", "", "vr_arena_wave_rest", "5", "vr_arena_countdown", "5", "vr_arena_perks", "0"}},
 	{QG (VR_AT_CVARS_) + 54, {"vr_arena_countdown_sound", "1", "vr_arena_scatter", "1", "vr_arena_shards", "2", "vr_arena_xray"}},
 	{QG (VR_AT_CVARS_) + 61, {"1", "vr_arena_xray_left", "2", "vr_arena_xray_distance", "600", "vr_arena_banners", "1"}},
-	{QG (VR_AT_CVARS_) + 68, {"vr_arena_wrist", "1", "vr_agrunt_flaregun", ""}},
+	{QG (VR_AT_CVARS_) + 68, {"vr_arena_wrist", "1", "vr_agrunt_flaregun", "", "vr_mp_death_mode", ""}},
 	{67749, {"0"}},
 };
 

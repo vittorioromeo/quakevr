@@ -1,5 +1,6 @@
 #include "vr_client_view_sink.hpp"
 #include "vr_local_sink.hpp"
+#include "vr_skinedge.hpp"
 #include "q_limits.h"
 
 namespace qvr::clientview
@@ -946,5 +947,17 @@ int surfaceDrawCount()
     return 0;
 }
 } // namespace shock
+
+#ifndef QVR_NO_TESTS
+namespace skinedge
+{
+unsigned char* filled(const char* texture, unsigned char* data, int width, int height, int bpp)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->skinedgeFill)
+        return h->skinedgeFill(texture, data, width, height, bpp);
+    return data;
+}
+} // namespace skinedge
+#endif
 
 } // namespace qvr

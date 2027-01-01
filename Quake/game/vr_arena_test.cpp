@@ -37,7 +37,6 @@ using game::Str;
 char vr_at11_fallen_msg[192];
 char vr_at6_drops_msg[256];
 char vr_at10_boss_msg[256];
-float savedDeathMode;
 } // namespace
 
 namespace qc
@@ -48,12 +47,11 @@ namespace qc
 void VR_AT_Save ()
 {
 	QCPP_FN (VR_AT_Save);
-	savedDeathMode = bi::cvar (QS ("vr_mp_death_mode"));
 	// for(i = 0; i < VR_AT_NCVARS; i++) { vr_at_keep[i] = cvar(VR_AT_CVARS[i].name); }
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AT_NCVARS))
 	{
-		game::ref (G->vr_at_keep, i) = bi::cvar (Str (QI (F (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 72)))));
+		game::ref (G->vr_at_keep, i) = bi::cvar (Str (QI (F (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 74)))));
 		i = i + 1.0f;
 	}
 }
@@ -62,14 +60,13 @@ void VR_AT_Save ()
 void VR_AT_Restore ()
 {
 	QCPP_FN (VR_AT_Restore);
-	bi::cvar_set (QS ("vr_mp_death_mode"), bi::ftos (savedDeathMode));
 	// for(i = 0; i < VR_AT_NCVARS; i++) { cvar_set(VR_AT_CVARS[i].name, ftos(vr_at_keep[i])); }
+	// (the engine's own number writer, not ftos: that keeps one decimal, and 2.75 came back as 2.8)
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_AT_NCVARS))
 	{
-		int t90 = I (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 72));
-		float t0 = QF (t90);
-		bi::cvar_set (Str (QI (t0)), Str (QI (bi::ftos (game::at (G->vr_at_keep, i)).bits ())));
+		const Str name (I (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 74)));
+		Cvar_SetValue (name.c_str (), game::at (G->vr_at_keep, i));
 		i = i + 1.0f;
 	}
 }
@@ -90,11 +87,11 @@ void VR_AT_SetDefaults ()
 	while (frame.turn () && (i < qk::VR_AT_NCVARS))
 	{
 		// if(VR_AT_CVARS[i].value != "") { cvar_set(VR_AT_CVARS[i].name, VR_AT_CVARS[i].value); }
-		if (QCPP_SNE (I (g::VR_AT_CVARS_ + game::arrayIndex ((i * 2.0f) + 1.0f, 72)), QS ("")))
+		if (QCPP_SNE (I (g::VR_AT_CVARS_ + game::arrayIndex ((i * 2.0f) + 1.0f, 74)), QS ("")))
 		{
-			int t90 = I (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 72));
+			int t90 = I (g::VR_AT_CVARS_ + game::arrayIndex (i * 2.0f, 74));
 			F (OFS_PARM0) = (i * 2.0f) + 1.0f;
-			bi::cvar_set (Str (t90), Str (I (g::VR_AT_CVARS_ + game::arrayIndex (F (OFS_PARM0), 72))));
+			bi::cvar_set (Str (t90), Str (I (g::VR_AT_CVARS_ + game::arrayIndex (F (OFS_PARM0), 74))));
 		}
 		i = i + 1.0f;
 	}
