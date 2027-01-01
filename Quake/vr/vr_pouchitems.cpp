@@ -17,6 +17,7 @@
 #include "cvars/vr_cvars_ammo.hpp"
 #include "tunables/vr_tunables_misc_a.hpp"
 #include "vr_pouch_capacity.hpp"
+#include "vr_profile.hpp"
 #include "vr_props.hpp"
 #include "vr_view.hpp"
 #include "vr_geom.hpp"
@@ -1577,6 +1578,7 @@ void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
         const float t = static_cast<float>(cl.time) * 2.f * 3.14159265f;
         acc += glm::vec3{za::sin(t * 1.8f), 0.7f * za::sin(t * 1.1f + 1.f), 0.5f * za::sin(t * 3.6f)} * 900.f;
     }
+    QVR_PROFILE("pouch springs");
     stepSprings(w, dt, acc);
 }
 
@@ -1615,6 +1617,7 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
     Rest&       rules = state().rules;
     if (!sameRest(rules, out, n, frame, reach))
     {
+        QVR_PROFILE("pouch rest");
         buildRest(rules, out, n, frame, reach);
     }
     // (Standing ones lean each its own way; lying ones, a pile or a stack, sway with the rest and slide a little. One
@@ -1629,6 +1632,7 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
                                    out[i].lying ? shared + slideOff(a - shared, strength) : a,
                                    each ? lag(w.tilt[i].s, tilt, tilt) : glm::vec3{0.f});
     }
+    QVR_PROFILE("pouch solve");
     solve(c, rules);
     for (int i = 0; i < n; i++)
     {

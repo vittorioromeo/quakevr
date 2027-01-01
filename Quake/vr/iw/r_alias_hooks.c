@@ -75,9 +75,33 @@ R_AliasPassedOver -- QVR
 
 Whether e isn't in sight, tested before anything is worked out for it during gather. Its animation only goes on then, as
 R_AliasTransform would have it: one that stood still meanwhile would blend from an old pose as it comes into sight. The
-posed ones' boxes come with their bones: they are tested where they are drawn.
+posed ones' boxes come with their bones: they are tested where they are drawn, but for the bodies on the authored rig and
+their armour (R_AliasPosedPassedOver).
 =================
 */
+// A body on the authored rig, its plates or its leather: out of sight by a box that holds the body in any pose, so
+// that none of its bones or leather is worked out. Else its posed box is tested where it is drawn.
+static qboolean R_AliasPosedPassedOver (const r_view_t *v, entity_t *e, aliashdr_t *hdr)
+{
+	lerpdata_t	lerpdata;
+	vec3_t		mins, maxs;
+	const entity_t	*body;
+
+	if (hdr->poseverttype != PV_IQM || VR_IsViewEntity (e) || VR_FlatModelFovEntity (e) || !VR_AliasCullPosedOn (e, false))
+		return false;
+	body = VR_AliasPosedReach (e, mins, maxs);
+	if (!body)
+		return false;
+	R_SetupAliasFrameCore (e, hdr, &lerpdata);
+	R_SetupEntityTransform (e, &lerpdata);
+	VectorAdd (lerpdata.origin, mins, mins); // (round where it is drawn, not where it was sent)
+	VectorAdd (lerpdata.origin, maxs, maxs);
+	if (!R_CullBox (mins, maxs) && !VR_OccludedAhead (v, body, mins, maxs, hdr->numtris))
+		return false;
+	VR_AliasPosedPassed (e);
+	return true;
+}
+
 static qboolean R_AliasPassedOver (const r_view_t *v, entity_t *e)
 {
 	aliashdr_t	*hdr = (aliashdr_t *) Mod_Extradata (e->model);
@@ -85,7 +109,7 @@ static qboolean R_AliasPassedOver (const r_view_t *v, entity_t *e)
 	vec3_t		mins, maxs;
 
 	if (!R_AliasEarlyBounds (e, hdr))
-		return false;
+		return R_AliasPosedPassedOver (v, e, hdr);
 	R_GetEntityBounds (e, mins, maxs);
 	if (!R_CullBox (mins, maxs) && !VR_Occluded (v, e, mins, maxs, hdr->numtris))
 		return false;

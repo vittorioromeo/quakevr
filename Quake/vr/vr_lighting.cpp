@@ -1284,7 +1284,9 @@ void renderLight(AtlasPass&        pass,
             posed[i] = static_cast<unsigned char>(c->posed);
             continue;
         }
-        posed[i] = VR_AliasBonePoses(aliasCasters[i], nullptr) != 0;
+        const entity_t* e   = aliasCasters[i];
+        const auto*     hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
+        posed[i]            = hdr->poseverttype == aliashdr_t::PV_IQM && VR_AliasBonePoses(e, nullptr) != 0;
         if (c)
         {
             c->posed = posed[i];

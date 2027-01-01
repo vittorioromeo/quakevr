@@ -705,7 +705,7 @@ void messageStep (Ent p)
 			return;
 		case 2:
 			checkText (g.intermission_running == 1.0f, "taken: the statistics (stage %g)", g.intermission_running);
-			checkText (bi::strlen (g.MG_intermissiontext) > 100.0f, "... its text waits for a press");
+			check (bi::strlen (g.MG_intermissiontext) > 100.0f, "... its text waits for a press");
 			press (p);
 			next (2.0f);
 			return;

@@ -506,6 +506,7 @@ ModelMetadata describePath(const char* name)
     result.powerup         = result.wearablePowerup || nameHasAny(name, powerupNames);
     result.fleshPiece      = nameHasAny(name, pieceNames);
     result.fleshBody       = !result.fleshPiece && nameHasAny(name, bodyNames);
+    result.hotKind         = hot::kindOf(name);
     name                   = packPathOf(name);
     const char*     file   = fileOf(name);
     const za::SizeT n      = ZA_STRLEN(name);

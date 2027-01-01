@@ -129,9 +129,7 @@ void setLayer(Voice& v, int ent, int hand, int layer, float volume, float pitch,
         stopLayer(v, ent, hand, layer);
         return;
     }
-    S_MixJoin();
-    const float o[3] = {org.x, org.y, org.z};
-    (void)v.ch[layer].drive(st.sfx[layer], ent, channelOf(hand, layer), volume, attn, pitch, o);
+    v.ch[layer].drive(st.sfx[layer], ent, channelOf(hand, layer), volume, attn, pitch, org);
 }
 
 // The wall under a boring bit (`ve` the drill as drawn): its layer, how far the tip is past its face and how fast it
@@ -260,8 +258,6 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
                                                                               : glm::vec3{0.f};
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
     const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
-    // (No S_MixJoin here: setLayer joins for a layer that plays or stops. Without a drill nothing does, and this is
-    // run each frame while the mix paints on its thread: a wait of up to 4 ms on a Quest.)
     for (int l = 0; l < LayerCount; l++)
     {
         v.level[l] = want[l];
@@ -361,12 +357,13 @@ float loadOf(int ent, int hand)
 Probe probe(int hand)
 {
     Probe        p;
-    const Voice& v = drills.get().voices[za::clamp(cl.viewentity, 0, MAX_SCOREBOARD)][hand & 1];
+    const int    ent = za::clamp(cl.viewentity, 0, MAX_SCOREBOARD);
+    const Voice& v   = drills.get().voices[ent][hand & 1];
     for (int l = 0; l < LayerCount; l++)
     {
         p.level[l]     = v.level[l];
         p.peakLevel[l] = st.peakLevel[l];
-        p.playing += v.ch[l].ch != nullptr;
+        p.playing += v.ch[l].playing(st.sfx[l], ent, channelOf(hand & 1, l)) != nullptr;
     }
     p.mixer        = shm != nullptr;
     p.motor        = v.motor;

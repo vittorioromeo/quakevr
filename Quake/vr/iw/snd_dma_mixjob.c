@@ -95,6 +95,20 @@ void S_MixKick (void)
 	VR_SndPrecacheStress (playing); // QVR: (vr_snd_precache_test's frame, while the mix paints; else nothing)
 }
 
+// QVR: a mix still paints on its thread (snd_testclock: never told, or the samples would go by the threads' timing)
+qboolean S_UpdateLater (void)
+{
+	snd_mixstats.late = snd_mixstats.posted && snd_testclock.value <= 0.f && !VR_SndJobReady ();
+	return snd_mixstats.late;
+}
+
+qboolean S_UpdateIsLate (void)
+{
+	const qboolean late = snd_mixstats.late;
+	snd_mixstats.late = false;
+	return late;
+}
+
 void S_MixJoinAt (const char *file, int line)
 {
 	double	t0, ms;

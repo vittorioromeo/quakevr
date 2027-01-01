@@ -3302,3 +3302,48 @@ fight. The known strings' walk (`PR_SetEngineString`) alone was 6.4% of ad_sepul
 **Dropped**: the dynamic lights' lightmap step in vector code: the step is 0.28 ms at most, no gain to measure.
 **Left**: the fights' CPU is now flat, server physics about a third to a half and the monsters' models an eighth to a
 quarter, no single function over a few percent.
+
+## Steady 120 Hz in id's campaign, 90 Hz in Arcane Dimensions (steadyrate, 2026-12-31)
+
+Quest 3, unworn, dynamic resolution on, one launch a figure, routes played back. Late: the frame's work over the display's
+period (8.33 or 11.11 ms); the runtime hides most of these, so the frames a second fall less.
+
+| scene | Hz | before: fps, late | after: fps, late |
+|---|---|---|---|
+| ad_tears, route | 90 | 85.2, 32.1% | 87.9, 8.5% |
+| ad_sepulcher, route | 90 | 86.2, 27.9% | 89.0, 4.2% |
+| ad_magna, entrance | 90 | 85.2, 37.1% | 89.7, 3.6% |
+| ad_sepulcher, standing | 90 | 88.7, 10.4% | 89.9, 0.1% |
+| the hub | 120, now 90 | 98.9, 0.2% (153 skipped) | 90.0, 0.0% (none skipped) |
+| the fight scene | 120 | 117.9, 10.3% | 118.8, 2.3% |
+| e1m1 | 120 | 119.6, 3.2% | 119.9, 0.2% |
+| e1m2 | 120 | 118.3, 10.4% | 119.2, 3.3% |
+| e1m3 | 120 | 118.2, 13.8% | 119.5, 1.0% |
+| e1m4 | 120 | 118.7, 10.1% | 119.7, 0.5% |
+| e1m5 | 120 | 118.0, 16.0% | 119.2, 1.4% |
+| e1m6 | 120 | 118.9, 9.5% | 118.8, 3.2% |
+
+After only, 120 Hz, e1m7 to e4m8: 117.0 to 119.9 fps, 0 to 4.2% late but for e2m4 (118.1, 5.1%), e2m5 (117.0, 6.8%) and
+e3m5 (117.1, 7.1%), whose late frames are the routes' last fights: lights, draws and monsters' code together, nothing alone.
+ad_magna with every monster awake stays far below 90 (37 fps before).
+
+**What did it**
+- The drill's sound joined the sound mix in every frame, drill or not: up to a few ms of waiting. The largest single gain.
+- The frame's sound step waits for the next frame's start while its mix still paints.
+- The compiler's profile made again on this renderer.
+- At most one server tick a frame while frames come faster than ticks (`Host_FixedTicks`). Alone it gave little (ad_tears
+  9.9 -> 8.5% late, ad_sepulcher 4.6 -> 4.2%).
+- `vr_xr_refresh_rate_big` (90; 0: no limit): the 120 Hz preset asks for 90 in AD's campaign and in worlds of over 20,000
+  faces (id's have 11,109 at most, the hub 83,567). A steady 90 instead of an unsteady 100.
+- The review's 2.1 and 2.3 to 2.7: the headset's frame ended on the recording thread; what is out of sight or reach passed over
+  before it is posed or lit.
+
+**Tried, dropped** (the walls' hiding buffers, vr_occlusion.cpp: the scene waits 0.5 ms for them on average in ad_magna and
+1.4 ms in ad_tears' late frames; the game has 3 CPUs, so two workers)
+- `vr_xr_cpu_level 3`: no clear gain.
+- Fewer small faces in the buffer (9 pixels instead of 4): ad_magna's busy view hid 50 models fewer of 323.
+- The large faces first and the small ones behind them passed over: the same buffer to the bit and 8 to 15% less of the job's
+  time, but the main thread's was mixed (ad_magna a little less, ad_tears a little more).
+- The sound mix posted after the buffers' jobs, not before: the main thread's 90th percentile worse in 6 of 8 comparisons.
+- Texts, moss, webs, particles and shafts gathered before the first question: ad_magna 0.2 ms better, ad_tears' 90th
+  percentile 0.3 worse, twice.

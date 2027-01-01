@@ -72,6 +72,10 @@ struct RuleState
 };
 [[nodiscard]] RuleState ruleState();
 
+// The display's refresh rate to ask the runtime for (0: its own): vr_xr_refresh_rate, on a big map at most
+// vr_xr_refresh_rate_big. Between two maps the last one's.
+[[nodiscard]] float refreshRate();
+
 // Registers vr_dynres_rules (Debug > Profiling: the map's rule, the floor and the ceiling now; with expected values, a
 // PASS/FAIL line for the tests: Misc/quakevr/questdefaults_test.sh). Client init.
 void init();

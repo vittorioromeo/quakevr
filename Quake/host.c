@@ -120,7 +120,7 @@ cvar_t	host_fixedtick_max = {"host_fixedtick_max", "3", CVAR_NONE};
 cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE};
 #endif
 // QVR: a frame behind runs no more ticks than its recent frames' length holds (floor(1.5 x their mean length in ticks) +
-// 1: 1 a frame at 125 fps, 2 at 90 or 72 Hz), the rest carried to the frames after (none dropped short of
+// 1; 1 a frame at 80 fps or more, 2 at 72 Hz), the rest carried to the frames after (none dropped short of
 // host_fixedtick_max): a slow frame's catch-up spread over the next frames rather than three ticks in one (perf
 // 2026-11-09: 20-45 ms frames in fights). 0: all of it at once, as before.
 cvar_t	host_fixedtick_spread = {"host_fixedtick_spread", "1", CVAR_NONE};
@@ -1070,6 +1070,25 @@ static void Host_SendPrespawn (void)
 #include "vr/iw/host_fixedclock.c" // QVR: fixed frames: the clocks from the same values every run (moved out as it was)
 // QVR END
 
+#ifndef QVR_DEDICATED
+// QVR: the weather's sounds, the music and the channels for the picture just drawn. Joins the pool's mix (S_MixKick).
+static qboolean Host_InGame (void)
+{
+	return cls.signon == SIGNONS;
+}
+
+static void Host_UpdateSound (void)
+{
+	VR_WeatherSounds ();
+	BGM_Update (); // adds music raw samples and/or advances midi driver
+	if (Host_InGame ())
+		S_Update (r_origin, vpn, vright, vup);
+	else
+		S_Update (vec3_origin, vec3_origin, vec3_origin, vec3_origin);
+	CDAudio_Update ();
+}
+#endif
+
 /*
 ==================
 Host_Frame
@@ -1178,6 +1197,12 @@ void _Host_Frame (double time)
 		VR_FrameWatchStep ("input"); // QVR
 		VR_BeginFrame (); // QVR
 		VR_FrameWatchStep ("vr frame begin"); // QVR
+		if (S_UpdateIsLate ()) // QVR: the last frame's, left for its mix to end
+		{
+			VR_ProfileBegin ("sound");
+			Host_UpdateSound ();
+			VR_ProfileEnd ();
+		}
 		if (shaderwait) // QVR: the queued shaders: the loading panel's frame alone until done, then this frame's time after all
 		{
 			if (VR_ShadersLoadingFrame ())
@@ -1383,12 +1408,13 @@ void _Host_Frame (double time)
 			time3 = Sys_DoubleTime ();
 
 	// update audio
+		// QVR: not while the mix still paints (up to 4 ms on a Quest, when the spatial audio's next block falls due): after
+		// the headset's wait for its next frame, then
 		VR_ProfileBegin ("sound"); // QVR: profile
-		VR_WeatherSounds (); // QVR: the rain, the wind and the thunder: here, where the pool's mix is joined anyway
-		BGM_Update();	// adds music raw samples and/or advances midi driver
-		if (cls.signon == SIGNONS)
+		if (!S_UpdateLater ())
+			Host_UpdateSound ();
+		if (Host_InGame ())
 		{
-			S_Update (r_origin, vpn, vright, vup);
 			for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: splitscreen: each seat's own lights fade (cl_dlights)
 			{
 				CL_SeatSet (seat);
@@ -1396,10 +1422,7 @@ void _Host_Frame (double time)
 			}
 			CL_SeatSet (0);
 		}
-		else
-			S_Update (vec3_origin, vec3_origin, vec3_origin, vec3_origin);
 
-		CDAudio_Update();
 		// QVR BEGIN: leave no screen or sound time on a dedicated host.
 		VR_ProfileEnd ();
 		VR_FrameWatchStep ("particles, sound"); // QVR

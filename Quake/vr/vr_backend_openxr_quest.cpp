@@ -18,6 +18,7 @@
 #include "vr_jobs.hpp"
 #include "vr_eyecheck.hpp"
 #include "vr_foveated.hpp"
+#include "vr_dynres.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -247,7 +248,7 @@ void QuestExtensions::log(XrSession session) const
 // good rate alone and retry after a couple of seconds. A new menu choice always takes effect immediately.
 void QuestExtensions::applyRefreshRate(XrSession session)
 {
-    const float refresh = vr_xr_refresh_rate.value;
+    const float refresh = dynres::refreshRate();
     if (refresh == refreshApplied)
     {
         refreshRetry = 0;
@@ -281,7 +282,7 @@ void QuestExtensions::applyRefreshRate(XrSession session)
     if (rate > 0.f || refreshApplied > 0.f)
     {
         const XrResult result = requestRefreshRate(session, rate);
-        xrruntime::note("OpenXR: refresh rate %g Hz requested (vr_xr_refresh_rate %g): %s\n",
+        xrruntime::note("OpenXR: refresh rate %g Hz requested (asked for %g): %s\n",
                         static_cast<double>(rate),
                         static_cast<double>(refresh),
                         XR_SUCCEEDED(result) ? "done" : va("failed (%d), will retry", static_cast<int>(result)));

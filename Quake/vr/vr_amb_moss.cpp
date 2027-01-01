@@ -193,24 +193,30 @@ struct MossView
     int streamFrame{-1};
 };
 
+struct Box
+{
+    glm::vec3 mins, maxs;
+};
+
 struct State
 {
-    const qmodel_t*                                                            model{nullptr};
-    int                                                                        worldGen{-1};
-    char                                                                       mapName[64]{};
-    Shape                                                                      shape;
-    za::Vector<TextureKind>                                                    kinds;
-    za::Vector<Face>                                                           faces;
-    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash>  chunkFaces;
-    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>              live; // state.chunks index
-    za::Vector<Chunk>                                                          chunks;
-    za::Vector<Burn>                                                           burns;
-    Burn                                                                       tried[MAX_TRIED]{}; // (a ring)
-    int                                                                        triedNext{0};
-    ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash>             cutsKept; // savefx
-    double                                                                     nextFlame{0.0};
-    Piece                                                                      pieces[MAX_PIECES];
-    int                                                                        pieceCount{0};
+    const qmodel_t*                                                           model{nullptr};
+    int                                                                       worldGen{-1};
+    char                                                                      mapName[64]{};
+    Shape                                                                     shape;
+    za::Vector<TextureKind>                                                   kinds;
+    za::Vector<Face>                                                          faces;
+    ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash> chunkFaces;
+    ankerl::unordered_dense::map<ChunkKey, za::U32, ChunkKeyHash>             live; // state.chunks index
+    za::Vector<Chunk>                                                         chunks;
+    za::Vector<Box>                                                pushedBoxes; // gatherPushers' scratch (findPushed)
+    za::Vector<Burn>                                               burns;
+    Burn                                                           tried[MAX_TRIED]{}; // (a ring)
+    int                                                            triedNext{0};
+    ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash> cutsKept; // savefx
+    double                                                         nextFlame{0.0};
+    Piece                                                          pieces[MAX_PIECES];
+    int                                                            pieceCount{0};
     seat::PerSeat<MossView, seat::Lifetime::Managed, seat::Replication::Local> views;
     int                                                                        streamAllFrame{-1};
     seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local>      cutFrame;
@@ -972,12 +978,44 @@ struct PusherCand
 // seat-shared: the frame's pusher candidates, kept between frames (one moss per client)
 za::Vector<PusherCand> pusherCands;
 
+[[nodiscard]] bool meet(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& mins, const glm::vec3& maxs)
+{
+    return lo.x <= maxs.x && hi.x >= mins.x && lo.y <= maxs.y && hi.y >= mins.y && lo.z <= maxs.z && hi.z >= mins.z;
+}
+
 [[nodiscard]] bool nearMoss(const glm::vec3& lo, const glm::vec3& hi)
 {
     for (const Chunk& c : state.chunks)
     {
-        if (!c.strands.empty() && lo.x <= c.maxs.x && hi.x >= c.mins.x && lo.y <= c.maxs.y && hi.y >= c.mins.y &&
-            lo.z <= c.maxs.z && hi.z >= c.mins.z)
+        if (!c.strands.empty() && meet(lo, hi, c.mins, c.maxs))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The boxes of the chunks this view may draw (moss.vert drops the strands rooted past the draw distance): what touches
+// none of them can't be seen to push.
+void findPushed(const glm::vec3& eye, const float maxDist)
+{
+    state.pushedBoxes.clear();
+    const float reach = maxDist + 16.f; // (either eye's)
+    for (const Chunk& c : state.chunks)
+    {
+        const glm::vec3 d = eye - glm::clamp(eye, c.mins, c.maxs);
+        if (!c.strands.empty() && glm::dot(d, d) <= reach * reach)
+        {
+            state.pushedBoxes.pushBack({c.mins, c.maxs});
+        }
+    }
+}
+
+[[nodiscard]] bool pushesSeen(const glm::vec3& lo, const glm::vec3& hi)
+{
+    for (const Box& b : state.pushedBoxes)
+    {
+        if (meet(lo, hi, b.mins, b.maxs))
         {
             return true;
         }
@@ -1013,7 +1051,7 @@ void addPusher(const glm::vec3& camPos,
         return;
     }
     const glm::vec3 lo{x - radius, y - radius, zlo - radius}, hi{x + radius, y + radius, zhi + radius};
-    if (!nearMoss(lo, hi))
+    if (!pushesSeen(lo, hi))
     {
         return;
     }
@@ -1331,7 +1369,8 @@ void gatherPushers(const SeatCtx& ctx)
 {
     pusherCands.clear();
     const auto& camPos = ctx.eye();
-    const float you    = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
+    findPushed(camPos, drawDistance());
+    const float you = za::clamp(vr_moss_push_you.value, 0.f, 128.f);
     growth::visitBodies(ctx,
                         drawDistance(),
                         [&](const growth::Body& b)

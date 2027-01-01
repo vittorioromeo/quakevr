@@ -33,7 +33,7 @@ typedef struct
 	vec3_t		origin;
 	float		fvol, attenuation, pitch;
 } snddeferred_t;
-enum { SND_DEFER_START, SND_DEFER_MOVE };
+enum { SND_DEFER_START, SND_DEFER_MOVE, SND_DEFER_LOOP };
 #define SND_DEFERRED_MAX	128
 // seat-shared: the mix's one queue, each call keeping the seat it was made in (S_RunDeferred makes it in that seat)
 static snddeferred_t	snd_deferred[SND_DEFERRED_MAX];
@@ -45,6 +45,7 @@ static int		snd_deferredtotal;
 static int		snd_deferredmax;
 static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch);
 static void S_MoveEntityChannels (int entnum, const vec3_t origin);
+static void S_SetLoopChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch);
 
 // QVR: the pool's mix (S_MixKick .. S_MixJoin) and the mix-ahead's margin, since start-up or `snd_mixstats reset`.
 // Written by S_Update_ on either thread (never both at once: the main thread joins first); read on the main thread.
@@ -67,8 +68,9 @@ typedef struct
 	double		queuems;
 	double		queuemax;
 	double		posttime;
+	qboolean	late;		// the last frame's S_Update was left for this one's start: its mix still painted (S_UpdateLater)
 } sndmixstats_t;
-static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
+static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0, false};
 // QVR: snd_mixstats: the joins that found a mix posted, by where (S_MixJoin's __FILE__ and __LINE__)
 typedef struct
 {

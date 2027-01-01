@@ -70,18 +70,18 @@ constexpr float SMOKE_NEAR   = 18.f;      // units: no puff made this near the e
 
 struct Front
 {
-    glm::vec3  at{0.f};
-    float      heat{0.f};
-    float      caught{0.f}; // told since the last frame (the whoosh)
-    float      quiet{0.f};  // s since something last caught
-    glm::vec3  spots[SPOTS]{};
-    int        spotCount{0};
-    int        spotNext{0};
-    float      puffsOwed{0.f};
-    float      embersOwed{0.f};
-    float      loud{0.f}; // its sound's level now
-    float      tall{1.f}; // what burns: 1 grass and the like, more a tree (lit)
-    channel_t* ch{nullptr};
+    glm::vec3         at{0.f};
+    float             heat{0.f};
+    float             caught{0.f}; // told since the last frame (the whoosh)
+    float             quiet{0.f};  // s since something last caught
+    glm::vec3         spots[SPOTS]{};
+    int               spotCount{0};
+    int               spotNext{0};
+    float             puffsOwed{0.f};
+    float             embersOwed{0.f};
+    float             loud{0.f}; // its sound's level now
+    float             tall{1.f}; // what burns: 1 grass and the like, more a tree (lit)
+    audio::LoopHandle voice;
 };
 
 struct State
@@ -107,9 +107,7 @@ State st;
 
 void stopSound(Front& f, const int ent)
 {
-    audio::LoopHandle h{f.ch};
-    h.stop(st.loop, ent, CHANNEL);
-    f.ch   = nullptr;
+    f.voice.stop(st.loop, ent, CHANNEL);
     f.loud = 0.f;
 }
 
@@ -122,7 +120,7 @@ void sound(Front& f, const int i, const float dt)
     f.loud += za::clamp(want - f.loud, -dt / FADE_OUT, dt / FADE_IN);
     if (volume <= 0.f || !st.loop || f.loud < SILENT)
     {
-        if (f.ch)
+        if (f.voice.on)
         {
             stopSound(f, ent);
         }
@@ -130,10 +128,7 @@ void sound(Front& f, const int i, const float dt)
     }
     const float gain  = volume * za::sqrt(f.loud); // (a tuft's soft, not lost under the rest)
     const float pitch = 1.12f - 0.2f * f.loud;     // (a big fire lower)
-    const float o[3]  = {f.at.x, f.at.y, f.at.z};
-    S_MixJoin();
-    audio::LoopHandle h{f.ch};
-    f.ch = h.drive(st.loop, ent, CHANNEL, gain, ATTENUATION, pitch, o);
+    f.voice.drive(st.loop, ent, CHANNEL, gain, ATTENUATION, pitch, f.at);
 }
 
 // The smoke and the embers of a front over `dt`, from the last places that caught.
@@ -371,7 +366,7 @@ void frame()
         particles(f, dt);
         f.quiet += dt;
         f.heat = f.heat > OUT && f.quiet < LAST ? f.heat * za::exp(-dt / COOL) : 0.f;
-        st.any = st.any || f.heat > 0.f || f.ch || f.loud > 0.f;
+        st.any = st.any || f.heat > 0.f || f.voice.on || f.loud > 0.f;
     }
     st.stats.mostMs = za::max(st.stats.mostMs, (Sys_DoubleTime() - t0) * 1000.0);
 }
@@ -379,13 +374,12 @@ void frame()
 Stats stats()
 {
     Stats s = st.stats;
-    S_MixJoin(); // (the channels read, as above)
     for (int i = 0; i < FRONTS; ++i)
     {
         const Front& f = st.fronts[i];
         s.alight += f.heat > 0.f ? 1 : 0;
         s.level = za::max(s.level, f.heat > 0.f ? levelOf(f) : 0.f);
-        s.voices += audio::LoopHandle{f.ch}.active(st.loop, ENTITY - i, CHANNEL) ? 1 : 0;
+        s.voices += f.voice.playing(st.loop, ENTITY - i, CHANNEL) ? 1 : 0;
     }
     return s;
 }

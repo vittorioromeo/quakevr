@@ -110,9 +110,7 @@ bool drive(Voice& v, int ent, bool on, bool sliding, float speed, const glm::vec
         return started;
     }
     const float pitch = pitchLow + (pitchHigh - pitchLow) * v.level;
-    const float o[3]  = {org.x, org.y, org.z};
-    S_MixJoin();
-    (void)v.ch.drive(st.loop, ent, loopChannel, volume * v.level, 1.f, pitch, o);
+    v.ch.drive(st.loop, ent, loopChannel, volume * v.level, 1.f, pitch, org);
     return started;
 }
 

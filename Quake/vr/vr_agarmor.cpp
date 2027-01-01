@@ -127,6 +127,7 @@ struct AgArmourSeat
     entity_t            bridgeEnts[maxBridges];
     int                 bridgeSource[maxBridges]{}, bridgeShell[maxBridges]{}, bridgePieces[maxBridges]{};
     bool                bridgeMade[maxBridges]{};
+    bool                bridgePassed[maxBridges]{}; // out of a view's sight this frame (passedOver)
     int                 numBridges = 0;
     float               bridgeBonesOf[maxBridges][bridgeMostVerts * 12]{};
     // questopt5-10: each entity's pose serial (bonePoses) and what it was given for: its matrices are made from these
@@ -501,7 +502,7 @@ void bridgesAhead(AgArmourSeat& as)
     za::SizeT count = 0;
     for (int i = 0; i < as.numBridges; i++)
     {
-        const Shell* s = as.bridgeMade[i] ? nullptr : shellAt(as.bridgeShell[i]);
+        const Shell* s = as.bridgeMade[i] || as.bridgePassed[i] ? nullptr : shellAt(as.bridgeShell[i]);
         const int    n = s ? s->bridgeVerts : 0;
         if (n <= 0)
         {
@@ -974,6 +975,7 @@ void relink()
             bridgeShell[k]                  = shell;
             bridgePieces[k]                 = pieces;
             bridgeMade[k]                   = false;
+            as.bridgePassed[k]              = false;
             cl_visedicts[cl_numvisedicts++] = &b;
         }
         if (studio.ent > 0 && num == studio.ent && studio.alpha < 0.999f)
@@ -1101,6 +1103,16 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
     }
     key.made = pose;
     return n;
+}
+
+void passedOver(const entity_t* e)
+{
+    AgArmourSeat* as = nullptr;
+    int           k  = 0;
+    if (ownerOf(e, true, as, k) >= 0)
+    {
+        as->bridgePassed[k] = true;
+    }
 }
 
 const entity_t* sourceOf(const entity_t* e)

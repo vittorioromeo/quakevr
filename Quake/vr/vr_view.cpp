@@ -4013,9 +4013,10 @@ namespace
 // it is, pouch reloading too.
 void setupPouches(const SeatStep* own, const hands::State& s)
 {
-    const bool              hidden = body::gearHiddenForDeath();
-    qmodel_t* const         pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
-    qmodel_t* const         ammo = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    const bool      hidden = body::gearHiddenForDeath();
+    qmodel_t* const pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
+    qmodel_t* const ammo   = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    QVR_PROFILE("gear pouches");
     const body::PouchPlaces gear = body::pouchPlaces(s, pouch != nullptr, ammo != nullptr);
     setupPouch(s, pouch, gear);
     setupAmmoPouch(own, s, ammo, gear);
@@ -6383,7 +6384,8 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
 
 const entity_t* gunPartSource(const entity_t* part)
 {
-    if (!part)
+    // Every part belongs to the view: a monster or a torch is none of them.
+    if (!part || !find(part))
     {
         return nullptr;
     }
@@ -6430,6 +6432,10 @@ const entity_t* gunPartSource(const entity_t* part)
 
 int handOf(const entity_t* e, bool& weapon)
 {
+    if (!find(e))
+    {
+        return -1; // (not the view's)
+    }
     for (int hand = 0; hand < 2; hand++)
     {
         if (e == &entities().weapon[hand].ent || e == &entities().weaponMorph[hand].ent)
@@ -6480,14 +6486,15 @@ const entity_t* attachmentGun(const entity_t* e)
 const entity_t* drawnAttachment(const entity_t* gun)
 {
     const auto drawn = [](const ViewEntity& a) { return a.visible && a.ent.model ? &a.ent : nullptr; };
-    for (int hand = 0; gun && hand < 2; hand++)
+    const bool own   = gun && find(gun); // (the hands' and the holsters' are the view's; those lying about the world's)
+    for (int hand = 0; own && hand < 2; hand++)
     {
         if (gun == &entities().weapon[hand].ent || gun == &entities().weaponMorph[hand].ent)
         {
             return drawn(entities().attach[hand]);
         }
     }
-    for (int h = 0; gun && h < HolsterCount; h++)
+    for (int h = 0; own && h < HolsterCount; h++)
     {
         if (gun == &entities().holster[h].ent)
         {
@@ -7476,9 +7483,16 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         entities().gearMount[0].visible = entities().gearMount[1].visible = false;
         if (own)
         {
-            flashlight::setupView(*own, s, entities().flashlight);
-            lighter::update(*own, s);
-            lighterpose::setupView(*own, s, entities().lighter);
+            {
+                QVR_PROFILE("gear flashlight");
+                flashlight::setupView(*own, s, entities().flashlight);
+            }
+            {
+                QVR_PROFILE("gear lighter");
+                lighter::update(*own, s);
+                lighterpose::setupView(*own, s, entities().lighter);
+            }
+            QVR_PROFILE("gear chainsaw");
             chainsaw::setupView(*own, s); // the chainsaw's starter cord (vr_chainsaw.cpp)
         }
         drill::viewFrame(); // the drill grinding a wall: its debris (vr_drill.cpp)

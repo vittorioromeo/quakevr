@@ -27,6 +27,8 @@
 #include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_adweapons.hpp"
+#include "vr_audio_loops.hpp"
+#include "vr_geom.hpp"
 
 #include "vr_client.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -248,11 +250,11 @@ constexpr float       motorRest      = 0.005f; // a volume under this: stopped
 
 struct Motor
 {
-    sfx_t*     sfx{nullptr};
-    channel_t* ch[2]{nullptr, nullptr};
-    float      volume[2]{0.f, 0.f}, pitch[2]{1.f, 1.f}; // as last set
-    float      wanted[2]{0.f, 0.f}; // the volume the spin asked for last (heard or not: the tests run without sound)
-    double     lastTime[2]{-1.0, -1.0};
+    sfx_t*            sfx{nullptr};
+    audio::LoopHandle loop[2];
+    float             volume[2]{0.f, 0.f}, pitch[2]{1.f, 1.f}; // as last set
+    float  wanted[2]{0.f, 0.f}; // the volume the spin asked for last (heard or not: the tests run without sound)
+    double lastTime[2]{-1.0, -1.0};
 };
 // split19: each seat's (seat::Part::AdMotor): the Widowmaker's motor sound.
 struct AdMotorSeat
@@ -273,26 +275,18 @@ struct AdMotorSeat
     return hand == HAND_OFF ? SND_CHAN_HAND2 : SND_CHAN_HAND;
 }
 
-// The channel still playing `hand`'s motor (another sound may have taken it since), or null. The mix done (S_MixJoin).
-[[nodiscard]] channel_t* motorPlaying(const Motor& motor, int hand)
+// As `vr_adweapon_models` prints it.
+[[nodiscard]] const char* motorState(const Motor& motor, int hand)
 {
-    channel_t* ch = motor.ch[hand];
-    return ch && motor.sfx && ch->sfx == motor.sfx && ch->entnum == cl.viewentity && ch->entchannel == motorChannel(hand)
-               ? ch
-               : nullptr;
+    return !motor.sfx ? "no sound"
+           : motor.loop[hand].playing(motor.sfx, cl.viewentity, motorChannel(hand))
+               ? "playing"
+               : "stopped";
 }
 
 void motorStop(Motor& motor, int hand)
 {
-    if (motor.ch[hand])
-    {
-        S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        if (channel_t* ch = motorPlaying(motor, hand))
-        {
-            ch->sfx = nullptr;
-        }
-    }
-    motor.ch[hand]     = nullptr;
+    motor.loop[hand].stop(motor.sfx, cl.viewentity, motorChannel(hand));
     motor.volume[hand] = 0.f;
 }
 
@@ -322,39 +316,13 @@ void motorFrame(int hand, const Spin& s, const SpinModel& spinModel, float share
     {
         motorSeat().motor.pitch[hand] = motorPitchLow + (1.f - motorPitchLow) * u;
     }
-    S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    channel_t* ch = motorPlaying(motorSeat().motor, hand);
-    if (!ch)
-    {
-        vec3_t org;
-        VectorCopy(cl_entities[cl.viewentity].origin, org);
-        S_StartSoundPitch(cl.viewentity,
-                          motorChannel(hand),
-                          motorSeat().motor.sfx,
-                          org,
-                          volume,
-                          1.f,
-                          motorSeat().motor.pitch[hand]); // (ATTN_NORM)
-        motorSeat().motor.ch[hand] = nullptr;
-        for (int i = 0; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-        {
-            channel_t& c = snd_channels[i];
-            if (c.sfx == motorSeat().motor.sfx && c.entnum == cl.viewentity && c.entchannel == motorChannel(hand))
-            {
-                motorSeat().motor.ch[hand] = &c;
-                break;
-            }
-        }
-        ch = motorSeat().motor.ch[hand];
-        if (!ch)
-        {
-            motorSeat().motor.volume[hand] = 0.f; // (no sound system, or not heard: tried again next frame)
-            return;
-        }
-    }
-    ch->master_vol                 = static_cast<int>(volume * 255.f);
-    ch->pitch                      = motorSeat().motor.pitch[hand];
-    ch->resampled                  = 1; // (its end reckoned again at the new rate: snd_mix.c)
+    motorSeat().motor.loop[hand].drive(motorSeat().motor.sfx,
+                                       cl.viewentity,
+                                       motorChannel(hand),
+                                       volume,
+                                       1.f, // (ATTN_NORM)
+                                       motorSeat().motor.pitch[hand],
+                                       geom::vec(cl_entities[cl.viewentity].origin));
     motorSeat().motor.volume[hand] = volume;
 }
 
@@ -578,9 +546,7 @@ void spinInfo_f()
                 k - static_cast<float>(static_cast<int>(k)),
                 client::attacking(hand) ? 1 : 0);
             Con_Printf("  motor: %s, volume %.2f (wanted %.2f), pitch %.2f\n",
-                       !motorSeat().motor.sfx       ? "no sound"
-                       : motorSeat().motor.ch[hand] ? "playing"
-                                                    : "stopped",
+                       motorState(motorSeat().motor, hand),
                        motorSeat().motor.volume[hand],
                        motorSeat().motor.wanted[hand],
                        motorSeat().motor.pitch[hand]);
@@ -605,9 +571,7 @@ void spinInfo_f()
             client::attacking(hand) ? 1 : 0,
             s.lastShot.set() ? s.lastShot.age() : -1.0);
         Con_Printf("  motor: %s, volume %.2f, pitch %.2f\n",
-                   !motorSeat().motor.sfx       ? "no sound"
-                   : motorSeat().motor.ch[hand] ? "playing"
-                                                : "stopped",
+                   motorState(motorSeat().motor, hand),
                    motorSeat().motor.volume[hand],
                    motorSeat().motor.pitch[hand]);
         Con_Printf("  model: %s, %d barrels (%.0f deg a shot), at rest %s\n",

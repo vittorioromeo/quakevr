@@ -3,7 +3,7 @@
 #include "q_types.h"
 #include "bspfile.h"
 #include "q_sound.h"
-#include "Zancle/Math/MinMax.hpp"
+#include <glm/vec3.hpp>
 
 namespace qvr::testkit
 {
@@ -15,12 +15,13 @@ namespace qvr::audio
 
 void reportLoops(testkit::Tally& tally);
 
-// Shared handle for finding, driving, and stopping a dynamic looping channel (NUM_AMBIENTS .. NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS).
-// Caller must call S_MixJoin() before active()/drive()/find() (stop() joins itself when non-null).
+// A looping sound on a dynamic channel (NUM_AMBIENTS .. NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS) named by its sound, entity
+// and entity channel: driven each frame it plays, then stopped. Neither waits for the pool's mix (S_SetLoop).
 struct LoopHandle
 {
-    channel_t* ch{nullptr};
+    bool on{false}; // driven, and not stopped since
 
+    // Its channel now (`hint` looked at first), or null: a read of the channels, the mix done first (S_MixJoin).
     [[nodiscard]] static channel_t* find(channel_t* hint, const sfx_t* sfx, int ent, int entchannel)
     {
         if (!sfx)
@@ -42,44 +43,32 @@ struct LoopHandle
         return nullptr;
     }
 
-    [[nodiscard]] channel_t* active(const sfx_t* sfx, int ent, int entchannel) const
+    // Its channel while driven, or null: joins the mix (the tests, the reports).
+    [[nodiscard]] channel_t* playing(const sfx_t* sfx, int ent, int entchannel) const
     {
-        return ch && sfx && ch->sfx == sfx && ch->entnum == ent && ch->entchannel == entchannel ? ch : nullptr;
+        if (!on)
+        {
+            return nullptr;
+        }
+        S_MixJoin();
+        return find(nullptr, sfx, ent, entchannel);
     }
 
-    void stop(const sfx_t* sfx, int ent, int entchannel)
+    void stop(sfx_t* sfx, int ent, int entchannel)
     {
-        if (ch)
+        if (on)
         {
-            S_MixJoin();
-            if (channel_t* live = active(sfx, ent, entchannel))
-            {
-                live->sfx = nullptr;
-            }
+            vec3_t nowhere{};
+            S_SetLoop(ent, entchannel, sfx, nowhere, 0.f, 1.f, 1.f);
         }
-        ch = nullptr;
+        on = false;
     }
 
-    channel_t* drive(sfx_t* sfx, int ent, int entchannel, float volume, float attn, float pitch, const float* origin, bool setPitch = true)
+    void drive(sfx_t* sfx, int ent, int entchannel, float volume, float attn, float pitch, const glm::vec3& at)
     {
-        channel_t* live = active(sfx, ent, entchannel);
-        if (!live)
-        {
-            vec3_t org{origin[0], origin[1], origin[2]};
-            S_StartSoundPitch(ent, entchannel, sfx, org, za::min(volume, 1.f), attn, pitch);
-            ch = find(nullptr, sfx, ent, entchannel);
-            return ch;
-        }
-        live->master_vol = static_cast<int>(za::min(volume, 1.f) * 255.f);
-        if (setPitch)
-        {
-            live->pitch     = pitch;
-            live->resampled = 1;
-        }
-        live->origin[0] = origin[0];
-        live->origin[1] = origin[1];
-        live->origin[2] = origin[2];
-        return live;
+        vec3_t org{at.x, at.y, at.z};
+        S_SetLoop(ent, entchannel, sfx, org, volume, attn, pitch);
+        on = true;
     }
 };
 

@@ -680,6 +680,17 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   `archive/<NAME>_LOG.md`; a section that a comment names and the page no longer has is there. 23 guides were corrected against today's code.
 - **Tried and dropped**: renaming those section mentions in 195 source files. The page's third line already says where they are.
 - The plan and what comes next: SLIMMING_PLAN_2026-12-31.md.
+## steady_xr: a headset's frame is ended by the recording thread (agent/steady_xr, 2026-12-31)
+
+- **The player**: a standalone headset has more room before a frame is late; the picture is the same. The review's 2.1. Not measured on a headset yet.
+- **Why**: `xrReleaseSwapchainImage` and `xrEndFrame` need the frame's submits, so the main thread waited there until the recording thread had made
+  them. On a tiler (the Quest, `-vkmobile`) the recording thread makes both calls now, right after the submit (`qvk_queue_later`, vk_thread.c).
+- **The order**: `OpenXrBackend::collectFrame` waits for them and uses their results (a lost session, the stall watch, the timings): first in
+  `beginFrame`, `acquireImage`, `haptic` and `stop`. The runtime sees the same calls in the same order, never two at once. Profile zone: "xr end wait".
+- **As before**: the PC, `-vknothread`, and a session's traced frames up to its first with the eyes (a crash there names its call).
+- **Tests**: `Misc/quakevr/xr_late_end_test.sh` runs the real backend on the fake runtime, which now checks the calls' order (`bad begin`, `bad end`,
+  `bad overlap`), counts the frames that another thread ended and can be slow (`FAKEXR_END_MS`).
+- `pose_to_submit_ms` of the bench ends when the frame is given to the thread: not to be compared with older numbers of a headset.
 ## copperkeys: what a Copper map asks of our monsters, items and keys (agent/copperkeys, 2026-12-31)
 
 - **Player**: d1m9's way out opens after its four doors, d1m5's after its last fight, udob6's only once its boss is dead. Dwell's keys can be seen,

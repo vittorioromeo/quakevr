@@ -24,6 +24,7 @@
 #include "vr_box3d.hpp"
 #include "vr_bullettime.hpp"
 #include "vr_gearlights.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -2444,7 +2445,7 @@ public:
         panelCopied = false;
         // vr_debug_frame_stall_ms: the held frames' test (vr_xr_stall.cpp), the end timed as OpenXR's xrEndFrame
         const double t0 = Sys_DoubleTime();
-        xrstall::debugStall();
+        xrstall::debugStall(vr_debug_frame_stall_ms.value);
         mirrorcap::debugEndWait();
         const double endMs = (Sys_DoubleTime() - t0) * 1000.0;
         mirrorcap::frameEnded(endMs, Sys_DoubleTime());

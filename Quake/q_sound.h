@@ -164,6 +164,7 @@ void S_Shutdown (void);
 void S_StartSound (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation);
 void S_StartSoundPitch (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch); /* QVR: at playback rate `pitch` (1 as recorded) */
 void S_MoveEntitySounds (int entnum, const vec3_t origin); /* QVR: an entity's playing sounds moved to a point (queued while the pool's mix runs: snd_deferstarts) */
+void S_SetLoop (int entnum, int entchannel, sfx_t *sfx, vec3_t origin, float fvol, float attenuation, float pitch); /* QVR: a looping sound started, brought up to date or ended (fvol 0), queued while the pool's mix runs (audio::LoopHandle) */
 void S_StaticSound (sfx_t *sfx, vec3_t origin, float vol, float attenuation);
 void S_StopSound (int entnum, int entchannel);
 void S_StopAllSounds(qboolean clear);
@@ -178,6 +179,8 @@ int S_DeskUnderwater (void);	/* mixedseats mode 2 desk listener under water */
 // QVR BEGIN: the mix on the thread pool (snd_mixasync), S_ExtraUpdate removed
 void S_MixKick (void);	/* QVR: the frame's mix on the thread pool (snd_mixasync), once, before the screen update (host.c); without the pool S_Update paints */
 void S_MixJoinAt (const char *file, int line);	/* QVR: the pool's mix done (every sound entry point, the cache's frees and moves); a no-op off the main thread */
+qboolean S_UpdateLater (void);	/* QVR: the pool's mix still paints (S_MixJoin would wait): the frame's S_Update is left for the next frame's start */
+qboolean S_UpdateIsLate (void);	/* QVR: ... and it was: to be made now (told once) */
 #define S_MixJoin() S_MixJoinAt (__FILE__, __LINE__)	/* (snd_mixstats lists the joins by where) */
 void S_TransferTest (dma_t *fmt, const portable_samplepair_t *paint, int n);	/* QVR: the output stage alone into fmt's buffer (vr_snd_outtest) */
 const char *SNDDMA_DefaultDevice (int *rate, int *channels);	/* QVR: the system's default output device as SDL reports it (its name; rate and channels 0 when unknown) */

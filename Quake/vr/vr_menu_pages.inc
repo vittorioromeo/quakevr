@@ -1726,7 +1726,7 @@ void resetHandMoves()
     }).help("Lighter settings for 90 Hz on Quest 3 and 3S, or a slower PC. The display sets the actual refresh rate."),
         action("Standalone: Quest 3 120 Hz", []() { gfxpresets::menuApplyStandalone(3); })
             .help("Targets 120 Hz on Quest 3 and 3S with softer edges. Resolution can reach 1x in the campaign "
-                  "and falls in busy scenes. Your dynamic resolution limit still applies. Try 90 Hz for demanding maps."),
+                  "and falls in busy scenes. Your dynamic resolution limit still applies. Arcane Dimensions and other big maps run at 90 Hz."),
         action("Standalone: Quest 2 / Pro 72 Hz", []() { gfxpresets::menuApplyStandalone(2); })
             .help("Quest Pro and Quest 2 at 72 Hz. Quest 2 is untested. The largest maps may exceed its 6 GB of memory."),
         header("Your Own"),

@@ -498,7 +498,8 @@ private:
     Timing timing;
 
     double timeCall(Call call, double since);
-    double frameWaitMs{0.0}; // this frame's xrWaitFrame (xrstall::frame)
+    double addTime(Call call, double ms); // (timed elsewhere: a call made by the recording thread)
+    double frameWaitMs{0.0};              // this frame's xrWaitFrame (xrstall::frame)
 
     // check's, for xrWaitFrame and xrEndFrame: each failure timestamped in the log and Tracy, repeats folded.
     bool checkFrameCall(XrResult result, const char* what) const;
@@ -598,6 +599,53 @@ private:
     [[nodiscard]] qvk_image acquireImage(Swapchain& sc);
 
     bool releaseImage(Swapchain& sc);
+    // A release's result, on the main thread.
+    bool released(XrResult result);
+
+    // The frame's end as it is given to xrEndFrame. Kept here: its structures point at each other, and on a headset the
+    // recording thread still reads them after endFrame has returned.
+    struct FrameEnd
+    {
+        XrCompositionLayerProjectionView    projViews[2]{};
+        XrCompositionLayerSpaceWarpInfoFB   spaceWarp[2]{};
+        XrCompositionLayerProjection        layer{XR_TYPE_COMPOSITION_LAYER_PROJECTION};
+        XrCompositionLayerQuad              quad{XR_TYPE_COMPOSITION_LAYER_QUAD};
+        const XrCompositionLayerBaseHeader* submitted[2]{};
+        XrFrameEndInfo                      info{XR_TYPE_FRAME_END_INFO};
+        bool                                held{false};
+        bool                                late{false};  // the recording thread's
+        float                               stallMs{0.f}; // vr_debug_frame_stall_ms
+        XrResult                            result{XR_SUCCESS};
+        double                              ms{0.0}; // how long the call took
+        double                              at{0.0}; // when it returned (Sys_DoubleTime)
+    };
+    FrameEnd frameEnd;
+    void     callEndFrame(); // xrEndFrame itself, timed; on either thread: only the session and frameEnd
+    void     frameEnded();   // what is made of its result, on the main thread
+
+    // On a headset of its own (a tiler: the Quest, and -vkmobile) the recording thread makes the frame's last calls,
+    // xrReleaseSwapchainImage and xrEndFrame, right after the submit that they need: the main thread doesn't wait for
+    // that submit, and goes on with the 2D pass, the sound and the rest (RENDERER_REVIEW_2026-12-31.md, 2.1).
+    // collectFrame waits for them and uses their results. It comes before whatever needs the session, a swapchain or
+    // the next xrWaitFrame, so the runtime sees the calls in the order it always did, never two at once.
+    // On a PC a runtime's slow xrEndFrame would hold up the window's present there: the calls are made at once.
+    struct LateRelease
+    {
+        XrSwapchain handle{XR_NULL_HANDLE};
+        XrResult    result{XR_SUCCESS};
+        double      ms{0.0};
+    };
+    static constexpr int maxLateReleases = 8; // (seven swapchains, one image each)
+    LateRelease          lateReleases[maxLateReleases];
+    int                  numLateReleases{0};
+    bool                 lateEnd{false}; // frameEnd too
+    za::U64              latePlace{0};   // the last of them in the recording thread's order; 0: none is out
+    // (not a session's traced frames, nor up to its first with the eyes: a crash in those names its call)
+    [[nodiscard]] bool endsLate() const
+    {
+        return qvk_device()->tiler && traceFramesLeft == 0 && !firstProjection;
+    }
+    void collectFrame();
 
     static void destroySpace(XrSpace& space);
 

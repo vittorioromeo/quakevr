@@ -4901,7 +4901,7 @@ float wetCoat(const entity_t* e, bool& whole)
     }
     for (const Hand h : bothHands) // a prop carried in a wet hand
     {
-        if (const float left = seatBlood().handWetLeft[h]; e == gearOf(h) && (left > 0.f || dripLeft > 0.f))
+        if (const float left = seatBlood().handWetLeft[h]; (left > 0.f || dripLeft > 0.f) && e == gearOf(h))
         {
             whole = true;
             return curve(za::max(left, dripLeft));

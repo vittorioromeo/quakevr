@@ -136,6 +136,7 @@ VR: Join a PC host over weak Wi-Fi and have them change the level: you arrive to
 
 VR: On a Steam Frame, press A, B, D-pad down, D-pad up and the menu button: each does what Controller Bindings shows for it. {tags:vr,menus} {test:steamframe_buttons}
 VR: On the Quest, look at the floor under the armoured beasts: each has one soft round shadow about as wide as its body, not a near-black pool. {tags:vr,quest,graphics,enemies} {test:armour_beasts}
+VR: Press Options > Graphics Presets > Standalone: Quest 3 120 Hz, then play e1m1 and an Arcane Dimensions map: the frame rate on your wrist stays near 120 in the first and near 90 in the second. {tags:vr,quest,graphics,ad} {test:quest_hz}
 
 [8. Pose Studio and the wave editor]
 
