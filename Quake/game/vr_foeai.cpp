@@ -267,12 +267,12 @@ foeai::Glide VR_FA_GlideFrame (Ent g)
 	return foeai::Glide::done;
 }
 
-bool VR_FA_Level (Ent g, glm::vec3 to, float step)
+bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)
 {
 	QCPP_VM ();
 	const glm::vec3 from = g->origin;
 	to.z = from.z;
-	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, step), g->mins, g->maxs, to + glm::vec3 (0.0f, 0.0f, step), 0.0f, g);
+	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, step), g->mins, g->maxs, to + glm::vec3 (0.0f, 0.0f, step), walls ? 1.0f : 0.0f, g);
 	if (G->trace_fraction < 1.0f || G->trace_startsolid != 0.0f)
 	{
 		return false;

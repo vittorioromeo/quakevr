@@ -849,3 +849,12 @@ memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The 
 - **The level's Box3D mesh is built once** (`vr_box3d_mesh.cpp`, `vr_box3d_carve.cpp`), in chunks only; `vr_box3d_level_chunk` and the one-shape mode are
   gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
   another way. Before anybody wakes, ad_sepulcher has the same entities.
+
+## Foe tactics: ogres charge (foecharge)
+
+Armed ogres with a melee weapon (their chainsaw above all) now charge you from 170 to 500 units: a short lean back with the weapon up and a
+roar, then straight at you. A hit hurts by its weapon and throws you back and aside; a step aside makes it run past and stand open to you; a
+parry or a wall stops it and it reels. Monsters in its way are shoved aside, props fly. Setting: Combat > Foe Tactics > Ogre Charges.
+
+- `vr_foeai_charge.cpp`, its numbers Tunables > Combat > Foe Tactics - Charge; `VR_FA_Level` can look through monsters and props.
+- Test 325 `ogrecharge`, scene `foe_charge`, notes in `FOE_TACTICS.md`.

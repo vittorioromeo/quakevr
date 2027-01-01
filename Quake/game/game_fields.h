@@ -3479,5 +3479,13 @@ struct qfields
 	float vr_fm_straight; // 4518: it comes straight on till then, no weaving (a wall, a ledge)
 	float vr_fm_struck; // 4519: a player: when a foe last began one of these at them
 	glm::vec3 vr_fm_at; // 4520: where it means to be as its blow lands
+	// foe tactics, the ogre's charge (vr_foeai_charge.cpp)
+	float vr_fc_phase; // 4523: how far its charge is (its Phase)
+	float vr_fc_till; // 4524: ... that phase's end
+	float vr_fc_next; // 4525: when it next thinks of one
+	float vr_fc_hit; // 4526: ... it has met a player
+	float vr_fc_look; // 4527: ... when it next looks at what is in its way
+	float vr_fc_stuck; // 4528: ... when it last got further
+	float vr_fc_at; // 4529: a player: when one last began at them
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

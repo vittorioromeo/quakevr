@@ -63,7 +63,8 @@ void VR_FA_End (game::Ent g); // ... and its manoeuvre over
 void VR_FA_Glide (game::Ent g, glm::vec3 way, float speed, float seconds); // over the floor, every server frame
 foeai::Glide VR_FA_GlideFrame (game::Ent g);
 bool VR_FA_Shoots (game::Ent g); // a gun of shells, nails or cells in its hands, not an ogre's (the crouch, the cover)
-bool VR_FA_Level (game::Ent g, glm::vec3 to, float step); // the floor goes on from it to `to`, nothing between
+// The floor goes on from it to `to`, nothing between (`walls`: nothing but monsters and props).
+bool VR_FA_Level (game::Ent g, glm::vec3 to, float step, bool walls = false);
 
 // A blow on the move (vr_foeai_melee.cpp): its weapon drawn back and held there as long as it takes while its body goes
 // where its manoeuvre takes it, let go so that blade and body arrive together. For a manoeuvre VR_FA_Strikes knows:

@@ -1408,6 +1408,25 @@ QVR_TUNABLE(vr_foeai_lunge_windup, "0.42", SLIDER, "Lunge: Wind-Up", 0.1f, 1.5f,
 QVR_TUNABLE(vr_foeai_lunge_speed, "380", SLIDER, "Lunge: Speed", 150.0f, 800.0f, 10.0f, "%.0f u/s", 50.0f, 1500.0f, "How fast its long stride carries it (vr_foeai_lunge_speed).")
 QVR_TUNABLE(vr_foeai_lunge_recover, "0.4", SLIDER, "Lunge: Stays Down After", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 4.0f, "How long it stays in its stride with its weapon spent: your chance (vr_foeai_lunge_recover).")
 
+// Combat > Foe Tactics - Charge
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Charge")
+QVR_TUNABLE(vr_foeai_charge_chance, "0.25", SLIDER, "Charge: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that an ogre charges each time it thinks of it, some seven times a second while you are in range and it has rested (vr_foeai_charge_chance).")
+QVR_TUNABLE(vr_foeai_charge_every, "7", SLIDER, "Charge: Not Again For", 0.0f, 30.0f, 0.5f, "%.1f s", 0.0f, 120.0f, "How long it waits after a charge before the next one, give or take a quarter; shorter on the higher difficulties (vr_foeai_charge_every).")
+QVR_TUNABLE(vr_foeai_charge_near, "170", SLIDER, "Charge: From at Least", 80.0f, 400.0f, 10.0f, "%.0f u", 60.0f, 1000.0f, "How far away you must be for a charge (vr_foeai_charge_near).")
+QVR_TUNABLE(vr_foeai_charge_far, "500", SLIDER, "Charge: From at Most", 150.0f, 1000.0f, 10.0f, "%.0f u", 60.0f, 2000.0f, "How far away you may be for a charge (vr_foeai_charge_far).")
+QVR_TUNABLE(vr_foeai_charge_windup, "0.45", SLIDER, "Charge: Wind-Up", 0.1f, 1.5f, 0.02f, "%.2f s", 0.05f, 4.0f, "How long it leans back and roars with its weapon raised before it goes: your warning. Times the difficulty's (vr_foeai_charge_windup).")
+QVR_TUNABLE(vr_foeai_charge_speed, "470", SLIDER, "Charge: Speed", 200.0f, 900.0f, 10.0f, "%.0f u/s", 50.0f, 1500.0f, "How fast it comes (vr_foeai_charge_speed).")
+QVR_TUNABLE(vr_foeai_charge_turn, "10", SLIDER, "Charge: Turns After You", 0.0f, 120.0f, 2.0f, "%.0f deg/s", 0.0f, 720.0f, "How much it turns after you on its way, till it is close. The less, the better a step aside (vr_foeai_charge_turn).")
+QVR_TUNABLE(vr_foeai_charge_wide, "38", SLIDER, "Charge: Half Its Width", 16.0f, 80.0f, 2.0f, "%.0f u", 1.0f, 200.0f, "How far beside its line you are still hit (vr_foeai_charge_wide).")
+QVR_TUNABLE(vr_foeai_charge_damage, "1.2", SLIDER, "Charge: Damage", 0.0f, 4.0f, 0.05f, "x%.2f", 0.0f, 20.0f, "What a charge does, times what a blow of the same weapon does (vr_foeai_charge_damage).")
+QVR_TUNABLE(vr_foeai_charge_throw, "150", SLIDER, "Charge: Throws You", 0.0f, 400.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "How far a charge throws you; a parried one a quarter of it. Nothing with Enemy Shoves off (vr_foeai_charge_throw).")
+QVR_TUNABLE(vr_foeai_charge_aside, "0.8", SLIDER, "Charge: Throws You Aside", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How much of that goes to the side you are on: 1 as much as back (vr_foeai_charge_aside).")
+QVR_TUNABLE(vr_foeai_charge_lift, "120", SLIDER, "Charge: Throws You Up", 0.0f, 300.0f, 10.0f, "%.0f u/s", 0.0f, 600.0f, "How fast a charge lifts you off the floor (vr_foeai_charge_lift).")
+QVR_TUNABLE(vr_foeai_charge_shove, "420", SLIDER, "Charge: Shoves Monsters", 0.0f, 1000.0f, 20.0f, "%.0f u/s", 0.0f, 2000.0f, "How hard it shoves the monsters in its way aside (vr_foeai_charge_shove).")
+QVR_TUNABLE(vr_foeai_charge_past, "110", SLIDER, "Charge: Runs On", 0.0f, 400.0f, 10.0f, "%.0f u", 0.0f, 1000.0f, "How far it runs on after it has missed you (vr_foeai_charge_past).")
+QVR_TUNABLE(vr_foeai_charge_recover, "1.1", SLIDER, "Charge: Spent For", 0.0f, 4.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it stands with its weapon down after a miss, turning round slowly: your chance. Half of it after a hit (vr_foeai_charge_recover).")
+QVR_TUNABLE(vr_foeai_charge_stagger, "1.2", SLIDER, "Charge: Staggers For", 0.0f, 4.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it reels after a parry that stopped its charge (vr_foeai_charge_stagger).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)

@@ -164,6 +164,7 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 Flat-screen or VR: Shoot the prone Dwell zombie once: it lies flat until hit, then stands up without a jump. {tags:flatscreen,vr,enemies,dwell} {test:dwell_zombie_lying}
 Flat-screen or VR: Fire at the knight's feet as he runs, then at the gunners: bodies tumble away and guns drop. No twitching or rattling. {tags:flatscreen,vr,enemies,physics,audio} {test:launcher_six}
+Flat-screen or VR: Stand still as the ogre leans back and roars, then step aside at its next charge: the first throws you back, the second runs past and leaves it open. {tags:flatscreen,vr,enemies} {test:foe_charge}
 
 [10. Things in your hand, sounds and liquids]
 
