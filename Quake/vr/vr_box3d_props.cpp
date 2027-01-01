@@ -314,7 +314,9 @@ void addSkeweredShapes(edict_t* ent, int num, b3BodyId body)
         }
         return Kind::Fixture;
     }
-    if (wantsRagdoll(ent, num) || (corpseMode() != 0 && isCorpse(ent, num)))
+    // (A monster that is not solid: every yes of wantsRagdoll's and isCorpse's needs this.)
+    const bool lying = hasFlag(ent, FL_MONSTER) && (solid == SOLID_NOT || solid == SOLID_NOT_BUT_TOUCHABLE);
+    if (lying && (wantsRagdoll(ent, num) || (corpseMode() != 0 && isCorpse(ent, num))))
     {
         return Kind::Corpse;
     }
