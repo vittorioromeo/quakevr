@@ -3570,5 +3570,7 @@ struct qfields
 	glm::vec3 vr_fb_bad; // 4632: ... a place before a wall it could not get to
 	glm::vec3 vr_fb_aside; // 4635: ... its search starts so far aside of a place its body does not fit
 	float vr_fb_asidefor; // 4638: ... for this try
+	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
+	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

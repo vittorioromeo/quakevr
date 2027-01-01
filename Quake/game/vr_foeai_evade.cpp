@@ -462,6 +462,37 @@ void VR_FA_GrenadeLive (Ent t)
 	}
 }
 
+Ent VR_FA_GrenadeNear (const glm::vec3& at, float reach)
+{
+	QCPP_VM ();
+	RadiusList near (at, reach);
+	for (int e = near.next (); e; e = near.next ())
+	{
+		if (LiveGrenade (Ent (e)))
+		{
+			return Ent (e);
+		}
+	}
+	return G->world;
+}
+
+void VR_FA_WalkOff (Ent g, const glm::vec3& from, float step)
+{
+	QCPP_VM ();
+	const float yaw = bi::vectoyaw (g->origin - from);
+	g.set (&qfields::ideal_yaw, yaw);
+	bi::ChangeYaw ();
+	const float side = g->lefty != 0.0f ? 1.0f : -1.0f;
+	constexpr float turns[] = {0.0f, 60.0f, -60.0f, 95.0f, -95.0f};
+	for (const float turn : turns)
+	{
+		if (qc::VR_AG_Walk (g, yaw + turn * side, step) != 0.0f)
+		{
+			return;
+		}
+	}
+}
+
 // A rocket just fired: those near its way.
 void VR_FA_RocketFlies (Ent t)
 {
@@ -536,19 +567,12 @@ bool VR_FA_EvadeStep (Ent self, float d)
 	if (self->vr_fa_act != 0.0f)
 	{
 		qc::VR_FA_End (self);
+		self.set (&qfields::vr_fa_cv_off, t->vr_gren_fuse); // (out of cover: off it all the way, VR_FA_CoverStep)
 	}
 	qc::VR_FA_Stand (self);
 	self.set (&qfields::attack_finished, qbi::max_ (self->attack_finished, G->time + 0.25f)); // (no shot meanwhile)
 	qc::VR_AG_Log (QS ("foeai: runs from a grenade"));
-	const float yaw = bi::vectoyaw (self->origin - RestOf (t, self));
-	self.set (&qfields::ideal_yaw, yaw);
-	bi::ChangeYaw ();
-	const float step = d * qbi::max_ (0.5f, qvr::vr_foeai_evade_run.value);
-	const float turn = self->lefty != 0.0f ? 60.0f : -60.0f;
-	if (!qc::VR_AG_Walk (self, yaw, step) && !qc::VR_AG_Walk (self, yaw + turn, step))
-	{
-		qc::VR_AG_Walk (self, yaw - turn, step);
-	}
+	qc::VR_FA_WalkOff (self, RestOf (t, self), d * qbi::max_ (0.5f, qvr::vr_foeai_evade_run.value));
 	return true;
 }
 

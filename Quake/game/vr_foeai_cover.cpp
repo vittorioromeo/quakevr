@@ -63,6 +63,8 @@ constexpr float kApart = 60.0f; // units between two spots
 constexpr float kOutFor = 1.7f; // s it stays out without a shot
 constexpr float kDriven = 0.4f; // s in your sight, down in its cover, before it gives it up
 constexpr float kStep = 18.0f;
+constexpr float kBlocked = 12.0f; // steps to one side on its way, at most
+constexpr float kGrenade = 170.0f; // units: a live grenade this near, no cover there
 constexpr float kGoodEnough = 260.0f; // a spot of this score ends the search
 
 glm::vec3 Flat (glm::vec3 v)
@@ -251,6 +253,7 @@ void LookAhead (Ent g, const glm::vec3& eye)
 	QCPP_VM ();
 	const glm::vec3 way = qbi::normalize (Flat (g->origin - eye));
 	const glm::vec3 l = Left (way);
+	const float dist = qbi::max_ (1.0f, qbi::vlen (Flat (g->origin - eye)));
 	constexpr float apart = 40.0f;
 	constexpr float deeper = 110.0f;
 	const float reach = qvr::vr_foeai_cover_reach.value;
@@ -260,10 +263,14 @@ void LookAhead (Ent g, const glm::vec3& eye)
 		const int n = kWays - (int)g->vr_fa_cv_ways;
 		g.set (&qfields::vr_fa_cv_ways, g->vr_fa_cv_ways - 1.0f);
 		const float out = ((float)((n + 1) / 2) + g->vr_fa_cv_yaw / 720.0f) * ((n & 1) == 0 ? apart : -apart);
-		glm::vec3 at = g->origin + l * out + way * deeper;
+		// (a turn about you, not a step aside: what is off to one side and nearer to you counts too)
+		const float turn = qbi::max_ (-1.4f, qbi::min_ (out / dist, 1.4f));
+		const glm::vec3 to = way * qbi::cos (turn) + l * qbi::sin (turn);
+		const glm::vec3 you (eye.x, eye.y, g->origin.z);
+		glm::vec3 at = you + to * (dist + deeper);
 		if (bi::pointcontents (at) == qk::CONTENT_SOLID)
 		{
-			at = at - way * deeper;
+			at = you + to * dist;
 			if (bi::pointcontents (at) == qk::CONTENT_SOLID)
 			{
 				continue;
@@ -277,7 +284,7 @@ void LookAhead (Ent g, const glm::vec3& eye)
 		{
 			continue;
 		}
-		const glm::vec3 behind = Flat (G->trace_endpos) + way * (g->maxs.x + 8.0f);
+		const glm::vec3 behind = Flat (G->trace_endpos) + to * (g->maxs.x + 8.0f);
 		const glm::vec3 dark (behind.x, behind.y, g->origin.z);
 		glm::vec3 corner (0.0f), end (0.0f);
 		if (qbi::vlen (dark - g->origin) > reach || WayTo (g, dark, corner, end) < 0.0f)
@@ -285,7 +292,7 @@ void LookAhead (Ent g, const glm::vec3& eye)
 			continue;
 		}
 		// (the nearer edge first)
-		const glm::vec3 home = l * (out > 0.0f ? -apart : apart);
+		const glm::vec3 home = Left (to) * (out > 0.0f ? -apart : apart);
 		g.set (&qfields::vr_fa_cv_b, dark);
 		g.set (&qfields::vr_fa_cv_stage, (float)Stage::edge);
 		glm::vec3 inner = dark, outer = dark;
@@ -335,10 +342,13 @@ void FindEdge (Ent g, const glm::vec3& eye)
 		return;
 	}
 	const glm::vec3 face = qbi::normalize (Flat (G->trace_plane_normal));
-	const float straight = qbi::max_ (0.35f, qdot (face, way));
-	const float behind = (HalfAlong (g, face) + 4.0f) / straight;
-	const float far = qbi::min_ (qdot (Flat (G->trace_endpos - eye), face) / straight + behind,
-	                             qdot (Flat (dark - eye), way));
+	const float straight = qdot (face, way);
+	float far = qdot (Flat (dark - eye), way);
+	if (straight > 0.35f) // (else its side: as far in as the place found)
+	{
+		const float behind = (HalfAlong (g, face) + 4.0f) / straight;
+		far = qbi::min_ (qdot (Flat (G->trace_endpos - eye), face) / straight + behind, far);
+	}
 	const glm::vec3 in = Flat (g->vr_fa_cv_b - g->vr_fa_cv_a);
 	const glm::vec3 across = in - way * qdot (in, way);
 	glm::vec3 spot = glm::vec3 (eye.x, eye.y, 0.0f) + way * far;
@@ -401,7 +411,7 @@ void Judged (game::Str what, const glm::vec3& spot, float n)
 	}
 }
 
-// The spot found: would it do, and how well? At most 4 traces.
+// The spot found: would it do, and how well? At most 6 traces.
 void JudgeSpot (Ent g, const glm::vec3& eye)
 {
 	QCPP_VM ();
@@ -424,14 +434,23 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	}
 	// (nearer to you costs, on past a long way too; a little of luck: not all of them to the same)
 	const float score = way + qbi::max_ (0.0f, now - far) * 0.5f + qbi::random () * 50.0f;
-	if (score >= g->vr_fa_cv_score || !IsFree (g, spot))
+	if (score >= g->vr_fa_cv_score || !IsFree (g, spot) || qc::VR_FA_GrenadeNear (spot, kGrenade))
 	{
 		Judged (QS ("taken, or further than another"), spot, score);
 		return;
 	}
 	spot.z = end.z;
 	const glm::vec3 up (0.0f, 0.0f, kStep);
-	bi::tracebox (spot + up, g->mins, g->maxs, spot - up, 0.0f, g);
+	const glm::vec3 deeper = qbi::normalize (Flat (spot - eye)) * 16.0f;
+	for (int i = 0; i < 3; i++)
+	{
+		bi::tracebox (spot + up, g->mins, g->maxs, spot - up, 0.0f, g);
+		if (G->trace_startsolid == 0.0f)
+		{
+			break;
+		}
+		spot = spot + deeper; // (found by its side: in it yet, a little further behind it)
+	}
 	if (G->trace_startsolid != 0.0f || G->trace_fraction >= 1.0f)
 	{
 		Judged (QS ("no room"), spot, G->trace_fraction);
@@ -607,7 +626,8 @@ void WalkStep (Ent g, float d)
 	{
 		g.set (&qfields::vr_fa_cv_check, G->time + 0.3f);
 		glm::vec3 corner (0.0f), end (0.0f);
-		if ((left > 50.0f && !Hides (g, spot, eye, 0.0f)) || WayTo (g, spot, corner, end) < 0.0f)
+		if (qc::VR_FA_GrenadeNear (spot, kGrenade) || (left > 50.0f && !Hides (g, spot, eye, 0.0f)) ||
+		    WayTo (g, spot, corner, end) < 0.0f)
 		{
 			Leave (g, 0.7f, QS ("foeai: its cover is none any more"));
 			return;
@@ -635,28 +655,27 @@ void WalkStep (Ent g, float d)
 		g.set (&qfields::vr_fa_cv_spot, g->origin); // (near enough: something is in the way of the last of it)
 		return;
 	}
-	const float aside = qbi::random () < 0.5f ? 45.0f : -45.0f;
+	// (round what it hides behind: the navmesh knows nothing of a crate)
+	const float hand = g->lefty != 0.0f ? 1.0f : -1.0f;
+	constexpr float turns[] = {0.0f, 45.0f, -45.0f, 90.0f, -90.0f};
 	g.set (&qfields::vr_fa_cv_blocked, g->vr_fa_cv_blocked + 1.0f);
-	if ((bi::walkmove (yaw + aside, step) == 0.0f && bi::walkmove (yaw - aside, step) == 0.0f) || g->vr_fa_cv_blocked > 5.0f)
+	constexpr float shares[] = {1.0f, 0.4f};
+	for (const float share : shares)
 	{
-		Leave (g, 1.0f, QS ("foeai: no way to its cover"));
-	}
-}
-
-// A grenade by it.
-bool GrenadeBy (Ent g)
-{
-	RadiusList near (g->origin, 140.0f);
-	for (int i = near.next (); i; i = near.next ())
-	{
-		const Ent e (i);
-		if (QCPP_SEQ (e->classname, QS ("grenade")) || QCPP_SEQ (e->classname, QS ("MiniGrenade")) ||
-		    QCPP_SEQ (e->classname, QS ("proximity_grenade")))
+		for (const float turn : turns)
 		{
-			return true;
+			if (g->vr_fa_cv_blocked <= kBlocked && bi::walkmove (yaw + turn * hand, step * share) != 0.0f)
+			{
+				return;
+			}
 		}
 	}
-	return false;
+	if (left < 30.0f && Hides (g, g->origin, eye, 0.0f))
+	{
+		g.set (&qfields::vr_fa_cv_spot, g->origin); // (it is behind it, if not quite where it meant to be)
+		return;
+	}
+	Leave (g, 1.0f, QS ("foeai: no way to its cover"));
 }
 
 // The other edge of what it is behind, for its next time out: where its shadow ends on that side. At most 3 traces.
@@ -682,6 +701,42 @@ void LookRound (Ent g, const glm::vec3& eye)
 	}
 }
 
+// A live grenade by it that its luck didn't let it dodge (vr_foeai_evade.cpp), or with no dodging at all: out it runs, off it.
+bool OffGrenade (Ent g)
+{
+	QCPP_VM ();
+	if (G->time < g->vr_fa_cv_look || g->vr_fa_ev_at != 0.0f)
+	{
+		return false;
+	}
+	g.set (&qfields::vr_fa_cv_look, G->time + 0.3f);
+	const Ent t = qc::VR_FA_GrenadeNear (g->origin, kGrenade);
+	if (!t)
+	{
+		return false;
+	}
+	Leave (g, 1.0f, QS ("foeai: out of its cover, a grenade"));
+	g.set (&qfields::vr_fa_cv_off, t->vr_gren_fuse);
+	return true;
+}
+
+// ... its way off it, till it goes off.
+bool RunOff (Ent g, float d)
+{
+	QCPP_VM ();
+	if (G->time >= g->vr_fa_cv_off)
+	{
+		return false;
+	}
+	const Ent t = qc::VR_FA_GrenadeNear (g->origin, kGrenade + 40.0f);
+	if (!t)
+	{
+		return false;
+	}
+	qc::VR_FA_WalkOff (g, t->origin, qbi::max_ (d, 6.0f) * qbi::max_ (0.2f, qvr::vr_foeai_cover_speed.value));
+	return true;
+}
+
 // Behind it: down, out for its shots, down again.
 void HoldStep (Ent g)
 {
@@ -697,6 +752,10 @@ void HoldStep (Ent g)
 	if (qbi::vlen (Flat (g->vr_fa_cv_spot - g->origin)) > 20.0f)
 	{
 		Leave (g, 1.0f, QS ("foeai: pushed out of its cover"));
+		return;
+	}
+	if (OffGrenade (g))
+	{
 		return;
 	}
 	if (g->vr_fa_cv_phase == (float)Phase::out)
@@ -732,13 +791,6 @@ void HoldStep (Ent g)
 	if (G->time >= g->vr_fa_cv_check)
 	{
 		g.set (&qfields::vr_fa_cv_check, G->time + 0.2f);
-		if (GrenadeBy (g))
-		{
-			g.set (&qfields::vr_ag_ff_until, G->time + 0.8f); // (aside at once: VR_AG_Run)
-			g.set (&qfields::lefty, how == How::left ? 1.0f : 0.0f);
-			Leave (g, 3.0f, QS ("foeai: out of its cover, a grenade"));
-			return;
-		}
 		if (g->vr_fa_crouch_n > 0.9f && !Hides (g, g->origin, eye, g->vr_fa_lean_n))
 		{
 			if (g->vr_fa_cv_lit <= 0.0f)
@@ -785,6 +837,12 @@ void HoldStep (Ent g)
 	{
 		return;
 	}
+	if (!Hides (g, g->origin, eye, g->vr_fa_lean_n))
+	{
+		// (what it was behind is gone, or you are round it: it isn't played out of it again, it gives it up as above)
+		g.set (&qfields::vr_fa_cv_lit, g->vr_fa_cv_lit > 0.0f ? g->vr_fa_cv_lit : G->time);
+		return;
+	}
 	g.set (&qfields::vr_fa_cv_phase, (float)Phase::out);
 	g.set (&qfields::vr_fa_cv_until, G->time + kOutFor);
 	g.set (&qfields::vr_fa_cv_shots, qbi::random () < 0.35f ? 2.0f : 1.0f);
@@ -829,6 +887,14 @@ bool VR_FA_CoverStep (Ent self, float d)
 	if (self->vr_fa_act != 0.0f)
 	{
 		return false;
+	}
+	if (self->vr_fa_cv_off > 0.0f)
+	{
+		if (RunOff (self, d))
+		{
+			return true;
+		}
+		self.set (&qfields::vr_fa_cv_off, 0.0f);
 	}
 	if (self->vr_fa_cv_reload > 0.0f && (!qc::VR_FA_Shoots (self) || qc::VR_AG_Spent (self->vr_ag_prop) == 0.0f))
 	{
@@ -879,7 +945,7 @@ bool VR_FA_CoverStep (Ent self, float d)
 		return false;
 	}
 	const bool first = self->vr_fa_cv_next <= 0.0f;
-	self.set (&qfields::vr_fa_cv_next, G->time + (first ? 0.9f * qbi::random () : kThink * (0.7f + 0.6f * qbi::random ())));
+	self.set (&qfields::vr_fa_cv_next, G->time + (first ? 0.3f * qbi::random () : kThink * (0.7f + 0.6f * qbi::random ())));
 	const float far = qbi::vlen (Flat (self->enemy->origin - self->origin));
 	if (first || far < kNearest || far > kFar || !qc::VR_FA_On (qvr::vr_foeai_cover.value) ||
 	    !qc::VR_FA_Shoots (self) || qc::VR_AG_Rushing (self) || !qc::VR_FA_Chance (qvr::vr_foeai_cover_chance.value) ||
@@ -896,6 +962,11 @@ void VR_FA_CoverFrame (Ent g)
 	if (g->enemy->health <= 0.0f)
 	{
 		qc::VR_FA_End (g);
+	}
+	else if (!qc::VR_FA_Shoots (g))
+	{
+		// (shot, or knocked by a piece of its crate, out of its hands: up, and after it)
+		Leave (g, 1.0f, QS ("foeai: out of its cover, its gun gone"));
 	}
 }
 

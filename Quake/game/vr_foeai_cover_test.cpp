@@ -1,7 +1,8 @@
 // vr_foeai_cover_test.cpp -- cover (vr_foeai_cover.cpp): vr_agrunt_test 321, ends on `agtest: test 321 over`.
 //   foecover: a grunt by something low and by something tall, and an enforcer: each goes behind it, hidden from your eyes
 //   while it is down, comes out to fire, goes back. You go round it: it leaves. Its gun empty: loaded behind it. Two and one
-//   pillar: never both behind it. Nothing near, and an ogre with a gun: no cover.
+//   pillar: never both behind it. A live grenade beside it: off, and not back to it; its crate broken, or pushed away: out. You
+//   walking from side to side: seldom in and out. Nothing near, and an ogre with a gun: no cover.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
@@ -35,6 +36,10 @@ enum class What : unsigned char
 	flanked, // ... then you are on its side of it
 	reloads, // behind it, its gun empty
 	two, // of them
+	grenade, // a live one beside it: off, and not back while it is live
+	broken, // its crate, to pieces
+	pushed, // ... or away from in front of it
+	strafed, // you walk from side to side for a while: how often it goes in and out
 	none, // it never goes
 };
 
@@ -44,7 +49,8 @@ struct Case
 	What what;
 	float kind;
 	float wid;
-	float high; // what it may hide behind: so high (0: nothing there)
+	float high; // what it may hide behind: so high (0: nothing there; -1: a large crate)
+	bool evades = false; // vr_foeai_evade on
 };
 
 constexpr Case kCases[] = {
@@ -54,6 +60,11 @@ constexpr Case kCases[] = {
     {"a grunt, you go round it", What::flanked, 0.0f, WID_SHOTGUN, 100.0f},
     {"a grunt, its gun empty", What::reloads, 0.0f, WID_SUPER_SHOTGUN, 100.0f},
     {"two grunts, one pillar", What::two, 0.0f, WID_SHOTGUN, 100.0f},
+    {"a grunt, a grenade beside it", What::grenade, 0.0f, WID_SHOTGUN, 100.0f},
+    {"a grunt that dodges, a grenade beside it", What::grenade, 0.0f, WID_SHOTGUN, 100.0f, true},
+    {"a grunt, its crate broken", What::broken, 0.0f, WID_SHOTGUN, -1.0f},
+    {"a grunt, its crate pushed away", What::pushed, 0.0f, WID_SHOTGUN, -1.0f},
+    {"a grunt, you walking from side to side", What::strafed, 0.0f, WID_SHOTGUN, 100.0f},
     {"a grunt, nothing near", What::none, 0.0f, WID_SHOTGUN, 0.0f},
     {"an ogre with a shotgun", What::none, armed::ogre, WID_SHOTGUN, 100.0f},
 };
@@ -62,6 +73,12 @@ constexpr float kCaseTime = 20.0f; // s a case may take
 constexpr float kNoneTime = 5.0f; // s it is watched for going where it shouldn't
 constexpr float kPillarAt = 260.0f; // units ahead of you
 constexpr float kFoeAt = 350.0f;
+constexpr float kFurther = 100.0f; // ... both, as you walk from side to side
+constexpr float kStrafe = 200.0f; // units a second
+constexpr float kAside = 160.0f; // units to either side
+constexpr float kAbreast = 150.0f; // units from pillar to pillar there
+constexpr float kStrafeTime = 15.0f; // s
+constexpr float kFuse = 2.2f; // s
 
 struct Setting
 {
@@ -76,6 +93,7 @@ constexpr Setting kSettings[] = {
     {"vr_foeai_crouch", "0"},
     {"vr_foeai_evade", "0"},
     {"vr_enemy_shove", "0"},
+    {"vr_geomod", "0"}, // (no crater where the next one stands)
 };
 constexpr int kKept = (int)Q_COUNTOF (kSettings);
 
@@ -128,7 +146,7 @@ Ent Foe (const Case& c, float aside)
 	const Ent g = bi::spawn ();
 	{
 		const game::SelfScope scope (g);
-		bi::setorigin (g, G->vr_fct_home + Ahead () * kFoeAt + Across () * aside);
+		bi::setorigin (g, G->vr_fct_home + Ahead () * (kFoeAt + (c.what == What::strafed ? kFurther : 0.0f)) + Across () * aside);
 		g.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (-Ahead ()), 0.0f));
 		g.set (&qfields::weapon, c.wid);
 		qc::VR_AM_Spawn (c.kind);
@@ -143,14 +161,30 @@ void Begin (const Case& c)
 	const Ent p = G->vr_agt_player;
 	qc::VR_AGT_ClearWeapons ();
 	qc::VR_AGPT_EmptyHand (p);
-	G->vr_fct_panel = G->vr_fct_mate = G->world;
-	if (c.high > 0.0f)
+	G->vr_fct_panel = G->vr_fct_mate = G->vr_fct_nade = G->world;
+	Cvar_Set ("vr_foeai_evade", c.evades ? "1" : "0");
+	const float pillar = kPillarAt + (c.what == What::strafed ? kFurther : 0.0f);
+	if (c.high < 0.0f)
+	{
+		const Ent crate = bi::spawn ();
+		const game::SelfScope scope (crate);
+		crate.set (&qfields::spawnflags, 1.0f);
+		crate.set (&qfields::contents, QS ("none"));
+		bi::setorigin (crate, G->vr_fct_home + Ahead () * pillar);
+		qc::vr_crate ();
+		G->vr_fct_panel = crate;
+	}
+	// (as you walk from side to side: three abreast, so that there is always one to go to)
+	const int panels = c.high <= 0.0f ? 0 : c.what == What::strafed ? 3 : 1;
+	for (int i = 0; i < panels; i++)
 	{
 		const Ent panel = bi::spawn ();
+		const float aside = i == 0 ? 0.0f : i == 1 ? kAbreast : -kAbreast;
 		const float floor = G->vr_fct_home.z + p->mins.z;
 		panel.set (&qfields::solid, qk::SOLID_BBOX);
 		bi::setsize (panel, glm::vec3 (-22.0f, -22.0f, 0.0f), glm::vec3 (22.0f, 22.0f, c.high));
-		bi::setorigin (panel, glm::vec3 (G->vr_fct_home.x, G->vr_fct_home.y, floor) + Ahead () * kPillarAt);
+		bi::setorigin (panel, glm::vec3 (G->vr_fct_home.x, G->vr_fct_home.y, floor) + Ahead () * pillar + Across () * aside);
+		panel.set (&qfields::owner, G->vr_fct_panel);
 		G->vr_fct_panel = panel;
 	}
 	G->vr_agt_grunt = Foe (c, 40.0f);
@@ -161,6 +195,28 @@ void Begin (const Case& c)
 	G->vr_fct_t0 = G->time;
 	G->vr_fct_in = G->vr_fct_shots = G->vr_fct_back = G->vr_fct_seen = G->vr_fct_downs = 0.0f;
 	G->vr_fct_both = G->vr_fct_round = G->vr_fct_dry = 0.0f;
+	G->vr_fct_enters = G->vr_fct_leaves = G->vr_fct_was = G->vr_fct_off = 0.0f;
+}
+
+// A live grenade on the floor beside `g`, yours.
+void Grenade (Ent g)
+{
+	QCPP_VM ();
+	const Ent t = bi::spawn ();
+	t.set (&qfields::owner, G->vr_agt_player);
+	t.set (&qfields::classname, QS ("grenade"));
+	t.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
+	t.set (&qfields::solid, qk::SOLID_BBOX);
+	t.set (&qfields::touch, game::Fn (fnum::GrenadeTouch));
+	t.set (&qfields::think, game::Fn (fnum::GrenadeExplode));
+	t.set (&qfields::nextthink, G->time + kFuse);
+	bi::setmodel (t, QS ("progs/grenade.mdl"));
+	bi::setsize (t, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+	G->vr_fct_at = g->origin + Ahead () * 40.0f - glm::vec3 (0.0f, 0.0f, 16.0f);
+	bi::setorigin (t, G->vr_fct_at);
+	qc::VR_Grenade_Make (t, game::Fn (fnum::GrenadeExplode), kFuse, 1.0f);
+	G->vr_fct_nade = t;
+	g.set (&qfields::health, 400.0f);
 }
 
 bool IsHiding (Ent g)
@@ -221,14 +277,34 @@ void VR_AGFoeCover_Frame ()
 	const Ent mate = G->vr_fct_mate;
 	const float after = G->time - G->vr_fct_t0;
 	p.set (&qfields::health, 100.0f);
-	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+	glm::vec3 goes (0.0f, 0.0f, 0.0f);
 	const bool alive = !g.ed ()->free && g->health > 0.0f;
 	const bool hides = alive && IsHiding (g);
-	bool over = !alive || after > (c.what == What::none ? kNoneTime : kCaseTime);
+	bool over = !alive || after > (c.what == What::none      ? kNoneTime
+	                               : c.what == What::strafed ? kStrafeTime
+	                                                         : kCaseTime);
 	bool ok = false;
 	if (G->vr_fct_round == 0.0f)
 	{
-		bi::setorigin (p, glm::vec3 (G->vr_fct_home.x, G->vr_fct_home.y, p->origin.z));
+		glm::vec3 at (G->vr_fct_home.x, G->vr_fct_home.y, p->origin.z);
+		if (c.what == What::strafed)
+		{
+			// (from its one side to its other and back)
+			const float turn = 4.0f * kAside / kStrafe;
+			const float q = after / turn - qbi::floor (after / turn);
+			const float s = q < 0.25f ? q * 4.0f : q < 0.75f ? 2.0f - q * 4.0f : q * 4.0f - 4.0f;
+			at = at + Across () * (s * kAside);
+			goes = Across () * (q < 0.25f || q >= 0.75f ? kStrafe : -kStrafe);
+		}
+		bi::setorigin (p, at);
+	}
+	p.set (&qfields::velocity, goes);
+	const bool busy = alive && (hides || g->vr_fa_act == (float)foeai::toCover);
+	if (busy != (G->vr_fct_was != 0.0f))
+	{
+		G->vr_fct_enters += busy ? 1.0f : 0.0f;
+		G->vr_fct_leaves += busy ? 0.0f : 1.0f;
+		G->vr_fct_was = busy ? 1.0f : 0.0f;
 	}
 	if (hides)
 	{
@@ -266,6 +342,59 @@ void VR_AGFoeCover_Frame ()
 			ok = G->vr_fct_round != 0.0f && !hides && G->time - G->vr_fct_round < 2.5f;
 			over = over || (G->vr_fct_round != 0.0f && !hides);
 			break;
+		case What::broken:
+		case What::pushed:
+			if (G->vr_fct_round == 0.0f && hides && g->vr_fa_crouch_n > 0.95f)
+			{
+				G->vr_fct_round = G->time;
+				const Ent crate = G->vr_fct_panel;
+				G->vr_fct_at = crate->origin;
+				if (c.what == What::broken)
+				{
+					qc::T_Damage (crate, p, p, crate->health + 1.0f);
+					G->vr_fct_panel = G->world; // (it takes itself away)
+				}
+			}
+			else if (G->vr_fct_round != 0.0f && c.what == What::pushed && G->time - G->vr_fct_round < 0.6f)
+			{
+				G->vr_fct_panel.set (&qfields::velocity, Across () * 220.0f);
+			}
+			ok = G->vr_fct_round != 0.0f && !hides && G->time - G->vr_fct_round < 2.5f;
+			over = over || (G->vr_fct_round != 0.0f && !hides);
+			break;
+		case What::grenade:
+			if (G->vr_fct_round == 0.0f)
+			{
+				if (hides && g->vr_fa_crouch_n > 0.95f)
+				{
+					G->vr_fct_round = G->time;
+					Grenade (g);
+				}
+				break;
+			}
+			{
+				// (.vr_fct_dry: when it left; .vr_fct_both: it came back to it)
+				const float live = G->time - G->vr_fct_round;
+				if (!hides && G->vr_fct_dry == 0.0f)
+				{
+					G->vr_fct_dry = live;
+				}
+				if (live < kFuse - 0.05f)
+				{
+					const glm::vec3 off = g->vr_fa_cv_spot - G->vr_fct_at;
+					G->vr_fct_both += G->vr_fct_dry != 0.0f && busy && off.x * off.x + off.y * off.y < 160.0f * 160.0f
+					                      ? 1.0f
+					                      : 0.0f;
+					G->vr_fct_off = qbi::vlen (g->origin - G->vr_fct_at);
+				}
+				ok = G->vr_fct_dry != 0.0f && G->vr_fct_dry < 1.2f && G->vr_fct_both == 0.0f && G->vr_fct_off > 100.0f;
+				over = over || live > kFuse + 0.2f;
+			}
+			break;
+		case What::strafed:
+			// (none at all: you were out of its line each time it looked; only hopping in and out is wrong)
+			ok = G->vr_fct_enters <= 3.0f;
+			break;
 		case What::reloads:
 			// (empty from its first shot on)
 			if (alive && g->vr_ag_prop && g->vr_ag_prop->weaponinst)
@@ -297,6 +426,37 @@ void VR_AGFoeCover_Frame ()
 	                  after,
 	                  G->vr_fct_both != 0.0f ? QS (", BOTH in it") : QS ("")),
 	     ok);
+	if (c.what == What::strafed)
+	{
+		bi::dprint (
+		    bi::sprintf (QS ("foecover: you walking from side to side for %.0f s: to cover %.0f times, out of it %.0f\n"),
+		                 after,
+		                 G->vr_fct_enters,
+		                 G->vr_fct_leaves));
+	}
+	else if (c.what == What::grenade)
+	{
+		bi::dprint (
+		    bi::sprintf (QS ("foecover: the grenade: left after %.2f s, %.0f units off it as it blew, %.0f frames back at it, health %.0f\n"),
+		                 G->vr_fct_dry,
+		                 G->vr_fct_off,
+		                 G->vr_fct_both,
+		                 alive ? g->health : 0.0f));
+	}
+	else if (c.what == What::broken && alive)
+	{
+		bi::dprint (bi::sprintf (QS ("foecover: the crate broken: left after %.2f s, knocked down %.0f, act %.0f, at %v\n"),
+		                         G->time - G->vr_fct_round,
+		                         g->vr_knockdown,
+		                         g->vr_fa_act,
+		                         g->origin));
+	}
+	else if (c.what == What::pushed)
+	{
+		bi::dprint (bi::sprintf (QS ("foecover: the crate pushed %.0f units, left after %.2f s\n"),
+		                         qbi::vlen (G->vr_fct_panel->origin - G->vr_fct_at),
+		                         G->time - G->vr_fct_round));
+	}
 	if (!g.ed ()->free)
 	{
 		qc::VR_AGT_Remove (g);
@@ -305,9 +465,11 @@ void VR_AGFoeCover_Frame ()
 	{
 		qc::VR_AGT_Remove (mate);
 	}
-	if (G->vr_fct_panel)
+	while (G->vr_fct_panel)
 	{
-		bi::remove (G->vr_fct_panel);
+		const Ent panel = G->vr_fct_panel;
+		G->vr_fct_panel = panel->owner;
+		bi::remove (panel);
 	}
 	G->vr_agt_grunt = G->vr_fct_panel = G->vr_fct_mate = G->world;
 	bi::setorigin (p, G->vr_fct_home);
