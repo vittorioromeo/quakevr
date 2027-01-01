@@ -2304,11 +2304,11 @@ void mantleGrunt(edict_t* ent)
     }
 }
 
-// The body stands on something (the box 2 units down meets a floor, a step, a brush model's top).
+// The body stands on something (the box 2 units down meets a floor, a step, a brush model's top, a crate).
 [[nodiscard]] bool feetSupported(edict_t* ent)
 {
-    vec3_t        end{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2] - 2.f};
-    const trace_t tr = SV_Move(ent->v.origin, ent->v.mins, ent->v.maxs, end, MOVE_NOMONSTERS, ent);
+    const glm::vec3 at = vec(ent->v.origin);
+    const trace_t   tr = tracePlayer(ent, at, at - glm::vec3{0.f, 0.f, 2.f});
     return !tr.startsolid && tr.fraction < 1.f && tr.plane.normal[2] >= 0.7f;
 }
 
