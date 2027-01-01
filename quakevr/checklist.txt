@@ -48,6 +48,8 @@ VR: Tread on the raised floor button with your right boot: it goes down under th
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
 VR: Pick up the scarab key in front of you and turn it in your hand: it sits in your grip like the other keys do. {tags:vr,dwell} {test:dwell_scarab_key}
 VR: Run the drill, bring it close to one ear, sweep it past your face to the other ear and let go of the trigger: its sound crosses smoothly and ends without a click. {tags:vr,weapons,audio} {test:drill_range}
+VR: Stab a grunt's gib or head so it stays on your sword, then grip it with your other hand: that hand buzzes lightly. {tags:vr,weapons,physics} {test:vr_skewer_snap}
+VR: Grip the large crate's top edge with both hands: you hear your hands slap wood, not stone. {tags:vr,physics,audio} {test:climb_prop_mantle}
 
 [4. Bots and the wrist display]
 
