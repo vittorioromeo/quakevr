@@ -5,11 +5,14 @@
 //   2. A gib stuck on a wall, stabbed off it, stays on the blade past the time it would have fallen from the wall; one
 //      stabbed in its flight doesn't stick to a wall from the blade.
 //   3. A crate's board carried for longer than boards last lies about for its full time once let go of, then fades.
+//   4. Flat-screen: a health box that an Arcane Dimensions map keeps hidden doesn't heal who walks over it, after a load
+//      neither; its trigger shows it and then it does, and a box of shells the same.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
 #include "decls/vr.h"
+#include "decls/base.h"
 #include "decls/honey.h"
 #include "decls/items.h"
 #include "decls/vr_carry.h"
@@ -44,7 +47,7 @@ struct PhysbugsState
 	float n = 0.0f;
 	float most = 0.0f, stuckTill = 0.0f;
 	Ent gib {}, box {}, shells {}, victim {};
-	glm::vec3 spot {}, way {};
+	glm::vec3 spot {}, way {}, home {};
 };
 PhysbugsState pb;
 
@@ -435,6 +438,114 @@ void stepBoard (Ent p)
 			return;
 	}
 }
+
+// one of the map's items that waits hidden for its trigger, as AD's spawnflags say it
+Ent spawnHidden (const char* classname, void (*spawn) (Ent), glm::vec3 at)
+{
+	const Ent e = bi::spawn ();
+	bi::setorigin (e, at);
+	e.set (&qfields::classname, Str::engine (classname));
+	e.set (&qfields::targetname, Str::engine ("pbi_boxes"));
+	e.set (&qfields::spawnflags, 64.0f);
+	const SelfScope scope (e);
+	spawn (e);
+	return e;
+}
+
+void startHidden (Ent p)
+{
+	QG_VIEW& g = game::glob<QG_VIEW> ();
+	Cvar_SetROM ("vr_ruleset", "2"); // (Arcane Dimensions', as on its maps)
+	bi::makevectors (glm::vec3 (0.0f, p->v_viewangle.y, 0.0f));
+	const glm::vec3 ahead = p->origin + g.v_forward * 80.0f;
+	pb.home = p->origin;
+	pb.box = spawnHidden ("item_health", qc::item_health, ahead - g.v_right * 32.0f);
+	pb.shells = spawnHidden ("item_shells", qc::item_shells, ahead + g.v_right * 32.0f);
+	p.set (&qfields::health, 50.0f);
+	p.set (&qfields::ammo_shells, 0.0f);
+}
+
+// The player walks over the one box, then over the other, and back; true once that is done.
+bool walkOverBoth (Ent p)
+{
+	if (since () < 0.3f)
+		return false;
+	const Ent to = pb.n == 0.0f ? pb.box : pb.shells;
+	bi::setorigin (p, pb.n == 2.0f ? pb.home : glm::vec3 (to->origin.x, to->origin.y, pb.home.z));
+	pb.at = game::glob<QG_VIEW> ().time;
+	pb.n = pb.n == 2.0f ? 0.0f : pb.n + 1.0f;
+	return pb.n == 0.0f;
+}
+
+bool unseen ()
+{
+	return pb.box->model == Str {} && pb.shells->model == Str {};
+}
+
+void stepHidden (Ent p)
+{
+	switch (pb.step)
+	{
+		case 0: // (past the force grab's set-up of the boxes, 0.75 s after they spawn)
+			if (since () < 1.5f)
+				return;
+			check (unseen (), "a health box and a box of shells wait for their trigger, unseen");
+			next ();
+			return;
+		case 1:
+		case 5:
+			if (!walkOverBoth (p))
+				return;
+			checkf (p->health == 50.0f && p->ammo_shells == 0.0f,
+			        pb.step == 1 ? QS ("walked over, they give nothing (health %g, was 50; shells %g)")
+			                     : QS ("walked over after the load, they give nothing (health %g, was 50; shells %g)"),
+			        p->health,
+			        p->ammo_shells);
+			p.set (&qfields::health, 50.0f);
+			next ();
+			return;
+		case 2:
+			bi::localcmd (QS ("save pbi_hidden\n"));
+			next ();
+			return;
+		case 3:
+			if (since () < 0.5f)
+				return;
+			bi::localcmd (QS ("load pbi_hidden\n"));
+			next ();
+			return;
+		case 4: // (the time goes back to the save's)
+			if (since () < 1.0f)
+				return;
+			check (unseen (), "after a load they still wait unseen");
+			next ();
+			return;
+		case 6: // (their trigger)
+		{
+			const Ent trigger = bi::spawn ();
+			trigger.set (&qfields::target, Str::engine ("pbi_boxes"));
+			const SelfScope scope (trigger);
+			qc::SUB_UseTargets ();
+			next ();
+			return;
+		}
+		case 7:
+			if (since () < 1.0f)
+				return;
+			check (pb.box->model != Str {} && pb.shells->model != Str {}, "their trigger shows them");
+			next ();
+			return;
+		case 8:
+			if (!walkOverBoth (p))
+				return;
+			checkf (p->health > 50.0f && p->ammo_shells > 0.0f,
+			        QS ("walked over now, they are taken (health %g, was 50; shells %g)"),
+			        p->health,
+			        p->ammo_shells);
+			finish ();
+			return;
+	}
+}
 } // namespace
 
 namespace qc
@@ -466,6 +577,10 @@ void VR_PhysbugsItemsTest_Frame ()
 			case 3:
 				startBoard (p);
 				pb.run = stepBoard;
+				return;
+			case 4:
+				startHidden (p);
+				pb.run = stepHidden;
 				return;
 		}
 		check (false, "no such number");
