@@ -5208,15 +5208,16 @@ struct qglobals
 	float vr_at_case; // 45322
 	float vr_at_step; // 45323
 	float vr_at_until; // 45324
-	float vr_at_keep[35]; // 45325
+	int _45325[35];
 	float vr_at_skill0; // 45360
 	float vr_at_dir0; // 45361
 	float vr_at_kills0; // 45362
 	float vr_at_score0; // 45363
 	float vr_at_a[40]; // 45364
 	float vr_at_b[40]; // 45404
-	int VR_AT_CVARS_[36][2]; // 45444
-	int _45516[50];
+	int VR_AT_CVARS_[37][2]; // 45444
+	float vr_at_keep[37]; // 45518
+	int _45555[11];
 	float vr_at6_lo0; // 45566
 	float vr_at6_lo1; // 45567
 	float vr_at6_delay; // 45568
