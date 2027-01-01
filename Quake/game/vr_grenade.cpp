@@ -6,6 +6,7 @@
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_carry.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr_melee.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
@@ -1010,6 +1011,10 @@ void VR_Grenade_Think ()
 			game::self ().set (&qfields::vr_gren_free, 1.0f);
 		}
 		qc::VR_Grenade_Cue (held);
+	}
+	if (!held)
+	{
+		qc::VR_FA_GrenadeLive (game::self ()); // (armed humanoids by it: vr_foeai_evade.cpp)
 	}
 	float moved = qbi::vlen (E (G->self)->origin - E (G->self)->vr_gren_lastorg);
 	if ((!held) && (!wasHeld) && (G->frametime > 0.0f) && ((G->time - E (G->self)->vr_deflect_time) > 0.0500000007f) &&

@@ -1,0 +1,22 @@
+# foe_evade: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' dodges (docs/vr-port/FOE_TACTICS.md), as often as they go.
+title Armed humanoids roll and lunge away from your grenades and rockets
+map vrtesthall
+god
+give "Grenade Launcher" main
+give "Rocket Launcher" off
+cvar vr_foeai 1
+cvar vr_foeai_evade_chance 2
+cvar vr_foeai_evade_rest 1
+cvar vr_foeai_crouch 0
+cvar vr_foeai_cover 0
+cvar vr_foeai_cover_reload 0
+cvar vr_foeai_lunge 0
+cvar vr_foeai_weave 0
+cvar vr_foeai_runby 0
+cvar vr_foeai_leap 0
+cvar vr_foeai_charge 0
+spawn "Armed Grunt: Shotgun" 420 -140 0 180
+spawn "Armed Grunt: Nailgun" 560 240 0 180
+spawn "Armed Grunt: Shotgun" 420 140 0 180
+spawnarmed monster_vr_knight 13 0 560 0 0 180
+hint Fire grenades at their feet and rockets at them. Each that notices rolls away from the grenade or out of the rocket's way, onto its feet again with its gun on you; a near miss is a quick lunge aside. Two at once, or one from up close, still get them.

@@ -1,0 +1,15 @@
+# foe_evade_ogres: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Four armed ogres throwing grenades, as in a real fight (docs/vr-port/FOE_TACTICS.md).
+title Armed ogres with grenade launchers stand their ground, and step off a grenade of yours that would hurt them
+map vrtesthall
+god
+give "Grenade Launcher" main
+cvar vr_foeai 1
+cvar vr_foeai_crouch 0
+cvar vr_foeai_cover 0
+cvar vr_foeai_cover_reload 0
+cvar vr_foeai_charge 0
+spawnarmed monster_vr_ogre 8 0 460 -210 0 180
+spawnarmed monster_vr_ogre 8 0 500 -70 0 180
+spawnarmed monster_vr_ogre 8 0 500 70 0 180
+spawnarmed monster_vr_ogre 8 0 460 210 0 180
+hint Fight them with the grenade launcher. Now and then one takes a heavy step off a grenade of yours that would hurt it, never off its friends', and then stands its ground for a while: no dancing.

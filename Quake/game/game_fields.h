@@ -3469,5 +3469,11 @@ struct qfields
 	float vr_fa_glide_till; // 4509: its glide's end
 	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
 	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
+	// foeevade (vr_foeai_evade.cpp)
+	game::Ent vr_fa_ev_from; // 4512: the grenade or rocket it has noticed
+	float vr_fa_ev_at; // 4513: ... when it acts on it; 0 none
+	float vr_fa_ev_next; // 4514: ... it notices no other before
+	float vr_fa_ev_tell; // 4515: a grenade: when it next tells those about it
+	float vr_fa_ev_luck; // 4516: a grenade or a rocket: its part of each one's luck to notice it (0: it has told nobody)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

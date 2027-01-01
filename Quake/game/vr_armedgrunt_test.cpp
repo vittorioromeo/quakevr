@@ -95,7 +95,7 @@ float blastCarveKeptForTests = -1.0f;
 
 static bool VR_AG_WantsWholeFloor (float t)
 {
-	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f || t == 299.0f;
+	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f || t == 299.0f || t == 320.0f;
 }
 
 void VR_AG_BlastCarveTestsBegin (float t)
@@ -3118,6 +3118,12 @@ void VR_AGTest_Frame ()
 	if (t == 299.0f)
 	{
 		qc::VR_AGPress_Frame ();
+		return;
+	}
+	// (evade: off grenades and rockets: vr_foeai_evade_test.cpp)
+	if (t == 320.0f)
+	{
+		qc::VR_AGEvade_Frame ();
 		return;
 	}
 	// else if(t == 304) { VR_AGGive_Frame(); } // (giveup: you make distance again from one that charges you: vr_agbrain_test.cpp)

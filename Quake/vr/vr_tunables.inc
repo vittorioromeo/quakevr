@@ -1400,6 +1400,24 @@ QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f
 QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
 QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
 
+// Combat > Foe Tactics - Evade
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Evade")
+QVR_TUNABLE(vr_foeai_evade_chance, "0.7", SLIDER, "Notices It: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "The chance that an armed humanoid looking its way notices a grenade or a rocket (more on harder skills, times Foe Tactics) (vr_foeai_evade_chance).")
+QVR_TUNABLE(vr_foeai_evade_heard, "0.3", SLIDER, "Only Hears It: Times", 0.0f, 1.0f, 0.05f, "%.2fx", 0.0f, 2.0f, "That chance for a grenade close behind it, which it only hears (vr_foeai_evade_heard).")
+QVR_TUNABLE(vr_foeai_evade_react, "0.35", SLIDER, "Grenade: Reaction Time", 0.0f, 1.5f, 0.05f, "%.2f s", 0.0f, 5.0f, "How long it takes to act on a grenade it has noticed: half as much again on Easy, two thirds on Nightmare (vr_foeai_evade_react).")
+QVR_TUNABLE(vr_foeai_evade_react_rocket, "0.2", SLIDER, "Rocket: Reaction Time", 0.0f, 1.5f, 0.05f, "%.2f s", 0.0f, 5.0f, "The same for a rocket, which flies 1000 units a second: one fired nearer than some 350 units can't be dodged (vr_foeai_evade_react_rocket).")
+QVR_TUNABLE(vr_foeai_evade_roll, "170", SLIDER, "Roll: How Far", 60.0f, 300.0f, 10.0f, "%.0f", 20.0f, 600.0f, "How far a dodging roll takes it. A blast reaches 160 units (vr_foeai_evade_roll).")
+QVR_TUNABLE(vr_foeai_evade_side, "95", SLIDER, "Side Lunge: How Far", 30.0f, 200.0f, 5.0f, "%.0f", 10.0f, 400.0f, "How far a quick lunge aside takes it: a rocket about to pass it close, or no room for a roll (vr_foeai_evade_side).")
+QVR_TUNABLE(vr_foeai_evade_side_time, "0.42", SLIDER, "Side Lunge: Time", 0.2f, 1.0f, 0.02f, "%.2f s", 0.1f, 3.0f, "How long that lunge takes. An ogre's step takes 1.6 times as long (vr_foeai_evade_side_time).")
+QVR_TUNABLE(vr_foeai_evade_near, "90", SLIDER, "Rocket: Passes Within", 40.0f, 200.0f, 10.0f, "%.0f", 0.0f, 400.0f, "A rocket that will pass this near to it is one to get away from (vr_foeai_evade_near).")
+QVR_TUNABLE(vr_foeai_evade_run_fuse, "1.5", SLIDER, "Grenade: Runs With More Than", 0.5f, 5.0f, 0.1f, "%.1f s", 0.0f, 30.0f, "With more than this left on a grenade's fuse it runs from it; with less it rolls (vr_foeai_evade_run_fuse).")
+QVR_TUNABLE(vr_foeai_evade_run, "1.3", SLIDER, "Grenade: Run Speed", 0.5f, 3.0f, 0.05f, "%.2fx", 0.1f, 6.0f, "How fast it runs from one, times its run (vr_foeai_evade_run).")
+QVR_TUNABLE(vr_foeai_evade_rest, "3", SLIDER, "Not Again For", 0.0f, 15.0f, 0.5f, "%.1f s", 0.0f, 60.0f, "How long after a dodge it can't dodge again: a second grenade gets it (vr_foeai_evade_rest).")
+QVR_TUNABLE(vr_foeai_evade_ogre_chance, "0.5", SLIDER, "Ogres: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "The chance that an armed ogre steps off a grenade of yours that would hurt it (vr_foeai_evade_ogre_chance).")
+QVR_TUNABLE(vr_foeai_evade_ogre_hurt, "0.3", SLIDER, "Ogres: Hurt By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "It only bothers when the blast would take this share of the health it has left (vr_foeai_evade_ogre_hurt).")
+QVR_TUNABLE(vr_foeai_evade_ogre_side, "110", SLIDER, "Ogres: Step", 30.0f, 200.0f, 5.0f, "%.0f", 10.0f, 400.0f, "How far its step takes it (vr_foeai_evade_ogre_side).")
+QVR_TUNABLE(vr_foeai_evade_ogre_rest, "8", SLIDER, "Ogres: Not Again For", 0.0f, 30.0f, 1.0f, "%.0f s", 0.0f, 120.0f, "How long after that step it stands its ground (vr_foeai_evade_ogre_rest).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)
