@@ -165,16 +165,18 @@ static glm::vec3 VR_CST_PastHand (Ent g_, float j)
 	return hand + (qbi::normalize (along) * 3.0f);
 }
 
-// Whether joint `j`'s hand is between the double door's two slabs.
-static bool VR_CST_HandInDoors (Ent g_, float j)
+// Whether the piece of body `g_` that case `test` is about (joint `j`'s hand, or the head) is between or under its doors.
+static bool VR_CST_PieceInDoors (float test, Ent g_, float j)
 {
-	const Ent a = qc::VR_CST_Mover (QS ("crush_pair_a"));
-	const Ent b = qc::VR_CST_Mover (QS ("crush_pair_b"));
+	const bool pair = test == 6.0f;
+	const Ent a = qc::VR_CST_Mover (pair ? QS ("crush_pair_a") : QS ("crush_small"));
+	const Ent b = qc::VR_CST_Mover (pair ? QS ("crush_pair_b") : QS ("crush_small"));
 	const glm::vec3 lo = glm::min (E (a)->absmin, E (b)->absmin), hi = glm::max (E (a)->absmax, E (b)->absmax);
-	const glm::vec3 hand = bi::ragdollpoint (g_, j + 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
+	const float bone = test == 2.0f ? bi::ragdolllimbs (g_, 3.0f) : j + 1.0f;
+	const glm::vec3 piece = bi::ragdollpoint (g_, bone, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 	qc::VR_Test_Print (
-	    Str (QI (bi::sprintf (QS ("crushtest: the hand at %v, the doors %v to %v\n"), hand, lo, hi).bits ())));
-	return hand.x > lo.x && hand.x < hi.x && hand.y > lo.y && hand.y < hi.y && hand.z < hi.z;
+	    Str (QI (bi::sprintf (QS ("crushtest: the piece at %v, the doors %v to %v\n"), piece, lo, hi).bits ())));
+	return piece.x > lo.x && piece.x < hi.x && piece.y > lo.y && piece.y < hi.y && piece.z < hi.z;
 }
 
 // vr_crush_test.qc:130
@@ -420,9 +422,10 @@ void VR_CST_Judge ()
 	                 E (g_)->origin.z,
 	                 G->vr_cst_z0)
 	        .bits ())));
-	if (G->vr_cst_case == 6.0f && calls == 0.0f && cut == 0.0f && !gibbed && !VR_CST_HandInDoors (Ent (g_), G->vr_cst_joint))
+	const bool piece = G->vr_cst_case == 1.0f || G->vr_cst_case == 2.0f || G->vr_cst_case == 6.0f;
+	if (piece && calls == 0.0f && cut == 0.0f && !gibbed && !VR_CST_PieceInDoors (G->vr_cst_case, Ent (g_), G->vr_cst_joint))
 	{
-		// (squeezed out as they shut, not caught: nothing to judge; one still between them uncut fails below)
+		// (squeezed out as they shut, not caught: nothing to judge; one still in them uncut fails below)
 		qc::VR_CST_Again ();
 		return;
 	}

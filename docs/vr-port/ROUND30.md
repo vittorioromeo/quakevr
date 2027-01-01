@@ -759,5 +759,5 @@ Section 2 of `BOX3D_REVIEW_2026-12-31.md`: every bug below was seen failing in a
 - **In a release**, Clean Slate, the Ragdoll Tool's respawn and the Death Studio's Play clear living monsters; the studio's Limb Cut, which needs the
   tests, isn't shown there. The Ragdoll Tool no longer lists "Two-Hand Throw (Judo)", which did nothing.
 - **Tests**: `monster_frames_check.py` holds every `orig_mon_*.cpp` table against an owned id1's models and progs; `physbugs_tools_test.sh`; the verdict
-  check sees each `vr_box3d_*` test; `vr_crush_test` uses limp grunts and passes each time; the directional parry (`vr_agrunt_test 78`) reads the
+  check sees each `vr_box3d_*` test; `vr_crush_test` uses limp grunts, and a piece squeezed out of the doors is another try; the directional parry (`vr_agrunt_test 78`) reads the
   knight's chop at 0.65 s, the same two pictures as before.
