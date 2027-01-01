@@ -3025,7 +3025,7 @@ void M_Menu_Gamepad_f (void)
 		item (GPAD_OPT_DEADZONE_MOVE,	"Move Deadzone")				\
 		item (GPAD_OPT_DEADZONE_TRIG,	"Trigger Thresh")				\
 		item (SPACER,					"")								\
-		item (GPAD_OPT_RUMBLE,			"Audio Rumble")					\
+		item (GPAD_OPT_RUMBLE,			"Audio Rumble") /* QVR: was "Vibration" */ \
 		item (SPACER,					"")								\
 		item (GPAD_OPT_GYROENABLE,		"Gyro")							\
 		item (GPAD_OPT_FLICKSTICK,		"Flick Stick")					\
