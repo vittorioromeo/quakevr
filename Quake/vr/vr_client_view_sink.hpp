@@ -241,11 +241,12 @@ struct Hooks
         float            radius,
         unsigned         mask,
         int              hand,
-        int              torch)                                                                     = nullptr;
-    bool (*ragdollDrawnTugStretch)(int num, int hand, float& factor, float& gap, float& gapWithout) = nullptr;
-    float (*bloodstreamBladeWoundAge)(int blade)                                                    = nullptr;
-    float (*gadgetPanelBoardRead)(const char* text, float x, float y, float w, float h, int what)   = nullptr;
-    int (*shockSurfaceDrawCount)()                                                                  = nullptr;
+        int              torch)                                                                              = nullptr;
+    bool (*ragdollDrawnTugStretch)(int num, int hand, float& factor, float& gap, float& gapWithout)          = nullptr;
+    float (*bloodstreamBladeWoundAge)(int blade)                                                             = nullptr;
+    float (*gadgetPanelBoardRead)(const char* text, float x, float y, float w, float h, int what)            = nullptr;
+    int (*shockSurfaceDrawCount)()                                                                           = nullptr;
+    unsigned char* (*skinedgeFill)(const char* texture, unsigned char* data, int width, int height, int bpp) = nullptr;
 };
 
 void attach(const Hooks& hooks);

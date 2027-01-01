@@ -17,5 +17,9 @@ namespace qvr::skinedge
 
 void init();   // vr_skin_edge_fill's callback (the filled skins uploaded again), the command
 void list_f(); // vr_skin_edges: the models with edge texels, how many, the uploads filled
+#ifndef QVR_NO_TESTS
+// VR_SkinEdgeFill for a listen host's tests (server side: through clientview::Hooks; no client: `data`).
+[[nodiscard]] unsigned char* filled(const char* texture, unsigned char* data, int width, int height, int bpp);
+#endif
 
 } // namespace qvr::skinedge

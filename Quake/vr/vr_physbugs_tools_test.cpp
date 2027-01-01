@@ -21,7 +21,6 @@
     #include "strl_fn.h"
     #include "vr_alloccount.h"
     #include "vr_api_proto.h"
-    #include "vr_api_render.h"
     #include "vr_bytes.hpp"
     #include "vr_derived_models.hpp"
     #include "vr_limbmodel.hpp"
@@ -29,6 +28,7 @@
     #include "vr_ragtest.hpp"
     #include "vr_ragtool.hpp"
     #include "vr_ragtool_script.hpp"
+    #include "vr_skinedge.hpp"
     #include "vr_testkit.hpp"
     #include "Zancle/Base/IntTypes.hpp"
     #include "Zancle/Base/SizeT.hpp"
@@ -134,8 +134,8 @@ struct LimbFile
     }
     const int        mark = Hunk_LowMark();
     za::Vector<byte> skin(limb.skin);
-    const byte*      up = VR_SkinEdgeFill(hdr->gltextures[0][0]->name, skin.data(), limb.skinWidth, limb.skinHeight, 1);
-    int              filled = 0;
+    const byte* up     = skinedge::filled(hdr->gltextures[0][0]->name, skin.data(), limb.skinWidth, limb.skinHeight, 1);
+    int         filled = 0;
     for (int y = 0; y < limb.skinHeight; y++)
     {
         for (int x = 0; x < limb.skinWidth; x++)
