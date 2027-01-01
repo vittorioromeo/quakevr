@@ -1,8 +1,9 @@
 #!/bin/bash
 # sound_defects_test.sh <agent> [game...] -- the sound's defects of the 2026-12-31 review, each a check that failed before
 # its fix (docs/vr-port/AUDIO_REVIEW_2026-12-31.md). Six games side by side, on SDL's dummy sound device (nothing heard):
-#   mix      e1m1 in the mock headset, in real time: one mix a frame, in play and with a menu open, and nothing waiting for
-#            it while the view is drawn; nothing left in the ring after a long frame (vr_snd_stall_test);
+#   mix      e1m1 in the mock headset, in real time: one mix a frame, in play, with a drill running and with a menu open, and
+#            nothing waiting for it while the view is drawn; the drill's loops play, and end as another gun takes its
+#            place, and as the game is left just after a picture (screenshot draws one); nothing left in the ring after a long frame (vr_snd_stall_test);
 #   level    each sound starts at its category's gain (vr_soundmix_test);
 #   offline  a loop replaced by silence ends without a step; the near field from a sound's first block, and when the sound
 #            changes sides (vr_snd_test clicks, nearfield);
@@ -33,8 +34,15 @@ ended() { check $(grep -aq "^sound_defects: done" "$OUT/$1.log" && ! grep -av "^
 LOG='_Error|ENGINE CRASH|exit=|^sound_defects|FAIL'
 
 run_mix() {
-    game mix 1 "map e1m1;wait150;notarget;god;snd_mixstats reset;wait400;echo sound_defects: play;snd_mixstats reset;menu_vr;wait400;echo sound_defects: menu;snd_mixstats;togglemenu;wait20;vr_snd_stall_test" \
-        -RealTime -ExtraArgs "-nomapindex -noaddons" -Filter "$LOG|^snd_mixstats|^  joined|vr_snd_stall_test"
+    # (drill_test.sh's way to hold one and start it)
+    local GIVE="vr_test_give_wid 14;vr_test_give_flags 1;impulse 149;wait15;impulse 230;wait60"
+    local DRILL="vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait20;$GIVE;echo sound_defects: given"
+    DRILL="$DRILL;+attack;wait60;snd_mixstats reset;wait300;vr_snd_loops playing vr/drill/;-attack;echo sound_defects: drill;snd_mixstats reset"
+    DRILL="$DRILL;echo sound_defects: taken;vr_test_give_wid 31;impulse 149;wait60;vr_snd_loops playing vr/drill/;snd_mixstats reset"
+    # (viewsize 130: the screenshot's own picture, drawn in the frame that leaves the game)
+    local LEFT="map e1m1;wait150;notarget;god;$GIVE;+attack;wait300;vr_snd_loops playing vr/drill/;viewsize 130;wait10;screenshot;disconnect;wait40;vr_snd_loops playing vr/drill/;viewsize 100"
+    game mix 1 "map e1m1;wait150;notarget;god;snd_mixstats reset;wait400;echo sound_defects: play;snd_mixstats reset;$DRILL;menu_vr;wait400;echo sound_defects: menu;snd_mixstats;togglemenu;wait20;vr_snd_stall_test;$LEFT" \
+        -RealTime -ExtraArgs "-nomapindex -noaddons" -Filter "$LOG|^snd_mixstats|^  joined|vr_snd_stall_test|^vr_snd_loops"
 }
 run_level() {
     game level 2 "map start;wait60;notarget;vr_soundmix_test;vr_waitprint 20000 passed,;wait2" -RealTime \
@@ -81,7 +89,7 @@ has() { grep -aqE "$2" "$OUT/$1.log"; } # <game> <pattern>
 # more: the main thread paints when the lead is short), and joined only once the screen is drawn: by the music's update or
 # the weather's sounds before it. Anything else that joins it on more than one frame in twenty makes the frame wait (the
 # drill did).
-mixes() { # <play|menu>
+mixes() { # <play|drill|menu>
     python -I - "$OUT/mix.log" "$1" <<'EOF'
 import re, sys
 text = open(sys.argv[1], encoding="utf-8", errors="replace").read()
@@ -98,10 +106,15 @@ print(int(good), "%d mixes posted, %d paints, joined early by %s" % (posted, pai
 EOF
 }
 if wanted mix; then
-    for part in play menu; do
+    for part in play drill menu; do
         read -r ok what <<<"$(mixes $part)"
         check "$ok" "mix: one mix a frame, $part ($what)"
     done
+    read -r before after again left <<<"$(sed -n 's/^vr_snd_loops: this client plays \([0-9]*\) sounds.*/\1/p' "$OUT/mix.log" | tr '\n' ' ')"
+    check $([ "${before:-0}" -gt 0 ] && [ "$after" = 0 ] && echo 1 || echo 0) \
+        "mix: the drill's loops play while it runs and end as another gun takes its place (${before:-?}, then ${after:-?})"
+    check $([ "${again:-0}" -gt 0 ] && [ "${left%% *}" = 0 ] && echo 1 || echo 0) \
+        "mix: and don't start again as the game is left (${again:-?}, then ${left:-?})"
     check $(yes has mix "vr_snd_stall_test: 2 passed, 0 failed") "mix: nothing left in the ring to repeat after a long frame"
     ended mix
 fi

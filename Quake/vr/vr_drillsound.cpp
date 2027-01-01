@@ -18,6 +18,7 @@
 #include "gl_model.h"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "vr_api_content.h"
 #include "vr_blastkinds.hpp"
 #include "vr_audio_loops.hpp"
 #include "vr_drillfx.hpp"
@@ -86,6 +87,13 @@ struct Voice
     double            lastTime{-1.0}; // (cl.time as last driven)
     bool              live{false};    // driven since it last fell silent
     bool              driven{false};  // ... and in this frame
+    // What the channels are to play, set on them once the frame's mix is done (soundFrame)
+    float     volume[LayerCount]{};
+    float     pitch[LayerCount]{};
+    glm::vec3 org{0.f};
+    float     attn{1.f};
+    int       seat{0}; // the local player's view it was driven in
+    bool      due{false};
 };
 
 struct DrillsoundState
@@ -121,7 +129,8 @@ void stopLayer(Voice& v, int ent, int hand, int layer)
     v.ch[layer].stop(st.sfx[layer], ent, channelOf(hand, layer));
 }
 
-// One layer at `volume` (0..1) and rate `pitch`, from `org`: started (looping: its cue point) or kept up to date.
+// One layer at `volume` (0..1) and rate `pitch`, from `org`: started (looping: its cue point) or kept up to date. The
+// mix is done (soundFrame).
 void setLayer(Voice& v, int ent, int hand, int layer, float volume, float pitch, const glm::vec3& org, float attn)
 {
     if (volume < silent || !st.sfx[layer] || ent <= 0)
@@ -129,7 +138,6 @@ void setLayer(Voice& v, int ent, int hand, int layer, float volume, float pitch,
         stopLayer(v, ent, hand, layer);
         return;
     }
-    S_MixJoin();
     const float o[3] = {org.x, org.y, org.z};
     (void)v.ch[layer].drive(st.sfx[layer], ent, channelOf(hand, layer), volume, attn, pitch, o);
 }
@@ -185,10 +193,10 @@ void lookAtWall(Voice& v, const view::ViewEntity& ve, int flags)
     v.surface = surface;
 }
 
-// Drill voice `v` (entity `ent`'s `hand`) this frame. `ve`: the drill as drawn (nullptr: none in that hand, or not a
-// drill); `flags` its weapon's flags; `on` false: silent. Yours plays from the hand in VR (vr_audio.cpp), another
-// player's at his drill.
-void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, bool on)
+// Drill voice `v` (entity `ent`'s `hand`) this frame: what it is to play. `ve`: the drill as drawn (nullptr: none in
+// that hand, or not a drill); `flags` its weapon's flags; `on` false: silent. Yours plays from the hand in VR
+// (vr_audio.cpp), another player's at his drill. `seatIndex`: the local player whose view drives it.
+void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, bool on, int seatIndex)
 {
     const float dt = v.lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - v.lastTime), 0.f, 0.1f) : 0.f;
     v.lastTime     = cl.time;
@@ -254,19 +262,21 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
         want[Stone + m] = grindV * v.weight[m] * (1.f + 0.2f * v.strain);
         rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog)) * strainUp;
     }
-    const auto*     entities = cl_entities;
-    const glm::vec3 org      = ve                                             ? geom::vec(ve->ent.origin)
-                               : entities && ent > 0 && ent < cl.num_entities ? geom::vec(entities[ent].origin)
-                                                                              : glm::vec3{0.f};
+    const auto* entities = cl_entities;
+    v.org                = ve ? geom::vec(ve->ent.origin)
+                           : entities && ent > 0 && ent < cl.num_entities
+                               ? geom::vec(entities[ent].origin)
+                               : glm::vec3{0.f};
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
-    const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
-    // (No S_MixJoin here: setLayer joins for a layer that plays or stops. Without a drill nothing does, and this is
-    // run each frame while the mix paints on its thread: a wait of up to 4 ms on a Quest.)
+    v.attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
     for (int l = 0; l < LayerCount; l++)
     {
-        v.level[l] = want[l];
-        setLayer(v, ent, hand, l, want[l] * master, za::clamp(rate[l], 0.25f, 4.f), org, attn);
+        v.level[l]  = want[l];
+        v.volume[l] = want[l] * master;
+        v.pitch[l]  = za::clamp(rate[l], 0.25f, 4.f);
     }
+    v.seat = seatIndex;
+    v.due  = true;
 }
 
 } // namespace
@@ -297,18 +307,21 @@ void step(const WorldStep&)
             Voice& v = drills.get().voices[p][h];
             if (v.live && !v.driven)
             {
+                Voice gone{};
                 for (int l = 0; l < LayerCount; l++)
                 {
-                    stopLayer(v, p, h, l);
+                    gone.ch[l] = v.ch[l]; // (at volume 0: stopped by soundFrame)
                 }
-                v = Voice{};
+                gone.seat = v.seat;
+                gone.due  = true;
+                v         = gone;
             }
             v.driven = false;
         }
     }
 }
 
-void frame(const SeatStep&)
+void frame(const SeatStep& own)
 {
     const bool on = cls.signon == SIGNONS && cl.viewentity > 0; // (paused: held, VR_SndHold)
     if (cl.viewentity <= 0 || cl.viewentity > MAX_SCOREBOARD)
@@ -321,7 +334,7 @@ void frame(const SeatStep&)
         const view::ViewEntity* ve    = on ? view::heldWeapon(h) : nullptr;
         const bool              drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill);
         const int flags = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-        drive(v, cl.viewentity, h, drawn ? ve : nullptr, flags, on);
+        drive(v, cl.viewentity, h, drawn ? ve : nullptr, flags, on, own.ctx().index());
         for (int l = 0; l < LayerCount; l++)
         {
             st.peakLevel[l] = za::max(st.peakLevel[l], v.level[l]);
@@ -342,9 +355,34 @@ void frame(const SeatStep&)
             {
                 continue;
             }
-            drive(v, p, h, ve, static_cast<int>(av->look[h].flags), on);
+            drive(v, p, h, ve, static_cast<int>(av->look[h].flags), on, own.ctx().index());
             st.remoteFrames += v.level[Idle] + v.level[Run] > silent;
             st.remoteGrind += v.level[Stone] + v.level[Metal] + v.level[Wood] > silent;
+        }
+    }
+}
+
+void soundFrame()
+{
+    for (int p = 1; p <= MAX_SCOREBOARD; p++)
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            Voice& v = drills.get().voices[p][h];
+            if (!v.due)
+            {
+                continue;
+            }
+            v.due = false;
+            S_MixJoin();                   // (done: the music's update joined it)
+            const seat::Scope his{v.seat}; // (a start is made in the view it was asked in)
+            // (the game left since the view was drawn, its sounds stopped: none started again)
+            bool on = false;
+            seat::withLocalSeat(v.seat, [&on](const SeatCtx&) { on = true; }); // (only of a player in the level)
+            for (int l = 0; l < LayerCount; l++)
+            {
+                setLayer(v, p, h, l, on ? v.volume[l] : 0.f, v.pitch[l], v.org, v.attn);
+            }
         }
     }
 }
@@ -389,3 +427,8 @@ void resetProbe()
 }
 
 } // namespace qvr::drillsound
+
+extern "C" void VR_LoopSounds(void)
+{
+    qvr::drillsound::soundFrame();
+}

@@ -72,6 +72,7 @@ extern "C"
     // sounds), over Quake's mixer (snd_dma.c, snd_mix.c). Each does nothing with vr_snd_spatial 0, outside VR, or
     // without phonon.dll, except the listener (the head, in VR) and the hands' and moving sounds (VR_SndSpatialize).
     void VR_WeatherSounds(void); // _Host_Frame, before S_Update: the weather's sounds for the screen just drawn (vr_weather.cpp)
+    void VR_LoopSounds(void); // _Host_Frame, after BGM_Update (the pool's mix joined): the drill's loops (vr_drillsound.cpp)
     void VR_SndListener(float* origin, float* forward, float* right, float* up); // S_Update: the listener (in VR, the head)
     int VR_SndSpatialize(
         channel_t* ch); // start of SND_Spatialize: nonzero if it set the volumes (a hand's sound); moves a sound following its entity
