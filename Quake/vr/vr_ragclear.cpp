@@ -206,8 +206,18 @@ template <bool clearanceOnly = false>
     {
         qu = glm::angleAxis(za::atan2(glm::dot(x.way, glm::cross(e, o)), glm::dot(e, o)), x.way) * qu;
     }
-    qu                 = glm::normalize(k.chest * withinJoint(s, p, k.u, glm::normalize(glm::inverse(k.chest) * qu)));
-    const glm::quat ql = qu * b.rel;
+    qu = glm::normalize(k.chest * withinJoint(s, p, k.u, glm::normalize(glm::inverse(k.chest) * qu)));
+    Judged j;
+    float  aim = 0.f, swing = 0.f;
+    if constexpr (!clearanceOnly)
+    {
+        // (known before its wrist is turned and its gun measured: the rest of the cost only adds to it)
+        j.way = unit(qu * b.v, x.way);
+        swing = k.swing * angle(j.way, k.now);
+        if (swing + penalty >= limit)
+            return {};
+    }
+    const glm::quat ql    = qu * b.rel;
     const glm::vec3 elbow = k.shoulder + qu * upper * p.k;
     const glm::vec3 wrist = elbow + ql * (H.pivot - L.pivot) * p.k;
     const glm::vec3 to    = unit(at - wrist, x.way);
@@ -216,17 +226,13 @@ template <bool clearanceOnly = false>
     const glm::quat qh    = glm::normalize(ql * withinJoint(s, p, k.hand, glm::normalize(glm::inverse(ql) * aimed)));
 
     const auto      over = [&](const glm::vec3& at) { return k.mid.z + glm::dot(at - k.mid, k.up); };
-    Judged          j;
     const glm::vec3 line = qh * s.aim.local;
     const glm::quat turn = qh * k.gunTurn;
     const glm::vec3 mid  = wrist + qh * k.gunOff;
-    float           aim = 0.f, swing = 0.f;
     if constexpr (!clearanceOnly)
     {
-        j.way = unit(qu * b.v, x.way);
         j.off = angle(line, unit(at - mid, to));
         aim   = 1.2f * za::max(0.f, j.off - planLine);
-        swing = k.swing * angle(j.way, k.now);
         if (aim + swing + penalty >= limit)
             return {};
     }
@@ -284,13 +290,21 @@ template <bool clearanceOnly = false>
         }
     }
     const glm::vec3 muzzle = mid + line * k.gunHalf.x;
+    // (the shot may graze its body by the whole margin: only an obstacle a ball is in costs anything)
+    const bool onlyInside = planMargin <= k.graze;
     for (int i = 1; i <= shotAlong; i++)
     {
         const glm::vec3 ball = muzzle + line * (0.12f * static_cast<float>(i));
         float           gap  = 1e30f;
         for (int q = 0; q < k.n; q++)
         {
-            gap = za::min(gap, gapTo(k.body[static_cast<za::SizeT>(q)], ball, za::min(gap, planMargin - k.graze)));
+            const Obstacle& c     = k.body[static_cast<za::SizeT>(q)];
+            const glm::vec3 delta = c.mid - ball;
+            if (onlyInside && glm::dot(delta, delta) > c.radius * c.radius)
+            {
+                continue;
+            }
+            gap = za::min(gap, gapTo(c, ball, za::min(gap, planMargin - k.graze)));
         }
         add(gap + k.graze, 0.5f);
         if (ruledOut())
@@ -516,7 +530,13 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
             const float s1 = halton(n, 7u) * 2.f - 1.f, s2 = halton(n, 11u) * 2.f - 1.f;
             const float y = near ? za::clamp(yaw + s1 * 0.3f, -most, most) : s1 * most;
             const float r = near ? roll + s2 * 0.3f : wrap(s2 * turnTilt - isUp);
-            Pose        x = anywhere(n, axis);
+            // (costOf adds its pose's cost, 0 at least, to these two)
+            const float yawCost = turnYaw * za::abs(y);
+            if (yawCost + turnRoll * za::abs(r) >= best)
+            {
+                continue;
+            }
+            Pose x = anywhere(n, axis);
             if (near)
             {
                 x = Pose{unit(pose.way + x.way * 0.35f, pose.way), unit(pose.pole + x.pole * 0.35f, pose.pole), pose.reach};
@@ -569,7 +589,15 @@ void seekVia(Clear& m, const Scene& k, const Pose& now, const Pose& goal, const 
     {
         return;
     }
-    float best = between(now, goal, 0.33f) + between(now, goal, 0.67f) + viaTurn * angle(now.way, goal.way) - planKeep;
+    const float straight = between(now, goal, 0.33f) + between(now, goal, 0.67f);
+    if (straight < 0.9f * planKeep)
+    {
+        // No way round can win: none is shorter than the straight one, and that one meets less than a new one must save
+        // (0.9: room for the angles' rounding). The sequence goes on as if they had been looked at.
+        m.turnLook += static_cast<za::U32>(viaLooks);
+        return;
+    }
+    float best = straight + viaTurn * angle(now.way, goal.way) - planKeep;
     for (int i = 0; i < viaLooks; i++)
     {
         const Pose x = anywhere(++m.turnLook, goal.pole);
@@ -673,12 +701,19 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     }
     const int budget = za::clamp(static_cast<int>(vr_raggoals_gun_plan.value), 1, 160);
     const int fresh  = m.on ? budget : za::min(160, 3 * budget);
-    for (int i = 0; i < fresh; i++)
+    // The one kept can't be beaten (every other costs 0 at least): none is looked at, the sequences go on as if they had been.
+    const bool unbeatable = m.on && k.swing >= 0.f && cost <= 0.f;
+    if (unbeatable)
+    {
+        m.turn += static_cast<za::U32>(fresh);
+        m.fine++;
+    }
+    for (int i = 0; i < fresh && !unbeatable; i++)
     {
         consider(anywhere(++m.turn, elbow));
     }
     // ... and about the best so far: a finer look each frame.
-    for (int round = m.on ? 1 : 3; round > 0; round--)
+    for (int round = unbeatable ? 0 : m.on ? 1 : 3; round > 0; round--)
     {
         const float     step = 0.4f / static_cast<float>(1u << (++m.fine % 4u));
         const Pose      at   = pick;
