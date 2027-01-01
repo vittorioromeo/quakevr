@@ -69,6 +69,9 @@ void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const Player
 // Callers choose freshness and model filters. The index is relative to view.entities().
 [[nodiscard]] za::Span<const entity_t> nonPlayerEntities(const SeatCtx& view);
 
+// The view's scoreboard, by slot: the slots nobody plays in too (an empty name). A slot's entity is its number + 1.
+[[nodiscard]] za::Span<const scoreboard_t> playerScores(const SeatCtx& view);
+
 // Record only already-posed hands. Sampling another seat never updates its rig.
 void recordPlayerHands(const SeatCtx& view, bool flat, bool valid, const glm::vec3& off, const glm::vec3& main);
 [[nodiscard]] bool localPlayerHands(const SeatCtx& view, glm::vec3 out[2]);

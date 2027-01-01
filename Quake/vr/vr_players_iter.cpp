@@ -49,6 +49,14 @@ za::Span<const entity_t> nonPlayerEntities(const SeatCtx& view)
     return {view.entities() + first, static_cast<za::SizeT>(client.num_entities - first)};
 }
 
+za::Span<const scoreboard_t> playerScores(const SeatCtx& view)
+{
+    const auto& client = view.client();
+    if (!client.scores || client.maxclients <= 0)
+        return {};
+    return {client.scores, static_cast<za::SizeT>(za::min(client.maxclients, static_cast<int>(MAX_SCOREBOARD)))};
+}
+
 void forEachVisiblePlayer(const SeatCtx& view, za::FunctionRef<void(const PlayerSample&)> visit)
 {
     const auto& client = view.client();
