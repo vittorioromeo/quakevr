@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "decls/vr_mg.h"
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -248,6 +249,26 @@ void VR_Run_MonsterCopied (Ent self)
 	}
 }
 
+// What looks like a monster and is none of the level's count: a body its map lays out (misc_corpse), and in the
+// re-release's campaigns a ghost, and a crucified zombie as long as it hangs (monster_add_to_counter, VR_Cruc_TearOff).
+static bool neverCounted (Ent e)
+{
+	QCPP_VM ();
+	if (e->vr_corpse_placed != 0.0f || QCPP_SEQ (e->classname, QS ("monster_ghost")))
+	{
+		return true;
+	}
+	return qc::MG_WorldCampaign () && QCPP_SEQ (e->classname, QS ("monster_zombie")) && ((int)e->spawnflags & 1) != 0 &&
+	       ((int)e->flags & (int)qk::FL_MONSTER) == 0;
+}
+
+// Counted already, and nothing of a monster yet: Chthon and a lava man until a trigger wakes them.
+static bool waitsToRise (Ent e)
+{
+	QCPP_VM ();
+	return e->use == game::Fn (fnum::boss_awake) || e->use == game::Fn (fnum::lavaman_awake);
+}
+
 // vr_run_enemycount.qc:172
 float VR_RunEnemyCount_Check (float xCount)
 {
@@ -271,9 +292,14 @@ float VR_RunEnemyCount_Check (float xCount)
 			e = bi::nextent (Ent (e)).ofs ();
 			continue;
 		}
+		if (neverCounted (Ent (e)))
+		{
+			e = bi::nextent (Ent (e)).ofs ();
+			continue;
+		}
 		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		float t1 = E (e)->MG_deferred;
-		if (t0 || t1 ||
+		if (t0 || t1 || waitsToRise (Ent (e)) ||
 		    (QCPP_SEQ (bi::substring (E (e)->classname, 0.0f, 8.0f).id (), QS ("monster_")) && (E (e)->health > 0.0f)))
 		{
 			// (a monster still to come: one in a closet, a trigger-spawned one)

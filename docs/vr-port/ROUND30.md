@@ -705,7 +705,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Items**: `VR_CU_Item*` (vr_copper_bridge.cpp): hidden until triggered, hanging (4; a rune: 16), `wait` and `count`. One that finds no floor is
   dropped again with Copper's box, swept whole (18 of 20 lost ones are back; d1end's two stand in a wall, Copper loses them too).
 - **Keys**: `worldtype` 3, 4 and 5 are Dwell's scarab, second episode and crystal, two skins each (`dwellKey`, items.cpp).
-- **Tests**: `vr_pickup_test` 33 to 45, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
+- **Tests**: `vr_pickup_test` 33 to 46, `copperkeys_test.sh` (six games side by side, a minute): in the maps themselves, `e1m1` for all the others.
 
 ## physbugs, 1: items, blades and boxes in the hands (agent/physbugs, 2027-01-01)
 
@@ -788,4 +788,20 @@ stood killed it (counted as his kill).
 - **Quake VR's own trigger spawns** (spawnflags 16384, 32768, in maps by id's rules) are never swapped: only the spawn
   functions of id's monsters know those flags (Promote Humanoids leaves them too).
 - **Test:** `copperkeys_test.sh <agent> waits mgwaits ownwaits` (`vr_pickup_test 45`).
-- **Seen, not changed:** mge1m1 has 111 monsters and counts 110, mge2m1 118 and 113, without any mutator.
+- **mge1m1's 111 monsters and its count of 110, mge2m1's 118 and 113:** the level's count was right, see mgcount.
+
+## mgcount
+
+The re-release's campaigns seemed to have more monsters than their levels count (mge1m1 111 and 110, mge5m2 197 and 159,
+map3 183 and 125). **The levels count right; `vr_run_enemies_check` counted too many.** Only the check changed.
+
+- **Bodies a map lays out** (`misc_corpse`) are dead monsters' bodies with a monster's classname and flag, so that they can
+  be shot, gibbed and taken. They are no part of the count, and gibbing one is no kill.
+- **Crucified zombies** in the re-release's campaigns aren't in the count either, as there; one killed or torn off its
+  wall adds one to the monsters and one to the kills. **Ghosts** are never counted.
+- **Chthon and a lava man** that wait for a trigger are in the count, and the check missed them (mgend, map2b).
+- All 30 campaign maps of mg1 and mg3, at Normal: as many there as counted. In secret1 a soldier the map places in the air falls
+  747 units as it starts and dies of the fall, which counts as a kill.
+- **Test:** `copperkeys_test.sh <agent> mgbodies mg3bodies` (`vr_pickup_test 46`): every body struck and gibbed, every
+  crucified zombie killed, a monster killed and its body gibbed: as many kills as the level counts. `mgwaits` holds the
+  re-release's maps to the check too.

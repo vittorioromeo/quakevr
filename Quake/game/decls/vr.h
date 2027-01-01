@@ -285,7 +285,7 @@ void VR_ItemRespawnTest_Start (game::Ent);
 void VR_ItemRespawnTest_Frame ();
 // (vr_physbugs_items_test.cpp; C++ only, no table line)
 void VR_PhysbugsItemsTest_Frame ();
-// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 45; the last two C++ only, no table line)
+// (vr_copperkeys_test.cpp: vr_pickup_test 33 to 46; the last two C++ only, no table line)
 void VR_CK_Count (game::Ent self);
 void VR_CopperKeysTest_Start (game::Ent, float);
 void VR_CopperKeysTest_Frame ();

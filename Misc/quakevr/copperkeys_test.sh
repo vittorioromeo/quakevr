@@ -2,7 +2,8 @@
 # copperkeys_test.sh <agent> [game...] -- what maps built for Copper ask of our monsters, items, keys and weapons, and of
 # Copper's Shub-Niggurath and exits (vr_pickup_test 33 and up, vr_copperkeys_test.cpp), each in a map that needs it:
 # Dwell's, Underdark Overbright's, Ancient, and e1m1 and e1m7 (not Copper maps: nothing changed there); `waits` and
-# `mgwaits`: what waits for a trigger, with Randomized Enemies, the re-release's first campaign too. Six games at once.
+# `mgwaits`: what waits for a trigger, with Randomized Enemies, the re-release's first campaign too; `mgbodies` and
+# `mg3bodies`: its campaigns' bodies and the count of kills. Six games at once.
 # Needs Dwell v2.2 in the test base and the two packages copper_custom_setup.py installs. Ends "copperkeys: N passed, M failed".
 AGENT=${1:?agent}
 shift
@@ -46,6 +47,8 @@ one spawners 5 dwell d1m5:39 d2end:39 dwelldm2:39 d1m4:39 d1m7:40 d1m4:42 d2m4:4
 one waits 7 dwell d1m6:45 d1m3:45 d1m1:45 d1m7:45
 one mgwaits 8 mg1 mge1m1:45 mge2m1:45
 one ownwaits 9 - e1m1:45
+one mgbodies 1 mg1 mge2m1:46 mge5m2:46
+one mg3bodies 2 mg3 map8:46 map3:46 map2b:46
 one keys 6 dwell d1m1:38 d2m4:38 d2m8:38 d1m9:41 d1m3:41 d2m6:41 d1m5:41 d1m2:41 d1m4:41
 wait
 for g in "${games[@]}"; do

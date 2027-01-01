@@ -378,6 +378,7 @@ vr_pickup_test   42       vr_copperkeys_test.cpp            Dwell's keys (worldt
 vr_pickup_test   43       vr_copperkeys_test.cpp            Enemy Count's copies in Dwell's d1m5: none fires a target, not a target2 to target4 either (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh spawners)
 vr_pickup_test   44       vr_copperkeys_test.cpp            total_monsters in Dwell's d1m1 and d1m5, which have monsters for co-op only, with and without Randomized Enemies (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh spawners)
 vr_pickup_test   45       vr_copperkeys_test.cpp            monsters that wait for a trigger, as other kinds of Randomized Enemies': Dwell's, the re-release's campaigns', Quake VR's own (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh waits)
+vr_pickup_test   46       vr_copperkeys_test.cpp            kills and the level's count in the re-release's maps: laid-out bodies gibbed, crucified zombies killed (VR_CopperKeysTest_Start; Misc/quakevr/copperkeys_test.sh mgbodies)
 
 vr_reload_test   1        vr_reload_test.cpp                (VRIsHandEmpty)
 vr_reload_test   2        vr_reload_test.cpp                (VR_Reload_IsRound)

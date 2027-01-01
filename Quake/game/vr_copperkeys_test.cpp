@@ -23,6 +23,8 @@
 //   44 (d1m1, d1m5, each loaded again with Randomized Enemies) the level's count, without the monsters for co-op only.
 //   45 (Dwell's maps and the re-release's, each loaded again with Randomized Enemies) what waits for its trigger still
 //      waits as another kind, nothing dies as the map starts, and each comes when called; (e1m1) Quake VR's own flag.
+//   46 (the re-release's maps) the bodies a map lays out are no kills when gibbed, and a crucified zombie killed on its
+//      wall is one of one more.
 // Each level of a scene ends on "copperkeys: N passed, M failed", the scene on "copperkeys: scene over".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -1638,8 +1640,6 @@ void waitsStep (Ent p)
 		{
 			ck.waiting = waiting;
 			ck.monsters = g.total_monsters;
-			// (not in the re-release's: one or more of its maps' own aren't counted)
-			ck.kills = qc::VR_Run_EnemiesCheck (0.0f, 0.0f) != 0.0f;
 			q_snprintf (ck.text, sizeof ck.text, "vr_run_enemyrandom 1\nmap %s\n", g.mapname.c_str ());
 			bi::localcmd (Str::engine (ck.text));
 			ck.left = 1;
@@ -1657,9 +1657,7 @@ void waitsStep (Ent p)
 		           g.total_monsters,
 		           ck.monsters,
 		           g.killed_monsters);
-		const bool asThere = qc::VR_Run_EnemiesCheck (0.0f, 1.0f) != 0.0f;
-		check (asThere || ck.kills == 0,
-		       ck.kills == 0 ? "(the map's own count isn't of all that are there)" : "... as many as are there");
+		check (qc::VR_Run_EnemiesCheck (0.0f, 1.0f) != 0.0f, "... as many as are there");
 		// each called, as its trigger would (a spawner's by the spawner); he can be seen, for those that come awake
 		p.set (&qfields::flags, (float)((int)p->flags & ~(int)qk::FL_NOTARGET));
 		ck.later = 0;
@@ -1748,6 +1746,95 @@ void ownWaitsStep (Ent)
 	finish ();
 }
 
+// ---- 46: the re-release's bodies and its crucified zombies: as many kills as the level counts, whatever is struck
+
+void strike (Ent target, Ent by, float damage)
+{
+	if (target->takedamage != 0.0f)
+		qc::T_Damage (target, by, by, damage);
+}
+
+void bodiesStep (Ent p)
+{
+	QG_VIEW& g = globals ();
+	if (ck.step == 1)
+	{
+		check (qc::VR_Run_EnemiesCheck (0.0f, 0.0f) != 0.0f, "as many monsters there as the level counts");
+		ck.monsters = g.total_monsters;
+		ck.total = g.killed_monsters;
+		ck.later = 0;
+		for (Ent e = bi::nextent (g.world); e != g.world; e = bi::nextent (e))
+		{
+			if (e->vr_corpse_placed != 0.0f && ck.later < mostWaiting)
+				ck.waitingOnes[ck.later++] = e.ofs ();
+		}
+		// (each struck twice, then gibbed)
+		for (int i = 0; i < ck.later; ++i)
+		{
+			const Ent body (ck.waitingOnes[i]);
+			strike (body, p, 5.0f);
+			strike (body, p, 5.0f);
+			strike (body, p, 2000.0f);
+		}
+		next (1.0f);
+		return;
+	}
+	if (ck.step == 2)
+	{
+		int whole = 0;
+		for (int i = 0; i < ck.later; ++i)
+			whole += Ent (ck.waitingOnes[i])->vr_corpse_placed != 0.0f;
+		checkText (ck.later > 0 && whole == 0 && g.killed_monsters == ck.total && g.total_monsters == ck.monsters,
+		           "%s: %d bodies struck and gibbed (%d still whole): %g kills more (0), %g monsters more (0)",
+		           g.mapname.c_str (),
+		           ck.later,
+		           whole,
+		           g.killed_monsters - ck.total,
+		           g.total_monsters - ck.monsters);
+		// each crucified zombie killed on its wall, and one plain monster
+		ck.later = 0;
+		for (Ent e = bi::find (g.world, fld::classname, Str::engine ("monster_zombie")); e != g.world;
+		     e = bi::find (e, fld::classname, Str::engine ("monster_zombie")))
+		{
+			if (((int)e->spawnflags & 1) == 0 || ((int)e->flags & (int)qk::FL_MONSTER) != 0)
+				continue;
+			++ck.later;
+			strike (e, p, 2000.0f);
+		}
+		ck.late = Ent {};
+		for (Ent e = bi::nextent (g.world); e != g.world && !ck.late; e = bi::nextent (e))
+		{
+			if (((int)e->flags & (int)qk::FL_MONSTER) != 0 && e->health > 0.0f && e->health < 100.0f &&
+			    e->takedamage != 0.0f && e->classname != Str::engine ("monster_zombie"))
+				ck.late = e;
+		}
+		if (ck.late)
+			strike (ck.late, p, ck.late->health + 1.0f);
+		next (5.0f);
+		return;
+	}
+	if (ck.step == 3)
+	{
+		// (its own body, struck and gibbed)
+		if (ck.late)
+		{
+			strike (ck.late, p, 5.0f);
+			strike (ck.late, p, 2000.0f);
+		}
+		next (1.0f);
+		return;
+	}
+	checkText (ck.late && g.killed_monsters - ck.total == (float)(ck.later + 1) &&
+	               g.total_monsters - ck.monsters == (float)ck.later,
+	           "... %d crucified zombies and a monster killed, its body gibbed: %g kills more (%d), %g monsters more (%d)",
+	           ck.later,
+	           g.killed_monsters - ck.total,
+	           ck.later + 1,
+	           g.total_monsters - ck.monsters,
+	           ck.later);
+	finish ();
+}
+
 struct Scene
 {
 	const char* map;
@@ -1808,6 +1895,8 @@ void VR_CopperKeysTest_Start (Ent, float ask)
 		ck.map = copiesStep;
 	if (ck.scene == 44)
 		ck.map = totalsStep;
+	if (ck.scene == 46)
+		ck.map = bodiesStep;
 	if (ck.scene == 45)
 		ck.map = globals ().mapname == Str::engine ("e1m1") ? ownWaitsStep : waitsStep;
 	next (0.0f);
