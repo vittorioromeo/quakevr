@@ -67,6 +67,12 @@ float VR_FA_MeleeAttack (game::Ent self, float d);
 bool VR_FA_ChargeStep (game::Ent self, float d);
 void VR_FA_ChargeFrame (game::Ent g);
 
+// A shambler breaking a wall to get to you (vr_foeai_breach.cpp): true, it has done what the caller would have.
+bool VR_FA_BreachStep (game::Ent self, float d); // a step of its run
+bool VR_FA_BreachFace (game::Ent self); // a frame of its smash: turned to the wall, not to you
+bool VR_FA_BreachBlow (game::Ent self); // its smash lands
+
 // The tests (vr_agrunt_test).
 void VR_FAT_Frame (); // 319, the crouch (vr_foeai_test.cpp)
+void VR_FABT_Frame (); // 324, the walls a shambler breaks (vr_foeai_breach_test.cpp)
 } // namespace qc

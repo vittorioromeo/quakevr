@@ -2998,6 +2998,7 @@ float VR_SpawnPlace_Beside (game::Ent, game::Ent); // a free place beside the sp
 game::Ent VR_SpawnPlace_Arrive (game::Ent, game::Ent); // the spot, or the marker of the free place beside it
 void VR_SpawnPlace_Tdeath (game::Ent); // the arrival's teledeath (not deathmatch: it spares players)
 float VR_SpawnPlace_Spares (game::Ent, game::Ent); // tdeath_touch: this teledeath spares this entity
+float VR_NAV_Follow (game::Ent self, float yaw, float dist); // a step along the way navsteer gave (vr_ai_props.cpp)
 } // namespace qc
 namespace qct
 {

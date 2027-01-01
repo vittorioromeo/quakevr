@@ -10,6 +10,7 @@
 #include "decls/items.h"
 #include "decls/player.h"
 #include "decls/vr.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr_mg3.h"
 #include "decls/weapons.h"
 #include "gview/orig_mon_shambler.h"
@@ -38,12 +39,21 @@ static void sham_walk12_act (Ent)
 	}
 }
 
+// A step of its run; QVR: one to a wall it breaks, with no other way to you (vr_foeai_breach.cpp).
+static void ShamRun (Ent self, float d)
+{
+	if (!qc::VR_FA_BreachStep (self, d))
+	{
+		qc::ai_run (d);
+	}
+}
+
 // orig_mon_shambler.qc:77
-static void sham_run6_act (Ent)
+static void sham_run6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_run6       =[      $run6,        sham_run1      ] {ai_run(20);
-	qc::ai_run (20.0f);
+	ShamRun (self, 20.0f);
 	if (qbi::random () > 0.800000012f)
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, QS ("shambler/sidle.wav"), 1.0f, qk::ATTN_IDLE);
@@ -60,9 +70,13 @@ static void sham_smash1_act (Ent self)
 }
 
 // orig_mon_shambler.qc:93
-static void sham_smash10_act (Ent)
+static void sham_smash10_act (Ent self)
 {
 	QCPP_VM ();
+	if (qc::VR_FA_BreachBlow (self)) // QVR: a wall's (vr_foeai_breach.cpp)
+	{
+		return;
+	}
 	// void() sham_smash10    =[      $smash10,      sham_smash11   ] {
 	[[maybe_unused]] glm::vec3 delta;
 	if (!E (G->self)->enemy)
@@ -90,6 +104,10 @@ static void sham_smash12_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_smash12    =[      $smash12,      sham_run1       ] {ai_charge(4); if(MG3_ShamblerCasts()) self.think = sham_magic1;}; // (Dawn of the Machine's ski
+	if (qc::VR_FA_BreachFace (self))
+	{
+		return;
+	}
 	qc::ai_charge (self, 4.0f);
 	if (qc::MG3_ShamblerCasts (self) != 0.0f)
 	{
@@ -493,11 +511,11 @@ static constexpr game::Frame frames_orig_mon_shambler[] = {
 	{fnum::sham_walk12, 28, fnum::sham_walk1, sham_walk12_act}, // $walk12
 
 	// orig_mon_shambler.qc:72
-	{fnum::sham_run1, 29, fnum::sham_run2, [] (Ent) { qc::ai_run (20.0f); }}, // $run1
-	{fnum::sham_run2, 30, fnum::sham_run3, [] (Ent) { qc::ai_run (24.0f); }}, // $run2
-	{fnum::sham_run3, 31, fnum::sham_run4, [] (Ent) { qc::ai_run (20.0f); }}, // $run3
-	{fnum::sham_run4, 32, fnum::sham_run5, [] (Ent) { qc::ai_run (20.0f); }}, // $run4
-	{fnum::sham_run5, 33, fnum::sham_run6, [] (Ent) { qc::ai_run (24.0f); }}, // $run5
+	{fnum::sham_run1, 29, fnum::sham_run2, [] (Ent self) { ShamRun (self, 20.0f); }}, // $run1
+	{fnum::sham_run2, 30, fnum::sham_run3, [] (Ent self) { ShamRun (self, 24.0f); }}, // $run2
+	{fnum::sham_run3, 31, fnum::sham_run4, [] (Ent self) { ShamRun (self, 20.0f); }}, // $run3
+	{fnum::sham_run4, 32, fnum::sham_run5, [] (Ent self) { ShamRun (self, 20.0f); }}, // $run4
+	{fnum::sham_run5, 33, fnum::sham_run6, [] (Ent self) { ShamRun (self, 24.0f); }}, // $run5
 	{fnum::sham_run6, 34, fnum::sham_run1, sham_run6_act}, // $run6
 
 	// orig_mon_shambler.qc:82

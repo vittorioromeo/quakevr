@@ -3469,5 +3469,26 @@ struct qfields
 	float vr_fa_glide_till; // 4509: its glide's end
 	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
 	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
+	// foe tactics: a shambler that breaks walls (vr_foeai_breach.cpp)
+	float vr_fb_state; // 4512: looking for a wall, going to it, smashing it (Phase); 0 none
+	float vr_fb_next; // 4513: when it next thinks of it
+	float vr_fb_noway; // 4514: no way to you on foot since then; 0 there is one
+	float vr_fb_try; // 4515: walls looked at in this search
+	float vr_fb_score; // 4516: the best one's (the lower the better)
+	glm::vec3 vr_fb_near; // 4517: ... where it stands before it (its origin)
+	glm::vec3 vr_fb_way; // 4520: ... the way into it (level, one unit long)
+	float vr_fb_thick; // 4523: ... its thickness
+	float vr_fb_floor; // 4524: ... the hole's lowest edge
+	float vr_fb_blow; // 4525: blows it has given it
+	float vr_fb_blows; // 4526: ... of so many
+	float vr_fb_until; // 4527: its roar's or its breath's end
+	float vr_fb_end; // 4528: when it lets this wall be
+	float vr_fb_holes; // 4529: walls it has broken
+	glm::vec3 vr_fb_gave; // 4530: where you were when it gave up
+	float vr_fb_gave_till; // 4533: ... not again there before
+	glm::vec3 vr_fb_to; // 4534: where its steps go now
+	game::Ent vr_fb_mark; // 4537: a mark at the wall, for its way there
+	float vr_fb_traces; // 4538: the most traces a step of its search took (the test's)
+	float vr_fb_hull; // 4539: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

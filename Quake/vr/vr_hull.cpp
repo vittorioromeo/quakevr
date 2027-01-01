@@ -4415,6 +4415,12 @@ bool monsterWidth(const edict_t* ent, float& width, float& height, bool loading 
     float quake = 0.f;
     quakeHull(size, quake, height);
     width = classWidth(klass, size, quake);
+    // A shambler after you through a wall (vr_foeai_breach.cpp): the map's own hull for its size is solid wherever one
+    // could not get to from the map's start, as in the room it breaks into: the compiled hull of the same size isn't.
+    if (width <= 0.f && progs::fieldFloatOr(const_cast<edict_t*>(ent), progs::fields().vr_fb_hull, 0.f) > 0.f)
+    {
+        width = quake;
+    }
     return width > 0.f;
 }
 

@@ -253,6 +253,45 @@ static float VR_NAV_UnevenStep (Ent self, float yaw, float dist)
 	return 0.0f;
 }
 
+// A step along the way navsteer gave, by its link there (a drop, a lift), round a small thing in it.
+float VR_NAV_Follow (Ent self, float yaw, float dist)
+{
+	QCPP_VM ();
+	float act = bi::navlink (self);
+	self.set (&qfields::ideal_yaw, yaw);
+	bi::ChangeYaw ();
+	// (waiting for a lift, riding one, or falling off a ledge: standing)
+	if (act == 2.0f)
+	{
+		return 1.0f;
+	}
+	// Along its path it never walks off a ledge (a link's drop is act 1). Quake lets a monster with a corner over one do so
+	// (FL_PARTIALGROUND, "the ground pulled out"): dogs at the narrow top of a tower's stair ran over its side and died.
+	self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_PARTIALGROUND));
+	if (act == 1.0f)
+		return navStride (yaw, dist, qbi::max_ (0.f, qvr::vr_nav_drop_push.value));
+	if (bi::walkmove (yaw, dist))
+		return 1.0f;
+	float side = qvr::vr_nav_sidestep.value;
+	if (side <= 0.0f)
+	{
+		return 0.0f;
+	}
+	if (qbi::random () < 0.5f)
+	{
+		side = 0.0f - side;
+	}
+	if (bi::walkmove (yaw + side, dist) != 0.0f)
+	{
+		return 1.0f;
+	}
+	if (bi::walkmove (yaw - side, dist) != 0.0f)
+	{
+		return 1.0f;
+	}
+	return VR_NAV_UnevenStep (self, yaw, dist);
+}
+
 // vr_ai_props.qc:164
 float VR_NAV_Step (Ent self, float dist)
 {
@@ -294,39 +333,7 @@ float VR_NAV_Step (Ent self, float dist)
 	{
 		G->vr_nav_trail_steps = G->vr_nav_trail_steps + 1.0f;
 	}
-	float act = bi::navlink (self);
-	self.set (&qfields::ideal_yaw, yaw);
-	bi::ChangeYaw ();
-	// (waiting for a lift, riding one, or falling off a ledge: standing)
-	if (act == 2.0f)
-	{
-		return 1.0f;
-	}
-	// Along its path it never walks off a ledge (a link's drop is act 1). Quake lets a monster with a corner over one do so
-	// (FL_PARTIALGROUND, "the ground pulled out"): dogs at the narrow top of a tower's stair ran over its side and died.
-	self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_PARTIALGROUND));
-	if (act == 1.0f)
-		return navStride (yaw, dist, qbi::max_ (0.f, qvr::vr_nav_drop_push.value));
-	if (bi::walkmove (yaw, dist))
-		return 1.0f;
-	float side = qvr::vr_nav_sidestep.value;
-	if (side <= 0.0f)
-	{
-		return 0.0f;
-	}
-	if (qbi::random () < 0.5f)
-	{
-		side = 0.0f - side;
-	}
-	if (bi::walkmove (yaw + side, dist) != 0.0f)
-	{
-		return 1.0f;
-	}
-	if (bi::walkmove (yaw - side, dist) != 0.0f)
-	{
-		return 1.0f;
-	}
-	return VR_NAV_UnevenStep (self, yaw, dist);
+	return VR_NAV_Follow (self, yaw, dist);
 }
 
 // vr_ai_props.qc:223

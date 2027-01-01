@@ -1400,6 +1400,19 @@ QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f
 QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
 QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
 
+// Combat > Foe Tactics - Breach
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Breach")
+QVR_TUNABLE(vr_foeai_breach_wait, "3", SLIDER, "Breach: After", 0.5f, 15.0f, 0.5f, "%.1f s", 0.0f, 120.0f, "How long a shambler that hunts you has no way to you on foot before it looks for a wall to break; shorter on a higher skill and with more of the tactics (vr_foeai_breach_wait).")
+QVR_TUNABLE(vr_foeai_breach_thick, "64", SLIDER, "Breach: Thickest Wall", 8.0f, 128.0f, 8.0f, "%.0f u", 4.0f, 160.0f, "The thickest wall a shambler breaks. Each 32 units take it a blow more (vr_foeai_breach_thick).")
+QVR_TUNABLE(vr_foeai_breach_walk, "900", SLIDER, "Breach: How Far Off", 100.0f, 2000.0f, 50.0f, "%.0f u", 50.0f, 8000.0f, "How far it walks to such a wall at most (vr_foeai_breach_walk).")
+QVR_TUNABLE(vr_foeai_breach_roar, "0.9", SLIDER, "Breach: Roar For", 0.0f, 3.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it stands before the wall, roaring, before its first blow (vr_foeai_breach_roar).")
+QVR_TUNABLE(vr_foeai_breach_pause, "0.3", SLIDER, "Breach: Between Blows", 0.0f, 2.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "The breath it takes between two blows (vr_foeai_breach_pause).")
+QVR_TUNABLE(vr_foeai_breach_holes, "3", SLIDER, "Breach: Holes a Shambler", 0.0f, 10.0f, 1.0f, "%.0f", 0.0f, 100.0f, "How many walls one shambler breaks at most (vr_foeai_breach_holes).")
+QVR_TUNABLE(vr_foeai_breach_level, "6", SLIDER, "Breach: Holes a Level", 0.0f, 30.0f, 1.0f, "%.0f", 0.0f, 200.0f, "How many walls the shamblers of a level break at most, all together (vr_foeai_breach_level).")
+QVR_TUNABLE(vr_foeai_breach_rest, "8", SLIDER, "Breach: Rest After", 0.0f, 60.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "How long a shambler that came through a wall leaves the next one alone (vr_foeai_breach_rest).")
+QVR_TUNABLE(vr_foeai_breach_again, "20", SLIDER, "Breach: Gives Up For", 1.0f, 120.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "With no wall it could break, or one that held, it looks for another only after this long, or once you have moved on (vr_foeai_breach_again).")
+QVR_TUNABLE(vr_foeai_breach_hurt, "6", SLIDER, "Breach: Rubble Hurts", 0.0f, 40.0f, 1.0f, "%.0f", 0.0f, 200.0f, "The damage of the rubble, a blow that opens the wall, to you right behind it (vr_foeai_breach_hurt).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)
