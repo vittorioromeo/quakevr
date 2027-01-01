@@ -5,11 +5,14 @@
 #   pickup   a hooked quad and pentagram let go of in the air: they fall, and float where they land as they were placed
 #   rope     the drawn rope stands still while the game is paused, and two splitscreen seats see it swing at its own speed
 #   holster  a holstered grappling gun's rope comes out of it, not out of another grappling gun lying at your feet
+#   crate    standing on a crate with both hands on a higher one's edge costs no stamina; hanging off it beside it does
+#   bank     pushed up out of water onto a bank that is a brush entity, as easily as onto the world's own
+#   when     Mantle When (Let Go, Jump) mantles where the automatic mantle does, the body flush against the wall
 # Prints each check's PASS/FAIL and one verdict line; exits 1 on a failure. Logs: scratch/physbugs_climb_<run>.log.
 AGENT=$1
 QT_NAME=physbugs_climb
 source "$(dirname "$0")/qvrtest.sh"
-CASES=${2:-downed pickup rope holster}
+CASES=${2:-downed pickup rope holster crate bank when}
 S=$TREE/scratch
 mkdir -p "$S"
 
@@ -18,6 +21,9 @@ play() {
     bash "$KIT/run.sh" "$AGENT" -Script "$3;wait5;echo PBC_END;toggleconsole;quit" -Filter "$2|ENGINE|TIMEOUT|^PBC_" \
         -QuitOn "^PBC_END" -Timeout 150 $EXTRA > "$S/physbugs_climb_$1.log" 2>&1 &
     sleep 0.5 # (each run takes a folder of its own as it starts)
+    LOGS="$LOGS $S/physbugs_climb_$1.log"
+    playing=$((playing + 1))
+    [ $((playing % 4)) = 0 ] && wait # (four games at a time)
 }
 log() { tr -d '\r' < "$S/physbugs_climb_$1.log"; }
 wants() { [[ " $CASES " == *" $1 "* ]]; }
@@ -96,15 +102,62 @@ holsterChecks() {
     check $(within "${d:-999}" 0 12) "holster: its rope comes out of it (from ${from:-?}, ${d:-?} units from the holstered gun at ${gun:-?})"
 }
 
+# --- the climbs: mock-hand plays (climb/physbugs_climb_plays.py).
+P=$S/climb
+Z() { log "$1" | grep -a "Player pos" | tail -1 | sed 's/.*(\([^)]*\)).*/\1/' | awk '{ print $3 }'; } # where you end, its height
+
+# A crate (48 high) under your feet, two stacked ones (96) ahead.
+crate() { # <play>
+    play "crate_$1" "^climb: .*(holds|lets go)|^climbstamina|Player pos" \
+        "map vrclimb;wait30;god;notarget;developer 1;setpos -300 -58 24 0 90 0;noclip;wait20;vr_test_spawn_dist 48;vr_test_spawn 121;impulse 241;wait60;setpos -300 -100 24 0 90 0;noclip;wait20;vr_test_spawn_dist 40;vr_test_spawn 120;impulse 241;wait90;setpos -300 -54 76 0 90 0;noclip;wait60;vr_climb_debug 2;vr_mock_play $P/pbc_$1.txt;wait360;viewpos"
+}
+crateChecks() {
+    local n
+    n=$(log crate_stand | grep -ac "^climbstamina")
+    check $(log crate_stand | grep -aq "main hand holds" && [ "$n" = 0 ] && within "$(Z crate_stand)" 72 1 || echo 0) "crate: standing on a crate, both hands on a ledge for 3 s: no stamina spent ($n frames spent some)"
+    n=$(log crate_hang | grep -ac "^climbstamina")
+    check $(log crate_hang | grep -aq "main hand holds" && [ "$n" -gt 100 ] && within "$(Z crate_hang)" 77.5 2.5 || echo 0) "crate: pulled up off it, hanging over it: it tires ($n frames spent some)"
+}
+
+# vrmantle's pool 1 (its edge 16 over the water), a brush box against its bank: the bank 32 further out, as high.
+bank() {
+    play bank "^climb: .*(holds|pushes|mantle)|pushing down|^brush: made|Player pos" \
+        "map vrmantle;wait15;god;notarget;vr_brush_box 192 -560 -112 320 -528 0;wait60;vr_climb_debug 1;vr_weapon_grip_mode 0;vr_water_jump 0;+grabmain;wait2;vr_test_give_wid 5;impulse 149;wait10;setpos 256 -580 -26 0 90 0;noclip;wait20;vr_mock_play $P/pbc_bank.txt;wait520;viewpos"
+}
+bankChecks() {
+    check $(log bank | grep -aq "pushing down on it, on entity" && echo 1 || echo 0) "bank: in the water, the armed hand pushed down on a brush entity's bank holds it"
+    check $(within "$(Z bank)" 24 2) "bank: a short push, and you are out on it, as on the world's own (you end at z $(Z bank), the bank's 24)"
+}
+
+# e1m1's ledge as climb/flush_mantle_test.sh has it (its top z 64), the head some 13 over it.
+when() { # <run> <Mantle When> <play>
+    play "when_$1" "^climb: .*(holds|lets go|mantle|falls)|Player pos" \
+        "map e1m1;wait30;god;notarget;vr_climb_debug 1;vr_climb_mantle_trigger $2;setpos 433 695.5 24 0 90 0;noclip;wait40;vr_mock_play $P/pbc_$3.txt;wait390;viewpos"
+}
+whenChecks() {
+    check $(within "$(Z when_auto)" 88 2) "when: the automatic mantle takes you up here (you end at z $(Z when_auto), the ledge's 88)"
+    check $(within "$(Z when_letgo)" 88 2) "when: Let Go: so does letting go at the same height (z $(Z when_letgo))"
+    check $(within "$(Z when_jump)" 88 2) "when: Jump: so does a jump (z $(Z when_jump))"
+    check $(within "$(Z when_low)" 24 2) "when: Let Go lower: you fall (z $(Z when_low))"
+}
+
+python "$TREE/Misc/quakevr/climb/physbugs_climb_plays.py" "$P"
+playing=0
 wants downed && { downed 0; downed 5; }
 wants pickup && { pickup detach item_artifact_super_damage 43; pickup back item_artifact_invulnerability 45; }
 wants rope && rope
 wants holster && holster
+wants crate && { crate stand; crate hang; }
+wants bank && bank
+wants when && { when auto 0 flush; when letgo 1 flush; when jump 2 jump; when low 1 low; }
 wait
 wants downed && { downedChecks 0 army grunt; downedChecks 5 knight knight; }
 wants pickup && { pickupChecks detach item_artifact_super_damage "a quad (the detach button)"; pickupChecks back item_artifact_invulnerability "a pentagram (the reel-in button)"; }
 wants rope && ropeChecks
 wants holster && holsterChecks
-check $(grep -aqE "ENGINE|TIMEOUT" "$S"/physbugs_climb_*.log && echo 0 || echo 1) "no engine error, crash or timeout"
+wants crate && crateChecks
+wants bank && bankChecks
+wants when && whenChecks
+check $(grep -aqE "ENGINE|TIMEOUT" $LOGS && echo 0 || echo 1) "no engine error, crash or timeout"
 verdict
 exit $fail

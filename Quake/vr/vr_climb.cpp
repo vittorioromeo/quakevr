@@ -4087,6 +4087,21 @@ pmove::Hang hangState(const edict_t* ent, const Climber& c)
     return carriers > 0 ? carry / static_cast<float>(carriers) : carry;
 }
 
+// The mantle's last search that found no room (pmove::hangMantle), back into the climber's grips.
+void mantleMissed(Climber& c, const pmove::Hang& h)
+{
+    for (int k = 0; k < 2; k++)
+    {
+        Grip&                  g  = c.grips[k];
+        const pmove::HangGrip& hg = h.grips[k];
+        g.missed                  = hg.missed;
+        g.missAge                 = hg.missAge;
+        g.missOrigin              = vec(hg.missOrigin);
+        g.missHold                = vec(hg.missHold);
+        g.missTop                 = hg.missTop;
+    }
+}
+
 // After the steps (pmove::hangStep): the owed and the hands' last places back into the climber, the steps' sums into
 // `hang` for the frame's part (the reach, the owed settled, the mantle's test).
 void hangStepped(Climber& c, const pmove::Hang& h, const pmove::HangSums& s, Hang& hang)
@@ -4094,16 +4109,10 @@ void hangStepped(Climber& c, const pmove::Hang& h, const pmove::HangSums& s, Han
     c.owed = vec(h.owed);
     for (int k = 0; k < 2; k++)
     {
-        Grip&                  g  = c.grips[k];
-        const pmove::HangGrip& hg = h.grips[k];
-        g.lastRel                 = vec(hg.lastRel);
-        g.missed                  = hg.missed;
-        g.missAge                 = hg.missAge;
-        g.missOrigin              = vec(hg.missOrigin);
-        g.missHold                = vec(hg.missHold);
-        g.missTop                 = hg.missTop;
-        hang.weight[k]            = s.weight[k];
+        c.grips[k].lastRel = vec(h.grips[k].lastRel);
+        hang.weight[k]     = s.weight[k];
     }
+    mantleMissed(c, h);
     hang.origin  = vec(s.origin);
     hang.meant   = vec(s.meant);
     hang.wanted  = vec(s.wanted);
@@ -4408,49 +4417,6 @@ void beginMantle(edict_t* ent, Climber& c, int k, const pmove::Mantle& m)
     c.lastOrigin = vec(ent->v.origin);
 }
 
-// A grip high enough to mantle from (pmove::hangMantle's test, for triggeredMantle): its hand (`rel`, relative to the
-// body) pulled down by `mantlePull` since it took hold, the head `headAbove` its top by at least vr_climb_mantle_height,
-// and not slipping. (Under the height, he can lean up and down over the ledge without mantling.)
-[[nodiscard]] bool highEnough(const Climber& c, const Grip& g, const glm::vec3& rel, float headAbove)
-{
-    return g.active && c.phase != Phase::Slipping && g.relAtGrab.z - rel.z >= pmove::mantlePull &&
-           headAbove >= za::clamp(vr_climb_mantle_height.value, 0.f, 40.f);
-}
-
-// The mantle from hand `h`'s grip (high enough; triggeredMantle): true when it started; `noRoom` set when there's no
-// room on top. The search's record of no room is pmove::hangMantle's (the grip's missed, missAge, ...).
-bool mantleFrom(edict_t* ent, Climber& c, int h, float headAbove, bool& noRoom)
-{
-    Grip& g = c.grips[h];
-    // No room found here lately, the body and the hold where they were: none yet (searched again after
-    // pmove::mantleRetry, or once either moves).
-    const glm::vec3 now = vec(ent->v.origin), holdAt = holdNow(g);
-    if (g.missed && g.missAge < pmove::mantleRetry && glm::distance(now, g.missOrigin) <= pmove::mantleRetryMove &&
-        holdAt == g.missHold && topNow(g) == g.missTop)
-    {
-        if (vr_climb_debug.value >= 4.f)
-        {
-            Con_Printf("climbcost mantle %s: no room (searched %.3f s ago)\n", handName(h), g.missAge);
-        }
-        noRoom = true;
-        return false;
-    }
-    glm::vec3  mid, to;
-    const bool found = findMantle(ent, g, mid, to);
-    g.missed         = !found;
-    if (!found)
-    {
-        g.missAge    = 0.f;
-        g.missOrigin = now;
-        g.missHold   = holdAt;
-        g.missTop    = topNow(g);
-        noRoom       = true;
-        return false;
-    }
-    startMantle(ent, c, g, now, mid, to, headAbove);
-    return true;
-}
-
 // The flatscreen mantle's time up and over (mantleanim: vr_flat_mantle_duration; the headset's mantleTime).
 [[nodiscard]] float flatMantleDuration()
 {
@@ -4556,25 +4522,28 @@ void triggeredMantle(edict_t* ent, Climber& c, const VrMove* move, bool enabled)
     {
         return;
     }
-    bool noRoom = false;
-    for (int h = 0; h < 2; h++)
+    pmove::Hang h             = hangState(ent, c);
+    h.mantleTime              = mantleTime; // (hangBox: none in the steps)
+    const glm::vec3 hands[2]  = {handRel(ent, *move, 0), handRel(ent, *move, 1)};
+    const float     rel[2][3] = {{hands[0].x, hands[0].y, hands[0].z}, {hands[1].x, hands[1].y, hands[1].z}};
+    ClimbBody       b{ent};
+    pmove::Mantle   m;
+    const bool      mantles = pmove::hangMantle(b, h, rel, move->headPos.z - ent->v.origin[2], 0.f, m);
+    mantleMissed(c, h);
+    if (mantles)
     {
-        const float headAbove = move->headPos.z - topNow(c.grips[h]);
-        if (highEnough(c, c.grips[h], handRel(ent, *move, h), headAbove) && mantleFrom(ent, c, h, headAbove, noRoom))
+        beginMantle(ent, c, h.mantleHand, m);
+        if (onJump)
         {
-            if (onJump)
-            {
-                // (the jump key held onto the top doesn't jump there: QC PlayerJump waits for its release)
-                ent->v.flags = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_JUMPRELEASED);
-            }
-            if (debug())
-            {
-                Con_Printf("climb: mantle on %s (Mantle When %d)\n", onLetGo ? "letting go" : "a jump", trigger);
-            }
-            return;
+            // (the jump key held onto the top doesn't jump there: QC PlayerJump waits for its release)
+            ent->v.flags = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_JUMPRELEASED);
+        }
+        if (debug())
+        {
+            Con_Printf("climb: mantle on %s (Mantle When %d)\n", onLetGo ? "letting go" : "a jump", trigger);
         }
     }
-    if (noRoom && !onLetGo)
+    else if (h.noRoom && !onLetGo)
     {
         feelNoRoom(ent, c);
     }
