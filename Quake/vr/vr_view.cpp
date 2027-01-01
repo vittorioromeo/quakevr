@@ -7909,7 +7909,6 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         if (world)
         {
             grasssound::frame(*world); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-            weather::frame(*world);    // the rain's shelter after a carve, its sounds (vr_weather.cpp)
             ambfx::frame(*world, ctx); // embers, steam and drips round every local player (vr_amb_fx.cpp)
         }
     }
@@ -7978,6 +7977,11 @@ extern "C" void VR_SetupViewEntities()
     }
     const SeatCtx   ctx = seat::currentCtx(s.head);
     seat::FramePass pass(ctx);
+    // Wind and rain advance together even when the intermission camera hides the hands.
+    if (const WorldStep* world = pass.worldStep())
+    {
+        weather::frame(*world);
+    }
     setupOwnView(pass, ctx, s);
     if (const SeatStep* own = pass.seatStep())
     {
