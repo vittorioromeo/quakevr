@@ -39,6 +39,7 @@
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
 // vr_box3d_internal.hpp.
 
+#include "cvars/vr_cvars_prop.hpp"
 #include "vr_attach.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_edictindex.hpp"
@@ -1035,7 +1036,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     qmodel_t* model = modelOf(ent);
     s.size          = props::drawnSize(model);
     s.kind          = kind;
-    markSlotActive(num);
+    markSlotKind(num, kind);
     s.flight      = false;
     s.flightAge   = 0.f;
     s.model       = model;
@@ -1598,7 +1599,7 @@ void syncPoles(float dt)
 }
 
 // The next edict after `num` syncEntities visits (questopt5-4): one with a model (the edict index's .modelindex not 0)
-// or whose slot may hold a body (World::slotsActive); any other's visit does nothing (no model: Kind::None, and so is
+// or whose slot has a body (World::slotsActive); any other's visit does nothing (no model: Kind::None, and so is
 // its slot). num + 1 without the index (sv_perf_off 128). qcvm->num_edicts: none.
 [[nodiscard]] int nextSynced(int num)
 {
@@ -1607,7 +1608,7 @@ void syncPoles(float dt)
     {
         return num + 1;
     }
-    const int slot = nextActiveSlot(num);
+    const int slot = nextActiveSlot(num, slotsAll);
     return za::min(model > 0 ? model : qcvm->num_edicts, slot > 0 ? slot : qcvm->num_edicts);
 }
 
@@ -1617,6 +1618,22 @@ void growSlotsTo(int num)
     while (static_cast<int>(world->slots.size()) <= num)
     {
         (void)slotOf(static_cast<int>(world->slots.size()));
+    }
+}
+
+// vr_prop_query_verify 1: each slot found by nextActiveSlot as its kind says, and a ragdoll's is a corpse's.
+void verifySlotBits()
+{
+    for (int num = 1; num < static_cast<int>(world->slots.size()); num++)
+    {
+        const Slot& s     = world->slots[static_cast<za::SizeT>(num)];
+        const auto  found = [num](unsigned kinds) { return nextActiveSlot(num - 1, kinds) == num; };
+        if (found(slotsAll) != (s.kind != Kind::None) || found(slotsProp) != (s.kind == Kind::Prop) ||
+            found(slotsHeld) != (s.kind == Kind::Held) || found(slotsCorpse) != (s.kind == Kind::Corpse) ||
+            (s.ragdoll >= 0 && s.kind != Kind::Corpse))
+        {
+            Sys_Error("box3d: slot %d's bits are not its kind's (%s)", num, kindName(s.kind));
+        }
     }
 }
 
@@ -1898,6 +1915,10 @@ void syncEntities(float dt)
         {
             destroyBody(world->slots[num]);
         }
+    }
+    if (vr_prop_query_verify.value)
+    {
+        verifySlotBits();
     }
 }
 

@@ -743,36 +743,47 @@ namespace
     }
     return world->slots[num];
 }
-void markSlotActive(int num)
+void markSlotKind(int num, Kind kind)
 {
     const auto word = static_cast<za::SizeT>(num) >> 6;
     if (word >= world->slotsActive.size())
     {
-        world->slotsActive.resize(word + 1, 0);
+        world->slotsActive.resize(word + 1);
     }
-    world->slotsActive[word] |= za::U64{1} << (num & 63);
+    World::SlotBits& b = world->slotsActive[word];
+    const auto set = [bit = za::U64{1} << (num & 63)](za::U64& bits, bool on) { bits = on ? bits | bit : bits & ~bit; };
+    set(b.all, kind != Kind::None);
+    set(b.prop, kind == Kind::Prop);
+    set(b.held, kind == Kind::Held);
+    set(b.corpse, kind == Kind::Corpse);
 }
-int nextActiveSlot(int from)
+int nextActiveSlot(int from, unsigned kinds)
 {
-    const za::Vector<za::U64>& bits = world->slotsActive;
-    auto                       w    = static_cast<za::SizeT>(from + 1) >> 6;
+    const za::Vector<World::SlotBits>& bits   = world->slotsActive;
+    const auto                         wanted = [kinds](const World::SlotBits& b)
+    {
+        return ((kinds & slotsAll) ? b.all : 0) | ((kinds & slotsProp) ? b.prop : 0) |
+               ((kinds & slotsHeld) ? b.held : 0) | ((kinds & slotsCorpse) ? b.corpse : 0);
+    };
+    auto w = static_cast<za::SizeT>(from + 1) >> 6;
     if (w >= bits.size())
     {
         return 0;
     }
-    za::U64 word = bits[w] & (~za::U64{0} << ((from + 1) & 63));
+    za::U64 word = wanted(bits[w]) & (~za::U64{0} << ((from + 1) & 63));
     while (!word)
     {
         if (++w >= bits.size())
         {
             return 0;
         }
-        word = bits[w];
+        word = wanted(bits[w]);
     }
     return static_cast<int>(w << 6) + __builtin_ctzll(word);
 }
 void destroyBody(Slot& s)
 {
+    markSlotKind(static_cast<int>(&s - world->slots.data()), Kind::None); // (first: both ends below empty the slot)
     if (s.ragdoll >= 0 && s.ragdoll < static_cast<int>(world->ragdolls.size()))
     {
         // A ragdoll's parts (their joints go with them), the hands holding it, and the client's drawing of it.
@@ -1258,14 +1269,15 @@ void forEachNearbyBody(
     const float maxDist2 = maxDist * maxDist;
 
     // Active dynamic props and corpses
-    for (int num = nextActiveSlot(0); num > 0; num = nextActiveSlot(num))
+    constexpr unsigned kinds = slotsProp | slotsCorpse;
+    for (int num = nextActiveSlot(0, kinds); num > 0; num = nextActiveSlot(num, kinds))
     {
         if (static_cast<za::SizeT>(num) >= world->slots.size())
         {
             break;
         }
         const Slot& s = world->slots[static_cast<za::SizeT>(num)];
-        if (s.chunk || (s.kind != Kind::Prop && s.kind != Kind::Corpse))
+        if (s.chunk)
         {
             continue;
         }

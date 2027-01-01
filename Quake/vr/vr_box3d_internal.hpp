@@ -859,9 +859,14 @@ struct World
     };
     za::Vector<PortalCopy> portalCopies;
     za::Vector<Slot>       slots; // by edict number
-    // The slots the frame's slot loops visit (bits by edict number): set when one is given a body (markSlotActive),
-    // cleared when beforeStep finds it without one (Kind::None, no ragdoll: every slot loop skips it).
-    za::Vector<za::U64> slotsActive;
+    // The slots with a body, a bit each by edict number (64 to an entry): all of them, and those of the kinds the
+    // frame's slot loops look for (nextActiveSlot). Kept as Slot::kind is: set as one is given a body, cleared as it
+    // loses it (markSlotKind).
+    struct SlotBits
+    {
+        za::U64 all{0}, prop{0}, held{0}, corpse{0};
+    };
+    za::Vector<SlotBits> slotsActive;
     // The players' hands (by client, [0] off, [1] main): kinematic spheres at their fists that push solid props; and
     // their reach bodies (syncReach): the empty hand's, or the held weapon's.
     struct ReachKey
@@ -1375,9 +1380,11 @@ void                    applySimdWidth(b3WorldId id);
 [[nodiscard]] void*     userOf(int num);
 [[nodiscard]] int       numOf(b3ShapeId shape);
 [[nodiscard]] Slot&     slotOf(int num);
-void                    markSlotActive(int num); // slot `num` given a body (its kind set: createBody, createRagdoll)
-// The next slot after `from` that the slot loops visit (World::slotsActive), in edict order; 0 none.
-[[nodiscard]] int nextActiveSlot(int from);
+void                    markSlotKind(int num, Kind kind); // slot `num`'s bits (World::slotsActive) for its kind now
+// What nextActiveSlot looks for (or several of them): every body, the props, the held things, the corpses (ragdolls too).
+constexpr unsigned slotsAll = 1, slotsProp = 2, slotsHeld = 4, slotsCorpse = 8;
+// The next slot after `from` with a body of `kinds` (World::slotsActive), in edict order; 0 none.
+[[nodiscard]] int nextActiveSlot(int from, unsigned kinds);
 
 int  dropGrabsOf(int num);           // (below: "Ragdolls")
 void releaseHandSlots(edict_t* ent); // (vr_box3d_knockdown.cpp: the players' hand slots holding `ent` emptied)

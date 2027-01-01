@@ -450,12 +450,12 @@ void capAwakeGibs()
     constexpr int                 listMost = 512;
     za::Array<GibSpeed, listMost> list{};
     int                           n = 0;
-    for (int num = nextActiveSlot(0);
+    for (int num = nextActiveSlot(0, slotsProp);
          num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts && n < listMost;
-         num = nextActiveSlot(num))
+         num = nextActiveSlot(num, slotsProp))
     {
         const Slot& s = world->slots[num];
-        if (s.kind != Kind::Prop || !s.gib || B3_IS_NULL(s.body) || !b3Body_IsAwake(s.body))
+        if (!s.gib || B3_IS_NULL(s.body) || !b3Body_IsAwake(s.body))
         {
             continue;
         }
@@ -514,18 +514,16 @@ void beforeStep(float dt)
         }
         return false;
     };
-    // (the slots with a body only: World::slotsActive; every other's arrival and lift are 0 already)
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
-         num     = nextActiveSlot(num))
+    // (The corpses only for their lift, cleared here before ragdollsInLiquids gives it again; every other kind's
+    // arrival and lift are 0 already.)
+    constexpr unsigned kinds = slotsProp | slotsCorpse;
+    for (int num = nextActiveSlot(0, kinds);
+         num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
+         num = nextActiveSlot(num, kinds))
     {
         Slot& s   = world->slots[num];
         s.arrival = glm::vec3{0.f};
         s.lift    = 0.f;
-        if (s.kind == Kind::None && s.ragdoll < 0)
-        {
-            world->slotsActive[static_cast<za::SizeT>(num) >> 6] &= ~(za::U64{1} << (num & 63)); // (no body now)
-            continue;
-        }
         if (s.kind != Kind::Prop || !b3Body_IsAwake(s.body))
         {
             // (box3dpre) A floater at rest asleep (vr_box3d_float_rest) floats and bobs again when the water changes
@@ -732,12 +730,13 @@ void beforeStep(float dt)
 // pieces a frame, floating crates sank to the bottom).
 void liftAgain()
 {
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
-         num     = nextActiveSlot(num))
+    constexpr unsigned kinds = slotsProp | slotsCorpse;
+    for (int num = nextActiveSlot(0, kinds);
+         num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
+         num = nextActiveSlot(num, kinds))
     {
         const Slot& s = world->slots[num];
-        if (s.lift != 0.f && (s.kind == Kind::Prop || s.kind == Kind::Corpse) && B3_IS_NON_NULL(s.body) &&
-            b3Body_IsValid(s.body))
+        if (s.lift != 0.f && B3_IS_NON_NULL(s.body) && b3Body_IsValid(s.body))
         {
             b3Body_ApplyForceToCenter(s.body, b3Vec3{0.f, 0.f, s.lift}, false);
         }
@@ -979,12 +978,12 @@ void ragdollsInLiquids(float dt)
         }
     }
     // (A corpse's one body: Corpse Collision's pushable corpses, ragdolls off.)
-    for (int num = nextActiveSlot(0);
+    for (int num = nextActiveSlot(0, slotsCorpse);
          num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts && g > 0.f;
-         num = nextActiveSlot(num))
+         num = nextActiveSlot(num, slotsCorpse))
     {
         Slot& s = world->slots[num];
-        if (s.kind == Kind::Corpse && s.corpseDynamic && s.ragdoll < 0 && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body))
+        if (s.corpseDynamic && s.ragdoll < 0 && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body))
         {
             s.lift = bodyInLiquid(s.body, s.water, [&]() { return ownFloat(EDICT_NUM(num)); }, g, dt);
             pre.corpses += timing ? 1u : 0u;
@@ -2426,11 +2425,12 @@ extern "C" void VR_PhysicsFrameEnd(void)
         QVR_PROFILE("box3d write");
         QVR_TRACY_SCOPE(tracyScope, "box3d publish bodies");
         QVR_TRACY_CALL("box3d recoveries", updateRecoveries()); // (knocked-down monsters getting up: Knockdowns)
-        const bool scrapes     = physsound::scrapesWanted();
-        const bool bodyScrapes = scrapes && vr_physsound_bodies.value > 0.f;
-        // (the slots with a body only: World::slotsActive)
-        for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
-             num = nextActiveSlot(num))
+        const bool         scrapes     = physsound::scrapesWanted();
+        const bool         bodyScrapes = scrapes && vr_physsound_bodies.value > 0.f;
+        constexpr unsigned kinds       = slotsProp | slotsCorpse;
+        for (int num = nextActiveSlot(0, kinds);
+             num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
+             num = nextActiveSlot(num, kinds))
         {
             Slot& s = world->slots[num];
             if (s.ragdoll >= 0)
@@ -2475,8 +2475,9 @@ extern "C" void VR_PhysicsFrameEnd(void)
     // A live monster knocked down meets the trigger_hurt brushes its ragdoll lies in (fixes1206: one shoved into a
     // deadly pit died only when it got up); no other trigger (a teleporter or a push would move it from under its
     // ragdoll). After the writes: the QC it runs may kill it, gib it and free its ragdoll (nothing of it held here).
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
-         num     = nextActiveSlot(num))
+    for (int num = nextActiveSlot(0, slotsCorpse);
+         num > 0 && num < static_cast<int>(world->slots.size()) && num < qcvm->num_edicts;
+         num = nextActiveSlot(num, slotsCorpse))
     {
         const int rag = world->slots[num].ragdoll;
         if (rag < 0 || !world->ragdolls[static_cast<za::SizeT>(rag)].knocked)

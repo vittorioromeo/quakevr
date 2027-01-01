@@ -1602,7 +1602,7 @@ RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     friction        = za::max(vr_ragdoll_friction.value, 0.f);
 
     s.kind = Kind::Corpse;
-    markSlotActive(num);
+    markSlotKind(num, s.kind);
     s.model          = model;
     s.frame          = static_cast<int>(ent->v.frame);
     s.corpseMode     = corpseMode();

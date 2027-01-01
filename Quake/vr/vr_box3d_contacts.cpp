@@ -788,12 +788,13 @@ void syncPortalCopies(float dt)
         }
         addThrough(body, gate);
     };
-    // (the slots with a body only: World::slotsActive)
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()); num = nextActiveSlot(num))
+    constexpr unsigned kinds = slotsProp | slotsHeld | slotsCorpse;
+    for (int num = nextActiveSlot(0, kinds); num > 0 && num < static_cast<int>(world->slots.size());
+         num     = nextActiveSlot(num, kinds))
     {
         Slot& slot = world->slots[static_cast<za::SizeT>(num)];
         // (A dead monster's body (vr_corpse_collide) too; a ragdoll's parts below.)
-        if (slot.kind == Kind::Held || slot.kind == Kind::Prop || (slot.kind == Kind::Corpse && slot.ragdoll < 0))
+        if (slot.ragdoll < 0)
         {
             add(slot.body, &slot);
         }
@@ -935,11 +936,12 @@ void carryRagdolls()
 // its portal copy kept the wall behind the gate from stopping it (syncPortalCopies). writeCorpse then moves its entity.
 void carryCorpses()
 {
-    // (the slots with a body only: World::slotsActive; every other's midKnown is false already, Slot{})
-    for (int num = nextActiveSlot(0); num > 0 && num < static_cast<int>(world->slots.size()); num = nextActiveSlot(num))
+    // (the corpses only: every other slot's midKnown is false already, Slot{})
+    for (int num = nextActiveSlot(0, slotsCorpse); num > 0 && num < static_cast<int>(world->slots.size());
+         num     = nextActiveSlot(num, slotsCorpse))
     {
         Slot& s = world->slots[static_cast<za::SizeT>(num)];
-        if (s.kind != Kind::Corpse || s.ragdoll >= 0 || !s.corpseDynamic || B3_IS_NULL(s.body) || !b3Body_IsValid(s.body))
+        if (s.ragdoll >= 0 || !s.corpseDynamic || B3_IS_NULL(s.body) || !b3Body_IsValid(s.body))
         {
             s.midKnown = false;
             continue;
