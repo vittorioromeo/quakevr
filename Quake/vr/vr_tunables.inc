@@ -1416,6 +1416,13 @@ QVR_TUNABLE(vr_foeai_leap_chance, "0.15", SLIDER, "Jump Slash: Chance", 0.0f, 1.
 QVR_TUNABLE(vr_foeai_leap_windup, "0.46", SLIDER, "Jump Slash: Wind-Up", 0.1f, 1.5f, 0.02f, "%.2f s", 0.05f, 4.0f, "How long it crouches with its weapon over its head before it jumps. Times the difficulty's (vr_foeai_leap_windup).")
 QVR_TUNABLE(vr_foeai_leap_up, "250", SLIDER, "Jump Slash: How High", 100.0f, 500.0f, 10.0f, "%.0f u/s", 60.0f, 800.0f, "How hard it jumps up: 250 is about 40 units high, 0.6 s in the air (vr_foeai_leap_up).")
 QVR_TUNABLE(vr_foeai_leap_recover, "0.5", SLIDER, "Jump Slash: Stays Down After", 0.0f, 2.0f, 0.05f, "%.2f s", 0.0f, 4.0f, "How long it stays down where it landed with its weapon spent: your chance (vr_foeai_leap_recover).")
+// Combat > Foe Tactics - Climb
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Climb")
+QVR_TUNABLE(vr_foeai_climb_height, "320", SLIDER, "Climb: Highest Wall", 60.0f, 800.0f, 20.0f, "%.0f u", 52.0f, 2000.0f, "The highest wall a fiend climbs to get to you (vr_foeai_climb_height).")
+QVR_TUNABLE(vr_foeai_climb_wait, "1.5", SLIDER, "Climb: Thinks of It After", 0.0f, 10.0f, 0.1f, "%.1f s", 0.0f, 60.0f, "How long a fiend has had no way to you on foot before it looks for a wall to climb; longer with fewer Foe Tactics (vr_foeai_climb_wait).")
+QVR_TUNABLE(vr_foeai_climb_speed, "115", SLIDER, "Climb: Speed", 40.0f, 300.0f, 5.0f, "%.0f u/s", 20.0f, 600.0f, "How fast a fiend climbs, on Normal (vr_foeai_climb_speed).")
+QVR_TUNABLE(vr_foeai_climb_knock, "22", SLIDER, "Climb: Knocked Off By", 2.0f, 200.0f, 2.0f, "%.0f damage", 1.0f, 2000.0f, "This much damage within half a second knocks a climbing fiend off its wall; a shotgun's whole blast is 24 (vr_foeai_climb_knock).")
+QVR_TUNABLE(vr_foeai_climb_detour, "2400", SLIDER, "Climb: Longest Way Round", 200.0f, 8000.0f, 100.0f, "%.0f u", 0.0f, 100000.0f, "With a way to you on foot longer than this, a fiend climbs too (vr_foeai_climb_detour).")
 
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")

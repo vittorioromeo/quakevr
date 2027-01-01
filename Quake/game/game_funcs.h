@@ -106,6 +106,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_armedgrunt_pose.h"
+#include "decls/vr_foeai_climb.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_grapple.h"

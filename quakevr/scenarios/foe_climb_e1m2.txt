@@ -1,0 +1,12 @@
+# foe_climb_e1m2: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' climb (docs/vr-port/FOE_TACTICS.md) where the author asked for it: e1m2's last room, you on the round tower's balcony, its fiends on the floor.
+title e1m2's fiends climb up to the balcony you stand on
+map e1m2
+start -96 36 490 90
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_climb 1
+cvar vr_foeai_climb_wait 0.3
+spawn "Fiend" 260 60
+spawn "Fiend" 260 -90
+hint The balcony no longer saves you: the fiends under it run to the tower's wall, leap on and climb up to you. A shotgun blast up close knocks one off.
