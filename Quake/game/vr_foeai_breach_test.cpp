@@ -65,6 +65,13 @@ void VR_FABT_Frame ()
 {
 	float* const qg = qcvm->globals;
 	QG_VIEW* const G = (QG_VIEW*)qg;
+	if (!QCPP_SEQ (G->mapname, QS ("vrdestruct")))
+	{
+		// (started on another map, as the full run does: on its own)
+		Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+		bi::localcmd (QS ("map vrdestruct;wait120;vr_agrunt_test 324\n"));
+		return;
+	}
 	const Ent p = G->vr_agt_player;
 	E (p)->health = 100.0f;
 	E (p)->velocity = glm::vec3 (0.0f);
