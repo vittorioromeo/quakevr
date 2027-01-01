@@ -2240,6 +2240,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_SF_SpawnerUse", &game::entrySelf<qc::VR_SF_SpawnerUse>},
 	{"VR_CU_ItemAppear", &game::entrySelf<qc::VR_CU_ItemAppear>},
 	{"VR_CU_ItemUse", &game::entrySelf<qc::VR_CU_ItemUse>},
+	{"VR_FC_Hang", &game::entrySelf<qc::VR_FC_Hang>}, // (foeclimb: a climbing fiend's think)
+	{"VR_FC_Rig", &game::entrySelf<qc::VR_FC_Rig>},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, ev_void},

@@ -13,6 +13,7 @@ Their numbers are tunables, Tunables > Combat > Foe Tactics.
 | Cover, and the reload behind it | `vr_foeai_cover.cpp` |
 | Blades: the lunge, the weave, the strike in passing, the jump slash | `vr_foeai_melee.cpp` |
 | The ogre's charge | `vr_foeai_charge.cpp` |
+| Fiends up a wall to you | `vr_foeai_climb.cpp`, `decls/vr_foeai_climb.h` |
 | The stance's turns, shared by server and client | `Quake/vr/vr_agstance.hpp` |
 | The stance's legs | `vr_aglegs.cpp` (`poseStance`), laid on the drawn rig by `legsOnRig` (`vr_rig2_game.cpp`) |
 
@@ -52,6 +53,25 @@ A gun of shells, nails or cells in its hands, you in sight between 190 and 1100 
 go down on one knee (`vr_foeai_crouch_chance`), for `vr_foeai_crouch_for` seconds and up to twice that, 30 percent more
 accurate. It gets up when you are within 130 units, when it hasn't seen you for 1.2 seconds, when it loses patience. Never an
 ogre.
+
+## Fiends climb walls
+
+A fiend (`monster_demon1`, id's and AD's) after you with no way on foot, or one longer than `vr_foeai_climb_detour`, looks
+for a wall after `vr_foeai_climb_wait` seconds. `VR_FA_ClimbStep`, one line in `VR_NAV_Step`, is asked at each step of its
+run; Copper's own walk doesn't go through it. Its states are `.vr_fc_state`:
+
+1. **Looking.** From your feet outwards over your floor, in 16 directions, its own side first, until the floor ends. There
+   it needs a wall of the world under the edge no higher than `vr_foeai_climb_height`, a dry foot it can walk to, room all
+   the way up and over, and no other fiend climbing within 60 units. At most 7 lines and boxes a step.
+2. **To the foot, the leap, the climb, over the edge.** From the leap on its rig moves it every server frame: an entity of
+   its own (`vr_fiendclimb`, `.vr_fc_rig`), by velocity, so the world still stops it. Body to the wall, frames from its own
+   strokes, a claw mark and a scrape at every pull. Stand where it would come up and it hangs there and strikes at you, 4
+   seconds at most.
+3. **Off the wall.** `vr_foeai_climb_knock` damage within half a second, or a shove: it falls as a ragdoll and gets up.
+   Anything in its way for 0.9 seconds: it lets go and leaves that foot alone for a while.
+
+A wall that moves (a door, a lift) is never climbed. All of it is in fields, so a save in mid-climb goes on. Test:
+`vr_agrunt_test 323` on e1m2. Scenes: `foe_climb`, `foe_climb_e1m2`.
 
 ## Looking at it
 

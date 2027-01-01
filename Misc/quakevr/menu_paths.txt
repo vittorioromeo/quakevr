@@ -4203,6 +4203,11 @@ vr_foeai_roll_time|2|Tunables|Roll: Time|Advanced Settings > Debug > Tunables > 
 vr_foeai_crouch_chance|2|Tunables|Crouch: Chance|Advanced Settings > Debug > Tunables > Crouch: Chance
 vr_foeai_crouch_for|2|Tunables|Crouch: At Least For|Advanced Settings > Debug > Tunables > Crouch: At Least For
 vr_foeai_crouch_accuracy|2|Tunables|Crouch: More Accurate By|Advanced Settings > Debug > Tunables > Crouch: More Accurate By
+vr_foeai_climb_height|2|Tunables|Climb: Highest Wall|Advanced Settings > Debug > Tunables > Climb: Highest Wall
+vr_foeai_climb_wait|2|Tunables|Climb: Thinks of It After|Advanced Settings > Debug > Tunables > Climb: Thinks of It After
+vr_foeai_climb_speed|2|Tunables|Climb: Speed|Advanced Settings > Debug > Tunables > Climb: Speed
+vr_foeai_climb_knock|2|Tunables|Climb: Knocked Off By|Advanced Settings > Debug > Tunables > Climb: Knocked Off By
+vr_foeai_climb_detour|2|Tunables|Climb: Longest Way Round|Advanced Settings > Debug > Tunables > Climb: Longest Way Round
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval

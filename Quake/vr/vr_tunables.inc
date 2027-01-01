@@ -1400,6 +1400,14 @@ QVR_TUNABLE(vr_foeai_crouch_chance, "0.35", SLIDER, "Crouch: Chance", 0.0f, 1.0f
 QVR_TUNABLE(vr_foeai_crouch_for, "2.2", SLIDER, "Crouch: At Least For", 0.5f, 8.0f, 0.1f, "%.1f s", 0.2f, 30.0f, "How long it stays down at least; at most twice as long (vr_foeai_crouch_for).")
 QVR_TUNABLE(vr_foeai_crouch_accuracy, "0.3", SLIDER, "Crouch: More Accurate By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "How much more accurate it is on one knee: 0.3 is 30 percent (vr_foeai_crouch_accuracy).")
 
+// Combat > Foe Tactics - Climb
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Climb")
+QVR_TUNABLE(vr_foeai_climb_height, "320", SLIDER, "Climb: Highest Wall", 60.0f, 800.0f, 20.0f, "%.0f u", 52.0f, 2000.0f, "The highest wall a fiend climbs to get to you (vr_foeai_climb_height).")
+QVR_TUNABLE(vr_foeai_climb_wait, "1.5", SLIDER, "Climb: Thinks of It After", 0.0f, 10.0f, 0.1f, "%.1f s", 0.0f, 60.0f, "How long a fiend has had no way to you on foot before it looks for a wall to climb; longer with fewer Foe Tactics (vr_foeai_climb_wait).")
+QVR_TUNABLE(vr_foeai_climb_speed, "115", SLIDER, "Climb: Speed", 40.0f, 300.0f, 5.0f, "%.0f u/s", 20.0f, 600.0f, "How fast a fiend climbs, on Normal (vr_foeai_climb_speed).")
+QVR_TUNABLE(vr_foeai_climb_knock, "22", SLIDER, "Climb: Knocked Off By", 2.0f, 200.0f, 2.0f, "%.0f damage", 1.0f, 2000.0f, "This much damage within half a second knocks a climbing fiend off its wall; a shotgun's whole blast is 24 (vr_foeai_climb_knock).")
+QVR_TUNABLE(vr_foeai_climb_detour, "2400", SLIDER, "Climb: Longest Way Round", 200.0f, 8000.0f, 100.0f, "%.0f u", 0.0f, 100000.0f, "With a way to you on foot longer than this, a fiend climbs too (vr_foeai_climb_detour).")
+
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")
 QVR_TUNABLE(vr_agrunt_preparry_range, "64", SLIDER, "Preventive: Range", 0.0f, 200.0f, 1.0f, "%.0f u", 0.0f, 400.0f, "Units (its middle to yours, level): you this near, it may raise its guard (times the category's range) (vr_agrunt_preparry_range).") // units (its middle to yours, level): you this near, it may raise its guard (times the category's range)

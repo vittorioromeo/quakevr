@@ -5,6 +5,7 @@
 #include "bspfile.h"
 #include "decls/vr.h"
 #include "decls/vr_arena.h"
+#include "decls/vr_foeai_climb.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_stealth.h"
 #include "gview/vr_ai_props.h"
@@ -257,6 +258,8 @@ static float VR_NAV_UnevenStep (Ent self, float yaw, float dist)
 float VR_NAV_Step (Ent self, float dist)
 {
 	QCPP_FN (VR_NAV_Step);
+	if (qc::VR_FA_ClimbStep (self, dist)) // (a fiend with no way to you but up a wall: vr_foeai_climb.cpp)
+		return 1.0f;
 	float yaw;
 	int g_ = self->goalentity.ofs ();
 	float toGate = (g_ != G->world.ofs ()) && (g_ == self->stl_marker.ofs ()) && (self->stl_trail_gate != G->world);

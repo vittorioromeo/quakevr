@@ -849,3 +849,15 @@ memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The 
 - **The level's Box3D mesh is built once** (`vr_box3d_mesh.cpp`, `vr_box3d_carve.cpp`), in chunks only; `vr_box3d_level_chunk` and the one-shape mode are
   gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
   another way. Before anybody wakes, ad_sepulcher has the same entities.
+
+## Fiends climb walls to get to you (foeclimb)
+
+A ledge no longer saves you from fiends (e1m2's last room: its balcony). One with no way to you on foot runs to the wall
+under you, leaps on, climbs claw over claw and comes over the edge. You hear it scrape and growl. A shotgun's whole blast,
+an explosion or a shove knocks it off: it falls, lies there, gets up and tries again. Stand right at the edge and it hangs
+there and strikes at you.
+
+- Combat > Foe Tactics > Fiends Climb Walls (`vr_foeai_climb`); five numbers in Tunables > Combat > Foe Tactics - Climb.
+- `Quake/game/vr_foeai_climb.cpp`, one line in `VR_NAV_Step` (`vr_ai_props.cpp`). How it works: FOE_TACTICS.md.
+- `vr_agcam_ent` now takes any entity's number, not only an armed humanoid's.
+- Test `vr_agrunt_test 323` (e1m2), scenes `foe_climb` and `foe_climb_e1m2`.

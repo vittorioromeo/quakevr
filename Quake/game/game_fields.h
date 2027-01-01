@@ -3469,5 +3469,34 @@ struct qfields
 	float vr_fa_glide_till; // 4509: its glide's end
 	float vr_fa_seen; // 4510: when it last saw its enemy, crouched or behind its cover
 	float vr_fa_eye; // 4511: its eyes' height on its feet, while they are lower; 0 they are not
+	// foe tactics, climbing (vr_foeai_climb.cpp): a fiend's
+	float vr_fc_state; // 4512: a fiend at a wall (State: 1 off to its foot, 2 leaping on, 3 climbing, 4 over the edge, 5 falling); 0 none
+	game::Ent vr_fc_rig; // 4513: ... what moves it up there (vr_fiendclimb)
+	float vr_fc_next; // 4514: when it next thinks of climbing
+	float vr_fc_no; // 4515: since when it has no way on foot; 0 it has one
+	float vr_fc_ask; // 4516: when it next looks whether it has
+	float vr_fc_dir; // 4517: looking for a ledge: the direction looked along from its enemy
+	float vr_fc_look; // 4518: ... 0 to begin, 1 under way, 2 its edge found
+	glm::vec3 vr_fc_way; // 4519: ... that way (level, one unit long)
+	glm::vec3 vr_fc_from; // 4522: ... the floor so far; its rig's: where its leap began, where it was a frame ago
+	glm::vec3 vr_fc_bad; // 4525: a wall's foot it failed at
+	float vr_fc_bad_till; // 4528: ... not again before this
+	float vr_fc_climbs; // 4529: walls climbed
+	float vr_fc_knocked; // 4530: ... and knocked off
+	// its rig's
+	glm::vec3 vr_fc_in; // 4531: into the wall (level, one unit long)
+	glm::vec3 vr_fc_edge; // 4534: the wall's face at its top edge
+	float vr_fc_off; // 4537: the fiend's middle from the wall
+	float vr_fc_at; // 4538: when what it does now began
+	float vr_fc_yaw; // 4539: the fiend's yaw as it leapt
+	game::Fn vr_fc_think; // 4540: ... what it goes on with after
+	float vr_fc_grav; // 4541: ... its .gravity
+	float vr_fc_health; // 4542: ... its health a moment ago
+	float vr_fc_health_at; // 4543: ... when
+	float vr_fc_stall; // 4544: seconds it got nowhere
+	float vr_fc_hand; // 4545: the next claw's side
+	float vr_fc_rise; // 4546: units climbed
+	float vr_fc_hard; // 4547: knocked off, not let go
+	float vr_fc_struck; // 4548: when it can next strike from the edge
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

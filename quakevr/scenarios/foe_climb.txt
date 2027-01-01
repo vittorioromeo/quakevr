@@ -1,0 +1,12 @@
+# foe_climb: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' climb (docs/vr-port/FOE_TACTICS.md): you on the 280 unit cliff of the climbing test map, two fiends at its foot, no way up on foot.
+title Fiends climb a cliff to get to you
+map vrclimb
+start 120 -60 306 180
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_climb 1
+cvar vr_foeai_climb_wait 0.3
+spawn "Fiend" 400 40
+spawn "Fiend" 380 110
+hint Two fiends run to the foot of the cliff, leap on and climb up to you, claw after claw: you hear them scrape. Look down over the edge. A shotgun blast knocks one off: it falls, lies there, gets up and tries again.

@@ -11,6 +11,7 @@
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
+#include "decls/vr_foeai_climb.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_armedgrunt_pose.h"
 #include "decls/vr_wpnholster.h"
@@ -3094,6 +3095,11 @@ void VR_AGTest_Frame ()
 	if (t == 291.0f)
 	{
 		qc::VR_AGStand_Frame ();
+		return;
+	}
+	if (t == 323.0f) // (foeclimb: a fiend up a wall to you, knocked off it, the setting off: vr_foeai_climb_test.cpp)
+	{
+		qc::VR_FC_TestFrame ();
 		return;
 	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)

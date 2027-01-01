@@ -5934,6 +5934,13 @@ struct qglobals
 	int _51077[36968];
 	float vr_cst_active; // not saved
 	float vr_coop_restart_at; // 88046, not saved
+	// test 323 (vr_foeai_climb_test.cpp)
+	float vr_fkt_t0; // 88047, not saved: when its fiend was spawned, or hurt
+	float vr_fkt_high; // 88048, not saved: the highest its feet came
+	float vr_fkt_hit; // 88049, not saved: it was hurt on the wall
+	float vr_fkt_pitched; // 88050, not saved: its body was to the wall
+	float vr_fkt_foeai; // 88051, not saved: the settings as they were
+	float vr_fkt_climb; // 88052, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 
