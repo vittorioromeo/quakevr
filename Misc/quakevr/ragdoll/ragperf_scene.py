@@ -99,7 +99,8 @@ if csv:
     want = ("frame", "frame/server", "frame/server/SV_Physics/quakec", "frame/server/SV_Physics/box3d",
             "frame/server/SV_Physics/box3d/box3d sync", "frame/server/SV_Physics/box3d/box3d sync/box3d hands",
             "frame/server/SV_Physics/box3d/box3d water and hits", "frame/server/SV_Physics/box3d/box3d step",
-            "frame/server/SV_Physics/box3d/box3d write", "frame/server/SV_Physics/vr hand touches")
+            "frame/server/SV_Physics/box3d/box3d write", "frame/server/SV_Physics/box3d/box3d callbacks",
+            "frame/server/SV_Physics/vr hand touches")
     rows = {}
     for line in Path(csv).read_text(errors="replace").splitlines():
         f = line.split(",")
