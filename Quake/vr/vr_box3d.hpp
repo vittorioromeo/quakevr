@@ -103,7 +103,7 @@ int hullPlanes(int num, glm::vec4* planes, int maxPlanes, int* hullEnds, int max
 // craterfloor: the same against all that stands for the map's solids: the level and the brush bodies (the carved
 // world's pieces, doors, lifts, walls). The first met, its edict in `num` (0: the level); false: none on the way.
 [[nodiscard]] bool solidLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit, int* num = nullptr);
-// geomodbox3d: the level's shapes (its chunks, vr_box3d_level_chunk) and how many the last carve made again.
+// geomodbox3d: the level's shapes (its chunks) and how many the last carve made again.
 void levelParts(int& parts, int& remade);
 // The level's part (chunk) a line from `a` to `b` first meets; -1: none.
 [[nodiscard]] int levelPartAt(const glm::vec3& a, const glm::vec3& b);
@@ -143,7 +143,7 @@ void               giveWayOpen(int player, bool open);
 // world's first look at it waits for it, and so does finishLoads (the map's memory about to go, shutdown).
 void                    beforeLoad();
 void                    finishLoads();
-[[nodiscard]] za::SizeT meshBytes(); // the kept level meshes and their chunks (vr_memstats)
+[[nodiscard]] za::SizeT meshBytes(); // the kept levels' chunks (vr_memstats)
 
 // At startup (VR_ServerInit): the physics' console commands (vr_physics_spawn ...), before any map, so `vr_scenario
 // validate` knows them; with no world yet they say so. Box3D itself starts at the first reset.

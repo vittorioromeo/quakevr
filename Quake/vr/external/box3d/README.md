@@ -61,7 +61,7 @@ CMake files are left out. The changes:
   not (`vr_physics_frametime`'s split of the ragdolls' contacts: archive/ROUND25.md, "ragperf2").
 - b3DestroyStaticShapeQuiet (`src/shape.c`, `include/box3d/box3d.h`): a static body's shape destroyed without waking
   the bodies touching it (b3DestroyShape wakes them). A carve remakes the level's part (a cube of
-  `vr_box3d_level_chunk` units) without waking every gib and prop lying in it; the new shape is made with
+  512 units) without waking every gib and prop lying in it; the new shape is made with
   `invokeContactCreation` and the bodies near the carved boxes are woken by the caller (`vr_box3d_carve.cpp` take;
   archive/ROUND28.md, "geomodperf4").
 - b3World_EnableMeshGhostHandling (`src/physics_world.h`, `src/physics_world.c`, `src/mesh_contact.c`,

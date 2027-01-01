@@ -101,28 +101,22 @@ void beforeLoad()
         if (vr_debug_box3d.value)
         {
             const MeshCache& c = meshCache.back();
-            Con_Printf("box3d: the mesh of %s kept (%d triangles; %.1f MB)\n",
-                       map->name,
-                       c.stats.triangles,
-                       c.mesh ? c.mesh->byteCount / 1048576.0 : 0.0);
+            Con_Printf("box3d: the mesh of %s kept (%d triangles)\n", map->name, c.stats.triangles);
         }
         return; // (kept: the same map again, or one played before)
     }
     PendingMesh& p = pendingMesh;
-    p.key          = MeshCache{};
-    q_strlcpy(p.key.name, map->name, sizeof(p.key.name));
-    p.key.vertexes   = map->numvertexes;
-    p.key.surfaces   = map->numsurfaces;
-    p.key.m2u        = m2u;
-    p.map            = map;
-    MeshCache*  key  = &p.key; // (only the job writes its stats and chunks until settleMesh)
-    const float cell = levelCell();
-    p.job            = jobs::async([map, m2u, key, cell]
+    p.made         = MeshCache{};
+    q_strlcpy(p.made.name, map->name, sizeof(p.made.name));
+    p.made.vertexes = map->numvertexes;
+    p.made.surfaces = map->numsurfaces;
+    p.made.m2u      = m2u;
+    p.map           = map;
+    MeshCache* made = &p.made; // (only the job's until settleMesh)
+    p.job           = jobs::async([map, made]
     {
-        b3MeshData* made = worldMesh(map, m2u, key->stats);
-        key->mesh        = made;       // (levelChunks' input; settleMesh sets it again)
-        (void)levelChunks(*key, cell); // (geomodbox3d: its chunks too, on the pool)
-        return made;
+        makeMesh(*made, map);
+        return true;
     });
 }
 

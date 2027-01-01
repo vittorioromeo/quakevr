@@ -63,7 +63,7 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
 } // namespace
 
 // (Only reads the map: made on the game's thread pool while the map spawns, see beforeLoad.)
-[[nodiscard]] b3MeshData* worldMesh(const qmodel_t* map, float m2u, MeshStats& stats)
+[[nodiscard]] LevelTriangles worldMesh(const qmodel_t* map, float m2u, MeshStats& stats)
 {
     const double t0 = Sys_DoubleTime();
     struct Face
@@ -130,10 +130,11 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         i = j;
     }
 
-    za::Vector<za::I32> remap(static_cast<za::SizeT>(map->numvertexes), -1);
-    za::Vector<b3Vec3>  vertices;
-    za::Vector<za::I32> indices;
-    const auto          index = [&](int v)
+    za::Vector<za::I32>  remap(static_cast<za::SizeT>(map->numvertexes), -1);
+    LevelTriangles       out;
+    za::Vector<b3Vec3>&  vertices = out.vertices;
+    za::Vector<za::I32>& indices  = out.indices;
+    const auto           index    = [&](int v)
     {
         za::I32& r = remap[static_cast<za::SizeT>(v)];
         if (r < 0)
@@ -155,6 +156,13 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
         if (glm::dot(n, normal) < 0.f)
         {
             za::genericSwap(b, c);
+        }
+        // (b3CreateMesh's own test, on the corners in metres: a sliver it would leave out of a chunk isn't cut into one)
+        const b3Vec3 &ma = vertices[static_cast<za::SizeT>(a)], &mb = vertices[static_cast<za::SizeT>(b)],
+                     &mc = vertices[static_cast<za::SizeT>(c)];
+        if (0.5f * b3Length(b3Cross(b3Sub(mb, ma), b3Sub(mc, ma))) < 0.01f * B3_LINEAR_SLOP * B3_LINEAR_SLOP)
+        {
+            return;
         }
         indices.pushBack(a);
         indices.pushBack(b);
@@ -356,26 +364,9 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
     {
         stats.junctions += o.junctions;
     }
-    stats.triangles  = static_cast<int>(indices.size() / 3);
-    b3MeshData* mesh = nullptr;
-    if (!indices.empty())
-    {
-        b3MeshDef def{};
-        def.vertices         = vertices.data();
-        def.stride           = 0;
-        def.indices          = indices.data();
-        def.materialIndices  = nullptr;
-        def.vertexCount      = static_cast<int>(vertices.size());
-        def.triangleCount    = static_cast<int>(indices.size() / 3);
-        def.weldVertices     = false;
-        def.weldTolerance    = 0.f;
-        def.useMedianSplit   = false;
-        def.identifyEdges    = true;
-        def.clockWiseWinding = false;
-        mesh                 = b3CreateMesh(&def, nullptr, 0);
-    }
-    stats.ms = (Sys_DoubleTime() - t0) * 1000.0;
-    return mesh;
+    stats.triangles = static_cast<int>(indices.size() / 3);
+    stats.ms        = (Sys_DoubleTime() - t0) * 1000.0;
+    return out;
 }
 
 namespace
@@ -459,12 +450,12 @@ namespace
     return nullptr;
 }
 
-// Whether `mesh` is this map's, as the settings want it (else the world is made again: destroyed first, as its shape
-// uses the mesh).
-[[nodiscard]] bool meshCurrent(const qmodel_t* map, float m2u, const b3MeshData* mesh)
+// Whether the mesh of that serial is this map's at this scale (else the world is made again: destroyed first, as its
+// shape uses the mesh).
+[[nodiscard]] bool meshCurrent(const qmodel_t* map, float m2u, za::U32 serial)
 {
     const MeshCache* c = findMesh(map, m2u);
-    return c && c->mesh == mesh;
+    return c && c->serial == serial;
 }
 
 namespace
@@ -507,13 +498,12 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
     za::SizeT index = 0;
     for (auto it = meshCache.begin(); it != meshCache.end(); index++)
     {
-        if (!keep[index] && !(world && world->mesh == it->mesh)) // (never the one the world's shape uses)
+        if (!keep[index] && !(world && world->meshSerial == it->serial)) // (never the one the world's shapes use)
         {
-            if (it->mesh)
+            for (const LevelChunk& chunk : it->chunks)
             {
-                b3DestroyMesh(it->mesh);
+                b3DestroyMesh(chunk.mesh);
             }
-            freeChunks(*it);
             it = meshCache.erase(it);
         }
         else
@@ -521,16 +511,25 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
             ++it;
         }
     }
+    za::U32 serial = 1; // (no kept mesh's, so not the world's either)
+    for (const MeshCache& kept : meshCache)
+    {
+        serial = za::max(serial, kept.serial + 1);
+    }
     MeshCache& c = meshCache.emplaceBack(ZA_MOVE(made));
     c.made       = meshKeyOf(map);
+    c.serial     = serial;
     if (vr_debug_box3d.value)
     {
         // (its bytes' hash, FNV-1a: the same made on the pool or not)
-        za::U32     hash  = 2166136261u;
-        const auto* bytes = reinterpret_cast<const unsigned char*>(c.mesh);
-        for (za::I32 i = 0; c.mesh && i < c.mesh->byteCount; i++)
+        za::U32 hash = 2166136261u;
+        for (const LevelChunk& chunk : c.chunks)
         {
-            hash = (hash ^ bytes[i]) * 16777619u;
+            const auto* bytes = reinterpret_cast<const unsigned char*>(chunk.mesh);
+            for (za::I32 i = 0; i < chunk.mesh->byteCount; i++)
+            {
+                hash = (hash ^ bytes[i]) * 16777619u;
+            }
         }
         Con_Printf("box3d: the mesh of %s: %d faces, %d triangles, %d T-junctions joined in %d faces (%d fanned from the middle), %.1f ms, hash %08x; %d chunks of %.0f units, %.1f ms\n",
                    c.name,
@@ -542,7 +541,7 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
                    c.stats.ms,
                    static_cast<unsigned>(hash),
                    static_cast<int>(c.chunks.size()),
-                   c.chunkCell,
+                   levelChunk,
                    c.chunkMs);
     }
     return c;
@@ -555,27 +554,34 @@ void settleMesh()
     {
         return;
     }
-    const double t0   = Sys_DoubleTime();
-    b3MeshData*  mesh = pendingMesh.job.get(); // (joined first: the job writes the key's stats and chunks)
-    MeshCache    made = pendingMesh.key;
-    made.mesh         = mesh;
+    const double t0 = Sys_DoubleTime();
+    (void)pendingMesh.job.get();
     VR_TimeAdd("box3d: the world's mesh, waited for (made on the pool)", Sys_DoubleTime() - t0);
-    (void)addMesh(ZA_MOVE(made), pendingMesh.map);
+    (void)addMesh(ZA_MOVE(pendingMesh.made), pendingMesh.map);
 }
-[[nodiscard]] b3MeshData* cachedWorldMesh(const qmodel_t* map, float m2u)
+
+void makeMesh(MeshCache& c, const qmodel_t* map)
+{
+    const LevelTriangles level = worldMesh(map, c.m2u, c.stats);
+    const double         t0    = Sys_DoubleTime();
+    c.chunks                   = chunksOf(level, c.m2u);
+    c.chunkMs                  = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+[[nodiscard]] MeshCache& cachedWorldMesh(const qmodel_t* map, float m2u)
 {
     if (MeshCache* found = findMesh(map, m2u))
     {
         za::rotate(found, found + 1, meshCache.data() + meshCache.size()); // the latest used last
-        return meshCache.back().mesh;
+        return meshCache.back();
     }
     MeshCache made;
     q_strlcpy(made.name, map->name, sizeof(made.name));
     made.vertexes = map->numvertexes;
     made.surfaces = map->numsurfaces;
     made.m2u      = m2u;
-    made.mesh     = worldMesh(map, m2u, made.stats);
-    return addMesh(ZA_MOVE(made), map).mesh;
+    makeMesh(made, map);
+    return addMesh(ZA_MOVE(made), map);
 }
 namespace
 {
@@ -1623,10 +1629,9 @@ za::SizeT qvr::box3d::meshBytes()
     za::SizeT bytes = 0;
     for (const MeshCache& c : meshCache)
     {
-        bytes += c.mesh ? static_cast<za::SizeT>(c.mesh->byteCount) : 0;
-        for (const b3MeshData* chunk : c.chunks)
+        for (const LevelChunk& chunk : c.chunks)
         {
-            bytes += chunk ? static_cast<za::SizeT>(chunk->byteCount) : 0;
+            bytes += static_cast<za::SizeT>(chunk.mesh->byteCount);
         }
     }
     return bytes;

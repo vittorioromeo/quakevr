@@ -973,8 +973,8 @@ void buildWorld()
     def.userTaskContext  = &world->tasks;
     // Room for the map's entities as bodies and a pile's contacts from the start: no growing (a reallocation and copy
     // of Box3D's arrays) in the frame a pile collapses.
-    world->mesh = cachedWorldMesh(sv.worldmodel, world->m2u);
-    buildLevel(); // (geomodbox3d: the level's chunks, each a static shape)
+    const MeshCache& mesh = cachedWorldMesh(sv.worldmodel, world->m2u);
+    buildLevel(mesh); // (geomodbox3d: the level's chunks, each a static shape)
     def.capacity.staticBodyCount   = 2;
     def.capacity.staticShapeCount  = za::max(static_cast<int>(world->level.size()), 1);
     def.capacity.dynamicBodyCount  = za::max(qcvm->num_edicts, 256);
@@ -1004,10 +1004,10 @@ void buildWorld()
             "box3d: world for %s, %d triangles, %.1f units a metre; the level in %d parts (%.0f units; %d "
             "triangles, context too)\n",
             sv.worldmodel->name,
-            world->mesh ? world->mesh->triangleCount : 0,
+            mesh.stats.triangles,
             world->m2u,
             static_cast<int>(world->level.size()),
-            world->levelCell,
+            levelChunk,
             parted);
     }
 }

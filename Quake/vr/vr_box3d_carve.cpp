@@ -8,7 +8,7 @@
 // pieces' to collide with, with the crater cut in them). Shared by Path 3's commands, the explosions' craters and a
 // saved game's boxes (restoreAfterLoad); no box left (a new map): the cached mesh again.
 //
-// geomodbox3d (ROUND28): the level is in chunks (cubes of vr_box3d_level_chunk units, chunksOf: each chunk its own
+// geomodbox3d (ROUND28): the level is in chunks (cubes of levelChunk units, chunksOf: each chunk its own
 // mesh shape on the level's one static body, its triangles with their neighbours as context, so the seams collide as
 // the whole mesh did), and a carve makes again only the chunks its boxes meet: each less the boxes meeting it, its
 // shape destroyed and made again (which wakes the bodies touching it). A big map's carve no longer remakes the whole
@@ -410,28 +410,22 @@ using CutKeyHash = cachekey::CoordinateHash<0x9E3779B97F4A7C15ull, 0xC2B2AE3D27D
 static_assert(CutKeyHash{}(CutKey{.x = 0xffffffffu, .y = 2, .z = 0x12345678u}) == 0x68fc0e60da9287cdull);
 } // namespace
 
-za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
+za::Vector<LevelChunk> chunksOf(const LevelTriangles& level, float m2u)
 {
-    za::Vector<b3MeshData*> out;
-    const b3Vec3*           verts = mesh ? b3GetMeshVertices(mesh) : nullptr;
-    const b3MeshTriangle*   tris  = mesh ? b3GetMeshTriangles(mesh) : nullptr;
-    if (!verts || !tris || mesh->triangleCount <= 0 || cell <= 0.f)
-    {
-        return out;
-    }
+    za::Vector<LevelChunk> out;
     // The triangles split at the cells' walls, each piece in the cell its middle is in (the chunks in the order their
     // first piece comes): the chunks' own triangles stay inside their cells, so their shapes' bounds don't overlap and
     // a body pairs only with the chunks under it (a big triangle in one chunk reached over its neighbours: +4-15% on
     // the step). A cut point is made from its edge's two ends alone (clipSide), so the triangles sharing an edge cut
     // it at the same point: joined by their exact position; the pieces of a face are flat to each other.
-    const double                                              cellM   = static_cast<double>(cell) / m2u; // (metres)
+    const double                                              cellM = static_cast<double>(levelChunk) / m2u; // (metres)
     const double                                              perCell = 1.0 / cellM;
-    za::Vector<b3Vec3>                                        sv(verts, verts + mesh->vertexCount);
+    za::Vector<b3Vec3>                                        sv(level.vertices);
     za::Vector<za::I32>                                       st;
     ankerl::unordered_dense::map<za::U64, za::I32>            chunkOfKey;
     za::Vector<za::Vector<za::I32>>                           own;
     ankerl::unordered_dense::map<CutKey, za::I32, CutKeyHash> cuts;
-    st.reserve(static_cast<za::SizeT>(mesh->triangleCount) * 4);
+    st.reserve(level.indices.size() / 3 * 4);
     const auto keyOf = [](const glm::ivec3& c)
     {
         const auto part = [](int v) { return static_cast<za::U64>(static_cast<za::U32>(v) & 0x1fffffu); };
@@ -479,16 +473,15 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
         return it->second;
     };
     za::Vector<Poly> pieces, next;
-    for (za::I32 t = 0; t < mesh->triangleCount; t++)
+    for (za::SizeT t = 0; t < level.indices.size(); t += 3)
     {
-        const b3MeshTriangle& tri         = tris[t];
-        const za::I32         original[3] = {tri.index1, tri.index2, tri.index3};
-        Poly                  poly;
+        const za::I32* original = level.indices.data() + t;
+        Poly           poly;
         poly.n = 3;
         glm::dvec3 lo{1e30}, hi{-1e30};
         for (int k = 0; k < 3; k++)
         {
-            const b3Vec3& v                   = verts[original[k]];
+            const b3Vec3& v                   = level.vertices[static_cast<za::SizeT>(original[k])];
             poly.p[static_cast<za::SizeT>(k)] = glm::dvec3{v.x, v.y, v.z};
             lo                                = glm::min(lo, poly.p[static_cast<za::SizeT>(k)]);
             hi                                = glm::max(hi, poly.p[static_cast<za::SizeT>(k)]);
@@ -564,7 +557,7 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
             }
         }
     }
-    out.resize(own.size(), nullptr);
+    out.resize(own.size());
     jobs::parallelFor(chunkSite,
                       own.size(),
                       1,
@@ -626,56 +619,32 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
             def.materialIndices      = nullptr;
             def.vertexCount          = static_cast<int>(vertices.size());
             def.triangleCount        = static_cast<int>(indices.size() / 3);
-            def.weldVertices         = false; // (the whole mesh's corners and the cuts': shared as there)
+            def.weldVertices         = false; // (the level's corners and the cuts': shared as there)
             def.weldTolerance        = 0.f;
             def.useMedianSplit       = false;
             def.identifyEdges        = true;
             def.clockWiseWinding     = false;
             def.contextTriangleCount = static_cast<int>(context.size());
-            out[c]                   = b3CreateMesh(&def, nullptr, 0);
+            out[c].mesh              = b3CreateMesh(&def, nullptr, 0);
+            for (const b3Vec3& v : vertices)
+            {
+                out[c].lo = glm::min(out[c].lo, glm::dvec3{v.x, v.y, v.z});
+                out[c].hi = glm::max(out[c].hi, glm::dvec3{v.x, v.y, v.z});
+            }
+            out[c].lo *= double{m2u};
+            out[c].hi *= double{m2u};
         }
     });
     za::SizeT kept = 0;
-    for (b3MeshData* m : out)
+    for (const LevelChunk& chunk : out)
     {
-        if (m)
+        if (chunk.mesh)
         {
-            out[kept++] = m; // (a chunk of degenerate triangles only: none)
+            out[kept++] = chunk; // (a chunk of degenerate triangles only: none)
         }
     }
     out.resize(kept);
     return out;
-}
-
-float levelCell()
-{
-    // (no carving without vr_geomod: the whole mesh, one shape, as before chunks; switched mid-map, the world is made
-    // again at the next frame's physics: vr_box3d_step.cpp's check)
-    const float c = vr_box3d_level_chunk.value;
-    return vr_geomod.value != 0.f && c > 0.f ? za::max(c, 128.f) : 0.f;
-}
-
-const za::Vector<b3MeshData*>& levelChunks(MeshCache& c, float cell)
-{
-    if (c.chunkCell != cell)
-    {
-        freeChunks(c);
-        const double t0 = Sys_DoubleTime();
-        c.chunks        = chunksOf(c.mesh, cell, c.m2u);
-        c.chunkCell     = cell;
-        c.chunkMs       = (Sys_DoubleTime() - t0) * 1000.0;
-    }
-    return c.chunks;
-}
-
-void freeChunks(MeshCache& c)
-{
-    for (b3MeshData* m : c.chunks)
-    {
-        b3DestroyMesh(m);
-    }
-    c.chunks.clear();
-    c.chunkCell = -1.f;
 }
 
 b3ShapeId makeLevelShape(const b3MeshData* mesh, bool pairNow)
@@ -696,50 +665,19 @@ bool isLevelShape(b3ShapeId shape)
     {
         return false;
     }
-    if (world->level.size() == 1 &&
-        world->sides.empty()) // (whole: the pre-solve's compare, per contact point, as before chunks)
-    {
-        return B3_ID_EQUALS(shape, world->level[0].shape);
-    }
     return B3_ID_EQUALS(b3Shape_GetBody(shape), world->levelBody);
 }
 
-void buildLevel()
+void buildLevel(const MeshCache& c)
 {
-    world->levelCell = levelCell();
+    world->meshSerial = c.serial;
     world->level.clear();
-    if (!world->mesh)
-    {
-        return;
-    }
-    MeshCache*                     c      = findMesh(world->map, world->m2u);
-    const za::Vector<b3MeshData*>* chunks = c && world->levelCell > 0.f ? &levelChunks(*c, world->levelCell) : nullptr;
-    const auto                     add    = [&](const b3MeshData* m)
+    for (const LevelChunk& chunk : c.chunks)
     {
         World::LevelPart& p = world->level.emplaceBack();
-        p.base              = m;
-        // (all its corners, the context's too: m->bounds are the colliding triangles' only, and a carve meeting only
-        // its context changes its edges' angles)
-        const b3Vec3* v = b3GetMeshVertices(m);
-        glm::dvec3    lo{1e30}, hi{-1e30};
-        for (int i = 0; i < m->vertexCount; i++)
-        {
-            lo = glm::min(lo, glm::dvec3{v[i].x, v[i].y, v[i].z});
-            hi = glm::max(hi, glm::dvec3{v[i].x, v[i].y, v[i].z});
-        }
-        p.lo = lo * double{world->m2u};
-        p.hi = hi * double{world->m2u};
-    };
-    if (chunks && !chunks->empty())
-    {
-        for (const b3MeshData* m : *chunks)
-        {
-            add(m);
-        }
-    }
-    else
-    {
-        add(world->mesh);
+        p.base              = chunk.mesh;
+        p.lo                = chunk.lo;
+        p.hi                = chunk.hi;
     }
 }
 
@@ -771,7 +709,7 @@ namespace
 }
 
 // geomodperf4: the dynamic bodies asleep (props, gibs, pushable corpses, ragdolls' parts). A part's shape destroyed
-// wakes every body touching it: a part is a cube of vr_box3d_level_chunk units, so each blast woke every gib and corpse
+// wakes every body touching it: a part is a cube of levelChunk units, so each blast woke every gib and corpse
 // lying in it (a run of blasts kept 130-170 gibs awake: Box3D steps of 6-32 ms).
 void asleepBodies(za::Vector<b3BodyId>& out)
 {

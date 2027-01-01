@@ -787,10 +787,10 @@ struct World
     float                   m2u{1.f};     // units a metre
     float                   gravity{0.f}; // sv_gravity at the last update
     float                   friction{-1.f}, restitution{-1.f};
-    b3MeshData*             mesh{nullptr}; // (meshCache's)
-    // geomodbox3d: the level's shapes, all on one static body (userOf(0)): its mesh in chunks (levelChunks, the
-    // chunks' size vr_box3d_level_chunk; 0: one part, the whole mesh). Each part's shape is its chunk's mesh, or that
-    // less the carved boxes meeting it (`carved`, vr_box3d_carve.cpp), or none (all of its triangles carved away).
+    za::U32                 meshSerial{0}; // the level's mesh (MeshCache::serial)
+    // geomodbox3d: the level's shapes, all on one static body (userOf(0)): its mesh in chunks (chunksOf). Each part's
+    // shape is its chunk's mesh, or that less the carved boxes meeting it (`carved`, vr_box3d_carve.cpp), or none (all
+    // of its triangles carved away).
     struct LevelPart
     {
         b3ShapeId              shape{b3_nullShapeId};
@@ -801,7 +801,6 @@ struct World
     };
     b3BodyId              levelBody{b3_nullBodyId};
     za::Vector<LevelPart> level;
-    float                 levelCell{0.f}; // the chunks' size it was made with (units; 0: whole)
     // geomodphys: the parts the carved world's boxes changed, made again on the pool (each its mesh less the boxes
     // meeting it; null with boxes: nothing left), the boxes' version they were made for (geomod::version).
     struct Remake
@@ -1396,7 +1395,7 @@ constexpr double bledGrace = 1.0; // s: blood drawn this long before its ragdoll
 [[nodiscard]] bool limbsBleed(edict_t* ent, double since);
 void               destroyBody(Slot& s);
 
-// The world model's faces as a triangle mesh (metres), sky and liquids left out, wound counter-clockwise seen from
+// The world model's faces as triangles (metres), sky and liquids left out, wound counter-clockwise seen from
 // the open side (a face's plane, flipped for SURF_PLANEBACK). Vertices shared by the BSP's faces stay shared, so
 // Box3D finds the triangles' neighbours (identifyEdges: no bumps at inner edges).
 //
@@ -1410,7 +1409,27 @@ struct MeshStats
     int    faces{0}, triangles{0}, junctions{0}, junctionFaces{0}, middleFans{0};
     double ms{0.0};
 };
-[[nodiscard]] b3MeshData* worldMesh(const qmodel_t* map, float m2u, MeshStats& stats);
+struct LevelTriangles
+{
+    za::Vector<b3Vec3>  vertices;
+    za::Vector<za::I32> indices; // three a triangle
+};
+[[nodiscard]] LevelTriangles worldMesh(const qmodel_t* map, float m2u, MeshStats& stats);
+
+// geomodbox3d (vr_box3d_carve.cpp): the level's mesh in chunks, so that a carve makes again only the chunks its boxes
+// meet. Each triangle goes to the cube of `levelChunk` units its middle is in; a chunk's mesh is its triangles and, as
+// context (b3MeshDef::contextTriangleCount, a Box3D local change: never collided with or cast against), every other
+// triangle sharing a corner with one of them, so that Box3D gives its edges and corners the angles one mesh of the
+// whole level would give them (identifyEdges: no ghost bumps at the seams).
+inline constexpr float levelChunk = 512.f;
+struct LevelChunk
+{
+    b3MeshData* mesh{nullptr};
+    // All its corners' bounds, the context's too (units; mesh->bounds are the colliding triangles' only, and a carve
+    // meeting only its context changes its edges' angles).
+    glm::dvec3 lo{1e30}, hi{-1e30};
+};
+[[nodiscard]] za::Vector<LevelChunk> chunksOf(const LevelTriangles& level, float m2u);
 
 // The world's mesh is made once per map and world scale and kept while the map is (a saved game loaded, a restart:
 // Box3D's world is made again, not the mesh). A few scales are kept: a take's replay (vr_motion_play) sets the world
@@ -1425,16 +1444,14 @@ struct MeshKey // 128 bits: two hashes of the same words
 };
 struct MeshCache
 {
-    char        name[MAX_QPATH]{};
-    int         vertexes{0}, surfaces{0};
-    float       m2u{0.f};
-    b3MeshData* mesh{nullptr};
-    MeshStats   stats;
-    MeshKey     made; // what it was made from
-    // geomodbox3d: `mesh` in chunks of `chunkCell` units (levelChunks; none at 0), made with it on the pool
-    za::Vector<b3MeshData*> chunks;
-    float                   chunkCell{-1.f};
-    double                  chunkMs{0.0}; // their making's time
+    char                   name[MAX_QPATH]{};
+    int                    vertexes{0}, surfaces{0};
+    float                  m2u{0.f};
+    za::U32                serial{0}; // its own, from 1 (World::meshSerial)
+    MeshStats              stats;
+    MeshKey                made; // what it was made from
+    za::Vector<LevelChunk> chunks;
+    double                 chunkMs{0.0}; // their making's time
 };
 inline za::Vector<MeshCache> meshCache; // the latest used last
 
@@ -1451,19 +1468,20 @@ MeshKey           meshKeyOf(const qmodel_t* map);
 
 void                     settleMesh();
 [[nodiscard]] MeshCache* findMesh(const qmodel_t* map, float m2u);
-[[nodiscard]] bool       meshCurrent(const qmodel_t* map, float m2u, const b3MeshData* mesh);
+[[nodiscard]] bool       meshCurrent(const qmodel_t* map, float m2u, za::U32 serial);
 
 // The map's mesh made on the game's thread pool while the map spawns (beforeLoad), for the cache: put there at the
 // first look at the cache after (findMesh), or when the map's memory is about to go (finishLoads).
+void makeMesh(MeshCache& c, const qmodel_t* map); // its triangles, then its chunks (on any thread)
 struct PendingMesh
 {
-    jobs::Future<b3MeshData*> job;
-    MeshCache                 key; // its map, scale and settings (its mesh: the job's)
-    const qmodel_t*           map{nullptr};
+    jobs::Future<bool> job;
+    MeshCache          made; // the job's to write until it is joined
+    const qmodel_t*    map{nullptr};
 };
-inline PendingMesh        pendingMesh;
-void                      settleMesh();
-[[nodiscard]] b3MeshData* cachedWorldMesh(const qmodel_t* map, float m2u);
+inline PendingMesh       pendingMesh;
+void                     settleMesh();
+[[nodiscard]] MeshCache& cachedWorldMesh(const qmodel_t* map, float m2u);
 
 // geomodphys (vr_box3d_carve.cpp): the carved world (vr_geomod.hpp) in the world's shape. The level's mesh less the
 // carved boxes (each triangle meeting one clipped to the parts outside every box; inside, the runtime brushes promoted
@@ -1476,20 +1494,9 @@ void                      carveRelease();
 void                      carveSettle(); // (the map about to go, which the job reads: waited for)
 [[nodiscard]] b3MeshData* carvedMeshOf(const b3MeshData* base, const za::Vector<glm::dvec3>& boxes, float m2u);
 
-// geomodbox3d (vr_box3d_carve.cpp): the level's mesh in chunks, so that a carve makes again only the chunks its boxes
-// meet. Each triangle goes to the cube of `cell` units its middle is in; a chunk's mesh is its triangles and, as
-// context (b3MeshDef::contextTriangleCount, a Box3D local change: never collided with or cast against), every other
-// triangle sharing a corner with one of them, so that Box3D gives its edges and corners the angles the whole mesh
-// gives them (identifyEdges: no ghost bumps at the seams). levelCell: vr_box3d_level_chunk (0: one shape, the whole
-// mesh). levelChunks: the cache entry's chunks made for the cell size if they were not (on the pool at the map's
-// load, beforeLoad; here otherwise). freeChunks: theirs let go.
-[[nodiscard]] za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u);
-[[nodiscard]] float                   levelCell();
-const za::Vector<b3MeshData*>&        levelChunks(MeshCache& c, float cell);
-void                                  freeChunks(MeshCache& c);
 // buildLevel: the world's parts (before its Box3D world is made: their count is its static shapes'); makeLevelShapes:
 // their body and shapes. makeLevelShape: one part's shape on the level's body. isLevelShape: one of them.
-void                    buildLevel();
+void                    buildLevel(const MeshCache& c);
 void                    makeLevelShapes();
 [[nodiscard]] b3ShapeId makeLevelShape(const b3MeshData* mesh, bool pairNow = false);
 [[nodiscard]] bool      isLevelShape(b3ShapeId shape);
