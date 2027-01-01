@@ -216,14 +216,15 @@ void letOut(int player, edict_t* p, float dt)
         {
             continue;
         }
-        bool pressed = false;
+        bool pressed = false, mine = false; // (by any player, by him: each player's look at it comes here)
         for (const World::Bump& b : world->bumps)
         {
             pressed = pressed || b.num == r.num;
+            mine    = mine || (b.num == r.num && b.player == player);
         }
         const bool falls = r.active.on && r.active.mode != ragactive::Mode::Stagger;
-        r.bodyPressed    = pressed && falls ? r.bodyPressed + dt : 0.f;
-        if (r.bodyPressed > pressSpent)
+        r.bodyPressed    = !pressed || !falls ? 0.f : mine ? r.bodyPressed + dt : r.bodyPressed;
+        if (mine && r.bodyPressed > pressSpent)
         {
             r.bodyLets |= bit;
             continue;

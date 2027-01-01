@@ -1,4 +1,4 @@
-// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
+// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | two | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
 //   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
@@ -8,10 +8,14 @@
 //               drawn in even steps, none shown twice (B1-04; vr_drawn_motion_test).
 //   claw        a fist finds a dead shambler wherever it is drawn, its stretched claws too (A4-04; vr_model_collide_bench
 //               reach).
+// And with two players on the server, by "vr_physbugs_bodies_test two":
+//   pressed     a falling grunt one player walks into lets him through after a quarter of a second, and only him: it
+//               still stops the other, who stands beside it (B4-08).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
 
+    #include <glm/vec2.hpp>
     #include <glm/vec3.hpp>
     #include <glm/geometric.hpp>
     #include "q_defs.h"
@@ -28,9 +32,15 @@
     #include "Zancle/Base/Strncmp.hpp"
     #include "Zancle/Container/Array.hpp"
     #include "Zancle/Math/MinMax.hpp"
+    #include "tunables/vr_tunables_misc_r.hpp"
+    #include "vr_api_config.h"
+    #include "vr_api_phys.h"
     #include "vr_box3d.hpp"
     #include "vr_box3d_internal.hpp"
+    #include "vr_box3d_ragbody.hpp"
+    #include "vr_ragbody.hpp"
     #include "vr_progs.hpp"
+    #include "vr_ragactive.hpp"
     #include "vr_shared_world.hpp"
     #include "vr_testkit.hpp"
     #include "vr_weapon_ids.h"
@@ -41,18 +51,27 @@ namespace
 {
 constexpr const char* bodiesTestName = "physbugs_bodies";
 
+// Which run a case belongs to: the server's own, the one with its frames drawn, the one with two players.
+enum class Run
+{
+    Server,
+    Drawn,
+    Two
+};
+
 struct BodiesTest
 {
     bool           on{false};
     int            kase{0};
     bool           alone{false}; // only this case
-    bool           drawn{false}; // the drawn cases, not the others
-    int            frames{0};    // in this case
-    int            player{0};    // the edict number of the player who ran it
-    int            a{0}, b{0};   // the case's monsters or things
-    int            since{0};     // the frame its next part began
+    Run            run{Run::Server};
+    int            frames{0};  // in this case
+    int            player{0};  // the edict number of the player who ran it
+    int            a{0}, b{0}; // the case's monsters or things
+    int            since{0};   // the frame its next part began
     float          least{1e9f};
     int            counts[2]{};
+    float          keep[2]{}; // settings the case changed, as they were
     testkit::Tally tally;
 };
 // (edict numbers of the server's map: gone with it)
@@ -345,18 +364,109 @@ void killStanding(int num)
     return true;
 }
 
+// Player `player` put beside ragdoll `num` on its side `way`, just touching what stops him; he walks into it.
+void standBeside(int player, int num, const glm::vec2& way, bool walks)
+{
+    edict_t*              p = qvr::progs::edictAt(player);
+    const ragbody::Shape* s = ragBodyShape(num);
+    const RagdollBodies*  r = ragdollOf(num);
+    if (!p || !s || !r)
+    {
+        return;
+    }
+    vec3_t          m, M;
+    const bool      narrow = VR_HullEntBox(p, p->v.mins, p->v.maxs, m, M) != 0;
+    const glm::vec3 pelvis = world->toU(b3Body_GetWorldCenter(r->body[0]));
+    glm::vec2       at     = glm::vec2{pelvis} + way * 60.f;
+    for (int i = 0; i < 40; i++) // (from outside in, a unit at a time)
+    {
+        const glm::vec2       next = at - way;
+        const vec3_t          origin{next.x, next.y, playerAt.z};
+        const ragbody::Column c = ragbody::column(origin, narrow ? m : p->v.mins, narrow ? M : p->v.maxs);
+        glm::vec2             out{0.f};
+        if (ragbody::depth(*s, c, out) > -1.f)
+        {
+            break;
+        }
+        at = next;
+    }
+    store(glm::vec3{at, playerAt.z}, p->v.origin);
+    store(glm::vec3{0.f}, p->v.velocity);
+    SV_LinkEdict(p, false);
+    if (walks)
+    {
+        world->bumps.pushBack(World::Bump{.player = player, .num = num, .dir = glm::vec3{-way, 0.f}, .speed = 20.f});
+    }
+}
+
+[[nodiscard]] bool pressed()
+{
+    BodiesTest& t     = now();
+    const int   other = t.player == 1 ? 2 : 1;
+    edict_t*    p     = qvr::progs::edictAt(other);
+    if (t.frames == 1)
+    {
+        t.a = spawn("monster_army", middle, 270.f);
+    }
+    if (t.frames == 60)
+    {
+        report(svs.maxclients >= 2 && p && p->v.health > 0.f, "pressed: two living players");
+        // (As long as it falls it counts as up: else this fall, 0.15 s to leaning far over, is done before the wait is.)
+        t.keep[0] = vr_ragbody_over.value;
+        t.keep[1] = vr_ragbody_low.value;
+        VR_TunableSetByName("vr_ragbody_over", "180");
+        VR_TunableSetByName("vr_ragbody_low", "0");
+        knockdownTest(t.a, 22.f); // (a shove with both hands: it staggers back and goes over)
+    }
+    if (t.frames < 62)
+    {
+        return false;
+    }
+    const RagdollBodies* const r     = ragdollOf(t.a);
+    const bool                 falls = r && r->active.on && r->active.mode == qvr::ragactive::Mode::Falling;
+    if (!falls && t.counts[0] == 0 && t.frames < 300)
+    {
+        return false;
+    }
+    const auto lets = [&](int player) { return r && (r->bodyLets & (1u << (player - 1))) != 0u; };
+    if (falls && !lets(t.player) && t.counts[0] < 40)
+    {
+        t.counts[0]++;
+        t.counts[1] += lets(other);
+        standBeside(t.player, t.a, glm::vec2{1.f, 0.f}, true);
+        standBeside(other, t.a, glm::vec2{-1.f, 0.f}, false);
+        return false;
+    }
+    VR_TunableSetByName("vr_ragbody_over", va("%g", t.keep[0]));
+    VR_TunableSetByName("vr_ragbody_low", va("%g", t.keep[1]));
+    const float after = static_cast<float>(t.counts[0]) / 72.f;
+    Con_Printf("%s: pressed: a falling grunt walked into for %.2f s: he is %s, the one beside it is %s\n",
+               bodiesTestName,
+               after,
+               lets(t.player) ? "let through" : "stopped",
+               lets(other) || t.counts[1] ? "let through" : "stopped");
+    report(lets(t.player) && after > 0.22f && after < 0.32f,
+           "pressed: it gives way to the one walking into it after 0.25 s");
+    report(falls && !lets(other) && t.counts[1] == 0, "pressed: it still stops the one beside it");
+    return true;
+}
+
 struct Case
 {
     const char* name;
     bool (*frame)();
-    bool drawn{false}; // it needs the frames drawn: not with the others
+    Run run{Run::Server};
 };
-constexpr Case cases[] = {{"gun_inside", gunInside}, {"shoulder", shoulder}, {"worn_tank", wornTank, true}, {"claw", claw, true}};
+constexpr Case cases[] = {{"gun_inside", gunInside},
+                          {"shoulder", shoulder},
+                          {"worn_tank", wornTank, Run::Drawn},
+                          {"claw", claw, Run::Drawn},
+                          {"pressed", pressed, Run::Two}};
 
 void nextCase(int kase)
 {
     BodiesTest& t = now();
-    while (!t.alone && kase < static_cast<int>(za::getArraySize(cases)) && cases[kase].drawn != t.drawn)
+    while (!t.alone && kase < static_cast<int>(za::getArraySize(cases)) && cases[kase].run != t.run)
     {
         kase++;
     }
@@ -385,7 +495,10 @@ void bodiesTest_f()
     BodiesTest& t = now();
     t.on          = true;
     t.player      = NUM_FOR_EDICT(player);
-    t.drawn       = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "drawn");
+    t.run         = Cmd_Argc() < 2                     ? Run::Server
+                    : !ZA_STRCMP(Cmd_Argv(1), "drawn") ? Run::Drawn
+                    : !ZA_STRCMP(Cmd_Argv(1), "two")   ? Run::Two
+                                                       : Run::Server;
     int first     = 0;
     for (int i = 0; Cmd_Argc() >= 2 && i < static_cast<int>(za::getArraySize(cases)); i++)
     {
