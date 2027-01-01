@@ -179,6 +179,8 @@ health box can heal a flatscreen player after a teleport.
 
 ### 1.6 The gun planner poses turns it can't take
 
+*Done, 1 January 2027: ROUND30.md, "physspeed".*
+
 `clearArm` ([vr_ragclear.cpp:598](../../Quake/vr/vr_ragclear.cpp#L598)) is 18-25% of the physics tick when armed soldiers lie and aim. Five exact shortcuts, same state over 1,448 ticks:
 
 1. A body turn whose own cost already loses is not posed.
@@ -198,6 +200,8 @@ parts. A checker proposes one test at the top of `selfMeets` and `selfTouches` i
 `vr_ragdoll_self_pairs` can go with it.
 
 ### 1.8 The entity sync asks props the same questions again
+
+*Done, 1 January 2027, all five: ROUND30.md, "physspeed".*
 
 Five small changes, same state over 1,288 ticks for the first four and 1,472 for the last:
 
@@ -267,6 +271,8 @@ at the old keys first. 1.5's bug and 1.9 went with them.
 | `vr_crush_test 1` fails on `next` (*run*), and the crushers are not at fault. In its lift case the soldier now staggers off the lift before it rises: with `vr_ragdoll_active_proc_stagger 0` and `proc_steps 0` that case passes every time. Its double-door case depends on where the soldier falls | - | Set both at the test's start |
 
 ## 3. More speed
+
+*The first three rows and the four about a map's load are done, 1 January 2027: ROUND30.md, "physspeed".*
 
 Smaller than section 1. *Sampled* figures are a profiler's share of a busy tick, not a timed before and after. Few of these would show in the
 frame time of an ordinary PC scene. They matter on the Quest and in spikes.

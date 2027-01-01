@@ -805,3 +805,47 @@ map3 183 and 125). **The levels count right; `vr_run_enemies_check` counted too 
 - **Test:** `copperkeys_test.sh <agent> mgbodies mg3bodies` (`vr_pickup_test 46`): every body struck and gibbed, every
   crucified zombie killed, a monster killed and its body gibbed: as many kills as the level counts. `mgwaits` holds the
   re-release's maps to the check too.
+
+## physspeed: the physics review's speed changes with the same results, and loading (agent/physspeed, 2027-01-01)
+
+The review's group A (`BOX3D_REVIEW_2026-12-31.md` 1.6, 1.8 and the contacts row of section 3) and its loading and memory findings. Nine changes,
+each in commits of its own. All but the last leave the server's state as it was on every tick of nine scenes (trace against the unchanged build).
+
+Microseconds a tick, before -> all nine (PC, LTO builds run in turn from one folder, 90 ticks a second, each scene 9 times each way, medians). A few
+percent of the whole tick is within the noise of these runs; Box3D's own part is steadier.
+
+| Scene | All server physics | Box3D's part |
+|---|---|---|
+| e1m1, nothing going on | 153 -> 143 (-7%) | 38 -> 31 (-21%) |
+| 100 props at rest | 160 -> 156 (-2%; -10% without the last change) | 52 -> 42 (-20%) |
+| 8 dead soldiers falling | 771 -> 732 (-5%) | 622 -> 587 (-6%) |
+| 8 dead soldiers at rest | 153 -> 138 (-10%) | 51 -> 37 (-27%) |
+| 16 soldiers knocked down, falling | 1831 -> 1552 (-15%) | 1504 -> 1242 (-17%) |
+| 16 soldiers knocked down, lying | 1427 -> 1315 (-8%) | 1143 -> 1019 (-11%) |
+| ad_sepulcher, everybody asleep | 352 -> 313 (-11%, runs far apart) | 122 -> 93 (-24%) |
+| ad_sepulcher, everybody awake | 2609 -> 2717 (+4%): no gain to be seen | 902 -> 891 (-1%) |
+| ad_swampy, everybody awake | 3347 -> 3305 (-1%): no gain to be seen | 893 -> 831 (-7%) |
+
+Loading: a whole map's load is not measurably shorter (e1m1, vrfiringrange: 6 loads each way, 180 to 380 ms apart among themselves). Its parts are: the
+search for rig files 13 to 29 -> 1 ms; the monsters' limbs 235 -> 185 ms on vrfiringrange, 189 -> 146 on ad_sepulcher; the level's mesh, on the
+pool, about 250 -> 108 ms on ad_sepulcher.
+
+Memory: the monsters' skins and normal maps 591 -> 444 MB on vrfiringrange, 739 -> 575 on ad_sepulcher, 407 -> 392 on e1m1; the process's graphics
+memory 1561 -> 1369 MB and 1809 -> 1681 on the first two, the same on e1m1. The level meshes 66.5 -> 40.7 MB on ad_sepulcher.
+
+- **Gun planner** (`vr_ragclear.cpp`): a pose that can't win any more is dropped before its wrist, gun and shot are worked out.
+- **Entity sync** (`vr_box3d_props.cpp`, `vr_entclass.hpp`): whether a prop is a gun is kept with its class name; only monsters that aren't solid are
+  asked whether they are a corpse; the slots' bits are kept by kind (`World::slotsActive`, checked by `vr_prop_query_verify 1`); no portal work on a map
+  without gates. The prefetch and `sv_perf_off` 32768 are gone.
+- **Contacts**: the crush check (`vr_box3d_crush.cpp`) reads only parts a brush that moved this tick touches, or that are being squeezed; scrapes and
+  body hits (`vr_box3d_step.cpp`) ask the body's speed first.
+- **Hands** (`noteNearHands`, `vr_box3d_hands.cpp`): one query a body instead of two. What a prop is braced against keeps its own smaller box: a
+  fast prop is swept against the hand, and the larger one would have let it push past. A carried prop whose player died in this tick is asked for too.
+- **Hurting fields** (`vr_hull.cpp`): a monster's step goes through the map's few fields (edict index) instead of everything near it.
+- **Rig files** (`vr_rig2.cpp`, `vr_agarmor.cpp`): looked for once, and only for models a ragdoll can be made of.
+- **Crates and rocks** (`vr_crates.cpp`, `vr_debris.cpp`): a spot rolls its dice before the traces. The layouts are the same.
+- **Cut limbs** (`vr_limbmodel.cpp`): all limb models of a monster draw with one set of textures, `<monster>#limbs`. One end of a limb cut twice now
+  shows its own joint's flesh.
+- **The level's Box3D mesh is built once** (`vr_box3d_mesh.cpp`, `vr_box3d_carve.cpp`), in chunks only; `vr_box3d_level_chunk` and the one-shape mode are
+  gone. **This one is not the same to the last digit**: the same triangles come in another order, so props settle a little differently and a fight goes
+  another way. Before anybody wakes, ad_sepulcher has the same entities.

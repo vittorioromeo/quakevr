@@ -299,8 +299,8 @@ stage by stage. What they left:
 - **Slots**: the brush reserve grows on demand (`vr_brush_slots_start`, `vr_brush_slots_start_carving`) up to
   `vr_brush_budget_mb` (0: 256 MB on a PC, 96 on the Quest).
 - **Light** is baked and laid out on the pool (`vr_brush_bake_workers`, `vr_brush_bake_ms`, `vr_brush_upload_ms`).
-- **Box3D**: the level's mesh is in chunks of `vr_box3d_level_chunk` (512) units, and a carve remakes only those it
-  meets.
+- **Box3D**: the level's mesh is in chunks of 512 units (`levelChunk` in `vr_box3d_internal.hpp`), and a carve remakes
+  only those it meets.
 - **Android**: a slot is written through an unsynchronized `glMapBufferRange` or its successor (ROUND28 "geomodquest",
   "geomodquest3"): a `glBufferSubData` into buffers in use copied the whole buffer on Adreno.
 - **Saves**: a save first finishes every crater under way or queued (`VR_GeomodBeforeSave`), so no save holds half of
