@@ -19,8 +19,6 @@
 
 #ifdef QVR_TESTS
 
-	#include <stdio.h>
-
 namespace
 {
 namespace bi = game::bi;
@@ -69,35 +67,9 @@ constexpr const char* kCvars[] =
 constexpr float kCvarsSet[] = {1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f};
 constexpr int kNumCvars = (int)(sizeof kCvars / sizeof kCvars[0]);
 
-struct ChargeRun
-{
-	int cs;
-	int bad;
-	glm::vec3 home;
-	float yaw; // the way it comes from, seen by you
-	float was[kNumCvars];
-	float chance;
-	float t0;
-	float goes; // when it set off; 0 not yet
-	float ended; // when its manoeuvre was over
-	float from; // ... its distance as it began
-	float dmg0;
-	float dmg; // ... your damage in its first hit
-	int hits;
-	float back; // the furthest you were thrown back, and aside
-	float aside;
-	float reels; // it staggered: when
-	glm::vec3 you; // where you were as it set off
-	glm::vec3 atGo; // where it was
-	glm::vec3 way;
-	float ran; // the units it ran
-	float other; // how far the thing in its way went
-	glm::vec3 other0;
-	float health0;
-	Ent thing {};
-	char say[400];
-};
-ChargeRun chargeRun;
+// Its state: G->vr_fcht_* (game_globals.h): .._cs the case; _goes when it set off, _ended when its manoeuvre was over, _from
+// its distance as it began, _dmg your damage in its first hit, _back and _aside the furthest you were thrown, _reels when it
+// staggered, _you and _atgo where you and it were as it set off, _ran how far it ran, _other how far what was in its way went.
 
 glm::vec3 Flat (glm::vec3 v)
 {
@@ -105,14 +77,14 @@ glm::vec3 Flat (glm::vec3 v)
 	return v;
 }
 
-void Begin (QG_VIEW* const G, const Ent p, const Case& cs)
+void Begin (const Ent p, const Case& cs)
 {
-	ChargeRun& run = chargeRun;
+	QCPP_VM ();
 	qc::VR_AGT_ClearWeapons ();
 	qc::VR_AGPT_EmptyHand (p);
-	bi::makevectors (glm::vec3 (0.0f, run.yaw, 0.0f));
+	bi::makevectors (glm::vec3 (0.0f, G->vr_fcht_yaw, 0.0f));
 	const glm::vec3 fw = G->v_forward;
-	glm::vec3 you = run.home;
+	glm::vec3 you = G->vr_fcht_home;
 	if (cs.does == wallBehind)
 	{
 		bi::traceline (you, you - fw * 2000.0f, 1.0f, p);
@@ -121,7 +93,7 @@ void Begin (QG_VIEW* const G, const Ent p, const Case& cs)
 	bi::setorigin (p, you);
 	p.set (&qfields::velocity, glm::vec3 (0.0f));
 	p.set (&qfields::vr_fc_at, 0.0f);
-	run.you = you;
+	G->vr_fcht_you = you;
 	const glm::vec3 at = you + fw * kFrom;
 	const Ent was = G->self;
 	const Ent g = bi::spawn ();
@@ -134,7 +106,7 @@ void Begin (QG_VIEW* const G, const Ent p, const Case& cs)
 		g.set (&qfields::weapon2, cs.wid2);
 	}
 	qc::VR_AM_Spawn (armed::ogre);
-	run.thing = G->world;
+	G->vr_fcht_thing = G->world;
 	if (cs.does == gruntBetween || cs.does == crateBetween)
 	{
 		const Ent m = bi::spawn ();
@@ -150,79 +122,82 @@ void Begin (QG_VIEW* const G, const Ent p, const Case& cs)
 			m.set (&qfields::classname, Str::engine ("vr_crate"));
 			qc::vr_crate ();
 		}
-		run.thing = m;
+		G->vr_fcht_thing = m;
 	}
 	G->self = was;
 	G->vr_agt_grunt = g;
 	qc::VR_AGT_Hunt (g);
-	run.t0 = G->time;
-	run.goes = run.ended = run.from = run.dmg = run.back = run.aside = run.reels = run.ran = run.other = 0.0f;
-	run.hits = 0;
-	run.dmg0 = G->vr_ag_player_dmg;
+	G->vr_fcht_t0 = G->time;
+	G->vr_fcht_goes = G->vr_fcht_ended = G->vr_fcht_from = G->vr_fcht_dmg = G->vr_fcht_back = G->vr_fcht_aside =
+	    G->vr_fcht_reels = G->vr_fcht_ran = G->vr_fcht_other = 0.0f;
+	G->vr_fcht_hits = 0;
+	G->vr_fcht_dmg0 = G->vr_ag_player_dmg;
 	G->vr_parry_test_force = cs.does == parries ? 2.0f : 0.0f;
 }
 
 void Verdict (const Case& cs)
 {
-	ChargeRun& run = chargeRun;
-	const bool went = run.goes > 0.0f && run.ended > 0.0f;
+	QCPP_VM ();
+	const bool went = G->vr_fcht_goes > 0.0f && G->vr_fcht_ended > 0.0f;
 	bool ok = went;
 	switch (cs.does)
 	{
 		case stands:
-			ok = ok && run.hits == 1 && run.dmg > 8.0f && run.back > 50.0f && run.aside > 20.0f && run.reels == 0.0f;
+			ok = ok && G->vr_fcht_hits == 1 && G->vr_fcht_dmg > 8.0f && G->vr_fcht_back > 50.0f &&
+			     G->vr_fcht_aside > 20.0f && G->vr_fcht_reels == 0.0f;
 			break;
 		case walksAside:
-			ok = ok && run.hits == 0 && run.reels == 0.0f && run.ran > run.from + 60.0f;
+			ok = ok && G->vr_fcht_hits == 0 && G->vr_fcht_reels == 0.0f && G->vr_fcht_ran > G->vr_fcht_from + 60.0f;
 			break;
 		case parries:
-			ok = ok && run.reels > 0.0f && run.back > 8.0f && run.back < 80.0f;
+			ok = ok && G->vr_fcht_reels > 0.0f && G->vr_fcht_back > 8.0f && G->vr_fcht_back < 80.0f;
 			break;
 		case wallBehind:
-			ok = ok && run.hits == 0 && run.reels > 0.0f;
+			ok = ok && G->vr_fcht_hits == 0 && G->vr_fcht_reels > 0.0f;
 			break;
 		case gruntBetween:
-			ok = ok && run.other > 30.0f && run.thing->health >= run.health0 && run.ran > 150.0f;
+			ok = ok && G->vr_fcht_other > 30.0f && G->vr_fcht_thing->health >= G->vr_fcht_health0 && G->vr_fcht_ran > 150.0f;
 			break;
 		case crateBetween:
-			ok = ok && run.other > 40.0f && run.ran > 150.0f;
+			ok = ok && G->vr_fcht_other > 40.0f && G->vr_fcht_ran > 150.0f;
 			break;
 	}
-	snprintf (run.say,
-	          sizeof run.say,
-	          "ogrecharge: %s: from %.0f units, off after %.2f s, over after %.2f, ran %.0f; %d hits, damage %.0f, you back %.0f aside %.0f; "
-	          "%s; what was in its way went %.0f",
-	          cs.name,
-	          run.from,
-	          run.goes > 0.0f ? run.goes - run.t0 : -1.0f,
-	          run.ended > 0.0f ? run.ended - run.t0 : -1.0f,
-	          run.ran,
-	          run.hits,
-	          run.dmg,
-	          run.back,
-	          run.aside,
-	          run.reels > 0.0f ? "it reels" : "it stands",
-	          run.other);
-	qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), ok ? 1.0f : 0.0f);
-	run.bad += ok ? 0 : 1;
+	const Str when = bi::sprintf (QS ("from %.0f units, off after %.2f s, over after %.2f, ran %.0f"),
+	                              G->vr_fcht_from,
+	                              G->vr_fcht_goes > 0.0f ? G->vr_fcht_goes - G->vr_fcht_t0 : -1.0f,
+	                              G->vr_fcht_ended > 0.0f ? G->vr_fcht_ended - G->vr_fcht_t0 : -1.0f,
+	                              G->vr_fcht_ran);
+	const Str you = bi::sprintf (QS ("%.0f hits, damage %.0f, you back %.0f aside %.0f; what was in its way went %.0f"),
+	                             G->vr_fcht_hits,
+	                             G->vr_fcht_dmg,
+	                             G->vr_fcht_back,
+	                             G->vr_fcht_aside,
+	                             G->vr_fcht_other);
+	qc::VR_AGT_Check (bi::sprintf (QS ("ogrecharge: %s: %s; %s; %s"),
+	                               Str::engine (cs.name),
+	                               when,
+	                               you,
+	                               G->vr_fcht_reels > 0.0f ? QS ("it reels") : QS ("it stands")),
+	                  ok ? 1.0f : 0.0f);
+	G->vr_fcht_bad += ok ? 0.0f : 1.0f;
 }
 
 void Settings (bool on)
 {
-	ChargeRun& run = chargeRun;
+	QCPP_VM ();
 	for (int i = 0; i < kNumCvars; i++)
 	{
 		if (on)
 		{
-			run.was[i] = Cvar_VariableValue (kCvars[i]);
+			G->vr_fcht_was[i] = Cvar_VariableValue (kCvars[i]);
 		}
-		Cvar_SetValue (kCvars[i], on ? kCvarsSet[i] : run.was[i]);
+		Cvar_SetValue (kCvars[i], on ? kCvarsSet[i] : G->vr_fcht_was[i]);
 	}
 	if (on)
 	{
-		run.chance = qvr::vr_foeai_charge_chance.value;
+		G->vr_fcht_chance = qvr::vr_foeai_charge_chance.value;
 	}
-	bi::tune_set (QS ("vr_foeai_charge_chance"), on ? QS ("4") : bi::sprintf (QS ("%g"), run.chance));
+	bi::tune_set (QS ("vr_foeai_charge_chance"), on ? QS ("4") : bi::sprintf (QS ("%g"), G->vr_fcht_chance));
 }
 } // namespace
 
@@ -232,103 +207,103 @@ namespace qc
 void VR_AGCharge_Frame ()
 {
 	QCPP_VM ();
-	ChargeRun& run = chargeRun;
 	const Ent p = G->vr_agt_player;
 	p.set (&qfields::health, 100.0f);
 	const int only = (int)::scratch1.value;
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (run.cs == 0)
+		if (G->vr_fcht_cs == 0)
 		{
-			run.home = p->origin;
-			run.yaw = 90.0f * qbi::rint (p->angles.y / 90.0f);
-			run.bad = 0;
-			run.cs = only > 0 ? only - 1 : 0;
+			G->vr_fcht_home = p->origin;
+			G->vr_fcht_yaw = 90.0f * qbi::rint (p->angles.y / 90.0f);
+			G->vr_fcht_bad = 0;
+			G->vr_fcht_cs = only > 0 ? only - 1 : 0;
 			Settings (true);
 		}
-		if (run.cs >= kNum || (only > 0 && run.cs >= only))
+		if (G->vr_fcht_cs >= kNum || (only > 0 && G->vr_fcht_cs >= only))
 		{
-			snprintf (run.say, sizeof run.say, "ogrecharge: %d cases failed", run.bad);
-			qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), run.bad == 0 ? 1.0f : 0.0f);
+			qc::VR_AGT_Check (bi::sprintf (QS ("ogrecharge: %.0f cases failed"), G->vr_fcht_bad),
+			                  G->vr_fcht_bad == 0.0f ? 1.0f : 0.0f);
 			Settings (false);
 			G->vr_parry_test_force = 0.0f;
-			bi::setorigin (p, run.home);
+			bi::setorigin (p, G->vr_fcht_home);
 			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
-			run.cs = 0;
+			G->vr_fcht_cs = 0;
 			return;
 		}
-		Begin (G, p, kCases[run.cs]);
+		Begin (p, kCases[(int)G->vr_fcht_cs]);
 		G->vr_agt_step = 1.0f;
 		return;
 	}
-	const Case& cs = kCases[run.cs];
+	const Case& cs = kCases[(int)G->vr_fcht_cs];
 	const Ent g = G->vr_agt_grunt;
 	const bool charging = g->vr_fa_act == (float)foeai::charge;
-	if (charging && run.from == 0.0f)
+	if (charging && G->vr_fcht_from == 0.0f)
 	{
-		run.from = qbi::vlen (Flat (p->origin - g->origin));
-		run.other0 = run.thing->origin;
-		run.health0 = run.thing->health;
+		G->vr_fcht_from = qbi::vlen (Flat (p->origin - g->origin));
+		G->vr_fcht_other0 = G->vr_fcht_thing->origin;
+		G->vr_fcht_health0 = G->vr_fcht_thing->health;
 	}
-	if (charging && run.goes == 0.0f && g->vr_fc_phase >= 1.0f)
+	if (charging && G->vr_fcht_goes == 0.0f && g->vr_fc_phase >= 1.0f)
 	{
-		run.goes = G->time;
-		run.atGo = g->origin;
-		run.way = g->vr_fa_way;
-		run.you = p->origin;
+		G->vr_fcht_goes = G->time;
+		G->vr_fcht_atgo = g->origin;
+		G->vr_fcht_way = g->vr_fa_way;
+		G->vr_fcht_you = p->origin;
 	}
-	if (run.goes > 0.0f)
+	if (G->vr_fcht_goes > 0.0f)
 	{
-		const glm::vec3 left (-run.way.y, run.way.x, 0.0f);
-		const glm::vec3 moved = p->origin - run.you;
-		run.back = qbi::max_ (run.back, qdot (moved, run.way));
-		run.aside = qbi::max_ (run.aside, qbi::fabs (qdot (moved, left)));
-		if (run.ended == 0.0f)
+		const glm::vec3 left (-G->vr_fcht_way.y, G->vr_fcht_way.x, 0.0f);
+		const glm::vec3 moved = p->origin - G->vr_fcht_you;
+		G->vr_fcht_back = qbi::max_ (G->vr_fcht_back, qdot (moved, G->vr_fcht_way));
+		G->vr_fcht_aside = qbi::max_ (G->vr_fcht_aside, qbi::fabs (qdot (moved, left)));
+		if (G->vr_fcht_ended == 0.0f)
 		{
-			run.ran = qbi::max_ (run.ran, qdot (g->origin - run.atGo, run.way));
-			if ((cs.does == walksAside || cs.does == wallBehind) && G->time > run.goes + kReacts && run.aside < 90.0f)
+			G->vr_fcht_ran = qbi::max_ (G->vr_fcht_ran, qdot (g->origin - G->vr_fcht_atgo, G->vr_fcht_way));
+			if ((cs.does == walksAside || cs.does == wallBehind) && G->time > G->vr_fcht_goes + kReacts &&
+			    G->vr_fcht_aside < 90.0f)
 			{
 				p.set (&qfields::velocity, left * kWalk);
 			}
 		}
-		if (run.thing != G->world && !run.thing.ed ()->free)
+		if (G->vr_fcht_thing != G->world && !G->vr_fcht_thing.ed ()->free)
 		{
-			run.other = qbi::max_ (run.other, qbi::vlen (Flat (run.thing->origin - run.other0)));
+			G->vr_fcht_other = qbi::max_ (G->vr_fcht_other, qbi::vlen (Flat (G->vr_fcht_thing->origin - G->vr_fcht_other0)));
 		}
 		else if (cs.does == crateBetween)
 		{
-			run.other = 999.0f; // (broken to pieces)
+			G->vr_fcht_other = 999.0f; // (broken to pieces)
 		}
 		if (g->vr_kd_stagger != 0.0f || g->vr_knockdown != 0.0f || g->vr_parry_stagger_until > G->time)
 		{
-			run.reels = run.reels > 0.0f ? run.reels : G->time;
+			G->vr_fcht_reels = G->vr_fcht_reels > 0.0f ? G->vr_fcht_reels : G->time;
 		}
 	}
 	else
 	{
 		p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, p->velocity.z));
 	}
-	if (G->vr_ag_player_dmg > run.dmg0 && run.ended == 0.0f)
+	if (G->vr_ag_player_dmg > G->vr_fcht_dmg0 && G->vr_fcht_ended == 0.0f)
 	{
-		run.hits++;
-		run.dmg = run.hits == 1 ? G->vr_ag_player_dmg - run.dmg0 : run.dmg;
+		G->vr_fcht_hits++;
+		G->vr_fcht_dmg = G->vr_fcht_hits == 1 ? G->vr_ag_player_dmg - G->vr_fcht_dmg0 : G->vr_fcht_dmg;
 	}
-	run.dmg0 = G->vr_ag_player_dmg;
-	if (run.goes > 0.0f && !charging && run.ended == 0.0f)
+	G->vr_fcht_dmg0 = G->vr_ag_player_dmg;
+	if (G->vr_fcht_goes > 0.0f && !charging && G->vr_fcht_ended == 0.0f)
 	{
-		run.ended = G->time;
+		G->vr_fcht_ended = G->time;
 	}
-	if ((run.ended == 0.0f || G->time < run.ended + kAfter) && G->time < run.t0 + kLongest)
+	if ((G->vr_fcht_ended == 0.0f || G->time < G->vr_fcht_ended + kAfter) && G->time < G->vr_fcht_t0 + kLongest)
 	{
 		return;
 	}
 	Verdict (cs);
-	if (run.thing != G->world && !run.thing.ed ()->free)
+	if (G->vr_fcht_thing != G->world && !G->vr_fcht_thing.ed ()->free)
 	{
-		cs.does == gruntBetween ? qc::VR_AGT_Remove (run.thing) : bi::remove (run.thing);
+		cs.does == gruntBetween ? qc::VR_AGT_Remove (G->vr_fcht_thing) : bi::remove (G->vr_fcht_thing);
 	}
 	qc::VR_AGT_Remove (g);
-	run.cs++;
+	G->vr_fcht_cs++;
 	G->vr_agt_step = 0.0f;
 }
 

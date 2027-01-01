@@ -72,6 +72,34 @@ so, less on the harder skills; one ogre at a time at the same player. The ogres 
 Monsters in its way are shoved aside unhurt, props fly (`Clears`: one box traced every 0.1 s while it runs). Cost otherwise: nothing but
 its dice, seven times a second; a charge that may begin costs five traces at most.
 
+## Blades
+
+An armed humanoid (never an ogre, no chainsaw) with a weapon of the melee class, you in sight, no more than 30 units above or
+below it. Two or three times a second it thinks of one of these, in this order; a foe that has just begun one at you (0.7 s on
+Normal) holds the others back.
+
+| What | From | How it goes |
+| --- | --- | --- |
+| Strike in passing | 170 to 420 units | runs at your side, not at you (`vr_foeai_runby_side`: the side its weapon hand is on), the weapon drawn back all the way, steers after you till 110 units before, slashes flat across you, runs on 110 units, turns round |
+| Jump slash | 120 to 260 | a deep crouch, the weapon over its head (`vr_foeai_leap_windup`), a real jump to where you will be, the blow as it lands, down in its stride for `vr_foeai_leap_recover` |
+| Lunge | up to `vr_foeai_lunge_far`, further when you back off | a crouch (`_windup`), a long stride to where you will be at `_speed`, the blow in it, down in it for `_recover` |
+
+Once it goes off it turns no more: a step out of its line and the lunge misses (its blow's arc is 0.7 of a plain one's). The
+skill shortens wind-up and recovery as it does a plain blow's. It asks for a level floor all the way (`VR_FA_Level`), the leap
+for room over its head too. On the way in it weaves: up to `vr_foeai_weave_angle` to one side and the other, once in
+`vr_foeai_weave_time`, each foe at its own moment, straight again from 200 units on; where `walkmove` refuses a step (a ledge, a
+wall) it runs its usual path for a second and a half.
+
+**The blow on the move** is under all three, for any manoeuvre that strikes while its body goes (the ogre's charge):
+`VR_FA_BlowBegin`, then `VR_FA_BlowOnTheMove (g, seconds till it arrives)` every server frame. It holds the blow's own clock
+(`vr_ag_act_at`) where the arms are drawn back and lets it run again so that the blade lands as the body arrives. The blow is
+the usual one in everything else: its arc, its damage, parries and blocks. A parry, pain or a knockdown answers
+`Blow::lost`, and the manoeuvre ends there. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
+
+Traces: none while it weaves or winds up. A thought costs 3 for a strike in passing, 5 for a leap, 3 and the friends' check for
+a lunge, at most all of them in one step when every one is refused. Test 322; scenes `foe_lunge`, `foe_runby`, `foe_leap`,
+`foe_weave`.
+
 ## Looking at it
 
 `vr_foeai_show` (Tunables > Combat > Foe Tactics - Stance > Show a Stance) holds every armed humanoid in one stance. Scenes:

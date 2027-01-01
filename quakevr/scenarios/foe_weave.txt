@@ -1,0 +1,15 @@
+# foe_weave: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' weave (docs/vr-port/FOE_TACTICS.md), as often as it goes.
+title Armed humanoids with blades come at you from side to side
+map vrtesthall
+god
+give "Knight's Sword" main
+cvar vr_foeai 1
+cvar vr_foeai_weave 1
+cvar vr_foeai_lunge 0
+cvar vr_foeai_runby 0
+cvar vr_foeai_leap 0
+cvar vr_foeai_evade 0
+spawnarmed monster_vr_knight 13 0 420 0 0 180
+spawn "Armed Grunt: Sword" 620 -140 0 180
+spawn "Armed Grunt: Axe" 620 140 0 180
+hint They come at you in long curves, left and right, their front to you, harder to hit. Walk away and they do it again.

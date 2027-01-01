@@ -1,0 +1,16 @@
+# foe_runby: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' strike in passing (docs/vr-port/FOE_TACTICS.md), as often as it goes.
+title Armed humanoids with blades run past your side and slash as they go by
+map vrtesthall
+god
+give "Knight's Sword" main
+cvar vr_foeai 1
+cvar vr_foeai_weave 0
+cvar vr_foeai_lunge 0
+cvar vr_foeai_runby 1
+cvar vr_foeai_leap 0
+cvar vr_foeai_evade 0
+cvar vr_foeai_runby_chance 1
+spawnarmed monster_vr_knight 13 0 420 0 0 180
+spawn "Armed Grunt: Sword" 620 -140 0 180
+spawn "Armed Grunt: Axe" 620 140 0 180
+hint They run at your side, not at you, the blade drawn back all the way, slash across you as they go by, run on and turn round. Step away from the blade, or parry it.

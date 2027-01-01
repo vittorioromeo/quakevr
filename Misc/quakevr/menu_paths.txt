@@ -4203,6 +4203,36 @@ vr_foeai_roll_time|2|Tunables|Roll: Time|Advanced Settings > Debug > Tunables > 
 vr_foeai_crouch_chance|2|Tunables|Crouch: Chance|Advanced Settings > Debug > Tunables > Crouch: Chance
 vr_foeai_crouch_for|2|Tunables|Crouch: At Least For|Advanced Settings > Debug > Tunables > Crouch: At Least For
 vr_foeai_crouch_accuracy|2|Tunables|Crouch: More Accurate By|Advanced Settings > Debug > Tunables > Crouch: More Accurate By
+vr_foeai_lunge_chance|2|Tunables|Lunge: Chance|Advanced Settings > Debug > Tunables > Lunge: Chance
+vr_foeai_lunge_far|2|Tunables|Lunge: From at Most|Advanced Settings > Debug > Tunables > Lunge: From at Most
+vr_foeai_lunge_windup|2|Tunables|Lunge: Wind-Up|Advanced Settings > Debug > Tunables > Lunge: Wind-Up
+vr_foeai_lunge_speed|2|Tunables|Lunge: Speed|Advanced Settings > Debug > Tunables > Lunge: Speed
+vr_foeai_lunge_recover|2|Tunables|Lunge: Stays Down After|Advanced Settings > Debug > Tunables > Lunge: Stays Down After
+vr_foeai_weave_angle|2|Tunables|Weave: How Far Aside|Advanced Settings > Debug > Tunables > Weave: How Far Aside
+vr_foeai_weave_time|2|Tunables|Weave: There and Back|Advanced Settings > Debug > Tunables > Weave: There and Back
+vr_foeai_runby_chance|2|Tunables|Passing: Chance|Advanced Settings > Debug > Tunables > Passing: Chance
+vr_foeai_runby_speed|2|Tunables|Passing: Speed|Advanced Settings > Debug > Tunables > Passing: Speed
+vr_foeai_runby_side|2|Tunables|Passing: This Far Beside You|Advanced Settings > Debug > Tunables > Passing: This Far Beside You
+vr_foeai_leap_chance|2|Tunables|Jump Slash: Chance|Advanced Settings > Debug > Tunables > Jump Slash: Chance
+vr_foeai_leap_windup|2|Tunables|Jump Slash: Wind-Up|Advanced Settings > Debug > Tunables > Jump Slash: Wind-Up
+vr_foeai_leap_up|2|Tunables|Jump Slash: How High|Advanced Settings > Debug > Tunables > Jump Slash: How High
+vr_foeai_leap_recover|2|Tunables|Jump Slash: Stays Down After|Advanced Settings > Debug > Tunables > Jump Slash: Stays Down After
+vr_foeai_charge_chance|2|Tunables|Charge: Chance|Advanced Settings > Debug > Tunables > Charge: Chance
+vr_foeai_charge_every|2|Tunables|Charge: Not Again For|Advanced Settings > Debug > Tunables > Charge: Not Again For
+vr_foeai_charge_near|2|Tunables|Charge: From at Least|Advanced Settings > Debug > Tunables > Charge: From at Least
+vr_foeai_charge_far|2|Tunables|Charge: From at Most|Advanced Settings > Debug > Tunables > Charge: From at Most
+vr_foeai_charge_windup|2|Tunables|Charge: Wind-Up|Advanced Settings > Debug > Tunables > Charge: Wind-Up
+vr_foeai_charge_speed|2|Tunables|Charge: Speed|Advanced Settings > Debug > Tunables > Charge: Speed
+vr_foeai_charge_turn|2|Tunables|Charge: Turns After You|Advanced Settings > Debug > Tunables > Charge: Turns After You
+vr_foeai_charge_wide|2|Tunables|Charge: Half Its Width|Advanced Settings > Debug > Tunables > Charge: Half Its Width
+vr_foeai_charge_damage|2|Tunables|Charge: Damage|Advanced Settings > Debug > Tunables > Charge: Damage
+vr_foeai_charge_throw|2|Tunables|Charge: Throws You|Advanced Settings > Debug > Tunables > Charge: Throws You
+vr_foeai_charge_aside|2|Tunables|Charge: Throws You Aside|Advanced Settings > Debug > Tunables > Charge: Throws You Aside
+vr_foeai_charge_lift|2|Tunables|Charge: Throws You Up|Advanced Settings > Debug > Tunables > Charge: Throws You Up
+vr_foeai_charge_shove|2|Tunables|Charge: Shoves Monsters|Advanced Settings > Debug > Tunables > Charge: Shoves Monsters
+vr_foeai_charge_past|2|Tunables|Charge: Runs On|Advanced Settings > Debug > Tunables > Charge: Runs On
+vr_foeai_charge_recover|2|Tunables|Charge: Spent For|Advanced Settings > Debug > Tunables > Charge: Spent For
+vr_foeai_charge_stagger|2|Tunables|Charge: Staggers For|Advanced Settings > Debug > Tunables > Charge: Staggers For
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval

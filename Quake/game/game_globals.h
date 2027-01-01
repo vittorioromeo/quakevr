@@ -5934,6 +5934,49 @@ struct qglobals
 	int _51077[36968];
 	float vr_cst_active; // not saved
 	float vr_coop_restart_at; // 88046, not saved
+	// test 322 (vr_foeai_melee_test.cpp)
+	float vr_fmt_cs; // 88047, not saved
+	float vr_fmt_bad; // 88048, not saved
+	glm::vec3 vr_fmt_home; // 88049, not saved
+	float vr_fmt_yaw; // 88052, not saved
+	float vr_fmt_t0; // 88053, not saved
+	float vr_fmt_begun; // 88054, not saved
+	float vr_fmt_d0; // 88055, not saved
+	float vr_fmt_dmg0; // 88056, not saved
+	float vr_fmt_top; // 88057, not saved
+	float vr_fmt_z0; // 88058, not saved
+	float vr_fmt_left; // 88059, not saved
+	float vr_fmt_right; // 88060, not saved
+	float vr_fmt_put; // 88061, not saved
+	float vr_fmt_put_at; // 88062, not saved
+	float vr_fmt_hits; // 88063, not saved
+	glm::vec3 vr_fmt_chances; // 88064, not saved
+	float vr_fmt_keep[7]; // 88067, not saved
+	// test 325 (vr_foeai_charge_test.cpp)
+	float vr_fcht_cs; // 88074, not saved
+	float vr_fcht_bad; // 88075, not saved
+	glm::vec3 vr_fcht_home; // 88076, not saved
+	float vr_fcht_yaw; // 88079, not saved
+	float vr_fcht_was[6]; // 88080, not saved
+	float vr_fcht_chance; // 88086, not saved
+	float vr_fcht_t0; // 88087, not saved
+	float vr_fcht_goes; // 88088, not saved
+	float vr_fcht_ended; // 88089, not saved
+	float vr_fcht_from; // 88090, not saved
+	float vr_fcht_dmg0; // 88091, not saved
+	float vr_fcht_dmg; // 88092, not saved
+	float vr_fcht_hits; // 88093, not saved
+	float vr_fcht_back; // 88094, not saved
+	float vr_fcht_aside; // 88095, not saved
+	float vr_fcht_reels; // 88096, not saved
+	glm::vec3 vr_fcht_you; // 88097, not saved
+	glm::vec3 vr_fcht_atgo; // 88100, not saved
+	glm::vec3 vr_fcht_way; // 88103, not saved
+	float vr_fcht_ran; // 88106, not saved
+	float vr_fcht_other; // 88107, not saved
+	glm::vec3 vr_fcht_other0; // 88108, not saved
+	float vr_fcht_health0; // 88111, not saved
+	game::Ent vr_fcht_thing; // 88112, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

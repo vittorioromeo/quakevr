@@ -90,6 +90,7 @@ float VR_FA_CoverAttack (game::Ent self, float d);
 bool VR_FA_MeleeStep (game::Ent self, float d);
 void VR_FA_MeleeFrame (game::Ent g);
 bool VR_FA_MeleeWeave (game::Ent self); // ai_run, no attack begun: true, it has come at you from the side
+void VR_AGFoeMelee_Frame (); // (test 322: vr_foeai_melee_test.cpp)
 float VR_FA_MeleeAttack (game::Ent self, float d);
 bool VR_FA_ChargeStep (game::Ent self, float d);
 void VR_FA_ChargeFrame (game::Ent g);
