@@ -1370,15 +1370,29 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
     return true;
 }
 
+// A loose stone has 14 corners and no more: with the 24 to 36 that reach every drawn one it is a ball of small faces,
+// and one in fifty rocked from face to face for good. 14 leave a drawn corner at most 0.6 units out.
+// (Weapons first: a rocket launcher's name begins as a rock's.)
+[[nodiscard]] HullDetail hullDetail(edict_t* ent, const qmodel_t* model)
+{
+    if (isWeaponLike(ent))
+    {
+        return {32, true};
+    }
+    return modelmeta::has(model, modelmeta::Trait::Rock) ? HullDetail{14, false} : HullDetail{16, true};
+}
+
 // The prop's hull of its drawn corners (any thread: prebuildPropHulls). A weapon's shape in detail (budget 32: it rests
 // on its side, its grip, its magazine); the rest a little blockier (16: a backpack, a gib: a rounded hull rolls down a
 // slope, a real one's give stops it). But never short of the drawn surface by more than hullTolerance: the hull is a
 // subset of the drawn corners (Box3D's quickhull stops at the budget), and a corner left out is drawn inside what the
 // body rests on (a corpse's 16-corner hull left its drawn back 1.3 units in the floor). The budget grows until every
-// drawn corner is within it. A flat model's hull is thinner than Box3D can collide well: none (its box instead).
-[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u)
+// drawn corner is within it (a stone's doesn't: hullDetail). A flat model's hull is thinner than Box3D can collide
+// well: none (its box instead).
+[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, HullDetail detail, float m2u)
 {
-    b3HullData* hull = fittedHull(points, budget, m2u);
+    b3HullData* hull = detail.grows ? fittedHull(points, detail.corners, m2u)
+                                    : b3CreateHull(points.data(), static_cast<int>(points.size()), detail.corners);
     if (hull && hull->innerRadius * m2u < 0.25f)
     {
         b3DestroyHull(hull);
@@ -1408,7 +1422,7 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
     }
     else if (propHullPoints(ent, points))
     {
-        hull = propHullOf(points, isWeaponLike(ent) ? 32 : 16, world->m2u);
+        hull = propHullOf(points, hullDetail(ent, model), world->m2u);
     }
     if (vr_debug_box3d.value)
     {
@@ -1452,7 +1466,7 @@ void noteHullBuild(const qmodel_t* model, int frame, double ms)
         {
             points.pushBack(world->toM(v));
         }
-        hull = propHullOf(points, 32, world->m2u);
+        hull = propHullOf(points, {32, true}, world->m2u);
     }
     if (vr_debug_box3d.value)
     {

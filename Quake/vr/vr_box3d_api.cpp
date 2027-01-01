@@ -1257,7 +1257,7 @@ bool weaponMassCentre(const qmodel_t* model, glm::vec3& out)
             {
                 points.pushBack(world->toM(v));
             }
-            if (b3HullData* hull = propHullOf(points, 32, world->m2u))
+            if (b3HullData* hull = propHullOf(points, {32, true}, world->m2u))
             {
                 m.centre = world->toU(hull->center);
                 m.known  = true;

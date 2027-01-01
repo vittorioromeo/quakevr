@@ -1461,13 +1461,13 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
         {
             continue;
         }
-        const int   budget = isWeaponLike(ent) ? 32 : 16;
-        const float m2u    = world->m2u;
+        const HullDetail detail = hullDetail(ent, model);
+        const float      m2u    = world->m2u;
         world->pendingHulls.emplace(key,
-                                    jobs::async([points = ZA_MOVE(points), budget, m2u]() mutable
+                                    jobs::async([points = ZA_MOVE(points), detail, m2u]() mutable
         {
             QVR_TRACY_SCOPE(tracyScope, "prop hull ahead");
-            return propHullOf(points, budget, m2u);
+            return propHullOf(points, detail, m2u);
         }));
         hullBuilds.posted++;
     }

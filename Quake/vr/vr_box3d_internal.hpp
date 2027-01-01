@@ -1649,9 +1649,16 @@ struct HullBuildStats
     };
     za::Array<Slow, 8> slowest{}; // by ms, the slowest first
 };
-inline HullBuildStats     hullBuilds;
-[[nodiscard]] bool        propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
-[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, int budget, float m2u);
+inline HullBuildStats hullBuilds;
+[[nodiscard]] bool    propHullPoints(edict_t* ent, za::Vector<b3Vec3>& points);
+// A prop's hull: its corners, and whether it may have more to reach every drawn corner.
+struct HullDetail
+{
+    int  corners;
+    bool grows;
+};
+[[nodiscard]] HullDetail  hullDetail(edict_t* ent, const qmodel_t* model);
+[[nodiscard]] b3HullData* propHullOf(const za::Vector<b3Vec3>& points, HullDetail detail, float m2u);
 [[nodiscard]] b3HullData* propHull(edict_t* ent, qmodel_t* model, const glm::vec3& lo, const glm::vec3& hi);
 [[nodiscard]] PropHullKey posedKey(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi);
 [[nodiscard]] b3HullData* posedPropHull(edict_t* ent, qmodel_t* model, float open, const glm::vec3& lo, const glm::vec3& hi);

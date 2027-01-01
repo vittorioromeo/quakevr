@@ -1,4 +1,4 @@
-// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | two | water | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
+// vr_box3d_bodiestest.cpp -- vr_physbugs_bodies_test [drawn | two | water | stones | case] (map vrtesthall; ROUND30 "physbugs"): the bodies' mended
 // bugs, a case each, played on the server one after the other; one verdict line ("physbugs_bodies: N passed, M failed").
 //   gun_inside  a grunt knocked down with only its gun in another one: thrown at it, it meets it (V02).
 //   shoulder    a grunt killed as it lay has the shoulders of one killed standing: no arm pushed off its clavicle (V04).
@@ -14,6 +14,8 @@
 // And on map vrliquidtest, by "vr_physbugs_bodies_test water":
 //   sunk_limbs  limbs cut off in a pool sink, lie still on its floor and fall asleep, whichever of their parts they lie
 //               on (D1-04).
+// And on a map with loose stones (e1m3, vrfiringrange), by "vr_physbugs_bodies_test stones":
+//   stones      every loose rock tossed up 2 units comes to rest and sleeps, and what lies on a table with it (D1-05).
 // A test file: not in a release (QVR_NO_TESTS).
 
 #ifndef QVR_NO_TESTS
@@ -45,6 +47,7 @@
     #include "vr_box3d_ragbody.hpp"
     #include "vr_ragbody.hpp"
     #include "vr_progs.hpp"
+    #include "vr_props.hpp"
     #include "vr_ragactive.hpp"
     #include "vr_shared_world.hpp"
     #include "vr_testkit.hpp"
@@ -57,13 +60,14 @@ namespace
 constexpr const char* bodiesTestName = "physbugs_bodies";
 
 // Which run a case belongs to: the server's own, the one with its frames drawn, the one with two players,
-// the one on the map with pools.
+// the one on the map with pools, the one on a map with rocks.
 enum class Run
 {
     Server,
     Drawn,
     Two,
-    Water
+    Water,
+    Stones
 };
 
 struct BodiesTest
@@ -555,6 +559,60 @@ void stirLimbs()
     return true;
 }
 
+// The loose rocks and bricks lying about (props.cpp's stones).
+template <typename F>
+void forEachStone(F&& f)
+{
+    for (za::SizeT i = 1; i < world->slots.size(); i++)
+    {
+        Slot&          s   = world->slots[i];
+        edict_t* const ent = s.kind == Kind::Prop ? qvr::progs::edictAt(static_cast<int>(i)) : nullptr;
+        if (ent && B3_IS_NON_NULL(s.body) && b3Body_IsValid(s.body) && qvr::props::stoneDensity(modelOf(ent)) > 0.f)
+        {
+            f(s, *ent);
+        }
+    }
+}
+
+[[nodiscard]] bool stones()
+{
+    BodiesTest&   t      = now();
+    constexpr int tosses = 3, toss = 72 * 25;
+    const int     at = (t.frames - 1) % toss, n = (t.frames - 1) / toss;
+    if (at == 0)
+    {
+        forEachStone([n](const Slot& s, edict_t& ent)
+        {
+            // (2 units up, and after the first a little to a side and about: each its own way, the same each time)
+            const float     turn = static_cast<float>(NUM_FOR_EDICT(&ent) * 5 + n);
+            const glm::vec3 side{za::cos(turn), za::sin(turn), 0.f};
+            b3Body_SetAwake(s.body, true);
+            b3Body_SetLinearVelocity(s.body, b3v((glm::vec3{0.f, 0.f, 57.f} + side * (15.f * n)) / world->m2u));
+            b3Body_SetAngularVelocity(s.body, b3v(side * (3.f * n)));
+        });
+    }
+    if (at < toss - 1)
+    {
+        return false;
+    }
+    int all = 0, restless = 0;
+    forEachStone([&](const Slot& s, const edict_t&)
+    {
+        all++;
+        restless += b3Body_IsAwake(s.body);
+    });
+    t.counts[0] += all;
+    t.counts[1] += restless;
+    if (n + 1 < tosses)
+    {
+        return false;
+    }
+    Con_Printf("%s: stones: %d of %d still awake 25 s after they were tossed up\n", bodiesTestName, t.counts[1], t.counts[0]);
+    report(all >= 5, "stones: loose stones on this map");
+    report(t.counts[1] == 0, "stones: they lie asleep");
+    return true;
+}
+
 struct Case
 {
     const char* name;
@@ -566,7 +624,8 @@ constexpr Case cases[] = {{"gun_inside", gunInside},
                           {"worn_tank", wornTank, Run::Drawn},
                           {"claw", claw, Run::Drawn},
                           {"pressed", pressed, Run::Two},
-                          {"sunk_limbs", sunkLimbs, Run::Water}};
+                          {"sunk_limbs", sunkLimbs, Run::Water},
+                          {"stones", stones, Run::Stones}};
 
 void nextCase(int kase)
 {
@@ -591,8 +650,9 @@ void bodiesTest_f()
     const progs::ServerVm vm;
     edict_t*              player = world && svs.maxclients >= 1 ? progs::placementPlayer(Cmd_LocalSeat()) : nullptr;
     const bool            water  = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "water");
+    const bool            any    = Cmd_Argc() >= 2 && !ZA_STRCMP(Cmd_Argv(1), "stones");
     const char*           map    = water ? "vrliquidtest" : "vrtesthall";
-    if (!player || ZA_STRCMP(PR_GetString(pr_global_struct->mapname), map) != 0)
+    if (!player || (!any && ZA_STRCMP(PR_GetString(pr_global_struct->mapname), map) != 0))
     {
         Con_Printf("%s: FAIL needs map %s\n", bodiesTestName, map);
         testkit::verdict(bodiesTestName, 0, 1);
@@ -602,11 +662,12 @@ void bodiesTest_f()
     BodiesTest& t = now();
     t.on          = true;
     t.player      = NUM_FOR_EDICT(player);
-    t.run         = Cmd_Argc() < 2                     ? Run::Server
-                    : !ZA_STRCMP(Cmd_Argv(1), "drawn") ? Run::Drawn
-                    : !ZA_STRCMP(Cmd_Argv(1), "water") ? Run::Water
-                    : !ZA_STRCMP(Cmd_Argv(1), "two")   ? Run::Two
-                                                       : Run::Server;
+    t.run         = Cmd_Argc() < 2                      ? Run::Server
+                    : !ZA_STRCMP(Cmd_Argv(1), "drawn")  ? Run::Drawn
+                    : !ZA_STRCMP(Cmd_Argv(1), "water")  ? Run::Water
+                    : !ZA_STRCMP(Cmd_Argv(1), "stones") ? Run::Stones
+                    : !ZA_STRCMP(Cmd_Argv(1), "two")    ? Run::Two
+                                                        : Run::Server;
     int first     = 0;
     for (int i = 0; Cmd_Argc() >= 2 && i < static_cast<int>(za::getArraySize(cases)); i++)
     {
@@ -616,8 +677,11 @@ void bodiesTest_f()
             t.alone = true;
         }
     }
-    store(water ? poolSide : playerAt, player->v.origin);
-    store(glm::vec3{0.f}, player->v.velocity);
+    if (!any)
+    {
+        store(water ? poolSide : playerAt, player->v.origin);
+        store(glm::vec3{0.f}, player->v.velocity);
+    }
     player->v.flags = static_cast<float>(static_cast<int>(player->v.flags) | FL_GODMODE | FL_NOTARGET);
     SV_LinkEdict(player, false);
     nextCase(first);
