@@ -678,6 +678,11 @@ void syncPortalCopies(float dt)
         }
     }
     world->portalCopies.clear();
+    const unsigned gates = portals::gatesStamp();
+    if (!gates)
+    {
+        return; // (all below only adds copies)
+    }
     // Its box over this step too (where its motion takes it: a thrown prop goes from short of the gate to the wall
     // behind it in one step, and continuous collision met that wall before any copy was made: it bounced off), with
     // a few units' slack for a tumbling box's corners round the aperture.
@@ -744,8 +749,7 @@ void syncPortalCopies(float dt)
         world->portalCopies.pushBack(c);
     };
     // (rest: a slot's body, which is not looked at again while it sleeps where nothing can take it: Slot::restBody)
-    const unsigned gates = portals::gatesStamp();
-    const auto     add   = [&](b3BodyId body, Slot* rest)
+    const auto add = [&](b3BodyId body, Slot* rest)
     {
         if (B3_IS_NULL(body) || !b3Body_IsValid(body))
         {

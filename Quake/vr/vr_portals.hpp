@@ -164,8 +164,8 @@ int lightGates(const glm::vec3& light, float radius, LightGate* out, int capacit
 // destination in the open: its aperture is only where things come out) splits only what moves out of it (`velocity`,
 // units a second; none: nothing): else a prop resting where a gate leads was cut there.
 bool splitBounds(const glm::vec3& lo, const glm::vec3& hi, LightGate& gate, float margin = 0.f, const glm::vec3* velocity = nullptr);
-// The gates as built now: a number that changes whenever they are built again (0: nothing walks through gates). What
-// nearGate said of a box holds while it stays the same.
+// The gates as built now: a number that changes whenever they are built again (0: no gates, or nothing walks through
+// them). What nearGate said of a box holds while it stays the same.
 [[nodiscard]] unsigned gatesStamp();
 // A box across a gate's plane over its aperture (either face, `margin` as splitBounds'), whether its trigger is active or
 // not and whatever the box's speed: false, and splitBounds finds no gate for that box whatever the triggers do

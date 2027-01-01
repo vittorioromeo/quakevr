@@ -1260,15 +1260,13 @@ bool splitBounds(const glm::vec3& lo, const glm::vec3& hi, LightGate& gate, floa
     float           nearest = 1e9f;
     bool            found   = false;
     const glm::vec3 centre  = (lo + hi) * 0.5f;
-    for (const Side& entry : gateWorld.geometry.sides)
+    const GateSet&  gates   = gateWorld.geometry; // (built: an exit for each side)
+    for (za::SizeT i = 0; i < gates.sides.size(); i++)
     {
-        if (!triggerActive(EDICT_NUM(entry.trigger)) || (static_cast<int>(EDICT_NUM(entry.trigger)->v.spawnflags) & 1))
-        {
-            continue;
-        }
+        const Side& entry = gates.sides[i];
         for (int back = 0; back < 2; back++)
         {
-            const Side sd = back ? reverseSide(entry) : entry;
+            const Side& sd = back ? gates.exits[i] : entry;
             if (back && !entry.paired && (!velocity || glm::dot(sd.normal, *velocity) <= 1.f))
             {
                 continue;
@@ -1277,6 +1275,12 @@ bool splitBounds(const glm::vec3& lo, const glm::vec3& hi, LightGate& gate, floa
             if (d >= nearest || !straddles(sd, lo, hi, margin))
             {
                 continue;
+            }
+            // (The trigger last: its edict is far away in memory, and almost no box is across a gate.)
+            const edict_t* trigger = EDICT_NUM(entry.trigger);
+            if (!triggerActive(trigger) || (static_cast<int>(trigger->v.spawnflags) & 1))
+            {
+                break;
             }
             nearest = d;
             found   = true;
@@ -1296,7 +1300,7 @@ unsigned gatesStamp()
     {
         build();
     }
-    return gateWorld.builds;
+    return gateWorld.geometry.sides.empty() ? 0 : gateWorld.builds;
 }
 
 bool nearGate(const glm::vec3& lo, const glm::vec3& hi, float margin)
@@ -1309,9 +1313,10 @@ bool nearGate(const glm::vec3& lo, const glm::vec3& hi, float margin)
     {
         build();
     }
-    for (const Side& entry : gateWorld.geometry.sides)
+    const GateSet& gates = gateWorld.geometry; // (built: an exit for each side)
+    for (za::SizeT i = 0; i < gates.sides.size(); i++)
     {
-        if (straddles(entry, lo, hi, margin) || straddles(reverseSide(entry), lo, hi, margin))
+        if (straddles(gates.sides[i], lo, hi, margin) || straddles(gates.exits[i], lo, hi, margin))
         {
             return true;
         }
