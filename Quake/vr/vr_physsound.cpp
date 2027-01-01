@@ -38,6 +38,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_box3d.hpp"
+#include "vr_entclass.hpp"
 #include "vr_geom.hpp"
 #include "vr_physsound.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -469,13 +470,11 @@ Material materialOf(edict_t* ent, const qmodel_t* model)
     {
         return Material::Flesh;
     }
-    const char* klass  = ent ? PR_GetString(ent->v.classname) : "";
-    const bool  gib    = ent && (static_cast<int>(ent->v.flags) & physics::FL_FORCEGRABBABLE) &&
-                         !(static_cast<int>(ent->v.flags) & FL_ITEM);
-    const bool  weapon = !ZA_STRCMP(klass, "thrown_weapon") || !ZA_STRNCMP(klass, "weapon_", 7) ||
-                         !ZA_STRNCMP(klass, "item_key", 8) || info.has(modelmeta::Trait::WorldWeapon) ||
-                         info.has(modelmeta::Trait::WeaponItem) || info.has(modelmeta::Trait::ViewWeapon) ||
-                         !ZA_STRCMP(model->name, "progs/bayonet.mdl"); // (wpnany: a loose bayonet, a blade: his
+    const bool gib    = ent && (static_cast<int>(ent->v.flags) & physics::FL_FORCEGRABBABLE) &&
+                        !(static_cast<int>(ent->v.flags) & FL_ITEM);
+    const bool weapon = entclass::isWeaponLike(ent) || info.has(modelmeta::Trait::WorldWeapon) ||
+                        info.has(modelmeta::Trait::WeaponItem) || info.has(modelmeta::Trait::ViewWeapon) ||
+                        !ZA_STRCMP(model->name, "progs/bayonet.mdl"); // (wpnany: a loose bayonet, a blade: his
     // note vrtesthall_2026-12-03_01-24-15, "flashy sounds when it hits walls ... should make a metallic sound")
     if (weapon || !gib)
     {

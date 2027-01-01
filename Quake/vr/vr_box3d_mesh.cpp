@@ -39,6 +39,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_entclass.hpp"
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_throw.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -1299,8 +1300,7 @@ const GunShapeCache::Entry& addGunShape(const PropHullKey&               key,
 }
 [[nodiscard]] bool isGun(edict_t* ent)
 {
-    const char* name = PR_GetString(ent->v.classname);
-    return !ZA_STRCMP(name, "thrown_weapon") || !ZA_STRNCMP(name, "weapon_", 7);
+    return entclass::isGun(ent);
 }
 
 namespace

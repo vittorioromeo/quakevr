@@ -39,6 +39,7 @@
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
 // vr_box3d_internal.hpp.
 
+#include "vr_attach.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_monsterdata.hpp"
@@ -480,15 +481,14 @@ void trimPropHulls()
             {
                 return true;
             }
-            if (s.kind == Kind::Prop && s.mag != seatedMagazine(ent, model))
+            // (Only a gun has a magazine, a bayonet or parts to open; one that is a gun no longer may still have them.)
+            const bool gun = s.kind != Kind::Fixture && isGun(ent);
+            if (s.kind == Kind::Prop && (gun || s.mag || s.attach != qvr::attach::None) &&
+                (s.mag != seatedMagazine(ent, model) || s.attach != fittedAttachment(ent, model)))
             {
-                return true; // (its magazine taken out or put in: vr_reload_mag_collide)
+                return true; // (its magazine taken out or put in: vr_reload_mag_collide; its bayonet put on or taken off)
             }
-            if (s.kind == Kind::Prop && s.attach != fittedAttachment(ent, model))
-            {
-                return true; // (its bayonet put on or taken off)
-            }
-            if ((s.kind == Kind::Prop || s.kind == Kind::Held) && isGun(ent) && s.open != held::propOpen(ent))
+            if (gun && s.open != held::propOpen(ent))
             {
                 return true; // (propguns: its parts opened or shut: the super shotgun's break, the revolver's cylinder)
             }

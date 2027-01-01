@@ -42,9 +42,11 @@ enum class Kind : unsigned char
 
 enum Flag : unsigned char
 {
-    kFlagNone    = 0,
-    kFlagMonster = 1u << 0, // classname starts with "monster_"
-    kFlagOgre    = 1u << 1, // ... with "monster_ogre" or "monster_hogre" (AD's)
+    kFlagNone       = 0,
+    kFlagMonster    = 1u << 0, // classname starts with "monster_"
+    kFlagOgre       = 1u << 1, // ... with "monster_ogre" or "monster_hogre" (AD's)
+    kFlagGun        = 1u << 2, // "thrown_weapon", or starts with "weapon_"
+    kFlagWeaponLike = 1u << 3, // those, and what starts with "item_key"
 };
 
 inline void refresh(const edict_t* e)
@@ -70,6 +72,10 @@ inline void refresh(const edict_t* e)
         case 'h':
             if (!ZA_STRCMP(s, "hook"))
                 k = Kind::Hook;
+            break;
+        case 'i':
+            if (!ZA_STRNCMP(s, "item_key", 8))
+                flags |= kFlagWeaponLike;
             break;
         case 'm':
             if (!ZA_STRNCMP(s, "monster_", 8))
@@ -101,7 +107,10 @@ inline void refresh(const edict_t* e)
             break;
         case 't':
             if (!ZA_STRCMP(s, "thrown_weapon"))
+            {
                 k = Kind::ThrownWeapon;
+                flags |= kFlagGun | kFlagWeaponLike;
+            }
             else if (!ZA_STRCMP(s, "trigger_teleport"))
                 k = Kind::TriggerTeleport;
             else if (!ZA_STRCMP(s, "trigger_changelevel"))
@@ -126,6 +135,10 @@ inline void refresh(const edict_t* e)
                 k = Kind::VrLadder;
             else if (!ZA_STRCMP(s, "vr_chain"))
                 k = Kind::VrChain;
+            break;
+        case 'w':
+            if (!ZA_STRNCMP(s, "weapon_", 7))
+                flags |= kFlagGun | kFlagWeaponLike;
             break;
         default:
             break;
@@ -170,6 +183,28 @@ inline void refresh(const edict_t* e)
     }
     refresh(e);
     return (e->vr_cls_flags & kFlagOgre) != 0;
+}
+
+// A weapon lying about, thrown, or a map's weapon pickup.
+[[nodiscard]] inline bool isGun(const edict_t* e)
+{
+    if (!e)
+    {
+        return false;
+    }
+    refresh(e);
+    return (e->vr_cls_flags & kFlagGun) != 0;
+}
+
+// Those and the keys.
+[[nodiscard]] inline bool isWeaponLike(const edict_t* e)
+{
+    if (!e)
+    {
+        return false;
+    }
+    refresh(e);
+    return (e->vr_cls_flags & kFlagWeaponLike) != 0;
 }
 
 } // namespace qvr::entclass
