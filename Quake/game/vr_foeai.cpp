@@ -76,9 +76,6 @@ void ShowStance (Ent g)
 					g.set (&qfields::vr_fa_roll_for, takes);
 				}
 				g.set (&qfields::vr_fa_roll_yaw, g->angles.y + (show == 9 ? 90.0f : show == 10 ? -90.0f : 0.0f));
-				const bool down = G->time < g->vr_fa_roll_at + takes * 0.8f;
-				g.set (&qfields::vr_fa_tuck, down ? 1.0f : 0.0f);
-				g.set (&qfields::vr_fa_pitch, down ? 60.0f : 0.0f);
 			}
 			break;
 	}

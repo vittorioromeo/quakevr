@@ -73,8 +73,19 @@ bool solve(const entity_t*         e,
 
 // Its sizes at rest (vr_agstance.hpp); false: no legs found.
 bool body(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int kind, agstance::Body& out);
-// The legs `e` was given this frame turned with its roll.
-void tumble(const entity_t* e, const rigpose::Rigid& turn);
+// `e` in a roll (vr_agstance.hpp): its turn over its middle, its lowest point on the floor whatever shape it is in (its
+// bones as `posed`, its arms from `upper` down left out: not solved yet). The legs it was given this frame turn with it.
+rigpose::Rigid rollOver(
+    const entity_t*     e,
+    const ragdoll::Rig& rig,
+    int                 kind,
+    const int (&upper)[2],
+    const rigpose::Rigid*   posed,
+    const agstance::Stance& stance,
+    const agstance::Body&   sizes,
+    const glm::vec3&        origin,
+    float                   yawDeg,
+    float                   scale);
 
 // boneTurns: the same carry for `posed` (as drawn this frame); false: none.
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
