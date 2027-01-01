@@ -1388,6 +1388,7 @@ QVR_TUNABLE(vr_ogre_friendly_spread, "4", SLIDER, "Ogres: Shot Check Spread", 0.
 // Combat > Foe Tactics - Stance
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Stance")
 QVR_TUNABLE(vr_foeai_show, "0", CYCLE, "Show a Stance", "Every armed humanoid holds this stance, for a look at it: freeze nothing, just notarget and look.", {0.0f, "Off"}, {1.0f, "Crouch"}, {2.0f, "Crouch, Lean Left"}, {3.0f, "Crouch, Lean Right"}, {4.0f, "Lean Left"}, {5.0f, "Lean Right"}, {6.0f, "Lunge"}, {7.0f, "Leap"}, {8.0f, "Roll Ahead"}, {9.0f, "Roll Left"}, {10.0f, "Roll Right"}, {11.0f, "Charge"}, {12.0f, "Wind-up"}) // every armed humanoid in this stance (vr_foeai.cpp ShowStance)
+QVR_TUNABLE(vr_foeai_hunt, "0", CYCLE, "Monsters Hunt You at Once", "Every monster that has nobody to chase is after you, wherever it stands: for a look at what it does to get to you (vr_foeai_hunt).", {0.0f, "Off"}, {1.0f, "On"}) // (a debug aid: the scenes of monsters that do not see you)
 QVR_TUNABLE(vr_foeai_crouch_depth, "0.42", SLIDER, "Crouch: How Deep", 0.1f, 0.7f, 0.02f, "%.2f", 0.0f, 0.9f, "How far a crouching armed humanoid's hips come down, as a share of their height (vr_foeai_crouch_depth).")
 QVR_TUNABLE(vr_foeai_crouch_time, "0.36", SLIDER, "Crouch: Time Down and Up", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to go down on its knee, and to get up (vr_foeai_crouch_time).")
 QVR_TUNABLE(vr_foeai_lean_time, "0.3", SLIDER, "Lean: Time Out and Back", 0.1f, 1.0f, 0.02f, "%.2f s", 0.02f, 3.0f, "How long it takes to lean out of its cover, and back (vr_foeai_lean_time).")
@@ -1472,6 +1473,18 @@ QVR_TUNABLE(vr_foeai_cover_stand, "0.3", SLIDER, "Cover: Round an Edge Standing"
 QVR_TUNABLE(vr_foeai_cover_round, "0.5", SLIDER, "Cover: The Other Side", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for the other edge of its cover after a shot round one (vr_foeai_cover_round).")
 QVR_TUNABLE(vr_foeai_cover_clear, "3", SLIDER, "Cover: Gun Clear of the Edge", 0.0f, 12.0f, 0.5f, "%.1f", -8.0f, 30.0f, "Units its gun is past the edge it leans out round. Less: more of it hidden behind (vr_foeai_cover_clear).")
 QVR_TUNABLE(vr_foeai_cover_close, "140", SLIDER, "Cover: Comes Out Within", 60.0f, 400.0f, 10.0f, "%.0f", 0.0f, 1000.0f, "You nearer than this: it leaves its cover (vr_foeai_cover_close).")
+// Combat > Foe Tactics - Breach
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Breach")
+QVR_TUNABLE(vr_foeai_breach_wait, "3", SLIDER, "Breach: After", 0.5f, 15.0f, 0.5f, "%.1f s", 0.0f, 120.0f, "How long a shambler that hunts you has no way to you on foot before it looks for a wall to break; shorter on a higher skill and with more of the tactics (vr_foeai_breach_wait).")
+QVR_TUNABLE(vr_foeai_breach_thick, "64", SLIDER, "Breach: Thickest Wall", 8.0f, 128.0f, 8.0f, "%.0f u", 4.0f, 160.0f, "The thickest wall a shambler breaks. Each 32 units take it a blow more (vr_foeai_breach_thick).")
+QVR_TUNABLE(vr_foeai_breach_walk, "900", SLIDER, "Breach: How Far Off", 100.0f, 2000.0f, 50.0f, "%.0f u", 50.0f, 8000.0f, "How far it walks to such a wall at most (vr_foeai_breach_walk).")
+QVR_TUNABLE(vr_foeai_breach_roar, "0.9", SLIDER, "Breach: Roar For", 0.0f, 3.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "How long it stands before the wall, roaring, before its first blow (vr_foeai_breach_roar).")
+QVR_TUNABLE(vr_foeai_breach_pause, "0.3", SLIDER, "Breach: Between Blows", 0.0f, 2.0f, 0.1f, "%.1f s", 0.0f, 10.0f, "The breath it takes between two blows (vr_foeai_breach_pause).")
+QVR_TUNABLE(vr_foeai_breach_holes, "3", SLIDER, "Breach: Holes a Shambler", 0.0f, 10.0f, 1.0f, "%.0f", 0.0f, 100.0f, "How many walls one shambler breaks at most (vr_foeai_breach_holes).")
+QVR_TUNABLE(vr_foeai_breach_level, "6", SLIDER, "Breach: Holes a Level", 0.0f, 30.0f, 1.0f, "%.0f", 0.0f, 200.0f, "How many walls the shamblers of a level break at most, all together (vr_foeai_breach_level).")
+QVR_TUNABLE(vr_foeai_breach_rest, "8", SLIDER, "Breach: Rest After", 0.0f, 60.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "How long a shambler that came through a wall leaves the next one alone (vr_foeai_breach_rest).")
+QVR_TUNABLE(vr_foeai_breach_again, "20", SLIDER, "Breach: Gives Up For", 1.0f, 120.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "With no wall it could break, or one that held, it looks for another only after this long, or once you have moved on (vr_foeai_breach_again).")
+QVR_TUNABLE(vr_foeai_breach_hurt, "6", SLIDER, "Breach: Rubble Hurts", 0.0f, 40.0f, 1.0f, "%.0f", 0.0f, 200.0f, "The damage of the rubble, a blow that opens the wall, to you right behind it (vr_foeai_breach_hurt).")
 
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")

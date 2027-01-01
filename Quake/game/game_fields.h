@@ -3545,5 +3545,30 @@ struct qfields
 	float vr_fa_cv_check; // 4600: ... when it next looks whether it is still hidden, or its way still goes
 	float vr_fa_cv_blocked; // 4601: ... steps on its way that went nowhere
 	float vr_fa_cv_reload; // 4602: its gun empty, to be loaded behind cover: since when; 0 no
+	// foe tactics: a shambler that breaks walls (vr_foeai_breach.cpp)
+	float vr_fb_state; // 4603: looking for a wall, going to it, smashing it (Phase); 0 none
+	float vr_fb_next; // 4604: when it next thinks of it
+	float vr_fb_noway; // 4605: no way to you on foot since then; 0 there is one
+	float vr_fb_try; // 4606: walls looked at in this search
+	float vr_fb_score; // 4607: the best one's (the lower the better)
+	glm::vec3 vr_fb_near; // 4608: ... where it stands before it (its origin)
+	glm::vec3 vr_fb_way; // 4611: ... the way into it (level, one unit long)
+	float vr_fb_thick; // 4614: ... its thickness
+	float vr_fb_floor; // 4615: ... the hole's lowest edge
+	float vr_fb_blow; // 4616: blows it has given it
+	float vr_fb_blows; // 4617: ... of so many
+	float vr_fb_until; // 4618: its roar's or its breath's end
+	float vr_fb_end; // 4619: when it lets this wall be
+	float vr_fb_holes; // 4620: walls it has broken
+	glm::vec3 vr_fb_gave; // 4621: where you were when it gave up
+	float vr_fb_gave_till; // 4624: ... not again there before
+	glm::vec3 vr_fb_to; // 4625: where its steps go now
+	game::Ent vr_fb_mark; // 4628: a mark at the wall, for its way there
+	float vr_fb_traces; // 4629: the most traces a step of its search took (the test's)
+	float vr_fb_hull; // 4630: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
+	float vr_fb_gap; // 4631: ... from its box before the wall to the wall
+	glm::vec3 vr_fb_bad; // 4632: ... a place before a wall it could not get to
+	glm::vec3 vr_fb_aside; // 4635: ... its search starts so far aside of a place its body does not fit
+	float vr_fb_asidefor; // 4638: ... for this try
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

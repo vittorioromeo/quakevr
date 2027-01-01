@@ -1,0 +1,15 @@
+# foe_breach: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' shambler that breaks a wall to get to you (docs/vr-port/FOE_TACTICS.md), soon and as often as it goes.
+title A shambler breaks through the wall to get to you (god)
+map vrdestruct
+start -200 214 26 270
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_foeai_breach_wait 0.5
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_foeai_hunt 1
+spawn "Shambler" 236 0 0 90
+hint A shambler outside knows you are in here; the door is shut and it finds no way in. It walks up to the wall before you, roars, and smashes it in three or four blows, each opening more, then comes through. Step back from the wall: what flies off it stings. Shoot it through the hole, or leave by the door.

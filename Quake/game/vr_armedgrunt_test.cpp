@@ -3125,6 +3125,11 @@ void VR_AGTest_Frame ()
 		qc::VR_AGFoeCover_Frame ();
 		return;
 	}
+	if (t == 324.0f) // (the walls a shambler breaks: vr_foeai_breach_test.cpp)
+	{
+		qc::VR_FABT_Frame ();
+		return;
+	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
 	if (t == 282.0f)
 	{

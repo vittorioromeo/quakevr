@@ -14,6 +14,8 @@ Their numbers are tunables, Tunables > Combat > Foe Tactics.
 | Blades: the lunge, the weave, the strike in passing, the jump slash | `vr_foeai_melee.cpp` |
 | The ogre's charge | `vr_foeai_charge.cpp` |
 | Fiends up a wall to you | `vr_foeai_climb.cpp`, `decls/vr_foeai_climb.h` |
+
+| The shambler through a wall | `vr_foeai_breach.cpp` |
 | The stance's turns, shared by server and client | `Quake/vr/vr_agstance.hpp` |
 | The stance's legs | `vr_aglegs.cpp` (`poseStance`), laid on the drawn rig by `legsOnRig` (`vr_rig2_game.cpp`) |
 
@@ -171,6 +173,32 @@ a spot; of those fighting you only `vr_foeai_cover_share` are in cover at a time
 fights on from there. None near: loaded where it stands, on one knee with you more than 320 units away.
 
 `vr_agrunt_debug 1` says what it does, 3 why each spot would not do. Its eyes go out with its lean (`FollowEyes`).
+
+## The shambler through a wall
+
+`vr_foeai_breach`, test 324, scenes `foe_breach` (a simple room) and `foe_breach_e3m4`. A shambler that hunts you and has had no way to
+you on foot for 3 seconds (`vr_foeai_breach_wait`; a shut door or a raised lift stops it too) looks for a wall to break.
+
+- **The search**, nine tries, one a step of its run: its own box (64 wide) along the straight way to you; from where its way ends
+  towards you; from you outwards, eight ways. A wall counts when it is 1 to 64 units thick, the floors on both sides differ by a
+  step at most, its body fits behind it, it can walk to it (900 units at most) and from behind it to you. Thin and near wins.
+- **Never**: what is protected against your own rockets (`vr_geomod_protect`), sky, the map's shell, doors, lifts and other working
+  brushes, within 64 units of a secret or an exit; with destruction or the weapons' damage to walls off; a fourth wall for one
+  shambler, a seventh on one level; 8 seconds of rest after each.
+- **The blows**: it walks there, roars for 0.9 s, then its own smash, 2 blows and one more for each 32 units of thickness. Each
+  cuts a wider and deeper hole (`blastcarve::wound` with its own facets); the last one fits its body, flush with the floor. A
+  blow that doesn't open the wall shakes dust off your side of it. Rubble hurts (6) right behind a wall that opens.
+- **You reach each other first**: on its way, or while it roars, it lets go of the wall for its own attacks. A wall it has begun,
+  it finishes.
+- **It gives up** when no wall will do (again after 20 seconds, or when you are 192 units elsewhere), when it gets no nearer to
+  the wall for 2 seconds (that place is not tried again), or when the wall holds.
+
+The map's compiler fills hull 2 wherever no big monster could come from, such as a closed room. A shambler that wants in therefore
+moves by a hull of its size made of the map's brushes (`.vr_fb_hull`, `monsterWidth` in `vr_hull.cpp`; made on the pool, the
+search waits for it). The navmesh learns of the hole as of any other.
+
+`vr_agrunt_debug 1` prints each phase, 2 each wall it tried and why not. `vr_foeai_hunt 1` sets every idle monster on you, for
+scenes with a wall between. `vr_agcam_ent <number>` films any monster, out of your sight too.
 
 ## Looking at it
 

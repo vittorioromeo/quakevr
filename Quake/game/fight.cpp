@@ -705,6 +705,10 @@ void VR_MeleeArc_Face (Ent self)
 void ai_charge (Ent self, float d)
 {
 	QCPP_FN (ai_charge);
+	if (qc::VR_FA_BreachFace (self)) // QVR: a shambler's smash at a wall (vr_foeai_breach.cpp)
+	{
+		return;
+	}
 	// QVR: kept out of the player's head meanwhile (vr_enemy_melee_space)
 	self.set (&qfields::vr_melee_time, G->time);
 	// QVR: (melee arc: its turn held, ai_face's and movetogoal's step's)

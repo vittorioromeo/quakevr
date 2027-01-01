@@ -165,6 +165,7 @@ Flat-screen or VR: Fire at the knight's feet as he runs, then at the gunners: bo
 
 ## Foe tactics
 
+Flat-screen or VR: Stay in the closed room while the shambler outside roars and smashes the wall: each blow opens more, you have time to back off, and it comes through looking heavy and sure of its step. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach}
 Flat-screen or VR: Stand still: armed grunts go down behind the crates, come up or lean out to fire, and hide again, while one or two keep coming at you. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover}
 Flat-screen or VR: Walk round the pillar once the grunt is behind it: it sees you beside it and comes out. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_pillar}
 Flat-screen or VR: Let both fire their two shells: each runs behind something, loads on one knee there, and only then shows itself again. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_reload}

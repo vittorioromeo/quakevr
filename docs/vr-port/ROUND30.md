@@ -879,3 +879,14 @@ Armed humanoids with a gun of shells, nails or cells (never ogres) fight from co
 - **An empty gun is loaded behind cover**, or on one knee where they stand when there is none and you are far enough off.
 - Their eyes go out with their lean, so they see you round the edge (`vr_foeai.cpp`, `FollowEyes`).
 - `Quake/game/vr_foeai_cover.cpp`, test 321 (`vr_foeai_cover_test.cpp`), scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`; how it searches: FOE_TACTICS.md.
+## Foe tactics: a shambler with no way to you breaks a wall
+
+A shambler that hunts you and can't get to you on foot walks to a thin wall between you, roars and smashes it in three or four blows,
+each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; what it never breaks and when it gives up: `FOE_TACTICS.md`.
+
+- `Quake/game/vr_foeai_breach.cpp` (and `_test.cpp`, `vr_agrunt_test 324`), hooks in `orig_mon_shambler.cpp` and `fight.cpp`.
+- `vr_hull.cpp`: a monster marked `.vr_fb_hull` moves by a hull made of the map's brushes: the map's own is solid in rooms no big monster
+  could reach.
+- `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
+- Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
+- Scenes `foe_breach`, `foe_breach_e3m4`.

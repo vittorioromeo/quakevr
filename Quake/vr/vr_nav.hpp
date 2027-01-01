@@ -74,8 +74,15 @@ struct PathCorner
 // size (vr_hull's moveSize: a player's 32 x 56) from `from` to `to` (feet), at most `max` (the first where it stands).
 // Doors and lifts don't block it (a player opens a door by walking at it); drops, lifts (vr_nav_lifts) and teleporters
 // are the monsters' links. -> the count; -1 no navmesh for that size yet (its build started), vr_nav 0 or no map; 0 its
-// feet or the goal off the mesh. `partial`: the path stops short of the goal (no way there on the mesh).
-[[nodiscard]] int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial);
+// feet or the goal off the mesh. `partial`: the path stops short of the goal (no way there on the mesh). `doors` false:
+// a shut door, or a lift, blocks it, as it does a chasing monster's.
+[[nodiscard]] int followPath(const edict_t*   self,
+                             const glm::vec3& from,
+                             const glm::vec3& to,
+                             PathCorner*      out,
+                             int              max,
+                             bool&            partial,
+                             bool             doors = true);
 
 // Each server frame (VR_PhysicsFrameEnd, the server's VM current): the movers' and the props' tick (props as obstacles:
 // their rests looked at, their tiles' rebuilds started and joined), whether or not anything chases.

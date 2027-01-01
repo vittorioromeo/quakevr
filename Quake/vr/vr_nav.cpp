@@ -7058,7 +7058,7 @@ float reach(edict_t* ent, edict_t* goal)
     return memo.result;
 }
 
-int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial)
+int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial, bool doors)
 {
     partial = false;
     if (vr_nav.value == 0.f || !sv.active || !navState.ready || !self || max < 2)
@@ -7074,7 +7074,8 @@ int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, 
     setCosts();
     // A player opens a door by walking at it: the polygons a door stands on are walked (a lift's too: he rides it).
     dtQueryFilter filt = filter;
-    filt.setExcludeFlags(0);
+    if (doors)
+        filt.setExcludeFlags(0);
     const glm::vec3 startRc = toRc(from), goalRc = toRc(to);
     const float     goalExt[3] = {64.f, 96.f, 64.f};
     dtPolyRef       startRef = 0, endRef = 0;
