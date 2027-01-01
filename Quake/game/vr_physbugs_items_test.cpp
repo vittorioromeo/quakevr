@@ -9,6 +9,8 @@
 //      neither; its trigger shows it and then it does, and a box of shells the same.
 //   5. A health box held in both hands stays with the hand held still when the other is yanked away, whichever hand and
 //      whichever way round the box lies.
+//   6. A weapon's settings changed in the running game are its blade's at once: an axe thrown at a wall sticks, with its
+//      blade set not to stick it bounces off, set back it sticks again; a shotgun's point moves with its bayonet's offset.
 // Ends on "physbugs_items: N passed, M failed". The mock headset's hands.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -26,8 +28,10 @@
 #include "game_ent.h"
 #include "game_test.h"
 #include "server.h"
+#include "vr/vr_axestick.hpp"
 #include "vr/vr_protocol.hpp"
 #include "vr/vr_weapon_ids.h"
+#include "vr/vr_weapons.hpp"
 
 #ifdef QVR_TESTS
 
@@ -659,6 +663,86 @@ void stepYank (Ent p)
 			return;
 	}
 }
+
+// how the axe's blade sticks (0: not at all), as its page in the Weapon Studio sets it; what it was
+float setAxeEmbed (Ent axe, float how)
+{
+	const int slot = qvr::weapons::slotForModel (sv.models[(int)axe->modelindex]);
+	const float was = qvr::weapons::value (slot, qvr::weapons::Key::Embed);
+	bi::cvar_set (Str::engine (qvr::weapons::cvar (slot, qvr::weapons::Key::Embed)->name), bi::sprintf (QS ("%g"), how));
+	return was;
+}
+
+// a weapon thrown blade first at the wall 80 units ahead
+void throwAtWall (Ent p, float weapon)
+{
+	bi::cvar_set (QS ("vr_test_axe_weapon"), bi::sprintf (QS ("%g"), weapon));
+	bi::cvar_set (QS ("vr_test_axe_dist"), QS ("80"));
+	qc::VR_AxeStick_TestThrow ();
+	pb.box = {};
+	for (Ent e = bi::nextent (p); e; e = bi::nextent (e))
+		if (QCPP_SEQ (e->classname, QS ("thrown_weapon")) && qbi::vlen (e->velocity) > 100.0f)
+			pb.box = e; // (the one in flight)
+}
+
+float pointReach ()
+{
+	glm::vec3 hand (0.0f), tip (0.0f);
+	return qvr::axestick::pointLine (pb.box.ed (), hand, tip) ? qbi::vlen (tip - hand) : 0.0f;
+}
+
+void stepTuned (Ent p)
+{
+	constexpr float mostFlight = 1.0f; // s
+	switch (pb.step)
+	{
+		case 0:
+			throwAtWall (p, 0.0f);
+			next ();
+			return;
+		case 1:
+		case 2:
+		case 3:
+		{
+			if (since () < mostFlight)
+				return;
+			const bool stuck = qc::VR_AxeStick_IsStuck (pb.box) != 0.0f;
+			if (pb.step == 1)
+				check (stuck, "an axe thrown at a wall sticks");
+			else if (pb.step == 2)
+				check (!stuck, "its blade set not to stick, the next one thrown bounces off");
+			else
+				check (stuck, "set back, the next one sticks again");
+			if (pb.step < 3)
+				pb.n = setAxeEmbed (pb.box, pb.n); // (none, then as it was)
+			bi::remove (pb.box);
+			if (pb.step == 3)
+			{
+				throwAtWall (p, WID_SHOTGUN);
+				pb.box->weaponinst.set (&qfields::wi_attach, qk::VR_ATT_BAYONET);
+			}
+			else
+				throwAtWall (p, 0.0f);
+			next ();
+			return;
+		}
+		case 4:
+		{
+			if (since () < mostFlight)
+				return;
+			const float was = pointReach ();
+			bi::cvar_set (QS ("vr_attach_bayonet_x"), QS ("6"));
+			const float is = pointReach ();
+			bi::cvar_set (QS ("vr_attach_bayonet_x"), QS ("0"));
+			checkf (was > 1.0f && is > was + 1.0f,
+			        QS ("a shotgun's point moves with its bayonet's offset (%.1f units from the hand, then %.1f)"),
+			        was,
+			        is);
+			finish ();
+			return;
+		}
+	}
+}
 } // namespace
 
 namespace qc
@@ -698,6 +782,9 @@ void VR_PhysbugsItemsTest_Frame ()
 			case 5:
 				startYank (p);
 				pb.run = stepYank;
+				return;
+			case 6:
+				pb.run = stepTuned;
 				return;
 		}
 		check (false, "no such number");

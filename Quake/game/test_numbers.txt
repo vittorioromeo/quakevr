@@ -960,6 +960,7 @@ vr_physbugs_items_test 2  vr_physbugs_items_test.cpp        a gib stabbed off th
 vr_physbugs_items_test 3  vr_physbugs_items_test.cpp        a crate's board carried past its time lies about for its full time once let go of
 vr_physbugs_items_test 4  vr_physbugs_items_test.cpp        flat-screen: an AD map's hidden health and shell boxes give nothing to who walks over them before their trigger shows them, after a load neither
 vr_physbugs_items_test 5  vr_physbugs_items_test.cpp        a health box held in both hands stays with the still hand when the other is yanked away
+vr_physbugs_items_test 6  vr_physbugs_items_test.cpp        a weapon's blade follows its settings at once: an axe set not to stick bounces, a bayonet's offset moves the point
 
 vr_flatmove_test 1        vr_flatmove_test.cpp              flat-screen: his top level speed once settled (standing, crouched)
 vr_flatmove_test 2        vr_flatmove_test.cpp              flat-screen: half a second of swimming: how far up or down, how far level

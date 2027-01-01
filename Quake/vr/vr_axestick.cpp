@@ -282,6 +282,8 @@ struct StickCache
 {
     za::Vector<Sample> samples;
     za::Vector<Shape>  shapes;
+    // What they were made under: weapons::settingsGeneration(), cvar_changes (the attachments' offsets, the scales).
+    unsigned weapons{0}, cvars{0};
 };
 mem::Cache<StickCache> cache{"axe stick", mem::GameDirChange | mem::ModelSlots | mem::ModelReload};
 
@@ -466,6 +468,13 @@ constexpr za::SizeT maxSamples    = 256;
 
 [[nodiscard]] Shape& shapeOf(edict_t* ent, qmodel_t* model)
 {
+    if (cache.weapons != weapons::settingsGeneration() || cache.cvars != cvar_changes)
+    {
+        cache.shapes.clear();
+        cache.samples.clear();
+        cache.weapons = weapons::settingsGeneration();
+        cache.cvars   = cvar_changes;
+    }
     const int   kind = attach::kindOfRef(ent, progs::fields().weaponinst);
     const float open = kind != attach::None ? held::propOpen(ent) : 0.f; // (propguns: its bayonet's point posed)
     for (Shape& s : cache.shapes)
