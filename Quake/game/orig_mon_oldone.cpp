@@ -264,14 +264,14 @@ static constexpr game::Frame frames_orig_mon_oldone[] = {
 	{fnum::old_thrash10, 55, fnum::old_thrash11, [] (Ent) { bi::lightstyle (0.0f, QS ("e")); }}, // $shake10
 	{fnum::old_thrash11, 56, fnum::old_thrash12, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake11
 	{fnum::old_thrash12, 57, fnum::old_thrash13, [] (Ent) { bi::lightstyle (0.0f, QS ("i")); }}, // $shake12
-	{fnum::old_thrash13, 58, fnum::old_thrash14, [] (Ent) { bi::lightstyle (0.0f, QS ("k")); }}, // $shake13
-	{fnum::old_thrash14, 59, fnum::old_thrash15, [] (Ent) { bi::lightstyle (0.0f, QS ("m")); }}, // $shake14
-	{fnum::old_thrash15, 60, fnum::old_thrash16, old_thrash15_act}, // $shake15
-	{fnum::old_thrash16, 61, fnum::old_thrash17, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake16
-	{fnum::old_thrash17, 62, fnum::old_thrash18, [] (Ent) { bi::lightstyle (0.0f, QS ("c")); }}, // $shake17
-	{fnum::old_thrash18, 63, fnum::old_thrash19, [] (Ent) { bi::lightstyle (0.0f, QS ("b")); }}, // $shake18
-	{fnum::old_thrash19, 64, fnum::old_thrash20, [] (Ent) { bi::lightstyle (0.0f, QS ("a")); }}, // $shake19
-	{fnum::old_thrash20, 65, fnum::old_thrash20, [] (Ent self) { qc::finale_4 (self); }}, // $shake20
+	{fnum::old_thrash13, 59, fnum::old_thrash14, [] (Ent) { bi::lightstyle (0.0f, QS ("k")); }}, // $shake13
+	{fnum::old_thrash14, 60, fnum::old_thrash15, [] (Ent) { bi::lightstyle (0.0f, QS ("m")); }}, // $shake14
+	{fnum::old_thrash15, 61, fnum::old_thrash16, old_thrash15_act}, // $shake15
+	{fnum::old_thrash16, 62, fnum::old_thrash17, [] (Ent) { bi::lightstyle (0.0f, QS ("g")); }}, // $shake16
+	{fnum::old_thrash17, 63, fnum::old_thrash18, [] (Ent) { bi::lightstyle (0.0f, QS ("c")); }}, // $shake17
+	{fnum::old_thrash18, 64, fnum::old_thrash19, [] (Ent) { bi::lightstyle (0.0f, QS ("b")); }}, // $shake18
+	{fnum::old_thrash19, 65, fnum::old_thrash20, [] (Ent) { bi::lightstyle (0.0f, QS ("a")); }}, // $shake19
+	{fnum::old_thrash20, 66, fnum::old_thrash20, [] (Ent self) { qc::finale_4 (self); }}, // $shake20
 };
 // clang-format on
 extern const game::FrameTable orig_mon_oldone_frames {frames_orig_mon_oldone, (int)Q_COUNTOF (frames_orig_mon_oldone)};

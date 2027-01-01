@@ -197,11 +197,11 @@ void VR_AM_Row (float k)
 		G->vr_am_f_atk = 0.0f;
 		G->vr_am_atk_stand = 1.0f;
 		// attackb1..6 (AD's slice)
-		G->vr_am_f_shove = 42.0f;
+		G->vr_am_f_shove = 43.0f;
 		G->vr_am_f_reload = 0.0f;
 		G->vr_am_n_reload = 9.0f;
 		// kneel1..5 (AD's forward death's first frames: a stoop, the hand 11-15 units over the floor)
-		G->vr_am_f_take = 66.0f;
+		G->vr_am_f_take = 67.0f;
 		G->vr_am_n_take = 5.0f;
 		G->vr_am_pain1 = QS ("knight/khurt.wav");
 		G->vr_am_pain2 = QS ("knight/khurt.wav");
@@ -368,7 +368,7 @@ void VR_AM_Row (float k)
 		G->vr_am_f_reload = 0.0f;
 		G->vr_am_n_reload = 9.0f;
 		// kneel1..5: down on a knee
-		G->vr_am_f_take = 66.0f;
+		G->vr_am_f_take = 67.0f;
 		G->vr_am_n_take = 5.0f;
 		G->vr_am_pain1 = QS ("knight/khurt.wav");
 		G->vr_am_pain2 = QS ("knight/khurt.wav");
