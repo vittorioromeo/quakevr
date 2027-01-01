@@ -51,6 +51,8 @@ float VR_HitStagger_Chance (Ent e, float xImpact, float xDamage)
 	}
 	float t0 = p * qbi::max_ (0.0f, qvr::vr_hit_stagger_chance.value);
 	t0 = t0 * qbi::max_ (0.0f, bi::monstergroupget (e, qk::MGP_STAGGER));
+	if (!e->vr_ag && ((int)e->vr_attrs & (int)qk::VR_ATTR_ELITE))
+		t0 /= qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_STEADY);
 	return t0 * qc::VR_Poise_Factor (e);
 }
 

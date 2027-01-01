@@ -8,13 +8,69 @@
 #include "gview/vr_attrs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_attrs.h"
 
 namespace
 {
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+
 } // namespace
+
+// AD aliases share a class type. Other campaigns use the original monster names.
+bool game::canBeElite (Ent e)
+{
+	if (e->vr_ag)
+		return true;
+	switch (static_cast<int> (e->ad_classtype))
+	{
+		case static_cast<int> (qk::ad_CT_MONJUSTICE):
+		case static_cast<int> (qk::ad_CT_MONJUDGE):
+		case static_cast<int> (qk::ad_CT_MONKNIGHT):
+		case static_cast<int> (qk::ad_CT_MONHELLK):
+		case static_cast<int> (qk::ad_CT_MONDCROSS):
+		case static_cast<int> (qk::ad_CT_MONDGUARD):
+		case static_cast<int> (qk::ad_CT_MONDGUARDQ):
+		case static_cast<int> (qk::ad_CT_MONDKNIGHT):
+		case static_cast<int> (qk::ad_CT_MONDPRINCE):
+		case static_cast<int> (qk::ad_CT_MONDLORD):
+		case static_cast<int> (qk::ad_CT_MONDSERG):
+		case static_cast<int> (qk::ad_CT_MONSPIDER):
+		case static_cast<int> (qk::ad_CT_MINIONSPIDER):
+		case static_cast<int> (qk::ad_CT_MONSKULLW):
+		case static_cast<int> (qk::ad_CT_MONLOSTSOUL):
+		case static_cast<int> (qk::ad_CT_MINIONLOSTSOUL):
+		case static_cast<int> (qk::ad_CT_MONGAUNT):
+		case static_cast<int> (qk::ad_CT_MINIONGAUNT):
+		case static_cast<int> (qk::ad_CT_MONGARGOYLE):
+		case static_cast<int> (qk::ad_CT_MINIONGARGOYLE):
+		case static_cast<int> (qk::ad_CT_MONMINOTAUR):
+		case static_cast<int> (qk::ad_CT_MONVORELING):
+		case static_cast<int> (qk::ad_CT_MINIONVORELING):
+		case static_cast<int> (qk::ad_CT_MONDFURY):
+		case static_cast<int> (qk::ad_CT_MONCENTURION):
+		case static_cast<int> (qk::ad_CT_MONWRAITH):
+		case static_cast<int> (qk::ad_CT_MONZOMBIEK):
+		case static_cast<int> (qk::ad_CT_MONMUMMY):
+		case static_cast<int> (qk::ad_CT_MONZOMBIE):
+		case static_cast<int> (qk::ad_CT_MONWIZARD):
+		case static_cast<int> (qk::ad_CT_MINIONWIZARD):
+		case static_cast<int> (qk::ad_CT_MONDOG):
+		case static_cast<int> (qk::ad_CT_MONDEMON):
+		case static_cast<int> (qk::ad_CT_MONSHAL):
+		case static_cast<int> (qk::ad_CT_MONSHAM):
+			return true;
+	}
+	const int c = e->classname.id ();
+	return QCPP_SEQ (c, QS ("monster_dog")) || QCPP_SEQ (c, QS ("monster_zombie")) ||
+	       QCPP_SEQ (c, QS ("monster_wizard")) || QCPP_SEQ (c, QS ("monster_demon1")) ||
+	       QCPP_SEQ (c, QS ("monster_shalrath")) || QCPP_SEQ (c, QS ("monster_shambler")) ||
+	       QCPP_SEQ (c, QS ("monster_gremlin")) || QCPP_SEQ (c, QS ("monster_scourge")) ||
+	       QCPP_SEQ (c, QS ("monster_mummy")) || QCPP_SEQ (c, QS ("monster_wrath")) ||
+	       QCPP_SEQ (c, QS ("monster_super_wrath")) || QCPP_SEQ (c, QS ("monster_morph")) ||
+	       QCPP_SEQ (c, QS ("monster_lava_man")) || QCPP_SEQ (c, QS ("monster_brute"));
+}
 
 namespace qc
 {
@@ -153,6 +209,12 @@ void VR_Attr_Look (Ent e)
 {
 	QCPP_FN (VR_Attr_Look);
 	float look = E (e)->vr_hum_look - (float)((int)E (e)->vr_hum_look & (int)qk::VR_HUM_LOOK_ELITE);
+	if (!e->vr_ag && game::canBeElite (e))
+	{
+		// Kind 15 is outside the clothing table. Reuse the networked elite and death bits.
+		e.set (&qfields::vr_hum_look, ((int)e->vr_attrs & (int)qk::VR_ATTR_ELITE) ? 15 * 16 + qk::VR_HUM_LOOK_ELITE : 0);
+		return;
+	}
 	if ((((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE)) && E (e)->vr_ag) && !(float)((int)look & (int)4096.0f))
 	{
 		e.set (&qfields::vr_hum_look, (look != 0.0f ? look : E (e)->vr_ag_kind * 16.0f) + qk::VR_HUM_LOOK_ELITE);
@@ -181,11 +243,11 @@ void VR_Attr_Gain (Ent e, float bit, float on)
 		h = 1.0f / h;
 		t = 1.0f / t;
 	}
-	if (E (e)->health > 0.0f)
+	if (e->vr_ag && E (e)->health > 0.0f)
 	{
 		e.set (&qfields::health, qbi::max_ (1.0f, qbi::ceil (E (e)->health * h)));
 	}
-	if (E (e)->max_health > 0.0f)
+	if (e->vr_ag && E (e)->max_health > 0.0f)
 	{
 		e.set (&qfields::max_health, qbi::max_ (1.0f, qbi::ceil (E (e)->max_health * h)));
 	}
@@ -230,8 +292,8 @@ float VR_Elite_Rolls (Ent e, float chance)
 {
 	QCPP_FN (VR_Elite_Rolls);
 	// (skill: set at worldspawn too since elitereload, before the map's entities spawn: world.cpp)
-	if (((!qvr::vr_elite_spawn.value || (G->skill < 2.0f) || (G->vr_agr_hold > 0.0f)) || G->vr_ar_hold_roll ||
-	     !E (e)->vr_ag) ||
+	if (!game::canBeElite (e) ||
+	    ((!qvr::vr_elite_spawn.value || (G->skill < 2.0f) || (G->vr_agr_hold > 0.0f)) || G->vr_ar_hold_roll) ||
 	    G->deathmatch || (float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE))
 	{
 		return 0.0f;
@@ -243,6 +305,8 @@ float VR_Elite_Rolls (Ent e, float chance)
 void VR_Attr_Spawned (Ent e)
 {
 	QCPP_FN (VR_Attr_Spawned);
+	if (!game::canBeElite (e))
+		return;
 	// (a map's "vr_attrs" key: taken up as given now, with its gains)
 	float keyed = E (e)->vr_attrs;
 	e.set (&qfields::vr_attrs, 0.0f);

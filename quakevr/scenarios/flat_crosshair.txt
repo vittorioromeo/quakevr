@@ -1,4 +1,4 @@
-title Switch between Visor, Classic and Off
+title Switch between Visor (Dynamic), Visor (Static), Classic and Off
 map vrtesthall
 god
 notarget

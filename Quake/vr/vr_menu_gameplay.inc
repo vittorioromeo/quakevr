@@ -494,6 +494,7 @@ void armedGripsDragMode()
         row(opt::vr_agarmor_block_cuts),
         row(opt::vr_agarmor_beasts),
         row(opt::vr_agarmor_impulse),
+        row(opt::vr_agarmor_stagger),
         row(opt::vr_agarmor_debris_time),
         header("Broken Plates"),
         row(opt::vr_agarmor_split),
@@ -906,8 +907,8 @@ void ikStretchReset()
         row(opt::vr_agrunt_speed_strafe),
         header("Elites"),
         toggle("Elites in Hard and Nightmare", vr_elite_spawn)
-            .help("On Hard and Nightmare, a few of the armed humanoids the map spawns are elites: much faster fire, "
-                  "reaction, aim and swings, 1.25x walking speed, more health and most pains shrugged off. Change their "
+            .help("On Hard and Nightmare some enemies become elites. They aim and turn faster, close in sooner, "
+                  "and resist stagger. Their health stays the same by default. Change their "
                   "look under Armed Humanoid Replacements. The toolgun's "
                   "Armed Humanoid page makes elites at will; the Survival Arena's later waves send some (vr_elite_spawn)."),
         header("Melee Spacing"),

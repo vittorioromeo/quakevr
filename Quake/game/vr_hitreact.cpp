@@ -64,6 +64,9 @@ float VR_HitReact_Scale (Ent m)
 float VR_HitReact_Dist (Ent self, float dist)
 {
 	QCPP_FN (VR_HitReact_Dist);
+	// Shared by the original and AD walk/run functions. Armed actors already scale their stride.
+	if (!self->vr_ag && ((int)self->vr_attrs & (int)qk::VR_ATTR_ELITE))
+		dist *= qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_SPEED);
 	if (self->vr_hr_until <= G->time)
 	{
 		// (its window over: a hitch not taken in it is stale)

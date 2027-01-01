@@ -152,7 +152,7 @@ inline constexpr int playerMaskBlocks = 6;
 }
 // VR_AliasInstance / EliteMarker: emission RGB and a selector. Negative picks a skin's eye layout, positive packs
 // the original rim and fill (eliteGlowRim, eliteGlowFill), zero disables both. Only the rim adapts to model light.
-void eliteGlow(const struct entity_s* e, float out[4], const float* light = nullptr);
+void eliteGlow(const struct entity_s* e, float out[4], const float* light = nullptr, float (*rows)[4] = nullptr);
 // An eliteGlow's fill (0 .. 1) and its rim's power (fresnel to it: 2 as made).
 [[nodiscard]] float eliteGlowFill(const float glow[4]);
 [[nodiscard]] float eliteGlowRim(const float glow[4]);

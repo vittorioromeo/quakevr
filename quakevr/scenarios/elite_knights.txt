@@ -1,0 +1,19 @@
+title Elite eyes on Arcane Dimensions knights and guards
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_run_allelites 1
+cvar vr_agarmor_beasts 0
+spawn "AD Death Knight" 290 -205
+spawn "AD Death Guard" 290 -123
+spawn "AD Crossbow Knight" 290 -41
+spawn "AD Death Sergeant" 290 41
+spawn "AD Zombie Knight" 290 123
+spawn "AD Justice Knight" 290 205
+spawn "AD Quoth Death Guard" 410 -164
+spawn "AD Death Lord" 410 -82
+spawn "AD Dark Prince" 410 0
+spawn "AD's Knight" 410 82
+spawn "AD's Hell Knight" 410 164
+hint Look for glowing eyes as each monster turns. Shoot one and watch the glow fade on death.

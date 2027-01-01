@@ -50,6 +50,7 @@ void drop(const glm::vec3& org, float size);
 // A bullet's chip on the surface nearest `org` (Hipnotic's bullet hole sprites, VR_BulletHoleSprite).
 void chip(const glm::vec3& org);
 // Clip the crack field or soot to what is still standing around a real hole.
+void rimChip(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& outward, float width);
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born);
 
 // Atlas 2 reuses the last chip tile for cracks. Saved marks refer to the tile by number.

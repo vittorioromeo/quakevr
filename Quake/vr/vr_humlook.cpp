@@ -2123,7 +2123,86 @@ namespace
 }
 } // namespace
 
-void eliteGlow(const entity_t* e, float out[4], const float* light)
+// Creatures have no clothing mask. Use its two unused rows for eye coordinates in the
+// source skin, so posed models follow their animation without any new instance data.
+static bool creatureEyes(const entity_t& e, float (*rows)[4])
+{
+    struct Face
+    {
+        const char* name;
+        float       width, height, x, y, separation, rx, ry;
+    };
+    static constexpr Face faces[] = {
+        {"progs/dog.mdl", 256, 256, 49, 19, 0, 3, 2},
+        {"progs/mon_dog.mdl", 256, 256, 49, 19, 0, 3, 2},
+        {"progs/zombie.mdl", 256, 256, 64, 24, 6, 2.8f, 2},
+        {"progs/wizard.mdl", 256, 256, 66, 14, 4, 2.4f, 1.4f},
+        {"progs/demon.mdl", 308, 177, 75, 29, 11, 3.2f, 1.7f},
+        {"progs/mon_demon.mdl", 308, 177, 75, 29, 11, 3.2f, 1.7f},
+        {"progs/shalrath.mdl", 448, 224, 109, 15, 8, 3, 1.6f},
+        {"progs/shambler.mdl", 256, 256, 64, 137, 9, 3.8f, 1.9f},
+        {"progs/mon_shambler.mdl", 256, 256, 64, 137, 9, 3.8f, 1.9f},
+        {"progs/grem.mdl", 308, 169, 75, 33, 8, 3.4f, 1.75f},
+        {"progs/scor.mdl", 308, 156, 106, 91, 10, 3, 2},
+        {"progs/mummy.mdl", 168, 194, 41, 16, 4, 2, 1.2f},
+        {"progs/mon_zombie.mdl", 168, 194, 41, 16, 4, 2, 1.2f},
+        {"progs/wrath.mdl", 248, 194, 62, 37, 5, 2.5f, 1.6f},
+        {"progs/mon_wraith.mdl", 248, 194, 62, 37, 5, 2.5f, 1.6f},
+        {"progs/s_wrath.mdl", 308, 186, 77, 22, 5, 2.5f, 1.8f},
+        {"progs/morph_az.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
+        {"progs/morph_eg.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
+        {"progs/morph_gr.mdl", 276, 195, 82, 20, 4, 2.2f, 1.4f},
+        {"progs/lavaman.mdl", 300, 194, 53, 18, 7, 3.5f, 1.8f},
+        {"progs/e2/mon_brute.mdl", 512, 256, 45, 64, 15, 5, 2.2f},
+        {"progs/mon_knight.mdl", 272, 150, 69, 16, 4, 2.3f, 1.3f},
+        {"progs/mon_hknight.mdl", 308, 154, 87, 15, 4, 2.3f, 1.3f},
+        {"progs/mon_dguardq.mdl", 308, 154, 87, 15, 4, 2.3f, 1.3f},
+        {"progs/mon_dlord.mdl", 308, 154, 87, 15, 4, 2.3f, 1.3f},
+        {"progs/mon_dprince.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_dcrossbow.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_dsergeant.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_justice.mdl", 256, 256, 77, 61, 19, 8, 2.5f},
+        {"progs/mon_judge.mdl", 256, 256, 77, 61, 19, 8, 2.5f},
+        {"progs/mon_dguard.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_dknight.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_dfury.mdl", 320, 160, 67.5f, 19.5f, 4, 1.8f, 1},
+        {"progs/mon_spiderb.mdl", 204, 151, 68, 19, 4, 2, 1.4f},
+        {"progs/mon_spiderg.mdl", 204, 151, 68, 19, 4, 2, 1.4f},
+        {"progs/mon_skullwiz.mdl", 544, 206, 112, 26, 3, 1.9f, 1.6f},
+        {"progs/mon_lostsoul.mdl", 128, 128, 19, 36, 8, 3.5f, 2},
+        {"progs/mon_gaunt.mdl", 340, 192, 86, 13, 3, 2, 1.3f},
+        {"progs/mon_gargoyle.mdl", 356, 211, 115, 77, 0, 3, 2},
+        {"progs/mon_minotaur.mdl", 260, 256, 74, 40, 0, 3.2f, 2},
+        {"progs/mon_voreling.mdl", 128, 128, 31, 16, 3, 1.8f, 1.2f},
+        {"progs/mon_vorelingp.mdl", 128, 128, 31, 16, 3, 1.8f, 1.2f},
+        {"progs/mon_centurion.mdl", 604, 195, 62, 19, 0, 8, 1.8f},
+        {"progs/mon_zombiek.mdl", 160, 160, 44, 17, 4, 2, 1.3f},
+        {"progs/mon_shalrath.mdl", 212, 195, 54, 22, 4, 2, 1.3f},
+        {"progs/mon_wizard.mdl", 216, 195, 56, 13, 4, 2, 1.2f},
+    };
+    char        source[MAX_QPATH];
+    const char* path = faceName(e, source);
+    for (const auto& f : faces)
+    {
+        if (q_strcasecmp(path, f.name))
+            continue;
+        if (rows)
+        {
+            rows[0][0] = f.width;
+            rows[0][1] = f.height;
+            rows[0][2] = f.x;
+            rows[0][3] = f.y;
+            rows[1][0] = f.separation;
+            rows[1][1] = f.rx;
+            rows[1][2] = f.ry;
+            rows[1][3] = 0.15f;
+        }
+        return true;
+    }
+    return false;
+}
+
+void eliteGlow(const entity_t* e, float out[4], const float* light, float (*rows)[4])
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     ZA_MEMSET(out, 0, sizeof(float) * 4);
@@ -2181,8 +2260,9 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     }
     if (eyes)
     {
-        const int kind = keyOf(look);
-        if (!hasFace(e, kind))
+        const int  kind     = keyOf(look);
+        const bool creature = (look & (partPack - 1)) == 15 * 16;
+        if (creature ? !creatureEyes(*e, rows) : !hasFace(e, kind))
         {
             return;
         }
@@ -2190,7 +2270,7 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
         out[0]              = rgb.r;
         out[1]              = rgb.g;
         out[2]              = rgb.b;
-        out[3]              = -1.f - static_cast<float>(eyeLayout(kind));
+        out[3]              = creature ? -7.f : -1.f - static_cast<float>(eyeLayout(kind));
         if (vr_elite_eye_flames.value)
         {
             // A stable phase per actor. Reserve a zero fraction for trails off.

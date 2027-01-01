@@ -1518,18 +1518,22 @@ edict_t* looseAt(int index)
     return index >= 0 && index < looseLimit ? debrisWorld.get().loose[index].get() : nullptr;
 }
 
-void eject(const carveview::Burst& h)
+static void ejectPiece(const carveview::Burst& h, bool second)
 {
     using blastcarve::Material;
     // A broad second-stage chop can already break a thin board free. Blind
     // pits need a larger bite. A nail puncture never sheds a full-sized prop.
-    if (!vr_geomod_loose.value || h.radius < (h.through() ? 14.f : 19.f) || !h.texture[0] ||
+    if (!vr_geomod_loose.value || h.radius < (h.through() ? 12.f : 13.f) || !h.texture[0] ||
         h.effect == carveview::Effect::None)
         return;
     const auto marks = geomodtex::marksOf(h.texture);
     const auto mat   = blastcarve::materialOf(h.texture, marks);
     const bool wood  = mat == Material::Wood;
     const bool brick = mat == Material::Brick;
+    if (second && !brick)
+        return;
+    if (!brick && h.radius < (h.through() ? 14.f : 19.f))
+        return;
     if (marks.debris <= 0.f || (!wood && !brick && mat != Material::Stone && mat != Material::Rock))
         return;
 
@@ -1577,8 +1581,12 @@ void eject(const carveview::Burst& h)
     held::modelBox(models[index], scale, {}, {}, lo, hi);
     // Quake rounds boxes this small up to a player hull outside the cut.
     // Check the way out and the model's corners with hull 0, as for map debris.
-    auto       normal = h.normal;
-    auto       at     = h.at + normal * 20.f;
+    auto normal = h.normal;
+    // A second brick uses a separate path and a free slot, never another eviction.
+    if (second && w.loose[slot])
+        return;
+    const auto offset = second ? glm::cross(normal, glm::vec3{0.f, 0.f, 1.f}) * 16.f : glm::vec3{};
+    auto       at     = h.at + normal * 20.f + offset;
     const auto clear  = [](const glm::vec3& a, const glm::vec3& b)
     {
         const auto tr = worldtrace::serverLine(a, b, nullptr, MOVE_NORMAL);
@@ -1618,11 +1626,18 @@ void eject(const carveview::Burst& h)
     progs::setFieldVec(e, fields().model_scale, scale);
     qc::VR_Loose_Setup(e, wood ? 0 : model.kind);
     // The impact cannot score a second hit. Only a subsequent deliberate throw arms damage.
-    geom::store(normal * 82.f + glm::vec3{0.f, 0.f, 53.f}, e->v.velocity);
+    geom::store(normal * 82.f + offset * 3.f + glm::vec3{0.f, 0.f, 53.f}, e->v.velocity);
     progs::setFieldVec(e, fields().vr_spin, {3.f, h.seed & 1u ? -5.f : 5.f, 1.5f});
     SV_LinkEdict(e, false);
     w.loose[slot] = EntRef{e};
     w.cursor      = (slot + 1) % limit;
+}
+
+void eject(const carveview::Burst& h)
+{
+    ejectPiece(h, false);
+    if (h.effect == carveview::Effect::Blast && h.radius >= 24.f && glm::abs(h.normal.z) < 0.7f)
+        ejectPiece(h, true);
 }
 
 void appendLoose(za::String& text)

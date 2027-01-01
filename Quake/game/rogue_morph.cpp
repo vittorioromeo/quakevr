@@ -266,6 +266,7 @@ void morph_setup (Ent theMorph)
 		theMorph.set (&qfields::health, 2000.0f);
 	}
 	theMorph.set (&qfields::skin, 2.0f);
+	qc::VR_Attr_Spawned (theMorph);
 }
 
 // rogue_morph.qc:476

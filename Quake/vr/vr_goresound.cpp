@@ -4,6 +4,7 @@
 #include "vr_goresound.hpp"
 #include "q_types.h"
 #include "vr_bullettime.hpp"
+#include "vr_soundmix.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_snd.hpp"
@@ -695,7 +696,11 @@ void frame(const SeatStep& seatStep, const WorldStep* world)
         flushPending(); // (each dropped: "off")
         return;
     }
-    if (world)
+    if (world && soundmix::paused())
+    {
+        st.pourCount = 0;
+    }
+    else if (world)
     {
         pourFrame(slowPitch());
     }

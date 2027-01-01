@@ -248,24 +248,16 @@ void lookUp(sfx_t* sfx)
 }
 
 // A channel's sound goes on for as long as something in the world does (a saw's engine, a drill, a flame thrower, a
-// door moving, a prop scraping): held while the world stands. Not a map's or the weather's ambience, voice chat, the
-// menus' own, the wrist's Doom, nor this page's examples.
+// door moving, a prop scraping): held while the world stands. Includes ambience and weather. Excludes voice chat, the
+// menus' own, the wrist's Doom, and this page's examples.
 [[nodiscard]] const sfxcache_t* heldLoop(const channel_t* ch)
 {
-    const za::PtrDiffT index = ch - snd_channels;
-    if (!ch->sfx || index < NUM_AMBIENTS || index >= NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS || ch->entnum == exampleEnt)
+    if (!ch->sfx || ch->entnum == exampleEnt)
     {
         return nullptr;
     }
     switch (channelCategory(ch))
     {
-        case Ambient: // (a fuse's hiss is the burning grass's sound)
-            if (!dynamite::soundEntity(ch->entnum))
-            {
-                return nullptr;
-            }
-            break;
-        case Weather:
         case Interface:
         case Voice:
         case Doom:
@@ -274,7 +266,8 @@ void lookUp(sfx_t* sfx)
             break;
     }
     const sfxcache_t* const sc = S_LoadSound(ch->sfx);
-    return sc && sc->loopstart >= 0 ? sc : nullptr;
+    // Blood streams are cross-faded one-shots. Their producer also stops while paused.
+    return sc && (sc->loopstart >= 0 || !strncmp(ch->sfx->name, "vr/gore/pour", 12)) ? sc : nullptr;
 }
 
 void makeGains()
@@ -650,6 +643,10 @@ void init()
     test::init(); // vr_soundmix_test (vr_soundmix_test.cpp)
 }
 
+bool paused()
+{
+    return worldStands();
+}
 } // namespace qvr::soundmix
 
 extern "C" float VR_SndMixGain(const channel_t* ch)
@@ -691,10 +688,9 @@ extern "C" void VR_SndHold(channel_t* ch)
     scale(ch->deskleft);
     scale(ch->deskright);
     ch->mixgain *= g; // (its spatial voice's)
-    if (g <= 0.f && ch->end <= paintedtime)
+    if (g <= 0.f)
     {
-        // (not painted, its end would fall behind, and a menu's sound take the channel as one long done: the loop lost)
-        ch->pos = sc->loopstart;
+        // The silent channel keeps its playhead. Keep its deadline in step with the mixer clock too.
         ch->end = paintedtime + static_cast<int>(static_cast<float>(sc->length - ch->pos) / S_CHANPITCH(ch));
     }
 }

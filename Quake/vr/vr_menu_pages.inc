@@ -132,7 +132,8 @@
 
 [[nodiscard]] Item visorCrosshairOption(opt::Id id)
 {
-    return row(id).flatOnly().unavailableBecause(vr_flat_xhair.value ? nullptr : "Choose the Visor crosshair to edit its style.");
+    return row(id).flatOnly().unavailableBecause(
+        vr_flat_xhair.value ? nullptr : "Choose the Visor crosshair to edit its style.");
 }
 
 [[nodiscard]] za::Vector<Item> pageCrosshairSettings()
@@ -401,6 +402,7 @@
 [[nodiscard]] za::Vector<Item> pageTutorialKeysHands()
 {
     return {
+        tallRow(keyRow("Contextual Grab", vr_flat_key_context).flatOnly()),
         tallRow(keyRow("Grab", vr_flat_key_pull).flatOnly()),
         tallRow(keyRow("Force Grab", vr_flat_key_grab).flatOnly()),
         tallRow(keyRow("Throw / Drop", vr_flat_key_throw).flatOnly()),
@@ -572,11 +574,14 @@
         row(opt::vr_flat_aim_sens_match),
         row(opt::vr_flat_wall_shot),
         header("Reloading"),
-        open("Reloading", pageIndex(pageReloading)).flatOnly()
-            .help("Set the shared reload rule and per-weapon overrides."),
+        open("Reloading", pageIndex(pageReloading)).flatOnly().help("Set the shared reload rule and per-weapon overrides."),
         row(opt::vr_flat_autoreload),
         row(opt::vr_flat_proc_reload),
         row(opt::vr_flat_dual_reload),
+        slider("Dual Reload Holster", vr_flat_dual_reload_down, 0.05f, 1.f, 0.01f, "%.2f s")
+            .help("Time to move a gun hand down to a holster when reloading two guns, before Reload Speed."),
+        slider("Dual Reload Return", vr_flat_dual_reload_up, 0.05f, 1.f, 0.01f, "%.2f s")
+            .help("Time for the hand to come back up from the holster, before Reload Speed."),
         row(opt::vr_flat_unload_volume),
         row(opt::vr_flat_ssg_break),
         row(opt::vr_flat_mag_eject),
@@ -1137,8 +1142,7 @@ void resetHandMoves()
         row(opt::vr_disablehaptics).bothModes(),
         vibrationStrengthRow(),
         header("Weapons and Holsters"),
-        open("Reloading", pageIndex(pageReloading))
-            .help("Set the shared reload rule, per-weapon overrides and loading points."),
+        open("Reloading", pageIndex(pageReloading)).help("Set the shared reload rule, per-weapon overrides and loading points."),
         open("Holster Zones", pageIndex(pageHolsterZones))
             .help("Where a hand (and the gun it holds) is at a holster or a pouch: a box at each, as drawn, their sizes and "
                   "places, and a wireframe of them."),
@@ -1599,7 +1603,8 @@ void resetHandMoves()
 [[nodiscard]] za::Vector<Item> pageReloading()
 {
     return {
-        reloadingRow(cycle("Reloading", vr_reload_mode,
+        reloadingRow(cycle("Reloading",
+                           vr_reload_mode,
                            {{0.f, "Off"}, {1.f, "Holsters (All)"}, {2.f, "Simple (Hips)"}, {3.f, "Immersive"}})),
         open("Per-Weapon Reload Overrides", pageIndex(pageReloadOverrides))
             .help("A reloading mode of its own for each gun (or Use Global): the shotgun loaded by hand while the nailguns reload at the hips, say."),

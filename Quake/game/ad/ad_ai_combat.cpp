@@ -569,7 +569,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	t0 = E (G->self)->ad_th_pain.bits ();
 	if (QI (t0))
 	{
-		t1 = E (G->self)->ad_pain_finished < G->time;
+		t1 = E (G->self)->ad_pain_finished < G->time && !qc::VR_Attr_ShrugsPain (ad_targ);
 	}
 	if (t0 && t1)
 	{

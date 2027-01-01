@@ -169,20 +169,28 @@ Flat-screen or VR: Fire at the knight's feet as he runs, then at the gunners: bo
 
 ## Destruction
 
-Flat-screen or VR: Chop the same board at chest height 2-3 times: it splits along the grain. Look behind you or through the gap for a loose plank. {tags:flatscreen,vr,destruction,weapons,physics} {test:breach_wood}
-Flat-screen or VR: With Quad, tap the Thunderbolt just below the seam, a fifth in from the left: the shot pierces steel and sets off both boxes. {tags:flatscreen,vr,destruction,weapons,graphics} {test:breach_steel}
-Flat-screen or VR: Shoot one spot left of the torch four times, then fire your off-hand rocket just above it: a stepped hole and a loose brick. {tags:flatscreen,vr,destruction,physics,weapons,audio} {test:breach_brick}
+Flat-screen or VR: Chop the same board at chest height. Listen for cracking on each hit and check that it splits along the grain and drops a plank. {tags:flatscreen,vr,destruction,weapons,physics} {test:breach_wood}
+Flat-screen or VR: With Quad, tap the Thunderbolt just below the seam, a fifth in from the left: listen for a sizzle as the beam pierces steel and sets off both boxes. {tags:flatscreen,vr,destruction,weapons,graphics} {test:breach_steel}
+Flat-screen or VR: Shoot left of the torch four times, then fire a rocket just above it. Check the chipped edges and pick up a loose brick. {tags:flatscreen,vr,destruction,physics,weapons,audio} {test:breach_brick}
 Flat-screen or VR: Blast right of the arch, save in a new slot, turn off the light and load: the flashlight is on and the hole is unchanged. {tags:flatscreen,vr,destruction,graphics,saves} {test:save_light}
+
+## Elite enemies
+
+Flat-screen or VR: Check the six monsters for glowing eyes. Kill one and watch the glow fade. {tags:flatscreen,vr,enemies,graphics} {test:elite_creatures}
+Flat-screen or VR: Check the gremlin, centroid, mummy, wraths, guardians and Hephaestus for glowing eyes. {tags:flatscreen,vr,enemies,graphics,mods} {test:elite_packs}
+Flat-screen or VR: Check that the glow stays on the eyes of the Arcane Dimensions monsters as they move. {tags:flatscreen,vr,enemies,graphics,mods} {test:elite_ad}
+Flat-screen or VR: Check both rows of Arcane Dimensions knights and guards for glowing eyes under their helmets. {tags:flatscreen,vr,enemies,graphics,mods} {test:elite_knights}
 
 ## Weapons
 
+Flat-screen: With empty hands, use E on a highlighted rock, then up close on the crate. Press Q to kick. {tags:flatscreen,physics,body} {test:flat_grab_pull}
 Flat-screen or VR: Bounce grenades at the grunts, fire all six and reload: the flatter arc is easy to judge and all six fit. {tags:flatscreen,vr,weapons} {test:launcher_six}
 
 [11. Hub, menus, arena and recording]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
 Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
-Flat-screen: Try Visor, Classic and Off under Advanced Settings > HUD and Menus > Crosshair: gun sight, centre mark, then no mark. Unused controls dim. {tags:flatscreen,menus,graphics} {test:flat_crosshair}
+Flat-screen: Under Advanced Settings > HUD and Menus > Crosshair, switch between both Visor modes. Only Dynamic follows the gun. Try Classic and Off too. {tags:flatscreen,menus,graphics} {test:flat_crosshair}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 Flat-screen: Turn off Options > Weapons and Bullet Time > Reloading, let the grunts kill you and press Respawn: Reloading is still off, and your shotgun fires on without a reload. {tags:flatscreen,menus,weapons} {test:runload}
 Flat-screen: Set Options > Weapons and Bullet Time > Reloading to Off, then back to On: with Off the shotgun's ammo is one number and R does nothing; with On its clip and your shells are two numbers again. {tags:flatscreen,menus,weapons} {test:flat_reload}

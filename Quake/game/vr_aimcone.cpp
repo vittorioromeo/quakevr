@@ -169,6 +169,24 @@ glm::vec3 VR_AimCone_Bend (Ent self, glm::vec3 dir, float kind)
 		if (lk != qk::VR_AIM_NONE)
 		{
 			// QVR: at a leaning player's part showing (vr_leanaim.qc)
+			// Tighten small horizontal errors without flattening arcs, changing speed,
+			// redirecting deliberate wide volleys or undoing the lean correction below.
+			const Ent actor (m);
+			if (!actor->vr_ag && ((int)actor->vr_attrs & (int)qk::VR_ATTR_ELITE) && actor->enemy)
+			{
+				glm::vec3 way = E (actor->enemy)->origin - actor->origin;
+				way.z = 0;
+				glm::vec3 flat (dir.x, dir.y, 0);
+				const float length = qbi::vlen (flat);
+				way = qbi::normalize (way);
+				if (length > 0 && qdot (flat, way) > length * 0.98f)
+				{
+					const float accuracy = qbi::max_ (1, qc::VR_Attr_Mult (actor, qk::VR_ATTR_ST_ACCURACY));
+					flat = qbi::normalize (flat + way * (length * (accuracy - 1))) * length;
+					dir.x = flat.x;
+					dir.y = flat.y;
+				}
+			}
 			dir = qc::VR_Lean_Aim (Ent (m), dir, float (lk == qk::VR_AIM_WIDE));
 		}
 	}

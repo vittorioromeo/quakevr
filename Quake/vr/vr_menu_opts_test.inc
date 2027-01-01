@@ -55,13 +55,13 @@ void optsTest()
     Cvar_SetValueQuick(&vr_flat_visor, visorWas);
 
     // Both choices and their dependent controls must refresh on an already-open page.
-    const int locomotion = pageIndex(pageLocomotionSettings);
-    const int immersion = pageIndex(pageImmersionSettings);
-    const int coopPage = pageIndex(pageCoopSettings);
-    const auto dimmed = [](int page, cvar_t& setting)
+    const int  locomotion = pageIndex(pageLocomotionSettings);
+    const int  immersion  = pageIndex(pageImmersionSettings);
+    const int  coopPage   = pageIndex(pageCoopSettings);
+    const auto dimmed     = [](int page, cvar_t& setting)
     {
         const auto& list = items(page);
-        const int i = optsTestRow(list, &setting, nullptr);
+        const int   i    = optsTestRow(list, &setting, nullptr);
         return i < 0 ? -1 : static_cast<int>(list[i].unavailable);
     };
     const float hapticsWas = vr_disablehaptics.value, deathWas = vr_mp_death_mode.value;
@@ -75,8 +75,8 @@ void optsTest()
     }
     Cvar_SetValueQuick(&vr_disablehaptics, hapticsWas);
     Cvar_SetValueQuick(&vr_mp_death_mode, deathWas);
-    const int crosshairPage = pageIndex(pageCrosshairSettings);
-    const auto& movement = items(locomotion);
+    const int   crosshairPage = pageIndex(pageCrosshairSettings);
+    const auto& movement      = items(locomotion);
     check(optsTestRow(movement, &vr_menu_flat_crosshair, nullptr) < 0 &&
               optsTestRow(movement, &vr_flat_xhair_style, nullptr) < 0 &&
               optsTestRow(movement, &vr_flat_holster_menu_xhair_fade, nullptr) < 0 &&
@@ -91,20 +91,24 @@ void optsTest()
           "Advanced Crosshair shows only the active mode's controls");
     if (!vrActive())
     {
+        const float staticWas = vr_flat_xhair_static.value;
         const float flatWas = vr_flat_xhair.value, classicWas = crosshair.value, vrWas = vr_crosshair.value;
-        for (const int choice : {1, 2, 0})
+        for (const int choice : {3, 1, 2, 0})
         {
             Cvar_SetValueQuick(&vr_menu_flat_crosshair, choice);
             const auto& list = items(crosshairPage);
-            const int i = optsTestRow(list, &vr_menu_flat_crosshair, nullptr);
-            cvar_t* settings[rowCvarsMax];
-            check(i >= 0 && list[i].choices.size() == 3 && rowCvars(list[i], settings) == 2 &&
-                      settings[0] == &vr_flat_xhair && settings[1] == &crosshair &&
-                      vr_crosshair.value == vrWas && (vr_flat_xhair.value != 0.f) == (choice == 0) &&
-                      (choice == 0 || (crosshair.value != 0.f) == (choice == 1)),
+            const int   i    = optsTestRow(list, &vr_menu_flat_crosshair, nullptr);
+            cvar_t*     settings[rowCvarsMax];
+            check(i >= 0 && list[i].choices.size() == 4 && rowCvars(list[i], settings) == 3 &&
+                      settings[2] == &vr_flat_xhair_static && settings[0] == &vr_flat_xhair && settings[1] == &crosshair &&
+                      vr_crosshair.value == vrWas && (vr_flat_xhair.value != 0.f) == (choice == 0 || choice == 3) &&
+                      ((choice == 0 || choice == 3) ? (vr_flat_xhair_static.value != 0.f) == (choice == 3)
+                                                    : (crosshair.value != 0.f) == (choice == 1)),
                   "flat crosshair choice and reset targets leave the headset alone");
-            check(dimmed(crosshairPage, vr_flat_xhair_style) == (choice != 0), "visor styling follows the flat crosshair");
+            check(dimmed(crosshairPage, vr_flat_xhair_style) == (choice != 0 && choice != 3),
+                  "visor styling follows the flat crosshair");
         }
+        Cvar_SetValueQuick(&vr_flat_xhair_static, staticWas);
         Cvar_SetValueQuick(&vr_flat_xhair, flatWas);
         Cvar_SetValueQuick(&crosshair, classicWas);
     }
@@ -173,10 +177,8 @@ void optsTest()
     }
 
     // Everyday controls should be reachable in Options. Advanced tuning belongs on the topic page.
-    const auto has = [](int page, const cvar_t& setting) {
-        return optsTestRow(items(page), &setting, nullptr) >= 0;
-    };
-    const int weapons = pageIndex(pageVrsWeaponsBulletTime);
+    const auto has = [](int page, const cvar_t& setting) { return optsTestRow(items(page), &setting, nullptr) >= 0; };
+    const int  weapons = pageIndex(pageVrsWeaponsBulletTime);
     check(has(pageIndex(pageVrsLocoControls), vr_handedness) && has(pageIndex(pageVrsComfortTurning), vr_comfort_preset) &&
               has(pageIndex(pageControlsDesktop), vr_flat_slide) && has(pageIndex(pageVrsLocoControls), vr_slide),
           "Handedness, comfort and slide are in the corresponding Options sections");
@@ -186,31 +188,37 @@ void optsTest()
           "Weapons and Bullet Time offers aiming, reloading and the active weapon wheel");
     check(has(hud, vr_coop_markers_icons) && has(hud, vr_player_hue) && has(hud, vr_menu_scale),
           "HUD includes the local player marker controls and headset scale");
-    check(has(coopPage, vr_mp_death_mode) && has(coopPage, vr_mp_friendly_fire) &&
-              has(coopPage, vr_mp_share_keys) && has(coopPage, vr_mp_respawn_ammo),
+    check(has(coopPage, vr_mp_death_mode) && has(coopPage, vr_mp_friendly_fire) && has(coopPage, vr_mp_share_keys) &&
+              has(coopPage, vr_mp_respawn_ammo),
           "Common co-op rules stay on the host's setup page");
     // Opening Advanced Settings raises Menu Detail. Verify the whole link chain at that level,
     // including settings that would otherwise only be reachable at Developer detail.
     const int previousLevel = levelOverride;
-    levelOverride = LevelStandard;
-    const int appearance = pageIndex(pageVrsAppearance);
+    levelOverride           = LevelStandard;
+    const int appearance    = pageIndex(pageVrsAppearance);
     check(has(pageIndex(pageVrsLocoControls), vr_move_doubletap), "Double-tap speed choice in regular Locomotion");
     check(has(appearance, vr_glove_hue) && has(appearance, vr_glove_thickness) && has(appearance, vr_nails) &&
-              has(appearance, vr_nail_hue) && has(appearance, vr_nail_gloss), "Gloves and nails in regular Player Appearance");
+              has(appearance, vr_nail_hue) && has(appearance, vr_nail_gloss),
+          "Gloves and nails in regular Player Appearance");
     check(!has(appearance, vr_ghost_hands) && has(pageIndex(pageGhostHands), vr_ghost_hands_alpha) &&
-              homeOf(pageIndex(pageGhostHands)) == pageIndex(pageVrsComfortTurning), "Ghost Hands lives under Comfort");
+              homeOf(pageIndex(pageGhostHands)) == pageIndex(pageVrsComfortTurning),
+          "Ghost Hands lives under Comfort");
     const za::String savedFolds{vr_menu_folded.string};
     Cvar_Set("vr_menu_folded", "");
     for (const RelatedPage& link : relatedPages)
     {
         const auto& list = items(pageIndex(link.from));
-        const int to = pageIndex(link.to);
-        check(za::anyOf(list.begin(), list.end(), [&](const Item& row) {
+        const int   to   = pageIndex(link.to);
+        check(za::anyOf(list.begin(),
+                        list.end(),
+                        [&](const Item& row)
+        {
             return row.relatedSetting && row.page == to && !ZA_STRCMP(row.relatedSetting, link.setting) &&
                    row.folded == (pages[to].level != LevelStandard);
-        }), va("Standard shortcut from %s to %s", pages[pageIndex(link.from)].title, link.label));
+        }),
+              va("Standard shortcut from %s to %s", pages[pageIndex(link.from)].title, link.label));
     }
-    const int equipment = pageIndex(pageVrsBodyEquipment);
+    const int  equipment = pageIndex(pageVrsBodyEquipment);
     const auto linksOpen = [](int page)
     {
         const auto& list = items(page);
@@ -231,24 +239,27 @@ void optsTest()
         if (!link.setting[0])
             continue;
         const auto& rows = items(pageIndex(link.to));
-        check(za::anyOf(rows.begin(), rows.end(), [&](const Item& row) {
-            return row.cvar && !ZA_STRCMP(row.cvar->name, link.setting);
-        }), va("%s has focus target %s", link.label, link.setting));
+        check(za::anyOf(rows.begin(),
+                        rows.end(),
+                        [&](const Item& row) { return row.cvar && !ZA_STRCMP(row.cvar->name, link.setting); }),
+              va("%s has focus target %s", link.label, link.setting));
     }
-    const auto reachable = [](int page) {
+    const auto reachable = [](int page)
+    {
         for (int depth = 0; depth < pageCount && page != PageAdvanced; ++depth)
         {
-            const int parent = homeOf(page);
-            const auto& rows = items(parent);
+            const int   parent = homeOf(page);
+            const auto& rows   = items(parent);
             if (parent == page || !za::anyOf(rows.begin(), rows.end(), [page](const Item& row) {
-                    return row.kind == Item::Action && row.page == page && !row.actionArg;
-                }))
+                return row.kind == Item::Action && row.page == page && !row.actionArg;
+            }))
                 return false;
             page = parent;
         }
         return page == PageAdvanced;
     };
-    const auto moved = [&](int from, int to, const cvar_t& setting) {
+    const auto moved = [&](int from, int to, const cvar_t& setting)
+    {
         check(!has(from, setting) && has(to, setting) && reachable(to),
               va("%s moved to %s", setting.name, pages[to].title));
     };

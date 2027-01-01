@@ -2220,10 +2220,15 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 	qc::VR_Motion_Hit (targ, attacker, damage, isVRMelee);
 	// (what the plates took: the blow still pushes by vr_agarmor_impulse of it, below)
 	float plated = 0.0f;
+	bool plateShot = false;
 	if (E (targ)->vr_ar_type > 0.0f)
 	{
 		damage = qc::VR_AgArmor_Damage (targ, inflictor, attacker, damage, isVRMelee);
 		plated = G->vr_ar_last_save;
+		// Multi-damage accumulates pellet hits across several plates. Some callers (including
+		// monster weapons) fire pellets directly, without the player's shot wrapper.
+		plateShot = plated > 0 && !isVRMelee && ((int)E (targ)->flags & (int)qk::FL_MONSTER) &&
+		            (qc::VR_Hit_Pellets () > 0 || (G->hit_kind == qk::QVR_HITKIND_SHOT && G->vr_ar_last_piece >= 0));
 	}
 	if (qc::TeamArmorDam (targ, inflictor, attacker, damage) != 0.0f)
 	{
@@ -2388,14 +2393,18 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 			qc::T_Heal (attacker, qbi::ceil (take / 12.0f), 1.0f);
 		}
 	}
-	qc::VR_HitReact_Hit (targ, inflictor, attacker, take + (plated * qbi::max_ (0.0f, qvr::vr_agarmor_impulse.value)));
+	// A single roll gates flinch, stagger and pain to this shot. Keep damage, push and aggro unchanged.
+	const bool react = !plateShot || qvr::vr_agarmor_stagger.value >= 1.0f || qbi::random () < qvr::vr_agarmor_stagger.value;
+	if (react)
+		qc::VR_HitReact_Hit (targ, inflictor, attacker, take + (plated * qbi::max_ (0.0f, qvr::vr_agarmor_impulse.value)));
 	if (!QI (qc::VR_AGS_Hit (targ, inflictor, attacker, take)))
 	{
 		qc::VR_AG_Hit (targ, inflictor, attacker, take);
 	}
 	// VR: a hit on a worn backpack may tear it off (vr_wornpack.qc)
 	qc::VR_WP_Hit (targ, inflictor, attacker, take);
-	qc::VR_KdTrig_Hit (targ, inflictor, attacker, take);
+	if (react)
+		qc::VR_KdTrig_Hit (targ, inflictor, attacker, take);
 	achieve::shamblerHit (targ, inflictor, attacker, take, isVRMelee != 0.0f);
 	{
 		const SelfScope selfScope (targ);
@@ -2407,7 +2416,7 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		t0 = E (G->self)->th_pain.bits ();
 		if (QI (t0))
 		{
-			t1 = !qc::VR_Attr_ShrugsPain (G->self);
+			t1 = react && !qc::VR_Attr_ShrugsPain (G->self);
 		}
 		if (t0 && t1)
 		{

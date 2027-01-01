@@ -14,9 +14,11 @@
 #include "vr_entref.hpp"
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
+#include "vr_physsound.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_shared_world.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_trace_server.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -52,6 +54,7 @@ struct Shot
 
 struct Spot : Scar
 {
+    double   nextSound{};
     unsigned used{};
     bool     dirty{}, busy{};
     Shot     last, cutting;
@@ -240,8 +243,10 @@ void request(Spot& s, int index)
     const float     scale   = mat == Material::Glass          ? 1.45f
                               : chop && mat == Material::Wood ? (stage == 3 ? 1.4f : 1.18f)
                                                               : 1.f;
-    const float     radius  = za::clamp((narrow ? pin[stage] : wide[stage]) * size * scale, 2.f, 32.f);
-    float           depth   = za::clamp(za::max(narrow ? shaft[stage] : deep[stage], s.last.power) * size, 1.f, 40.f);
+    // Keep the first bite and penetration depth. Only later pellet volleys widen more slowly.
+    const float spread = s.last.weapon == Weapon::Pellet && stage > 1 ? 0.6f : 1.f;
+    const float radius = za::clamp((narrow ? pin[stage] : wide[stage]) * size * scale * spread, 2.f, 32.f);
+    float       depth  = za::clamp(za::max(narrow ? shaft[stage] : deep[stage], s.last.power) * size, 1.f, 40.f);
     if (s.stage)
         depth = za::max(depth, s.depth + 3.f);
     if (!narrow || glm::dot(s.last.dir, s.normal) > -0.5f)
@@ -337,6 +342,18 @@ void hit(Weapon           weapon,
         s.at = canBore ? at : s.at + (delta - s.normal * glm::dot(delta, s.normal)) * (points / (s.work + points));
     }
     s.work = za::min(200.f, s.work + points);
+    // One positional sound per volley on this patch, even before a cut is due.
+    const bool melting = m == Material::Metal && weapon == Weapon::Lightning;
+    if (m == Material::Wood || melting)
+    {
+        const double now = svstatus::local().mapTime;
+        if (now >= s.nextSound)
+        {
+            const int stage = (s.work >= thresholds[1]) + (s.work >= thresholds[2]) + (s.work >= thresholds[3]);
+            physsound::wallDamage(at, melting, stage);
+            s.nextSound = now + (melting ? 0.18 : 0.045);
+        }
+    }
     if (!take || s.goal == 3 || (!canBore && s.work < thresholds[s.goal + 1]))
         return;
     s.last = {weapon, EntRef{owner}, at, dir, damage, power, weapon == Weapon::Lightning ? priorTravel + glm::length(direction) : 0.f};

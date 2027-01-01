@@ -1,0 +1,14 @@
+title Elite eyes on Quake monsters
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_run_allelites 1
+cvar vr_agarmor_beasts 0
+spawn "Rottweiler" 215 -205
+spawn "Zombie" 215 -123
+spawn "Scrag" 215 -41
+spawn "Fiend" 215 41
+spawn "Vore" 215 123
+spawn "Shambler" 215 205
+hint Look for glowing eyes as each monster turns. Shoot one and watch the glow fade on death.

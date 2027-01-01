@@ -4,6 +4,7 @@
 #include "game_consts.h"
 #include "game_texts.h"
 #include "decls/ad.h"
+#include "decls/vr.h"
 #include "decls/ad_ai.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_subs.h"
@@ -447,6 +448,8 @@ void ad_SUB_UseTargets ()
 void ad_SUB_AttackFinished (Ent self, float ad_normal)
 {
 	QCPP_FN (ad_SUB_AttackFinished);
+	if (!self->vr_ag && ((int)self->vr_attrs & (int)qk::VR_ATTR_ELITE))
+		ad_normal /= qbi::max_ (1.0f, qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_AGGRESSION));
 	// reset checkfire counter
 	self.set (&qfields::cnt, 0.0f);
 	if ((G->ad_skill == qk::ad_SKILL_NIGHTMARE) && (E (self->enemy)->ad_bossflag == 0.0f))

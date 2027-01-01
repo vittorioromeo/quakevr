@@ -46,6 +46,7 @@ const char* breakSound(Material material, const glm::vec3& at, float volume);
 // A new map, loading (VR_OnSpawnServerBeforeLoad): the sounds precached (with Quake VR's progs), the bodies' state
 // forgotten.
 void precache();
+void wallDamage(const glm::vec3& at, bool melting, int stage);
 
 // While a map loads (as precache): another sound of Quake VR's precached for the server (`name` a literal: it outlives
 // the server), with Quake VR's progs. Its index, 0 if not.

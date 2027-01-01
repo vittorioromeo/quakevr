@@ -251,8 +251,8 @@ const Mutator registry[] = {
         .heldBy = "Armed Humanoids off"},
     // (not held by Armed Humanoids: Arena Mode shows it and always has them; without them it has nothing to change)
     {.id = "allelites", .label = "Every Foe an Elite", .options = {"Off", "On"}, .tags = {"", "All elites"},
-        .help = "Every armed humanoid spawns an elite: much quicker to fire, react and close in, more accurate, tougher, "
-                "glowing gold. In the campaigns and in Arena Mode. Needs Armed Humanoids.",
+        .help = "Armed humanoids and eligible monsters spawn as elites. Look for glowing eyes. They move faster, "
+                "attack more often and resist stagger in campaigns and Arena Mode.",
         .pick = &vr_runpick_allelites, .active = &vr_run_allelites},
     // (runpreset2, his words 2026-12-11; not held by Armed Humanoids: without them a promoted grunt is Quake's own
     // enforcer or knight, nothing to keep)

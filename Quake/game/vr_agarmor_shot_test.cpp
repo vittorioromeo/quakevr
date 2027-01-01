@@ -501,6 +501,12 @@ float VR_ARS_Fire ()
 			const SelfScope selfScope2 {Ent (p)};
 			if (w <= 1.0f)
 			{
+				// The pose test normally suppresses reactions. Enable them for this bullet so a
+				// missed plate gate would actually slow the target.
+				const bool checkStride = qvr::vr_agarmor_stagger.value == 0.0f;
+				const float before = E (e)->vr_hr_until;
+				if (checkStride)
+					bi::cvar_set (QS ("vr_hit_react"), QS ("1"));
 				G->vr_pellet_damage = w == 0.0f ? 4.0f : 35.0f;
 				qc::FireBulletsImpl (1.0f,
 				                     glm::vec3 (0.0f, 0.0f, 0.0f) - out,
@@ -509,6 +515,11 @@ float VR_ARS_Fire ()
 				                     96.0f,
 				                     0.0f);
 				G->vr_pellet_damage = G->vr_ars_pdmg;
+				if (checkStride)
+					bi::cvar_set (QS ("vr_hit_react"), QS ("0"));
+				if (checkStride && qc::VR_ARS_Pool (Ent (e)) < G->vr_ars_hp0)
+					qc::VR_ART_Check (E (e)->vr_hr_until == before,
+					                  QS ("plate hit with stagger disabled leaves the stride alone"));
 			}
 			else if (w == 2.0f)
 			{

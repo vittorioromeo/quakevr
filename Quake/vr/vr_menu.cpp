@@ -2163,7 +2163,10 @@ void syncSharedWrappers()
     }
     showWrapper(vr_menu_coop_preset, classic ? 0.f : enhanced ? 1.f : 2.f);
     // Keep Options, the tutorial and the advanced Crosshair page in sync.
-    showWrapper(vr_menu_flat_crosshair, vr_flat_xhair.value != 0.f ? 0.f : crosshair.value > 0.f ? 1.f : 2.f);
+    showWrapper(vr_menu_flat_crosshair,
+                vr_flat_xhair.value != 0.f ? (vr_flat_xhair_static.value ? 3.f : 0.f)
+                : crosshair.value > 0.f    ? 1.f
+                                           : 2.f);
     const float level = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
     showWrapper(vr_menu_grass, vr_grass.value == 0.f ? 0.f : 1.f + level);
     // Player Markers (menuopts, his words 2026-12-05: "Merge "player markers" and "players behind walls" into a single
@@ -2205,9 +2208,12 @@ void onWrapperSet(cvar_t* var)
     }
     else if (var == &vr_menu_flat_crosshair)
     {
-        const int v = static_cast<int>(var->value);
-        Cvar_SetValueQuick(&vr_flat_xhair, v == 0 ? 1.f : 0.f);
-        if (v != 0) // (Visor leaves Quake's crosshair as it is: drawn only with the visor's off)
+        const int  v     = static_cast<int>(var->value);
+        const bool visor = v == 0 || v == 3;
+        Cvar_SetValueQuick(&vr_flat_xhair, visor ? 1.f : 0.f);
+        if (visor)
+            Cvar_SetValueQuick(&vr_flat_xhair_static, v == 3 ? 1.f : 0.f);
+        if (!visor) // (Visor leaves Quake's crosshair as it is: drawn only with the visor's off)
         {
             Cvar_SetValueQuick(&crosshair, v == 1 ? 1.f : 0.f);
         }
@@ -2606,9 +2612,10 @@ void              resetAll(); // (below: after the pages' building)
 {
     const float mode = vr_reload_mode.value;
     return cycle("Reloading", vr_reload_mode, {{0.f, "Off"}, {mode != 0.f ? mode : vr_reload_mode_last.value, "On"}})
-        .help("Shared host rule. On restores the last enabled VR reload mode. On desktop, press Reload or use "
-              "Auto Reload to refill at the hip. Off draws directly from reserve. Per-weapon overrides are in "
-              "Advanced Settings > Weapons > Reloading.");
+        .help(
+            "Shared host rule. On restores the last enabled VR reload mode. On desktop, press Reload or use "
+            "Auto Reload to refill at the hip. Off draws directly from reserve. Per-weapon overrides are in "
+            "Advanced Settings > Weapons > Reloading.");
 }
 
 [[nodiscard]] Item reloadingRow(Item vr)
@@ -2617,7 +2624,8 @@ void              resetAll(); // (below: after the pages' building)
                                    "ammo pouch. Insert launcher rounds butt first into the muzzle. Simple reloads at "
                                    "the hip. Off draws from reserve. See Advanced Settings > Weapons > Reloading for "
                                    "per-weapon overrides."),
-                  flatReloadingRow(), "Reloading");
+                  flatReloadingRow(),
+                  "Reloading");
 }
 
 bool modernStatusBar()
@@ -2795,9 +2803,9 @@ struct MenuPages
     int                                    resolvedFavorites{-1};
     za::Array<int, pageCount>              level{}; // the menu detail level each was built for
     za::Array<int, pageCount> cvars{}; // how many cvars there were (Cvar_Count): a row whose cvar came later, left out till then
-    za::Array<int, pageCount> dependencies{}; // selections that change which rows can be edited
-    za::Array<int, pageCount>  aa{};   // the antialiasing rows' state (aaRowsState: which are dimmed)
-    za::Array<bool, pageCount> done{}; // (the bools last: no padding between the arrays, whatever pageCount is)
+    za::Array<int, pageCount>  dependencies{}; // selections that change which rows can be edited
+    za::Array<int, pageCount>  aa{};           // the antialiasing rows' state (aaRowsState: which are dimmed)
+    za::Array<bool, pageCount> done{};         // (the bools last: no padding between the arrays, whatever pageCount is)
     za::Array<bool, pageCount> qcTests{}; // whether the progs had the QC tests then (qcTestsPresent: the Tests pages' notice)
     za::Array<bool, pageCount> vr{}; // whether a headset session ran then (byMode: a merged row shows the mode's setting)
     za::Array<bool, pageCount> stamping{}; // its rows' modes being stamped now (a link back to it: taken as both; linkMode)
@@ -2904,7 +2912,8 @@ namespace
     {
         out[0] = &vr_flat_xhair;
         out[1] = &crosshair;
-        return 2;
+        out[2] = &vr_flat_xhair_static;
+        return 3;
     }
     if (item.cvar == &vr_menu_coop_markers) // (Player Markers: likewise, menuopts)
     {
@@ -3114,7 +3123,7 @@ void setFolded(int page, const char* header, bool fold)
 {
     const za::StringView list{vr_menu_folded.string};
     const bool           initial = startsFolded(header, list);
-    const za::String     key = foldKey(page, header, initial);
+    const za::String     key     = foldKey(page, header, initial);
     za::String           next;
     for (za::SizeT start = 0; start <= list.size();)
     {
@@ -3158,8 +3167,8 @@ void applyFolds(int page, za::Vector<Item>& list)
         if (item.kind == Item::Header)
         {
             const za::StringView saved{vr_menu_folded.string};
-            const bool initial = startsFolded(item.label, saved);
-            folded = on && (initial != foldListed(saved, foldKey(page, item.label, initial)));
+            const bool           initial = startsFolded(item.label, saved);
+            folded                       = on && (initial != foldListed(saved, foldKey(page, item.label, initial)));
         }
         item.folded = folded && item.look != Item::Button; // (a button stands apart from the section above it)
     }
@@ -3189,10 +3198,10 @@ void applyFolds(int page, za::Vector<Item>& list)
 // at Standard detail even when the destination normally requires opening Advanced Settings.
 struct RelatedPage
 {
-    PageRef from, to;
+    PageRef     from, to;
     const char* label;
     const char* setting{""};
-    Item::Mode mode{Item::AnyMode};
+    Item::Mode  mode{Item::AnyMode};
 };
 
 constexpr RelatedPage relatedPages[] = {
@@ -3272,16 +3281,16 @@ void addRelatedPages(int page, za::Vector<Item>& list)
     {
         if (pageIndex(link.from) != page)
             continue;
-        const int to = pageIndex(link.to);
+        const int to    = pageIndex(link.to);
         const int level = pages[to].level;
         if (level != group)
         {
             list.pushBack(header(level == LevelStandard ? "Related Options" : advancedLinksHeader));
             group = level;
         }
-        Item item = open(link.label, to);
+        Item item           = open(link.label, to);
         item.relatedSetting = link.setting;
-        item.mode = link.mode == Item::AnyMode ? pageModes.of[to] : link.mode;
+        item.mode           = link.mode == Item::AnyMode ? pageModes.of[to] : link.mode;
         if (link.to == pageCoopResources)
             item.helpText = "Set pickup timers, choose which power-ups return and set ammunition and health on respawn.";
         else if (link.to == pageHolsterOffsets)
@@ -3563,13 +3572,13 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
         built[page].clear();
         done[page] = true;
         builds[page]++;
-        const int level         = menuLevel();
-        menuPages.level[page]   = level;
-        menuPages.cvars[page]   = Cvar_Count();
-        menuPages.qcTests[page] = qcTestsBuilt();
-        menuPages.vr[page]      = vrActive();
+        const int level              = menuLevel();
+        menuPages.level[page]        = level;
+        menuPages.cvars[page]        = Cvar_Count();
+        menuPages.qcTests[page]      = qcTestsBuilt();
+        menuPages.vr[page]           = vrActive();
         menuPages.dependencies[page] = dependencies;
-        menuPages.aa[page]      = aaState;
+        menuPages.aa[page]           = aaState;
         makePageRows(page, level, builds[page] == 1, built[page]);
         menuPages.unstamped[page] = pathsOnly; // (resolvePath's: its rows unstamped, built again when next used)
         if (!pathsOnly)
@@ -5022,10 +5031,19 @@ constexpr const char* flatOnlyCvars[] = {"vr_flat_*"}; // flatscreen play's own 
     // Both modes use the server's slide physics. Keep old config names.
     if (cvarNamed(item.cvar, "vr_flat_slide_*"))
     {
-        constexpr const char* shared[] = {"vr_flat_slide_min", "vr_flat_slide_boost", "vr_flat_slide_friction",
-                                          "vr_flat_slide_slope", "vr_flat_slide_max", "vr_flat_slide_end",
-                                          "vr_flat_slide_cooldown", "vr_flat_slide_steer", "vr_flat_slide_stamina*",
-                                          "vr_flat_slide_charge*", "vr_flat_slide_prop_*", "vr_flat_slide_foot_roll"};
+        constexpr const char* shared[] =
+            {"vr_flat_slide_min",
+             "vr_flat_slide_boost",
+             "vr_flat_slide_friction",
+             "vr_flat_slide_slope",
+             "vr_flat_slide_max",
+             "vr_flat_slide_end",
+             "vr_flat_slide_cooldown",
+             "vr_flat_slide_steer",
+             "vr_flat_slide_stamina*",
+             "vr_flat_slide_charge*",
+             "vr_flat_slide_prop_*",
+             "vr_flat_slide_foot_roll"};
         for (const char* name : shared)
             if (cvarNamed(item.cvar, name))
                 return Item::BothModes;
@@ -7408,8 +7426,8 @@ static_assert(sizeof(rowSpecs) / sizeof(rowSpecs[0]) == opt::Count, "rowSpecs: o
 void qvr::menu::markSeatPrefPages()
 {
     using namespace menu_detail;
-    za::Vector<Item> (*const pages[])() = {
-        pageVrsAppearance, pageAppearanceDetails, pageVrsRangerHead, pageColours, pageVisorSettings};
+    za::Vector<Item> (*const pages[])() =
+        {pageVrsAppearance, pageAppearanceDetails, pageVrsRangerHead, pageColours, pageVisorSettings};
     for (za::Vector<Item> (*page)() : pages)
     {
         for (const Item& item : page())

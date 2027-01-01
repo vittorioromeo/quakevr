@@ -3,4 +3,4 @@ title Run mutator Every Foe an Elite on e1m1
 map e1m1
 cvar vr_agrunt_repl 1
 cvar vr_run_allelites 1
-hint Every armed grunt in e1m1 is an elite. Look for glowing eyes and drifting embers. They react and fire much faster and take more damage to kill. The dogs stay ordinary.
+hint The grunts and dogs have glowing eyes. They move faster and resist stagger, with the same health as usual.

@@ -35,16 +35,10 @@ static struct
 	int			filterversion;	// the text they are for (VR_ListFilterVersion; -1: listed again)
 	qboolean	scrollgrab;		// the scrollbar dragged
 	double protectUntil;
-	qboolean released, prompted;
+	qboolean prompted;
 	int deaths, elapsed, kills, monsters, secrets, totalSecrets, difficulty;
 	char level[MAX_QPATH], cause[96];
 } autosavesmenu;
-
-static qboolean M_DeathAcceptDown (void)
-{
-	return Key_Seat ()->down[K_MOUSE1] || Key_Seat ()->down[K_ENTER] ||
-		Key_Seat ()->down[K_KP_ENTER] || Key_Seat ()->down[K_ABUTTON];
-}
 
 // Gate the whole overlay, including quickload, before any toolbar can take the opening click.
 static qboolean M_DeathGuard (int key)
@@ -52,7 +46,8 @@ static qboolean M_DeathGuard (int key)
 	if (m_state != m_autosaves || !autosavesmenu.death ||
 		(key != K_MOUSE1 && key != K_ENTER && key != K_KP_ENTER && key != K_ABUTTON))
 		return false;
-	return !autosavesmenu.released || realtime < autosavesmenu.protectUntil;
+	// M_KeydownIn filters repeats per key. A held controller button must not block a fresh mouse click.
+	return realtime < autosavesmenu.protectUntil;
 }
 
 // Load Autosave has the filter panel; the death menu not (its rows few and urgent). (vr_menu_listfilter.inc)
@@ -207,7 +202,6 @@ static void M_Menu_Autosaves_Open (qboolean death)
 	m_entersound = true;
 	autosavesmenu.death = death;
 	autosavesmenu.protectUntil = realtime + 0.35;
-	autosavesmenu.released = false;
 	autosavesmenu.count = VR_AutosaveListRefresh ();
 	autosavesmenu.filterversion = -1; // (listed again: M_Autosaves_Filter)
 	autosavesmenu.scrollgrab = false;
@@ -300,7 +294,6 @@ void M_Autosaves_Draw (void)
 	M_Autosaves_ClampFirst ();
 	if (autosavesmenu.death)
 	{
-		if (!M_DeathAcceptDown ()) autosavesmenu.released = true;
 		M_DeathSummary (titley + AUTOSAVES_TITLEH);
 	}
 	if (!Key_Seat ()->down[K_MOUSE1])

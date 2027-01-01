@@ -1914,6 +1914,14 @@ QVR_TOGGLE(vr_agarmor_beasts,
            "Armoured Beasts",
            "On: rottweilers, ogres, scrags and fiends may spawn armoured too, by the same chances per skill as the armed "
            "humanoids: barding, helmets, pauldrons and more, each piece breaking off on its own.")
+QVR_SLIDER(vr_agarmor_stagger,
+           "Plate Stagger Chance",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "Multiply the chance of staggering or flinching from gunfire when a plate absorbs damage. Uncovered hits keep their full chance.")
 QVR_SLIDER(vr_agarmor_impulse,
            "Push Through Plates",
            0.f,

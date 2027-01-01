@@ -26,6 +26,7 @@
 
 #include "vr_flatgrenade.hpp"
 #include "vr_flatfgrab.hpp"
+#include "vr_fgfx.hpp"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 
@@ -146,6 +147,7 @@ struct GrenadeState
     bool grabHeld[2]{false, false}; // server reports this hand holds an H-grabbed prop or ragdoll
     bool grabHoldPose{false};       // server reports 2H prop or ragdoll held (extended hold-out pose)
     bool pullKeyDown{false};
+    bool contextDown{}, contextForce{};
     int  pullPresses{0};
     int  pullResend{0}; // frames to resend impulse 38 in hold mode if server still holds
     int  pullRetry{0};  // frames to retry impulse 37 in hold mode while searching
@@ -395,7 +397,26 @@ void throwKey(int stat, float dt)
 // Hold mode (vr_flat_grab_hold 1): impulse 97 on press (and retry while searching), impulse 98 on release.
 void pullKey(int stat)
 {
-    const bool down          = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_pull);
+    // Latch the action until release. A highlighted object disappears as soon as it flies.
+    const bool context = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_context);
+    if (context && !gs().contextDown)
+    {
+        gs().contextForce = false;
+        for (int h : {HAND_MAIN, HAND_OFF})
+        {
+            int       ent, state;
+            glm::vec3 at;
+            if (fgfx::handTarget(h, ent, state, at) && (state == 1 || state == 2))
+            {
+                gs().contextForce = true;
+                flatfgrab::press();
+                break;
+            }
+        }
+    }
+    gs().contextDown         = context;
+    const bool down          = (context && !gs().contextForce) ||
+                               (Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_pull));
     const bool holdMode      = vr_flat_grab_hold.value != 0.f;
     const bool grabOff       = (stat & 256) != 0;
     const bool grabMain      = (stat & 512) != 0;

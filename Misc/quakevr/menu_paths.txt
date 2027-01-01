@@ -2269,6 +2269,8 @@ vr_flat_wall_shot|1|Desktop Weapons|Shots Follow Gun At Walls|Advanced Settings 
 vr_flat_autoreload|1|Desktop Weapons|Auto Reload|Advanced Settings > Weapons > Desktop Weapons > Auto Reload
 vr_flat_proc_reload|1|Desktop Weapons|Procedural Reload|Advanced Settings > Weapons > Desktop Weapons > Procedural Reload
 vr_flat_dual_reload|1|Desktop Weapons|Dual Reload|Advanced Settings > Weapons > Desktop Weapons > Dual Reload
+vr_flat_dual_reload_down|1|Desktop Weapons|Dual Reload Holster|Advanced Settings > Weapons > Desktop Weapons > Dual Reload Holster
+vr_flat_dual_reload_up|1|Desktop Weapons|Dual Reload Return|Advanced Settings > Weapons > Desktop Weapons > Dual Reload Return
 vr_flat_unload_volume|1|Desktop Weapons|Unload Volume|Advanced Settings > Weapons > Desktop Weapons > Unload Volume
 vr_flat_ssg_break|1|Desktop Weapons|Super Shotgun Breaks Open|Advanced Settings > Weapons > Desktop Weapons > Super Shotgun Breaks Open
 vr_flat_mag_eject|1|Desktop Weapons|Ejects Empty Magazines|Advanced Settings > Weapons > Desktop Weapons > Ejects Empty Magazines
@@ -5069,8 +5071,6 @@ vr_flat_prl_shot_deg|2|Tunables|Shot Waits: Gun Turn|Advanced Settings > Debug >
 vr_flat_prl_shot_units|2|Tunables|Shot Waits: Gun Move|Advanced Settings > Debug > Tunables > Shot Waits: Gun Move
 vr_flat_prl_shot_wait|2|Tunables|Shot Waits: Longest|Advanced Settings > Debug > Tunables > Shot Waits: Longest
 vr_flat_prl_shot_rush|2|Tunables|Shot Waits: End Speed|Advanced Settings > Debug > Tunables > Shot Waits: End Speed
-vr_flat_dual_reload_down|2|Tunables|Dual Reload: Holster Trip|Advanced Settings > Debug > Tunables > Dual Reload: Holster Trip
-vr_flat_dual_reload_up|2|Tunables|Dual Reload: Back Time|Advanced Settings > Debug > Tunables > Dual Reload: Back Time
 vr_flat_dual_reload_pause|2|Tunables|Dual Reload: Pause|Advanced Settings > Debug > Tunables > Dual Reload: Pause
 vr_reload_speed|2|Tunables|Reload Speed|Advanced Settings > Debug > Tunables > Reload Speed
 vr_flat_ammo_pouch_x|2|Tunables|Pouch: Forward|Advanced Settings > Debug > Tunables > Pouch: Forward
@@ -8838,7 +8838,13 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
 @page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
-|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
+|2|Pose Line-up|Grunt|Advanced Settings > Debug > Pose Line-up > Grunt
+|2|Pose Line-up|Enforcer|Advanced Settings > Debug > Pose Line-up > Enforcer
+|2|Pose Line-up|Knight|Advanced Settings > Debug > Pose Line-up > Knight
+|2|Pose Line-up|Death Knight|Advanced Settings > Debug > Pose Line-up > Death Knight
+|2|Pose Line-up|Death Guard|Advanced Settings > Debug > Pose Line-up > Death Guard
+|2|Pose Line-up|Crossbow Knight|Advanced Settings > Debug > Pose Line-up > Crossbow Knight
+|2|Pose Line-up|Ogre|Advanced Settings > Debug > Pose Line-up > Ogre
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button
@@ -9383,6 +9389,7 @@ vr_agarmor_helmet_head|1|Armour|Helmets Stop Headshots|Advanced Settings > Comba
 vr_agarmor_block_cuts|1|Armour|Plates Stop Cuts|Advanced Settings > Combat > Armed Grunts > Armour > Plates Stop Cuts
 vr_agarmor_beasts|1|Armour|Armoured Beasts|Advanced Settings > Combat > Armed Grunts > Armour > Armoured Beasts
 vr_agarmor_impulse|1|Armour|Push Through Plates|Advanced Settings > Combat > Armed Grunts > Armour > Push Through Plates
+vr_agarmor_stagger|1|Armour|Plate Stagger Chance|Advanced Settings > Combat > Armed Grunts > Armour > Plate Stagger Chance
 vr_agarmor_debris_time|1|Armour|Broken Plates Last|Advanced Settings > Combat > Armed Grunts > Armour > Broken Plates Last
 vr_agarmor_split|1|Armour|Broken Plates Split|Advanced Settings > Combat > Armed Grunts > Armour > Broken Plates Split
 vr_agarmor_split_impulse|1|Armour|Halves Fly Apart|Advanced Settings > Combat > Armed Grunts > Armour > Halves Fly Apart

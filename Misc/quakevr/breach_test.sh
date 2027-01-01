@@ -119,7 +119,7 @@ for mode in flat vr; do
     pitch=0
     if [ "$mode" = vr ]; then pitch=-70; fi
     end="$end;sv_random_seed 4;vr_geomod_rubble_keep 1;map vrdestruct;wait64;god;notarget;noclip;impulse 9;wait20"
-    end="$end;setpos 249 397 50 0 0 0;wait30;$R clear;echo breach_seam;vr_geomodx_test blastview 0 $pitch;wait100;$B loose 1;$R check"
+    end="$end;setpos 249 397 50 0 0 0;wait30;$R clear;echo breach_seam;vr_geomodx_test blastview 0 $pitch;wait100;$B loose 2;$R check"
     if [ "$mode" = vr ]; then
         # A grunt fires at a crouched player through the same low cover as crouch_test.
         # All volleys up to and including the break are stopped. Only the next one hits.

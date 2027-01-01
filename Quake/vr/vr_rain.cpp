@@ -26,6 +26,7 @@
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_api_render.h"
 #include "vr_geom.hpp"
+#include "vr_flatplay.hpp"
 #include "qvk_programs.h"
 #include "vr_profile.hpp"
 #include "vr_rainmap.hpp"
@@ -323,10 +324,11 @@ void draw(qvk_cmd* cmd, const weather::Weather& w)
     static_assert(sizeof(qvk_block_rain) == sizeof(qvk_block_rain_splash));
     qvk_block_rain block{};
     qvk_draw_desc  d{.state = &state, .block = &block, .blocksize = sizeof(block), .count = 6};
-    block.RainLight_      = map.light;
-    const glm::vec2 slope = rainmap::slope();
-    const glm::vec2 sway  = swayOf(w);
-    const float     most  = za::clamp(za::floor(vr_rain_pixels.value * za::max(1.f, w.size) + 0.5f), 1.f, 16.f);
+    block.RainLight_           = map.light;
+    const glm::vec2 slope      = rainmap::slope();
+    const glm::vec2 sway       = swayOf(w);
+    const auto&     viewClient = cl;
+    const float     most       = za::clamp(za::floor(vr_rain_pixels.value * za::max(1.f, w.size) + 0.5f), 1.f, 16.f);
     store(block.Fall,
           {slope.x,
            slope.y,
@@ -351,7 +353,11 @@ void draw(qvk_cmd* cmd, const weather::Weather& w)
         store(block.Part, p.part);
         store(block.Whole, p.whole);
         const Blown blown = blownNow(w, 2.f * l.radius);
-        store(block.Mode, {sway.x + blown.carried.x, sway.y + blown.carried.y, 0.f, plainer});
+        store(block.Mode,
+              {sway.x + blown.carried.x,
+               sway.y + blown.carried.y,
+               viewClient.intermission && flatplay::active() ? 1.f : 0.f,
+               plainer});
         store(block.Gust, {blown.slant.x, blown.slant.y, 0.f, 0.f});
         d.instances = static_cast<za::U32>(n);
         qvk_draw(cmd, &d);
@@ -363,7 +369,7 @@ void draw(qvk_cmd* cmd, const weather::Weather& w)
                                    MOST_DROPS);
     if (splashes > 0)
     {
-        const double turns = cl.time / static_cast<double>(SPLASH_TIME);
+        const double turns = viewClient.time / static_cast<double>(SPLASH_TIME);
         const double whole = za::floor(turns);
         store(block.Box, {SPLASH_RADIUS, LAYERS[0].height, nearAt, 4242.f});
         store(block.Part, {static_cast<float>(turns - whole), 0.f, 0.f, 0.f});

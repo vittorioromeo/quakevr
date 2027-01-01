@@ -1,0 +1,18 @@
+title Elite eyes on Arcane Dimensions monsters
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_run_allelites 1
+cvar vr_agarmor_beasts 0
+spawn "AD Spider" 290 -205
+spawn "AD Voreling" 290 -123
+spawn "AD Lost Soul" 290 -41
+spawn "AD Skull Wizard" 290 41
+spawn "AD Gaunt" 290 123
+spawn "AD Centurion" 290 205
+spawn "AD Wraith" 410 -123
+spawn "AD Gargoyle" 410 -41
+spawn "AD Death Fury" 410 41
+spawn "AD Minotaur" 410 123
+hint Look for glowing eyes as each monster turns. Shoot one and watch the glow fade on death.

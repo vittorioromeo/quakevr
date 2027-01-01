@@ -605,6 +605,8 @@ float VR_KdTrig_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	float loud = qvr::vr_kdtrig_debug.value;
 	G->vr_kdt_resist = qc::VR_KdTrig_Resist (targ);
+	if (!targ->vr_ag && ((int)targ->vr_attrs & (int)qk::VR_ATTR_ELITE))
+		G->vr_kdt_resist *= qc::VR_Attr_Mult (targ, qk::VR_ATTR_ST_STEADY);
 	float poiseF = 1.0f;
 	float flung = (inflictor != attacker) && (E (inflictor)->vr_fling_hit == G->time);
 	if (((G->hit_kind == qk::QVR_HITKIND_MELEE) || (G->hit_kind == qk::QVR_HITKIND_HEADBUTT) ||

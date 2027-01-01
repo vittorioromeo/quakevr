@@ -322,6 +322,8 @@ void SUB_UseTargets ()
 void SUB_AttackFinished (Ent self, float normal)
 {
 	QCPP_FN (SUB_AttackFinished);
+	if (!self->vr_ag && ((int)self->vr_attrs & (int)qk::VR_ATTR_ELITE))
+		normal /= qbi::max_ (1.0f, qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_AGGRESSION));
 	// refire count for nightmare
 	self.set (&qfields::cnt, 0.0f);
 	if (G->skill != 3.0f)

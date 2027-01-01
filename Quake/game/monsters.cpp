@@ -188,6 +188,8 @@ void walkmonster_start (Ent self)
 	}
 	// VR: a beast's armour roll (rottweilers, ogres, fiends)
 	qc::VR_BeastArmour_Spawn (self);
+	if (!self->vr_ag)
+		qc::VR_Attr_Spawned (self);
 	self.set (&qfields::nextthink, self->nextthink + (qbi::random () * 0.5f));
 	QSETF (self, fld::flags, 186839, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	self.set (&qfields::think, game::Fn (fnum::walkmonster_start_go));
@@ -292,6 +294,8 @@ void flymonster_start (Ent self)
 	}
 	// VR: a beast's armour roll (scrags)
 	qc::VR_BeastArmour_Spawn (self);
+	if (!self->vr_ag)
+		qc::VR_Attr_Spawned (self);
 	self.set (&qfields::enemy, G->activator);
 	self.set (&qfields::nextthink, self->nextthink + (qbi::random () * 0.5f));
 	QSETF (self, fld::flags, 186998, (float)((int)self->flags | (int)qk::FL_MONSTER));

@@ -5,6 +5,7 @@
 #include "gview/vr_run_allelites.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_attrs.h"
 
 namespace
 {
@@ -18,7 +19,7 @@ namespace qc
 float VR_RunAllElites_Forces (game::Ent e)
 {
 	QCPP_FN (VR_RunAllElites_Forces);
-	if ((!qvr::vr_run_allelites.value || !E (e)->vr_ag) || G->deathmatch)
+	if (!qvr::vr_run_allelites.value || G->deathmatch || !game::canBeElite (e))
 	{
 		return 0.0f;
 	}

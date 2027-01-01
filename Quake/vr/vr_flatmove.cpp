@@ -4486,7 +4486,7 @@ cvar_t* const flatKeyList[] =
      &vr_flat_key_drop_left,    &vr_flat_key_drop_right,     &vr_flat_key_grenade,      &vr_flat_key_throw,
      &vr_flat_key_bullettime,   &vr_flat_key_flashlight,     &vr_flat_key_gearlights,   &vr_flat_key_attach,
      &vr_flat_key_voicechat,    &vr_flat_key_holster_menu,   &vr_flat_key_flycam,       &vr_flat_key_toolgun,
-     &vr_flat_key_toolgun_menu, &vr_flat_key_toolgun_adjust, &vr_flat_key_lighter};
+     &vr_flat_key_toolgun_menu, &vr_flat_key_toolgun_adjust, &vr_flat_key_lighter,      &vr_flat_key_context};
 const char* const flatKeyLabels[] =
     {"Lean left",
      "Lean right",
@@ -4518,7 +4518,8 @@ const char* const flatKeyLabels[] =
      "Toolgun",
      "Toolgun panel",
      "Toolgun adjust",
-     "Lighter"};
+     "Lighter",
+     "Contextual grab"};
 static_assert(za::getArraySize(flatKeyList) == za::getArraySize(flatKeyLabels), "a label for every flat key");
 static_assert(flatplay::keySlots == VR_FLATKEY_SLOTS + 1,
               "the menu's slots are the keyboard's, a gamepad button after them");

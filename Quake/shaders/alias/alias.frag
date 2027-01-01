@@ -154,7 +154,10 @@ float EliteEyes(float layoutId, vec2 uv, vec2 dx, vec2 dy)
 		vec4(7, 3.8, 1.8, 0.3),
 		vec4(4, 1.8, 1.0, 0.25),
 		vec4(10, 4.1, 1.65, 0.22));
-	vec4 g = FaceGrid(kind), s = shape[kind];
+	// Creatures reuse their unused dye rows. The mask selector stays zero.
+	bool creature = layoutId >= 7.0;
+	vec4 g = creature ? instances[in_instance].Recolor[0] : FaceGrid(kind);
+	vec4 s = creature ? instances[in_instance].Recolor[1] : shape[kind];
 	vec2 p = uv * g.xy;
 	// Crisp individual texels up close. Filter the slit when it gets smaller than a pixel.
 	vec2 footprint = (abs(dx) + abs(dy)) * g.xy;

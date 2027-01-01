@@ -1480,6 +1480,8 @@ void ad_monster_start ()
 	QCPP_FN (ad_monster_start);
 	const Ent self = game::self ();
 	qc::VR_AD_MonsterSetup ();
+	if (!self->vr_ag)
+		qc::VR_Attr_Spawned (self);
 	// Always reset this flag
 	self.set (&qfields::flags, qk::FL_MONSTER);
 	// Model animations at 10fps

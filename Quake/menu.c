@@ -1304,6 +1304,7 @@ void M_NewGameStart (void)
 	Cbuf_AddText ("deathmatch 0\n"); //johnfitz
 	Cbuf_AddText ("coop 0\n"); //johnfitz
 	Cbuf_AddText ("campaign 1\n");
+	Cbuf_AddText ("scratch1 0\n"); // QVR: don't carry a co-op server's saved bot slots into a new campaign
 	Cbuf_AddText ("map start\n");
 }
 // QVR END

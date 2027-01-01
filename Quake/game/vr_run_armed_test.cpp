@@ -14,6 +14,7 @@
 #include "gview/vr_run_armed_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_attrs.h"
 #include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -447,6 +448,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	float elites = 0.0f;
 	float others = 0.0f;
 	float otherElites = 0.0f;
+	float expected = 0.0f;
 	float pending = 0.0f;
 	int probe = G->world.ofs ();
 	int e = bi::nextent (G->world).ofs ();
@@ -470,6 +472,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		else
 		{
 			others = others + 1.0f;
+			expected += ae && game::canBeElite (Ent (e));
 			otherElites = otherElites + ((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0.0f);
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -478,7 +481,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 	game::checkf (t0, QS ("the map: %g armed humanoids, %g still to roll"), armed, pending);
 	t0 = elites == (ae != 0.0f ? armed : 0.0f);
 	game::checkf (t0, QS ("the map: %g of %g armed humanoids elite (all elites %g)"), elites, armed, ae);
-	t0 = otherElites == 0.0f;
+	t0 = otherElites == expected;
 	game::checkf (t0, QS ("the map: %g of its %g other monsters elite"), otherElites, others);
 	if (probe)
 	{

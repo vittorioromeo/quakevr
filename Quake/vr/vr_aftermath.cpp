@@ -19,6 +19,7 @@
 #include "vr_rubble.hpp"
 #include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -173,6 +174,22 @@ void event(Mouth& m, double now)
     const bool glass = m.material == Material::Glass;
     if (m.phase <= 2 && !glass)
     {
+        // Stagger a handful of samples across two existing wakes. Use the actual rim, including
+        // previous cuts, rather than a circular mask. No new geometry or per-frame tracking.
+        if (h.radius >= 6.f && h.effect != carveview::Effect::Drill && vr_decals.value && vr_decal_carve.value)
+        {
+            const int n = h.radius >= 16.f ? 4 : 2;
+            for (int i = 0; i < n; ++i)
+            {
+                const float a = (2 * i + m.phase + m.random(-0.45f, 0.45f)) * (3.141593f / n);
+                glm::vec3   p;
+                if (edge(m, a, p))
+                    decals::rimChip(p - h.normal * 0.65f,
+                                    h.normal,
+                                    m.side(a),
+                                    za::clamp(h.radius * m.random(0.27f, 0.52f), 2.f, 10.f));
+            }
+        }
         dust(m, h.at, 3, 0.57f);
         return;
     }

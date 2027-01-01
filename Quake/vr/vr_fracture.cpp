@@ -134,7 +134,7 @@ void cap(Plan& p, const glm::dvec3& n, const glm::dvec3& origin, double dist)
 }
 
 // Snap to the texture grid, then inset the two outer courses in opposite directions by half a brick.
-void brick(Plan& p, const glm::dvec3& hit, double depth, const brushes::Face& face)
+void brick(Plan& p, const glm::dvec3& hit, double depth, double roughness, const brushes::Face& face)
 {
     const Frame  frame{p.normal, face};
     const double r = p.radius;
@@ -144,10 +144,12 @@ void brick(Plan& p, const glm::dvec3& hit, double depth, const brushes::Face& fa
     p.facets.reserve(12);
     cap(p, p.normal, hit, 1.0);
     cap(p, -p.normal, hit, depth);
+    // Chip the four exposed ends independently, keeping the course joints shared.
+    auto       seed = p.seed;
     const auto snap = [&](const glm::dvec3& axis, double extent, double scale, double offset, double spacing)
     {
         const double phase = glm::dot(hit, axis) + offset * scale;
-        return glm::floor((phase + extent) / spacing + 0.5) * spacing - phase;
+        return glm::floor((phase + extent) / spacing + 0.5) * spacing - phase + draw(seed, -0.22, 0.22) * spacing * roughness;
     };
     const double w      = za::clamp(16.0 * glm::abs(face.scaleU), 1.0, r * 0.48);
     const double h      = za::clamp(16.0 * glm::abs(face.scaleV), 1.0, r * 0.48);
@@ -289,7 +291,7 @@ Plan chip(const glm::dvec3&    hit,
         material = Material::Unknown;
     if (material == Material::Brick && !through && radius >= 8.0 && glm::dot(direction, p.normal) < -0.99)
     {
-        brick(p, hit, depth, face);
+        brick(p, hit, depth, roughness, face);
     }
     else
     {
@@ -315,7 +317,7 @@ Plan plan(const glm::dvec3&    hit,
         material = Material::Unknown;
     if (material == Material::Brick && radius >= 8.0)
     {
-        brick(p, hit, radius * 0.68, face);
+        brick(p, hit, radius * 0.68, roughness, face);
         return p;
     }
     if (material == Material::Wood || material == Material::Glass)

@@ -50,8 +50,7 @@ float VR_FlatDual_Speed ()
 float VR_FlatDual_Down ()
 {
 	QCPP_FN (VR_FlatDual_Down);
-	// float() VR_FlatDual_Down = { return max(0.05, vr_flat_dual_reload_down) / VR_FlatDual_Speed(); };
-	float t0 = qbi::max_ (0.0500000007f, qvr::vr_flat_dual_reload_down.value);
+	const float t0 = qbi::min_ (1.0f, qbi::max_ (0.05f, qvr::vr_flat_dual_reload_down.value));
 	return t0 / qc::VR_FlatDual_Speed ();
 }
 

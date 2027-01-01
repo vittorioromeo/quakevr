@@ -2085,6 +2085,15 @@ bool drillPitNow(const int key, float& radius, float& depth, float& spin)
     return true;
 }
 
+// A short gouge straddles the cut. Only the surviving face shades its outer half.
+void rimChip(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& outward, float width)
+{
+    MarkOptions o;
+    o.along  = glm::cross(normal, outward);
+    o.aspect = 1.65f;
+    (void)add(Scuff, at + outward * (width * 0.12f), normal, width, o, glm::vec4{width * 0.16f, 0.74f, 0.24f, 8.f});
+}
+
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born)
 {
     MarkOptions o;

@@ -34,8 +34,7 @@ za::Vector<Item> pageMain()
             .help("HUD, crosshair, tips, player markers, vibration, volume and spatial audio."),
 
         header("Playing"),
-        open("Gameplay", pageIndex(pageVrsGameplay))
-            .help("Enemy replacements, weapon drops, combat, gore and map variety."),
+        open("Gameplay", pageIndex(pageVrsGameplay)).help("Enemy replacements, weapon drops, combat, gore and map variety."),
         open("Gameplay Presets", pageIndex(pageGameplayPresets))
             .help("Classic (as close to Quake as the mod allows), Light (Quake's rules with seamless teleporters, "
                   "reloading, melee and physics props) or Unleashed (as shipped): every gameplay switch at once. My "
@@ -49,8 +48,7 @@ za::Vector<Item> pageMain()
             .help("How much of your body you see, the wrist gadget's arm, leaning, Reset Position, and the flashlight."),
         open("Saves and Autosaves", pageIndex(pageSaves))
             .help("Load an autosave, choose when to save, or change what happens after death."),
-        open("Player Appearance", pageIndex(pageVrsAppearance))
-            .help("Choose your name, body, voice, clothes, gloves and armour."),
+        open("Player Appearance", pageIndex(pageVrsAppearance)).help("Choose your name, body, voice, clothes, gloves and armour."),
 
         header("Multiplayer"),
         open("Co-op Settings", pageIndex(pageCoopSettings))
@@ -129,8 +127,9 @@ za::Vector<Item> pageSaves()
             .help("The autosaves kept, newest first: each one's map, your health and armor, how far into the level and "
                   "how long ago (the main menu's Load Autosave row too)."),
         header("Autosaves"),
-        row(opt::sv_autosave).help("Enable campaign autosaves. Co-op saves are made by the host at level start. "
-                                  "Arena runs cannot be saved."),
+        row(opt::sv_autosave)
+            .help("Enable campaign autosaves. Co-op saves are made by the host at level start. "
+                  "Arena runs cannot be saved."),
         row(opt::sv_autosave_interval).named("Single-Player Interval"),
         row(opt::vr_autosave_level_start),
         row(opt::vr_autosave_slots),
@@ -329,58 +328,63 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 
 Item flatCrosshairRow()
 {
-    return cycle("Crosshair", vr_menu_flat_crosshair, {{0.f, "Visor"}, {1.f, "Classic"}, {2.f, "Off"}})
+    return cycle("Crosshair",
+                 vr_menu_flat_crosshair,
+                 {{0.f, "Visor (Dynamic)"}, {3.f, "Visor (Static)"}, {1.f, "Classic"}, {2.f, "Off"}})
         .flatOnly()
-        .help("Visor shows where each gun will hit. Classic uses the center of the screen. Off hides both. "
-              "Your headset dot or laser is independent.");
+        .help(
+            "Dynamic tracks each gun. Static keeps the visor centered. Classic uses the center of the screen. Off hides both. "
+            "Your headset dot or laser is independent.");
 }
 
 Item flatHudRow()
 {
     return cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
         .flatOnly()
-        .help("Visor places panels at the edges of the screen. Status Bar uses the selected desktop bar layout. "
-              "Choose your crosshair separately.");
+        .help(
+            "Visor places panels at the edges of the screen. Status Bar uses the selected desktop bar layout. "
+            "Choose your crosshair separately.");
 }
 
 Item vibrationStrengthRow()
 {
-    return row(opt::vr_haptics_strength).bothModes()
+    return row(opt::vr_haptics_strength)
+        .bothModes()
         .unavailableBecause(vr_disablehaptics.value ? "Turn on Event Vibration to adjust its strength." : nullptr);
 }
 
 Item brightnessRow()
 {
     return byMode(slider("Brightness (Gamma)", "vr_gamma", 0.5f, 1.5f, 0.02f, "%.2f")
-                   .extend()
-                   .help("The headset's brightness: lower is brighter (1: neutral)."),
-               slider("Brightness (Gamma)", "gamma", 0.5f, 1.f, 0.05f, "%.2f")
-                   .help("The desktop screen's brightness: lower is brighter (1: neutral)."));
+                      .extend()
+                      .help("The headset's brightness: lower is brighter (1: neutral)."),
+                  slider("Brightness (Gamma)", "gamma", 0.5f, 1.f, 0.05f, "%.2f")
+                      .help("The desktop screen's brightness: lower is brighter (1: neutral)."));
 }
 
 Item contrastRow()
 {
     return byMode(slider("Contrast", "vr_contrast", 0.5f, 2.f, 0.02f, "%.2f").extend().help("The headset's contrast (1: neutral)."),
-               slider("Contrast", "contrast", 1.f, 2.f, 0.1f, "%.1f").help("The desktop screen's contrast (1: neutral)."));
+                  slider("Contrast", "contrast", 1.f, 2.f, 0.1f, "%.1f").help("The desktop screen's contrast (1: neutral)."));
 }
 
 Item bloomRow()
 {
     return byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f")
-                   .extend()
-                   .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),
-               row(opt::vr_flat_bloom),
-               "Bloom");
+                      .extend()
+                      .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),
+                  row(opt::vr_flat_bloom),
+                  "Bloom");
 }
 
 Item toneMappingRow()
 {
     return byMode(cycle("Tone Mapping", vr_tonemap, {{0.f, "Off"}, {1.f, "On (64-bit)"}, {2.f, "On"}})
-                   .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
-                         "and white. On (64-bit): a finer float scene, slower, the same picture."),
-               cycle("Tone Mapping", vr_flat_tonemap, {{0.f, "Off"}, {1.f, "On"}})
-                   .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
-                         "and white (the window's scene in floats). Off: a little faster on a weak graphics card."));
+                      .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
+                            "and white. On (64-bit): a finer float scene, slower, the same picture."),
+                  cycle("Tone Mapping", vr_flat_tonemap, {{0.f, "Off"}, {1.f, "On"}})
+                      .help("Bright lights, lava and explosions keep their colour and detail instead of turning flat yellow "
+                            "and white (the window's scene in floats). Off: a little faster on a weak graphics card."));
 }
 
 // The graphics presets (Options > Graphics Presets' buttons, vr_gfxpresets.cpp) and the brightness. Standalone is the
@@ -933,7 +937,7 @@ int aaRowsState()
                row(opt::vr_flat_render_scale).unavailableBecause(dlssOn ? "Set by DLSS Mode while Upscaling is DLSS." : nullptr)),
         row(opt::vr_dynres),
         byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
-        row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlssModeOff()),    // (TEMPORAL.md 9a.7)
+        row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlssModeOff()),             // (TEMPORAL.md 9a.7)
         row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()), // (TEMPORAL.md 9b)
         row(opt::vr_foveated)
             .unavailableBecause(VR_Android() ? "NVIDIA graphics cards only: on the Quest, Quest Foveation." : nullptr),
@@ -1182,9 +1186,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_glove_relief),
         header("Nails"),
         row(opt::vr_nails),
-        row(opt::vr_nail_hue)
-            .named("Nail Colour")
-            .help("Choose the colour, saturation and lightness of your nail polish."),
+        row(opt::vr_nail_hue).named("Nail Colour").help("Choose the colour, saturation and lightness of your nail polish."),
         row(opt::vr_nail_gloss),
         header("Random Look"),
         action("Randomize", randomAppearance)
@@ -1376,11 +1378,9 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         "shipped place (0), in Quake's units (about 3 cm), as Holster Setup's drag does. Shown on "
         "your body while you choose here. Crouched and seated: their own pages.";
     const auto angle = [](const char* label, cvar_t& var, const char* help)
-    {
-        return slider(label, var, -180.f, 180.f, 5.f, "%.0f deg").help(help);
-    };
+    { return slider(label, var, -180.f, 180.f, 5.f, "%.0f deg").help(help); };
     const char* pitchHelp = "Tilt the top of the holster away from your body or towards it. The gun tilts with it.";
-    const char* yawHelp = "Turn the holster face outwards or inwards. The left holster mirrors the right.";
+    const char* yawHelp   = "Turn the holster face outwards or inwards. The left holster mirrors the right.";
     const char* rollHelp = "Tilt the top of the holster out to the side or inwards. The left holster mirrors the right.";
     return {
         row(opt::vr_gear_swim_upright),
@@ -1599,7 +1599,8 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
         row(opt::vr_coop_markers_vr_size).vrOnly(),
         header("Desktop HUD"),
         flatHudRow(),
-        row(opt::vr_flat_hud).named("Modern Status Bar Layout")
+        row(opt::vr_flat_hud)
+            .named("Modern Status Bar Layout")
             .unavailableBecause(modernStatusBar() ? nullptr : "Choose Status Bar and the Modern center-ammo layout."),
         classic("OPT_SBALPHA").flatOnly().help("How see-through the status bar's backing is (visor HUD off; the scoreboard always)."),
         classic("OPT_HUDLEVEL")
@@ -1959,10 +1960,10 @@ za::Vector<Item> pageWeaponsHub()
         open("Fingers and Collisions", pageIndex(pageFingersCollisions)),
         header("Handling"),
         open("Aiming", pageIndex(pageAimingSettings)).help("Two-handed aiming; how weight feels: the spring, tired arms."),
-        open("Desktop Weapons", pageIndex(pageDesktopWeapons)).flatOnly()
+        open("Desktop Weapons", pageIndex(pageDesktopWeapons))
+            .flatOnly()
             .help("Aiming, reloading, holsters, the weapon wheel and quick grenades."),
-        open("Desktop Handling", pageIndex(pageDesktopHandling)).flatOnly()
-            .help("Grabbing, dragging, holding melee weapons and shoving."),
+        open("Desktop Handling", pageIndex(pageDesktopHandling)).flatOnly().help("Grabbing, dragging, holding melee weapons and shoving."),
         open("Weight and Damage", pageIndex(pageWeightDamage)),
         open("Weapon Damage", pageIndex(pageWeaponDamage)).help("Every weapon's base damage, to balance them."),
         open("Incandescent Blades", pageIndex(pageHotBlades))

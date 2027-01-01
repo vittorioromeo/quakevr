@@ -55,6 +55,7 @@ const Action actions[] = {
     {"Reload", &vr_flat_key_reload, "", nullptr, false, ""},
     {"Wheel (hold)", &vr_flat_key_cycle_left, "", &vr_flat_key_cycle_right, false, ""},
     {"Holster menu", &vr_flat_key_holster_menu, "", nullptr, false, ""},
+    {"Contextual grab", &vr_flat_key_context, "", nullptr, false, ""},
     {"Grab", &vr_flat_key_pull, "", nullptr, false, ""},
     {"Throw / drop", &vr_flat_key_throw, "", nullptr, false, ""},
     {"Grenade", &vr_flat_key_grenade, "", nullptr, false, ""},

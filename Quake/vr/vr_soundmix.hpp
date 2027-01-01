@@ -10,6 +10,8 @@
 namespace qvr::soundmix
 {
 
+[[nodiscard]] bool paused();
+
 enum Category : int
 {
     Guns,

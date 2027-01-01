@@ -34,6 +34,14 @@ using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 
+// Only connected players in this server's slots contribute to progression. A player-shaped
+// helper or a vacated multiplayer slot must not unlock a weapon for a new solo campaign.
+bool loadoutPlayer (Ent p)
+{
+	const int slot = NUM_FOR_EDICT (p.ed ()) - 1;
+	return slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && ((int)p->flags & (int)qk::FL_CLIENT);
+}
+
 // What VR_AGR_Odds asks in place of the map's number and the players' weapons.
 struct Asked
 {
@@ -91,7 +99,7 @@ qvr::seat::SharedWorld<Asked, qvr::seat::Replication::Authoritative> askedStorag
 	}
 	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
 	{
-		if (qc::VR_WeaponUtil_EntHasWeapon (p, wid) != 0.0f)
+		if (loadoutPlayer (p) && qc::VR_WeaponUtil_EntHasWeapon (p, wid) != 0.0f)
 		{
 			return true;
 		}
@@ -380,7 +388,7 @@ float VR_AGR_Owned (float wid)
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
-		if (qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (p), wid) != 0.0f)
+		if (loadoutPlayer (Ent (p)) && qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (p), wid) != 0.0f)
 		{
 			return 1.0f;
 		}

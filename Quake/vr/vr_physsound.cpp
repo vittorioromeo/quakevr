@@ -132,6 +132,8 @@ constexpr Set thudSet  = {{"vr/step_thud1.wav", "vr/step_thud2.wav", "vr/step_th
 // (impacts, his words 2026-12-04: the wall jump's "sounds like a heavy step, maybe like a heavy step of a shambler or an
 // ogre ... a generic [...] concrete impact sound that is short and [...] normal dull impact against a wall") A wall
 // kick's: a short dull impact of a sole on a hard wall (Misc/quakevr/make_wallkick_sounds.py), 0.13 s.
+constexpr Set splinters = {{"vr/crate_break1.wav", "vr/crate_break2.wav", "vr/crate_break3.wav"}, 3};
+constexpr Set molten = {{"vr/nail_sizzle1.wav", "vr/nail_sizzle2.wav"}, 2};
 constexpr Set wallKickSet = {{"vr/wallkick1.wav", "vr/wallkick2.wav", "vr/wallkick3.wav", "vr/wallkick4.wav"}, 4};
 // (ropecut) A rope cut by a blade: its fibres ripped (the worn backpack's rip).
 constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
@@ -200,7 +202,8 @@ struct PhyssoundState
     Indices           thuds;
     Indices           ropeCuts; // (ropeCutSet)
     Indices           ropeCreaks;
-    Indices           ropeTaut;  // (ropeStrainSet)
+    Indices           ropeTaut; // (ropeStrainSet)
+    Indices           cracks, sizzles;
     Indices           wallKicks; // (wallKickSet)
     za::Vector<Body>  bodies;    // by edict number
     za::Vector<int>   scraping;  // the props scraping now
@@ -506,6 +509,13 @@ const char* materialName(Material m)
     }
 }
 
+void wallDamage(const glm::vec3& at, bool melting, int stage)
+{
+    const int   sound = melting ? pick(molten, state.sizzles) : pick(splinters, state.cracks);
+    const float pitch = melting ? 0.83f : 1.24f - 0.13f * stage;
+    emit(0, 0, sound, melting ? 0.64f : 0.28f + 0.20f * stage, 1.f, at, jitterPitch() * pitch);
+}
+
 void precache()
 {
     state.stealthFn = progs::bindings().isVrProgs ? progs::findFunction("VR_Stealth_PropNoise") : 0;
@@ -530,7 +540,8 @@ void precache()
     state.ropeCuts   = Indices{};
     state.ropeCreaks = Indices{};
     state.ropeTaut   = Indices{};
-    state.wallKicks  = Indices{};
+    state.cracks = state.sizzles = Indices{};
+    state.wallKicks              = Indices{};
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;
@@ -553,6 +564,8 @@ void precache()
     precacheSet(ropeCreakSet, state.ropeCreaks);
     precacheSet(ropeStrainSet, state.ropeTaut);
     precacheSet(wallKickSet, state.wallKicks);
+    precacheSet(splinters, state.cracks);
+    precacheSet(molten, state.sizzles);
 }
 
 int precacheOne(const char* name)

@@ -1,0 +1,17 @@
+title Elite eyes on mission pack monsters
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_run_allelites 1
+cvar vr_agarmor_beasts 0
+spawn "SoA Gremlin" 265 -205
+spawn "SoA Centroid" 265 -123
+spawn "DoE Mummy" 265 -41
+spawn "DoE Wrath" 265 41
+spawn "DoE Overlord" 265 123
+spawn "DoE Aztec Guardian" 265 205
+spawn "DoE Egyptian Guardian" 385 -82
+spawn "DoE Greek Guardian" 385 0
+spawn "DoE Hephaestus" 385 82
+hint Look for glowing eyes as each monster turns. Shoot one and watch the glow fade on death.

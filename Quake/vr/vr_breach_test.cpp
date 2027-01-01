@@ -143,7 +143,14 @@ void fractures(testkit::Tally& t, const char* name)
     for (double dx : {-1., 1.})
         for (double dz : {-1., 1.})
         {
-            const auto corner = at + normal + (v * (dx * 47.99) + u * (dz * 15.99)) * (1. + 0.38 / 3.);
+            // The seeded chips move both boundaries. Intersect the actual planes at the front cap.
+            const auto extent = [&](int i, const glm::dvec3& axis)
+            {
+                const auto& f = shallow.facets[i];
+                return (f.d - glm::dot(f.n, at + normal)) / glm::dot(f.n, axis) - 0.001;
+            };
+            const auto corner = at + normal + v * dx * extent(dx < 0 ? 2 : 3, v * dx) +
+                                u * dz * extent(dz < 0 ? 9 : 6, u * dz);
             check(inside(shallow, corner) && glm::distance(corner, at) < shallow.shape.radius,
                   "brick promotion includes protruding trim");
         }

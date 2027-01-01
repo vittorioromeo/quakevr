@@ -1144,17 +1144,18 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	// QVR END
 
 // update general area ambient sound sources
+	VR_SndHoldStep (); // QVR: hold world loops on both outputs, including map ambience
 	S_UpdateAmbientSounds ();
 	// QVR BEGIN: (his own output: the ambience as the headset's; shared: heard once)
 	for (i = 0; i < NUM_AMBIENTS; i++) // QVR: (his own output: the ambience as the headset's; shared: heard once)
 	{
 		snd_channels[i].deskleft = snd_deskmode == 2 ? snd_channels[i].leftvol : 0;
 		snd_channels[i].deskright = snd_deskmode == 2 ? snd_channels[i].rightvol : 0;
+		VR_SndHold (&snd_channels[i]); // QVR: pause the ambient pair with the rest of the world
 	}
 	// QVR END
 
 	combine = NULL;
-	VR_SndHoldStep (); // QVR: the loops held while the world stands (vr/vr_soundmix.cpp)
 
 // update spatialization for static and dynamic sounds
 	ch = snd_channels + NUM_AMBIENTS;

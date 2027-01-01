@@ -123,12 +123,12 @@ struct ReloadState
 
 [[nodiscard]] float dualDownTime()
 {
-    return za::max(0.05f, vr_flat_dual_reload_down.value) / dualSpeed();
+    return za::clamp(vr_flat_dual_reload_down.value, 0.05f, 1.f) / dualSpeed();
 }
 
 [[nodiscard]] float dualUpTime()
 {
-    return za::max(0.05f, vr_flat_dual_reload_up.value) / dualSpeed();
+    return za::clamp(vr_flat_dual_reload_up.value, 0.05f, 1.f) / dualSpeed();
 }
 
 // STAT_QVR_FLATRELOAD's dual reload bits: 128 the off hand on a trip, 256 the main; the holster * 512 the off hand's, *

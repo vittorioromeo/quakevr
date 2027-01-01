@@ -1053,7 +1053,7 @@ extern "C" void VR_AliasInstance(const entity_t* e, const float matrix[16], cons
     {
         ZA_MEMSET(out->recolor, 0, sizeof(out->recolor));
     }
-    humlook::eliteGlow(e, out->elite, lightcolor);
+    humlook::eliteGlow(e, out->elite, lightcolor, out->recolor);
     instanceStep("inst skin", stepOpen);
     ZA_MEMSET(out->skintone, 0, sizeof(out->skintone));
     ZA_MEMSET(out->glove, 0, sizeof(out->glove));

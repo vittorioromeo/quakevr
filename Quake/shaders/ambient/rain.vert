@@ -10,7 +10,7 @@ QVR_BLOCK
 	vec4 Map;    // xy the rain map's corner, z one over a cell, w units a height step
 	vec4 MapDim; // xy its cells, zw the light's points
 	vec4 Look;   // x brightness, y the light left in the dark, z opacity, w most pixels across
-	vec4 Mode;   // xy the gusts' sway (units), z unused, w how plain (1; more seen from under a roof)
+	vec4 Mode;   // xy the gusts' sway (units), z align intermission streaks, w how plain (1; more seen from under a roof)
 	vec4 Tint;   // rgb, w dynamic lights
 	vec4 Gust;  // xy a gust's slant: units further across for each unit down (vr_wind.hpp)
 	vec4 Dl[18]; // each: xyz radius, rgb, the spot's cone
@@ -195,6 +195,22 @@ void main()
     fade *= clamp(px, 0.3 + 0.1 * (Mode.w - 1.0), 1.0);
     px = clamp(floor(px + 0.5), 1.0, Look.w);
     vec2 along = s1 - s0;
+#ifndef RAIN_SPLASH
+    // On the steep completion camera, use the fall direction at the centre of the frame.
+    // Preserve each streak's midpoint, projected length and depth, including the wind.
+    if (Mode.z > 0.5)
+    {
+        vec2 axis = (p1.xy - p0.xy) * SceneViewport.zw;
+        if (dot(axis, axis) > 0.0001)
+        {
+            vec2 aligned = normalize(axis) * length(along);
+            vec2 shift = (aligned - along) / SceneViewport.zw;
+            p0.xy -= shift * p0.w;
+            p1.xy += shift * p1.w;
+            along = aligned;
+        }
+    }
+#endif
     float n = length(along);
     along = n > 0.01 ? along / n : vec2(0.0, 1.0);
     float more = max(px - n, 0.0) * 0.5;
