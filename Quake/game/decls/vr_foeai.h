@@ -79,6 +79,9 @@ float VR_FA_BlowArc (game::Ent g); // the blow's arc, times this
 void VR_FA_TurnTo (game::Ent g, float yaw, float speed); // this frame's share of a turn, `speed` degrees a second
 int VR_AGP_TellClass (game::Ent g); // its held melee weapon's class (meleetell::classSword ..: vr_armedgrunt_pose.cpp)
 void VR_AGP_Whoosh (game::Ent g); // its swing's sound (there too)
+// Where the middle of its chest, its gun held against it, is in a stance: ahead of its origin, to its left, up.
+glm::vec3 VR_FA_Held (game::Ent g, float crouch, float lean);
+void VR_AGFoeCover_Frame (); // (test 321)
 
 // Each tactic's own: a step of its run (true: made), its manoeuvre's server frame.
 bool VR_FA_EvadeStep (game::Ent self, float d);

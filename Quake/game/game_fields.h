@@ -3522,5 +3522,28 @@ struct qfields
 	float vr_fa_ev_next; // 4569: ... it notices no other before
 	float vr_fa_ev_tell; // 4570: a grenade: when it next tells those about it
 	float vr_fa_ev_luck; // 4571: a grenade or a rocket: its part of each one's luck to notice it (0: it has told nobody)
+	float vr_fa_cv_next; // 4572: foe tactics, cover (vr_foeai_cover.cpp): when it next thinks of it
+	float vr_fa_cv_find; // 4573: ... what it looks for now (Find); 0 nothing
+	float vr_fa_cv_stage; // 4574: ... its search's stage
+	float vr_fa_cv_far; // 4575: ... the last prop looked at was this far; -1 the props are done
+	float vr_fa_cv_ways; // 4576: ... places beside it left to look at
+	float vr_fa_cv_yaw; // 4577: ... how far off its own line they begin
+	glm::vec3 vr_fa_cv_a; // 4578: ... a place in your sight, then the spot to judge; on its way: the next corner
+	glm::vec3 vr_fa_cv_b; // 4581: ... a place out of it
+	float vr_fa_cv_side; // 4584: ... the side it would lean out to
+	glm::vec3 vr_fa_cv_best; // 4585: ... the best spot so far
+	float vr_fa_cv_how_best; // 4588: ... how it would fire from there; 0 none found
+	float vr_fa_cv_score; // 4589: ... how far it is, about
+	glm::vec3 vr_fa_cv_spot; // 4590: its spot
+	float vr_fa_cv_how; // 4593: ... how it fires from there (How)
+	float vr_fa_cv_phase; // 4594: ... down, or out for its shots
+	float vr_fa_cv_until; // 4595: ... till then
+	float vr_fa_cv_for; // 4596: ... it stays there till then
+	float vr_fa_cv_shots; // 4597: ... shots left this time out
+	float vr_fa_cv_misses; // 4598: ... times out without one
+	float vr_fa_cv_lit; // 4599: ... since when you see it, down; 0 you don't
+	float vr_fa_cv_check; // 4600: ... when it next looks whether it is still hidden, or its way still goes
+	float vr_fa_cv_blocked; // 4601: ... steps on its way that went nowhere
+	float vr_fa_cv_reload; // 4602: its gun empty, to be loaded behind cover: since when; 0 no
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

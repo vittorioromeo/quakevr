@@ -283,7 +283,8 @@ void VR_AGCharge_Frame ()
 	{
 		p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, p->velocity.z));
 	}
-	if (G->vr_ag_player_dmg > G->vr_fcht_dmg0 && G->vr_fcht_ended == 0.0f)
+	// (its hits, not the shots it may fire before it charges)
+	if (G->vr_ag_player_dmg > G->vr_fcht_dmg0 && G->vr_fcht_goes > 0.0f && G->vr_fcht_ended == 0.0f)
 	{
 		G->vr_fcht_hits++;
 		G->vr_fcht_dmg = G->vr_fcht_hits == 1 ? G->vr_ag_player_dmg - G->vr_fcht_dmg0 : G->vr_fcht_dmg;

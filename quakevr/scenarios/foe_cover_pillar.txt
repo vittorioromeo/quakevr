@@ -1,0 +1,15 @@
+# foe_cover_pillar: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md), as often as it goes: one of them, one pillar of crates.
+title An armed grunt leans out round a pillar of crates, either side
+map vrtesthall
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_cover_chance 1
+cvar vr_foeai_crouch 0
+cvar vr_foeai_evade 0
+cvar vr_foeai_cover_for 60
+cvar vr_foeai_cover_round 1
+spawn "Large Crate" 300 0
+spawn "Large Crate" 300 0 52
+spawn "Armed Grunt: Shotgun" 380 60 0 180
+hint It hides behind the pillar on one knee, leans out round one edge to fire, goes back in, then out round the other. Walk round it: once you see it there it comes out.

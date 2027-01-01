@@ -1459,6 +1459,19 @@ QVR_TUNABLE(vr_foeai_evade_ogre_chance, "0.5", SLIDER, "Ogres: Chance", 0.0f, 1.
 QVR_TUNABLE(vr_foeai_evade_ogre_hurt, "0.3", SLIDER, "Ogres: Hurt By", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 2.0f, "It only bothers when the blast would take this share of the health it has left (vr_foeai_evade_ogre_hurt).")
 QVR_TUNABLE(vr_foeai_evade_ogre_side, "110", SLIDER, "Ogres: Step", 30.0f, 200.0f, 5.0f, "%.0f", 10.0f, 400.0f, "How far its step takes it (vr_foeai_evade_ogre_side).")
 QVR_TUNABLE(vr_foeai_evade_ogre_rest, "8", SLIDER, "Ogres: Not Again For", 0.0f, 30.0f, 1.0f, "%.0f s", 0.0f, 120.0f, "How long after that step it stands its ground (vr_foeai_evade_ogre_rest).")
+// Combat > Foe Tactics - Cover
+QVR_TUNABLE_GROUP("Combat > Foe Tactics - Cover")
+QVR_TUNABLE(vr_foeai_cover_chance, "0.6", SLIDER, "Cover: Chance", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for cover each time it thinks of it, every 2 seconds or so with you in sight (vr_foeai_cover_chance).")
+QVR_TUNABLE(vr_foeai_cover_reach, "400", SLIDER, "Cover: How Far It Looks", 100.0f, 800.0f, 20.0f, "%.0f", 50.0f, 2000.0f, "Units: cover no further from it than this (vr_foeai_cover_reach).")
+QVR_TUNABLE(vr_foeai_cover_speed, "1.5", SLIDER, "Cover: Speed to It", 0.5f, 3.0f, 0.05f, "%.2fx", 0.2f, 5.0f, "How fast it runs to its cover, times its run (vr_foeai_cover_speed).")
+QVR_TUNABLE(vr_foeai_cover_share, "0.6", SLIDER, "Cover: Share of a Group", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "How many of a group are in cover at a time; the others keep at you. Never all of them, and always one may (vr_foeai_cover_share).")
+QVR_TUNABLE(vr_foeai_cover_for, "10", SLIDER, "Cover: Stays For", 2.0f, 40.0f, 1.0f, "%.0f s", 1.0f, 120.0f, "How long it fights from its cover, about, before it comes at you again (vr_foeai_cover_for).")
+QVR_TUNABLE(vr_foeai_cover_rest, "4", SLIDER, "Cover: In the Open After", 0.0f, 20.0f, 0.5f, "%.1f s", 0.0f, 60.0f, "How long it then stays out of cover, about (vr_foeai_cover_rest).")
+QVR_TUNABLE(vr_foeai_cover_wait, "0.9", SLIDER, "Cover: Down Between Its Shots", 0.1f, 5.0f, 0.1f, "%.1f s", 0.1f, 20.0f, "How long it stays down before it comes out to fire, at least; at most twice as long (vr_foeai_cover_wait).")
+QVR_TUNABLE(vr_foeai_cover_stand, "0.3", SLIDER, "Cover: Round an Edge Standing", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it stands up as it leans out round an edge, instead of staying low (vr_foeai_cover_stand).")
+QVR_TUNABLE(vr_foeai_cover_round, "0.5", SLIDER, "Cover: The Other Side", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The chance that it looks for the other edge of its cover after a shot round one (vr_foeai_cover_round).")
+QVR_TUNABLE(vr_foeai_cover_clear, "3", SLIDER, "Cover: Gun Clear of the Edge", 0.0f, 12.0f, 0.5f, "%.1f", -8.0f, 30.0f, "Units its gun is past the edge it leans out round. Less: more of it hidden behind (vr_foeai_cover_clear).")
+QVR_TUNABLE(vr_foeai_cover_close, "140", SLIDER, "Cover: Comes Out Within", 60.0f, 400.0f, 10.0f, "%.0f", 0.0f, 1000.0f, "You nearer than this: it leaves its cover (vr_foeai_cover_close).")
 
 // Combat > Armed Grunts - Preventive Parry
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - Preventive Parry")

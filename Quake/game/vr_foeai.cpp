@@ -18,6 +18,7 @@
 #include "game_ent.h"
 #include "vr_armedkinds.h"
 #include "vr/vr_agpose_shared.h"
+#include "vr/vr_agstance.hpp"
 
 namespace
 {
@@ -87,15 +88,15 @@ void ShowStance (Ent g)
 	}
 }
 
-// Its eyes come down with it: what it sees, and what it shoots over, from there.
+// Its eyes come down with it, and out with its lean: what it sees, and what it shoots over and past, from there.
 void FollowEyes (Ent g)
 {
 	QCPP_VM ();
-	if (g->vr_fa_crouch_n <= 0.0f)
+	if (g->vr_fa_crouch_n <= 0.0f && g->vr_fa_lean_n == 0.0f)
 	{
 		if (g->vr_fa_eye != 0.0f)
 		{
-			g.set (&qfields::view_ofs, glm::vec3 (g->view_ofs.x, g->view_ofs.y, g->vr_fa_eye));
+			g.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, g->vr_fa_eye));
 			g.set (&qfields::vr_fa_eye, 0.0f);
 		}
 		return;
@@ -105,7 +106,10 @@ void FollowEyes (Ent g)
 		g.set (&qfields::vr_fa_eye, g->view_ofs.z);
 	}
 	const float down = qbi::max_ (0.0f, qvr::vr_foeai_crouch_depth.value) * 24.0f * g->vr_fa_crouch_n;
-	g.set (&qfields::view_ofs, glm::vec3 (g->view_ofs.x, g->view_ofs.y, g->vr_fa_eye - down));
+	const float yaw = g->angles.y * 0.0174532925f;
+	constexpr float headOut = 1.45f; // (its head goes further out than its chest)
+	const float aside = g->vr_fa_lean_n == 0.0f ? 0.0f : qc::VR_FA_Held (g, 0.0f, g->vr_fa_lean_n).y * headOut;
+	g.set (&qfields::view_ofs, glm::vec3 (qbi::sin (yaw) * -aside, qbi::cos (yaw) * aside, g->vr_fa_eye - down));
 }
 
 // Crouched in the open: still, turning with you, its gun on you; up again in time, or for a reason.
@@ -265,6 +269,18 @@ foeai::Glide VR_FA_GlideFrame (Ent g)
 	}
 	g.set (&qfields::vr_fa_speed, 0.0f);
 	return foeai::Glide::done;
+}
+
+glm::vec3 VR_FA_Held (Ent g, float crouch, float lean)
+{
+	namespace st = qvr::agstance;
+	const int kind = (int)qbi::max_ (0.0f, qbi::min_ (g->vr_ag_kind, (float)(st::kinds - 1)));
+	const st::Body& b = st::bodies[kind];
+	st::Stance s;
+	s.crouch = crouch;
+	s.lean = lean;
+	const glm::vec3 chest = b.waist + glm::vec3 (0.0f, 0.0f, st::chestOver * b.hips);
+	return st::carried (s, b, chest, st::crouchDrop (b, kind, qvr::vr_foeai_crouch_depth.value));
 }
 
 bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)

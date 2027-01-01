@@ -1,0 +1,17 @@
+# foe_cover_reload: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md), as often as it goes: only to reload.
+title An enforcer and a grunt reload behind cover
+map vrtesthall
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_cover_chance 1
+cvar vr_foeai_crouch 0
+cvar vr_foeai_evade 0
+cvar vr_foeai_cover 0
+spawn "Large Crate" 300 -90
+spawn "Large Crate" 300 -90 52
+spawn "Large Crate" 300 110
+spawn "Large Crate" 300 110 52
+spawn "Armed Enforcer: Super Shotgun" 360 -160 0 180
+spawn "Armed Grunt: Super Shotgun" 380 40 0 180
+hint Out of shells they run behind the crates, load on one knee there, then come out at you again. With nothing near they load where they are.
