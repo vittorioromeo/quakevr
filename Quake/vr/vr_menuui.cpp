@@ -5006,9 +5006,9 @@ extern "C" int VR_MenuDrawButton(int x0, int x1, int y, int selected)
     return 1;
 }
 
-// splitmenu3: the settings pages' section header on the C screens (Splitscreen, Multiplayer > New Game): white letters
-// at the pages' header size (vr_menu_header_scale), centred on xc, their bottom the row y's bottom, the open fold arrow
-// left of them.
+// splitmenu3: the settings pages' section header on the C screens (Splitscreen, Multiplayer > Host A Game): white
+// letters at the pages' header size (vr_menu_header_scale), centred on xc, their bottom the row y's bottom, the open
+// fold arrow left of them.
 extern "C" int VR_MenuSectionHeaderSize(void)
 {
     return static_cast<int>(za::lround(8.f * CLAMP(1.f, vr_menu_header_scale.value, 2.f)));

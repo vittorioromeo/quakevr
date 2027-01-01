@@ -392,7 +392,7 @@ both players move, shoot, take damage, use menus): 1 night.
 
 #### How to try it (for him)
 
-In the headset, host a coop game with room (Multiplayer > New Game, Max Players 2 or more; or the console:
+In the headset, host a coop game with room (Multiplayer > Host A Game, Max Players 2 or more; or the console:
 `maxplayers 2; coop 1; map e1m1`), then Debug menu > Reports > **Local Co-op: Flat-Screen Player** on (or
 `vr_coop_flatseat 1`). "Local co-op: the flat-screen player joins as player 2" prints; a second player appears in the
 game: you see him in the headset. Whoever sits at the desk plays him with the keyboard and mouse (W walks, the mouse

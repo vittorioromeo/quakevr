@@ -79,7 +79,7 @@ static const char *const m_main_labels[MAIN_ITEMS] =
 	"RESUME PLAYING", "Continue", "Load Autosave",
 	"FIRST STEPS", "VR Calibration", "Play Tutorial", "Go to Hub", // QVR: his words 2026-11-30 (were VR Tutorial, VR Hub)
 	"SINGLEPLAYER", "Select Campaign", "New Game", "Load", "Save",
-	"MULTIPLAYER", "Join a Game", "New Game", "Co-op Settings", "Player Appearance", "Splitscreen",
+	"MULTIPLAYER", "Join a Game", "Host A Game", "Co-op Settings", "Player Appearance", "Splitscreen",
 	"SETTINGS & CUSTOM CONTENT", "Options", "Advanced Settings", "Download Maps", "Play Custom Map",
 	"Quit",
 };
@@ -479,7 +479,7 @@ static float M_Main_Width (int item, qboolean text)
 		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (M_Main_Label (item)) + 2);
 	if (item >= MAIN_SP_NEWGAME && item <= MAIN_SP_SAVE)
 		return (float) Draw_CachePic ("gfx/sp_menu.lmp")->width;
-	if (item >= MAIN_MP_JOIN && item <= MAIN_MP_NEWGAME)
+	if (item == MAIN_MP_JOIN)
 		return (float) Draw_CachePic ("gfx/mp_menu.lmp")->width;
 	return (float) (16 * (int) strlen (M_Main_Label (item)) + 2);
 }
@@ -586,9 +586,8 @@ static float M_Main_DrawRow (int item, int x, int y, qboolean text)
 		M_DrawSubpic (x, y, p, 0, 20 * (item - MAIN_SP_NEWGAME), p->width, 20);
 		return (float) (x + p->width);
 	case MAIN_MP_JOIN:
-	case MAIN_MP_NEWGAME:
 		p = Draw_CachePic ("gfx/mp_menu.lmp");
-		M_DrawSubpic (x, y, p, 0, 20 * (item - MAIN_MP_JOIN), p->width, 20);
+		M_DrawSubpic (x, y, p, 0, 0, p->width, 20);
 		return (float) (x + p->width);
 	default:
 		{
