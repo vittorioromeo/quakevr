@@ -76,6 +76,7 @@ void VRItemPickupHaptic (Ent entPlayer)
 	{
 		return;
 	}
+	const SelfScope scope (entPlayer); // (self is the item: it has no hands to buzz)
 	if (qc::VRIsTouchingHandFake (entPlayer) != 0.0f)
 	{
 		qc::VR_Haptic_Both (game::Fn (fnum::VR_Haptic_Pickup));
@@ -1892,6 +1893,10 @@ void forcegrabbable_item_think (Ent self)
 void MakeItemGrabbable (Ent self)
 {
 	QCPP_FN (MakeItemGrabbable);
+	if (self->model == Str {})
+	{
+		return; // (one of AD's waiting unseen for its trigger, AD_ItemStartOff: PlaceItem runs this again once it is shown)
+	}
 	float scaleFactor = qvr::vr_forcegrabbable_box_scale.value;
 	if (scaleFactor <= 0.0f)
 	{

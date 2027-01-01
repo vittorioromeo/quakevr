@@ -659,7 +659,7 @@ float VR_Skewer_Grip (Ent g_)
 				                              G->vr_skewer_o));
 				g_.set (&qfields::vr_skewer_gripv, QV (OFS_RETURN));
 			}
-			qc::VRMeleeHapticByHand (game::self (), h);
+			qc::VRMeleeHaptic (Ent (p), h, 0.0f); // (self is the gib; a grip is no blow: its lightest)
 			bi::dprint (bi::sprintf (QS ("skewer: %s held by hand %g\n"), E (g_)->classname.bits (), h));
 		}
 		return 0.0f;
@@ -953,7 +953,7 @@ float VR_Skewer_Impact (Ent g_)
 	                         qbi::max_ (sp, lastsp)));
 	if (w == G->world.ofs ())
 	{
-		qc::VRMeleeHapticByHand (game::self (), E (g_)->vr_skewer_hand);
+		qc::VRMeleeHapticByHand (Ent (p), E (g_)->vr_skewer_hand);
 	}
 	qc::VR_Gib_Burst (g_, qbi::normalize (dir));
 	return 1.0f;
@@ -1297,6 +1297,13 @@ float VR_Skewer_Blow (Ent self, float xHand, Ent b, Ent g_, glm::vec3 xAt, glm::
 	g_.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	g_.set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	g_.set (&qfields::vr_gib_flight, 0.0f);
+	// (off the wall it stuck to, or its flight at one over: that clock would drop it off the blade)
+	if (E (g_)->vr_gib_stuck != 0.0f || E (g_)->vr_gib_flingtill != 0.0f)
+	{
+		g_.set (&qfields::vr_gib_stuck, 0.0f);
+		g_.set (&qfields::vr_gib_flingtill, 0.0f);
+		qc::VR_Gore_Handover (g_);
+	}
 	// (skewered in the air: its throw is over, VR_Skewer_AirTarget)
 	g_.set (&qfields::owner, G->world);
 	g_.set (&qfields::carry_thrown, 0.0f);
@@ -1548,7 +1555,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	g_.set (&qfields::vr_skewer_up, qc::VR_Skewer_ToBasis (u));
 	g_.set (&qfields::vr_skewer_at, qc::VR_Skewer_ToBasis (c0 - G->vr_skewer_o));
 	qc::VR_Skewer_Place (g_);
-	qc::VRMeleeHapticByHand (game::self (), hand);
+	qc::VRMeleeHapticByHand (by, hand);
 	bi::dprint (bi::sprintf (QS ("skewer: %s cut off %s onto hand %g's blade (its edge %.1f units from the cut)\n"),
 	                         E (g_)->classname.bits (),
 	                         E (c)->classname.bits (),

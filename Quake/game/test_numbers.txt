@@ -43,6 +43,7 @@ dispatch vr_dm_test Quake/game/vr_spawnloop_test.cpp VR_SpawnLoopTest_Frame ask
 dispatch vr_dm_test Quake/game/vr_attach_test.cpp VR_AttachMPTest_Frame ask
 dispatch vr_projinherit_test Quake/game/vr_projinherit_test.cpp VR_ProjInheritTest_Frame ask
 dispatch vr_grenfuse_test Quake/game/vr_grenfuse_test.cpp VR_GrenFuseTest_Frame ask
+dispatch vr_physbugs_items_test Quake/game/vr_physbugs_items_test.cpp VR_PhysbugsItemsTest_Frame ask
 dispatch vr_flatmove_test Quake/game/vr_flatmove_test.cpp VR_FlatMoveTest_Frame ask
 dispatch vr_flatblood_test Quake/game/vr_flatblood_test.cpp VR_FlatBloodTest_Frame ask
 dispatch vr_flatswap_test Quake/game/vr_flatswap_test.cpp VR_FlatSwapTest_Frame ask
@@ -953,6 +954,13 @@ vr_dm_test       29       vr_bots_test.cpp                  player11 (mp_test.py
 vr_projinherit_test 1     vr_projinherit_test.cpp           projectiles keep your motion: strafing, nails and rockets on the aim, grenades their share; a hand swing in grenades only
 vr_grenfuse_test 1        vr_grenfuse_test.cpp              one fuse for every grenade: hand, launcher and ogre grenades go off together after arming, each lit with its countdown (none with vr_grenade_countdown 0)
 vr_projinherit_test 2     vr_projinherit_test.cpp           projectiles keep your motion: flat-screen, a fast turn's synthesized hand swing adds nothing
+
+vr_physbugs_items_test 1  vr_physbugs_items_test.cpp        a pickup buzzes the hand that took it; a gib gripped on a blade, one bursting on it and a head cut off onto it buzz too
+vr_physbugs_items_test 2  vr_physbugs_items_test.cpp        a gib stabbed off the wall it stuck to, or in its flight at one, stays on the blade
+vr_physbugs_items_test 3  vr_physbugs_items_test.cpp        a crate's board carried past its time lies about for its full time once let go of
+vr_physbugs_items_test 4  vr_physbugs_items_test.cpp        flat-screen: an AD map's hidden health and shell boxes give nothing to who walks over them before their trigger shows them, after a load neither
+vr_physbugs_items_test 5  vr_physbugs_items_test.cpp        a health box held in both hands stays with the still hand when the other is yanked away
+vr_physbugs_items_test 6  vr_physbugs_items_test.cpp        a weapon's blade follows its settings at once: an axe set not to stick bounces, a bayonet's offset moves the point
 
 vr_flatmove_test 1        vr_flatmove_test.cpp              flat-screen: his top level speed once settled (standing, crouched)
 vr_flatmove_test 2        vr_flatmove_test.cpp              flat-screen: half a second of swimming: how far up or down, how far level

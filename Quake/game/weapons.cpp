@@ -72,6 +72,7 @@ void VRGunHaptic (Ent self, float xHand, float xduration, float frequency, float
 	{
 		return;
 	}
+	const game::SelfScope scope (self); // (the builtin's player is the global self: a gib's or an item's think or touch)
 	bi::haptic (xHand, 0.0f, xduration, frequency, amplitude);
 }
 

@@ -1131,6 +1131,11 @@ void VR_CratePiece_Think (Ent self)
 		// (not DAMAGE_AIM: no autoaim at it)
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
+	if (self->carry_player != G->world)
+	{
+		// (it lies about from when it is let go of)
+		self.set (&qfields::vr_crate_born, G->time);
+	}
 	float life = qvr::vr_crate_piece_time.value;
 	if (((self->carry_player != G->world) || (life <= 0.0f)) || G->time < (self->vr_crate_born + life))
 	{
