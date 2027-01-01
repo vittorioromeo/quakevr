@@ -3,6 +3,7 @@
 #include "gl_model.h"
 #include "vr_rig2.hpp"
 #include "vr_rigpaths.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "vr_files.hpp"
 #include "vr_asset_cache.hpp"
 #include "vr_api_content.h"
@@ -130,12 +131,17 @@ void filePath(const char* model, char* out, int size)
 }
 
 // A model's rig file's text (vr_rigdata_dir's, else the game folder's: the tests' folder has none); `path` where.
+// With no vr_rigdata_dir both are the same file, asked for once.
 [[nodiscard]] bool readFileOf(const char* model, za::String& text, char* path, int size)
 {
     filePath(model, path, size);
     if (files::readText(path, text))
     {
         return true;
+    }
+    if (!vr_rigdata_dir.string[0])
+    {
+        return false;
     }
     char base[64], game[MAX_OSPATH];
     rigdata::baseName(model, base, sizeof(base));

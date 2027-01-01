@@ -803,7 +803,7 @@ void prepare()
     for (int i = 1; i < MAX_MODELS && c.model_precache[i]; i++)
     {
         qmodel_t* m = c.model_precache[i];
-        if (m->type != mod_alias || ZA_STRCHR(m->name, '#'))
+        if (!ragdoll::eligible(m) || ZA_STRCHR(m->name, '#')) // (as rig2::prepare: no other has a rig file)
         {
             continue;
         }

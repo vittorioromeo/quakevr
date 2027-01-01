@@ -6,6 +6,7 @@
 #include "vr_random.hpp"
 #include "vr_client.hpp"
 #include "vr_rig2.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
 #include "q_defs.h"
@@ -426,7 +427,8 @@ void prepare()
     for (int i = 1; i < MAX_MODELS && c.model_precache[i]; i++)
     {
         qmodel_t* m = c.model_precache[i];
-        if (m->type != mod_alias || ZA_STRCHR(m->name, '#'))
+        // (only a model a ragdoll can be made of has a rig file: the others' are not looked for on the disk)
+        if (!ragdoll::eligible(m) || ZA_STRCHR(m->name, '#'))
         {
             continue;
         }
