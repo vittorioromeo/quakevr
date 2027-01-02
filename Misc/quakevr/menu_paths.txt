@@ -4252,6 +4252,12 @@ vr_foeai_climb_overhang|2|Tunables|Climb: Steepest Overhang|Advanced Settings > 
 vr_foeai_climb_leap|2|Tunables|Climb: Highest Leap|Advanced Settings > Debug > Tunables > Climb: Highest Leap
 vr_foeai_climb_mind|2|Tunables|Climb: Knows You Are Up There|Advanced Settings > Debug > Tunables > Climb: Knows You Are Up There
 vr_foeai_climb_dust|2|Tunables|Climb: Dust and Bits|Advanced Settings > Debug > Tunables > Climb: Dust and Bits
+vr_foeai_climb_down|2|Tunables|Leap Down: At You|Advanced Settings > Debug > Tunables > Leap Down: At You
+vr_foeai_climb_down_height|2|Tunables|Leap Down: From at Most|Advanced Settings > Debug > Tunables > Leap Down: From at Most
+vr_foeai_climb_down_wait|2|Tunables|Leap Down: Thinks of It After|Advanced Settings > Debug > Tunables > Leap Down: Thinks of It After
+vr_foeai_climb_down_detour|2|Tunables|Leap Down: Longest Way Round|Advanced Settings > Debug > Tunables > Leap Down: Longest Way Round
+vr_foeai_climb_down_speed|2|Tunables|Leap Down: Fastest|Advanced Settings > Debug > Tunables > Leap Down: Fastest
+vr_foeai_climb_down_rest|2|Tunables|Leap Down: Rest Between|Advanced Settings > Debug > Tunables > Leap Down: Rest Between
 vr_foeai_charge_chance|2|Tunables|Charge: Chance|Advanced Settings > Debug > Tunables > Charge: Chance
 vr_foeai_charge_shots|2|Tunables|Charge: After So Many Shots|Advanced Settings > Debug > Tunables > Charge: After So Many Shots
 vr_foeai_charge_every|2|Tunables|Charge: Not Again For|Advanced Settings > Debug > Tunables > Charge: Not Again For
@@ -4323,6 +4329,14 @@ vr_foeai_breach_level|2|Tunables|Breach: Holes a Level|Advanced Settings > Debug
 vr_foeai_breach_rest|2|Tunables|Breach: Rest After|Advanced Settings > Debug > Tunables > Breach: Rest After
 vr_foeai_breach_again|2|Tunables|Breach: Gives Up For|Advanced Settings > Debug > Tunables > Breach: Gives Up For
 vr_foeai_breach_hurt|2|Tunables|Breach: Rubble Hurts|Advanced Settings > Debug > Tunables > Breach: Rubble Hurts
+vr_foeai_breach_longer|2|Tunables|Breach: Way Round Too Long|Advanced Settings > Debug > Tunables > Breach: Way Round Too Long
+vr_foeai_breach_gain|2|Tunables|Breach: At Least So Much Shorter|Advanced Settings > Debug > Tunables > Breach: At Least So Much Shorter
+vr_foeai_breach_ears|2|Tunables|Breach: Hears Shots|Advanced Settings > Debug > Tunables > Breach: Hears Shots
+vr_foeai_breach_shake|2|Tunables|Breach: Shake|Advanced Settings > Debug > Tunables > Breach: Shake
+vr_foeai_breach_shake_far|2|Tunables|Breach: Shake Felt To|Advanced Settings > Debug > Tunables > Breach: Shake Felt To
+vr_foeai_breach_crash|2|Tunables|Breach: Crash|Advanced Settings > Debug > Tunables > Breach: Crash
+vr_foeai_breach_crack|2|Tunables|Breach: Your Side Breaks|Advanced Settings > Debug > Tunables > Breach: Your Side Breaks
+vr_foeai_breach_ragged|2|Tunables|Breach: Ragged Edge|Advanced Settings > Debug > Tunables > Breach: Ragged Edge
 vr_agrunt_preparry_range|2|Tunables|Preventive: Range|Advanced Settings > Debug > Tunables > Preventive: Range
 vr_agrunt_preparry_chance|2|Tunables|Preventive: Chance per Check|Advanced Settings > Debug > Tunables > Preventive: Chance per Check
 vr_agrunt_preparry_interval|2|Tunables|Preventive: Check Interval|Advanced Settings > Debug > Tunables > Preventive: Check Interval

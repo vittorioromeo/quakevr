@@ -1,0 +1,12 @@
+# foe_leap_down: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' leap down (docs/vr-port/FOE_TACTICS.md) where the author asked for it: e1m2's last room, you on the floor, two fiends up on the round tower's balcony.
+title e1m2's fiends leap down at you from the balcony
+map e1m2
+start -96 290 322 270
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_climb 1
+cvar vr_foeai_climb_down 1
+spawn "Fiend" 282 -110 168
+spawn "Fiend" 282 110 168
+hint The balcony no longer holds them: the fiends up there come to its edge and leap down at you, claws first. Walk right under it: they hop down all the same.

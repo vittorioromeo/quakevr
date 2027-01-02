@@ -191,6 +191,12 @@ float CheckDemonMelee (Ent self)
 	{
 		return 0.0f;
 	}
+	// (nor down to you from a ledge over your head: it leaps down, vr_foeai_climb_down.cpp)
+	if ((self->origin.z + self->mins.z) > foe->origin.z + foe->maxs.z &&
+	    qbi::vlen (foe->origin - self->origin) > qc::VR_MeleeReach (self, 100.0f))
+	{
+		return 0.0f;
+	}
 	// Prefer a reachable swipe over a route around the recess.
 	if (G->enemy_range == qk::RANGE_MELEE && (!qc::VR_NAV_MeleeOff (self) || fiendCanReachDown (self)))
 	{

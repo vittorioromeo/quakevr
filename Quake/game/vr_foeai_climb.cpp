@@ -43,6 +43,7 @@ enum State : int
 	climb = 3,
 	over = 4, // over the edge
 	fall = 5, // let go, or knocked off
+	// (6 on: a leap down, vr_foeai_climb_down.cpp)
 };
 
 constexpr float kFloor = 0.7f; // a face this level is a floor: it walks there
@@ -1128,6 +1129,7 @@ void Over (Ent g, Ent r)
 		g.set (&qfields::vr_fc_climbs, g->vr_fc_climbs + 1.0f);
 		g.set (&qfields::vr_fc_next, G->time + 0.2f); // (another wall behind this ledge: straight on)
 		g.set (&qfields::vr_fc_no, G->time - 60.0f);
+		g.set (&qfields::vr_fd_next, G->time + qvr::vr_foeai_climb_down_rest.value); // (down again not at once)
 		qc::VR_AG_Log (QS ("foeai: over the edge"));
 		return;
 	}

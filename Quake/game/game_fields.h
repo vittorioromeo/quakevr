@@ -3480,7 +3480,7 @@ struct qfields
 	float vr_fm_struck; // 4519: a player: when a foe last began one of these at them
 	glm::vec3 vr_fm_at; // 4520: where it means to be as its blow lands
 	// foe tactics, climbing (vr_foeai_climb.cpp): a fiend's
-	float vr_fc_state; // 4523: a fiend at a wall (State: 1 off to its foot, 2 leaping on, 3 climbing, 4 over the edge, 5 falling); 0 none
+	float vr_fc_state; // 4523: a fiend at a wall (State: 1 off to its foot, 2 leaping on, 3 climbing, 4 over the edge, 5 falling; 6 on: a leap down, vr_foeai_climb_down.cpp); 0 none
 	game::Ent vr_fc_rig; // 4524: ... what moves it up there (vr_fiendclimb)
 	float vr_fc_next; // 4525: when it next thinks of climbing
 	float vr_fc_no; // 4526: since when it has no way on foot; 0 it has one
@@ -3610,5 +3610,24 @@ struct qfields
 	float vr_fb_ceil; // 4680: ... the hole's highest edge: the lower of the two ceilings
 	float vr_fb_walk; // 4681: ... how far it is to it
 	float vr_fb_window; // 4682: ... 1: a hole at its arms' height to get at you by, too small for its body
+	// foe tactics: a fiend's leap down at you (vr_foeai_climb_down.cpp)
+	float vr_fd_next; // 4683: when it next thinks of it
+	float vr_fd_since; // 4684: from when on it looks for where to leap from; 0 it has no need to
+	float vr_fd_ask; // 4685: when it next looks whether it gets down to you on foot
+	float vr_fd_dir; // 4686: the direction looked along; -1 from where it stands
+	float vr_fd_look; // 4687: ... 0 to begin, 1 under way
+	float vr_fd_side; // 4688: ... 1 to its left first, -1 its right
+	float vr_fd_went; // 4689: no edge was near: it has gone as near to you as it gets
+	float vr_fd_leaps; // 4690: leaps down landed
+	glm::vec3 vr_fd_from; // 4691: the floor so far
+	glm::vec3 vr_fd_way; // 4694: that way (level, one unit long); its rig's too
+	// ... its rig's (vr_fiendleap; .vr_fc_rig, and the climb's _at, _think, _from, _land, _yaw, _stall)
+	float vr_fd_kind; // 4697: 0 at you, 1 only down off the edge, 2 no leap: to the end of its way
+	float vr_fd_takes; // 4698: seconds in the air; then, of its landing
+	float vr_fd_blow; // 4699: its leap has struck
+	float vr_fd_beat; // 4700: steps of its run there
+	game::Fn vr_fd_touch; // 4701: the fiend's touch before
+	float vr_fd_again; // 4702: crouched: when it next tries
+	float vr_fd_rail; // 4703: a fiend's: something low at the edge, to leap over
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

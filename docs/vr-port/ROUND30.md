@@ -1006,3 +1006,15 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - It was the lower strap that came through, not the upper one. A long gun's own barrel still passes through a hanging arm, as before.
 - **Test**: `Misc/quakevr/holsterstrap_test.py` (one undrawn game: weapons 1 to 31, both arm poses, the four builds; `vr_holster_dump`).
   Scene `holster_straps`.
+
+## Fiends leap down at you (agent/fiendleap, 2027-01-02)
+
+- **The player**: a fiend up on a ledge, a balcony or a rock no longer waits there once you are below: within about a second it comes to the edge,
+  crouches and leaps down at you with its own leap, claws first, from up to 320 units. Right under the edge, or out of reach: it hops down and
+  comes after you on foot. It lands unhurt, in a crouch. Up and down the same ledge: it follows each time, with a short rest.
+- **It stays** where a short stair leads down (it walks), where it would land in lava, slime or a `trigger_hurt`, or with no way on to you, and
+  over a ledge higher than it dares. Several fiends leap one after the other, from places of their own.
+- **Why**: a monster never steps off a ledge, and a fiend's leap refused a target whose head is under its feet.
+- **How**: `vr_foeai_climb_down.cpp` (the place, the arc worked out and traced, the leap). Over railings too. Its claws no longer strike at the air
+  from a ledge over you (`CheckDemonMelee`). `vr_foeai_climb_down*`. FOE_TACTICS.md, "Fiends leap down at you".
+- **Test** 323's last part (`vr_foeai_climb_down_test.cpp`): e1m2's balcony and `vrfoecliffs`, three bays more. Scene `foe_leap_down`.

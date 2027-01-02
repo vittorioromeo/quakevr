@@ -14,6 +14,7 @@ Their numbers are tunables, Tunables > Combat > Foe Tactics.
 | Blades: the lunge, the weave, the strike in passing, the jump slash | `vr_foeai_melee.cpp` |
 | The ogre's charge | `vr_foeai_charge.cpp` |
 | Fiends up a wall to you | `vr_foeai_climb.cpp`, `decls/vr_foeai_climb.h` |
+| ... and down off a ledge at you | `vr_foeai_climb_down.cpp` |
 | The shambler through a wall | `vr_foeai_breach.cpp` |
 | The stance's turns, shared by server and client | `Quake/vr/vr_agstance.hpp` |
 | The stance's legs | `vr_aglegs.cpp` (`poseStance`), laid on the drawn rig by `legsOnRig` (`vr_rig2_game.cpp`) |
@@ -156,6 +157,27 @@ A wall that moves (a door, a lift) is never climbed. All of it is in fields, so 
 scratch3`). `vr_agrunt_debug 1` and `developer 1` say why no wall would do. Scenes: `foe_climb`, `foe_climb_e1m2`,
 `foe_climb_cliffs`.
 
+## Fiends leap down at you
+
+A fiend (id's and AD's; not Copper's, whose walk doesn't go through `VR_NAV_Step`) after you, 42 to `vr_foeai_climb_down_height` units over
+you, with no way on foot, one that drops off a ledge, or one longer than `vr_foeai_climb_down_detour`. `VR_FA_ClimbDownStep`, beside
+the climb's entry; `.vr_fc_state` 6 to 9, its rig `vr_fiendleap`.
+
+1. **Where from.** After `vr_foeai_climb_down_wait` seconds, half of it up to one and a half times: from where it stands; then along its
+   own floor, 16 ways, your side first, to where the floor ends or something low (a railing) stands. Each fiend goes round to its own
+   side, and never to another's place. No edge about: as far towards you as its way goes, and again from there.
+2. **The leap, worked out.** Gravity, where you will be, 110 to `vr_foeai_climb_down_speed` units a second, ending just short of you. Ten
+   boxes at most follow the arc; under its end a dry floor, no `trigger_hurt`, and a way on to you. One of its own beside you: to your
+   other side. You too near under the edge, or out of reach: a hop off the edge, and after you on foot.
+3. **The leap.** It runs there, crouches 0.28 s, and works it out again as it goes. Two never leave within 0.3 s. The flight is the
+   engine's; its rig sets the frames and leans its body along the arc, its feet first at the end. The blow is its own leap's, once. No
+   fall hurts it; it goes down into a crouch for 0.2 to 0.35 s, longer from higher up.
+4. **A rest.** `vr_foeai_climb_down_rest` seconds between a climb and a leap down, and the other way round.
+
+Its claws no longer strike at you from a ledge they can't reach you from (`CheckDemonMelee`). Cost: nothing for a fiend that isn't above
+you; else a look for a way every 0.8 s and the search's traces at its steps. Test: `vr_agrunt_test 323` ends with it (`scratch4 -N`: it
+alone, N rounds). Scene: `foe_leap_down`.
+
 ## Off a grenade or a rocket
 
 The grenade and the rocket do the looking. A rocket tells the armed humanoids near its way once, as it is fired
@@ -295,6 +317,7 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
 | Ogre's charge | `foe_charge`, `foe_charge_elite`, `foe_charge_through` | Foe Tactics - Charge | `vr_foeai_charge_*` |
 | Fiend up a wall | `foe_climb_e1m2`, `foe_climb`, `foe_climb_cliffs` | Foe Tactics - Climb | `vr_foeai_climb_*` |
+| Fiend down at you | `foe_leap_down` | Foe Tactics - Climb | `vr_foeai_climb_down*` |
 | Shambler through a wall | `foe_breach`, `foe_breach_e3m4`, `foe_breach_e1m3`, `foe_breach_unaware`, `_short`, `_long`, `_thick`, `_core` | Foe Tactics - Breach | `vr_foeai_breach_*` |
 
 Most scenes set their move's chance to 1, or its wait short, so that it comes at once: tune a chance or a wait in an ordinary fight.
