@@ -1,5 +1,5 @@
-# foe_cover_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md) in a real level: the hall of e1m1 with four of its own grunts, and more.
-title A group of armed grunts in e1m1's hall: some to cover, some at you
+# foe_cover_e1m1: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md) in a real level, e1m1's hall with its own grunts: for measuring. So near to you few of them take cover yet.
+title A group of armed grunts in e1m1's hall
 map e1m1
 start 1320 1060 -248 270
 god
@@ -7,4 +7,4 @@ give "Shotgun" main
 cvar skill 2
 cvar vr_foeai 1
 cvar vr_foeai_cover 1
-hint Fight them. Some run to different walls and pillars and lean out to fire; the others come at you. After a while they change places.
+hint Fight them. Most come at you; now and then one goes behind a wall and leans out to fire.
