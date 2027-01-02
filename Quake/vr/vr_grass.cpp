@@ -4,6 +4,7 @@
 #include "vr_body_queries.hpp"
 #include "vr_grass.hpp"
 #include "vr_textweaks.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_geomod.hpp"
 #include "vr_portals.hpp"
@@ -1034,7 +1035,11 @@ struct ChunkBlades
     za::Vector<GrassInstance> all;
     za::Vector<za::U8>        gone;         // per blade: left out of the buffer (empty: none)
     za::U32                   goneCount{0}; // how many
+    za::Vector<za::U32>       waiting; // blades a carve came near: their floors looked at again over the next frames
+    za::Vector<za::U8>        asked;   // per blade: in `waiting` (empty: none is)
+    bool                      changed{false}; // a blade's floor went or came back, the buffer not written again yet
 };
+constexpr double CARVE_MS = 0.25; // the most a frame gives the floors looked at again (carve::frameShare)
 ankerl::unordered_dense::map<ChunkKey, ChunkBlades, ChunkKeyHash> chunkBlades; // seat-shared: the geometry's
 cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: as chunkBlades
 cells::Taken      carveTaken;                                                  // seat-shared: carveRefresh's scratch
@@ -1043,11 +1048,12 @@ za::U64           carvedBack    = 0; // seat-shared: blades shown again (their f
 // carveRefresh's calls with every cell changed (a replica's boxes set at once: a rollback) that met kept chunks.
 int carveAllKept = 0; // seat-shared: as carvedDropped
 
-// carveRefresh's scratch: the bounds of the carved boxes and of the changed cells on the chunk being checked.
+// carveRefresh's scratch: the bounds of the carved boxes and of the changes on the chunk being checked.
 struct CarveScratch
 {
     za::Vector<glm::vec3> boxes; // lo, hi, lo, hi...
-    za::Vector<glm::vec3> cells;
+    za::Vector<glm::vec3> changes;
+    bool                  waiting{false}; // (kept: a chunk has floors to look at again or its buffer to write)
 };
 CarveScratch carveScratch; // seat-shared: scratch
 
@@ -1999,15 +2005,9 @@ template <typename T>
     return false;
 }
 
-// A chunk's blades checked against the carved world: `gone` set for each whose floor is no longer there (the solid 2
-// units under the root, into the floor: carvedecor::supportGone). Only a blade in a carved box can have lost it (a
-// carve changes nothing outside its box; the boxes' bounds grown by the check's reach), and with `taken` only the
-// blades in its cells are looked at (the others as they were). Whether any blade changed. `checked`: floors looked up.
-bool checkCarved(const ChunkKey& key, ChunkBlades& blades, const cells::Taken* taken, za::U32& checked)
+// The boxes on a chunk's square, grown by the check's reach, into carveScratch.boxes.
+void boxesOn(const glm::vec3& rlo, const glm::vec3& rhi)
 {
-    const ChunkRect r = rectOf(key);
-    const glm::vec3 rlo{r.x0 - 8.f, r.y0 - 8.f, -1e9f};
-    const glm::vec3 rhi{r.x1 + 8.f, r.y1 + 8.f, 1e9f};
     carveScratch.boxes.clear();
     for (int i = 0, n = geomod::boxCount(); i < n; ++i)
     {
@@ -2019,57 +2019,109 @@ bool checkCarved(const ChunkKey& key, ChunkBlades& blades, const cells::Taken* t
             carveScratch.boxes.pushBack(hi + 4.f);
         }
     }
-    const bool every = !taken || taken->all;
-    carveScratch.cells.clear();
-    if (!every)
+}
+
+// Blade `i` left out or shown again. Whether that is another answer than before.
+bool setGone(ChunkBlades& blades, const za::SizeT i, const bool gone)
+{
+    const bool was = !blades.gone.empty() && blades.gone[i] != 0;
+    if (gone == was)
     {
-        for (const za::U32 c : taken->cells)
-        {
-            glm::vec3 lo, hi;
-            cells::cellBounds(c, lo, hi);
-            if (lo.x <= rhi.x && hi.x >= rlo.x && lo.y <= rhi.y && hi.y >= rlo.y)
-            {
-                carveScratch.cells.pushBack(lo);
-                carveScratch.cells.pushBack(hi);
-            }
-        }
+        return false;
     }
-    bool changed = false;
-    for (za::SizeT i = 0; i < blades.all.size(); ++i)
+    if (blades.gone.empty())
     {
-        const GrassInstance& b = blades.all[i];
-        const glm::vec3      p{b.posHeight};
-        if (!every && !inBounds(carveScratch.cells, p))
-        {
-            continue;
-        }
-        bool gone = false;
-        if (inBounds(carveScratch.boxes, p))
-        {
-            ++checked;
-            gone = carvedecor::supportGone(p, -glm::vec3{b.normYaw});
-        }
-        const bool was = !blades.gone.empty() && blades.gone[i] != 0;
-        if (gone == was)
-        {
-            continue;
-        }
-        if (blades.gone.empty())
-        {
-            blades.gone.resize(blades.all.size(), 0);
-        }
-        blades.gone[i] = gone ? 1 : 0;
-        blades.goneCount += gone ? 1u : 0u;
-        blades.goneCount -= gone ? 0u : 1u;
-        carvedDropped += gone ? 1u : 0u;
-        carvedBack += gone ? 0u : 1u;
-        changed = true;
+        blades.gone.resize(blades.all.size(), 0);
     }
+    blades.gone[i] = gone ? 1 : 0;
+    blades.goneCount += gone ? 1u : 0u;
+    blades.goneCount -= gone ? 0u : 1u;
+    carvedDropped += gone ? 1u : 0u;
+    carvedBack += gone ? 0u : 1u;
     if (blades.goneCount == 0)
     {
         blades.gone.clear();
     }
-    return changed;
+    return true;
+}
+
+[[nodiscard]] bool floorGone(const GrassInstance& b)
+{
+    return carvedecor::supportGone(glm::vec3{b.posHeight}, -glm::vec3{b.normYaw});
+}
+
+// A new chunk's blades checked against the carved world: `gone` set for each whose floor is no longer there (the solid
+// 2 units under the root, into the floor: carvedecor::supportGone). Only a blade in a carved box can have lost it (a
+// carve changes nothing outside its box; the boxes' bounds grown by the check's reach).
+void checkCarved(const ChunkKey& key, ChunkBlades& blades)
+{
+    const ChunkRect r = rectOf(key);
+    boxesOn(glm::vec3{r.x0 - 8.f, r.y0 - 8.f, -1e9f}, glm::vec3{r.x1 + 8.f, r.y1 + 8.f, 1e9f});
+    for (za::SizeT i = 0; i < blades.all.size(); ++i)
+    {
+        if (inBounds(carveScratch.boxes, glm::vec3{blades.all[i].posHeight}))
+        {
+            (void)setGone(blades, i, floorGone(blades.all[i]));
+        }
+    }
+}
+
+// The blades of a kept chunk a change may have taken the floor of (or given it back), to be checked: those in the
+// changed bounds and in a carved box, or left out till now.
+void askAgain(const ChunkKey& key, ChunkBlades& blades, const cells::Taken& taken)
+{
+    const ChunkRect r = rectOf(key);
+    const glm::vec3 rlo{r.x0 - 8.f, r.y0 - 8.f, -1e9f};
+    const glm::vec3 rhi{r.x1 + 8.f, r.y1 + 8.f, 1e9f};
+    boxesOn(rlo, rhi);
+    carveScratch.changes.clear();
+    for (za::SizeT k = 0; k + 1 < taken.boxes.size(); k += 2)
+    {
+        const glm::vec3 &lo = taken.boxes[k], &hi = taken.boxes[k + 1];
+        if (lo.x <= rhi.x && hi.x >= rlo.x && lo.y <= rhi.y && hi.y >= rlo.y)
+        {
+            carveScratch.changes.pushBack(lo);
+            carveScratch.changes.pushBack(hi);
+        }
+    }
+    for (za::SizeT i = 0; i < blades.all.size(); ++i)
+    {
+        const glm::vec3 p{blades.all[i].posHeight};
+        if ((!taken.all && !inBounds(carveScratch.changes, p)) ||
+            (!inBounds(carveScratch.boxes, p) && (blades.gone.empty() || blades.gone[i] == 0)))
+        {
+            continue;
+        }
+        if (blades.asked.empty())
+        {
+            blades.asked.resize(blades.all.size(), 0);
+        }
+        if (!blades.asked[i])
+        {
+            blades.asked[i] = 1;
+            blades.waiting.pushBack(static_cast<za::U32>(i));
+        }
+    }
+}
+
+// The waiting blades' floors looked up until `until` (Sys_DoubleTime; a few at least). Whether all are done. `checked`:
+// counts them.
+bool checkWaiting(ChunkBlades& blades, const double until, za::U32& checked)
+{
+    for (za::U32 n = 1; !blades.waiting.empty(); ++n)
+    {
+        const za::U32 i = blades.waiting.back();
+        blades.waiting.popBack();
+        blades.asked[i] = 0;
+        blades.changed  = setGone(blades, i, floorGone(blades.all[i])) || blades.changed;
+        ++checked;
+        if (n % 16 == 0 && !blades.waiting.empty() && Sys_DoubleTime() >= until)
+        {
+            return false;
+        }
+    }
+    blades.asked.clear();
+    return true;
 }
 
 // ... its blades that are not left out, into `shown` (the buffer's).
@@ -2195,10 +2247,16 @@ void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const 
         kept.all.pushBack(b.inst);
     }
     kept.gone.clear();
-    kept.goneCount                           = 0;
-    const za::Vector<GrassInstance>* shown   = &kept.all;
-    za::U32                          checked = 0;
-    if (chunkCarved(key) && checkCarved(key, kept, nullptr, checked))
+    kept.goneCount = 0;
+    kept.waiting.clear();
+    kept.asked.clear();
+    kept.changed                           = false;
+    const za::Vector<GrassInstance>* shown = &kept.all;
+    if (chunkCarved(key))
+    {
+        checkCarved(key, kept);
+    }
+    if (kept.goneCount > 0)
     {
         // (geomodphys: the blades whose floor is gone left out of the buffer)
         packShown(kept, growScratch.packed);
@@ -2423,12 +2481,14 @@ void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
 }
 
 // geomodphys: the boxes or the brushes changed (carvedecor::changed): each kept chunk they reach has its blades'
-// floors checked again and, if a blade's went (or came back: a box removed), its buffer written again.
-// worldcells: only the chunks the changed cells reach (vr_worldcells.hpp; was every chunk under any box).
-// grassblast: use the blades every chunk keeps. Check only blades in the changed cells and in a box.
+// floors checked again and, if a blade's went (or came back: a box removed), its buffer written again, over as many frames
+// as that takes (CARVE_MS).
+// worldcells: only the chunks whose blades a change reaches (vr_worldcells.hpp; was every chunk under any box).
+// grassblast: use the blades every chunk keeps. Check only blades in the changed bounds and in a box.
 void carveRefresh()
 {
-    if (!cells::take(carveCells, carveTaken))
+    const bool changes = cells::take(carveCells, carveTaken);
+    if (!changes && !carveScratch.waiting)
     {
         return;
     }
@@ -2442,28 +2502,49 @@ void carveRefresh()
     za::Vector<GrassInstance>& shown = growScratch.packed;
     for (GrassChunk& c : state.chunks)
     {
-        const ChunkKey  key{c.cx, c.cy};
-        const ChunkRect r = rectOf(key);
-        if (!carveTaken.meets(glm::vec3{r.x0 - 8.f, r.y0 - 8.f, -1e9f}, glm::vec3{r.x1 + 8.f, r.y1 + 8.f, 1e9f}))
+        const ChunkKey key{c.cx, c.cy};
+        if (!changes || !carveTaken.meets(c.mins - 8.f, c.maxs + 8.f))
         {
-            continue; // (no change near it: its blades as they were)
+            continue; // (no change near its blades: they are as they were; also a hole on another floor than theirs)
         }
         const auto it = chunkBlades.find(key);
         if (it == chunkBlades.end() || it->second.all.empty() || (it->second.goneCount == 0 && !chunkCarved(key)))
         {
             continue; // (no blades, or no box on it and none of its blades left out)
         }
-        ChunkBlades& blades = it->second;
         ++st.met;
-        st.blades += static_cast<za::U32>(blades.all.size());
-        const double tCheck  = Sys_DoubleTime();
-        const bool   changed = checkCarved(key, blades, &carveTaken, st.checked);
-        const double tUpload = Sys_DoubleTime();
-        st.checkMs += (tUpload - tCheck) * 1000.0;
-        if (!changed)
+        st.blades += static_cast<za::U32>(it->second.all.size());
+        askAgain(key, it->second, carveTaken);
+    }
+    // The floors looked up and the buffers written, a share of each frame until all are (a load's at once: no blade
+    // seen standing over a hole it was saved without).
+    const double until   = st.all ? 1e300 : tStart + carve::frameShare(CARVE_MS) * 0.001;
+    bool         wrote   = false;
+    carveScratch.waiting = false;
+    for (GrassChunk& c : state.chunks)
+    {
+        const auto it = chunkBlades.find(ChunkKey{c.cx, c.cy});
+        if (it == chunkBlades.end() || (it->second.waiting.empty() && !it->second.changed))
         {
             continue;
         }
+        ChunkBlades& blades = it->second;
+        const double tCheck = Sys_DoubleTime();
+        const bool   asked  = !blades.waiting.empty();
+        const bool   done   = checkWaiting(blades, until, st.checked);
+        const double tWrite = Sys_DoubleTime();
+        st.checkMs += (tWrite - tCheck) * 1000.0;
+        if (!done || (blades.changed && (asked || wrote) && tWrite >= until))
+        {
+            carveScratch.waiting = true; // (the rest, or its buffer, in the next frame)
+            break;
+        }
+        if (!blades.changed)
+        {
+            continue;
+        }
+        blades.changed = false;
+        wrote          = true;
         ++st.uploads;
         packShown(blades, shown);
         state.liveBlades += static_cast<za::U32>(shown.size());
@@ -2471,7 +2552,7 @@ void carveRefresh()
         c.count = static_cast<za::U32>(shown.size());
         countRanks(c, shown);
         uploadBlades(c, shown);
-        st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
+        st.uploadMs += (Sys_DoubleTime() - tWrite) * 1000.0;
     }
     st.totalMs = (Sys_DoubleTime() - tStart) * 1000.0;
     carveAllKept += st.all && st.met > 0 ? 1 : 0;
@@ -3005,11 +3086,11 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
 
     // The bend map (grassv2): every bender splatted as shapes, what they leave springing back by its own age (no slots:
     // every one near grass in the map's window counts, out to its edge).
-    // Throttle updates above ~77 Hz when no impulses are active and the camera hasn't shifted a tile (the GPU shader
-    // smoothly decays existing bends with `now`).
-    const bool runBends = interact &&
-                          (state.lastBendNow < 0.0 || now < state.lastBendNow || (now - state.lastBendNow) >= 0.013 ||
-                           state.impulseCount > 0 || glm::distance(camPos, state.lastBendCam) >= 32.f || !first);
+    // Throttle updates above ~77 Hz when no blast has just begun and the camera hasn't shifted a tile (the GPU shader
+    // smoothly decays existing bends with `now`; a blast's ring goes out in the same steps as at a headset's 72 Hz).
+    const bool runBends = interact && (state.lastBendNow < 0.0 || now < state.lastBendNow ||
+                                       (now - state.lastBendNow) >= 0.013 || state.impulseCount > state.lastActiveImpulses ||
+                                       glm::distance(camPos, state.lastBendCam) >= 32.f || !first);
     SplatCount n;
     if (runBends)
     {

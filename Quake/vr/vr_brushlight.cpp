@@ -31,6 +31,7 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/ChunkedVector.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_engine_render.hpp"
 
@@ -3073,7 +3074,7 @@ namespace
 bool trySyncNow()
 {
     // (every slice asked first, then all of them given the one bound)
-    const za::I64 by = jobs::deadlineIn(za::max(static_cast<double>(vr_brush_sync_ms.value), 0.0));
+    const za::I64 by = jobs::deadlineIn(carve::frameShare(za::max(static_cast<double>(vr_brush_sync_ms.value), 0.0)));
     if (!bakes.running.empty())
     {
         bakes.stop.storeRelaxed(1);

@@ -27,8 +27,11 @@
 
 #include "tunables/vr_tunables_rain.hpp"
 #include "vr_ambient.hpp"
+#include "vr_brushes.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -55,6 +58,7 @@ constexpr double LIGHT_FRAME = 0.001;       // seconds a frame for the light's p
 constexpr float  GAP         = 1.f;         // units: a stretch of rain shorter than this is none
 constexpr int    TILES[]     = {64, 16, 4}; // the bake's tiles, cells a side, each cut from the one before
 constexpr float  TILE_SPARE  = 0.1f; // units a tile's box is looked at larger: no column's rounding falls outside it
+constexpr float  FALL_SPARE  = 3.f;  // units over and under a cell's rain a change may still be of account to it
 constexpr int    BRUSH_SHARE = 8;    // the brush entities looked at in this many frames
 constexpr int    NONE_TOP    = -32768;
 constexpr int    NONE_BOTTOM = 32766;
@@ -417,7 +421,13 @@ template <class Tree>
 }
 
 template <class Tree>
-void walkColumn(za::Vector<Leaf>& leaves, const Tree& tree, const typename Tree::Ref root, const int x, const int y)
+void walkColumn(za::Vector<Leaf>&        leaves,
+                const Tree&              tree,
+                const typename Tree::Ref root,
+                const int                x,
+                const int                y,
+                const float              zFrom,
+                const float              zTo)
 {
     leaves.clear();
     walk(leaves,
@@ -426,9 +436,16 @@ void walkColumn(za::Vector<Leaf>& leaves, const Tree& tree, const typename Tree:
          root,
          columnAt(x, y, state.zTop),
          glm::vec3{state.slope, -1.f},
-         0.f,
-         state.zTop - state.zBottom,
+         state.zTop - zFrom,
+         state.zTop - zTo,
          nullptr);
+}
+
+// ... from top to bottom.
+template <class Tree>
+void walkColumn(za::Vector<Leaf>& leaves, const Tree& tree, const typename Tree::Ref root, const int x, const int y)
+{
+    walkColumn(leaves, tree, root, x, y, state.zTop, state.zBottom);
 }
 
 [[nodiscard]] za::SizeT indexOf(const int x, const int y)
@@ -651,7 +668,6 @@ void findBoughs()
 // A cell's stretches again, from their tops: the world as it is now (the carve, the brush entities).
 [[nodiscard]] Cell retraced(const int x, const int y, Cell c)
 {
-    walkColumn(state.leaves, WorldTree{}, state.model->nodes, x, y);
     for (int k = 0; k < 2; ++k)
     {
         const za::I16 top = k == 0 ? c.top0 : c.top1;
@@ -665,7 +681,8 @@ void findBoughs()
         const trace_t   tr   = worldtrace::world(a, b, true, true);
         float           stop = tr.startsolid ? z : a.z + (b.z - a.z) * tr.fraction;
         bool            wet  = false;
-        // The first liquid under it (no trace stops at one).
+        // The first liquid over where it stopped (no trace stops at one).
+        walkColumn(state.leaves, WorldTree{}, state.model->nodes, x, y, z, stop);
         for (const Leaf& l : state.leaves)
         {
             const float lz = state.zTop - l.t0;
@@ -693,7 +710,16 @@ void mark(const za::U32 i)
     }
 }
 
-// Every cell whose column meets the box lo..hi.
+// Whether a change between the heights lo and hi can change the cell: its rain falls, starts or ends there. Under what
+// stops the rain (a hole in a room's walls, its roof whole) no change can.
+[[nodiscard]] bool fallsIn(const Cell& c, const float lo, const float hi)
+{
+    const auto in = [&](const za::I16 top, const za::I16 bottom)
+    { return top != NONE_TOP && hi + FALL_SPARE >= heightOf(bottom) && lo - FALL_SPARE <= heightOf(top); };
+    return in(c.top0, c.bottom0) || in(c.top1, c.bottom1);
+}
+
+// Every cell whose column meets the box lo..hi with its rain.
 void markBox(const glm::vec3& lo, const glm::vec3& hi)
 {
     const glm::vec2 a0 = state.slope * za::max(lo.z, state.zBottom), a1 = state.slope * za::min(hi.z, state.zTop);
@@ -706,7 +732,11 @@ void markBox(const glm::vec3& lo, const glm::vec3& hi)
     {
         for (int x = x0; x <= x1; ++x)
         {
-            mark(static_cast<za::U32>(y * state.stats.nx + x));
+            const auto i = static_cast<za::U32>(y * state.stats.nx + x);
+            if (fallsIn(state.cells[i], lo.z, hi.z))
+            {
+                mark(i);
+            }
         }
     }
 }
@@ -768,7 +798,8 @@ void watchBrushes(const bool all)
     {
         state.brushes.resize(static_cast<za::SizeT>(n));
     }
-    const int share = all ? n : za::min(n, n / BRUSH_SHARE + 1);
+    const int  share  = all ? n : za::min(n, n / BRUSH_SHARE + 1);
+    const bool pieces = geomodnet::worldTraceMeetsPieces();
     for (int k = 0; k < share; ++k)
     {
         state.brushAt = state.brushAt + 1 < n ? state.brushAt + 1 : 1;
@@ -776,9 +807,11 @@ void watchBrushes(const bool all)
         {
             return;
         }
-        const entity_t* e  = state.brushAt < cl.num_entities ? &cl_entities[state.brushAt] : nullptr;
-        Brush&          b  = state.brushes[static_cast<za::SizeT>(state.brushAt)];
-        const bool      is = e && e->model && e->model->type == mod_brush && e->model != cl.worldmodel;
+        const entity_t* e = state.brushAt < cl.num_entities ? &cl_entities[state.brushAt] : nullptr;
+        Brush&          b = state.brushes[static_cast<za::SizeT>(state.brushAt)];
+        // (a group's entity is the carved world's pieces: the carve's own changes tell of them, watchCarves)
+        const bool is = e && e->model && e->model->type == mod_brush && e->model != cl.worldmodel &&
+                        !(pieces && brushes::isGroup(e->model));
         if (!is)
         {
             if (b.model && wouldBeSeen(b))
@@ -812,11 +845,9 @@ void watchCarves()
     }
     if (!carveTaken.all)
     {
-        for (const za::U32 c : carveTaken.cells)
+        for (za::SizeT k = 0; k + 1 < carveTaken.boxes.size(); k += 2)
         {
-            glm::vec3 lo, hi;
-            cells::cellBounds(c, lo, hi);
-            markBox(lo, hi);
+            markBox(carveTaken.boxes[k], carveTaken.boxes[k + 1]);
         }
         return;
     }
@@ -1267,7 +1298,7 @@ void frame()
     const double t2 = Sys_DoubleTime();
     if (!state.waiting.empty())
     {
-        retrace(static_cast<double>(za::clamp(vr_rain_budget.value, 0.02f, 10.f)) * 0.001);
+        retrace(carve::frameShare(static_cast<double>(za::clamp(vr_rain_budget.value, 0.02f, 10.f))) * 0.001);
     }
     const double t3 = Sys_DoubleTime();
     const int    n  = state.lx * state.ly * 2;

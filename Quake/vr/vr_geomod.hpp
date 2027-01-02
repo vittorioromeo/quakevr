@@ -330,6 +330,8 @@ struct VisStats
     double ms = 0.0;
 };
 [[nodiscard]] VisStats visStats();
+// How many of the map's leaves' PVS, read straight from the compressed rows, differ from Mod_LeafPVS's (the self-test's).
+[[nodiscard]] int leafPvsWrong();
 // One non-solid BSP leaf of the opening containing p (1-based, 0 if none). Main thread.
 [[nodiscard]] int openingLeafAt(const glm::vec3& p);
 
