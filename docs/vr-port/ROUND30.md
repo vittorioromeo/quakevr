@@ -1006,3 +1006,11 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - It was the lower strap that came through, not the upper one. A long gun's own barrel still passes through a hanging arm, as before.
 - **Test**: `Misc/quakevr/holsterstrap_test.py` (one undrawn game: weapons 1 to 31, both arm poses, the four builds; `vr_holster_dump`).
   Scene `holster_straps`.
+
+## Broken walls: their edges cost less (agent/bfdecals, 2027-01-02)
+
+- **The player**: fewer slow frames when a wall breaks. The edges look as before. Those of a very large hole, or of many at once, can come a few
+  frames after it.
+- **How**: the outlines wait in a queue with a fixed share of work a frame; each does less (`RimWays`, `SolidNear`); the bake does four texels at
+  once; marks no longer look for their faces again when only the vertex buffer changed.
+- **Files**: `vr_decals.cpp`, `vr_simd.hpp`, `vr_ring.hpp`, `vr_aftermath.cpp`. Numbers in DEFORMATION.md, "What a hole's rim costs".
