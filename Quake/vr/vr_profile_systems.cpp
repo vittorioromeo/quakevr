@@ -42,6 +42,7 @@
 
 #include <stdarg.h>
 #include <stdio.h>
+#include <string.h>
 #include <time.h>
 
 
@@ -956,7 +957,8 @@ bool          frameLogOn()
 
 void frameLogLine(const char* text)
 {
-    Con_Printf("%s", text);
+    // (the console's own line is cut short: a print is at most 1024 characters. The file has it whole.)
+    Con_Printf("%.700s%s", text, strlen(text) > 700 ? "...\n" : "");
     if (!reportData.frameLogFile)
     {
         const za::String path   = files::profileFile("framelog_", ::time(nullptr));
@@ -1076,7 +1078,8 @@ void frameEnd(za::I64           now,
               const Counts&     counts,
               double            longMs,
               const char*       map,
-              const za::String& scopes)
+              const za::String& scopes,
+              za::I64           threadNs)
 {
     reportData.mapNow = map;
     // The frame's own time (the root scope's), and the idle time after it.
@@ -1120,7 +1123,16 @@ void frameEnd(za::I64           now,
     const bool   isHitch = vr_profile_hitch.value > 0.f && host > vr_profile_hitch.value * budget;
     if (frameLogOn())
     {
-        frameLogLine(va("framelog: %d cpu %.2f ms: %s\n", host_framecount, host, scopes.empty() ? "-" : scopes.cStr()));
+        za::String line;
+        strings::appendf(line, "framelog: %d cpu %.2f ms", host_framecount, host);
+        if (threadNs >= 0)
+        {
+            strings::appendf(line, ", its own %.2f", static_cast<double>(threadNs) / 1e6);
+        }
+        line += ": ";
+        line += scopes.empty() ? za::String{"-"} : scopes;
+        line += "\n";
+        frameLogLine(line.cStr());
     }
     if (isHitch)
     {

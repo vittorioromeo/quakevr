@@ -16,6 +16,7 @@
 #include "cvar_type.h"
 #include "vr_strings.hpp"
 #include "vr_profile_view.hpp"
+#include "vr_platform.h"
 #include "vr_process.hpp"
 #include "vr_api_runtime.h"
 #include "vr_tracy.h"
@@ -68,6 +69,7 @@ struct ProfilerHost
 {
     qvr::profile::Sample      sample{};
     const qvr::profile::View* graphics{};
+    double                    cyclesPerNs{0.0}; // vr_profile_thread: the processor time counter's rate
 };
 qvr::mem::Process<ProfilerHost> profiler;
 } // namespace
@@ -260,6 +262,9 @@ struct Capture
     za::I64    frameStart        = 0;
     za::I64    frameEnd          = 0; // VR_ProfileFrameEnd, when called (else the next frame's start)
     bool       frameEnded        = false;
+    bool       threadClock       = false; // vr_profile_thread: this frame's (latched at its start)
+    za::I64    threadStart       = 0;     // ... the main thread's time then, and at VR_ProfileFrameEnd
+    za::I64    threadEnd         = 0;
     double     periodSum         = 0.0; // ms from a frame's start to the next's, idle time included
     double     periodMax         = 0.0;
     za::I64    intervalStart     = 0;
@@ -704,6 +709,37 @@ void resetInterval(za::I64 now)
     capture.periodSum = capture.periodMax = 0.0;
 }
 
+// The calling thread's own processor time (ns), other programs' share and its waits left out (vr_profile_thread).
+[[nodiscard]] za::I64 threadNow()
+{
+    return profiler.cyclesPerNs > 0.0
+               ? static_cast<za::I64>(static_cast<double>(plat::threadCycles()) / profiler.cyclesPerNs)
+               : za::Clock::nowNanoseconds();
+}
+
+// Its counter's rate isn't told: the fastest of a few spins is (the others were interrupted).
+void threadRate()
+{
+    for (int i = 0; i < 8; ++i)
+    {
+        const za::U64 c0 = plat::threadCycles();
+        const za::I64 t0 = za::Clock::nowNanoseconds();
+        za::I64       t1 = t0;
+        while (t1 - t0 < 400'000)
+        {
+            t1 = za::Clock::nowNanoseconds();
+        }
+        profiler.cyclesPerNs = za::max(profiler.cyclesPerNs,
+                                       static_cast<double>(plat::threadCycles() - c0) / static_cast<double>(t1 - t0));
+    }
+}
+
+// The scopes' clock.
+[[nodiscard]] za::I64 scopeNow()
+{
+    return capture.threadClock ? threadNow() : za::Clock::nowNanoseconds();
+}
+
 // This frame's costliest scopes by their own time (less their child scopes'), with their paths: the hitch log's detail.
 [[nodiscard]] za::String frameTopScopes()
 {
@@ -724,7 +760,8 @@ void resetInterval(za::I64 now)
     }
     za::quickSort(self.begin(), self.end(), [](const Self& a, const Self& b) { return a.ns > b.ns; });
     za::String out;
-    for (za::SizeT k = 0; k < self.size() && k < 3; k++)
+    const bool all = systems::frameLogOn(); // (vr_frame_log: every scope over 0.015 ms)
+    for (za::SizeT k = 0; k < self.size() && k < (all ? 48u : 3u) && (k < 3 || self[k].ns > 15'000); k++)
     {
         za::String p = capture.nodes[self[k].node].name;
         for (int n = capture.nodes[self[k].node].parent; n > 0; n = capture.nodes[n].parent)
@@ -732,7 +769,7 @@ void resetInterval(za::I64 now)
             p = za::String{capture.nodes[n].name} + "/" + p;
         }
         char buf[32];
-        q_snprintf(buf, sizeof(buf), " %.1f", static_cast<double>(self[k].ns) / 1e6);
+        q_snprintf(buf, sizeof(buf), systems::frameLogOn() ? " %.2f" : " %.1f", static_cast<double>(self[k].ns) / 1e6);
         out += (k ? ", " : "") + p + buf;
     }
     return out;
@@ -1252,7 +1289,7 @@ void endScope()
     {
         return;
     }
-    const za::I64 ns = za::Clock::nowNanoseconds() - o.start;
+    const za::I64 ns = scopeNow() - o.start;
     if (o.tag >= 0)
     {
         profiler.graphics->scopeEnd(o.tag, ns);
@@ -1299,7 +1336,7 @@ void begin(const char* name, bool gpu)
     }
     if (o.tag >= 0 || o.phase >= 0 || o.node >= 0)
     {
-        o.start = za::Clock::nowNanoseconds();
+        o.start = scopeNow();
     }
     if (gpu && profiler.graphics)
     {
@@ -1432,7 +1469,7 @@ extern "C" void VR_ProfilePassBegin(qvk_cmd* c, const char* name, int stream, in
     const PassRec r = passRec(name, stream, eyes, {});
     capture.gpuFrames[gpuFrameNow()].passes.pushBack(r);
     capture.openPasses.pushBack(
-        {c, r.node, capture.stack.size(), r.node >= 0 ? za::Clock::nowNanoseconds() : 0, vr_profcounts.drawcalls, r.eyes});
+        {c, r.node, capture.stack.size(), r.node >= 0 ? scopeNow() : 0, vr_profcounts.drawcalls, r.eyes});
 }
 
 extern "C" void VR_ProfileWorkBegin(qvk_cmd* c, const char* name)
@@ -1479,7 +1516,7 @@ extern "C" void VR_ProfilePassEnd(qvk_cmd* c)
         }
         if (p.node >= 0 && vr_profile_on)
         {
-            foldTime(p.node, za::Clock::nowNanoseconds() - p.start, vr_profcounts.drawcalls - p.draws0);
+            foldTime(p.node, scopeNow() - p.start, vr_profcounts.drawcalls - p.draws0);
         }
         capture.openPasses.erase(capture.openPasses.begin() + static_cast<za::PtrDiffT>(k));
         return;
@@ -1536,14 +1573,16 @@ extern "C" void VR_ProfileFrame()
     {
         Node&         root   = capture.nodes[0];
         const za::I64 hostNs = (capture.frameEnded ? capture.frameEnd : now) - capture.frameStart;
-        root.frameNs         = hostNs;
-        root.frameCalls      = 1;
-        root.cpuTouched      = true;
+        root.frameNs = capture.threadClock ? (capture.frameEnded ? capture.threadEnd : threadNow()) - capture.threadStart
+                                           : hostNs;
+        root.frameCalls = 1;
+        root.cpuTouched = true;
         capture.cpuTouched.pushBack(0);
-        const double period  = static_cast<double>(now - capture.frameStart) / 1e6;
-        const bool   hitch   = period > hitchMs();
-        const double budget  = budgetMs();
-        const double hitchAt = systems::hitchMs(budget);
+        const double  period  = static_cast<double>(now - capture.frameStart) / 1e6;
+        const bool    hitch   = period > hitchMs();
+        const double  budget  = budgetMs();
+        const double  hitchAt = systems::hitchMs(budget);
+        const za::I64 ownNs   = root.frameNs; // (foldCpu clears it)
         const za::String hitchScopes = (hitchAt > 0.0 && static_cast<double>(hostNs) / 1e6 > hitchAt) || systems::frameLogOn()
                                            ? frameTopScopes()
                                            : "";
@@ -1563,7 +1602,14 @@ extern "C" void VR_ProfileFrame()
         frameCounts.drawCalls  = counts.drawcalls;
         frameCounts.aliasDrawn = counts.aliasdrawn;
         frameCounts.budget     = budget;
-        systems::frameEnd(now, now - capture.frameStart, hostNs, frameCounts, hitchMs(), capture.mapName.cStr(), hitchScopes);
+        systems::frameEnd(now,
+                          now - capture.frameStart,
+                          hostNs,
+                          frameCounts,
+                          hitchMs(),
+                          capture.mapName.cStr(),
+                          hitchScopes,
+                          capture.threadClock ? ownNs : -1);
     }
 
     // Collecting: for the call tree's CSV (vr_profile), the panel or the systems' CSV. The call tree's capture starts
@@ -1613,8 +1659,14 @@ extern "C" void VR_ProfileFrame()
         systems::profilerTime(
             za::Clock::nowNanoseconds() - now); // this frame's share of the profiler's own work (its files, its panel)
     }
-    capture.frameStart = now;
-    capture.frameEnded = false;
+    capture.frameStart  = now;
+    capture.frameEnded  = false;
+    capture.threadClock = vr_profile_on && vr_profile_thread.value != 0.f;
+    if (capture.threadClock && profiler.cyclesPerNs == 0.0)
+    {
+        threadRate();
+    }
+    capture.threadStart = capture.threadClock ? threadNow() : 0;
 }
 
 extern "C" void VR_ProfileFrameEnd()
@@ -1623,6 +1675,7 @@ extern "C" void VR_ProfileFrameEnd()
     {
         profile::capture.frameEnd   = za::Clock::nowNanoseconds();
         profile::capture.frameEnded = true;
+        profile::capture.threadEnd  = profile::capture.threadClock ? profile::threadNow() : 0;
     }
 }
 

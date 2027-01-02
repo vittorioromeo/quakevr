@@ -58,7 +58,8 @@ void frameEnd(za::I64           now,
               const Counts&     counts,
               double            longMs,
               const char*       map,
-              const za::String& scopes);
+              const za::String& scopes,
+              za::I64           threadNs); // the main thread's own time (vr_profile_thread; -1: not taken)
 
 // The hitch log's threshold: a frame whose _Host_Frame takes longer is a hitch (ms; 0: vr_profile_hitch off).
 [[nodiscard]] double hitchMs(double budget);

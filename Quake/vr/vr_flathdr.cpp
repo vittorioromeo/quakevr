@@ -137,21 +137,33 @@ struct State
 State st; // seat-shared: the one window's
 
 #ifdef QVR_FLATHDR_DXGI
-// The window's screen's HDR state from DXGI (IDXGIOutput6::GetDesc1): asked again when the window moved to another
-// screen or the factory went stale (a display change: Windows HDR switched, a screen plugged).
-void queryDisplay()
+// The screen the window is on (null: no window).
+[[nodiscard]] HMONITOR windowScreen()
 {
     SDL_SysWMinfo info{};
     SDL_VERSION(&info.version);
     auto* const w    = static_cast<SDL_Window*>(VID_GetWindow());
     HWND        hwnd = w && SDL_GetWindowWMInfo(w, &info) == SDL_TRUE ? info.info.win.window : nullptr;
-    if (!hwnd)
+    return hwnd ? MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST) : nullptr;
+}
+
+// What was asked last still holds: the window on the same screen, and no display change since (Windows HDR switched, a
+// screen plugged: the factory goes stale). Takes microseconds.
+[[nodiscard]] bool displayCurrent()
+{
+    return st.factory && st.display.known && st.display.monitor == windowScreen() && st.factory->IsCurrent();
+}
+
+// The window's screen's HDR state from DXGI (IDXGIOutput6::GetDesc1).
+void queryDisplay()
+{
+    const HMONITOR monitor = windowScreen();
+    if (!monitor)
     {
         st.display = Display{};
         return;
     }
-    HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
-    if (st.factory && st.factory->IsCurrent() && st.display.known && st.display.monitor == monitor)
+    if (displayCurrent())
     {
         return;
     }
@@ -209,6 +221,10 @@ void queryDisplay()
     st.display = found;
 }
 #else
+[[nodiscard]] bool displayCurrent()
+{
+    return false;
+}
 void queryDisplay()
 {
     // On systems without DXGI, use the compositor's advertised color spaces.
@@ -923,8 +939,13 @@ extern "C" void VR_FlatHdrFrame(void)
     if (vr_flat_hdr.value > 0.f && now >= st.nextQuery)
     {
         st.nextQuery = now + 1.0;
-        st.available = qvk_window_available();
-        flathdr::queryDisplay();
+        // The driver takes about a millisecond to say what the window's surface offers: asked after a display change,
+        // or while Windows says HDR and it doesn't yet.
+        if (!flathdr::displayCurrent() || (st.display.hdr && st.available == QVK_SDR))
+        {
+            st.available = qvk_window_available();
+            flathdr::queryDisplay();
+        }
     }
     st.fresh = st.written = false;
     if (st.target.image.id && (st.target.width != vid.width || st.target.height != vid.height))
