@@ -532,7 +532,9 @@ void VR_FA_RocketFlies (Ent t)
 			continue;
 		}
 		const float there = along / speed;
-		Notice (t, g, there - before, there - 0.12f);
+		// (an elite is quicker off the spot: it may leave as much later)
+		const float last = qc::VR_FA_Elite (g) ? 0.12f / qbi::max_ (1.0f, qvr::vr_foeai_evade_elite_speed.value) : 0.12f;
+		Notice (t, g, there - before, there - last);
 	}
 }
 

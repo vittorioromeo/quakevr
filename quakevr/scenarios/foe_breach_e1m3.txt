@@ -12,5 +12,6 @@ cvar vr_nav 1
 cvar vr_foeai_hunt 1
 cvar nomonsters 1
 cmd vr_flashlight 1
+cmd vr_flashlight_toggle
 spawn "Shambler" 318 -16 10 315
 hint You stand in a tunnel a shambler is too tall for. It comes up to the wall before you, smashes a hole at the height of its arms in three to five blows, and then claws or throws its lightning at you through it.
