@@ -402,6 +402,11 @@ on the pool. The commit still checks for intervening edits. After the cut, publi
 in the same frame if every affected slot is current. Pending uploads still use the regular path. Once
 rubble has been thrown, start the next queued promotion in that tick. Saves still flush in order.
 
+The step before the cut publishes its group draw commands too (2027-01-02, `finishPromotion`): the world's faces in a new
+box are discarded from that frame on, and the pieces that replace them were drawn by their group's old commands, or by none in
+a new group, so a square of the wall was see-through for a frame at every blast. To find such frames: film with the camera
+still, every drawn frame saved, and look for parts of the picture that change and are back within four frames.
+
 Compared with the destruction code at `65931841ff`, Windows Release without LTO, drawn mock, 256-pixel
 eyes, fixed frames, six runs per build in three ABBA blocks. Use the rocket lighting procedure above with
 `perf rocket` on a fresh e1m1 first, then `ten` and `triple`. Each shot starts at the blast's enqueue time.

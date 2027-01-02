@@ -2085,6 +2085,9 @@ void finishPromotion(Staged& g, PromoteStats& st, double t0, bool& ok)
     }
     syncHull();
     noteOwners(); // (geomodents: the entities whose pieces these are)
+    // The world's faces in the box are gone from this frame on: the pieces' draw commands in it too, or you see through
+    // the wall for a frame (their slots are written: advance waited for them).
+    brushes::publishReadyGroups();
     if (!g.preview || !g.preview->published)
     {
         geomodnet::Recorder rec; // (the remote clients make it again: vr_geomod_net.cpp)
