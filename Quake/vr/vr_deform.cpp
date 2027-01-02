@@ -22,6 +22,7 @@
 #include "world.h"
 #include "strl_fn.h"
 #include "sys.h"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_brushes.hpp"
@@ -507,7 +508,72 @@ bool fitFaces(brushes::Brush b, const char* tex, za::Vector<brushes::Brush>& out
     return false;
 }
 
-// Walk the facets in sequence, then keep the attached corners, splinters or
+// Which of the facets in `left` to cut `region` by next: the one that the region reaches furthest past. The rest then
+// lies within many of the others, which need not cut at all (a shambler's opening breaks a wall into a fifth of the
+// pieces that the facets in sequence did). Those that it lies within leave `left`. (By the largest share of its depth,
+// a few more pieces, and the lip beside a crater cut across: no hold for a hand.)
+enum class NextCut
+{
+    Facet,
+    Done,   // within all of them: what is left is cut out
+    Outside // past one of them: nothing of the region is
+};
+[[nodiscard]] NextCut nextCut(const brushes::Brush&         region,
+                              const za::Vector<FacetPlane>& facets,
+                              za::Vector<za::SizeT>&        left,
+                              za::SizeT&                    next)
+{
+    za::SmallVector<glm::dvec3, 64> corners;
+    brushes::forEachPolygon(region,
+                            [&](int, const glm::dvec3* pts, int cnt)
+    {
+        for (int i = 0; i < cnt; ++i)
+        {
+            corners.pushBack(pts[i]);
+        }
+    });
+    if (corners.empty())
+    {
+        return NextCut::Outside;
+    }
+    double    deepest = 0.0;
+    za::SizeT kept = 0, at = 0;
+    for (const za::SizeT index : left)
+    {
+        const auto& f  = facets[index];
+        double      lo = 1e30, hi = -1e30;
+        for (const glm::dvec3& p : corners)
+        {
+            const double s = glm::dot(p, f.n) - f.d;
+            lo             = za::min(lo, s);
+            hi             = za::max(hi, s);
+        }
+        if (hi <= cutSnap && (lo < -cutSnap || -lo >= hi)) // (as clipKeepInside takes a graze)
+        {
+            continue;
+        }
+        if (lo >= -cutSnap)
+        {
+            return NextCut::Outside;
+        }
+        if (hi > deepest)
+        {
+            deepest = hi;
+            at      = kept;
+        }
+        left[kept++] = index;
+    }
+    left.resize(kept);
+    if (left.empty())
+    {
+        return NextCut::Done;
+    }
+    next = left[at];
+    left.erase(left.begin() + static_cast<za::PtrDiffT>(at));
+    return NextCut::Facet;
+}
+
+// Cut by the facets, the deepest first, then keep the attached corners, splinters or
 // glass shards. If the solid cannot be represented, leave that chunk intact.
 za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
                                           const za::Vector<FacetPlane>& facets,
@@ -544,19 +610,31 @@ za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
     };
     const auto keep = [&](brushes::Brush piece)
     { return !hasVolumeWithin(piece, lo, hi) || fitFaces(ZA_MOVE(piece), tex, pieces); };
+    za::Vector<za::SizeT> left(count);
     for (za::SizeT i = 0; i < count; ++i)
     {
+        left[i] = i;
+    }
+    for (za::SizeT i = 0;;)
+    {
+        const NextCut step = nextCut(region, facets, left, i);
+        if (step == NextCut::Done)
+        {
+            break;
+        }
+        // Past one of the planes: nothing is cut. The fragments add back up to the chunk: keep it whole, with its
+        // continuous faces (each later hit near a hole split the pieces round it again: 537 taken for 758 in a wall
+        // hit often).
+        if (step == NextCut::Outside)
+        {
+            return {chunk};
+        }
         brushes::Brush outside;
         region = clip(region, i, 1.0, &outside);
         if (!keep(ZA_MOVE(outside)))
             return {chunk};
-        // A flat-ended tool can split a whole wall on both caps before a side
-        // rejects it. If the intersection is empty, the fragments add back up
-        // to the original brush. Keep its continuous faces and alignment.
-        if (region.faces.empty() && (profile == ShapeKind::Taper || stride != 0))
-            return {chunk};
         if (!hasVolume(region))
-            return pieces;
+            return {chunk};
     }
     // Within the remaining core, retain the intersection of each gate's outside
     // with the outside of its adjoining plane(s). This takes one promotion.
