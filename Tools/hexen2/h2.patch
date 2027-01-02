@@ -1,0 +1,21 @@
+--- a/engine/qclib/qccmain.c
++++ b/engine/qclib/qccmain.c
+@@ -1885,7 +1885,7 @@
+ 				outputsttype = PST_FTE32;
+ 			}
+ 		}
+-		else if (flag_fte32 && qcc_targetformat != QCF_HEXEN2)
++		else if (flag_fte32)	//QVR: Hexen II too (-Th2 -Ffte32: its opcodes in the 32-bit container, which -cppout reads)
+ 		{
+ 			//-Ffte32: the same code in the 32-bit FTE container (as the numpr_globals overflow above), every build.
+ 			outputsttype = PST_FTE32;
+--- a/engine/qclib/qcc_pr_comp.c
++++ b/engine/qclib/qcc_pr_comp.c
+@@ -5472,6 +5472,7 @@
+ 			if (QCC_OPCodeValid(&pr_opcodes[OP_BITCLRSTORE_F]))
+ 			{	//its all okay, just use it
+ 				op = &pr_opcodes[OP_BITCLRSTORE_F];
++				var_c = var_b;	//the result is the variable it cleared (the opcode writes b, never c): not the mask, which the assignment would store back over it
+ 				break;
+ 			}
+ 			//fallthrough
