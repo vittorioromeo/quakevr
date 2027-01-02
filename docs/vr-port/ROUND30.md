@@ -929,6 +929,17 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - **Dust and chips of the wall's own colour** at every claw, more at the leap and the edge (`drillfx::claw`, particle preset 33).
 - `vr_foeai_climb.cpp`, numbers Tunables > Combat > Foe Tactics - Climb (five new). Test 323 on e1m2 and the new map `vrfoecliffs`
   (`make_vrfoecliffs_map.py`), scene `foe_climb_cliffs`.
+## Foe tactics: cover first, spread out, closer to the corner (agent/foecover2, 2027-01-02)
+
+- **Stuck on one knee**: an armed enemy hurt in its cover went to id's own run and was held there. `ai_run` gives it back at once.
+- **Cover first**: it looks the moment it finds you and goes before its first shot; cover behind it, it backs off to it firing.
+- **A group** is dealt parts (to cover, at you) and spreads: a spot near a friend's counts as further off.
+- **The lean** is a third steeper (16 and 26 degrees, were 12 and 20), no further out than the gun needs, from as far in as it clears.
+- **Elites** look for cover while they fire and run there between two bursts; their rate of fire is as it was.
+- **Stairs**: it kneels only where both its feet have a floor.
+- Still open: on the real levels measured, as many are in cover as before (about 22% of a group of four or more with you in sight).
+- `vr_foeai_cover.cpp`, `vr_foeai.cpp`, `ai.cpp`, `vr_agstance.hpp`; test 321 has 22 more cases; `vr_agrunt_debug 3` says once a
+  second what each is at and how much of it you see. Scenes `foe_cover_back`, `foe_cover_e1m1`, `foe_cover_stairs`.
 ## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
 
 - **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so

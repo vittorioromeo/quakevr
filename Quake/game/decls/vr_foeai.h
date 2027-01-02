@@ -50,6 +50,8 @@ bool VR_FA_Step (game::Ent self, float d); // a step of its run: true, it has ma
 float VR_FA_CheckAttack (game::Ent self, float d); // 0 no attack now, 1 one begun, -1 its own rules decide
 bool VR_FA_Reload (game::Ent self); // about to reload: true, it does something else first
 bool VR_FA_Planted (game::Ent g); // it takes no step of its own as it fires or reloads
+bool VR_FA_GiveBack (game::Ent self); // ai_run, not out of its own run (after a pain): true, its own run has made this step
+float VR_FA_WalkFire (game::Ent self, float dt); // a frame of its shot, on its way to its cover: it goes on
 bool VR_FA_Hold (game::Ent self); // ai_run, no attack begun: true, it stays where it is, turning with you
 float VR_FA_Accuracy (game::Ent g); // its accuracy's multiplier
 bool VR_FA_Strikes (game::Ent g); // its manoeuvre carries its blow: no step in of the blow's own
@@ -69,6 +71,9 @@ bool VR_FA_Level (game::Ent g, glm::vec3 to, float step, bool walls = false);
 // its way; and `at` units on (-1: never mind) it is the floor you stand on. `charge`: monsters and props in its way are
 // nothing to it, nor is a hole blown in the floor, or a step down and one up again, if it ends no higher than it began.
 bool VR_FA_Goes (game::Ent g, glm::vec3 way, float far, float at, bool charge = false);
+// On one knee at `at`, facing `yaw`: both its feet, and the knee, find the floor.
+bool VR_FA_KneelsAt (game::Ent g, const glm::vec3& at, float yaw);
+float VR_FA_RunFrame (game::Ent g, float units); // its run's frame after so many units gone; backwards: below 0
 
 // A blow on the move (vr_foeai_melee.cpp): its weapon drawn back and held there as long as it takes while its body goes
 // where its manoeuvre takes it, let go so that blade and body arrive together. For a manoeuvre VR_FA_Strikes knows:
@@ -101,6 +106,8 @@ bool VR_FA_CoverStep (game::Ent self, float d);
 void VR_FA_CoverFrame (game::Ent g);
 bool VR_FA_CoverReload (game::Ent self);
 float VR_FA_CoverAttack (game::Ent self, float d);
+void VR_FA_CoverLook (game::Ent self); // a frame of its shot, in the open: a stage or two of its search for cover
+float VR_FA_Shown (game::Ent, const glm::vec3& eye); // the share of its body that eye sees in its stance (16 traces: tests, debug)
 bool VR_FA_MeleeStep (game::Ent self, float d);
 void VR_FA_MeleeFrame (game::Ent g);
 bool VR_FA_MeleeWeave (game::Ent self); // ai_run, no attack begun: true, it has come at you from the side

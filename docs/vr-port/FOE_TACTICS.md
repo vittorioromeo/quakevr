@@ -193,7 +193,7 @@ Test 320 (`vr_foeai_evade_test.cpp`, on `vrtesthall` and on `vrfoeslopes`). Scen
 
 ## Cover
 
-`vr_foeai_cover.cpp`, test 321, scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`. Only a gun of shells, nails or cells,
+`vr_foeai_cover.cpp`, test 321, scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`, `foe_cover_back`, `foe_cover_e1m1`. Only a gun of shells, nails or cells,
 never an ogre.
 
 **The search.** Every 2 seconds or so with you in sight, 180 to 1200 units away (`vr_foeai_cover_chance`), a stage or two at
@@ -203,6 +203,23 @@ then the spot close behind. A spot will do when there is a way of at most 2.5 se
 to it on the navmesh, room to stand, no line from your eyes to its crouched chest, and one from its gun to you: leaning out
 round the edge, or standing up over the top. The nearest wins, a little by luck. At most 7 traces a step (a friend in your
 line adds one or two); three stages a step while its gun is empty, at most 17.
+
+**First thing.** The moment it finds you it stands and looks, six stages a step (`vr_foeai_cover_first`), and goes before its first
+shot. Later it looks while it fires too, two stages a shot's frame (an elite three), so that a burst never holds its search up.
+
+**On its way** with you in sight and its cover behind it or to its side, within `vr_foeai_cover_back` units: it steps there with its gun
+on you and fires, its legs' frames by the way it goes. Further off it runs. An elite runs for the first `vr_foeai_cover_dash` seconds
+instead of beginning its next burst; with no cover near it never pauses.
+
+**A group** splits up: each is dealt a part, to cover or at you, and keeps it for `vr_foeai_cover_role` seconds or so, or until nobody is
+left in cover. A spot within `vr_foeai_cover_apart` units of a friend's counts as further off, one within 60 is taken.
+
+**Round an edge** it stands as far in along the wall as its gun still clears it leaning out low, and leans out no further than its gun
+needs. The edge on its gun's own side shows less of it, so that one counts as 70 units nearer. Your eye sees 0.33 to 0.44 of its body
+round a pillar, about half round a doorway or a wall's corner (`VR_FA_Shown`, 16 places on its body), none of it down.
+
+**Never left on one knee.** Pain and the like end in id's own run: `ai_run` gives an armed one back to its own (`VR_FA_GiveBack`). It
+kneels only where both its feet have a floor (`VR_FA_KneelsAt`): not across a stair's edge.
 
 **Behind it.** Down on one knee, leaning away from the edge, for `vr_foeai_cover_wait` seconds up to twice that; out, one shot or
 two (a nailgun: bursts), down. Round a tall one it may go to the other edge next (`vr_foeai_cover_round`). It leaves when you see

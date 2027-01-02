@@ -1,0 +1,14 @@
+# foe_cover_stairs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md) on stairs: a landing with a crate, more above.
+title Armed grunts on stairs: cover on the landing
+map vrfoeslopes
+start 640 -260 24 90
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_cover 1
+cvar vr_foeai_cover_share 1
+spawn "Large Crate" 400 -40 48
+spawn "Armed Grunt: Shotgun" 450 30 48 180
+spawn "Armed Grunt: Nailgun" 700 -40 96 180
+spawn "Armed Grunt: Shotgun" 700 60 96 180
+hint They fire from behind the crate on the landing. None kneels across a step with a leg in the air.

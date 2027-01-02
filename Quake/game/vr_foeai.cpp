@@ -142,7 +142,8 @@ bool CrouchStep (Ent self)
 	self.set (&qfields::vr_fa_next, G->time + qvr::vr_foeai_crouch_every.value * (0.6f + 0.8f * qbi::random ()));
 	if (!sees || far < qvr::vr_foeai_crouch_near.value || far > qvr::vr_foeai_crouch_far.value ||
 	    !qc::VR_FA_Shoots (self) || qc::VR_AG_Rushing (self) || !qc::VR_FA_On (qvr::vr_foeai_crouch.value) ||
-	    !qc::VR_FA_Chance (qvr::vr_foeai_crouch_chance.value))
+	    !qc::VR_FA_Chance (qvr::vr_foeai_crouch_chance.value) ||
+	    !qc::VR_FA_KneelsAt (self, self->origin, bi::vectoyaw (foe->origin - self->origin)))
 	{
 		return false;
 	}
@@ -186,6 +187,59 @@ bool VR_FA_Busy (Ent g)
 bool VR_FA_Planted (Ent g)
 {
 	return g->vr_fa_act != 0.0f || g->vr_fa_crouch != 0.0f || g->vr_fa_crouch_n > 0.35f;
+}
+
+bool VR_FA_GiveBack (Ent self)
+{
+	QCPP_VM ();
+	if (self->vr_ag == 0.0f || qvr::vr_foeai.value <= 0.0f || self->vr_ag_myrun == G->time || self->health <= 0.0f ||
+	    self->vr_knockdown != 0.0f || !self->enemy || self->enemy->health <= 0.0f)
+	{
+		return false;
+	}
+	qc::vr_ag_run1 ();
+	return true;
+}
+
+bool VR_FA_KneelsAt (Ent g, const glm::vec3& at, float yaw)
+{
+	QCPP_VM ();
+	constexpr float stride = 14.0f, aside = 4.0f; // units its front foot is ahead, its knee behind
+	constexpr float most = 7.0f; // units its legs find the floor under or over its feet (vr_aglegs.cpp, floorReach)
+	const float a = yaw * 0.0174532925f;
+	const glm::vec3 f (qbi::cos (a), qbi::sin (a), 0.0f), feet = at + glm::vec3 (0.0f, 0.0f, g->mins.z);
+	constexpr float sides[] = {1.0f, -1.0f};
+	for (const float side : sides)
+	{
+		const glm::vec3 foot = feet + f * (stride * side) + glm::vec3 (-f.y, f.x, 0.0f) * (aside * side);
+		const glm::vec3 over = foot + glm::vec3 (0.0f, 0.0f, most), under = foot - glm::vec3 (0.0f, 0.0f, most);
+		if (bi::pointcontents (over) == qk::CONTENT_SOLID)
+		{
+			return false;
+		}
+		if (bi::pointcontents (under) != qk::CONTENT_SOLID)
+		{
+			bi::traceline (over, under, 1.0f, g); // (a brush entity's floor)
+			if (G->trace_fraction >= 1.0f)
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+float VR_FA_RunFrame (Ent g, float units)
+{
+	QCPP_VM ();
+	qc::VR_AM_Row (g->vr_ag_kind);
+	float way = 0.0f;
+	for (const float step : G->vr_am_rund)
+	{
+		way += step;
+	}
+	const float strides = units / qbi::max_ (8.0f, way); // (its eight frames' steps)
+	return G->vr_am_f_run + qbi::floor ((strides - qbi::floor (strides)) * 8.0f);
 }
 
 bool VR_FA_Hold (Ent self)
@@ -281,6 +335,83 @@ glm::vec3 VR_FA_Held (Ent g, float crouch, float lean)
 	s.lean = lean;
 	const glm::vec3 chest = b.waist + glm::vec3 (0.0f, 0.0f, st::chestOver * b.hips);
 	return st::carried (s, b, chest, st::crouchDrop (b, kind, qvr::vr_foeai_crouch_depth.value));
+}
+
+// How much of it `eye` sees in its stance: the share of 16 places all over its body (head, shoulders, chest, hips, legs).
+// 16 traces: for the tests and vr_agrunt_debug 3.
+float VR_FA_Shown (Ent g, const glm::vec3& eye)
+{
+	QCPP_VM ();
+	namespace st = qvr::agstance;
+	const int kind = (int)qbi::max_ (0.0f, qbi::min_ (g->vr_ag_kind, (float)(st::kinds - 1)));
+	const st::Body& b = st::bodies[kind];
+	st::Stance s;
+	s.crouch = g->vr_fa_crouch_n;
+	s.lean = g->vr_fa_lean_n;
+	const float drop = st::crouchDrop (b, kind, qvr::vr_foeai_crouch_depth.value);
+	const float chest = b.waist.z + st::chestOver * b.hips;
+	struct Row
+	{
+		float z, wide; // over the soles; to either side
+		bool upper;
+	};
+	const Row rows[] = {{chest + 13.0f, 3.0f, true},
+	                    {chest + 5.0f, 9.0f, true},
+	                    {chest - 3.0f, 7.0f, true},
+	                    {b.waist.z, 6.0f, true},
+	                    {b.pelvis.z - 4.0f, 6.0f, false},
+	                    {b.sole + b.hips * 0.5f, 5.0f, false},
+	                    {b.sole + 4.0f, 6.0f, false}};
+	const float a = g->angles.y * 0.0174532925f;
+	const glm::vec3 f (qbi::cos (a), qbi::sin (a), 0.0f), l (-f.y, f.x, 0.0f);
+	float all = 0.0f, seen = 0.0f;
+	for (const Row& row : rows)
+	{
+		for (float side = -1.0f; side <= 1.0f; side += row.upper ? 1.0f : 2.0f)
+		{
+			glm::vec3 p (b.waist.x, row.wide * side, row.z);
+			if (row.upper)
+			{
+				p = st::carried (s, b, p, drop);
+			}
+			else
+			{
+				p.z = b.sole + (p.z - b.sole) * (1.0f - drop * s.crouch / b.hips);
+				p = qvr::rigpose::apply (st::swayOf (s, b), p);
+			}
+			bi::traceline (eye, g->origin + f * p.x + l * p.y + glm::vec3 (0.0f, 0.0f, p.z), 0.0f, g->enemy);
+			all += 1.0f;
+			seen += G->trace_fraction >= 1.0f || G->trace_ent == g ? 1.0f : 0.0f;
+		}
+	}
+	return seen / all;
+}
+
+// (vr_agrunt_debug 3: once a second, what each is at)
+static void TellNow (Ent g)
+{
+	QCPP_VM ();
+	if (qvr::vr_agrunt_debug.value < 3.0f || qbi::floor (G->time) == qbi::floor (G->time - G->frametime) || !g->enemy ||
+	    g->health <= 0.0f || g->vr_ag == 0.0f || !qc::VR_FA_Shoots (g))
+	{
+		return;
+	}
+	const game::SelfScope scope (g);
+	const glm::vec3 to = g->enemy->origin - g->origin;
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: now %.0f t%.0f elite%.0f act%.0f sees%.0f far%.0f"),
+	                            (float)NUM_FOR_EDICT (g.ed ()),
+	                            G->time,
+	                            (float)(((int)g->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0),
+	                            g->vr_fa_act,
+	                            qc::visible (g, g->enemy),
+	                            FoeFlat (to)));
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: and %.0f t%.0f shots%.0f phase%.0f shown%.2f spot %v"),
+	                            (float)NUM_FOR_EDICT (g.ed ()),
+	                            G->time,
+	                            g->vr_ag_total_shots,
+	                            g->vr_fa_cv_phase,
+	                            qc::VR_FA_Shown (g, g->enemy->origin + qc::VR_SightOfs (g->enemy)),
+	                            g->vr_fa_cv_spot));
 }
 
 bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)
@@ -401,15 +532,21 @@ void VR_FA_Frame (Ent g)
 		ShowStance (g);
 		return;
 	}
+	if (!g->enemy)
+	{
+		g.set (&qfields::vr_fa_cv_foe, G->world); // (whom it finds next: cover first again)
+		g.set (&qfields::vr_fa_cv_eager, 0.0f);
+	}
 	if (g->vr_fa_act != 0.0f || g->vr_fa_crouch != 0.0f)
 	{
-		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f || g->vr_ag_tug_pl)
+		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f || g->vr_ag_tug_pl ||
+		    (g->vr_ag_seek && g->vr_fa_act != (float)foeai::roll && g->vr_fa_act != (float)foeai::sidestep))
 		{
 			qc::VR_FA_End (g); // (down, or nobody to do it for)
 		}
-		else if (g->vr_ag_took_at > 0.0f && g->vr_fa_act == 0.0f)
+		else if (g->vr_fa_act == 0.0f && (g->vr_ag_took_at > 0.0f || !qc::VR_FA_Shoots (g)))
 		{
-			qc::VR_FA_Stand (g); // (picking up a weapon)
+			qc::VR_FA_Stand (g); // (picking up a weapon, or its gun gone)
 		}
 	}
 	if (g->vr_fa_ev_at > 0.0f)
@@ -438,6 +575,7 @@ void VR_FA_Frame (Ent g)
 			break;
 	}
 	FollowEyes (g);
+	TellNow (g);
 }
 
 bool VR_FA_Step (Ent self, float d)
