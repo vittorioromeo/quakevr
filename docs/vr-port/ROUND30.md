@@ -919,3 +919,13 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - All of them go up and down gentle slopes and over hills; on stairs and steep slopes none begins.
 - `vr_foeai_melee.cpp`, the legs in `vr_aglegs.cpp` (`poseStance`) and `vr_agstance.hpp`; test 322 on vrtesthall and vrfoeslopes; scenes `foe_weave`,
   `foe_lunge`, `foe_runby`, `foe_leap`, `foe_slopes`.
+## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
+
+- **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so
+  none comes out through the arm hanging beside it (before: 1.1 cm out of the upper arm, with every weapon). Other players' holsters too.
+- **Nothing moves**: the holsters, the weapons and the zones are where they were. A weapon in a hip holster: the straps as before.
+- **How**: `legholster.mdl` has four frames (`make_holster.py --loops`), picked by `sheathFrame` (`vr_view.cpp`): 0 a weapon on the hip, 1 empty,
+  2 a gun on the chest (the loops go in at its sides), 3 a melee weapon on the chest (the loops pass in front of its haft; weapons.txt `melee`).
+- It was the lower strap that came through, not the upper one. A long gun's own barrel still passes through a hanging arm, as before.
+- **Test**: `Misc/quakevr/holsterstrap_test.py` (one undrawn game: weapons 1 to 31, both arm poses, the four builds; `vr_holster_dump`).
+  Scene `holster_straps`.

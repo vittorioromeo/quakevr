@@ -41,6 +41,7 @@ VR: With leg trackers aligned, touch the low wall button slowly with your left b
 VR: Kick the low wall button, with a tracked leg or the kick key: the kick presses it once. {tags:vr,body} {test:leg_button}
 VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
+VR: Check your chest holsters in the mirror with your arms at your sides. The straps should stay clear of both arms and lie flat when you draw the weapon. {tags:vr,weapons} {test:holster_straps}
 
 ## Rocks, crates and gear
 
@@ -172,7 +173,7 @@ Flat-screen or VR: Stand still and watch the three: each runs to its own side of
 Flat-screen or VR: Walk backwards from the three blades: each crouches, drives off in a step or two and a long stride, quick and short, and never slides after you. {tags:flatscreen,vr,enemies,weapons} {test:foe_lunge}
 Flat-screen or VR: Dodge them as they run at you: you can't tell early which side they take, forehand or backhand, and only a real step away saves you. {tags:flatscreen,vr,enemies,weapons} {test:foe_runby}
 Flat-screen or VR: Watch one in the air: its legs split and kick a little, its chest winds up and comes round with the blow. {tags:flatscreen,vr,enemies,weapons} {test:foe_leap}
-Flat-screen or VR: Meet the three on the slope: they lunge, leap and run past you up and down it, feet on the ground, nothing floating or sunk in. {tags:flatscreen,vr,enemies,weapons} {test:foe_slopes}
+Flat-screen or VR: Stay on the slope as the three come down it: they lunge, leap and run past you with their feet on the ground, nothing floating or sunk in. {tags:flatscreen,vr,enemies,weapons} {test:foe_slopes}
 Flat-screen or VR: Keep your distance: the three kneel in the open, fire from there and get up again. Walk up to one: it gets up at once. {tags:flatscreen,vr,enemies} {test:foe_crouch}
 Flat-screen or VR: Stand on the balcony and look down over its edge: the fiends leap onto the wall, climb up claw over claw and come over the edge at you; a close shotgun blast knocks one off. {tags:flatscreen,vr,enemies} {test:foe_climb_e1m2}
 Flat-screen or VR: Once they come at you, fire grenades at the grunts' feet and rockets at the knight: most roll or lunge clear and are up again at once, their weapons on you. {tags:flatscreen,vr,enemies,weapons} {test:foe_evade}
@@ -211,7 +212,7 @@ Flat-screen: Join with Start on a second pad. With DLSS on, watch the box explod
 ## Hosting and joining
 
 Flat-screen or VR: As a guest in the hub, look at the Next Run panel while the host changes it: its dimmed rows follow the host's, and it says the host chooses. Walk into the portal: you both start that run. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_nextrun}
-Flat-screen or VR: Host a game and open Multiplayer > New Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
+Flat-screen or VR: Host a game and open Multiplayer > Host A Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
 Flat-screen or VR: Join a friend who plays a campaign you don't have: a message in the middle of the screen names it, long enough to read. {tags:flatscreen,vr,multiplayer,mods} {test:mp_net_campaign}
 
 ## Co-op rescue
