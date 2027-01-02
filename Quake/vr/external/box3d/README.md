@@ -65,6 +65,9 @@ CMake files are left out. The changes:
   512 units) without waking every gib and prop lying in it; the new shape is made with
   `invokeContactCreation` and the bodies near the carved boxes are woken by the caller (`vr_box3d_carve.cpp` take;
   archive/ROUND28.md, "geomodperf4").
+- b3World_KeepHull, b3World_ReleaseHull (`src/physics_world.c`, `include/box3d/box3d.h`): a hull made ahead (on a job)
+  becomes the world's, and shapes made from it share it instead of cloning it. Keeping one reads only its header
+  (`vr_box3d_mesh.cpp` keepPartHulls: a carve's new wall pieces).
 - b3World_EnableMeshGhostHandling (`src/physics_world.h`, `src/physics_world.c`, `src/mesh_contact.c`,
   `include/box3d/box3d.h`): #212's ghost collision handling for mesh contacts on (upstream's default) or off (as
   `B3_FORCE_GHOST_COLLISIONS` 1) per world, at run time. Quake VR sets it before each step from `vr_box3d_mesh_ghosts`

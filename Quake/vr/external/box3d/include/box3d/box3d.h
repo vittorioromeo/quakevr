@@ -280,6 +280,12 @@ B3_API b3Profile b3World_GetProfile( b3WorldId worldId );
 /// Get world counters and sizes
 B3_API b3Counters b3World_GetCounters( b3WorldId worldId );
 
+/// QVR (local change, README.md): a hull made ahead handed to the world, which owns it from here on; the returned one
+/// (an equal one the world had already, perhaps) is shared, not cloned, by each shape made from it, and kept until
+/// b3World_ReleaseHull. Release every kept hull before the world is destroyed.
+B3_API const b3HullData* b3World_KeepHull( b3WorldId worldId, b3HullData* hull );
+B3_API void b3World_ReleaseHull( b3WorldId worldId, const b3HullData* hull );
+
 /// QVR (local change, README.md): the contact manifolds' memory
 typedef struct b3ManifoldMemory
 {

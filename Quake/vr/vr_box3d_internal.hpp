@@ -1050,8 +1050,8 @@ struct World
     ankerl::unordered_dense::map<PropHullKey, jobs::Future<b3HullData*>, PropHullKeyHash> pendingHulls;
     ankerl::unordered_dense::map<const qmodel_t*, za::Vector<b3HullData*>>                moverHulls;
     // carvefast5 (4b): a group mover's body as it was made, by its edict: each piece's shape and its planes' key
-    // (moverPartKeys), in the model's parts' order -- what updateMoverBody matches a model made again against. `body`:
-    // the body they are of (another one in the slot since: the entry is stale, the body made the plain way).
+    // (forEachMoverPart), in the model's parts' order -- what updateMoverBody matches a model made again against.
+    // `body`: the body they are of (another one in the slot since: the entry is stale, the body made the plain way).
     struct MoverParts
     {
         b3BodyId              body{};
@@ -1059,8 +1059,6 @@ struct World
         za::Vector<za::U64>   keys;
     };
     ankerl::unordered_dense::map<int, MoverParts> moverParts;
-    // ... and a group model's pieces' keys, one a hull of moverHulls in its order (a model that is no group: none)
-    ankerl::unordered_dense::map<const qmodel_t*, za::Vector<za::U64>> moverHullKeys;
     // ... its counts since the world was made (box3d::moverUpdates), and the check (each updated body's shapes against
     // its model's pieces: box3d::moverUpdateCheck)
     int  moverUpdated{0}, moverKept{0}, moverMade{0}, moverGone{0}, moverChecked{0}, moverWrong{0};
@@ -1080,9 +1078,9 @@ struct World
         b3HullData*     hull;
     };
     za::Vector<RetiredHull> retiredHulls;
-    // geomoddraw: a crater group's pieces' hulls by their planes (a hash of them), the master copies: a group made
-    // again (each carve near it) clones the hulls of the pieces it kept, makes only the new ones' (buildMoverHulls).
-    ankerl::unordered_dense::map<za::U64, b3HullData*> partHulls;
+    // geomoddraw: a crater group's pieces' hulls by their planes (a hash of them), kept by the world (b3World_KeepHull)
+    // and shared by the shapes made from them: a group made again makes only its new pieces' (partHull).
+    ankerl::unordered_dense::map<za::U64, const b3HullData*> partHulls;
     // The guns' convex pieces (gunPieces; empty: one hull), by model, frame (inHandFrame, mirroredFrame) and drawn box.
     ankerl::unordered_dense::map<PropHullKey, za::Vector<b3HullData*>, PropHullKeyHash> gunPieces;
     ankerl::unordered_dense::map<PropHullKey, convex::Report, PropHullKeyHash> gunReports; // (vr_physics_shapes)
@@ -1510,15 +1508,17 @@ using hullleaves::HalfSpace;
 // whether boxes meet it, by moverRevision's last answer (only read: the pool too).
 [[nodiscard]] za::U32 moverRevision(const qmodel_t* model);
 [[nodiscard]] bool    carvedMover(const qmodel_t* model);
-// carvefast5 (4b): a group model's pieces' keys (their planes': the same planes, the same key), in moverHulls' order;
-// false: not a group (vr_brushes.cpp forEachPart).
-[[nodiscard]] bool moverPartKeys(qmodel_t* model, za::Vector<za::U64>& keys);
-// ... a group model's pieces one by one in that order, each with its key and its planes; false: not a group (f never
-// called). partHull: the hull of the piece of that key and those planes -- the world's kept copy (partHulls: read
-// only; a shape made from it copies it), made if it has none; null: the piece makes no hull (under four corners).
+// carvefast5 (4b): a group model's pieces one by one in moverHulls' order, each with its key (the same planes, the same
+// key) and its planes; false: not a group (vr_brushes.cpp forEachPart; f never called). partHull: the hull of the piece
+// of that key and those planes -- the world's kept one (partHulls: read only; a shape made from it shares it), made if
+// it has none; null: the piece makes no hull (under four corners).
 [[nodiscard]] bool forEachMoverPart(const qmodel_t*                                                       model,
                                     za::FunctionRef<void(za::U64 key, za::Span<const glm::dvec4> planes)> f);
 [[nodiscard]] const b3HullData* partHull(za::U64 key, za::Span<const glm::dvec4> planes);
+// The pieces' hulls made ahead on the job pool (ahead::prepare) into partHulls: each frame's sync. Whether one is
+// there in time changes nothing but who works it out: the same planes make the same hull.
+void takePreparedHulls();
+void letPartHullsGo(); // (before the world goes, too)
 // The models' pieces not made yet, made on the pool at once (the map's first sync: AD's ~100 ms of them one by one).
 void                      prebuildMoverHulls(const za::Vector<qmodel_t*>& models);
 [[nodiscard]] b3HullData* fittedHull(const za::Vector<b3Vec3>& points, int budget, float m2u);

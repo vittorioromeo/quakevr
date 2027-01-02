@@ -2678,11 +2678,6 @@ Quake/vr/vr_modelcollide.cpp|samplesCache 1
 Quake/vr/vr_modelcollide.cpp|tris 1
 Quake/vr/vr_modelcollide_server.cpp|@sv 1
 Quake/vr/vr_modellight.cpp|@cl 7
-Quake/vr/vr_modellight.cpp|cache 1
-Quake/vr/vr_modellight.cpp|eviction 1
-Quake/vr/vr_modellight.cpp|lights 1
-Quake/vr/vr_modellight.cpp|loadedGeneration 1
-Quake/vr/vr_modellight.cpp|loadedWorld 1
 Quake/vr/vr_modelload.cpp|md5islands 1
 Quake/vr/vr_modelload.cpp|md5islands_h 1
 Quake/vr/vr_modelload.cpp|md5islands_surf 1

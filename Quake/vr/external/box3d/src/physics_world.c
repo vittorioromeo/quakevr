@@ -92,6 +92,22 @@ void b3RemoveHullFromDatabase( b3World* world, const b3HullData* data )
 	}
 }
 
+// QVR (local change, README.md): a reference of the caller's own, besides the shapes'.
+const b3HullData* b3World_KeepHull( b3WorldId worldId, b3HullData* hull )
+{
+	b3World* world = b3GetUnlockedWorldFromId( worldId );
+	return world != NULL ? b3AddOwnedHullToDatabase( world, hull ) : NULL;
+}
+
+void b3World_ReleaseHull( b3WorldId worldId, const b3HullData* hull )
+{
+	b3World* world = b3GetUnlockedWorldFromId( worldId );
+	if ( world != NULL )
+	{
+		b3RemoveHullFromDatabase( world, hull );
+	}
+}
+
 b3World* b3GetUnlockedWorldFromId( b3WorldId id )
 {
 	B3_ASSERT( 1 <= id.index1 && id.index1 <= B3_MAX_WORLDS );

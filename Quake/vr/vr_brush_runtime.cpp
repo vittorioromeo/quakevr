@@ -32,6 +32,7 @@
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_alloccount.h"
+#include "vr_box3d_ahead.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brush_materials.hpp"
 #include "vr_brush_query_internal.hpp"
@@ -1392,6 +1393,10 @@ Prebuilt prebuild(const Brush& b, const TextureTable& t)
     za::UniquePtr<Built> built = za::makeUnique<Built>();
     if (buildPooled(b, *built, groupable(b), t))
     {
+        if (built->worldSpace)
+        {
+            ::box3d::ahead::prepare(built->partPlanes); // (its group's body: vr_box3d_props.cpp updateMoverBody)
+        }
         p.built = built.release();
     }
     return p;
