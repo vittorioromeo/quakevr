@@ -164,7 +164,13 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 ## Foe tactics
 
-Flat-screen or VR: Stay in the closed room while the shambler outside roars and smashes the wall: each blow opens more, you have time to back off, and it comes through looking heavy and sure of its step. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach}
+Flat-screen or VR: Stay in the closed room while the shambler smashes the wall: your side cracks and crumbles from the first blow, pieces fall into the room, each blow shakes you, and the last hole is uneven. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach}
+Flat-screen or VR: Wait in E1M3's low tunnel: the shambler opens the wall before you at its arms' height and claws or throws lightning at you through it. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach_e1m3}
+Flat-screen or VR: Shoot once at the wall before you: the shambler behind it, unaware until then, breaks through to you. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach_unaware}
+Flat-screen or VR: Wait: the shambler behind the wall comes round by the doorway and leaves the wall alone. {tags:flatscreen,vr,enemies} {test:foe_breach_short}
+Flat-screen or VR: Wait: with only a very long way round, the shambler breaks the wall before you. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach_long}
+Flat-screen or VR: Wait behind a wall as thick as a room: the shambler gets through it in seven blows, your side crumbling more with each. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach_thick}
+Flat-screen or VR: Wait: the shambler never strikes this wall, which has a core nothing breaks. {tags:flatscreen,vr,enemies,destruction} {test:foe_breach_core}
 Flat-screen or VR: Stand still: the grunts split up, some straight to different crates to lean out or come up and fire, one or two at you, never two at the same spot. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover}
 Flat-screen or VR: Watch the grunt lean out round the pillar, one edge, then the other, little of it showing; then walk round it: it sees you beside it and comes out. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_pillar}
 Flat-screen or VR: Let both fire their two shells: each runs behind something, loads on one knee there, and only then shows itself again. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_reload}
