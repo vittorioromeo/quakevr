@@ -7,11 +7,35 @@ run() {
     shift
     log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 180 \
         -Script "$script;echo flat_checks_done;quit" -QuitOn '^flat_checks_done' \
-        -Filter '^flat_checks_done|^vr_mock_mouse|^Death menu|^flatkeys:|^force grab:|^AUD|^SOLO_START|^L:.*vr/gore/pour|^SCNPLACED|^humlook:|^client elite|^vr_attr_set:|^runarmed|^agrunt: replacement|^vr_run_armed_check: grunts|^flat dual reload:|^nav: class .*radius|^meleearc:|^brush trace:|^health |^origin |^barrelmask draw|^barrelmask slot|^grenade: hand|^flat grenade: G|^burning: (monster_army|test 3:)' \
+        -Filter '^flat_checks_done|^BASH_TOOL |^flat bash: hand|^weaponmodel |^button0 |^vr_goto_exit:|^vr_wind: the last:|^vr_rain_info: [0-9]|^vr_mock_mouse|^Death menu|^flatkeys:|^force grab:|^AUD|^SOLO_START|^L:.*vr/gore/pour|^SCNPLACED|^humlook:|^client elite|^vr_attr_set:|^runarmed|^agrunt: replacement|^vr_run_armed_check: grunts|^flat dual reload:|^nav: class .*radius|^meleearc:|^brush trace:|^health |^origin |^barrelmask draw|^barrelmask slot|^grenade: hand|^flat grenade: G|^burning: (monster_army|test 3:)' \
         "$@" 2>&1 | tr -d '\r')
     check $(grep -q '^flat_checks_done' <<<"$log" && echo 1 || echo 0) "finished $label"
 }
 has() { grep -Eq "$1" <<<"$log" && echo 1 || echo 0; }
+
+label="wind during the E1M1 intermission"
+# Keep the same gust alive across both samples. A hidden hand rig used to freeze the wind
+# while the drops continued down, leaving the drawn streaks pointing the wrong way.
+run "skill 2;sv_random_seed 3;vr_rain 1;map e1m1;wait60;god;notarget;vr_weather gust 0.75 gustmin 20 gustmax 22 gustlength 6;vr_wind gust;wait60;vr_goto_exit;wait120;vr_wind;vr_rain_info;wait100;vr_wind"
+check $(awk '/^vr_goto_exit: player in the exit/ {exited=1}
+    /^vr_rain_info: [1-9][0-9]* drops shown/ {rain=1}
+    /^vr_wind: the last:/ {if (++n==1) first=$4; else elapsed=$4-first}
+    END {print (exited && rain && n==2 && elapsed>0.5) ? 1 : 0}' <<<"$log") "wind advances with the falling rain"
+
+label="chainsaw and drill parry bashes"
+# Check the actual server bash and the attack bit in three snapshots per weapon. Lowering
+# the guard while still holding attack must not start the motor. A fresh press should.
+bash_press="+offhandattack;wait30;+attack;wait20;edict 1;-offhandattack;wait30;edict 1;-attack;wait15;+attack;wait15;edict 1;-attack;wait25"
+run "map e1m1;wait60;god;notarget;developer 1;vr_flatplay_debug 1;vr_test_give_wid 14;echo BASH_TOOL chainsaw;vr_test_give_flags 0;impulse 149;wait15;impulse 230;wait35;$bash_press;echo BASH_TOOL drill;vr_test_give_flags 1;impulse 149;wait15;impulse 230;wait35;$bash_press"
+for tool in chainsaw drill; do
+    check $(awk -v tool="$tool" '
+        /^BASH_TOOL / {active=($2==tool)}
+        !active {next}
+        /^weaponmodel / && $2==("progs/v_" tool ".mdl") {n++}
+        /^flat bash: hand 1,/ {bashes++}
+        /^button0 / && $2==1 {if (n<3) leak=1; else attack=1}
+        END {print (n==3 && bashes==1 && !leak && attack) ? 1 : 0}' <<<"$log") "$tool bashes from guard and fires only on a fresh press"
+done
 
 label="fiend at the E1M2 alcove"
 # Stand on the button while the train clears the saved position. Only release

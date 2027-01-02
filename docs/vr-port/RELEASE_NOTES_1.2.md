@@ -518,7 +518,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 - **A new main menu**: sections (Resume Playing, First Steps, Single Player, Multiplayer, Settings & Custom Content) that fold open and shut and stay as you left them, every row in the big Quake letters; Single Player and Multiplayer open in place, and Quit is under Settings.
 - **On a flat screen the menus always use the VR layout**: the classic flat menus are gone.
 - **A filter panel on every list**, always in the same place, and it forgives typos and near misses. Select Campaign filters properly; Load Autosave and Play Custom Map have it too.
-- **A searchable map picker** for Splitscreen and Multiplayer > New Game.
+- **A searchable map picker** for Splitscreen and Multiplayer > Host A Game.
 - **Colours**: each colour setting is one row with a swatch and its values ("H 40, S 0.25, L 0.45"); Enter, A or a click opens a **colour picker** (hue, saturation, lightness, the colour before and now, its RGB and hex).
 - Options tidied: **Grass** is one Off / Low / Medium / High row, the new effects sit under **Ambient**, Visor Panel Size is greyed unless the visor HUD is on, Player Markers is one choice, and desktop-only rows moved to Advanced Settings. **Frame Rate Limit and V-Sync** are flat-screen settings only (in the headset the frame rate follows the headset's refresh rate).
 - Texts that name a control show its button's icon; pausing the game also holds your body's animations.

@@ -11,7 +11,14 @@
 # (the old clips' outer bars floated apart from them), riveted at both ends; the strap that rose
 # into the air is a belt loop folded over the plate's top. Dark, worn, oiled leather, blackened iron.
 #
+# Four frames (holsterstrap; vr_view.cpp sheathFrame picks): 0 "holster", a weapon in a hip holster, the loops round it;
+# 1 "flat", empty, the loops against the plate, as soft leather lies; 2 "gun" and 3 "haft", a weapon in a chest holster,
+# the loops drawn in: stiff, the lower one came out through the arm hanging beside it. A gun hides the middle of its
+# loops, which go in at its sides; a melee weapon's haft lies under its own, a little wider. The committed model's plate
+# was mended by hand since (z-fights, topology), so its frames 1 to 3 are made from its frame 0, which stays to the byte:
+#
 # Usage: python Misc/quakevr/make_holster.py [output progs folder]
+#        python Misc/quakevr/make_holster.py --loops    (only frames 1 to 3 of the committed model made again)
 #
 # Model space (as the model it replaces, whose placement cvars stay valid): +x forward, +z up,
 # +y towards the body (the left-side holsters are drawn mirrored); the holstered weapon hangs at
@@ -52,6 +59,14 @@ COLUMNS = 8        # facets across the curve
 WELT_W, WELT_H = 0.45, 0.18   # the raised edge round the outer face: its width and height
 LOOPS = [(3.1, 1.0), (-2.6, 1.0)]    # the weapon loops: height (z) of their middles, their width
 LOOP_T = 0.28      # their thickness
+BELT_Y = 2.13      # the belt strap's outer face, which the upper loop crosses lying flat (belt_loop, as mended)
+# A flat loop: x of the path's points, how far each hangs down, and off the plate's face (slack leather).
+FLAT_PATH = [(-1.96, 0.0, 0.0), (-1.7, 0.0, 0.02), (-1.15, 0.12, 0.05), (0.0, 0.3, 0.1), (1.15, 0.12, 0.05),
+             (1.7, 0.0, 0.02), (1.96, 0.0, 0.0)]
+# The loops round a weapon in a chest holster: LOOP_PATH's points drawn in towards the plate. A gun's stay inside its
+# body; a haft's (the axe, the hammer, the crowbar) pass in front of it.
+GUN_PATH = [(-1.9, 0.0), (-1.45, 1.05), (-1.0, 0.66), (0.0, 0.54), (1.0, 0.66), (1.45, 1.05), (1.9, 0.0)]
+HAFT_PATH = [(-1.9, 0.0), (-1.45, 1.05), (-1.0, 0.4), (0.0, -0.14), (1.0, 0.4), (1.45, 1.05), (1.9, 0.0)]
 LOOP_PATH = [(-1.9, 0.0), (-1.8, -0.4), (-1.2, -0.58), (0.0, -0.62), (1.2, -0.58), (1.8, -0.4),
              (1.9, 0.0)]   # round the weapon (x, y), from the plate and back into it
 # The old model's bounds' low corner. The engine scales the holster (vr_leg_holster_model_scale)
@@ -362,14 +377,134 @@ def write(path, mesh, skin):
         f.write(data)
 
 
+def loop_path(points):
+    """A loop's path as loops() sweeps it: its ends sunk in the plate."""
+    y_in = plate_y(LOOP_PATH[0][0], -PLATE_T / 2) + 0.2
+    return [(points[0][0], y_in)] + points[1:-1] + [(points[-1][0], y_in)]
+
+
+def outer_face(path, i):
+    """The path's point i on the band's outer face, a thickness off its inner one (as sweep())."""
+    x, y = path[i]
+    a, b = path[max(0, i - 1)], path[min(len(path) - 1, i + 1)]
+    ln = math.hypot(b[0] - a[0], b[1] - a[1])
+    nx, ny = (b[1] - a[1]) / ln, -(b[0] - a[0]) / ln
+    if nx * x + ny * y < 0 or (abs(x) < 0.3 and ny > 0):
+        nx, ny = -nx, -ny
+    return x + nx * LOOP_T, y + ny * LOOP_T
+
+
+def loop_station(p):
+    """The station of the loop as made (LOOP_PATH) a vertex of its band is at, and whether on its outer face."""
+    best = None
+    path = loop_path(LOOP_PATH)
+    for i, (x, y) in enumerate(path):
+        if i in (0, len(path) - 1):   # (sunk in the plate: only x tells its faces apart)
+            for outer in (False, True):
+                d = math.hypot(p[0] - x * (1.0 + (LOOP_T / abs(x) if outer else 0.0)), max(0.0, 2.0 - p[1]))
+                best = min(best or (9.0,), (d, i, outer))
+            continue
+        for outer, (qx, qy) in ((False, (x, y)), (True, outer_face(path, i))):
+            best = min(best or (9.0,), (math.hypot(p[0] - qx, p[1] - qy), i, outer))
+    assert best[0] < 0.15, "a loop's vertex off its path: %s" % (p,)
+    return best[1], best[2]
+
+
+def is_stud(p, z):
+    """The rivet at the front of the loop at height z."""
+    return abs(p[0]) < 0.3 and p[1] < -0.8 and abs(p[2] - z) < 0.35
+
+
+def flat_place(p, z):
+    """Where a vertex of the loop at height z (its band, or its front rivet) lies with the loop flat."""
+    if is_stud(p, z):   # moved with the strap's middle
+        top = flat_face(0.0, z) - FLAT_PATH[3][2] - LOOP_T
+        return (p[0], p[1] - (LOOP_PATH[3][1] - LOOP_T) + top, p[2] - FLAT_PATH[3][1])
+    i, outer = loop_station(p)
+    x, down, off = FLAT_PATH[i]
+    face = flat_face(x, z)
+    end = i in (0, len(FLAT_PATH) - 1)
+    y = face + (-0.1 if outer else 0.2) if end else face - off - (LOOP_T if outer else 0.0)
+    return (x, y, p[2] - down)
+
+
+def tight_place(p, points, sink=0.0):
+    """... with the loop drawn in to the path `points`, its rivet `sink` deeper."""
+    path = loop_path(points)
+    if is_stud(p, p[2]):
+        return (p[0], p[1] - LOOP_PATH[3][1] + points[3][1] + sink, p[2])
+    i, outer = loop_station(p)
+    if i in (0, len(path) - 1):
+        return p
+    x, y = outer_face(path, i) if outer else path[i]
+    return (x, y, p[2])
+
+
+def flat_face(x, z):
+    """The outer face a flat loop lies on at x: the plate's, or for the upper one the belt strap's down its middle."""
+    y = plate_y(x, -PLATE_T / 2)
+    return min(y, BELT_Y) if z > 0 and abs(x) < 1.3 else y
+
+
+def add_loop_frames(path):
+    """Gives the model its frames 1 to 3: frame 0 with its loops elsewhere. Everything else stays to the byte."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender", "addons", "quakevr_models"))
+    import mdl
+    model = mdl.Model.read(path)
+    del model.frames[1:]
+    pose = model.pose_bytes()[0]
+    at = [model.place(v) for v in pose]
+    loop = {}   # each loop vertex's loop, by its height
+    for z, width in LOOPS:
+        for i, p in enumerate(at):
+            band = abs(p[0]) < 2.3 and abs(abs(p[2] - z) - width / 2) < 0.05
+            if model.st[i][1] >= 64 and model.st[i][2] >= 40 and \
+                    (is_stud(p, z) or (band and (p[1] < 2.0 or abs(p[0]) > 1.85))):
+                loop[i] = z
+    header = model.pose_header(model.poses()[0])
+    for name, place in ((b"flat", flat_place), (b"gun", lambda p, z: tight_place(p, GUN_PATH, 0.25)),
+                        (b"haft", lambda p, z: tight_place(p, HAFT_PATH))):
+        new = [place(p, loop[i]) if i in loop else p for i, p in enumerate(at)]
+        verts = loop_frame(model, mdl, pose, new, loop)
+        model.frames.append(["simple", header[:8] + name.ljust(16, bytes(1)), verts])
+    with open(path, "wb") as f:
+        f.write(model.to_bytes())
+    print("%s: frames 1 (flat), 2 (gun) and 3 (haft): %d of %d vertices moved" % (os.path.basename(path), len(loop), len(at)))
+
+
+def loop_frame(model, mdl, pose, new, loop):
+    """A frame's vertices: `pose`'s, those in `loop` at their `new` places with normals of their own."""
+    normal = [(0.0, 0.0, 0.0)] * len(new)
+    for _, a, b, c in model.tris:
+        if a in loop or b in loop or c in loop:
+            assert a in loop and b in loop and c in loop, "a triangle half in a loop"
+            n = cross(sub(new[c], new[a]), sub(new[b], new[a]))    # clockwise from outside
+            for v in (a, b, c):
+                normal[v] = add(normal[v], n)
+    scale, origin = model.scale, model.origin
+    verts = bytearray()
+    for i, v in enumerate(pose):
+        if i not in loop:
+            verts += bytes(v)
+            continue
+        q = [int(round((new[i][k] - origin[k]) / scale[k])) for k in range(3)]
+        assert min(q) >= 0 and max(q) <= 255, "inside frame 0's bounds"
+        verts += bytes(q) + bytes([mdl.nearest_normal(norm(normal[i])) if dot(normal[i], normal[i]) > 0 else v[3]])
+    return bytes(verts)
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
+    if "--loops" in sys.argv:
+        add_loop_frames(os.path.join(here, "..", "..", "quakevr", "progs", "legholster.mdl"))
+        return
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "quakevr", "progs")
     m = build()
     path = os.path.join(out, "legholster.mdl")
     # The files edited by hand since this wrote them are not overwritten (genguard.py: --keep-edited, --force).
     guard = genguard.Guard("make_holster.py", [path])
     write(path, m, paint_skin())
+    add_loop_frames(path)
     print("legholster.mdl: %d vertices, %d triangles -> %s" % (len(m.verts), len(m.tris), os.path.normpath(path)))
     guard.finish()
 
