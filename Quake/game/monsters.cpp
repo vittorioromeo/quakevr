@@ -93,6 +93,34 @@ static void copperSpawnLiquid (Ent monster)
 	}
 }
 
+static void walkMonsterCombat (Ent m)
+{
+	m.set (&qfields::takedamage, qk::DAMAGE_AIM);
+	if (!m->yaw_speed)
+		m.set (&qfields::yaw_speed, 20.0f);
+	m.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
+	m.set (&qfields::use, game::Fn (fnum::monster_use));
+}
+
+// Older saves can have a walker already hunting a player despite never
+// running walkmonster_start_go (vr_foeai_hunt). Require the missing startup
+// fields together. Don't replay the floor drop, targets or animation.
+void VR_RepairHuntedMonsters ()
+{
+	QCPP_VM ();
+	for (Ent m = bi::nextent (G->world); m; m = bi::nextent (m))
+	{
+		if (!((int)m->flags & (int)qk::FL_MONSTER) || m->movetype != qk::MOVETYPE_STEP || m->solid != qk::SOLID_SLIDEBOX ||
+		    m->health <= 0.0f || m->deadflag || m->takedamage != qk::DAMAGE_NO || m->max_health || m->use ||
+		    m->yaw_speed || m->view_ofs != glm::vec3 (0.0f) || !m->th_run || !m->think ||
+		    m->think == game::Fn (fnum::walkmonster_start_go) || !m->show_hostile || !m->enemy ||
+		    !((int)m->enemy->flags & (int)qk::FL_CLIENT))
+			continue;
+		m.set (&qfields::max_health, m->health);
+		walkMonsterCombat (m);
+	}
+}
+
 // monsters.qc:73
 void walkmonster_start_go ()
 {
@@ -112,14 +140,8 @@ void walkmonster_start_go ()
 	{
 		bi::droptofloor ();
 	}
-	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
+	walkMonsterCombat (game::self ());
 	QSETF (G->self, fld::ideal_yaw, 186720, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
-	if (!QI (E (G->self)->yaw_speed))
-	{
-		game::self ().set (&qfields::yaw_speed, 20.0f);
-	}
-	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
 	QSETF (G->self, fld::flags, 186732, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	copperSpawnLiquid (game::self ());
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))

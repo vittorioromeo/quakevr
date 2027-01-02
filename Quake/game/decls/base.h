@@ -378,6 +378,9 @@ void map_dm3 ();
 void map_dm4 ();
 void map_dm5 ();
 void map_dm6 ();
+
+// Native save compatibility, outside the converted function ranges.
+void VR_RepairHuntedMonsters ();
 } // namespace qc
 namespace qct
 {

@@ -1214,8 +1214,10 @@ void VR_FA_HuntFrame ()
 	}
 	for (Ent e = bi::nextent (G->world); e; e = bi::nextent (e))
 	{
-		// (on its feet: its start is over)
+		// A live spawn can be on the ground (or motionless) before its delayed
+		// monster_start_go enables damage. FoundTarget would replace that think.
 		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && !e->enemy && e->th_run &&
+		    e->takedamage != qk::DAMAGE_NO &&
 		    (((int)e->flags & (int)qk::FL_ONGROUND) || (G->time > 3.0f && qbi::vlen (e->velocity) < 1.0f))) // (on a slope)
 		{
 			Ent best = players[0];

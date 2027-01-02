@@ -327,6 +327,7 @@ void OnLoadGame ()
 	qc::VR_Skewer_ListRebuild ();
 	// the armed monsters' row cache: the map's spawn filled it for another kind than the save's
 	qc::VR_AM_AfterLoad ();
+	qc::VR_RepairHuntedMonsters ();
 	// the torches' and fires' crackles started again (sounds are not saved)
 	qc::SUB_DoLater (game::Fn (fnum::VR_Crackles_AfterLoad), 0.100000001f);
 	// (TRIGGERED tips used before the save: shown again)
