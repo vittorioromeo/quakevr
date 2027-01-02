@@ -6838,6 +6838,23 @@ void VR_FS_Step (Ent self)
 	return;
 }
 
+// The weapon `wid` (0: none) in the player's hip and chest holsters.
+static void fillBodyHolsters (Ent player, float wid)
+{
+	const SelfScope selfScope {player}; // setHolsterWeapon reads self
+	const float holsters[] = {qk::QVR_HS_LEFT_HIP_HOLSTER,
+	                          qk::QVR_HS_RIGHT_HIP_HOLSTER,
+	                          qk::QVR_HS_LEFT_UPPER_HOLSTER,
+	                          qk::QVR_HS_RIGHT_UPPER_HOLSTER};
+	for (const float hs : holsters)
+	{
+		qc::setHolsterWeapon (player, hs, wid);
+		qc::setHolsterWeaponModel (player, hs, qc::WeaponIdToModel (wid, 0.0f));
+		qc::setHolsterWeaponFlags (player, hs, 0.0f);
+		qc::VRSetEntHolsterWeaponInst (player, hs, qc::WeaponInst_New (0.0f));
+	}
+}
+
 // vr_embed_test.qc:4464
 void VR_Embed_TestFrame ()
 {
@@ -7038,6 +7055,10 @@ void VR_Embed_TestFrame ()
 		{
 			// (... the same records after them, the broken one repaired at the load)
 			qc::VR_AREC_Check ();
+		}
+		if (ask >= 200.0f && ask <= 231.0f)
+		{
+			fillBodyHolsters (bi::find (G->world, fld::classname, QS ("player")), ask - 200.0f);
 		}
 		if (ask == 88.0f)
 		{

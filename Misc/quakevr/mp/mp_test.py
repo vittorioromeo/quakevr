@@ -1697,7 +1697,7 @@ def anyaddr(s):
 
 def roomui(s):
     """(B24, not in the suite) The room-code menus as a player sees them, flatscreen: a listen host (4 players) with the
-    room service run here gets his code; his New Game page shows it (host_roomcode.png); a player's Join a Game page with
+    room service run here gets his code; his Host A Game page shows it (host_roomcode.png); a player's Join a Game page with
     that code typed in its box (joiner_roomcode.png); then the player joins by it."""
     rport = s.take_port()
     service = subprocess.Popen([sys.executable, os.path.join(RENDEZVOUS, "qvr_rendezvous.py"), "--bind", "127.0.0.1",
@@ -1723,7 +1723,7 @@ def roomui(s):
         h.cmd("con_notifytime 0; menu_hostgame; wait; wait; wait; echo roomui_menu_open")  # (drawn before the shot)
         h.wait(r"roomui_menu_open", 30, since, "the host's menu open")
         shot = h.screenshot("roomcode")
-        s.note("New Game page: %s" % shot)
+        s.note("Host A Game page: %s" % shot)
         j = s.client("joiner", flat=True, extra=room)
         j.size = (960, 540)
         j.start()

@@ -96,6 +96,7 @@
 /bodytrack_dump*.csv
 /decal_atlas.png
 /grasp_dump.obj
+/holster_*.txt
 /qconsole.log
 # Local maps and mods kept in the development game folder (not Quake VR's)
 /ad

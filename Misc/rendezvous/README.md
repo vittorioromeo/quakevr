@@ -1,7 +1,7 @@
 # Quake VR room service
 
 `qvr_rendezvous.py` lets players join a multiplayer game by a **room code** instead of an IP address and a forwarded
-port. A host's game registers with it and gets a 6-letter code (Multiplayer > New Game shows it); a player types the
+port. A host's game registers with it and gets a 6-letter code (Multiplayer > Host A Game shows it); a player types the
 code at Multiplayer > Join a Game (or `connect @CODE`). The service tells each the other's public address and port, both
 games send to each other at once (UDP hole punching), and the game then goes **directly** between them: the service
 never carries game traffic.
@@ -61,7 +61,7 @@ joins by address still work): deploy it with the game's release.
     journalctl -u qvr-rendezvous -f          # its start line, then an hourly count of rooms and requests
     sudo systemctl restart qvr-rendezvous    # rooms re-register by themselves within 20 s, with their codes
 
-Check it from anywhere with Quake VR: host a game (Multiplayer > New Game, 2 or more players); the console says
+Check it from anywhere with Quake VR: host a game (Multiplayer > Host A Game, 2 or more players); the console says
 `Room code: ABCDEF (... you are <your public address> to the room service ...)`.
 
 ## Local test mode
