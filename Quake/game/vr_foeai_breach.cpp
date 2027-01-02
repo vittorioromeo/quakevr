@@ -886,7 +886,7 @@ void GoStep (Ent self, float d)
 	QCPP_VM ();
 	const glm::vec3 near = self->vr_fb_near;
 	const float left = Flat (near - self->origin);
-	const float yaw = left < 64.0f || !self->vr_fb_mark ? -1.0f : bi::navsteer (self, self->vr_fb_mark);
+	const float yaw = left < 30.0f || !self->vr_fb_mark ? -1.0f : bi::navsteer (self, self->vr_fb_mark);
 	const float dist = qc::VR_HitReact_Dist (self, d);
 	bool stepped = yaw < 0.0f ? StepTo (self, near, d) : qc::VR_NAV_Follow (self, yaw, dist) != 0.0f;
 	if (!stepped && left >= 24.0f && self->vr_fb_mark)
