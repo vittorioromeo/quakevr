@@ -1,6 +1,6 @@
 #!/bin/bash
-# worldcells_test.sh <agent> -- the world's cells (vr_worldcells.cpp; DEFORMATION.md "World cells"), headless on e1m1
-# with vr_geomod 1, one engine run (vr_cells_test's phases, vr_worldcells_test.cpp):
+# worldcells_test.sh <agent> -- the world's cells (vr_worldcells.cpp; DEFORMATION.md "World cells"), headless on e1m1 and vrstart
+# with vr_geomod 1 (vr_cells_test's phases, vr_worldcells_test.cpp):
 #   index   the dynamic and static indexes against a walk of every item: each query finds exactly the items it meets;
 #   settle  the subscribers' changed cells taken; a carve ahead (vr_test_carve_world, the same frame);
 #   carve   the box-only subscriber (map light shadows) holds exactly the box's cells, the decor's the box's and none
@@ -20,5 +20,10 @@ echo "$log" | grep -a "^cells\|FAIL\|^vr_cells_dump\|^  "
 for p in index carve took hull; do
 	expect_verdict "$log" "cells_$p" "vr_cells_test $p"
 done
+# Large enough to activate solid indexing. Exercise both local and map-wide queries.
+log=$(bash "$KIT/run.sh" "$AGENT" -Script "vr_geomod 1;map vrstart;wait60;$T solids;quit" \
+    -Filter "^cells|^vr_cells|FAIL" -QuitOn "cells_solids: [0-9]+ passed" -Timeout 240 2>&1 | tr -d '\r')
+echo "$log" | grep -aE "^cells|FAIL"
+expect_verdict "$log" "cells_solids" "vrstart solid selection"
 verdict
 exit $fail

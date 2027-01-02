@@ -278,6 +278,99 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   crater, off-switch, budget after 30 plus overlapping blasts with a 64-ray gap check, rubble cap, rubble gone).
 - Blasts in open air with no surface within 0.8 r carve nothing.
 
+### Cutting wood with the chainsaw
+
+With `vr_geomod` enabled, hold the running chain against a wooden world surface. The saw shares the drill's
+hold time for wood (0.4 seconds by default), bore radius (18 units), depth and rate limits. In flatscreen the
+running saw lines up with the crosshair. Only the blade can enter the wall, once the server confirms wood.
+The server checks the first surface from the grip and then filters each brush in the cut by its main texture.
+This keeps a neighboring brick wall intact even when the sphere overlaps it. Multiplayer sends the resulting
+pieces because replaying an unrestricted bore would also cut the brick. See `Misc/quakevr/breach_test.sh`
+for the wood/brick seam and the steel wall comparison with the drill.
+
+### Measuring the cost of breach decals
+
+Use `vr_profile 1` and `vr_profile_gpu 1` to separate three costs. The CPU finds exposed edges in
+`breach rim outline` and rasterizes them in `breach rim bake` within the world decal update. The GPU shades
+them during `world+brush`. After the cut settles, toggle `vr_decal_carve` from the same camera to measure
+the rendering cost without changing the geometry. Run `vr_decal_count verify_rims` after a frame with visible
+rims to compare the live tile data and indices against a full rebuild. Leave this check out of timed runs.
+
+The rim field uses stable strip slots. New strips compete against the previous winning distances. Removing
+an edge invalidates the hash chains it touched. Replaying all remaining contributors to those chains in
+decal order preserves ties and restores previously hidden edges. Scores occupy 1 KiB per 16×16 tile in
+32-tile pages. Free tiles are reused. The GPU grid reserves separate regions for ordinary marks and tiles
+under one descriptor. The reverse slot table ends immediately before the tile hash. Only changed tile
+blocks are written unless growth, another view reading the old version, or fragmentation requires a full
+write. The verifier checks decoded winners against a fresh bake and reads back the GPU data reachable
+from the grid. It forces a GPU synchronization, so leave it off during profiling.
+
+### Destruction benchmarks
+
+Windows x64 development release without LTO, fixed frames, 960×540 flatscreen. The baseline already
+included chainsaw cutting and incremental append-only rim baking. Use seed 4 on `vrdestruct` with
+protection, rubble and aftermath off, a 512 decal limit and radius-24 bores. For each pose below use
+`setpos`, wait 9 frames, `vr_decal_carve_test pit 0.9`, wait 4, `vr_drill_test pit hole`, wait 35,
+`vr_drill_test pit end`, wait 15, then `vr_profile_dump`. Each row lists x, y, z, pitch and yaw. Roll is zero.
+
+```
+-68 -515 24 0 270
+0 -515 24 0 270
+68 -515 24 0 270
+-148 392 24 0 90
+-80 392 24 0 90
+673 262 24 0 180
+300 406 24 0 0
+300 330 24 0 0
+257 -496 24 0 0
+-200 70 24 90 0
+-100 -200 24 90 0
+70 -321 24 90 0
+180 -20 24 90 0
+-180 -40 24 90 0
+580 130 24 90 0
+```
+
+All runs ended with 283 pieces, 15 boxes, 264 strips, 815 live tiles and geometry hash `bdaf6143`.
+The median of three run maxima for `decals on the world` fell from 1.077 to 0.440 ms. The nested rim
+bake fell from 0.974 to 0.280 ms by the same measure. The table gives local measurements at each change.
+The last upload tuning also avoids a temporary copy during growth.
+
+| Change and scope | Before | After |
+| --- | ---: | ---: |
+| 1. Dirty rim tiles, peak world decal CPU time in two runs | 1.043–1.077 ms | 0.437–0.587 ms |
+| 2. Collision setup, median of 18 vrstart reconstructions | 136.7 µs | 6.85 µs |
+| 2. Piece tree construction, same sample | 31.55 µs | 0.30 µs |
+| 3. Grid bytes staged across 47 updates | 17,604,444 | 5,939,960 initially, 5,871,516 after tuning |
+| 4. Ordered solid selection on vrstart, median of 21 queries | 17.83 µs | 1.64 µs |
+| 5. Usable surface record on x64 | 96 B | 64 B |
+| 5. Corner walk per brush, median of three run medians | 17.19 ns | 14.06 ns |
+| 6. Box buffer allocations over 15 cuts | 15 | 1 |
+| 6. Box packing and submission, median | 21.4 µs | 15.9 µs |
+
+For collision and solid selection, use three rounds of the rocket, grenade and triple cases in
+`vr_geomodx_test perf` on vrstart and e1m1. Selection times are warm, 16 repetitions per query.
+The grid is built during background classification for maps with at least 4096 solids. It took about
+1.5 ms to build and held about 2 MiB on vrstart in the prototype. Broad queries over 64 cells and
+unavailable indexes retain the scan. Collision builds dense lists on the worker, then publishes direct
+per-ID lookups after readers finish. The worker borrows unchanged polygons until publication. Its elapsed
+times do not directly measure the main thread stall.
+
+The corner test walked each of 353 brush uploads 128 times, checking the same ordered vertex sums.
+Single brushes cache one byte per corner where possible. Group models use the original edge path.
+All 15 box payload checksums agreed. These local measurements do not predict total frame rate.
+
+For an end-to-end comparison, the baseline and final builds ran two 18-case explosion suites each,
+in baseline/final/final/baseline order, with other tests stopped. The six map and weapon combinations
+produced the same geometry hashes across all 72 cases. The median of each case's worst carve frame
+was 0.805 ms before and 0.750 ms after. The e1m1 rocket median rose from 0.175 to 0.185 ms. Timings
+varied between runs. An earlier final-build run recorded 4.99 ms in lighting bake on vrstart. This did
+not repeat in the isolated runs, whose highest carve frames were 4.39 ms before and 1.63 ms after.
+
+After the cuts, a separate 1920×1080 sample at `setpos 15 -399 24 0 270 0` averaged 0.36 ms of GPU time for
+`world+brush` with carve decals on and 0.34 ms with them off. These measurements cover one desktop view.
+Stereo rendering, frequent eviction and sustained firefights can have different costs.
+
 ### Perf notes: how a crater is kept off the frame
 
 The first version cost up to 250 ms in one frame. The passes that followed (geomodperf to geomodperf4, geomodquest,
@@ -899,7 +992,7 @@ it is in the log; the numbers are in ROUND28 "worldcells".
 - **Grid**: 128-unit cubes over the world model's bounds, 256 on a map that would have more than 2^18 of them. 128
   divides the sizes other modules use (grass 256, map style 512), so a module's own chunk is a whole block of cells.
 - **Static indexes**: a module's list of items with bounds, made once and read from any thread (geomod's usable
-  surfaces, the world's solid brushes, the bake's surfaces).
+  surfaces, large maps' solid brushes, the bake's surfaces).
 - **Dynamic indexes**: runtime brushes and carved boxes by id, on the main thread.
 - **Changes**: each change to the carved world names the cells its old and new bounds touch. A subscriber has its own
   dirty cells, grown by its margin, and takes them when it updates (grass, moss and webs; the map lights' cached

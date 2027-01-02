@@ -102,10 +102,7 @@ void facesIn(const glm::vec3&                                                   
             poly.clear();
             for (int i = 0; i < s.numedges; i++)
             {
-                const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-                const float* v  = b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
-                                                     : b.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                      .position;
+                const float* v = b.corner(static_cast<za::SizeT>(s.firstedge + i));
                 poly.pushBack(origin + geom::vec(v));
             }
             glm::vec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};

@@ -10,6 +10,8 @@ constexpr int flagBore    = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grinds a w
 constexpr int flagMetal   = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
 constexpr int maxPlayers  = 64;    // the bores kept (players past it grind, never bore)
 
+constexpr float sawBladeShare = 0.45f; // blade starts 55% of the way from grip to tip (VR_BLADE_FROM_SAW)
+
 float bitLength(float handToTip);
 void  observeCarve(int seat, const glm::vec3& centre);
 } // namespace qvr::drill

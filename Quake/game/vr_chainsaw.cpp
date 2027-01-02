@@ -969,8 +969,8 @@ void VR_Chainsaw_Frame (float xHand)
 		{
 			cutting = 1.0f;
 		}
-		// The drill's bit grinding a wall (the engine's bore: vr_drill.cpp) cuts as a foe does: its loop, its buzz.
-		const bool boring = drill && chain && ((int)flags & drillBoreFlag) != 0;
+		// The drill on a wall or the chain biting into wood (vr_drill_server.cpp): the cutting loop and buzz.
+		const bool boring = chain && ((int)flags & drillBoreFlag) != 0;
 		if (boring)
 		{
 			cutting = 1.0f;

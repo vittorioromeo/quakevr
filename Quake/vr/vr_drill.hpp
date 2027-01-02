@@ -3,6 +3,9 @@
 // runs its cord, fuel, engine, sounds and its grind of what it meets as the chainsaw's (Quake/game/vr_chainsaw.cpp);
 // the client its cord and spin frames (vr_chainsaw.cpp). Here: its bit against the map's walls.
 //
+// The chainsaw shares the drill's reach, wood hold time and bore radius. Only contact with wood sets its
+// bore flag, letting the chain enter the boards. Each affected brush is checked again during the cut.
+//
 // The server, each frame, for every player's drill whose trigger runs its bit (QVR_WPNFLAG_SAW_CHAIN): a line along
 // the bit (from its widest step's back to vr_drill_reach past the tip) that meets the world or a
 // carved piece of it grinds it: QVR_WPNFLAG_DRILL_BORE (16384) on the weapon's flags (and _METAL, 32768, on a metal
@@ -56,6 +59,9 @@ struct BitStep
 // The local `hand` holds the drill (its model in the hand).
 [[nodiscard]] bool held(int hand);
 [[nodiscard]] bool running(int hand);
+// Both powered tools use the crosshair pose. Only the drill has spinning bit effects.
+[[nodiscard]] bool toolHeld(int hand);
+[[nodiscard]] bool toolRunning(int hand);
 
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats

@@ -241,12 +241,50 @@ edge="developer 1;sv_random_seed 4;vr_geomod 1;vr_geomod_protect 0;vr_geomod_imp
 edge="$edge;vr_geomod_aftermath 0;vr_decal_bucket_max 1;map vrdestruct;wait64;god;notarget;noclip;impulse 9;wait20"
 edge="$edge;setpos 15 -515 24 0 270 0;wait20;$B strike pellet 5 16 15 -480 46 0 -1 0;wait65;vr_decal_count"
 edge="$edge;setpos -55 -515 24 0 270 0;wait25;vr_decal_carve_test pit 0.9;wait10;vr_drill_test pit hole;wait55"
-edge="$edge;vr_drill_test pit end;wait10;vr_decal_count;echo drill_edge_done;quit"
+edge="$edge;vr_drill_test pit end;wait10;vr_decal_count verify_rims;echo drill_edge_done;quit"
 log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$edge" \
     -Timeout 180 -QuitOn drill_edge_done -Filter 'breach rim|drill_edge_done' 2>&1 | tr -d '\r')
 check $(awk '/^breach rim tiles:/ {if (++n==1) first=($4==6 && $7>0); else drill=($4>=14 && $7>0)}
+    /^breach rim verification: matched full bake/ {matched=1}
     /^drill_edge_done/ {done=1}
-    END {print done && first && drill ? 1 : 0}' <<<"$log") "baked pellet perimeter and drill cut with aftermath off"
+    END {print done && matched && first && drill ? 1 : 0}' <<<"$log") "baked pellet perimeter and drill cut with aftermath off"
+# The second cut beside the first replaces some older edges. Force eviction
+# after that, and compare the GPU's reachable words with the CPU and full bake.
+edge="developer 1;sv_random_seed 4;vr_geomod 1;vr_geomod_protect 0;vr_geomod_impacts 1;vr_geomod_rubble 0"
+edge="$edge;vr_geomod_aftermath 0;vr_decal_max 512;vr_drill_bore_radius 24;map vrdestruct;wait100;god;notarget"
+for pose in "673 262 24 0 180 0" "300 406 24 0 0 0" "300 330 24 0 0 0" "-68 -515 24 0 270 0" "0 -515 24 0 270 0"; do
+    edge="$edge;setpos $pose;wait9;vr_decal_carve_test pit 0.9;wait4;vr_drill_test pit hole;wait55"
+    edge="$edge;vr_drill_test pit end;wait15;vr_decal_count verify_rims"
+    if [ "$pose" = "300 330 24 0 0 0" ]; then edge="$edge;vr_decal_max 60"; fi
+done
+log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$edge;echo rims_done;quit" \
+    -Timeout 180 -QuitOn rims_done -Filter 'breach rim|rims_done' 2>&1 | tr -d '\r')
+check $(awk '/^breach rim tiles:/ {if (++n==3) large=($4>60); if (n>3 && $4>0 && $4<=60) capped++}
+    /^breach rim verification: matched full bake/ {matched++}
+    /^rims_done/ {done=1}
+    END {print (done && large && capped==2 && matched==5) ? 1 : 0}' <<<"$log") \
+    "GPU rim tiles match a fresh bake after nearby cuts and eviction"
+# Running saw at the end of the boards. The 18-unit cut overlaps the brick return at y=432.
+# Probe both surfaces, then hold each tool at the very same spot on a steel wall.
+tool="vr_test_give_wid 14;vr_test_give_flags 0;impulse 149;wait20;impulse 230;wait40"
+seam="vr_brush_trace 673 424 51 611 424 51;vr_brush_trace 650 418 51 650 462 51"
+steel="vr_brush_trace 15 -515 46 15 -640 46"
+saw="developer 1;sv_random_seed 4;vr_scenario breach_wood;wait140;setpos 673 414 26 0 158 0;wait25;vr_debug_chainsaw 2"
+saw="$saw;$tool;$seam;+attack;wait160;-attack;wait25;$seam;setpos 15 -559 24 0 270 0;wait45;$steel"
+saw="$saw;+attack;wait160;-attack;wait30;$steel;vr_test_give_flags 1;impulse 149;wait20;impulse 230;wait40"
+saw="$saw;+attack;wait250;-attack;wait30;$steel;echo saw_done;quit"
+log=$(bash "$KIT/run.sh" "$AGENT" -Draw -ExtraArgs "-flatscreenmode" -Script "$saw" \
+    -Timeout 180 -QuitOn saw_done -Filter '^brush trace:|^saw:|^drill:|^drill_why:.*no cuttable wood|^saw_done' 2>&1 | tr -d '\r')
+check $(awk '/^brush trace:/ {n++; f[n]=$4}
+    /^saw: .*queued/ {cuts++}
+    END {print (cuts==1 && f[1]=="0.403," && f[3]=="1.000," && f[2]=="0.317," && f[4]==f[2]) ? 1 : 0}' <<<"$log") \
+    "chainsaw opens wood and leaves the brick inside its cutting radius intact"
+check $(awk '/^brush trace:/ {n++; f[n]=$4}
+    /^drill_why:.*no cuttable wood/ && n==5 {blocked=1}
+    /^drill: .*queued/ {cut=1}
+    /^saw_done/ {done=1}
+    END {print (done && blocked && cut && n==7 && f[5]=="0.552," && f[5]==f[6] && f[7]=="1.000,") ? 1 : 0}' <<<"$log") \
+    "saw contacts steel without cutting it, drill still bores through"
 # The hub groups several crowns into one brush model. A nick leaves the tree
 # standing. Severing it only detaches one crown and removes its upper trunk.
 pine="developer 1;vr_scenario breach_pine;wait155;vr_test_carve_world sphere 5 64 2 -772 -570 137;wait22;echo pine_nick"

@@ -1529,7 +1529,7 @@ bool samePlan(const Plan& a, const Plan& b)
 {
     if (a.centre != b.centre || a.normal != b.normal || a.lo != b.lo || a.hi != b.hi || a.radius != b.radius ||
         a.seed != b.seed || a.shape.kind != b.shape.kind || a.shape.a != b.shape.a || a.shape.b != b.shape.b ||
-        a.shape.radius != b.shape.radius || a.facets.size() != b.facets.size())
+        a.shape.woodOnly != b.shape.woodOnly || a.shape.radius != b.shape.radius || a.facets.size() != b.facets.size())
         return false;
     for (za::SizeT i = 0; i < a.facets.size(); ++i)
         if (a.facets[i].n != b.facets[i].n || a.facets[i].d != b.facets[i].d)
@@ -1941,14 +1941,15 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     return done(Outcome::Queued);
 }
 
-Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
+Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius, bool woodOnly)
 {
     if (!geomod::enabled() || !sv.active || !sv.worldmodel || radius <= 0.0)
     {
         return Outcome::Off;
     }
     QVR_CARVE_PERF(Blast);
-    Plan       p = sphere(centre, normal, radius);
+    Plan p           = sphere(centre, normal, radius);
+    p.shape.woodOnly = woodOnly;
     glm::dvec3 lo{}, hi{};
     deform::shapeBounds(p.shape, lo, hi);
     if (geomod::skyIn(lo - 8.0, hi + 8.0))

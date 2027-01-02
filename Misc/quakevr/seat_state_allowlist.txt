@@ -581,6 +581,7 @@ Quake/vr/vr_gadget_holo.inc|collectScratch Scratch Reusable gadget messages buff
 Quake/vr/vr_gadget_visor.inc|visorScratch Scratch Reusable visor buffers, released at map change.
 Quake/vr/vr_gearlights.cpp|gearlightsScratch Scratch Reusable gear lights buffers, released at map change.
 Quake/vr/vr_geomod.cpp|surfTable Cache Surface indices describe the server map.
+Quake/vr/vr_geomod_draw.cpp|uploadScratch Scratch All seats render the same carved boxes. The render thread packs one grid per world revision and releases the temporary arrays at map change.
 Quake/vr/vr_grasp.cpp|kinematicsCache Cache The shared hand rig generation invalidates bone data.
 Quake/vr/vr_handpose.cpp|handposeScratch Scratch Reusable handpose buffers, released at map change.
 Quake/vr/vr_haze.cpp|hazeScratch Scratch Reusable haze buffers, released at map change.

@@ -40,6 +40,7 @@ struct Carve
     glm::dvec3 a{0.0}; // spine start (sphere: the centre)
     glm::dvec3 b{0.0}; // spine end (sphere: equal to a)
     double     radius{0.0};
+    bool       woodOnly{false}; // chainsaw: filter every chunk, including a retry after a brush edit
 };
 
 // A convex shape's facet: its outward unit normal and distance (dot(x, n) <= d inside).

@@ -454,7 +454,10 @@ void Recorder::cutMerge(const deform::Carve& s, const za::Vector<deform::FacetPl
         return;
     }
     Op op;
-    op.kind   = Kind::CutMerge;
+    op.kind = Kind::CutMerge;
+    // The compact replay describes an unrestricted shape. Send the actual edited pieces for a
+    // chainsaw cut so that clients never replay a drill sphere across a wood/stone boundary.
+    op.asIs   = s.woodOnly;
     op.shape  = s;
     op.facets = facets;
     keep(op, j);
