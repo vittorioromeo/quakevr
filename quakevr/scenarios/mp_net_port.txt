@@ -7,4 +7,4 @@ god
 notarget
 cvar vr_scenario_hint_time 60
 cmd menu_hostgame
-hint On this page (Multiplayer > Host A Game), with Room Codes on, press begin game, then open the page again: under Room Codes it says Port 26000: reachable, or not reachable from the internet.
+hint On this page (Multiplayer > Host a Game), with Room Codes on, press begin game, then open the page again: under Room Codes it says Port 26000: reachable, or not reachable from the internet.

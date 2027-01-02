@@ -15,6 +15,7 @@
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
+#include "decls/vr_foeai.h"
 #include "gview/hip_mon_grem.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -1230,6 +1231,7 @@ void Gremlin_FireRocket (Ent self)
 	bi::setmodel (Ent (missile), QS ("progs/missile.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f));
+	qc::VR_FA_RocketFlies (Ent (missile)); // (armed humanoids in its way: vr_foeai_evade.cpp)
 }
 
 // hip_mon_grem.qc:1260

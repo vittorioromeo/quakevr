@@ -2098,6 +2098,10 @@ void VR_Provoke (Ent m, Ent by)
 	{
 		return;
 	}
+	if (qc::VR_FA_Steadfast (m))
+	{
+		return; // (an ogre's charge: whoever hits it then is its foe at the next hit after it)
+	}
 	{
 		const SelfScope selfScope (m);
 		if (QCPP_SEQ (E (E (G->self)->enemy)->classname, QS ("player")))

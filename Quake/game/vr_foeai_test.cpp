@@ -73,6 +73,26 @@ Ent Spawn (QG_VIEW* G, const Ent you, const Case& c)
 	return g;
 }
 
+// The highest place that a shot from its side meets, its head a little before or behind its middle: on the body drawn, or, in a run that draws nothing, on
+// the server's own (vr_hitmodel.cpp stanceOnFrames).
+float Top (const Ent g)
+{
+	const float a = E (g)->angles.y * 0.0174532925f;
+	const glm::vec3 ahead (qbi::cos (a), qbi::sin (a), 0.0f), side = glm::vec3 (-ahead.y, ahead.x, 0.0f) * 80.0f;
+	for (float z = 60.0f; z > -20.0f; z -= 0.5f)
+	{
+		for (float x = -16.0f; x <= 24.0f; x += 4.0f)
+		{
+			const glm::vec3 at = E (g)->origin + ahead * x + glm::vec3 (0.0f, 0.0f, z);
+			if (bi::hitmodel_segment (g, at - side, at + side, 0.0f, 0.0f) >= 0.0f)
+			{
+				return z;
+			}
+		}
+	}
+	return -99.0f;
+}
+
 float Clip (const Ent g)
 {
 	const Ent p = E (g)->vr_ag_prop;
@@ -135,6 +155,7 @@ void VR_FAT_Frame ()
 		G->vr_fat_deepest = G->vr_fat_near_at = G->vr_fat_up_at = 0.0f;
 		G->vr_fat_downs = G->vr_fat_shots = 0.0f;
 		G->vr_fat_down = G->vr_fat_up = false;
+		G->vr_fat_top = G->vr_fat_lowtop = 0.0f;
 		G->vr_agt_step = 1.0f;
 		return;
 	}
@@ -148,6 +169,14 @@ void VR_FAT_Frame ()
 		G->vr_fat_lowest = qbi::min_ (G->vr_fat_lowest, E (g)->view_ofs.z);
 		G->vr_fat_shots += low > 0.9f && clip < G->vr_fat_clip ? 1.0f : 0.0f;
 		G->vr_fat_clip = clip;
+		if (low == 0.0f && (G->vr_fat_top == 0.0f || G->vr_fat_up) && G->time > G->vr_fat_t0 + 0.1f)
+		{
+			G->vr_fat_top = Top (g);
+		}
+		else if (low >= 1.0f && G->vr_fat_lowtop == 0.0f)
+		{
+			G->vr_fat_lowtop = Top (g);
+		}
 		if (!G->vr_fat_down && low > 0.9f)
 		{
 			G->vr_fat_down = true;
@@ -177,6 +206,8 @@ void VR_FAT_Frame ()
 	{
 		ok = ok && G->vr_fat_up && G->vr_fat_lowest < G->vr_fat_eyes - 4.0f && E (g)->view_ofs.z > G->vr_fat_eyes - 0.5f;
 		ok = ok && (c.near ? G->vr_fat_up_at > 0.0f && G->vr_fat_up_at - G->vr_fat_near_at <= kUp : G->vr_fat_shots > 0);
+		// (a shot over its lowered head misses)
+		ok = ok && (G->vr_fat_lowtop == 0.0f || (G->vr_fat_lowtop > 0.0f && G->vr_fat_lowtop < G->vr_fat_top - 6.0f));
 	}
 	else
 	{
@@ -184,7 +215,10 @@ void VR_FAT_Frame ()
 	}
 	Verdict (G,
 	         bi::sprintf (QS ("foecrouch: %s: down %.0f times (%.2f deep), %.0f shots from its knee, its eyes down to %.0f, %s %.1f s"),
-	                      Str (PR_SetEngineString (c.name)),
+	                      bi::sprintf (QS ("%s, its head met at %.1f, down at %.1f"),
+	                                   Str (PR_SetEngineString (c.name)),
+	                                   G->vr_fat_top,
+	                                   G->vr_fat_lowtop),
 	                      G->vr_fat_downs,
 	                      G->vr_fat_deepest,
 	                      G->vr_fat_shots,

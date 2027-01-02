@@ -42,6 +42,14 @@ struct Stance
     }
 };
 
+// A part's share as it is followed (.vr_fa_crouch_n ..) to the share that is sent and drawn: eased at both ends.
+[[nodiscard]] inline float eased(const float x)
+{
+    const float a = za::clamp(x < 0.f ? -x : x, 0.f, 1.f);
+    const float e = a * a * (3.f - 2.f * a);
+    return x < 0.f ? -e : e;
+}
+
 // Between two messages' stances. A roll that ends or begins between them: on its feet.
 [[nodiscard]] inline Stance between(const Stance& a, const Stance& b, float f)
 {

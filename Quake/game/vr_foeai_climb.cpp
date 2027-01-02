@@ -753,7 +753,6 @@ struct Key
 };
 constexpr float kMantle = 1.3f;
 constexpr float kHangAt = 0.24f; // where it hangs while you are in its way
-constexpr float kChestUp = 0.74f; // from here on it would fall onto the ledge, not off it
 constexpr Key kKeys[] = {
     {0.0f, 37.0f, 50.0f, 1.0f, 49.5f, 19.0f, 4.0f, -2.0f, 1.0f}, // $leap11: its claws come over the edge
     {0.14f, 37.0f, 44.0f, 1.0f, 49.5f, 19.0f, 7.0f, 0.0f, 1.0f},
@@ -1068,14 +1067,9 @@ void Climb (Ent g, Ent r)
 		{
 			lip = high.at;
 		}
-		if (lip.z - o.z < kHook * t.z)
+		if (lip.z - o.z < kHook * t.z && Hook (g, r, lip, n))
 		{
-			if (!Hook (g, r, lip, n))
-			{
-				Why (g, "no room over the edge");
-				LetGo (g, r, false);
-			}
-			return;
+			return; // (no room over it: a step in the wall, and on past it; no way on either, and its stall ends it)
 		}
 	}
 	// (in pulls, a claw at a time)

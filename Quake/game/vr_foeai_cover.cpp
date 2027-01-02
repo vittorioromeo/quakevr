@@ -747,6 +747,29 @@ void Look (Ent g, int stages)
 	}
 }
 
+// A room that finds you at once searches at once, kAtOnce stages each: only so many in one server tick. One whose turn
+// isn't in this one has its step, and all after it, a few ticks later: as long a search as before, in even slices.
+bool HasTurn (Ent g)
+{
+	QCPP_VM ();
+	constexpr float most = 18.0f; // stages a tick
+	constexpr int later = 6; // ticks, at most: about the time between its steps
+	if (G->vr_fa_cv_tick != G->time)
+	{
+		G->vr_fa_cv_tick = G->time;
+		G->vr_fa_cv_stages = 0.0f;
+	}
+	const float before = G->vr_fa_cv_stages;
+	G->vr_fa_cv_stages = before + (float)kAtOnce;
+	if (before < most)
+	{
+		return true;
+	}
+	const int ticks = 1 + ((int)(before / most) - 1) % later;
+	g.set (&qfields::nextthink, G->time + ((float)ticks + 0.5f) * G->frametime);
+	return false;
+}
+
 // Out of its cover, or not to it after all; no thought of another for `rest` seconds.
 void Leave (Ent g, float rest, game::Str why)
 {
@@ -1179,7 +1202,10 @@ bool FirstThing (Ent g)
 		StartSearch (g, Find::cover);
 		g.set (&qfields::vr_fa_cv_eager, 1.0f);
 	}
-	Look (g, kAtOnce);
+	if (HasTurn (g))
+	{
+		Look (g, kAtOnce);
+	}
 	if (g->vr_fa_cv_find != 0.0f)
 	{
 		StandStill (g, bi::vectoyaw (g->enemy->origin - g->origin));

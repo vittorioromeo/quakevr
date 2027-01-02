@@ -158,7 +158,7 @@ void jstage()
             }
             jcheck(M_Splitscreen_Shown(), "flatscreen: Multiplayer has the Splitscreen row");
             M_Menu_MultiPlayer_f();
-            for (int i = 0; i < 4; i++) // Join, Host A Game, Co-op Settings, Player Appearance, Splitscreen
+            for (int i = 0; i < 4; i++) // Join, Host a Game, Co-op Settings, Player Appearance, Splitscreen
             {
                 M_Keydown(K_DOWNARROW, false);
             }
@@ -452,7 +452,7 @@ void joinTest_f()
 // ---- splitmenu3: vr_split_menu_test [layout] ---------------------------------------------------------------------------
 // The reworked screen at this window's size: no part over another, all inside the canvas ("layout": only that). Then a
 // map picked by filtering the map list: Splitscreen's Map (Enter, "e1m3" typed by the pad on the on-screen keyboard: X,
-// stick, A; menufix1205; the second seat's pad's A takes it) and a 2-seat game started on it; Multiplayer > Host A Game's
+// stick, A; menufix1205; the second seat's pad's A takes it) and a 2-seat game started on it; Multiplayer > Host a Game's
 // Level (Enter, the title's "grisly" typed, Enter) and a listen game begun on e1m4. Verdict "split_menu_test: N passed,
 // M failed". Run with no game (-flatscreenmode -noudp).
 struct SplitMenuTest
@@ -468,7 +468,7 @@ struct SplitMenuTest
     bool  shot            = false; // (a stage's screenshot asked for: the stage again once it is taken)
     int   padStep         = 0; // menufix1205: the pad typing the filter on the keyboard: its step, the letters typed
     int   typed           = 0;
-    float keyboardFlatWas = 0.f; // bugs1207: vr_keyboard_flat before Host A Game's list's B steps (put back after)
+    float keyboardFlatWas = 0.f; // bugs1207: vr_keyboard_flat before Host a Game's list's B steps (put back after)
 };
 SplitMenuTest splitMenuTest; // seat-shared: the one test running
 
@@ -616,7 +616,7 @@ bool splitMenuPadTypes(const char* text)
     }
 }
 
-// bugs1207: B on Host A Game's map list (the menu's own keys, no Splitscreen) while the box's keyboard shows (flat:
+// bugs1207: B on Host a Game's map list (the menu's own keys, no Splitscreen) while the box's keyboard shows (flat:
 // vr_keyboard_flat 2 for the test, X shows it): the keyboard hidden, the list still open; a second B goes back to New
 // Game, whose Level's Enter opens the list again. In the headset (its floating keyboard always there) one B goes back.
 // One step a frame; true once done (its checks made).
@@ -639,7 +639,7 @@ bool splitMenuListBack()
         case 1:
             if (flat)
             {
-                splitMenuCheck(qvr::vkeyboard::flatShown(), "Host A Game's map list: X shows the keyboard");
+                splitMenuCheck(qvr::vkeyboard::flatShown(), "Host a Game's map list: X shows the keyboard");
                 M_Keydown(K_BBUTTON, false);
                 splitMenuCheck(M_Maps_Picking() && !VR_ListFilterPadKeyboard(),
                                "B hides the keyboard, the map list still open (bugs1207)");
@@ -651,8 +651,8 @@ bool splitMenuListBack()
             splitMenuCheck(!qvr::vkeyboard::flatShown(), "no keyboard shown");
             M_Keydown(K_BBUTTON, false);
             splitMenuCheck(!M_Maps_Picking() && key_dest == key_menu && m_state == m_gameoptions,
-                           flat ? "a second B goes back to Host A Game"
-                                : "B goes back to Host A Game (the headset's keyboard)");
+                           flat ? "a second B goes back to Host a Game"
+                                : "B goes back to Host a Game (the headset's keyboard)");
             Cvar_SetValueQuick(&vr_keyboard_flat, t.keyboardFlatWas);
             gameoptions_cursor = 8; // (Level)
             M_Keydown(K_ENTER, false);
@@ -788,7 +788,7 @@ void splitMenuTestStage()
             if (t.padStep == 0)
             {
                 splitMenuCheck(M_Maps_Picking() && !M_Splitscreen_OwnsPads(),
-                               "Multiplayer > Host A Game's Level: Enter opens the map list");
+                               "Multiplayer > Host a Game's Level: Enter opens the map list");
             }
             if (!splitMenuListBack())
             {
@@ -817,7 +817,7 @@ void splitMenuTestStage()
             }
             splitMenuCheck(key_dest == key_menu && m_state == m_gameoptions && gameoptions_cursor == 8 &&
                                !q_strcasecmp(M_GameOptions_MapName(), "e1m4"),
-                           va("Enter takes it: Host A Game again on Level, its map %s", M_GameOptions_MapName()));
+                           va("Enter takes it: Host a Game again on Level, its map %s", M_GameOptions_MapName()));
             gameoptions_cursor = 0; // (Begin Game)
             M_Keydown(K_ENTER, false);
             splitMenuNext(0);

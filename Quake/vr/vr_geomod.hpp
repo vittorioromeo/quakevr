@@ -300,6 +300,8 @@ void staticEntities(const ::qmodel_s* world, za::Vector<StaticEntity>& out);
 // Whether entity `num` (a server edict) is a static brush entity carves take now (an explosion's surface on it is
 // carved: vr_blastcarve.cpp).
 [[nodiscard]] bool carvableEntity(int num);
+// Whether entity `num` is a runtime brush that a carve cuts: not the bedrock, nor a protected wall's core.
+[[nodiscard]] bool carvablePiece(int num);
 // Whether a drawn brush entity (the client's: its model, origin, angles, frame, alpha) is a static brush entity whose
 // faces give way inside the boxes (r_world.c, through VR_GeomodCarvedBModel). Main thread.
 [[nodiscard]] bool carvedModelDrawn(const ::qmodel_s* model, const float* origin, const float* angles, int frame, int alpha);

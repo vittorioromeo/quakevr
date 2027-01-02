@@ -37,6 +37,9 @@ so on), sends it at the end of the arm pose message and moves the held weapons a
 the drawn muzzle. The client bends the legs (feet on the traced floor), sways the body and turns the chest. Shots test the
 drawn body in single player, so a crouched humanoid is a smaller target by itself. Its eyes come down too (`view_ofs`).
 
+Where nobody on this machine draws it (a dedicated server; a humanoid out of the host's sight), shots test its frames, leant and squashed as
+the stance takes its chest (`stanceOnFrames`, `vr_hitmodel.cpp`): one behind its cover is down there too. Test 319 measures its head.
+
 A stance costs nothing while it isn't used: no byte in the message, no work on the client.
 
 ## Moving
@@ -47,7 +50,8 @@ A monster thinks ten times a second. `VR_FA_Glide (g, way, speed, seconds)` move
 One manoeuvre at a time (`.vr_fa_act`, `foeai::Act`): `VR_FA_Begin` and `VR_FA_End`. Its file's `..Frame` runs every server
 frame, its `..Step` at each step of the run before anything else the armed humanoid would do. `VR_FA_Level` tells whether the
 floor goes on to a place with nothing between. While a stance or a manoeuvre is on, no frame of the humanoid is skipped
-(`VR_FA_Busy`), and a shot or a reload takes no step of its own (`VR_FA_Planted`).
+(`VR_FA_Busy`), and a shot or a reload takes no step of its own (`VR_FA_Planted`). Its enemy dead or gone, a manoeuvre ends; a roll or a step
+aside is finished first.
 
 ## The crouch in the open
 
@@ -70,7 +74,8 @@ way. Two ogres with launchers and you on the move: four to six charges a minute 
 grenades blow in the floor, if the floor ends no higher than it began. Another ogre, a fiend or a shambler on it: no charge.
 
 **Nothing shot stops it** from its wind-up to the end of its run (`VR_FA_Steadfast`, `vr_foeai_charge_steadfast`): no pain, stagger, disarming,
-slowing or push from shots, blasts and thrown things; it still flinches, and is hurt. A parry and its death stop it, and a blow in the hand.
+slowing or push from shots, blasts and thrown things, and no other monster's shot turns it from you; it still flinches, and is hurt. A parry and
+its death stop it, and a blow in the hand.
 
 1. **Wind-up** (0.45 s, times the skill's): it stands, leans back, its weapon over its head, and roars. It turns with you till 0.12 s before
    it goes: a step begun in time is a step out of its line.
@@ -119,7 +124,8 @@ way: not begun. A leap goes up 38 units at most, harder then.
 `VR_FA_BlowBegin`, then `VR_FA_BlowOnTheMove (g, seconds till it arrives)` every server frame. It holds the blow's own clock
 (`vr_ag_act_at`) where the arms are drawn back and lets it run again so that the blade lands as the body arrives. The blow is
 the usual one in everything else: its arc, its damage, parries and blocks. A parry, pain or a knockdown answers
-`Blow::lost`, and the manoeuvre ends there. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
+`Blow::lost`, and the manoeuvre ends there (a flinch too, while the arms are drawn back). A strike in passing keeps to the side whose way it
+looked at, and strikes forehand or backhand by the hand that the blow really takes. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
 
 Traces: none while it weaves or winds up. A thought costs one and a half for each 24 units of its way: about 30 for a strike in
 passing from afar (twice that with no room on the first side), 14 for a leap, 12 and the friends' check for a lunge; only when its dice said
@@ -181,7 +187,7 @@ alone, N rounds). Scene: `foe_leap_down`.
 ## Off a grenade or a rocket
 
 The grenade and the rocket do the looking. A rocket tells the armed humanoids near its way once, as it is fired
-(`VR_FA_RocketFlies`); a live grenade nobody holds tells those in reach ten times a second (`VR_FA_GrenadeLive`): one that
+(`VR_FA_RocketFlies`; the mission packs' rockets too); a live grenade nobody holds tells those in reach ten times a second (`VR_FA_GrenadeLive`): one that
 flies, those it will pass within 90 units; one that rolls, those its blast would reach. A humanoid that has found an enemy and sees
 the thing in front of it, or hears a grenade within 150 units, may notice (`vr_foeai_evade_chance`, one luck for each
 pair of them). It acts after its reaction time, shorter for a rocket and by skill. One from up close, or from behind, still
@@ -225,7 +231,8 @@ meets on its way to places beside it and behind it, 40 units apart, turning abou
 then the spot close behind. A spot will do when there is a way of at most 3 seconds
 to it on the navmesh, room to stand, no line from your eyes to its crouched chest, and one from its gun to you: leaning out
 round the edge, or standing up over the top. The nearest wins, a little by luck. At most 7 traces a step (a friend in your
-line adds one or two); three stages a step while its gun is empty, at most 17.
+line adds one or two); three stages a step while its gun is empty, at most 17. All that search share 18 stages a server frame: one out of turn
+thinks again 1 to 6 frames later (`HasTurn`), so a group that finds you at once doesn't look all in one frame.
 
 A spot that would do but for a step under one of its feet, or an edge its gun just doesn't clear, is tried again a few units over, one try
 a stage (`kShifts`). On real maps that is every other good doorway. Measured with every monster of e1m1, e2m1 and e3m1 after you at seven
@@ -256,7 +263,7 @@ when its gun is gone from its hands, when it was out twice without a line to you
 a spot; of those fighting you only `vr_foeai_cover_share` are in cover at a time (more by skill), never all.
 
 **A live grenade** within 170 units: what the dodging (above) leaves to it, it runs off it until it goes off, and no spot that near
-one will do. Against its crate it goes along it (`VR_FA_WalkOff`). You walking from side to side 450 units off: in and out of
+one will do. Against its crate it goes along it, never towards lava or slime (`VR_FA_WalkOff`). You walking from side to side 450 units off: in and out of
 cover once or twice in 15 seconds.
 
 **Reloading.** Its gun empty, it looks for cover at once, stepping back, for at most 0.7 seconds; goes there, loads on one knee,

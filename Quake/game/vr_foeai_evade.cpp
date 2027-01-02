@@ -507,9 +507,12 @@ void VR_FA_WalkOff (Ent g, const glm::vec3& from, float step)
 	bi::ChangeYaw ();
 	const float side = g->lefty != 0.0f ? 1.0f : -1.0f;
 	constexpr float turns[] = {0.0f, 60.0f, -60.0f, 95.0f, -95.0f};
+	constexpr float ahead = 20.0f; // units it looks at, at least: its box's edge
 	for (const float turn : turns)
 	{
-		if (qc::VR_AG_Walk (g, yaw + turn * side, step) != 0.0f)
+		const float a = (yaw + turn * side) * 0.0174532925f;
+		const glm::vec3 to = g->origin + glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * qbi::max_ (ahead, step);
+		if (Dry (g, to) && qc::VR_AG_Walk (g, yaw + turn * side, step) != 0.0f)
 		{
 			return;
 		}

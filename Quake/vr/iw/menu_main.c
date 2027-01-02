@@ -79,7 +79,7 @@ static const char *const m_main_labels[MAIN_ITEMS] =
 	"RESUME PLAYING", "Continue", "Load Autosave",
 	"FIRST STEPS", "VR Calibration", "Play Tutorial", "Go to Hub", // QVR: his words 2026-11-30 (were VR Tutorial, VR Hub)
 	"SINGLEPLAYER", "Select Campaign", "New Game", "Load", "Save",
-	"MULTIPLAYER", "Join a Game", "Host A Game", "Co-op Settings", "Player Appearance", "Splitscreen",
+	"MULTIPLAYER", "Join a Game", "Host a Game", "Co-op Settings", "Player Appearance", "Splitscreen",
 	"SETTINGS & CUSTOM CONTENT", "Options", "Advanced Settings", "Download Maps", "Play Custom Map",
 	"Quit",
 };

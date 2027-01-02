@@ -92,8 +92,8 @@ float Wide (Ent self, glm::vec3 way)
 bool Breakable (Ent e)
 {
 	QCPP_VM ();
-	return e == G->world || qvr::geomod::carvableEntity (NUM_FOR_EDICT (e.ed ())) ||
-	       QCPP_SEQ (e->classname, QS ("func_qvr_brush"));
+	const int num = NUM_FOR_EDICT (e.ed ());
+	return e == G->world || qvr::geomod::carvableEntity (num) || qvr::geomod::carvablePiece (num);
 }
 
 void Say (Ent self, const char* what)
@@ -150,7 +150,7 @@ bool Able (Ent self)
 {
 	QCPP_VM ();
 	return qc::VR_FA_On (qvr::vr_foeai_breach.value) && qvr::geomod::enabled () && qvr::geomod::classified () &&
-	       qvr::vr_geomod_impacts.value != 0.0f && qvr::vr_nav.value != 0.0f &&
+	       (qvr::vr_geomod_explosions.value != 0.0f || qvr::vr_geomod_impacts.value != 0.0f) && qvr::vr_nav.value != 0.0f &&
 	       self->vr_fb_holes < qvr::vr_foeai_breach_holes.value && G->vr_fb_level < qvr::vr_foeai_breach_level.value;
 }
 
@@ -1185,7 +1185,7 @@ namespace qc
 void VR_FA_HuntFrame ()
 {
 	QCPP_VM ();
-	Ent players[MAX_SCOREBOARD];
+	Ent players[MAX_SCOREBOARD] {};
 	int nPlayers = 0;
 	for (Ent p = qc::VR_Player (); p && nPlayers < MAX_SCOREBOARD; p = qc::VR_NextPlayer (p))
 	{
@@ -1225,7 +1225,8 @@ void VR_FA_HuntFrame ()
 bool VR_FA_BreachHears (Ent g, Ent foe, float range)
 {
 	QCPP_VM ();
-	return QCPP_SEQ (g->classname, QS ("monster_shambler")) && !((int)foe->flags & (int)qk::FL_NOTARGET) &&
+	// (only one that breaks walls: AD's and Copper's go by the same name and run their own way)
+	return g->th_run == game::Fn (fnum::sham_run1) && !((int)foe->flags & (int)qk::FL_NOTARGET) &&
 	       qbi::vlen (foe->origin - g->origin) < range * qvr::vr_foeai_breach_ears.value && Able (g) &&
 	       bi::navreach (g, foe) == 0.0f;
 }

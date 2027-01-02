@@ -14,6 +14,7 @@
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
 #include "vr_gibblast.h"
+#include "decls/vr_foeai.h"
 #include "gview/rogue_mult_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -333,6 +334,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 		Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 		Ent (missile).set (&qfields::think, game::Fn (fnum::MultiRocketExplode));
 		Ent (missile).set (&qfields::nextthink, G->time + 4.0f);
+		qc::VR_FA_RocketFlies (Ent (missile));
 		return;
 	}
 	bi::makevectors (qc::VRGetWeaponFireRot (self, xHand));
@@ -341,6 +343,7 @@ void MultiRocketLaunch (Ent self, float xHand, float offset, float frameNum)
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity + QV (OFS_RETURN));
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	Ent (missile).set (&qfields::v_angle, self->v_angle);
+	qc::VR_FA_RocketFlies (Ent (missile)); // (armed humanoids in its way: vr_foeai_evade.cpp)
 	aimangle = E (missile)->origin + E (missile)->velocity;
 	bi::traceline (E (missile)->origin, aimangle, 0.0f, self);
 	if (G->trace_fraction < 1.0f)

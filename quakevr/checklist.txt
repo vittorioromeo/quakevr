@@ -225,7 +225,7 @@ Flat-screen: Join with Start on a second pad. With DLSS on, watch the box explod
 ## Hosting and joining
 
 Flat-screen or VR: As a guest in the hub, look at the Next Run panel while the host changes it: its dimmed rows follow the host's, and it says the host chooses. Walk into the portal: you both start that run. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_nextrun}
-Flat-screen or VR: Host a game and open Multiplayer > Host A Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
+Flat-screen or VR: Host a game and open Multiplayer > Host a Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
 Flat-screen or VR: Join a friend who plays a campaign you don't have: a message in the middle of the screen names it, long enough to read. {tags:flatscreen,vr,multiplayer,mods} {test:mp_net_campaign}
 
 ## Co-op rescue

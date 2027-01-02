@@ -87,6 +87,9 @@ rigpose::Rigid rollOver(
     float                   yawDeg,
     float                   scale);
 
+// boneTurns: that turn again (none in a frame without one).
+bool tumbleNow(const entity_t* e, rigpose::Rigid& out);
+
 // boneTurns: the same carry for `posed` (as drawn this frame); false: none.
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out);
 

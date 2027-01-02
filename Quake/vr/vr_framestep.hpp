@@ -85,8 +85,8 @@ class FramePass final
     friend void ::VR_SetupViewEntities();
 
     SeatStep  seat_;
-    WorldStep world_;
-    bool      seatFirst_, worldTaken_{false};
+    WorldStep world_, sky_;
+    bool      seatFirst_, worldTaken_{false}, skyTaken_{false};
 
     explicit FramePass(const SeatCtx& ctx);
 
@@ -102,6 +102,9 @@ public:
     // The frame's one world step, for the first pass that asks (then for all of that pass); null in the others'. Ask
     // where the pass is sure to go on: a seat with nothing to draw leaves it to the next.
     [[nodiscard]] const WorldStep* worldStep();
+    // The same for what moves on even when the first seat has nothing to draw (an intermission's camera: the wind and
+    // the rain): the frame's first pass, whatever it goes on to do. It leaves worldStep to the seat that draws.
+    [[nodiscard]] const WorldStep* skyStep();
 };
 
 // host_framecount of seat `i`'s last step (-1: none yet).

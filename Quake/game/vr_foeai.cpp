@@ -562,8 +562,10 @@ void VR_FA_Frame (Ent g)
 	}
 	if (g->vr_fa_act != 0.0f || g->vr_fa_crouch != 0.0f)
 	{
-		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f || g->vr_ag_tug_pl ||
-		    (g->vr_ag_seek && g->vr_fa_act != (float)foeai::roll && g->vr_fa_act != (float)foeai::sidestep))
+		const bool dodges = g->vr_fa_act == (float)foeai::roll || g->vr_fa_act == (float)foeai::sidestep;
+		const bool over = g->enemy && (qc::VR_AG_Freed (g->enemy) != 0.0f || g->enemy->health <= 0.0f);
+		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f ||
+		    g->vr_ag_tug_pl || (!dodges && (g->vr_ag_seek || over)))
 		{
 			qc::VR_FA_End (g); // (down, or nobody to do it for)
 		}

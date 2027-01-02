@@ -10,6 +10,7 @@
 #include "decls/player.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
+#include "decls/vr_foeai.h"
 #include "gview/hip_mon_arma.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -77,6 +78,7 @@ void armagon_launch_missile (Ent self, float ofs, float turn)
 	bi::setmodel (Ent (missile), QS ("progs/missile.mdl"));
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (missile), src);
+	qc::VR_FA_RocketFlies (Ent (missile)); // (armed humanoids in its way: vr_foeai_evade.cpp)
 }
 
 // hip_mon_arma.qc:105
