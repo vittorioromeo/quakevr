@@ -2954,18 +2954,34 @@ void worldBuckets(const WorldDecal& d, const glm::vec3& box, float cell, za::U32
     {
         for (int y = lo.y; y <= hi.y; y++)
         {
-            for (int x = lo.x; x <= hi.x; x++)
+            // The row's cells that reach it, at once: a blast's mark has thousands.
+            const glm::vec3 r    = glm::vec3{static_cast<float>(lo.x) + 0.5f,
+                                             static_cast<float>(y) + 0.5f,
+                                             static_cast<float>(z) + 0.5f} *
+                                       cell -
+                                   c;
+            float           from = 0.f, to = static_cast<float>(hi.x - lo.x);
+            const auto      keep = [&](const glm::vec3& axis, float reach)
             {
-                const glm::vec3 r = glm::vec3{static_cast<float>(x) + 0.5f,
-                                              static_cast<float>(y) + 0.5f,
-                                              static_cast<float>(z) + 0.5f} *
-                                        cell -
-                                    c;
-                if (za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV ||
-                    za::fabs(glm::dot(r, n)) > reachN)
+                const float at = glm::dot(r, axis), step = axis.x * cell;
+                if (za::fabs(step) < 1e-4f)
                 {
-                    continue;
+                    to = za::fabs(at) > reach ? -1.f : to;
+                    return;
                 }
+                const float a = (-reach - at) / step, b = (reach - at) / step;
+                from = za::max(from, za::min(a, b));
+                to   = za::min(to, za::max(a, b));
+            };
+            keep(u, reachU);
+            keep(v, reachV);
+            keep(n, reachN);
+            if (from > to)
+            {
+                continue;
+            }
+            for (int x = lo.x + static_cast<int>(glm::ceil(from)), end = lo.x + static_cast<int>(to); x <= end; x++)
+            {
                 const za::U32 b = worldCellHash(x, y, z) & mask;
                 if (worldBucketStamp[b] != worldStamp)
                 {
@@ -3006,17 +3022,20 @@ void worldReachMakeBase()
     {
         return;
     }
-    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces && i < m->numsurfaces; i++)
+    // (Its faces' vertices follow one another in the buffer: GL_BuildBModelVertexBuffer.)
+    const int end = za::min(m->firstmodelsurface + m->nummodelsurfaces, m->numsurfaces);
+    if (end <= m->firstmodelsurface || m->surfaces[m->firstmodelsurface].vbo_firstvert < 0)
     {
-        const msurface_t& s = m->surfaces[i];
-        for (int k = 0; k < s.numedges; k++)
-        {
-            const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(k);
-            if (s.vbo_firstvert >= 0 && at < worldReachVerts)
-            {
-                worldReachBase[at >> 5] &= ~(1u << (at & 31u));
-            }
-        }
+        return;
+    }
+    const msurface_t& last = m->surfaces[end - 1];
+    za::SizeT         at   = static_cast<za::SizeT>(m->surfaces[m->firstmodelsurface].vbo_firstvert);
+    const za::SizeT   stop = za::min(worldReachVerts, static_cast<za::SizeT>(last.vbo_firstvert + last.numedges));
+    while (at < stop)
+    {
+        const za::SizeT bit = at & 31u, n = za::min(za::SizeT{32} - bit, stop - at);
+        worldReachBase[at >> 5] &= ~((n == 32 ? ~0u : (1u << n) - 1u) << bit);
+        at += n;
     }
 }
 
