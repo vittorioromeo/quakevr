@@ -56,6 +56,8 @@ Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics
 Quake/vr/vr_rainmap.cpp|columnsSite jobs::Site Process-wide worker statistics for rain map columns.
 Quake/vr/vr_ambient.cpp|gridProbesSite jobs::Site Process-wide worker statistics for model light grid probes.
 Quake/vr/vr_ambient.cpp|gridClearSite jobs::Site Process-wide worker statistics for model light grid cells.
+Quake/vr/vr_ambient.cpp|chipLooks Cache Probes in sight of a place in the one world, shared by the rubble near it.
+Quake/vr/vr_modellight.cpp|kept Cache The one map's lights and the directions to them from its models and rubble, the same for every seat.
 Quake/vr/vr_anim_geometry.cpp|placesSite jobs::Site Process-wide worker statistics for anim smooth rebuild places.
 Quake/vr/vr_anim_geometry.cpp|refitSite jobs::Site Process-wide worker statistics for anim smooth rebuild refits.
 Quake/vr/vr_anim_geometry.cpp|rigsSite jobs::Site Process-wide worker statistics for anim smooth rigs.
@@ -70,6 +72,7 @@ Quake/vr/vr_blastcarve.cpp|mergePairs jobs::Site Process-wide worker statistics 
 Quake/vr/vr_blastcarve.cpp|previewSite jobs::Site Process-wide worker statistics for a crater's models made ahead.
 Quake/vr/vr_box3d_carve.cpp|chunkSite jobs::Site Process-wide worker statistics for box3d level chunks.
 Quake/vr/vr_box3d_carve.cpp|carveSite jobs::Site Process-wide worker statistics for box3d carved chunks.
+Quake/vr/vr_box3d_ahead.cpp|store Process Hulls the job pool hands to the one physics world; each new world empties it.
 Quake/vr/vr_box3d_mesh.cpp|meshSite jobs::Site Process-wide worker statistics for box3d world mesh.
 Quake/vr/vr_box3d_mesh.cpp|moverHullSite jobs::Site Process-wide worker statistics for box3d mover hulls.
 Quake/vr/vr_box3d_ragdoll.cpp|gunPrepSite jobs::Site Process-wide worker statistics for box3d gun pieces ahead.

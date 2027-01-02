@@ -15,17 +15,21 @@
 #include "gl_model.h"
 #include "host.h"
 #include "vr_geom.hpp"
+#include "vr_mem.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_evict.hpp"
 #include "vr_trace_client.hpp"
 
+#include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/MaxElement.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -50,11 +54,6 @@ struct Cached
     int                    frame      = -1;
 };
 
-const qmodel_t*                                       loadedWorld      = nullptr;
-int                                                   loadedGeneration = -1;
-za::Vector<Light>                                     lights;
-ankerl::unordered_dense::map<const entity_t*, Cached> cache;
-Eviction                                              eviction;
 // questopt5-10: directions computed and kept (standing where sampled) since the last vr_model_light_dir_info; with
 // r_perf_off 131072 the kept ones computed again and compared
 struct DirStats
@@ -65,21 +64,55 @@ DirStats dirStats; // seat-shared: a debug tally
 
 glm::vec4 advance(const entity_t* e, Cached& c, float amount);
 
+// A hole's rubble: twenty pieces in one place, each with its lines to the strongest lights, took a quarter of a
+// millisecond in the frame they were thrown. Those within the same 16 units share one direction for a moment, and a
+// frame computes CHIP_COMPUTES at most: a piece over that starts with the last one computed and asks again.
+struct ChipDirection
+{
+    int                    key[3]{};
+    worldtrace::WorldPoint sample;
+    glm::vec4              dir{0.f};
+    double                 at{-1.0}; // realtime
+};
+constexpr za::SizeT CHIP_SLOTS    = 128; // (a power of two)
+constexpr float     CHIP_SIZE     = 16.f;
+constexpr double    CHIP_SECONDS  = 0.3;
+constexpr int       CHIP_COMPUTES = 2;
+struct ChipDirections
+{
+    za::Array<ChipDirection, CHIP_SLOTS> slots{};
+    za::SizeT                            last{0};
+    int                                  frame{-1}; // the host frame `made` counts in
+    int                                  made{0};
+};
+
+// The map's lights, and the directions to them read for its models (every seat's: the one world's).
+struct Directions
+{
+    const qmodel_t*                                       world{nullptr};
+    int                                                   generation{-1};
+    za::Vector<Light>                                     lights;
+    ankerl::unordered_dense::map<const entity_t*, Cached> cache;
+    Eviction                                              eviction{};
+    ChipDirections                                        chips{};
+};
+mem::Cache<Directions> kept{"model light directions", mem::MapChange | mem::GameDirChange};
+
 // The light entities of the map: classname light*, lit at the start (not "start off" with a
 // target name to switch them on).
 void loadLights()
 {
-    lights.clear();
-    cache.clear();
-    eviction         = {};
-    loadedWorld      = cl.worldmodel;
-    loadedGeneration = worldGeneration();
+    kept.lights.clear();
+    kept.cache.clear();
+    kept.eviction   = {};
+    kept.world      = cl.worldmodel;
+    kept.generation = worldGeneration();
     if (!cl.worldmodel || !cl.worldmodel->entities)
     {
         return;
     }
 
-    cache.reserve(128); // Room for the first visible entities as the player moves through the map.
+    kept.cache.reserve(128); // Room for the first visible entities as the player moves through the map.
     const char* data = cl.worldmodel->entities;
     while ((data = COM_Parse(data)) && com_token[0] == '{')
     {
@@ -130,10 +163,10 @@ void loadLights()
         {
             const float fall  = scale > 0.f ? scale : 1.f;
             const float reach = value / fall * 1.001f + 1.f; // (over by more than the rounding)
-            lights.pushBack({origin, value, fall, reach * reach});
+            kept.lights.pushBack({origin, value, fall, reach * reach});
         }
     }
-    Con_DPrintf("VR: %d lights for model shading\n", static_cast<int>(lights.size()));
+    Con_DPrintf("VR: %d lights for model shading\n", static_cast<int>(kept.lights.size()));
 }
 
 // The direction towards the light reaching `p`: the strongest few lights in reach and in sight,
@@ -147,7 +180,7 @@ glm::vec4 compute(const glm::vec3& p)
     };
     Candidate best[4];
     int       count = 0;
-    for (const Light& l : lights)
+    for (const Light& l : kept.lights)
     {
         const glm::vec3 away = l.pos - p;
         if (glm::dot(away, away) > l.reach2)
@@ -207,17 +240,52 @@ glm::vec4 compute(const glm::vec3& p)
     return glm::vec4{sum / len, len / total};
 }
 
+// `owed`: not its own place's yet.
+glm::vec4 chipDirection(const worldtrace::WorldPoint& sample, bool& owed)
+{
+    const glm::vec3 q      = glm::floor(sample.position / CHIP_SIZE);
+    const int       key[3] = {static_cast<int>(q.x), static_cast<int>(q.y), static_cast<int>(q.z)};
+    const unsigned  hash   = (static_cast<unsigned>(key[0]) * 73856093u) ^ (static_cast<unsigned>(key[1]) * 19349663u) ^
+                             (static_cast<unsigned>(key[2]) * 83492791u);
+    const za::SizeT slot   = hash & (CHIP_SLOTS - 1);
+    ChipDirection&  c      = kept.chips.slots[slot];
+    const auto      recent = [](const ChipDirection& d)
+    { return d.at >= 0.0 && realtime >= d.at && realtime - d.at < CHIP_SECONDS; };
+    owed = false;
+    if (recent(c) && c.key[0] == key[0] && c.key[1] == key[1] && c.key[2] == key[2] && c.sample.world == sample.world)
+    {
+        return c.dir;
+    }
+    if (kept.chips.frame != host_framecount)
+    {
+        kept.chips.frame = host_framecount;
+        kept.chips.made  = 0;
+    }
+    if (kept.chips.made < CHIP_COMPUTES)
+    {
+        kept.chips.made++;
+        za::copy(key, key + 3, c.key);
+        c.sample        = sample;
+        c.dir           = compute(sample.position);
+        c.at            = realtime;
+        kept.chips.last = slot;
+        return c.dir;
+    }
+    owed = true;
+    return kept.chips.slots[kept.chips.last].dir; // (one computed this frame)
+}
+
 } // namespace
 
 const za::Vector<modellight::MapLight>& modellight::mapLights()
 {
-    if (cl.worldmodel != loadedWorld ||
+    if (cl.worldmodel != kept.world ||
         worldGeneration() !=
-            loadedGeneration) // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
+            kept.generation) // the same model can hold another map: a map name loaded again (vr_relit_maps switched)
     {
         loadLights();
     }
-    return lights;
+    return kept.lights;
 }
 
 glm::vec4 modellight::direction(const entity_t* e)
@@ -228,7 +296,7 @@ glm::vec4 modellight::direction(const entity_t* e)
         return glm::vec4{0.f};
     }
 
-    Cached& c = cache[e];
+    Cached& c = kept.cache[e];
     if (c.frame == host_framecount)
     {
         return glm::vec4{glm::vec3{c.dir}, c.dir.w * amount};
@@ -237,7 +305,7 @@ glm::vec4 modellight::direction(const entity_t* e)
     const glm::vec4 result = advance(e, c, amount);
 
     // Evict entities not drawn for a while (temporary entities come and go): at most once a frame (vr_evict.hpp).
-    evictStale(cache, 2048, 100, host_framecount, eviction);
+    evictStale(kept.cache, 2048, 100, host_framecount, kept.eviction);
     return result;
 }
 
@@ -269,7 +337,7 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount)
         if (!fresh && sample == c.sample)
         {
             dirStats.kept++;
-            if (r_perf_mask & 131072)
+            if ((r_perf_mask & 131072) && !modelmeta::has(e->model, modelmeta::Trait::Rubble)) // (those share)
             {
                 dirStats.checked++;
                 dirStats.differ += compute(p) != c.target ? 1 : 0;
@@ -278,8 +346,13 @@ glm::vec4 advance(const entity_t* e, Cached& c, float amount)
         else
         {
             dirStats.computed++;
-            c.target = compute(p);
-            c.sample = sample;
+            bool owed = false;
+            c.target  = modelmeta::has(e->model, modelmeta::Trait::Rubble) ? chipDirection(sample, owed) : compute(p);
+            c.sample  = sample;
+            if (owed)
+            {
+                c.sample.position = glm::vec3{1e9f}; // (asked again in the next frame)
+            }
         }
         c.computedAt = realtime;
     }
@@ -309,7 +382,7 @@ extern "C" void VR_AliasLightDir(const entity_t* e, float dir[4])
 // text in its name.
 extern "C" void VR_ModelLightDirInfo_f(void)
 {
-    for (const auto& [e, c] : cache)
+    for (const auto& [e, c] : kept.cache)
     {
         if (Cmd_Argc() > 1 && c.frame >= host_framecount - 2 && e->model && ZA_STRSTR(e->model->name, Cmd_Argv(1)))
         {
@@ -334,9 +407,5 @@ extern "C" void VR_ModelLightDirInfo_f(void)
 
 void modellight::onGameDirChanged()
 {
-    lights.clear();
-    cache.clear();
-    eviction         = {};
-    loadedWorld      = nullptr;
-    loadedGeneration = -1;
+    kept.release();
 }

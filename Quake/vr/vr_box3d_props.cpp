@@ -927,7 +927,7 @@ void wakeUnsupported()
 }
 
 // carvefast5 (4b): a group mover whose model was made again (a carve changed the group: its revision) -- its body
-// kept: the shapes of the pieces the model still has (the same planes: moverPartKeys; a chunk the cut does not touch
+// kept: the shapes of the pieces the model still has (the same planes: forEachMoverPart; a chunk the cut does not touch
 // is made again with the same planes) stay, with their contacts; the others' are destroyed (what rested on them
 // woken) and the new pieces' made. Was: the body destroyed and made again, hundreds of shapes for a few new pieces
 // (up to 1.9 ms a carve's commit, 2-4 times a crater). The same shapes in the end as a body made anew (the check:
@@ -946,22 +946,28 @@ void wakeUnsupported()
     {
         return false;
     }
-    // (the old pieces of each key, in their order: head[key] the first not taken yet, next[i] the one after i)
-    ankerl::unordered_dense::map<za::U64, int> head;
-    za::Vector<int>                            next(old.keys.size(), -1);
-    for (za::SizeT i = old.keys.size(); i-- > 0;)
+    // The first old piece of a key not taken yet: the model made again has most of its pieces in the order they were in,
+    // so it is nearly always the next one (a map of all the keys, made for each carve, cost more than the whole match).
+    const auto find = [&](za::U64 key, const za::Vector<za::U8>& taken, za::SizeT from) -> za::SizeT
     {
-        const auto h = head.find(old.keys[i]);
-        if (h != head.end())
+        const za::SizeT count = old.keys.size();
+        for (za::SizeT i = from; i < count; i++)
         {
-            next[i]   = h->second;
-            h->second = static_cast<int>(i);
+            if (old.keys[i] == key && !taken[i])
+            {
+                return i;
+            }
         }
-        else
+        for (za::SizeT i = 0; i < from; i++)
         {
-            head.emplace(old.keys[i], static_cast<int>(i));
+            if (old.keys[i] == key && !taken[i])
+            {
+                return i;
+            }
         }
-    }
+        return count;
+    };
+    za::SizeT  next     = 0;
     b3ShapeDef def2     = shapeDef(num, catMover, catProp | catCorpse | catGun);
     def2.updateBodyMass = false;
     za::Vector<b3ShapeId> shapes;
@@ -975,18 +981,17 @@ void wakeUnsupported()
     const bool group = forEachMoverPart(model,
                                         [&](za::U64 key, za::Span<const glm::dvec4> planes)
     {
-        const auto h = head.find(key);
-        if (h != head.end() && h->second >= 0)
+        if (const za::SizeT j = find(key, taken, next); j < old.keys.size())
         {
-            const za::SizeT j = static_cast<za::SizeT>(h->second);
-            h->second         = next[j];
-            taken[j]          = 1;
+            next     = j + 1;
+            taken[j] = 1;
             shapes.pushBack(old.shapes[j]);
             keys.pushBack(key);
             kept++;
             return;
         }
-        if (const b3HullData* hull = partHull(key, planes))
+        const b3HullData* hull = partHull(key, planes);
+        if (hull)
         {
             const b3ShapeId shape = b3CreateHullShape(s.body, &def2, hull);
             if (B3_IS_NON_NULL(shape))
@@ -1164,14 +1169,26 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
             // a crater group's hundreds of pieces, 30 ms a group made again)
             def2.updateBodyMass = false;
             // carvefast5 (4b): a group's pieces' shapes and keys kept, for its model made again (updateMoverBody)
+            // (each from the world's kept copy, made ahead on the pool: ahead::prepare)
             World::MoverParts parts;
-            const bool        group = moverPartKeys(model, parts.keys);
             bool              whole = true;
-            for (b3HullData* hull : moverHulls(model))
+            const bool        group = forEachMoverPart(model,
+                                                       [&](za::U64 key, za::Span<const glm::dvec4> planes)
             {
-                const b3ShapeId shape = b3CreateHullShape(s.body, &def2, hull);
-                whole                 = whole && B3_IS_NON_NULL(shape);
-                parts.shapes.pushBack(shape);
+                if (const b3HullData* hull = partHull(key, planes))
+                {
+                    const b3ShapeId shape = b3CreateHullShape(s.body, &def2, hull);
+                    whole                 = whole && B3_IS_NON_NULL(shape);
+                    parts.shapes.pushBack(shape);
+                    parts.keys.pushBack(key);
+                }
+            }) && !parts.keys.empty();
+            if (!group)
+            {
+                for (b3HullData* hull : moverHulls(model))
+                {
+                    b3CreateHullShape(s.body, &def2, hull);
+                }
             }
             b3Body_ApplyMassFromShapes(s.body);
             if (group && whole)
@@ -1671,6 +1688,7 @@ void syncEntities(float dt)
     }
 
     updateShapeGeneration();
+    takePreparedHulls();
     if (!world->retiredHulls.empty())
     {
         freeRetiredHulls();

@@ -95,6 +95,7 @@
 // building and destroying it, tool joints); vr_box3d_internal.hpp has what they share and the list.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_box3d_ahead.hpp"
 
 #include "vr_admelee.hpp"
 #include "vr_edictindex.hpp"
@@ -895,8 +896,10 @@ void destroyWorld()
     ragdoll::server::unpublishAll();
     if (b3World_IsValid(world->id))
     {
+        letPartHullsGo();
         b3DestroyWorld(world->id);
     }
+    ahead::begin(0.f);
     carveRelease();     // (its mesh's shape gone with the world)
     keepPendingHulls(); // (built ahead, not taken: freed below with the rest)
     for (auto& [key, hull] : world->propHulls)
@@ -938,10 +941,6 @@ void destroyWorld()
     {
         b3DestroyHull(r.hull);
     }
-    for (auto& [key, hull] : world->partHulls)
-    {
-        b3DestroyHull(hull);
-    }
     if (vr_debug_box3d.value)
     {
         Con_Printf("box3d: world destroyed after %d steps\n", world->steps);
@@ -950,10 +949,11 @@ void destroyWorld()
 }
 void buildWorld()
 {
-    world              = za::makeUnique<World>();
-    world->map         = sv.worldmodel;
-    world->generation  = mem::serverWorldGeneration();
-    world->m2u         = units::metresToUnits();
+    world             = za::makeUnique<World>();
+    world->map        = sv.worldmodel;
+    world->generation = mem::serverWorldGeneration();
+    world->m2u        = units::metresToUnits();
+    ahead::begin(world->m2u);
     world->gravity     = sv_gravity.value;
     world->friction    = za::max(vr_throw_friction.value, 0.f);
     world->restitution = CLAMP(0.f, vr_throw_restitution.value, 1.f);

@@ -30,6 +30,7 @@
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_mem.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_evict.hpp"
 #include "vr_jobs.hpp"
 #include "vr_lighting.hpp"
@@ -79,6 +80,7 @@ constexpr double REFRESH_SECONDS = 1.0;
 // the cost stays small with many monsters in view.
 constexpr int MAX_TRACED_PER_FRAME = 8;
 constexpr int MAX_FRESH_PER_FRAME  = 24;
+constexpr int MAX_FRESH_CHIPS = 1; // (a hole's rubble, twenty thrown at once: the others are shaded without until then)
 
 // How fast the cube fades from the last trace to a new one (per second).
 constexpr float EASE_RATE = 5.f;
@@ -1978,6 +1980,7 @@ struct GridCached
     glm::vec3 point{0.f}, seenAt{0.f};
     za::SizeT cell{0};
     unsigned  seen{0u};
+    bool      owed{false}; // `seen` borrowed for now (chipSeen)
     GridRead  read;
     float     settings{-1.f};
     Cube      cube{};
@@ -1994,6 +1997,72 @@ struct GridCached
 };
 
 ankerl::unordered_dense::map<const entity_t*, GridCached> gridCache;
+
+// The corners in sight of a hole's rubble. Each piece asking for itself took up to eight lines through the carved world:
+// twenty pieces thrown in one frame, over a hundred (half a millisecond). Pieces in the same eighth of a cell share one
+// answer for a moment, and a frame finds CHIP_LOOKS new ones at most: a piece over that reads what another part of its
+// cell sees, or every corner, and asks again the frame after (the step to its own answer fades, as any other).
+struct ChipLook
+{
+    za::SizeT cell{~za::SizeT{0}};
+    int       part{-1};
+    unsigned  seen{0u};
+    double    at{-1.0}; // realtime
+};
+constexpr za::SizeT CHIP_LOOK_SLOTS   = 256; // (a power of two)
+constexpr double    CHIP_LOOK_SECONDS = 0.25;
+constexpr int       CHIP_LOOKS        = 2;
+struct ChipLooks
+{
+    za::Array<ChipLook, CHIP_LOOK_SLOTS> slots{};
+    int                                  frame{-1}; // the host frame `made` counts in
+    int                                  made{0};
+};
+mem::Cache<ChipLooks> chipLooks{"rubble light", mem::MapChange};
+
+[[nodiscard]] ChipLook& chipLook(za::SizeT cell, int part)
+{
+    return chipLooks.slots[(cell * 8u + static_cast<za::SizeT>(part)) & (CHIP_LOOK_SLOTS - 1)];
+}
+
+// `owed`: not its own place's answer yet.
+[[nodiscard]] unsigned chipSeen(const GridSpot& s, za::SizeT cell, const glm::vec3& p, bool& owed)
+{
+    owed           = false;
+    const int  own = (s.across.x >= 0.5f ? 1 : 0) | (s.across.y >= 0.5f ? 2 : 0) | (s.across.z >= 0.5f ? 4 : 0);
+    const auto has = [&](int part) -> const ChipLook*
+    {
+        const ChipLook& l = chipLook(cell, part);
+        return l.cell == cell && l.part == part && realtime >= l.at && realtime - l.at < CHIP_LOOK_SECONDS ? &l : nullptr;
+    };
+    if (chipLooks.frame != host_framecount)
+    {
+        chipLooks.frame = host_framecount;
+        chipLooks.made  = 0;
+    }
+    const ChipLook* look = has(own);
+    if (!look && chipLooks.made < CHIP_LOOKS)
+    {
+        chipLooks.made++;
+        ChipLook& made = chipLook(cell, own);
+        made           = {cell, own, gridSeen(s, p), realtime};
+        look           = &made;
+    }
+    owed = !look;
+    if (look && look->seen)
+    {
+        return look->seen;
+    }
+    // (none yet, or none in sight: a piece in the wall's face)
+    for (int part = 0; part < 8; part++)
+    {
+        if (const ChipLook* other = has(part); other && other->seen)
+        {
+            return other->seen;
+        }
+    }
+    return 255u;
+}
 
 // questopt5-9: what an unstyled grid read depends on besides its spot and the corners seen (gridRead): light style 0's
 // value, the lit liquids' knobs, the intensity and the probes' revision (modellight), as one key, taken once a frame
@@ -2094,6 +2163,7 @@ void gridCacheWorldCheck()
         gridCacheCell = grid.cell;
         gridCache.clear();
         gridCache.reserve(128);
+        chipLooks.release();
         gridEviction        = {};
         gridCacheWorld      = cl.worldmodel;
         gridCacheGeneration = worldGeneration();
@@ -2101,7 +2171,7 @@ void gridCacheWorldCheck()
 }
 
 // gridLight's step for one entity: its entry `c` (not this frame's yet) read for this frame. Reads only `e`, the view,
-// the grid, the world and the frame's light styles; writes only `c`.
+// the grid, the world and the frame's light styles; writes only `c` (and, for a hole's rubble, chipLooks).
 void gridAdvance(const entity_t* e, GridCached& c)
 {
     {
@@ -2128,11 +2198,15 @@ void gridAdvance(const entity_t* e, GridCached& c)
             const bool      clear    = (grid.cells.at(spot.x, spot.y, spot.z) & GRID_CLEAR) != 0u;
             const bool      sameCell = c.valid && cell == c.cell;
             unsigned        seen     = c.seen;
-            if (!sameCell || (!clear && glm::distance(p, c.seenAt) > GRID_MASK_MOVE))
+            bool            owed     = false;
+            if (!sameCell || c.owed || (!clear && glm::distance(p, c.seenAt) > GRID_MASK_MOVE))
             {
-                seen     = gridSeen(spot, p);
+                seen     = !clear && modelmeta::has(e->model, modelmeta::Trait::Rubble)
+                               ? chipSeen(spot, cell, p, owed)
+                               : gridSeen(spot, p);
                 c.seenAt = p;
             }
+            c.owed = owed;
 
             GridRead   read;
             const bool teleported = c.valid && glm::distance(p, c.point) > GRID_TELEPORT;
@@ -2178,7 +2252,7 @@ void gridAdvance(const entity_t* e, GridCached& c)
                 c.cell      = cell;
                 c.point     = p;
                 c.valid     = true;
-                c.readFrame = styled ? -1 : host_framecount; // (a styled read: read again each frame)
+                c.readFrame = styled || owed ? -1 : host_framecount; // (a styled read: read again each frame)
                 c.readKey   = readKey;
             }
         } // (read anew)
@@ -2756,8 +2830,9 @@ void ambient::entityCube(const entity_t* e, const float modelMatrix[16], const v
         const double stagger = static_cast<double>(reinterpret_cast<za::UIntPtrT>(e) % 97) * 0.005;
         const bool   due     = fresh || moved > (view ? MOVE_UNITS_VIEW : MOVE_UNITS) ||
                                realtime - c.tracedAt > REFRESH_SECONDS + stagger;
-        const bool allowed = fresh ? freshThisFrame < MAX_FRESH_PER_FRAME : view || tracedThisFrame < MAX_TRACED_PER_FRAME;
-        bool reshade = false;
+        const int freshMost = modelmeta::has(e->model, modelmeta::Trait::Rubble) ? MAX_FRESH_CHIPS : MAX_FRESH_PER_FRAME;
+        const bool allowed = fresh ? freshThisFrame < freshMost : view || tracedThisFrame < MAX_TRACED_PER_FRAME;
+        bool       reshade = false;
         if (due && !fresh && p == c.samplePos)
         {
             // Due by time alone, from the same point: the rays (the world's, which does not move) would hit

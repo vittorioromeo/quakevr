@@ -872,6 +872,38 @@ and carve records. `vr_worldrelight_test find`
 checks stale pointers, a truncated last style, an unlit face and a map without
 direction samples on a private test face.
 
+### A hole's physics body and its rubble (2027-01-02)
+
+What follows a hole on the main thread, flat screen at 3440 x 1441 and 360 frames a second. The worst frame of the 60
+after each blow or blast, in milliseconds of the main thread's own time, the timing build, `vr_profile`'s scopes:
+
+| Scene | Part | Before | After |
+|---|---|---:|---:|
+| A shambler through e1m3's wall | `carve body` | 0.82 | 0.26 |
+| | `opaque/alias` | 0.51 | 0.22 |
+| A rocket on vrstart | `carve body` | 0.13 | 0.03 |
+| | `opaque/alias` | 0.22 | 0.20 (0.10 without a hole) |
+| A rocket on e1m1 | `carve body` | 0.04 | 0.02 |
+
+- **The body.** A blow on e1m3's wall gives two cells' bodies about 130 new pieces in one tick. Each new piece's convex
+  hull was worked out there, and Box3D cloned it again for the shape. Now the pool job that makes the piece's model
+  makes its hull too (`vr_box3d_ahead.cpp` prepare), the next sync takes those ready, and the Box3D world keeps them
+  (`b3World_KeepHull`): the shapes share them. A hull not ready in time is made in the sync as before, from the same
+  planes, so the body is the same whoever makes it, and it is still swapped within one tick: the wall is never without
+  a body or with an old one. The pieces a group keeps are found by their order; a map of every key cost more than the
+  rest of the match.
+- **The rubble's light.** The spike was the first frame of some twenty pieces thrown from one place: each traced up to
+  eight lines to the light grid's probes and four to the map's lights, through the carved world. Pieces in the same
+  16 units share both answers for a moment, and a frame works out two new ones of each at most
+  (`vr_ambient.cpp` chipSeen, `vr_modellight.cpp` chipDirection). A piece over that borrows a neighbour's and asks
+  again in the next frame; the step to its own answer fades as any other. Other models read their light as before.
+- **Left as they were**, each under 0.03 ms a frame on average: the occluders, the hands' lines against the wall, the flashlight's
+  brush casters, the map lights' check for changed pieces. Box3D's step peaks at 0.12 ms.
+
+`worldrelight_test.sh` (`vr_geomodx_test body`) compares each updated body's shapes with its model's pieces. Pictures
+of a rocket's hole in two walls, with the same seed, look the same before and after once the rubble lies still. While
+it flies, two runs of one build differ too, so those frames only show that its light is plausible.
+
 ## Path 3 stage D: the carved world in multiplayer
 
 `Quake/vr/vr_geomod_net.cpp`. A remote client replays each carve on its own map: the world's pieces are not sent as
