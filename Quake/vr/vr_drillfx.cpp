@@ -907,6 +907,79 @@ void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, cons
     counts.burstMade += made;
 }
 
+void claw(const glm::vec3& at, const glm::vec3& normal, float hard)
+{
+    if (hard <= 0.f || glm::length(normal) < 1e-3f)
+    {
+        return;
+    }
+    const glm::vec3 n = glm::normalize(normal);
+    char            tex[16]{};
+    if (!geomodnet::runtime().textureAt(glm::dvec3{at}, glm::dvec3{n}, tex))
+    {
+        tex[0] = 0;
+    }
+    const Mat       m      = matOf(tex, false);
+    const Look&     l      = lookOf(m);
+    const float     shade  = shadeAt(at + n * 6.f);
+    const glm::vec3 colour = dustColour(tex, m) * shade;
+    glm::vec3       t1, t2;
+    basis(n, t1, t2);
+    const auto side = [&]
+    {
+        const float a = vrand::range(rng, 0.f, glm::two_pi<float>());
+        return t1 * za::cos(a) + t2 * za::sin(a);
+    };
+    const int nDust = take(static_cast<int>(7.f * hard * za::max(l.dust, 0.35f) + 0.5f), true);
+    for (int i = 0; i < nDust; i++)
+    {
+        particles::GunParticle g;
+        g.kind    = particles::GunParticle::Smoke;
+        g.org     = at + n * 2.f + side() * vrand::range(rng, 0.f, 6.f);
+        g.vel     = n * vrand::range(rng, 12.f, 45.f) + side() * vrand::range(rng, 5.f, 30.f);
+        g.color   = glm::vec4{colour * vrand::range(rng, 0.9f, 1.15f), vrand::range(rng, 0.4f, 0.6f)};
+        g.scale   = vrand::range(rng, 2.f, 4.f);
+        g.grow    = vrand::range(rng, 9.f, 16.f);
+        g.life    = vrand::range(rng, 0.7f, 1.4f);
+        g.drag    = 3.f;
+        g.gravity = 0.06f; // (it sinks down the wall)
+        g.turb    = 12.f;
+        counts.dust += put(g);
+    }
+    const int nChips = take(static_cast<int>(9.f * hard * za::max(l.chips, 0.3f) + 0.5f), true);
+    for (int i = 0; i < nChips; i++)
+    {
+        particles::GunParticle g;
+        g.kind    = particles::GunParticle::Chip;
+        g.org     = at + n + side() * vrand::range(rng, 0.f, 5.f);
+        g.vel     = n * vrand::range(rng, 30.f, 110.f) + side() * vrand::range(rng, 15.f, 70.f);
+        g.color   = glm::vec4{(m == Mat::Metal ? glm::vec3{0.78f, 0.78f, 0.8f} * (shade + 0.25f)
+                                               : colour * vrand::range(rng, 0.7f, 1.1f)),
+                              1.f};
+        g.scale   = vrand::range(rng, 0.6f, 1.3f);
+        g.life    = vrand::range(rng, 0.6f, 1.1f);
+        g.drag    = 0.6f;
+        g.gravity = 1.f;
+        counts.chips += put(g);
+    }
+    if (m == Mat::Metal)
+    {
+        Bite b;
+        b.at     = at;
+        b.nrm    = n;
+        b.dir    = -n;
+        b.radius = 4.f;
+        basis(b.dir, b.u, b.v);
+        sparks(b, m, take(static_cast<int>(6.f * hard + 0.5f), true));
+    }
+    const int nChunks = m == Mat::Metal ? 0 : static_cast<int>(1.6f * hard + vrand::range(rng, 0.f, 0.9f));
+    for (int i = 0; i < nChunks && tex[0]; i++)
+    {
+        const glm::vec3 vel = n * vrand::range(rng, 35.f, 100.f) + side() * vrand::range(rng, 10.f, 50.f);
+        rubble::fling(tex, at + n * 3.f + side() * 4.f, vel, vrand::range(rng, 0.14f, 0.3f), chunkSeed += 0x9E3779B9u);
+    }
+}
+
 void handShake(int hand, float two, glm::vec3& pos, glm::vec3& angles)
 {
     pos    = glm::vec3{0.f};

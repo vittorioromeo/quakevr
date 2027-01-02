@@ -1438,6 +1438,11 @@ QVR_TUNABLE(vr_foeai_climb_speed, "115", SLIDER, "Climb: Speed", 40.0f, 300.0f, 
 QVR_TUNABLE(vr_foeai_climb_knock, "22", SLIDER, "Climb: Knocked Off By", 2.0f, 200.0f, 2.0f, "%.0f damage", 1.0f, 2000.0f, "This much damage within half a second knocks a climbing fiend off its wall; a shotgun's whole blast is 24 (vr_foeai_climb_knock).")
 QVR_TUNABLE(vr_foeai_climb_detour, "2400", SLIDER, "Climb: Longest Way Round", 200.0f, 8000.0f, 100.0f, "%.0f u", 0.0f, 100000.0f, "With a way to you on foot longer than this, a fiend climbs too (vr_foeai_climb_detour).")
 QVR_TUNABLE(vr_foeai_climb_hang, "4", SLIDER, "Climb: Hangs at the Edge", 0.5f, 15.0f, 0.5f, "%.1f s", 0.0f, 60.0f, "How long it hangs at the edge and strikes at you while you stand in its way, before it lets go (vr_foeai_climb_hang).")
+QVR_TUNABLE(vr_foeai_climb_mantle, "1.3", SLIDER, "Climb: Over the Edge Takes", 0.5f, 3.0f, 0.05f, "%.2f s", 0.3f, 10.0f, "How long it takes to pull itself over the edge: claws, chest, one hind leg, the other (vr_foeai_climb_mantle).")
+QVR_TUNABLE(vr_foeai_climb_overhang, "32", SLIDER, "Climb: Steepest Overhang", 0.0f, 60.0f, 2.0f, "%.0f deg", 0.0f, 80.0f, "It climbs rock that leans out over it by up to this much; 0: upright walls and slopes only (vr_foeai_climb_overhang).")
+QVR_TUNABLE(vr_foeai_climb_leap, "130", SLIDER, "Climb: Highest Leap", 50.0f, 300.0f, 10.0f, "%.0f u", 40.0f, 1000.0f, "How high it leaps onto a wall that ends over the floor, as a balcony's does (vr_foeai_climb_leap).")
+QVR_TUNABLE(vr_foeai_climb_mind, "20", SLIDER, "Climb: Knows You Are Up There", 0.0f, 60.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "How long after it lost sight of you under your ledge it still looks for a wall to climb (vr_foeai_climb_mind).")
+QVR_TUNABLE(vr_foeai_climb_dust, "1", SLIDER, "Climb: Dust and Bits", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 10.0f, "How much dust and how many bits of the wall its claws tear loose; 0: none (vr_foeai_climb_dust).")
 
 // Combat > Foe Tactics - Charge
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Charge")

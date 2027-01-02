@@ -3572,5 +3572,16 @@ struct qfields
 	float vr_fb_asidefor; // 4638: ... for this try
 	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
 	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
+	// foe tactics, climbing, second round (vr_foeai_climb.cpp): a fiend's search
+	glm::vec3 vr_fc_lip; // 4641: the edge it would come over
+	glm::vec3 vr_fc_land; // 4644: ... where it stands after; its rig's too
+	glm::vec3 vr_fc_low; // 4647: the wall so far, from the edge down; its rig's: where it first holds on
+	glm::vec3 vr_fc_norm; // 4650: ... its facing there; its rig's: the wall's it is on, smoothed
+	float vr_fc_knew; // 4653: when it last went for you, not for where it last saw you
+	float vr_fc_claw_z; // 4654: its rig's: the ledge's height under its claws
+	float vr_fc_lean; // 4655: ... how far the wall is off upright at its edge (degrees)
+	float vr_fc_beat; // 4656: ... what its way over the edge has done so far (dust, sounds)
+	float vr_fc_beside; // 4657: ... it comes up beside whoever is in its way
+	float vr_fc_claw_in; // 4658: ... and the ledge's height further in
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

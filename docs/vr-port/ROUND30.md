@@ -908,3 +908,14 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
 - Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
 - Scenes `foe_breach`, `foe_breach_e3m4`.
+
+## Foe tactics: fiends climb anything steep, and pull themselves over the edge
+
+- **Over the edge is a mantle**: claws on the edge, it hangs, chest up, one hind leg, the other, and it stands. Measured from the ledge as it is there
+  (sloping, rounded, broken). In its way, it hangs and strikes, then comes up beside you.
+- **It no longer hesitates.** Right under your ledge it lost sight of you and forgot the wall; with your middle past the edge it found no floor to search
+  from; under a ledge of about 100 it struck at the air. It starts looking as soon as it has lost the way: on the wall within about 3 s.
+- **Rock, steep slopes, steps, overhangs** up to 32 degrees, and balconies with nothing under them (it leaps up to 130).
+- **Dust and chips of the wall's own colour** at every claw, more at the leap and the edge (`drillfx::claw`, particle preset 33).
+- `vr_foeai_climb.cpp`, numbers Tunables > Combat > Foe Tactics - Climb (five new). Test 323 on e1m2 and the new map `vrfoecliffs`
+  (`make_vrfoecliffs_map.py`), scene `foe_climb_cliffs`.

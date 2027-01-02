@@ -62,6 +62,10 @@ void endFrame(float dt);
 // (vr_geomod_net.cpp).
 void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed);
 
+// A climbing fiend's claw driven into a wall at `at` (`n` out of it; vr_foeai_climb.cpp), `hard` 1 a pull's: dust rolling
+// down it, bits and a few small chunks of the wall's own texture falling. No drill's settings but the particles' cap.
+void claw(const glm::vec3& at, const glm::vec3& n, float hard);
+
 // Your hand `hand`'s drill's shake while it grinds (added to its engine's: chainsaw::shake), `two` its two-handed
 // share: a move (units) and a turn (degrees).
 void handShake(int hand, float two, glm::vec3& pos, glm::vec3& angles);
