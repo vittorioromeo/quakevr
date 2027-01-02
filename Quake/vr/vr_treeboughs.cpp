@@ -1049,6 +1049,7 @@ void prepare()
     {
         return;
     }
+    (void)geomod::hubPines(); // (their trunks found now, not in the frame of the first carve)
     const int n = za::min(static_cast<int>(all.size()), MOST);
     for (int i = 0; i < n; ++i)
     {
