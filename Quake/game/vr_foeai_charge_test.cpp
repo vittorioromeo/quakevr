@@ -3,13 +3,16 @@
 //   325 ogrecharge: an armed ogre with a chainsaw, an axe, a shotgun and a chainsaw charges you from 300 units: you stand
 //       there (one hit, hurt by its weapon, thrown back and to the side you are on), walk aside once it is off (no damage,
 //       it runs past and stands spent), parry (stopped, staggered, you pushed a little), step aside with a wall behind you
-//       (it reels), a grunt and a crate in its way (shoved aside unhurt; sent flying). scratch1: one case + 1.
+//       (it reels), a grunt, a knight, both and a crate in its way (run aside unhurt, stumbling, and you are hit; sent
+//       flying), you shoot it all the way (it comes on), another ogre in its way (no charge); and by its shots alone, no
+//       chance at all: after three or four. scratch1: one case + 1.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "vr/vr_weapon_ids.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
+#include "decls/combat.h"
 #include "decls/vr_foeai.h"
 #include "decls/vr.h"
 #include "gview/vr_foeai_charge_test.h"
@@ -31,8 +34,11 @@ enum Does : int
 	walksAside,
 	parries,
 	wallBehind,
-	gruntBetween,
+	gruntBetween, // (one of them or more)
 	crateBetween,
+	shoots,
+	ogreBetween,
+	afterShots,
 };
 
 struct Case
@@ -53,7 +59,12 @@ constexpr Case kCases[] = {
     {"axe, parried", WID_AXE, 0.0f, parries},
     {"chainsaw, a wall behind you", WID_CHAINSAW, 0.0f, wallBehind},
     {"chainsaw, a grunt in its way", WID_CHAINSAW, 0.0f, gruntBetween},
+    {"chainsaw, a knight in its way", WID_CHAINSAW, WID_SWORD, gruntBetween},
     {"chainsaw, a crate in its way", WID_CHAINSAW, 0.0f, crateBetween},
+    {"chainsaw, you shoot it", WID_CHAINSAW, 0.0f, shoots},
+    {"axe, you shoot it", WID_AXE, 0.0f, shoots},
+    {"chainsaw, an ogre in its way", WID_CHAINSAW, 0.0f, ogreBetween},
+    {"grenades, then a charge", WID_CHAINSAW, WID_GRENADE_LAUNCHER, afterShots},
 };
 constexpr int kNum = (int)(sizeof kCases / sizeof kCases[0]);
 constexpr float kFrom = 430.0f; // units away it begins
@@ -61,6 +72,10 @@ constexpr float kWalk = 200.0f; // units a second you step aside at
 constexpr float kReacts = 0.1f; // s after it is off you begin to
 constexpr float kAfter = 1.6f; // s watched after its charge
 constexpr float kLongest = 7.0f; // s a case may take
+constexpr float kShotsLongest = 30.0f; // ... the one of its shots
+constexpr float kNotFor = 4.0f; // s it doesn't charge, another in its way
+constexpr float kShot = 24.0f; // your shots' damage
+constexpr float kTough = 1000.0f; // its health, shot at
 
 constexpr const char* kCvars[] =
     {"vr_foeai", "vr_foeai_charge", "vr_foeai_evade", "vr_foeai_crouch", "vr_foeai_cover", "vr_agrunt_preparry"};
@@ -94,6 +109,7 @@ void Begin (const Ent p, const Case& cs)
 	p.set (&qfields::velocity, glm::vec3 (0.0f));
 	p.set (&qfields::vr_fch_at, 0.0f);
 	G->vr_fcht_you = you;
+	bi::tune_set (QS ("vr_foeai_charge_chance"), cs.does == afterShots ? QS ("0") : QS ("4"));
 	const glm::vec3 at = you + fw * kFrom;
 	const Ent was = G->self;
 	const Ent g = bi::spawn ();
@@ -101,21 +117,28 @@ void Begin (const Ent p, const Case& cs)
 	bi::setorigin (g, at);
 	g.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (you - at), 0.0f));
 	g.set (&qfields::weapon, cs.wid);
-	if (cs.wid2 != 0.0f)
+	if (cs.wid2 != 0.0f && cs.does != gruntBetween)
 	{
 		g.set (&qfields::weapon2, cs.wid2);
 	}
 	qc::VR_AM_Spawn (armed::ogre);
 	G->vr_fcht_thing = G->world;
-	if (cs.does == gruntBetween || cs.does == crateBetween)
+	if (cs.does == shoots)
+	{
+		g.set (&qfields::health, kTough);
+	}
+	if (cs.does == gruntBetween || cs.does == crateBetween || cs.does == ogreBetween)
 	{
 		const Ent m = bi::spawn ();
 		G->self = m;
 		bi::setorigin (m, at - fw * 240.0f + glm::vec3 (0.0f, 0.0f, 2.0f));
-		if (cs.does == gruntBetween)
+		if (cs.does != crateBetween)
 		{
-			m.set (&qfields::weapon, WID_SHOTGUN);
-			qc::VR_AM_Spawn (0.0f);
+			const bool knight = cs.wid2 == WID_SWORD;
+			m.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (you - at), 0.0f));
+			m.set (&qfields::weapon, knight ? WID_SWORD : WID_SHOTGUN);
+			qc::VR_AM_Spawn (cs.does == ogreBetween ? armed::ogre : knight ? 2.0f : 0.0f);
+			m.set (&qfields::attack_finished, G->time + 60.0f); // (none of its own hits)
 		}
 		else
 		{
@@ -131,6 +154,7 @@ void Begin (const Ent p, const Case& cs)
 	G->vr_fcht_goes = G->vr_fcht_ended = G->vr_fcht_from = G->vr_fcht_dmg = G->vr_fcht_back = G->vr_fcht_aside =
 	    G->vr_fcht_reels = G->vr_fcht_ran = G->vr_fcht_other = 0.0f;
 	G->vr_fcht_hits = 0;
+	G->vr_fcht_stumbles = G->vr_fcht_shots = 0.0f;
 	G->vr_fcht_dmg0 = G->vr_ag_player_dmg;
 	G->vr_parry_test_force = cs.does == parries ? 2.0f : 0.0f;
 }
@@ -156,7 +180,18 @@ void Verdict (const Case& cs)
 			ok = ok && G->vr_fcht_hits == 0 && G->vr_fcht_reels > 0.0f;
 			break;
 		case gruntBetween:
-			ok = ok && G->vr_fcht_other > 30.0f && G->vr_fcht_thing->health >= G->vr_fcht_health0 && G->vr_fcht_ran > 150.0f;
+			ok = ok && G->vr_fcht_other > 30.0f && G->vr_fcht_thing->health >= G->vr_fcht_health0 &&
+			     G->vr_fcht_stumbles > 0.0f && G->vr_fcht_ran > 150.0f && G->vr_fcht_hits == 1 && G->vr_fcht_reels == 0.0f;
+			break;
+		case shoots:
+			ok = ok && G->vr_fcht_hits == 1 && G->vr_fcht_reels == 0.0f && G->vr_fcht_ran > 200.0f &&
+			     G->vr_fcht_shots >= 5.0f && G->vr_agt_grunt->health < kTough - 50.0f;
+			break;
+		case ogreBetween:
+			ok = G->vr_fcht_from == 0.0f;
+			break;
+		case afterShots:
+			ok = ok && G->vr_fcht_shots >= 3.0f && G->vr_fcht_shots <= 5.0f;
 			break;
 		case crateBetween:
 			ok = ok && G->vr_fcht_other > 40.0f && G->vr_fcht_ran > 150.0f;
@@ -173,11 +208,13 @@ void Verdict (const Case& cs)
 	                             G->vr_fcht_back,
 	                             G->vr_fcht_aside,
 	                             G->vr_fcht_other);
-	qc::VR_AGT_Check (bi::sprintf (QS ("ogrecharge: %s: %s; %s; %s"),
+	qc::VR_AGT_Check (bi::sprintf (QS ("ogrecharge: %s: %s; %s%s; %s; %.0f shots"),
 	                               Str::engine (cs.name),
 	                               when,
 	                               you,
-	                               G->vr_fcht_reels > 0.0f ? QS ("it reels") : QS ("it stands")),
+	                               G->vr_fcht_stumbles > 0.0f && cs.does != shoots ? QS (", stumbling") : QS (""),
+	                               G->vr_fcht_reels > 0.0f ? QS ("it reels") : QS ("it stands"),
+	                               G->vr_fcht_shots),
 	                  ok ? 1.0f : 0.0f);
 	G->vr_fcht_bad += ok ? 0.0f : 1.0f;
 }
@@ -196,7 +233,9 @@ void Settings (bool on)
 	if (on)
 	{
 		G->vr_fcht_chance = qvr::vr_foeai_charge_chance.value;
+		G->vr_fcht_blasts = qvr::vr_blastkind_ogre_grenade.value;
 	}
+	Cvar_SetValue ("vr_blastkind_ogre_grenade", on ? 0.0f : G->vr_fcht_blasts); // (no holes in the floor round you)
 	bi::tune_set (QS ("vr_foeai_charge_chance"), on ? QS ("4") : bi::sprintf (QS ("%g"), G->vr_fcht_chance));
 }
 } // namespace
@@ -238,6 +277,37 @@ void VR_AGCharge_Frame ()
 	const Case& cs = kCases[(int)G->vr_fcht_cs];
 	const Ent g = G->vr_agt_grunt;
 	const bool charging = g->vr_fa_act == (float)foeai::charge;
+	if (cs.does == afterShots && G->vr_fcht_from == 0.0f)
+	{
+		G->vr_fcht_shots = qbi::max_ (G->vr_fcht_shots, g->vr_fch_shots);
+	}
+	if (G->vr_fcht_from == 0.0f && cs.does == afterShots)
+	{
+		bi::setorigin (p, G->vr_fcht_you); // (its grenades throw you about)
+	}
+	if ((cs.does == ogreBetween || cs.does == gruntBetween) && !G->vr_fcht_thing.ed ()->free)
+	{
+		// (it keeps in its way until it is nearly there)
+		const glm::vec3 to = qbi::normalize (Flat (p->origin - g->origin));
+		const glm::vec3 at = glm::vec3 (0.0f, 0.0f, G->vr_fcht_thing->origin.z) + Flat (p->origin) - to * 140.0f;
+		if (G->vr_fcht_hits == 0.0f && G->vr_fcht_stumbles == 0.0f && qdot (at - g->origin, to) > 130.0f)
+		{
+			bi::setorigin (G->vr_fcht_thing, at);
+		}
+	}
+
+	if (cs.does == shoots && charging && G->time >= G->vr_fcht_t0 + G->vr_fcht_stumbles)
+	{
+		// (every 0.15 s, from its wind-up on)
+		G->vr_fcht_stumbles = G->time - G->vr_fcht_t0 + 0.15f;
+		G->vr_fcht_shots++;
+		qc::T_Damage (g, p, p, kShot);
+	}
+	if (G->vr_fcht_thing != G->world && !G->vr_fcht_thing.ed ()->free &&
+	    (G->vr_fcht_thing->vr_kd_stagger != 0.0f || G->vr_fcht_thing->vr_parry_stagger_until > G->time))
+	{
+		G->vr_fcht_stumbles = 1.0f;
+	}
 	if (charging && G->vr_fcht_from == 0.0f)
 	{
 		G->vr_fcht_from = qbi::vlen (Flat (p->origin - g->origin));
@@ -294,14 +364,15 @@ void VR_AGCharge_Frame ()
 	{
 		G->vr_fcht_ended = G->time;
 	}
-	if ((G->vr_fcht_ended == 0.0f || G->time < G->vr_fcht_ended + kAfter) && G->time < G->vr_fcht_t0 + kLongest)
+	const float longest = cs.does == afterShots ? kShotsLongest : cs.does == ogreBetween ? kNotFor : kLongest;
+	if ((G->vr_fcht_ended == 0.0f || G->time < G->vr_fcht_ended + kAfter) && G->time < G->vr_fcht_t0 + longest)
 	{
 		return;
 	}
 	Verdict (cs);
 	if (G->vr_fcht_thing != G->world && !G->vr_fcht_thing.ed ()->free)
 	{
-		cs.does == gruntBetween ? qc::VR_AGT_Remove (G->vr_fcht_thing) : bi::remove (G->vr_fcht_thing);
+		cs.does != crateBetween ? qc::VR_AGT_Remove (G->vr_fcht_thing) : bi::remove (G->vr_fcht_thing);
 	}
 	qc::VR_AGT_Remove (g);
 	G->vr_fcht_cs++;

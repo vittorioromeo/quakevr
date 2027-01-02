@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "decls/vr_foeai.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -118,7 +119,10 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	float share = take / qbi::max_ (E (targ)->max_health, 1.0f);
 	share = qbi::min_ (qbi::max_ (share, 0.0f), 1.0f);
 	bi::hitreact (targ, at, dir, part, qbi::min_ (255.0f, take), share);
-	qc::VR_HitReact_Slow (targ, at, dir, part, share);
+	if (!qc::VR_FA_Steadfast (targ)) // (an ogre's charge: not slowed)
+	{
+		qc::VR_HitReact_Slow (targ, at, dir, part, share);
+	}
 }
 
 // vr_hitreact.qc:102

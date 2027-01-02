@@ -11,6 +11,7 @@ inline constexpr float rows = 7.0f;
 
 inline constexpr float classFists = 0.0f; // VR_AG_CLASS_FISTS
 inline constexpr float classMelee = 1.0f; // VR_AG_CLASS_MELEE
+inline constexpr float classAuto = 4.0f; // VR_AG_CLASS_AUTO
 inline constexpr float gripReach = 52.0f; // VR_AG_GRIP_REACH: units a fists' holder punches from
 inline constexpr float actSaw = 3.0f; // VR_AGP_SAW
 inline constexpr float aidRockets = 3.0f; // AID_ROCKETS

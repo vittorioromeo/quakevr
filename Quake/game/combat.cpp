@@ -6,6 +6,7 @@
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_blastcarve.hpp" // (the explosions' world carve: qvr::blastcarve::blast)
 #include "vr/vr_shootlights.hpp" // (shootlights: the lamps a blast breaks)
+#include "decls/vr_foeai.h"
 #include "decls/combat.h"
 #include "vr/vr_hull.hpp"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
@@ -1790,6 +1791,10 @@ float VR_Push_Mass (Ent e)
 void VR_Push (Ent e, glm::vec3 dir, float speed, float up)
 {
 	QCPP_FN (VR_Push);
+	if (qc::VR_FA_Steadfast (e))
+	{
+		return; // (an ogre's charge)
+	}
 	speed = speed * qvr::vr_push.value;
 	up = up * qvr::vr_push.value;
 	dir.z = 0.0f;
@@ -2394,10 +2399,12 @@ float T_DamageDeal (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 		}
 	}
 	// A single roll gates flinch, stagger and pain to this shot. Keep damage, push and aggro unchanged.
-	const bool react = !plateShot || qvr::vr_agarmor_stagger.value >= 1.0f || qbi::random () < qvr::vr_agarmor_stagger.value;
-	if (react)
+	const bool steadfast = !isVRMelee && qc::VR_FA_Steadfast (targ); // (an ogre's charge: it flinches, and comes on)
+	const bool react = !steadfast && (!plateShot || qvr::vr_agarmor_stagger.value >= 1.0f ||
+	                                  qbi::random () < qvr::vr_agarmor_stagger.value);
+	if (react || steadfast)
 		qc::VR_HitReact_Hit (targ, inflictor, attacker, take + (plated * qbi::max_ (0.0f, qvr::vr_agarmor_impulse.value)));
-	if (!QI (qc::VR_AGS_Hit (targ, inflictor, attacker, take)))
+	if (!steadfast && !QI (qc::VR_AGS_Hit (targ, inflictor, attacker, take)))
 	{
 		qc::VR_AG_Hit (targ, inflictor, attacker, take);
 	}

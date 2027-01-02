@@ -3658,6 +3658,7 @@ void VR_AG_ShootProp (Ent p)
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// wakes monsters up, as your shots do
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
+	qc::VR_FA_ChargeShot (game::self (), wid); // (an ogre: so many, then a charge)
 	if (!qvr::vr_agrunt_debug.value)
 		return;
 	qc::VR_AG_Log (Str (QI (bi::sprintf (QS ("%s fired at %s (%g left in the clip), muzzle %v"),

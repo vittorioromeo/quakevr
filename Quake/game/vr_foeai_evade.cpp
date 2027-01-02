@@ -124,16 +124,19 @@ void Notice (Ent t, Ent g, float soonest, float latest)
 	{
 		return;
 	}
+	const bool elite = qc::VR_FA_Elite (g);
 	const float luck = t->vr_fa_ev_luck + (float)NUM_FOR_EDICT (g.ed ()) * 0.618034f;
 	const float share = (Ogre (g) ? qvr::vr_foeai_evade_ogre_chance.value : qvr::vr_foeai_evade_chance.value) *
 	                    (sees ? 1.0f : qvr::vr_foeai_evade_heard.value) * qvr::vr_foeai.value *
+	                    (elite ? qvr::vr_foeai_evade_elite_chance.value : 1.0f) *
 	                    qc::VR_AGAI_Skill (0.7f, 1.15f, 1.3f); // (as VR_FA_Chance)
 	if (luck - qbi::floor (luck) >= share)
 	{
 		return;
 	}
 	const float react = (Rocket (t) ? qvr::vr_foeai_evade_react_rocket.value : qvr::vr_foeai_evade_react.value) *
-	                    qc::VR_AGAI_Skill (1.5f, 0.8f, 0.65f) * (0.8f + 0.4f * qbi::random ()) * (sees ? 1.0f : 1.6f);
+	                    qc::VR_AGAI_Skill (1.5f, 0.8f, 0.65f) * (0.8f + 0.4f * qbi::random ()) * (sees ? 1.0f : 1.6f) *
+	                    (elite ? qvr::vr_foeai_evade_elite_react.value : 1.0f);
 	if (react > latest)
 	{
 		return;
@@ -249,7 +252,7 @@ bool Dry (Ent g, const glm::vec3& at)
 
 // The best way `dist` units off: `base` (one unit long) or to either side of it, furthest from every blast. Its traces:
 // 3 a way looked at, kTries ways at most.
-bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, glm::vec3& way)
+bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, bool roll, glm::vec3& way)
 {
 	constexpr float turns[] = {0.0f, 35.0f, -35.0f, 70.0f, -70.0f, 105.0f, -105.0f};
 	constexpr int count = sizeof turns / sizeof turns[0];
@@ -268,7 +271,10 @@ bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, glm:
 		}
 		way = Turned (base, turns[best]);
 		const glm::vec3 to = way * (dist + 4.0f);
-		if (qc::VR_FA_Level (g, g->origin + to, kStep) && Dry (g, g->origin + to * 0.5f) && Dry (g, g->origin + to))
+		// (a roll wants an even floor or a gentle slope, a step aside takes a stair too)
+		const bool goes = qc::VR_FA_Goes (g, way, dist + 4.0f, -1.0f) ||
+		                  (!roll && qc::VR_FA_Level (g, g->origin + to, kStep));
+		if (goes && Dry (g, g->origin + to * 0.5f) && Dry (g, g->origin + to))
 		{
 			return true;
 		}
@@ -318,8 +324,10 @@ void Act (Ent g)
 		Forget (g, 0.0f);
 		return;
 	}
-	const float rollFor = qbi::max_ (0.2f, qvr::vr_foeai_roll_time.value);
-	const float sideFor = qbi::max_ (0.1f, qvr::vr_foeai_evade_side_time.value);
+	const bool elite = qc::VR_FA_Elite (g);
+	const float faster = elite ? qbi::max_ (0.3f, qvr::vr_foeai_evade_elite_speed.value) : 1.0f;
+	const float rollFor = qbi::max_ (0.2f, qvr::vr_foeai_roll_time.value) / faster;
+	const float sideFor = qbi::max_ (0.1f, qvr::vr_foeai_evade_side_time.value) / faster;
 	bool roll;
 	glm::vec3 base;
 	if (rocket)
@@ -386,7 +394,7 @@ void Act (Ent g)
 	glm::vec3 way;
 	if (Ogre (g))
 	{
-		if (PickWay (g, spots, base, qvr::vr_foeai_evade_ogre_side.value, way))
+		if (PickWay (g, spots, base, qvr::vr_foeai_evade_ogre_side.value, false, way))
 		{
 			Go (g, false, way, qvr::vr_foeai_evade_ogre_side.value, sideFor * 1.6f, qvr::vr_foeai_evade_ogre_rest.value);
 			qc::VR_AG_Log (QS ("foeai: an ogre steps off a grenade"));
@@ -396,14 +404,15 @@ void Act (Ent g)
 		Forget (g, 1.0f);
 		return;
 	}
-	const float rest = qvr::vr_foeai_evade_rest.value;
-	if (roll && PickWay (g, spots, base, qvr::vr_foeai_evade_roll.value, way))
+	const float rest = qvr::vr_foeai_evade_rest.value *
+	                   (elite ? qbi::max_ (0.0f, qvr::vr_foeai_evade_elite_rest.value) : 1.0f);
+	if (roll && PickWay (g, spots, base, qvr::vr_foeai_evade_roll.value, true, way))
 	{
 		Go (g, true, way, qvr::vr_foeai_evade_roll.value, rollFor, rest);
 		qc::VR_AG_Log (rocket ? QS ("foeai: rolls out of a rocket's way") : QS ("foeai: rolls off a grenade"));
 		return;
 	}
-	if (PickWay (g, spots, base, qvr::vr_foeai_evade_side.value, way))
+	if (PickWay (g, spots, base, qvr::vr_foeai_evade_side.value, false, way))
 	{
 		Go (g, false, way, qvr::vr_foeai_evade_side.value, sideFor, rest);
 		qc::VR_AG_Log (rocket ? QS ("foeai: lunges out of a rocket's way") : QS ("foeai: lunges off a grenade"));

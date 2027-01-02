@@ -65,6 +65,10 @@ foeai::Glide VR_FA_GlideFrame (game::Ent g);
 bool VR_FA_Shoots (game::Ent g); // a gun of shells, nails or cells in its hands, not an ogre's (the crouch, the cover)
 // The floor goes on from it to `to`, nothing between (`walls`: nothing but monsters and props).
 bool VR_FA_Level (game::Ent g, glm::vec3 to, float step, bool walls = false);
+// The floor goes on from it for `far` units along `way`: level or a gentle slope, no stair, no edge, nobody and nothing in
+// its way; and `at` units on (-1: never mind) it is the floor you stand on. `charge`: monsters and props in its way are
+// nothing to it, nor is a hole blown in the floor, or a step down and one up again, if it ends no higher than it began.
+bool VR_FA_Goes (game::Ent g, glm::vec3 way, float far, float at, bool charge = false);
 
 // A blow on the move (vr_foeai_melee.cpp): its weapon drawn back and held there as long as it takes while its body goes
 // where its manoeuvre takes it, let go so that blade and body arrive together. For a manoeuvre VR_FA_Strikes knows:
@@ -104,6 +108,9 @@ void VR_AGFoeMelee_Frame (); // (test 322: vr_foeai_melee_test.cpp)
 float VR_FA_MeleeAttack (game::Ent self, float d);
 bool VR_FA_ChargeStep (game::Ent self, float d);
 void VR_FA_ChargeFrame (game::Ent g);
+void VR_FA_ChargeShot (game::Ent g, float wid); // it has fired a shot: so many, and it means to charge
+bool VR_FA_Steadfast (game::Ent g); // winding up for its charge, or in it: no shot stops it
+bool VR_FA_Elite (game::Ent g);
 
 // A shambler breaking a wall to get to you (vr_foeai_breach.cpp): true, it has done what the caller would have.
 bool VR_FA_BreachStep (game::Ent self, float d); // a step of its run

@@ -4213,7 +4213,7 @@ vr_foeai_crouch_near|2|Tunables|Crouch: From at Least|Advanced Settings > Debug 
 vr_foeai_crouch_far|2|Tunables|Crouch: From at Most|Advanced Settings > Debug > Tunables > Crouch: From at Most
 vr_foeai_crouch_up|2|Tunables|Crouch: Gets Up Within|Advanced Settings > Debug > Tunables > Crouch: Gets Up Within
 vr_foeai_lunge_chance|2|Tunables|Lunge: Chance|Advanced Settings > Debug > Tunables > Lunge: Chance
-vr_foeai_lunge_far|2|Tunables|Lunge: From at Most|Advanced Settings > Debug > Tunables > Lunge: From at Most
+vr_foeai_lunge_far|2|Tunables|Lunge: How Far It Goes at Most|Advanced Settings > Debug > Tunables > Lunge: How Far It Goes at Most
 vr_foeai_lunge_windup|2|Tunables|Lunge: Wind-Up|Advanced Settings > Debug > Tunables > Lunge: Wind-Up
 vr_foeai_lunge_speed|2|Tunables|Lunge: Speed|Advanced Settings > Debug > Tunables > Lunge: Speed
 vr_foeai_lunge_recover|2|Tunables|Lunge: Stays Down After|Advanced Settings > Debug > Tunables > Lunge: Stays Down After
@@ -4222,12 +4222,18 @@ vr_foeai_weave_time|2|Tunables|Weave: There and Back|Advanced Settings > Debug >
 vr_foeai_runby_chance|2|Tunables|Passing: Chance|Advanced Settings > Debug > Tunables > Passing: Chance
 vr_foeai_runby_speed|2|Tunables|Passing: Speed|Advanced Settings > Debug > Tunables > Passing: Speed
 vr_foeai_runby_side|2|Tunables|Passing: This Far Beside You|Advanced Settings > Debug > Tunables > Passing: This Far Beside You
+vr_foeai_runby_tell|2|Tunables|Passing: Shows Its Side From|Advanced Settings > Debug > Tunables > Passing: Shows Its Side From
+vr_foeai_runby_backhand|2|Tunables|Passing: How Often Backhand|Advanced Settings > Debug > Tunables > Passing: How Often Backhand
 vr_foeai_leap_chance|2|Tunables|Jump Slash: Chance|Advanced Settings > Debug > Tunables > Jump Slash: Chance
 vr_foeai_leap_windup|2|Tunables|Jump Slash: Wind-Up|Advanced Settings > Debug > Tunables > Jump Slash: Wind-Up
 vr_foeai_leap_up|2|Tunables|Jump Slash: How High|Advanced Settings > Debug > Tunables > Jump Slash: How High
 vr_foeai_leap_recover|2|Tunables|Jump Slash: Stays Down After|Advanced Settings > Debug > Tunables > Jump Slash: Stays Down After
 vr_foeai_weave_near|2|Tunables|Weave: From at Least|Advanced Settings > Debug > Tunables > Weave: From at Least
 vr_foeai_weave_far|2|Tunables|Weave: From at Most|Advanced Settings > Debug > Tunables > Weave: From at Most
+vr_foeai_round_apart|2|Tunables|Round You: This Far Apart|Advanced Settings > Debug > Tunables > Round You: This Far Apart
+vr_foeai_round_ring|2|Tunables|Round You: How Near|Advanced Settings > Debug > Tunables > Round You: How Near
+vr_foeai_round_speed|2|Tunables|Round You: Speed|Advanced Settings > Debug > Tunables > Round You: Speed
+vr_foeai_round_patience|2|Tunables|Round You: Wait for Each Other|Advanced Settings > Debug > Tunables > Round You: Wait for Each Other
 vr_foeai_runby_near|2|Tunables|Passing: From at Least|Advanced Settings > Debug > Tunables > Passing: From at Least
 vr_foeai_runby_far|2|Tunables|Passing: From at Most|Advanced Settings > Debug > Tunables > Passing: From at Most
 vr_foeai_runby_lock|2|Tunables|Passing: Steers Until|Advanced Settings > Debug > Tunables > Passing: Steers Until
@@ -4242,7 +4248,10 @@ vr_foeai_climb_knock|2|Tunables|Climb: Knocked Off By|Advanced Settings > Debug 
 vr_foeai_climb_detour|2|Tunables|Climb: Longest Way Round|Advanced Settings > Debug > Tunables > Climb: Longest Way Round
 vr_foeai_climb_hang|2|Tunables|Climb: Hangs at the Edge|Advanced Settings > Debug > Tunables > Climb: Hangs at the Edge
 vr_foeai_charge_chance|2|Tunables|Charge: Chance|Advanced Settings > Debug > Tunables > Charge: Chance
+vr_foeai_charge_shots|2|Tunables|Charge: After So Many Shots|Advanced Settings > Debug > Tunables > Charge: After So Many Shots
 vr_foeai_charge_every|2|Tunables|Charge: Not Again For|Advanced Settings > Debug > Tunables > Charge: Not Again For
+vr_foeai_charge_elite|2|Tunables|Charge: Elites' Rest|Advanced Settings > Debug > Tunables > Charge: Elites' Rest
+vr_foeai_charge_steadfast|2|Tunables|Charge: Shots Stop It|Advanced Settings > Debug > Tunables > Charge: Shots Stop It
 vr_foeai_charge_near|2|Tunables|Charge: From at Least|Advanced Settings > Debug > Tunables > Charge: From at Least
 vr_foeai_charge_far|2|Tunables|Charge: From at Most|Advanced Settings > Debug > Tunables > Charge: From at Most
 vr_foeai_charge_windup|2|Tunables|Charge: Wind-Up|Advanced Settings > Debug > Tunables > Charge: Wind-Up
@@ -4253,7 +4262,8 @@ vr_foeai_charge_damage|2|Tunables|Charge: Damage|Advanced Settings > Debug > Tun
 vr_foeai_charge_throw|2|Tunables|Charge: Throws You|Advanced Settings > Debug > Tunables > Charge: Throws You
 vr_foeai_charge_aside|2|Tunables|Charge: Throws You Aside|Advanced Settings > Debug > Tunables > Charge: Throws You Aside
 vr_foeai_charge_lift|2|Tunables|Charge: Throws You Up|Advanced Settings > Debug > Tunables > Charge: Throws You Up
-vr_foeai_charge_shove|2|Tunables|Charge: Shoves Monsters|Advanced Settings > Debug > Tunables > Charge: Shoves Monsters
+vr_foeai_charge_shove|2|Tunables|Charge: Runs Others Aside|Advanced Settings > Debug > Tunables > Charge: Runs Others Aside
+vr_foeai_charge_stumble|2|Tunables|Charge: They Stumble|Advanced Settings > Debug > Tunables > Charge: They Stumble
 vr_foeai_charge_past|2|Tunables|Charge: Runs On|Advanced Settings > Debug > Tunables > Charge: Runs On
 vr_foeai_charge_recover|2|Tunables|Charge: Spent For|Advanced Settings > Debug > Tunables > Charge: Spent For
 vr_foeai_charge_stagger|2|Tunables|Charge: Staggers For|Advanced Settings > Debug > Tunables > Charge: Staggers For
@@ -4270,6 +4280,10 @@ vr_foeai_evade_near|2|Tunables|Rocket: Passes Within|Advanced Settings > Debug >
 vr_foeai_evade_run_spare|2|Tunables|Grenade: Runs With This to Spare|Advanced Settings > Debug > Tunables > Grenade: Runs With This to Spare
 vr_foeai_evade_run|2|Tunables|Grenade: Run Speed|Advanced Settings > Debug > Tunables > Grenade: Run Speed
 vr_foeai_evade_rest|2|Tunables|Not Again For|Advanced Settings > Debug > Tunables > Not Again For
+vr_foeai_evade_elite_chance|2|Tunables|Elites: Notice It|Advanced Settings > Debug > Tunables > Elites: Notice It
+vr_foeai_evade_elite_react|2|Tunables|Elites: Reaction Time|Advanced Settings > Debug > Tunables > Elites: Reaction Time
+vr_foeai_evade_elite_speed|2|Tunables|Elites: Faster|Advanced Settings > Debug > Tunables > Elites: Faster
+vr_foeai_evade_elite_rest|2|Tunables|Elites: Not Again For|Advanced Settings > Debug > Tunables > Elites: Not Again For
 vr_foeai_evade_ogre_chance|2|Tunables|Ogres: Chance|Advanced Settings > Debug > Tunables > Ogres: Chance
 vr_foeai_evade_ogre_hurt|2|Tunables|Ogres: Hurt By|Advanced Settings > Debug > Tunables > Ogres: Hurt By
 vr_foeai_evade_ogre_side|2|Tunables|Ogres: Step|Advanced Settings > Debug > Tunables > Ogres: Step

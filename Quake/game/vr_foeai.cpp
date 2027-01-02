@@ -33,6 +33,12 @@ float FoeFlat (glm::vec3 v)
 	return qbi::vlen (v);
 }
 
+glm::vec3 Flat (glm::vec3 v)
+{
+	v.z = 0.0f;
+	return v;
+}
+
 // The stances held for a look (vr_foeai_show), one after the other's number.
 void ShowStance (Ent g)
 {
@@ -299,6 +305,92 @@ bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)
 		}
 	}
 	return true;
+}
+
+bool VR_FA_Goes (Ent g, glm::vec3 way, float far, float at, bool charge)
+{
+	QCPP_VM ();
+	constexpr float step = 18.0f;
+	constexpr float kSlopeUp = 0.9f; // the floor's own up: the steepest it uses
+	constexpr float kFoot = 24.0f; // units from one look at the floor to the next
+	constexpr float kRise = 12.0f; // ... the most it goes up or down between
+	constexpr float kEdge = 6.0f; // ... and the most of that its slope doesn't tell: no stairs, no edge
+	constexpr float kFeetApart = 8.0f; // units to the left and to the right of its way it looks, in turn
+	constexpr float kYours = 26.0f; // units your feet may be over or under the floor it ends on
+	constexpr float kYoursRough = 42.0f; // ... you in a hole its grenades blew
+	constexpr float kHigher = 12.0f; // units up it may end at most, a rough floor between
+	constexpr float kRough = 0.5f; // the floor's own up, in a hole's sides
+	constexpr int looks = 2; // at the floor, for each box moved on
+	const glm::vec3 up (0.0f, 0.0f, step);
+	// (its box on a slope touches with a corner: its middle is over the floor by `lies`)
+	const glm::vec3 under = g->origin + glm::vec3 (0.0f, 0.0f, g->mins.z);
+	bi::traceline (under + up * 0.1f, under - up, 1.0f, g);
+	const float lies = under.z - G->trace_endpos.z;
+	if (G->trace_fraction >= 1.0f || lies > qbi::max_ (kRise, g->maxs.x * 0.5f) || G->trace_plane_normal.z < kSlopeUp)
+	{
+		return false;
+	}
+	const float feet = g->mins.z - lies;
+	const float yours = at >= 0.0f ? g->enemy->origin.z + g->enemy->mins.z : 0.0f;
+	glm::vec3 from = g->origin;
+	float gone = 0.0f;
+	float side = kFeetApart;
+	bool met = false;
+	bool rough = false;
+	glm::vec3 was = under - glm::vec3 (0.0f, 0.0f, lies); // (the last place looked at, its slope)
+	glm::vec3 slope = G->trace_plane_normal;
+	while (gone < far)
+	{
+		glm::vec3 to = from;
+		for (int i = 0; i < looks && gone < far; i++)
+		{
+			const float on = qbi::min_ (kFoot, far - gone);
+			gone += on;
+			to = to + way * on;
+			side = -side;
+			const glm::vec3 foot = to + glm::vec3 (-way.y * side, way.x * side, feet);
+			bi::traceline (foot + up, foot - up, 1.0f, g);
+			const float rise = G->trace_endpos.z - foot.z;
+			const float stands = G->trace_plane_normal.z;
+			if (G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f || stands < (charge ? kRough : kSlopeUp) ||
+			    qbi::fabs (rise) > (charge ? step : kRise))
+			{
+				return false;
+			}
+			const glm::vec3 n = G->trace_plane_normal;
+			const glm::vec3 moved = G->trace_endpos - was;
+			const float tells = -0.5f * (qdot (Flat (slope), moved) / slope.z + qdot (Flat (n), moved) / n.z);
+			if (qbi::fabs (moved.z - tells) > kEdge || stands < kSlopeUp)
+			{
+				if (!charge)
+				{
+					return false;
+				}
+				rough = true;
+			}
+			was = G->trace_endpos;
+			slope = n;
+			// (the floor under its middle)
+			to.z += rise + qdot (Flat (n), Flat (foot - to)) / n.z;
+			if (at >= 0.0f && !met && gone >= at)
+			{
+				met = true;
+				if (qbi::fabs (to.z + feet - yours) > (rough ? kYoursRough : kYours))
+				{
+					return false;
+				}
+			}
+		}
+		bi::tracebox (from + up, g->mins, g->maxs, to + up, charge ? 1.0f : 0.0f, g);
+		if (G->trace_fraction < 1.0f || G->trace_startsolid != 0.0f)
+		{
+			return false;
+		}
+		from = to;
+	}
+	// (a rough floor that ends higher, or lower than you in a hole: stairs)
+	const float ends = from.z - g->origin.z;
+	return !rough || (ends <= kHigher && ends >= -kYoursRough);
 }
 
 void VR_FA_Frame (Ent g)

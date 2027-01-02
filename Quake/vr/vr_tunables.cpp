@@ -71,7 +71,7 @@ constexpr const char* tunableNames[tunableCount] = {
 // read compared the name with every one of them.
 struct TunableNames
 {
-    static constexpr za::U32 slots = 8192;
+    static constexpr za::U32 slots = 16384;
     static_assert(tunableCount <= static_cast<int>(slots / 2));
 
     za::U16 at[slots]{};

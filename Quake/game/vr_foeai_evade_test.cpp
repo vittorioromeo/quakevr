@@ -53,6 +53,7 @@ struct Case
 	float health;
 	Does does; // what it should do
 	float hurt; // ... and be hurt by at most; at least, if it stays
+	bool elite = false;
 };
 
 const Case kCases[] = {
@@ -67,6 +68,8 @@ const Case kCases[] = {
     {"your grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 85.0f, 1.3f, false, 200.0f, Does::evades, 75.0f},
     {"your grenade at a tough ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, false, 2000.0f, Does::stays, 40.0f},
     {"an ogre's grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, true, 200.0f, Does::stays, 0.0f},
+    {"a short fuse, an elite grunt", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, 50.0f, 0.9f, false, 400.0f, Does::evades, 45.0f, true},
+    {"a rocket from near, an elite grunt", 0, WID_SHOTGUN, 1, 460.0f, 260.0f, 0.0f, 0.0f, false, 400.0f, Does::evades, 60.0f, true},
 };
 constexpr int kCount = sizeof kCases / sizeof kCases[0];
 
@@ -147,6 +150,10 @@ void Place (QG_VIEW* G, const Ent p, const Case& c)
 		E (g)->weapon = c.wid;
 		qc::VR_AM_Spawn ((float)c.kind);
 		G->self = was;
+		if (c.elite)
+		{
+			qc::VR_Attr_Set (g, qk::VR_ATTR_ELITE, 1.0f);
+		}
 		qc::VR_AGT_Hunt (g);
 		G->vr_fet_foe[i] = g;
 		G->vr_fet_act[i] = 0.0f;

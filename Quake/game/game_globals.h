@@ -6063,6 +6063,9 @@ struct qglobals
 	float vr_fmt_open; // 88248, not saved
 	float vr_fmt_back; // 88249, not saved
 	float vr_fmt_begun_at; // 88250, not saved
+	float vr_fcht_stumbles; // 88251, not saved
+	float vr_fcht_shots; // 88252, not saved
+	float vr_fcht_blasts; // 88253, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

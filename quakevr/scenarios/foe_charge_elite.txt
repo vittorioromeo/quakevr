@@ -1,0 +1,11 @@
+# foe_charge_elite: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". How often elite ogres charge between their grenades (docs/vr-port/FOE_TACTICS.md): the chances as they ship.
+title Two elite ogres with grenade launchers and chainsaws: grenades, and a charge now and then
+map vrtesthall
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_charge 1
+cvar vr_run_allelites 1
+spawnarmed monster_vr_ogre 14 8 430 -90 0 180
+spawnarmed monster_vr_ogre 14 8 430 90 0 180
+hint Keep moving, at a middle distance. They throw grenade after grenade, and every few seconds one of them roars, takes its saw and charges you. Never both at once.

@@ -26,12 +26,7 @@ namespace bi = game::bi;
 
 constexpr float kLevel = 30.0f; // you this far above or below it: none of these, but for
 constexpr float kGentle = 0.45f; // ... a slope between: units up a unit along, the steepest they use
-constexpr float kSlopeUp = 0.9f; // ... its plane's own up
 constexpr float kFoot = 24.0f; // units from one look at the floor to the next
-constexpr float kRise = 12.0f; // ... the most it goes up or down between
-constexpr float kEdge = 6.0f; // ... and the most of that its slope doesn't tell: no stairs, no edge
-constexpr float kFeetApart = 8.0f; // units to the left and to the right of its way it looks, in turn
-constexpr float kYours = 26.0f; // units your feet may be over or under the floor it ends on
 constexpr float kShort = 44.0f; // units from you a lunge with a short weapon ends
 constexpr float kLeadMost = 320.0f; // units a second of yours it reckons with
 constexpr float kStale = 0.2f; // s its blow's frames may be late: later, something else has it
@@ -82,77 +77,6 @@ float Turned (float a, float b)
 bool InReachUp (float up, float d)
 {
 	return qbi::fabs (up) <= kLevel + kGentle * d;
-}
-
-// The floor goes on from it for `far` units along `way`: level or a gentle slope, no stair, no edge, nobody and nothing in
-// its way; and `at` units on it is the one you stand on.
-bool Goes (Ent g, glm::vec3 way, float far, float at)
-{
-	QCPP_VM ();
-	constexpr float step = 18.0f;
-	constexpr int looks = 2; // at the floor, for each box moved on
-	const glm::vec3 up (0.0f, 0.0f, step);
-	// (its box on a slope touches with a corner: its middle is over the floor by `lies`)
-	const glm::vec3 under = g->origin + glm::vec3 (0.0f, 0.0f, g->mins.z);
-	bi::traceline (under + up * 0.1f, under - up, 1.0f, g);
-	const float lies = under.z - G->trace_endpos.z;
-	if (G->trace_fraction >= 1.0f || lies > kRise || G->trace_plane_normal.z < kSlopeUp)
-	{
-		return false;
-	}
-	const float feet = g->mins.z - lies;
-	const float yours = g->enemy->origin.z + g->enemy->mins.z;
-	glm::vec3 from = g->origin;
-	float gone = 0.0f;
-	float side = kFeetApart;
-	bool met = false;
-	glm::vec3 was = under - glm::vec3 (0.0f, 0.0f, lies); // (the last place looked at, its slope)
-	glm::vec3 slope = G->trace_plane_normal;
-	while (gone < far)
-	{
-		glm::vec3 to = from;
-		for (int i = 0; i < looks && gone < far; i++)
-		{
-			const float on = qbi::min_ (kFoot, far - gone);
-			gone += on;
-			to = to + way * on;
-			side = -side;
-			const glm::vec3 foot = to + glm::vec3 (-way.y * side, way.x * side, feet);
-			bi::traceline (foot + up, foot - up, 1.0f, g);
-			const float rise = G->trace_endpos.z - foot.z;
-			if (G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f || G->trace_plane_normal.z < kSlopeUp ||
-			    qbi::fabs (rise) > kRise)
-			{
-				return false;
-			}
-			const glm::vec3 n = G->trace_plane_normal;
-			const glm::vec3 moved = G->trace_endpos - was;
-			const float tells = -0.5f * (qdot (Flat (slope), moved) / slope.z + qdot (Flat (n), moved) / n.z);
-			if (qbi::fabs (moved.z - tells) > kEdge)
-			{
-				return false;
-			}
-			was = G->trace_endpos;
-			slope = n;
-			// (the floor under its middle)
-			to.z += rise + qdot (Flat (n), Flat (foot - to)) / n.z;
-			if (!met && gone >= at)
-			{
-				met = true;
-				if (qbi::fabs (to.z + feet - yours) > kYours)
-				{
-					return false;
-				}
-			}
-		}
-		bi::tracebox (from + up, g->mins, g->maxs, to + up, 0.0f, g);
-		if (G->trace_fraction < 1.0f || G->trace_startsolid != 0.0f)
-		{
-			return false;
-		}
-		from = to;
-	}
-	return true;
 }
 
 // Its legs run on, so far as it has gone since the last frame.
@@ -250,7 +174,7 @@ bool LungeBegin (Ent self, glm::vec3 dir, float d, float leaves)
 	const float far = d - stop + qbi::max_ (0.0f, leaves) * (waits + qbi::max_ (0.0f, d - stop) / speed);
 	const glm::vec3 eyes = self->origin + self->view_ofs * 0.5f;
 	const float looks = qbi::max_ (kFoot, far); // (its long stride wants an even floor too)
-	if (far > LungeMost () || !Goes (self, dir, looks, looks) ||
+	if (far > LungeMost () || !qc::VR_FA_Goes (self, dir, looks, looks) ||
 	    qc::VR_AG_FriendHold (self, eyes, qc::VR_AG_FriendSpread (self->vr_ag_wid)) != 0.0f)
 	{
 		return false;
@@ -375,11 +299,11 @@ bool PassBegin (Ent self, glm::vec3 dir, float d)
 	const glm::vec3 you = self->origin + dir * d;
 	const float far = d + qvr::vr_foeai_runby_past.value;
 	self.set (&qfields::vr_fm_side, qbi::random () < qvr::vr_foeai_runby_backhand.value ? -1.0f : 1.0f);
-	if (!Goes (self, qbi::normalize (Flat (Beside (self, you, dir) - self->origin)), far, d))
+	if (!qc::VR_FA_Goes (self, qbi::normalize (Flat (Beside (self, you, dir) - self->origin)), far, d))
 	{
 		// (no room there: the other side)
 		self.set (&qfields::vr_fm_side, -self->vr_fm_side);
-		if (!Goes (self, qbi::normalize (Flat (Beside (self, you, dir) - self->origin)), far, d))
+		if (!qc::VR_FA_Goes (self, qbi::normalize (Flat (Beside (self, you, dir) - self->origin)), far, d))
 		{
 			return false;
 		}
@@ -501,7 +425,7 @@ bool LeapBegin (Ent self, glm::vec3 dir, float d)
 	const float rise = self->enemy->origin.z + self->enemy->mins.z - (from.z + self->mins.z);
 	const float far = d - StopsAt (self);
 	const glm::vec3 lands = from + dir * far + glm::vec3 (0.0f, 0.0f, qbi::max_ (0.0f, rise));
-	if (rise > kLeapRise || !Goes (self, dir, far, far))
+	if (rise > kLeapRise || !qc::VR_FA_Goes (self, dir, far, far))
 	{
 		return false;
 	}

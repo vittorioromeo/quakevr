@@ -3581,5 +3581,8 @@ struct qfields
 	float vr_fm_round_last; // 4646: ... its last step of it
 	float vr_fm_side; // 4647: its strike in passing: 1 on its weapon's side, -1 on the other, backhand
 	float vr_fm_gone; // 4648: when its lunge or its leap went off
+	float vr_fch_shots; // 4649: an ogre: its shots since its last charge
+	float vr_fch_after; // 4650: ... so many, and it means to charge
+	float vr_fch_aside; // 4651: a monster: not run aside by a charge again before
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)
