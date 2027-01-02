@@ -393,6 +393,7 @@ void PassFrame (Ent g)
 		g.set (&qfields::vr_fa_speed, 0.0f); // (you, or a wall, in its way: its blow where it stands)
 		g.set (&qfields::vr_fm_ran, 0.0f);
 		g.set (&qfields::vr_fm_till, 0.0f);
+		g.set (&qfields::vr_fm_phase, kGoing);
 	}
 	const bool struck = blow == foeai::Blow::landed || blow == foeai::Blow::over;
 	if (struck && (g->vr_fm_phase == kGoing && G->time >= g->vr_fm_till))
@@ -751,14 +752,7 @@ float VR_FA_BlowLegs (Ent g)
 	{
 		return qc::VR_AM_StandFrame (g, 0.0f);
 	}
-	qc::VR_AM_Row (g->vr_ag_kind);
-	float way = 0.0f;
-	for (const float step : G->vr_am_rund)
-	{
-		way += step;
-	}
-	const float strides = g->vr_fm_ran / qbi::max_ (8.0f, way); // (its eight frames' steps, as far as they go)
-	return G->vr_am_f_run + qbi::floor ((strides - qbi::floor (strides)) * 8.0f);
+	return qc::VR_FA_RunFrame (g, g->vr_fm_ran);
 }
 
 float VR_FA_BlowArc (Ent g)
@@ -802,6 +796,16 @@ bool VR_FA_MeleeStep (Ent self, float)
 
 void VR_FA_MeleeFrame (Ent g)
 {
+	QCPP_VM ();
+	if (!Bladed (g))
+	{
+		if (g->vr_ag_act == qk::VR_AGP_SWING)
+		{
+			g.set (&qfields::vr_ag_act, 0.0f);
+		}
+		Finish (g, QS ("foeai: its blade gone"));
+		return;
+	}
 	switch ((int)g->vr_fa_act)
 	{
 		case foeai::runBy:

@@ -191,22 +191,30 @@ bool Reaches (Ent self, float& length)
 	return G->trace_fraction >= 1.0f || G->trace_startsolid != 0.0f;
 }
 
-// Where its way begins: its feet, or the nearest place the mesh knows (its box right at a door's frame, a rock).
-glm::vec3 Start (Ent self, glm::vec3 to)
+// Walk from its feet, or (only if its feet are off the navmesh, e.g. against a door frame/rock) the nearest mesh spot.
+bool WalkFrom (Ent self, const glm::vec3& dest, bool allowPartial, float& length)
 {
+	const glm::vec3 feet = Feet (self);
+	if (Walk (self, feet, dest, allowPartial, length))
+	{
+		return true;
+	}
 	qvr::nav::PathCorner corner[2];
 	bool partial = false;
-	const glm::vec3 feet = Feet (self);
-	for (int i = 0; i < 17; ++i)
+	if (qvr::nav::followPath (self.ed (), feet, feet, corner, 2, partial, false) != 0)
 	{
-		const float a = (float)(i - 1) * 0.785398f, r = i == 0 ? 0.0f : i < 9 ? 16.0f : 32.0f;
+		return false;
+	}
+	for (int i = 1; i < 17; ++i)
+	{
+		const float a = (float)(i - 1) * 0.785398f, r = i < 9 ? 16.0f : 32.0f;
 		const glm::vec3 from = feet + glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * r;
-		if (qvr::nav::followPath (self.ed (), from, to, corner, 2, partial, false) > 0)
+		if (qvr::nav::followPath (self.ed (), from, from, corner, 2, partial, false) > 0)
 		{
-			return from;
+			return Walk (self, from, dest, allowPartial, length);
 		}
 	}
-	return feet;
+	return false;
 }
 
 // How far its own way to you goes (where a doorway stops it), and where yours would go on from there.
@@ -297,7 +305,7 @@ const char* Refused (Ent self, const Wall& w)
 	{
 		return "the map's shell";
 	}
-	RadiusList round (at, 224.0f);
+	RadiusList round (at, 1024.0f);
 	for (int i = round.next (); i; i = round.next ())
 	{
 		const Ent e (i);
@@ -477,7 +485,7 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	w.near.z = floorNear - self->mins.z;
 
 	float walk = 0.0f, on = 0.0f;
-	if (!Walk (self, Start (self, w.near), glm::vec3 (w.near.x, w.near.y, floorNear), false, walk))
+	if (!WalkFrom (self, glm::vec3 (w.near.x, w.near.y, floorNear), false, walk))
 	{
 		return "no way to the wall";
 	}
@@ -576,7 +584,7 @@ const char* TryWindow (Ent self, glm::vec3 from)
 	w.floor = qbi::max_ (floor + 2.0f, qbi::min_ (in.z, out.z) - kWindow);
 	w.ceil = qbi::max_ (in.z, out.z) + kWindow;
 	float walk = 0.0f;
-	if (!Walk (self, Start (self, w.near), glm::vec3 (w.near.x, w.near.y, floor), false, walk))
+	if (!WalkFrom (self, glm::vec3 (w.near.x, w.near.y, floor), false, walk))
 	{
 		return "no way to the wall";
 	}
@@ -1177,19 +1185,38 @@ namespace qc
 void VR_FA_HuntFrame ()
 {
 	QCPP_VM ();
-	const Ent you = qc::VR_Player ();
-	if (!you || you->health <= 0.0f || ((int)you->flags & (int)qk::FL_NOTARGET))
+	Ent players[MAX_SCOREBOARD];
+	int nPlayers = 0;
+	for (Ent p = qc::VR_Player (); p && nPlayers < MAX_SCOREBOARD; p = qc::VR_NextPlayer (p))
+	{
+		if (p->health > 0.0f && !((int)p->flags & (int)qk::FL_NOTARGET))
+		{
+			players[nPlayers++] = p;
+		}
+	}
+	if (nPlayers == 0)
 	{
 		return;
 	}
-	for (Ent e = bi::nextent (you); e; e = bi::nextent (e))
+	for (Ent e = bi::nextent (G->world); e; e = bi::nextent (e))
 	{
 		// (on its feet: its start is over)
 		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && !e->enemy && e->th_run &&
 		    (((int)e->flags & (int)qk::FL_ONGROUND) || (G->time > 3.0f && qbi::vlen (e->velocity) < 1.0f))) // (on a slope)
 		{
+			Ent best = players[0];
+			float bestDist = qbi::vlen (best->origin - e->origin);
+			for (int i = 1; i < nPlayers; ++i)
+			{
+				const float d = qbi::vlen (players[i]->origin - e->origin);
+				if (d < bestDist)
+				{
+					bestDist = d;
+					best = players[i];
+				}
+			}
 			const game::SelfScope selfScope (e);
-			e.set (&qfields::enemy, you);
+			e.set (&qfields::enemy, best);
 			qc::FoundTarget (e);
 		}
 	}
@@ -1322,7 +1349,7 @@ bool VR_FA_BreachBlow (Ent self)
 	}
 	self.set (&qfields::vr_fb_blow, n);
 	Say (self, opens ? "a blow, and it is open" : "a blow");
-	if (n == of)
+	if (n == Blows (self->vr_fb_thick))
 	{
 		self.set (&qfields::vr_fb_holes, self->vr_fb_holes + 1.0f);
 		G->vr_fb_level += 1.0f;

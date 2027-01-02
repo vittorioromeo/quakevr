@@ -81,7 +81,7 @@ qboolean M_Splitscreen_Open (void);		// the join screen is up (seat 1's menu)
 qboolean M_Splitscreen_OwnsPads (void);	// it reads every pad (IN_Commands sends no pad's keys)
 void M_Splitscreen_Pads (void);			// IN_Commands, while it owns them: the pads' presses (joins, leaves...)
 qboolean M_Splitscreen_Shown (void);	// Multiplayer has the Splitscreen row (flatscreen; not with a headset)
-int M_NetLevelCount (void);				// the New Game page's levels (the game's own: id1, hipnotic, rogue)
+int M_NetLevelCount (void);				// the Host A Game page's levels (the game's own: id1, hipnotic, rogue)
 const char *M_NetLevelName (int i);
 const char *M_NetLevelDesc (int i);
 // QVR (splitmenu3): Play Custom Map's list as a map picker (Splitscreen's and Multiplayer > Host A Game's Map): its filter

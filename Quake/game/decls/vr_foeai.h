@@ -66,8 +66,8 @@ void VR_FA_End (game::Ent g); // ... and its manoeuvre over
 void VR_FA_Glide (game::Ent g, glm::vec3 way, float speed, float seconds); // over the floor, every server frame
 foeai::Glide VR_FA_GlideFrame (game::Ent g);
 bool VR_FA_Shoots (game::Ent g); // a gun of shells, nails or cells in its hands, not an ogre's (the crouch, the cover)
-// The floor goes on from it to `to`, nothing between (`walls`: nothing but monsters and props).
-bool VR_FA_Level (game::Ent g, glm::vec3 to, float step, bool walls = false);
+// The floor goes on from it to `to`, nothing between.
+bool VR_FA_Level (game::Ent g, glm::vec3 to, float step);
 // The floor goes on from it for `far` units along `way`: level or a gentle slope, no stair, no edge, nobody and nothing in
 // its way; and `at` units on (-1: never mind) it is the floor you stand on. `charge`: monsters and props in its way are
 // nothing to it, nor is a hole blown in the floor, or a step down and one up again, if it ends no higher than it began.

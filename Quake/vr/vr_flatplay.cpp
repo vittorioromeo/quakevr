@@ -4367,7 +4367,13 @@ bool daggerIn(int h)
 
 bool moveFire(int h, bool lmb, bool rmb)
 {
-    return !fs().bashTrigger[h] && routeFire(lmb, rmb).fire[h];
+    if (fs().bashTrigger[h] || !routeFire(lmb, rmb).fire[h])
+    {
+        return false;
+    }
+    // On the press tick (Cbuf_Execute runs after VR_BeginFrame/pollKeys) or a sub-frame tap,
+    // a fresh chainsaw/drill press while guarding must not leak a fire bit to the server.
+    return !(!fs().keyFire[h] && !flatgrenade::busy(h) && heldWid(h) == WID_CHAINSAW && parryAsked(h));
 }
 
 FireRoute routeFire(bool lmb, bool rmb)

@@ -247,8 +247,22 @@ void FindSpots (Ent g, Spots& spots)
 
 bool Dry (Ent g, const glm::vec3& at)
 {
-	const float c = bi::pointcontents (at + glm::vec3 (0.0f, 0.0f, g->mins.z + 2.0f));
-	return c != qk::CONTENT_LAVA && c != qk::CONTENT_SLIME;
+	QCPP_VM ();
+	const auto safe = [] (const glm::vec3& p)
+	{
+		const float c = bi::pointcontents (p);
+		return c != qk::CONTENT_LAVA && c != qk::CONTENT_SLIME;
+	};
+	if (!safe (at + glm::vec3 (0.0f, 0.0f, g->mins.z + 2.0f)))
+	{
+		return false;
+	}
+	// Trace down to the actual floor so stepping down into recessed lava/slime is caught.
+	bi::traceline (at + glm::vec3 (0.0f, 0.0f, g->mins.z + kStep),
+	               at + glm::vec3 (0.0f, 0.0f, g->mins.z - kStep - 2.0f),
+	               1.0f,
+	               g);
+	return safe (G->trace_endpos + glm::vec3 (0.0f, 0.0f, 2.0f));
 }
 
 // The best way `dist` units off: `base` (one unit long) or to either side of it, furthest from every blast. Its traces:
@@ -541,6 +555,11 @@ void VR_FA_RocketFlies (Ent t)
 void VR_FA_EvadeWatch (Ent g)
 {
 	QCPP_VM ();
+	if (qvr::vr_foeai.value <= 0.0f || g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy)
+	{
+		Forget (g, 0.0f);
+		return;
+	}
 	if (G->time >= g->vr_fa_ev_at && qvr::vr_foeai_show.value == 0.0f)
 	{
 		Act (g);

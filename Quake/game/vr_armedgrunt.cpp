@@ -1765,6 +1765,7 @@ void VR_AG_PropThink ()
 	// (a tug-of-war over it: vr_armedgrunt_play.qc)
 	if (!still && qc::VR_AG_TugFrame (Ent (g_), G->self))
 	{
+		qc::VR_FA_End (Ent (g_));
 		return;
 	}
 	if (!still)

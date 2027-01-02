@@ -20,6 +20,7 @@
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
+#include "decls/vr_ad.h"
 #include "gview/vr_foeai_climb.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -264,6 +265,11 @@ void Free (Ent g, Ent r)
 	bi::setorigin (g, Fits (g, r->vr_fc_land, 1.0f) ? r->vr_fc_land : r->origin);
 }
 
+void Upright (Ent g)
+{
+	g.set (&qfields::angles, glm::vec3 (0.0f, g->angles.y, 0.0f));
+}
+
 // The climb over, whatever ended it: the fiend is its own again.
 void End (Ent g, Ent r)
 {
@@ -271,6 +277,7 @@ void End (Ent g, Ent r)
 	if (g->vr_fc_state >= (float)leap)
 	{
 		Free (g, r);
+		Upright (g);
 		g.set (&qfields::gravity, r->vr_fc_grav);
 		if (g->think == game::Fn (fnum::VR_FC_Hang))
 		{
@@ -291,11 +298,6 @@ void Drop (Ent g, Ent r, float wait)
 	g.set (&qfields::vr_fc_bad, r->origin);
 	g.set (&qfields::vr_fc_bad_till, G->time + wait);
 	End (g, r);
-}
-
-void Upright (Ent g)
-{
-	g.set (&qfields::angles, glm::vec3 (0.0f, g->angles.y, 0.0f));
 }
 
 // Off the wall: `hard`, knocked off it (hurt as it lands, and stunned), else it lets go and lands on its feet.
@@ -508,11 +510,12 @@ bool Edge (Ent self)
 	}
 	const glm::vec3 in = Into (face.n);
 	const glm::vec3 t = UpAlong (face.n);
-	glm::vec3 lip = face.at + t * ((from.z - face.at.z) / t.z);
+	const float tz = qbi::max_ (0.3f, t.z);
+	glm::vec3 lip = face.at + t * ((from.z - face.at.z) / tz);
 	const Touch top = Line (lip + in * 6.0f + up * 26.0f, lip + in * 6.0f - up * 26.0f, self);
 	if (top.hit)
 	{
-		lip = face.at + t * ((top.at.z - face.at.z) / t.z);
+		lip = face.at + t * ((top.at.z - face.at.z) / tz);
 	}
 	glm::vec3 land;
 	if (!Landing (self, lip, in, land))
@@ -572,7 +575,8 @@ Ent Foot (Ent self, glm::vec3 floor, bool under)
 	const Touch wall = Line (foot + up * rise, foot + up * rise + in * 130.0f, self);
 	if (under)
 	{
-		hold = low + UpAlong (n) * ((qbi::min_ (low.z - 30.0f, lip.z - kHook) - low.z) / UpAlong (n).z);
+		const glm::vec3 along = UpAlong (n);
+		hold = low + along * ((qbi::min_ (low.z - 30.0f, lip.z - kHook) - low.z) / qbi::max_ (0.3f, along.z));
 	}
 	else if (wall.hit && Steep (wall.n))
 	{
@@ -1014,6 +1018,12 @@ void Climb (Ent g, Ent r)
 		}
 	}
 	const bool goesOn = high.hit && high.n.z < kFloor;
+	if (!low.hit && !goesOn && r->vr_fc_edge.z - o.z >= kHook * t.z)
+	{
+		Why (g, "wall gone");
+		LetGo (g, r, false);
+		return;
+	}
 	glm::vec3 base = o - n * kBody, m = n;
 	if (low.hit && goesOn)
 	{
@@ -1033,7 +1043,7 @@ void Climb (Ent g, Ent r)
 		m = one.n;
 		base = o - m * qdot (o - one.at, m);
 	}
-	if (!Steep (m))
+	if (qbi::vlen (m) < 0.5f || !Steep (m))
 	{
 		m = n;
 	}
@@ -1058,8 +1068,13 @@ void Climb (Ent g, Ent r)
 		{
 			lip = high.at;
 		}
-		if (lip.z - o.z < kHook * t.z && Hook (g, r, lip, n))
+		if (lip.z - o.z < kHook * t.z)
 		{
+			if (!Hook (g, r, lip, n))
+			{
+				Why (g, "no room over the edge");
+				LetGo (g, r, false);
+			}
 			return;
 		}
 	}
@@ -1195,7 +1210,18 @@ void VR_FC_Hang (Ent self)
 		self.set (&qfields::gravity, 0.0f);
 		self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 		Upright (self);
-		self.set (&qfields::think, self->th_run);
+		if (qc::VR_AD_Code (self) != 0.0f)
+		{
+			qc::VR_AD_RunNow (self);
+		}
+		else if (self->cu_th_run)
+		{
+			self.set (&qfields::think, self->cu_th_run);
+		}
+		else
+		{
+			self.set (&qfields::think, self->th_run);
+		}
 	}
 }
 
