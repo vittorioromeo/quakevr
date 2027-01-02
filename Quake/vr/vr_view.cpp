@@ -7977,10 +7977,11 @@ extern "C" void VR_SetupViewEntities()
     }
     const SeatCtx   ctx = seat::currentCtx(s.head);
     seat::FramePass pass(ctx);
-    // Wind and rain advance together even when the intermission camera hides the hands.
-    if (const WorldStep* world = pass.worldStep())
+    // Wind and rain advance together even when the intermission camera hides the hands. (Not the world's step: a seat
+    // that setupOwnView leaves early would take it from the one that draws.)
+    if (const WorldStep* sky = pass.skyStep())
     {
-        weather::frame(*world);
+        weather::frame(*sky);
     }
     setupOwnView(pass, ctx, s);
     if (const SeatStep* own = pass.seatStep())
@@ -7990,9 +7991,9 @@ extern "C" void VR_SetupViewEntities()
         mpavatar::addEntities(ctx);   // the other players' hands and weapons, as their clients drew them
         caldemo::addEntities();       // the calibration's demonstration figure (vr_caldemo.cpp)
         humlook::studioAddEntities(); // the Texture Studio's lineup of player bodies (vr_humstudio.cpp)
-        if (const WorldStep* world = pass.worldStep())
+        if (const WorldStep* sky = pass.skyStep())
         {
-            muzzlewisps::step(*world); // the smoke off the barrels, every gun placed (vr_muzzlewisps.cpp)
+            muzzlewisps::step(*sky); // the smoke off the barrels, every gun placed (vr_muzzlewisps.cpp)
         }
         if (vr_debug_scene_digest.value != 0.f)
         {

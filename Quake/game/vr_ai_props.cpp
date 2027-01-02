@@ -297,7 +297,8 @@ float VR_NAV_Follow (Ent self, float yaw, float dist)
 float VR_NAV_Step (Ent self, float dist)
 {
 	QCPP_FN (VR_NAV_Step);
-	if (qc::VR_FA_ClimbStep (self, dist)) // (a fiend with no way to you but up a wall: vr_foeai_climb.cpp)
+	// (a fiend with no way to you but up a wall, or down off its ledge: vr_foeai_climb.cpp, vr_foeai_climb_down.cpp)
+	if (qc::VR_FA_ClimbDownStep (self, dist) || qc::VR_FA_ClimbStep (self, dist))
 		return 1.0f;
 	float yaw;
 	int g_ = self->goalentity.ofs ();

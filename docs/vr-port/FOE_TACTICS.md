@@ -14,6 +14,7 @@ Their numbers are tunables, Tunables > Combat > Foe Tactics.
 | Blades: the lunge, the weave, the strike in passing, the jump slash | `vr_foeai_melee.cpp` |
 | The ogre's charge | `vr_foeai_charge.cpp` |
 | Fiends up a wall to you | `vr_foeai_climb.cpp`, `decls/vr_foeai_climb.h` |
+| ... and down off a ledge at you | `vr_foeai_climb_down.cpp` |
 | The shambler through a wall | `vr_foeai_breach.cpp` |
 | The stance's turns, shared by server and client | `Quake/vr/vr_agstance.hpp` |
 | The stance's legs | `vr_aglegs.cpp` (`poseStance`), laid on the drawn rig by `legsOnRig` (`vr_rig2_game.cpp`) |
@@ -36,6 +37,9 @@ so on), sends it at the end of the arm pose message and moves the held weapons a
 the drawn muzzle. The client bends the legs (feet on the traced floor), sways the body and turns the chest. Shots test the
 drawn body in single player, so a crouched humanoid is a smaller target by itself. Its eyes come down too (`view_ofs`).
 
+Where nobody on this machine draws it (a dedicated server; a humanoid out of the host's sight), shots test its frames, leant and squashed as
+the stance takes its chest (`stanceOnFrames`, `vr_hitmodel.cpp`): one behind its cover is down there too. Test 319 measures its head.
+
 A stance costs nothing while it isn't used: no byte in the message, no work on the client.
 
 ## Moving
@@ -46,7 +50,8 @@ A monster thinks ten times a second. `VR_FA_Glide (g, way, speed, seconds)` move
 One manoeuvre at a time (`.vr_fa_act`, `foeai::Act`): `VR_FA_Begin` and `VR_FA_End`. Its file's `..Frame` runs every server
 frame, its `..Step` at each step of the run before anything else the armed humanoid would do. `VR_FA_Level` tells whether the
 floor goes on to a place with nothing between. While a stance or a manoeuvre is on, no frame of the humanoid is skipped
-(`VR_FA_Busy`), and a shot or a reload takes no step of its own (`VR_FA_Planted`).
+(`VR_FA_Busy`), and a shot or a reload takes no step of its own (`VR_FA_Planted`). Its enemy dead or gone, a manoeuvre ends; a roll or a step
+aside is finished first.
 
 ## The crouch in the open
 
@@ -69,7 +74,8 @@ way. Two ogres with launchers and you on the move: four to six charges a minute 
 grenades blow in the floor, if the floor ends no higher than it began. Another ogre, a fiend or a shambler on it: no charge.
 
 **Nothing shot stops it** from its wind-up to the end of its run (`VR_FA_Steadfast`, `vr_foeai_charge_steadfast`): no pain, stagger, disarming,
-slowing or push from shots, blasts and thrown things; it still flinches, and is hurt. A parry and its death stop it, and a blow in the hand.
+slowing or push from shots, blasts and thrown things, and no other monster's shot turns it from you; it still flinches, and is hurt. A parry and
+its death stop it, and a blow in the hand.
 
 1. **Wind-up** (0.45 s, times the skill's): it stands, leans back, its weapon over its head, and roars. It turns with you till 0.12 s before
    it goes: a step begun in time is a step out of its line.
@@ -118,7 +124,8 @@ way: not begun. A leap goes up 38 units at most, harder then.
 `VR_FA_BlowBegin`, then `VR_FA_BlowOnTheMove (g, seconds till it arrives)` every server frame. It holds the blow's own clock
 (`vr_ag_act_at`) where the arms are drawn back and lets it run again so that the blade lands as the body arrives. The blow is
 the usual one in everything else: its arc, its damage, parries and blocks. A parry, pain or a knockdown answers
-`Blow::lost`, and the manoeuvre ends there. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
+`Blow::lost`, and the manoeuvre ends there (a flinch too, while the arms are drawn back). A strike in passing keeps to the side whose way it
+looked at, and strikes forehand or backhand by the hand that the blow really takes. `runs` moves the run's legs by the distance gone, so the feet keep to the floor.
 
 Traces: none while it weaves or winds up. A thought costs one and a half for each 24 units of its way: about 30 for a strike in
 passing from afar (twice that with no room on the first side), 14 for a leap, 12 and the friends' check for a lunge; only when its dice said
@@ -156,10 +163,31 @@ A wall that moves (a door, a lift) is never climbed. All of it is in fields, so 
 scratch3`). `vr_agrunt_debug 1` and `developer 1` say why no wall would do. Scenes: `foe_climb`, `foe_climb_e1m2`,
 `foe_climb_cliffs`.
 
+## Fiends leap down at you
+
+A fiend (id's and AD's; not Copper's, whose walk doesn't go through `VR_NAV_Step`) after you, 42 to `vr_foeai_climb_down_height` units over
+you, with no way on foot, one that drops off a ledge, or one longer than `vr_foeai_climb_down_detour`. `VR_FA_ClimbDownStep`, beside
+the climb's entry; `.vr_fc_state` 6 to 9, its rig `vr_fiendleap`.
+
+1. **Where from.** After `vr_foeai_climb_down_wait` seconds, half of it up to one and a half times: from where it stands; then along its
+   own floor, 16 ways, your side first, to where the floor ends or something low (a railing) stands. Each fiend goes round to its own
+   side, and never to another's place. No edge about: as far towards you as its way goes, and again from there.
+2. **The leap, worked out.** Gravity, where you will be, 110 to `vr_foeai_climb_down_speed` units a second, ending just short of you. Ten
+   boxes at most follow the arc; under its end a dry floor, no `trigger_hurt`, and a way on to you. One of its own beside you: to your
+   other side. You too near under the edge, or out of reach: a hop off the edge, and after you on foot.
+3. **The leap.** It runs there, crouches 0.28 s, and works it out again as it goes. Two never leave within 0.3 s. The flight is the
+   engine's; its rig sets the frames and leans its body along the arc, its feet first at the end. The blow is its own leap's, once. No
+   fall hurts it; it goes down into a crouch for 0.2 to 0.35 s, longer from higher up.
+4. **A rest.** `vr_foeai_climb_down_rest` seconds between a climb and a leap down, and the other way round.
+
+Its claws no longer strike at you from a ledge they can't reach you from (`CheckDemonMelee`). Cost: nothing for a fiend that isn't above
+you; else a look for a way every 0.8 s and the search's traces at its steps. Test: `vr_agrunt_test 323` ends with it (`scratch4 -N`: it
+alone, N rounds). Scene: `foe_leap_down`.
+
 ## Off a grenade or a rocket
 
 The grenade and the rocket do the looking. A rocket tells the armed humanoids near its way once, as it is fired
-(`VR_FA_RocketFlies`); a live grenade nobody holds tells those in reach ten times a second (`VR_FA_GrenadeLive`): one that
+(`VR_FA_RocketFlies`; the mission packs' rockets too); a live grenade nobody holds tells those in reach ten times a second (`VR_FA_GrenadeLive`): one that
 flies, those it will pass within 90 units; one that rolls, those its blast would reach. A humanoid that has found an enemy and sees
 the thing in front of it, or hears a grenade within 150 units, may notice (`vr_foeai_evade_chance`, one luck for each
 pair of them). It acts after its reaction time, shorter for a rocket and by skill. One from up close, or from behind, still
@@ -203,7 +231,8 @@ meets on its way to places beside it and behind it, 40 units apart, turning abou
 then the spot close behind. A spot will do when there is a way of at most 3 seconds
 to it on the navmesh, room to stand, no line from your eyes to its crouched chest, and one from its gun to you: leaning out
 round the edge, or standing up over the top. The nearest wins, a little by luck. At most 7 traces a step (a friend in your
-line adds one or two); three stages a step while its gun is empty, at most 17.
+line adds one or two); three stages a step while its gun is empty, at most 17. All that search share 18 stages a server frame: one out of turn
+thinks again 1 to 6 frames later (`HasTurn`), so a group that finds you at once doesn't look all in one frame.
 
 A spot that would do but for a step under one of its feet, or an edge its gun just doesn't clear, is tried again a few units over, one try
 a stage (`kShifts`). On real maps that is every other good doorway. Measured with every monster of e1m1, e2m1 and e3m1 after you at seven
@@ -234,7 +263,7 @@ when its gun is gone from its hands, when it was out twice without a line to you
 a spot; of those fighting you only `vr_foeai_cover_share` are in cover at a time (more by skill), never all.
 
 **A live grenade** within 170 units: what the dodging (above) leaves to it, it runs off it until it goes off, and no spot that near
-one will do. Against its crate it goes along it (`VR_FA_WalkOff`). You walking from side to side 450 units off: in and out of
+one will do. Against its crate it goes along it, never towards lava or slime (`VR_FA_WalkOff`). You walking from side to side 450 units off: in and out of
 cover once or twice in 15 seconds.
 
 **Reloading.** Its gun empty, it looks for cover at once, stepping back, for at most 0.7 seconds; goes there, loads on one knee,
@@ -250,7 +279,7 @@ way to you on foot, looks for a wall to break within a fifth of a second (`vr_fo
 that way is three times as long as the one through it (`_longer`) and 200 units of running longer, its blows' time counted in (`_gain`).
 
 - **No way** is also a way that ends behind the wall you lean on: the mesh's nearest place to you may be on its side of a thin wall.
-- **The search**, standing for a few steps, four walls a step: from the place nearest to you its body fits (you in a corner), eight ways; the
+- **The search**, standing for a few steps, four walls a server frame at most (fewer where they take paths: kWork): from the place nearest to you its body fits (you in a corner), eight ways; the
   straight way; where its own way ends; then along your room's walls and its own. A wall counts when it is 1 to 160 units thick
   (`_thick`), the floors on both sides differ by a step at most, its body fits behind it, it can walk to it and from behind it to you. The
   one it is through soonest wins.
@@ -295,6 +324,7 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
 | Ogre's charge | `foe_charge`, `foe_charge_elite`, `foe_charge_through` | Foe Tactics - Charge | `vr_foeai_charge_*` |
 | Fiend up a wall | `foe_climb_e1m2`, `foe_climb`, `foe_climb_cliffs` | Foe Tactics - Climb | `vr_foeai_climb_*` |
+| Fiend down at you | `foe_leap_down` | Foe Tactics - Climb | `vr_foeai_climb_down*` |
 | Shambler through a wall | `foe_breach`, `foe_breach_e3m4`, `foe_breach_e1m3`, `foe_breach_unaware`, `_short`, `_long`, `_thick`, `_core` | Foe Tactics - Breach | `vr_foeai_breach_*` |
 
 Most scenes set their move's chance to 1, or its wait short, so that it comes at once: tune a chance or a wait in an ordinary fight.

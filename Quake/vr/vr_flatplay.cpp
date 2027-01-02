@@ -83,6 +83,7 @@
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -3331,10 +3332,16 @@ void startBash(int h, const char* from)
 }
 
 // Whether the fire button of hand `h` bashes now: in the guard (asked for) with a melee weapon. (vr_flat_bash retired
-// 2026-12-08: the guard's bash is always on.)
+// 2026-12-08: the guard's bash is always on. Bashing off in the rules, vr_bash 0: the button does what it does out of it.)
 [[nodiscard]] bool bashAsked(int h)
 {
-    return fs().parryWant[h] && meleeIn(h);
+    return vr_bash.value != 0.f && fs().parryWant[h] && meleeIn(h);
+}
+
+// The same for a chainsaw or a drill, which would run otherwise.
+[[nodiscard]] bool poweredBashAsked(int h)
+{
+    return vr_bash.value != 0.f && heldWid(h) == WID_CHAINSAW && parryAsked(h);
 }
 
 // The bash's push of the guard, over it (vr_flat_bash_reach out at the push's end, drawn vr_flat_bash_wind_back back in
@@ -3511,7 +3518,7 @@ void pollKeys()
             const char* from    = h == HAND_MAIN ? "the main hand's fire button" : "the off hand's fire button";
             const bool  powered = heldWid(h) == WID_CHAINSAW;
             const bool  swing   = punchesWith(h);
-            if ((powered && parryAsked(h)) || (swing && bashAsked(h)))
+            if (poweredBashAsked(h) || (swing && bashAsked(h)))
             {
                 fs().bashTrigger[h] = powered;
                 startBash(h, from);
@@ -4367,7 +4374,13 @@ bool daggerIn(int h)
 
 bool moveFire(int h, bool lmb, bool rmb)
 {
-    return !fs().bashTrigger[h] && routeFire(lmb, rmb).fire[h];
+    if (fs().bashTrigger[h] || !routeFire(lmb, rmb).fire[h])
+    {
+        return false;
+    }
+    // On the press tick (Cbuf_Execute runs after VR_BeginFrame/pollKeys) or a sub-frame tap,
+    // a fresh chainsaw/drill press while guarding must not leak a fire bit to the server.
+    return fs().keyFire[h] || flatgrenade::busy(h) || !poweredBashAsked(h);
 }
 
 FireRoute routeFire(bool lmb, bool rmb)

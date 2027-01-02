@@ -706,7 +706,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
             {
                 posed[i] = composeRigid(legs[i], posed[i]);
             }
-            if (s.stance.legs() && spec.chest >= 0)
+            if (take.w <= 0.002f && spec.chest >= 0)
             {
                 stanceRide = legs[spec.chest]; // (its weapons go with its chest; a take's stay where they lie)
                 leaned     = true;

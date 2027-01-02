@@ -106,9 +106,10 @@ The hole is the shape's own surface, not cube steps. The pieces:
 - **Cutting a brush by a plane** (`clipKeepInside`): the brush system's primitive is a brush's planes, so a cut keeps
   the faces that still meet the kept side (their planes are unchanged -- a cut only trims a face, never turns it) and
   adds the cut face. That is the whole CSG tool.
-- **The decomposition is sequential and disjoint** (`decomposeChunk`): walking the shape's facets, the part of what
-  remains *outside* a facet is entirely outside the shape -- a piece -- and the part *inside* the facet goes on to
-  the next facet; what is left inside every facet is the hole (dropped). The pieces are convex, do not overlap, and
+- **The decomposition is sequential and disjoint** (`decomposeChunk`): walking the shape's facets, the one that what
+  remains reaches furthest past first (`nextCut`), the part of it *outside* the facet is entirely outside the shape -- a
+  piece -- and the part *inside* goes on to the next facet; what is left inside every facet is the hole (dropped). A facet
+  that what remains lies within cuts nothing. In the facets' own order there were twice the pieces. The pieces are convex, do not overlap, and
   their union is exactly "chunk \ shape", so collision, drawing and light follow as for any brush. A chunk the shape
   contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces.
 - **The 16-plane bound.** A chip can add a seventeenth plane to a many-sided pillar. `fitFaces` bisects only
@@ -903,6 +904,23 @@ after each blow or blast, in milliseconds of the main thread's own time, the tim
 `worldrelight_test.sh` (`vr_geomodx_test body`) compares each updated body's shapes with its model's pieces. Pictures
 of a rocket's hole in two walls, with the same seed, look the same before and after once the rubble lies still. While
 it flies, two runs of one build differ too, so those frames only show that its light is plausible.
+
+### A hole without a long frame at 360 a second (2027-01-02)
+
+A frame lasts 2.78 ms at 360 a second, and the server ticks in one of five. All of a hole's work used to fall in that one.
+
+- **Between ticks** (`VR_BetweenTicks`, `blastcarve::betweenTicks`): in single player the hole under way goes on in the
+  frames without a tick. Nothing waits for the pool there: the next frame comes soon. What would show before the client
+  knows the pieces' group (a promotion's or a cut's swap) is left to the next tick (`carve::showsNow`). Co-op and
+  splitscreen carve in the ticks, as before. A shambler's wall opens 13 frames after its last blow, not 26.
+- **A share of the frame** (`carve::share`): the carve's steps and the uploads take at most 15 percent of the frame's
+  length, at least 0.3 ms, never more than their own settings. At a headset's 90 that is more than the settings give, so
+  nothing changes there.
+- **The swap waits** up to two frames when this frame's own carve work is over a tenth of it (`State::late`): the swap itself
+  cannot be split.
+- **Fewer pieces**: the deepest facet cuts first, and a brush that a hole only comes near stays whole. The opening a
+  shambler breaks in the yard's wall: 137 pieces, 279 before. Every later step, and the wall afterwards, costs as much less.
+- **The cells** hear of a batch's changes once (`~GroupBatch`), not of each piece.
 
 ## Path 3 stage D: the carved world in multiplayer
 

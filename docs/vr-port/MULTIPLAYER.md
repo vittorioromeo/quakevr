@@ -14,22 +14,22 @@ which is free ([CODE_STYLE.md](CODE_STYLE.md), "No compatibility with older buil
 
 - **Everyone needs Quake VR, the same version.** A game of another Quake VR version is refused with the reason;
   plain Quake clients can't join.
-- **One player hosts** (main menu, Multiplayer > Host A Game) and plays in their own game; the others
+- **One player hosts** (main menu, Multiplayer > Host a Game) and plays in their own game; the others
   **join** (Multiplayer > Join a Game: the Server Browser, or the host's address).
-- **Over the internet: a room code.** The Host A Game page shows a 6-letter room code; the others type it at
+- **Over the internet: a room code.** The Host a Game page shows a 6-letter room code; the others type it at
   Join a Game. Most home routers need nothing more; when they do, the host forwards UDP port 26000. On a LAN nothing is
   needed.
 - Coop or deathmatch, up to 16 players; bots for deathmatch; proximity voice chat.
 
 ## Hosting a game
 
-1. **Multiplayer > Host A Game**. Set:
+1. **Multiplayer > Host a Game**. Set:
    - **Max players**: how many can play, you included (2-16).
    - **Game Type**: Cooperative (the campaign together, against its monsters) or Deathmatch (each other).
    - **Skill** (coop), **Frag Limit** and **Time Limit** (deathmatch), **Teamplay**.
    - The episode and level to start on, then **begin game**.
 2. **Let your friends reach you.** On a LAN they find you in their Server Browser. Over the internet:
-   - **The room code** (the easy way): once your game has started, Multiplayer > Host A Game shows **Room Code ABCDEF**
+   - **The room code** (the easy way): once your game has started, Multiplayer > Host a Game shows **Room Code ABCDEF**
      (press **C** there to copy it; the console's `vr_mp_roomcode` prints it too). Send it to your friends: they type
      it at Join a Game > **Join by room code**. Quake VR's room service (`vittorioromeo.com`, UDP 26100) only introduces
      your games to each other -- each learns the other's public address and both open their routers to each other at
@@ -40,7 +40,7 @@ which is free ([CODE_STYLE.md](CODE_STYLE.md), "No compatibility with older buil
      Then forward **UDP port 26000** on your router to your PC (your router's "port forwarding" page; the port is
      `-port` / `net_hostport` if you changed it) and give them your public address (search "what is my IP" in a
      browser) or a dynamic-DNS name; or use a virtual LAN between you.
-   - **Is my port reachable?** While you host with the room service on, Host A Game shows **Port 26000: reachable**
+   - **Is my port reachable?** While you host with the room service on, Host a Game shows **Port 26000: reachable**
      (anyone can join, whatever their router), **not reachable from the internet** (forward UDP 26000 for the players
      behind strict routers; room codes still work for most), or **unknown** (the room service is off, too old, or not
      answering). The net HUD (`vr_net_hud 1`) shows it while you host (`port 26000 reachable`) and the console says it

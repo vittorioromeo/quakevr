@@ -94,8 +94,8 @@ float Wide (Ent self, glm::vec3 way)
 bool Breakable (Ent e)
 {
 	QCPP_VM ();
-	return e == G->world || qvr::geomod::carvableEntity (NUM_FOR_EDICT (e.ed ())) ||
-	       QCPP_SEQ (e->classname, QS ("func_qvr_brush"));
+	const int num = NUM_FOR_EDICT (e.ed ());
+	return e == G->world || qvr::geomod::carvableEntity (num) || qvr::geomod::carvablePiece (num);
 }
 
 void Say (Ent self, const char* what)
@@ -152,7 +152,7 @@ bool Able (Ent self)
 {
 	QCPP_VM ();
 	return qc::VR_FA_On (qvr::vr_foeai_breach.value) && qvr::geomod::enabled () && qvr::geomod::classified () &&
-	       qvr::vr_geomod_impacts.value != 0.0f && qvr::vr_nav.value != 0.0f &&
+	       (qvr::vr_geomod_explosions.value != 0.0f || qvr::vr_geomod_impacts.value != 0.0f) && qvr::vr_nav.value != 0.0f &&
 	       self->vr_fb_holes < qvr::vr_foeai_breach_holes.value && G->vr_fb_level < qvr::vr_foeai_breach_level.value;
 }
 
@@ -294,7 +294,7 @@ const char* Refused (Ent self, const Wall& w)
 	{
 		return "the map's shell";
 	}
-	RadiusList round (at, 224.0f);
+	RadiusList round (at, 1024.0f);
 	for (int i = round.next (); i; i = round.next ())
 	{
 		const Ent e (i);
@@ -1177,19 +1177,38 @@ namespace qc
 void VR_FA_HuntFrame ()
 {
 	QCPP_VM ();
-	const Ent you = qc::VR_Player ();
-	if (!you || you->health <= 0.0f || ((int)you->flags & (int)qk::FL_NOTARGET))
+	Ent players[MAX_SCOREBOARD] {};
+	int nPlayers = 0;
+	for (Ent p = qc::VR_Player (); p && nPlayers < MAX_SCOREBOARD; p = qc::VR_NextPlayer (p))
+	{
+		if (p->health > 0.0f && !((int)p->flags & (int)qk::FL_NOTARGET))
+		{
+			players[nPlayers++] = p;
+		}
+	}
+	if (nPlayers == 0)
 	{
 		return;
 	}
-	for (Ent e = bi::nextent (you); e; e = bi::nextent (e))
+	for (Ent e = bi::nextent (G->world); e; e = bi::nextent (e))
 	{
 		// (on its feet: its start is over)
 		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && !e->enemy && e->th_run &&
 		    (((int)e->flags & (int)qk::FL_ONGROUND) || (G->time > 3.0f && qbi::vlen (e->velocity) < 1.0f))) // (on a slope)
 		{
+			Ent best = players[0];
+			float bestDist = qbi::vlen (best->origin - e->origin);
+			for (int i = 1; i < nPlayers; ++i)
+			{
+				const float d = qbi::vlen (players[i]->origin - e->origin);
+				if (d < bestDist)
+				{
+					bestDist = d;
+					best = players[i];
+				}
+			}
 			const game::SelfScope selfScope (e);
-			e.set (&qfields::enemy, you);
+			e.set (&qfields::enemy, best);
 			qc::FoundTarget (e);
 		}
 	}
@@ -1198,7 +1217,8 @@ void VR_FA_HuntFrame ()
 bool VR_FA_BreachHears (Ent g, Ent foe, float range)
 {
 	QCPP_VM ();
-	return QCPP_SEQ (g->classname, QS ("monster_shambler")) && !((int)foe->flags & (int)qk::FL_NOTARGET) &&
+	// (only one that breaks walls: AD's and Copper's go by the same name and run their own way)
+	return g->th_run == game::Fn (fnum::sham_run1) && !((int)foe->flags & (int)qk::FL_NOTARGET) &&
 	       qbi::vlen (foe->origin - g->origin) < range * qvr::vr_foeai_breach_ears.value && Able (g) &&
 	       bi::navreach (g, foe) == 0.0f;
 }
@@ -1328,7 +1348,7 @@ bool VR_FA_BreachBlow (Ent self)
 	}
 	self.set (&qfields::vr_fb_blow, n);
 	Say (self, opens ? "a blow, and it is open" : "a blow");
-	if (n == of)
+	if (n == Blows (self->vr_fb_thick))
 	{
 		self.set (&qfields::vr_fb_holes, self->vr_fb_holes + 1.0f);
 		G->vr_fb_level += 1.0f;

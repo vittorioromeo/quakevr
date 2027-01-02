@@ -116,19 +116,20 @@ bool CrouchStep (Ent self)
 {
 	QCPP_VM ();
 	const Ent foe = self->enemy;
-	const bool sees = qc::visible (self, foe) != 0.0f;
 	const float far = FoeFlat (foe->origin - self->origin);
-	if (sees)
-	{
-		self.set (&qfields::vr_fa_seen, G->time);
-	}
 	if (self->vr_fa_stance_till > 0.0f)
 	{
-		if (G->time < self->vr_fa_stance_till && far > qvr::vr_foeai_crouch_up.value &&
-		    G->time - self->vr_fa_seen < kLost && !qc::VR_AG_Rushing (self))
+		if (G->time < self->vr_fa_stance_till && far > qvr::vr_foeai_crouch_up.value && !qc::VR_AG_Rushing (self))
 		{
-			qc::ai_run (0.0f); // (it fires as its run does: VR_FA_Hold)
-			return true;
+			if (qc::visible (self, foe) != 0.0f)
+			{
+				self.set (&qfields::vr_fa_seen, G->time);
+			}
+			if (G->time - self->vr_fa_seen < kLost)
+			{
+				qc::ai_run (0.0f); // (it fires as its run does: VR_FA_Hold)
+				return true;
+			}
 		}
 		self.set (&qfields::vr_fa_stance_till, 0.0f);
 		self.set (&qfields::vr_fa_crouch, 0.0f);
@@ -140,13 +141,14 @@ bool CrouchStep (Ent self)
 		return false;
 	}
 	self.set (&qfields::vr_fa_next, G->time + qvr::vr_foeai_crouch_every.value * (0.6f + 0.8f * qbi::random ()));
-	if (!sees || far < qvr::vr_foeai_crouch_near.value || far > qvr::vr_foeai_crouch_far.value ||
-	    !qc::VR_FA_Shoots (self) || qc::VR_AG_Rushing (self) || !qc::VR_FA_On (qvr::vr_foeai_crouch.value) ||
+	if (far < qvr::vr_foeai_crouch_near.value || far > qvr::vr_foeai_crouch_far.value || !qc::VR_FA_Shoots (self) ||
+	    qc::VR_AG_Rushing (self) || !qc::VR_FA_On (qvr::vr_foeai_crouch.value) || qc::visible (self, foe) == 0.0f ||
 	    !qc::VR_FA_Chance (qvr::vr_foeai_crouch_chance.value) ||
 	    !qc::VR_FA_KneelsAt (self, self->origin, bi::vectoyaw (foe->origin - self->origin)))
 	{
 		return false;
 	}
+	self.set (&qfields::vr_fa_seen, G->time);
 	const float least = qbi::max_ (0.5f, qvr::vr_foeai_crouch_for.value);
 	self.set (&qfields::vr_fa_stance_till, G->time + least * (1.0f + qbi::random ()));
 	self.set (&qfields::vr_fa_crouch, 1.0f);
@@ -290,6 +292,9 @@ void VR_FA_End (Ent g)
 	g.set (&qfields::vr_fa_act, 0.0f);
 	g.set (&qfields::vr_fa_speed, 0.0f);
 	g.set (&qfields::vr_fa_roll_at, 0.0f);
+	g.set (&qfields::vr_fa_cv_find, 0.0f);
+	g.set (&qfields::vr_fa_cv_how_best, 0.0f);
+	g.set (&qfields::vr_fa_cv_eager, 0.0f);
 }
 
 void VR_FA_Glide (Ent g, glm::vec3 way, float speed, float seconds)
@@ -414,12 +419,12 @@ static void TellNow (Ent g)
 	                            g->vr_fa_cv_spot));
 }
 
-bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)
+bool VR_FA_Level (Ent g, glm::vec3 to, float step)
 {
 	QCPP_VM ();
 	const glm::vec3 from = g->origin;
 	to.z = from.z;
-	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, step), g->mins, g->maxs, to + glm::vec3 (0.0f, 0.0f, step), walls ? 1.0f : 0.0f, g);
+	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, step), g->mins, g->maxs, to + glm::vec3 (0.0f, 0.0f, step), 0.0f, g);
 	if (G->trace_fraction < 1.0f || G->trace_startsolid != 0.0f)
 	{
 		return false;
@@ -537,10 +542,30 @@ void VR_FA_Frame (Ent g)
 		g.set (&qfields::vr_fa_cv_foe, G->world); // (whom it finds next: cover first again)
 		g.set (&qfields::vr_fa_cv_eager, 0.0f);
 	}
+	if (g->vr_fa_act == 0.0f && g->vr_fa_stance_till <= 0.0f &&
+	    (g->vr_fa_crouch != 0.0f || g->vr_fa_lunge != 0.0f || g->vr_fa_tuck != 0.0f || g->vr_fa_lean != 0.0f ||
+	     g->vr_fa_pitch != 0.0f || g->vr_fa_roll_at != 0.0f))
+	{
+		qc::VR_FA_End (g); // (vr_foeai_show turned off, or an orphaned stance)
+	}
+	if (g->health <= 0.0f || g->vr_knockdown != 0.0f)
+	{
+		if (g->vr_fa_crouch_n != 0.0f || g->vr_fa_lunge_n != 0.0f || g->vr_fa_tuck_n != 0.0f ||
+		    g->vr_fa_lean_n != 0.0f || g->vr_fa_pitch_n != 0.0f)
+		{
+			g.set (&qfields::vr_fa_crouch_n, 0.0f);
+			g.set (&qfields::vr_fa_lunge_n, 0.0f);
+			g.set (&qfields::vr_fa_tuck_n, 0.0f);
+			g.set (&qfields::vr_fa_lean_n, 0.0f);
+			g.set (&qfields::vr_fa_pitch_n, 0.0f);
+		}
+	}
 	if (g->vr_fa_act != 0.0f || g->vr_fa_crouch != 0.0f)
 	{
-		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f || g->vr_ag_tug_pl ||
-		    (g->vr_ag_seek && g->vr_fa_act != (float)foeai::roll && g->vr_fa_act != (float)foeai::sidestep))
+		const bool dodges = g->vr_fa_act == (float)foeai::roll || g->vr_fa_act == (float)foeai::sidestep;
+		const bool over = g->enemy && (qc::VR_AG_Freed (g->enemy) != 0.0f || g->enemy->health <= 0.0f);
+		if (g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy || qvr::vr_foeai.value <= 0.0f ||
+		    g->vr_ag_tug_pl || (!dodges && (g->vr_ag_seek || over)))
 		{
 			qc::VR_FA_End (g); // (down, or nobody to do it for)
 		}

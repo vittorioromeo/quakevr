@@ -1744,7 +1744,7 @@ void endBeforeRun()
                                  za::String{"ended by a new game started meanwhile (a map's button?) before its verdict"}};
         }
         // splitfix: the game's own rules the new game set since the scene set them (the splitscreen join screen's and
-        // Multiplayer > Host A Game's deathmatch, coop, skill, queued before its `map`) are the new game's: kept, not
+        // Multiplayer > Host a Game's deathmatch, coop, skill, queued before its `map`) are the new game's: kept, not
         // put back to their values from before the scene (his first splitscreen deathmatch after split_coop was a coop
         // 0 deathmatch 0 game: one spawn, everyone telefragged). The scene's vr_ settings all go back as before.
         za::Vector<Setting> kept;

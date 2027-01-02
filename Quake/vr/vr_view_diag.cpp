@@ -2595,14 +2595,16 @@ static void holsterDump_f()
     za::Vector<unsigned>      tris;
     za::Vector<unsigned char> parts;
     avatar::Skeleton          k;
-    FILE* const f = fopen(va("%s/holster_%s.txt", com_gamedir, Cmd_Argc() > 1 ? Cmd_Argv(1) : "dump"), "w");
-    if (!f || !avatar::skeleton(k) || !avatar::posedMesh(verts, tris, parts))
+    if (!avatar::skeleton(k) || !avatar::posedMesh(verts, tris, parts))
     {
         Con_Printf("vr_holster_dump: no body\n");
-        if (f)
-        {
-            fclose(f);
-        }
+        return;
+    }
+    const char* const path = va("%s/holster_%s.txt", com_gamedir, Cmd_Argc() > 1 ? Cmd_Argv(1) : "dump");
+    FILE* const       f    = fopen(path, "w");
+    if (!f)
+    {
+        Con_Printf("vr_holster_dump: could not write %s\n", path);
         return;
     }
     fprintf(f, "m2w %.4f\n", k.m2w);

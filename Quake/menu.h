@@ -81,16 +81,16 @@ qboolean M_Splitscreen_Open (void);		// the join screen is up (seat 1's menu)
 qboolean M_Splitscreen_OwnsPads (void);	// it reads every pad (IN_Commands sends no pad's keys)
 void M_Splitscreen_Pads (void);			// IN_Commands, while it owns them: the pads' presses (joins, leaves...)
 qboolean M_Splitscreen_Shown (void);	// Multiplayer has the Splitscreen row (flatscreen; not with a headset)
-int M_NetLevelCount (void);				// the New Game page's levels (the game's own: id1, hipnotic, rogue)
+int M_NetLevelCount (void);				// the Host a Game page's levels (the game's own: id1, hipnotic, rogue)
 const char *M_NetLevelName (int i);
 const char *M_NetLevelDesc (int i);
-// QVR (splitmenu3): Play Custom Map's list as a map picker (Splitscreen's and Multiplayer > Host A Game's Map): its filter
+// QVR (splitmenu3): Play Custom Map's list as a map picker (Splitscreen's and Multiplayer > Host a Game's Map): its filter
 // panel, the list from `current`; Enter, A or a click on a map calls done (name), Back calls done (NULL); done reopens
 // the screen it came from. M_MapTitle: a map's title as the list shows it ("" unknown).
 void M_Menu_MapsPick (const char *current, void (*done) (const char *name));
 qboolean M_Maps_Picking (void);
 const char *M_MapTitle (const char *name);
-const char *M_GameOptions_MapName (void); // Multiplayer > Host A Game's map (Begin Game's)
+const char *M_GameOptions_MapName (void); // Multiplayer > Host a Game's map (Begin Game's)
 extern int gameoptions_cursor; // its row (vr_split_menu_test)
 void M_Menu_GameOptions_f (void); // and it opened
 

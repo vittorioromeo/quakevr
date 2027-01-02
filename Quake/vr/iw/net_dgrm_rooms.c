@@ -677,7 +677,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 
 	if (!RoomCleanCode (typed, code))
 	{
-		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host A Game page "
+		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host a Game page "
 			"shows it)\n", typed, ROOM_CODE_LEN);
 		q_strlcpy (request->reason, "A room code is 6 letters", sizeof (request->reason));
 		return false;

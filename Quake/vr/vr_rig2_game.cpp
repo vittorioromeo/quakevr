@@ -431,8 +431,9 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float 
             const glm::vec3 s0 = Ft.pivot - Sh.pivot;
             const float     l1 = glm::length(t0), l2 = glm::length(s0);
             glm::vec3       to    = rigpose::apply(lp.foot[s], Ft.pivot) - hip;
-            const float     far   = za::clamp(glm::length(to), za::abs(l1 - l2) + 0.01f, (l1 + l2) * 0.999f);
-            to                    = glm::normalize(to);
+            const float     toLen = glm::length(to);
+            const float     far   = za::clamp(toLen, za::abs(l1 - l2) + 0.01f, (l1 + l2) * 0.999f);
+            to                    = toLen > 1e-4f ? to * (1.f / toLen) : glm::vec3{0.f, 0.f, -1.f};
             const float     along = (l1 * l1 - l2 * l2 + far * far) / (2.f * far);
             const float     off   = za::sqrt(za::max(0.f, l1 * l1 - along * along));
             const glm::vec3 side  = up - to * glm::dot(up, to);

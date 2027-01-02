@@ -7,4 +7,4 @@ god
 notarget
 cvar vr_teleport_range 150
 cvar vr_scenario_hint_time 30
-hint Host a game first (Multiplayer > Host A Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: turn Teleport on (Options > Comfort, Teleport and Turning) and aim far: it stops at about four metres. Your turning is your own.
+hint Host a game first (Multiplayer > Host a Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: turn Teleport on (Options > Comfort, Teleport and Turning) and aim far: it stops at about four metres. Your turning is your own.

@@ -42,6 +42,14 @@ struct Stance
     }
 };
 
+// A part's share as it is followed (.vr_fa_crouch_n ..) to the share that is sent and drawn: eased at both ends.
+[[nodiscard]] inline float eased(const float x)
+{
+    const float a = za::clamp(x < 0.f ? -x : x, 0.f, 1.f);
+    const float e = a * a * (3.f - 2.f * a);
+    return x < 0.f ? -e : e;
+}
+
 // Between two messages' stances. A roll that ends or begins between them: on its feet.
 [[nodiscard]] inline Stance between(const Stance& a, const Stance& b, float f)
 {
@@ -95,11 +103,6 @@ constexpr float rollMiddle = 0.3f; // a rolling body's middle this far over its 
 [[nodiscard]] inline rigpose::Rigid about(const glm::quat& q, const glm::vec3& p)
 {
     return rigpose::Rigid{q, p - q * p};
-}
-
-[[nodiscard]] inline rigpose::Rigid after(const rigpose::Rigid& a, const rigpose::Rigid& b)
-{
-    return rigpose::Rigid{glm::normalize(a.rot * b.rot), a.rot * b.pos + a.pos};
 }
 
 // The turn that tips the body forward by `pitch` and to its left by `left` (degrees).
@@ -245,9 +248,10 @@ constexpr RollShape rollShapes[rollKeys] = {
 // comes down on its knee, units). The chest stays upright on the hips (vr_agrunt_upper) but for the turns here.
 [[nodiscard]] inline glm::vec3 carried(const Stance& s, const Body& b, const glm::vec3& p, float crouchDrop)
 {
-    const glm::vec3      down{(0.1f * s.crouch + lungeForward * s.lunge) * b.hips,
-                              0.f,
-                              -(crouchDrop * s.crouch + lungeDown(s.lunge) * b.hips)};
+    const float     total = s.crouch + s.lunge + s.tuck;
+    const float     fit   = total > 1.f ? 1.f / total : 1.f;
+    const float     cr = s.crouch * fit, lu = s.lunge * fit;
+    const glm::vec3 down{(0.1f * cr + lungeForward * lu) * b.hips, 0.f, -(crouchDrop * cr + lungeDown(lu) * b.hips)};
     const rigpose::Rigid sway   = swayOf(s, b);
     const glm::vec3      waist  = rigpose::apply(sway, b.waist + down);
     const glm::vec3      held   = waist + chestTurn(s) * (p - b.waist);

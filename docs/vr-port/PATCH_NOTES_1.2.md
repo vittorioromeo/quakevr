@@ -297,9 +297,9 @@ Quake VR's multiplayer, rebuilt for VR: play the campaigns together or against e
 bodies and voices. It is a **beta**: tested on every build, but with little play over the internet yet.
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
-- **Co-op and deathmatch, up to 16 players**, from Multiplayer > Host A Game. Match the network versions
+- **Co-op and deathmatch, up to 16 players**, from Multiplayer > Host a Game. Match the network versions
   (**87** in beta 18). A guest's Next Run panel shows the host's choices.
-- **Join by room code**: the host's Host A Game page shows a 6-letter code; the others type it at Join a Game > Join by room
+- **Join by room code**: the host's Host a Game page shows a 6-letter code; the others type it at Join a Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
   `vr_mp_room 0` hosts without a code.
@@ -903,7 +903,7 @@ The figures below come from earlier 1.2 betas on the previous renderer. For newe
   Content), every row in the big Quake letters, Quit under Settings.
 - **The VR menu layout on every flat screen**: the classic flat menus are gone.
 - **A filter panel on every list**, in one place, matching near misses; a **searchable map picker** for Splitscreen and
-  Multiplayer > Host A Game.
+  Multiplayer > Host a Game.
 - **Colours**: one row each, with a swatch and "H 40, S 0.25, L 0.45"; Enter, A or a click opens an HSL colour picker.
 - Options: Grass one Off / Low / Medium / High row, an Ambient group, Visor Panel Size greyed unless the visor HUD is on,
   one Player Markers choice, desktop rows to Advanced Settings. Texts naming a control show its button's icon.

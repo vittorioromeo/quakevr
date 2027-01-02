@@ -1449,6 +1449,12 @@ QVR_TUNABLE(vr_foeai_climb_overhang, "32", SLIDER, "Climb: Steepest Overhang", 0
 QVR_TUNABLE(vr_foeai_climb_leap, "130", SLIDER, "Climb: Highest Leap", 50.0f, 300.0f, 10.0f, "%.0f u", 40.0f, 1000.0f, "How high it leaps onto a wall that ends over the floor, as a balcony's does (vr_foeai_climb_leap).")
 QVR_TUNABLE(vr_foeai_climb_mind, "20", SLIDER, "Climb: Knows You Are Up There", 0.0f, 60.0f, 1.0f, "%.0f s", 0.0f, 600.0f, "How long after it lost sight of you under your ledge it still looks for a wall to climb (vr_foeai_climb_mind).")
 QVR_TUNABLE(vr_foeai_climb_dust, "1", SLIDER, "Climb: Dust and Bits", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 10.0f, "How much dust and how many bits of the wall its claws tear loose; 0: none (vr_foeai_climb_dust).")
+QVR_TUNABLE(vr_foeai_climb_down, "1", CYCLE, "Leap Down: At You", "A fiend on a ledge over you leaps down at you when it has no short way on foot; off: it stays up there (vr_foeai_climb_down).", {0.0f, "Off"}, {1.0f, "On"})
+QVR_TUNABLE(vr_foeai_climb_down_height, "320", SLIDER, "Leap Down: From at Most", 60.0f, 800.0f, 20.0f, "%.0f u", 42.0f, 2000.0f, "The highest ledge a fiend leaps down from; it lands unhurt (vr_foeai_climb_down_height).")
+QVR_TUNABLE(vr_foeai_climb_down_wait, "0.25", SLIDER, "Leap Down: Thinks of It After", 0.0f, 5.0f, 0.05f, "%.2f s", 0.0f, 60.0f, "How long after you are down there it looks for where to leap from, half of it up to one and a half times; longer with fewer Foe Tactics (vr_foeai_climb_down_wait).")
+QVR_TUNABLE(vr_foeai_climb_down_detour, "700", SLIDER, "Leap Down: Longest Way Round", 0.0f, 5000.0f, 50.0f, "%.0f u", 0.0f, 100000.0f, "With a way down to you on foot no longer than this, a fiend takes that and does not leap (vr_foeai_climb_down_detour).")
+QVR_TUNABLE(vr_foeai_climb_down_speed, "600", SLIDER, "Leap Down: Fastest", 200.0f, 1000.0f, 20.0f, "%.0f u/s", 110.0f, 2000.0f, "How fast over the ground it leaps down at you at most: how far off it reaches you (vr_foeai_climb_down_speed).")
+QVR_TUNABLE(vr_foeai_climb_down_rest, "1.5", SLIDER, "Leap Down: Rest Between", 0.0f, 20.0f, 0.5f, "%.1f s", 0.0f, 120.0f, "How long after climbing up it does not leap down again, and after leaping down not climb up (vr_foeai_climb_down_rest).")
 
 // Combat > Foe Tactics - Charge
 QVR_TUNABLE_GROUP("Combat > Foe Tactics - Charge")

@@ -114,8 +114,23 @@ def slab(x0, x1):
     return [prism([(0, TOP - 32), (BACK, TOP - 32), (BACK, TOP), (0, TOP)], x0, x1), prism([(120, 0), (BACK, 0), (BACK, TOP - 32), (120, TOP - 32)], x0, x1)]
 
 
+def railing(x0, x1):
+    return [prism([(0, 0), (BACK, 0), (BACK, TOP), (0, TOP)], x0, x1), prism([(2, TOP), (8, TOP), (8, TOP + 30), (2, TOP + 30)], x0, x1)]
+
+
+def lava(x0, x1):
+    return [prism([(0, 0), (BACK, 0), (BACK, TOP), (0, TOP)], x0, x1), box(x0, FRONT, 0, x1, 0, 40, "*lava1")]
+
+
+def stair(x0, x1):
+    return [prism([(0, 0), (BACK, 0), (BACK, 96), (0, 96)], x0, x1)] + [box(x0, -18 * (i + 1), 0, x0 + 80, -18 * i, 96 - 12 * (i + 1), ROCK, FLOOR) for i in range(7)]
+
+
 BAYS = [("a rough cliff", rough, 70), ("60 degrees", lambda a, b: leaning(a, b, 60), 80), ("75 degrees", lambda a, b: leaning(a, b, 75), 80), ("an overhang", overhang, 70),
-        ("steps", stepped, 100), ("a rounded top", rounded, 110), ("a broken edge", broken, 100), ("a balcony", slab, 60)]
+        ("steps", stepped, 100), ("a rounded top", rounded, 110), ("a broken edge", broken, 100), ("a balcony", slab, 60),
+        # only leapt down from (vr_foeai_climb_down_test.cpp)
+        ("a railing", railing, 80), ("a lava pit", lava, 80), ("a stair", stair, 80)]
+CLIMBED = 8
 
 B, E, PLACES = [], [], []
 X1 = len(BAYS) * (WIDE + GAP) - GAP
@@ -142,7 +157,7 @@ with open(OUT, "w", newline="\n") as f:
     for i, e in enumerate(E):
         f.write(f"// entity {i + 1}\n{e}\n")
 rows = []
-for what, you, fiend in PLACES:
+for what, you, fiend in PLACES[:CLIMBED]:
     print(f"{what}: setpos {you[0]} {you[1]} {you[2]} 0 270 0, a fiend at {fiend[0]} {fiend[1]} {fiend[2]}")
     rows.append('    {"%s", {%d.0f, %d.0f, %d.0f}, {%d.0f, %d.0f, %d.0f}},' % ((what,) + you + fiend))
 

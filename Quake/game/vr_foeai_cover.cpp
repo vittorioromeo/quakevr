@@ -257,7 +257,7 @@ float WayTo (Ent g, const glm::vec3& to, glm::vec3& corner, glm::vec3& end)
 	qvr::nav::PathCorner c[most];
 	bool partial = false;
 	const glm::vec3 feet (0.0f, 0.0f, g->mins.z);
-	const int n = qvr::nav::followPath (g.ed (), g->origin + feet, to + feet, c, most, partial);
+	const int n = qvr::nav::followPath (g.ed (), g->origin + feet, to + feet, c, most, partial, false);
 	if (n < 0)
 	{
 		corner = end = to; // (no navmesh: straight there)
@@ -450,11 +450,6 @@ float Crowd (Ent g, const glm::vec3& spot)
 bool IsFree (Ent g, const glm::vec3& spot)
 {
 	return Crowd (g, spot) < kTaken;
-}
-
-bool IsElite (Ent g)
-{
-	return ((int)g->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0;
 }
 
 float RunSpeed (Ent g)
@@ -735,7 +730,7 @@ void GoThere (Ent g)
 	g.set (&qfields::vr_fa_cv_lit, 0.0f);
 	g.set (&qfields::vr_fa_cv_how_best, 0.0f);
 	// (an elite: a while with no burst begun, to get there)
-	g.set (&qfields::vr_fa_cv_dash, IsElite (g) ? G->time + qvr::vr_foeai_cover_dash.value : 0.0f);
+	g.set (&qfields::vr_fa_cv_dash, qc::VR_FA_Elite (g) ? G->time + qvr::vr_foeai_cover_dash.value : 0.0f);
 }
 
 // A few stages of its search; nothing found: it keeps at you a while, and another may look.
@@ -750,6 +745,29 @@ void Look (Ent g, int stages)
 		constexpr float meanwhile = 2.5f; // s
 		Deal (g, 2.0f, meanwhile);
 	}
+}
+
+// A room that finds you at once searches at once, kAtOnce stages each: only so many in one server tick. One whose turn
+// isn't in this one has its step, and all after it, a few ticks later: as long a search as before, in even slices.
+bool HasTurn (Ent g)
+{
+	QCPP_VM ();
+	constexpr float most = 18.0f; // stages a tick
+	constexpr int later = 6; // ticks, at most: about the time between its steps
+	if (G->vr_fa_cv_tick != G->time)
+	{
+		G->vr_fa_cv_tick = G->time;
+		G->vr_fa_cv_stages = 0.0f;
+	}
+	const float before = G->vr_fa_cv_stages;
+	G->vr_fa_cv_stages = before + (float)kAtOnce;
+	if (before < most)
+	{
+		return true;
+	}
+	const int ticks = 1 + ((int)(before / most) - 1) % later;
+	g.set (&qfields::nextthink, G->time + ((float)ticks + 0.5f) * G->frametime);
+	return false;
 }
 
 // Out of its cover, or not to it after all; no thought of another for `rest` seconds.
@@ -775,7 +793,7 @@ float NextOut (bool elite)
 void GetDown (Ent g)
 {
 	g.set (&qfields::vr_fa_cv_phase, (float)Phase::down);
-	g.set (&qfields::vr_fa_cv_until, NextOut (IsElite (g)));
+	g.set (&qfields::vr_fa_cv_until, NextOut (qc::VR_FA_Elite (g)));
 	g.set (&qfields::vr_fa_crouch, 1.0f);
 	g.set (&qfields::vr_fa_lean, LeanOf ((int)g->vr_fa_cv_how) * -0.5f);
 	g.set (&qfields::vr_fa_cv_lit, 0.0f);
@@ -1069,7 +1087,8 @@ void HoldStep (Ent g)
 	}
 	// Down.
 	StandStill (g, bi::vectoyaw (eye - g->origin));
-	if (g->vr_fa_cv_reload <= 0.0f && qc::VR_AG_Spent (g->vr_ag_prop) != 0.0f && g->vr_ag_reserve > 0.0f)
+	if (g->vr_fa_cv_reload <= 0.0f && ((qc::VR_AG_Spent (g->vr_ag_prop) != 0.0f && g->vr_ag_reserve > 0.0f) ||
+	                                   (qc::VR_AG_Spent (g->vr_ag_prop2) != 0.0f && g->vr_ag_reserve2 > 0.0f)))
 	{
 		g.set (&qfields::vr_fa_cv_reload, G->time); // (hurt as it loaded: again)
 	}
@@ -1132,7 +1151,7 @@ void HoldStep (Ent g)
 	}
 	g.set (&qfields::vr_fa_cv_phase, (float)Phase::out);
 	g.set (&qfields::vr_fa_cv_until, G->time + qvr::vr_foeai_cover_out.value);
-	g.set (&qfields::vr_fa_cv_shots, (qbi::random () < 0.35f ? 2.0f : 1.0f) + (IsElite (g) ? 2.0f : 0.0f));
+	g.set (&qfields::vr_fa_cv_shots, (qbi::random () < 0.35f ? 2.0f : 1.0f) + (qc::VR_FA_Elite (g) ? 2.0f : 0.0f));
 	// (low as it leans out, if its gun clears the edge so; no further out than its gun needs. At most 7 traces, once a time out)
 	const bool low = how != How::over && qbi::random () >= qvr::vr_foeai_cover_stand.value &&
 	                 FiresFrom (g, g->origin, eye, 1.0f, LeanOf (how));
@@ -1156,9 +1175,16 @@ void HoldStep (Ent g)
 bool FirstThing (Ent g)
 {
 	QCPP_VM ();
+	if (!qc::VR_FA_Shoots (g))
+	{
+		g.set (&qfields::vr_fa_cv_find, 0.0f);
+		g.set (&qfields::vr_fa_cv_how_best, 0.0f);
+		g.set (&qfields::vr_fa_cv_eager, 0.0f);
+		return false;
+	}
 	if (g->vr_fa_cv_eager == 0.0f)
 	{
-		if (g->vr_fa_cv_foe == g->enemy || !qc::VR_FA_On (qvr::vr_foeai_cover.value) || !qc::VR_FA_Shoots (g))
+		if (g->vr_fa_cv_foe == g->enemy || !qc::VR_FA_On (qvr::vr_foeai_cover.value))
 		{
 			return false;
 		}
@@ -1176,7 +1202,10 @@ bool FirstThing (Ent g)
 		StartSearch (g, Find::cover);
 		g.set (&qfields::vr_fa_cv_eager, 1.0f);
 	}
-	Look (g, kAtOnce);
+	if (HasTurn (g))
+	{
+		Look (g, kAtOnce);
+	}
 	if (g->vr_fa_cv_find != 0.0f)
 	{
 		StandStill (g, bi::vectoyaw (g->enemy->origin - g->origin));
@@ -1260,7 +1289,8 @@ bool VR_FA_CoverStep (Ent self, float d)
 		}
 		self.set (&qfields::vr_fa_cv_off, 0.0f);
 	}
-	if (self->vr_fa_cv_reload > 0.0f && (!qc::VR_FA_Shoots (self) || qc::VR_AG_Spent (self->vr_ag_prop) == 0.0f))
+	const bool spent = qc::VR_AG_Spent (self->vr_ag_prop) != 0.0f || qc::VR_AG_Spent (self->vr_ag_prop2) != 0.0f;
+	if (self->vr_fa_cv_reload > 0.0f && (!qc::VR_FA_Shoots (self) || !spent))
 	{
 		self.set (&qfields::vr_fa_cv_reload, 0.0f); // (another gun in its hands meanwhile)
 	}
@@ -1297,9 +1327,15 @@ bool VR_FA_CoverStep (Ent self, float d)
 	{
 		return true;
 	}
+	if (!qc::VR_FA_Shoots (self))
+	{
+		self.set (&qfields::vr_fa_cv_find, 0.0f);
+		self.set (&qfields::vr_fa_cv_how_best, 0.0f);
+		return false;
+	}
 	if (self->vr_fa_cv_find != 0.0f)
 	{
-		Look (self, IsElite (self) ? 3 : 2);
+		Look (self, qc::VR_FA_Elite (self) ? 3 : 2);
 	}
 	if (self->vr_fa_cv_find == 0.0f && self->vr_fa_cv_how_best != 0.0f)
 	{
@@ -1328,7 +1364,7 @@ void VR_FA_CoverLook (Ent self)
 	self.set (&qfields::vr_fa_cv_look, G->time); // (once a frame: an aim cone's wait calls its frame again)
 	if (self->vr_fa_cv_find != 0.0f)
 	{
-		Look (self, IsElite (self) ? 3 : 2);
+		Look (self, qc::VR_FA_Elite (self) ? 3 : 2);
 	}
 	else if (self->vr_fa_cv_how_best == 0.0f)
 	{

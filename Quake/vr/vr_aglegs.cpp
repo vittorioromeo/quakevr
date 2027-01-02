@@ -79,6 +79,7 @@ constexpr float toeOver       = 0.3f;  // units: the kneeling foot's toes over t
 constexpr float onUp          = 0.12f; // the legs fully on by this take weight
 constexpr float onUpMoving    = 0.45f; // ... by this much of a lunge or a leap: out of its run's own legs, no snap
 constexpr float onOut         = 0.2f;  // seconds: back to the frame's legs when no take comes (a death, a stale pose)
+constexpr float onOutStance   = 0.05f; // ... out of a stance, which eases out by itself: its run, not its rest pose
 constexpr float reachMost     = 60.f;  // degrees: the pelvis bent at most this much further for the hand's reach
 constexpr float reachShare    = 0.95f; // ... until its shoulder is within this share of its arm of the handle
 constexpr float reachRate     = 120.f; // ... changing at most so fast (degrees a second)
@@ -167,6 +168,7 @@ struct LegMeasurements
 {
     Stats     stats[agpose::numKinds];
     LeanStats leanStats;
+    bool      measures{false}; // the rolls' too (rollOver), since a vr_aglegs_info
 };
 mem::ClientMetrics<LegMeasurements> aglegsState;
 
@@ -680,12 +682,15 @@ bool solve(const entity_t*         e,
     st->air            = stance.tuck > 0.002f ? st->air + dt : 0.f;
     const bool  moving = !taking && !st->rolled && za::max(stance.lunge, stance.tuck) > stance.crouch;
     const float target = want ? geom::smoothstep(0.f, moving ? onUpMoving : onUp, st->w, 1e-4f) : 0.f;
-    st->on             = za::max(target, st->on - dt / onOut);
+    // (a stance's share has come down to nothing already: held on, its legs would stand at rest in the middle of a run)
+    const bool stanced = !taking && (stance.legs() || st->stance);
+    st->on             = za::max(target, st->on - dt / (stanced ? onOutStance : onOut));
     if (st->on <= 0.f)
     {
         st->frame     = -1;
         st->planted   = false;
         st->reachBend = 0.f;
+        st->stance    = false;
         return false;
     }
     agstance::Body sizes;
@@ -740,20 +745,10 @@ bool body(const entity_t* e, const aliashdr_t* hdr, const ragdoll::Rig& rig, int
     {
         return false;
     }
-    int waist = -1;
-    for (int b = 0; b < rig.numBones; b++)
-    {
-        const bool leg = b == m->side[0].thigh || b == m->side[1].thigh;
-        if (rig.bones[b].parent == m->pelvis && !leg && rig.bones[b].joint != ragdoll::Joint::Loose &&
-            (waist < 0 || rig.bones[b].end.z > rig.bones[waist].end.z))
-        {
-            waist = b; // (the spine, or the chest of a rig without one)
-        }
-    }
-    out.pelvis                                                       = m->P0;
-    out.waist                                                        = waist >= 0 ? rig.bones[waist].pivot : m->P0;
-    out.sole                                                         = za::min(m->side[0].sole, m->side[1].sole);
-    out.hips                                                         = m->hipH;
+    out.pelvis = m->P0;
+    out.waist  = m->waist >= 0 ? rig.bones[m->waist].pivot : m->P0;
+    out.sole   = za::min(m->side[0].sole, m->side[1].sole);
+    out.hips   = m->hipH;
     aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)].body = out;
     return true;
 }
@@ -841,7 +836,11 @@ rigpose::Rigid rollOver(
     {
         st->tumble = over; // (solve, just now, took the last one off)
     }
-    // (the numbers: vr_aglegs_info)
+    // (the numbers: vr_aglegs_info; its points turned a third time, so only once asked for)
+    if (!aglegsState.measures)
+    {
+        return over;
+    }
     Stats& t = aglegsState.stats[za::clamp(kind, 0, agpose::numKinds - 1)];
     each([&](int b, const glm::vec3& p)
     {
@@ -855,12 +854,29 @@ rigpose::Rigid rollOver(
     return over;
 }
 
+// Its legs as solved this frame (null: none).
+static const Ent* solvedNow(const entity_t* e)
+{
+    const Ent* st = entOf(client::entityNumber(e), false);
+    return st && st->frame == host_framecount && st->model == e->model ? st : nullptr;
+}
+
+bool tumbleNow(const entity_t* e, rigpose::Rigid& out)
+{
+    const Ent* st = solvedNow(e);
+    if (st)
+    {
+        out = st->tumble;
+    }
+    return st != nullptr;
+}
+
 bool carry(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid* posed, rigpose::Rigid* out)
 {
     const int    num = client::entityNumber(e);
     const Model* m   = num > 0 ? modelFor(e->model) : nullptr;
-    const Ent*   st  = m ? entOf(num, false) : nullptr;
-    if (!st || st->frame != host_framecount || st->model != e->model || st->on <= 0.f)
+    const Ent*   st  = m ? solvedNow(e) : nullptr;
+    if (!st || st->on <= 0.f)
     {
         return false;
     }
@@ -874,12 +890,11 @@ void rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out)
     {
         out[i] = glm::vec4{0.f};
     }
-    out[0]           = glm::vec4{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2], 0.f};
-    out[1]           = glm::vec4{1.f / hdr->scale[0], 1.f / hdr->scale[1], 1.f / hdr->scale[2], 0.f};
-    const int    num = client::entityNumber(e);
-    const Model* m   = num > 0 ? modelFor(e->model) : nullptr;
-    const Ent*   st  = m ? entOf(num, false) : nullptr;
-    if (!st || st->frame != host_framecount || st->model != e->model)
+    out[0]          = glm::vec4{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2], 0.f};
+    out[1]          = glm::vec4{1.f / hdr->scale[0], 1.f / hdr->scale[1], 1.f / hdr->scale[2], 0.f};
+    const Model* m  = client::entityNumber(e) > 0 ? modelFor(e->model) : nullptr;
+    const Ent*   st = m ? solvedNow(e) : nullptr;
+    if (!st)
     {
         return;
     }
@@ -1099,9 +1114,10 @@ void leanMeasured(const entity_t* e, float pelvisRoll, float chestRoll, float pe
 namespace
 {
 
-// vr_aglegs_info [clear]: each armed model's legs (rest), the takes' numbers since the last clear.
+// vr_aglegs_info [clear]: each armed model's legs (rest), the takes' numbers since the last clear; the rolls' since the first.
 void info_f()
 {
+    aglegsState.measures = true;
     if (Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "clear") == 0)
     {
         for (Stats& s : aglegsState.stats)

@@ -152,6 +152,15 @@ const Model* modelOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll
     }
     m.hipH = hips;
     m.P0   = m.pelvis >= 0 ? rig.bones[m.pelvis].pivot : glm::vec3{0.f};
+    for (int b = 0; b < rig.numBones && m.pelvis >= 0; b++)
+    {
+        const bool leg = b == m.side[0].thigh || b == m.side[1].thigh;
+        if (rig.bones[b].parent == m.pelvis && !leg && rig.bones[b].joint != ragdoll::Joint::Loose &&
+            (m.waist < 0 || rig.bones[b].end.z > rig.bones[m.waist].end.z))
+        {
+            m.waist = b;
+        }
+    }
     m.row.resize(nv);
     const int  feet[2] = {rig.authored ? boneNamed(rig, "foot_r") : -1, rig.authored ? boneNamed(rig, "foot_l") : -1};
     const auto lowerOf = [&](int s, za::SizeT v)

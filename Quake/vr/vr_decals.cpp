@@ -4255,7 +4255,7 @@ void count_f()
         listed,
         static_cast<double>(worldDecals.size() * sizeof(WorldDecal)) / 1024.0,
         static_cast<double>(worldGridBuffer.size) / 1024.0);
-    Con_Printf("last world grid upload: %u bytes\\n", static_cast<unsigned>(rimField.uploadedBytes));
+    Con_Printf("last world grid upload: %u bytes\n", static_cast<unsigned>(rimField.uploadedBytes));
     const qmodel_t* wm = cl.worldmodel;
     Con_Printf("world decal reach: %u of %d world faces walk the marks\n", worldReachFaces, wm ? wm->nummodelsurfaces : 0);
     gore::count();

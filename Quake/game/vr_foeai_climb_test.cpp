@@ -9,6 +9,7 @@
 // broken edge), its claws on the edge as it pulls itself over, no jolt on the way.
 // On any other map: you stay where you stand, a fiend at scratch1 scratch2 scratch3 (to try a wall);
 //   none given: it goes to e1m2.
+// Then the leap down at you: vr_foeai_climb_down_test.cpp; `scratch4 -N`: that alone, N rounds.
 // Ends on `agtest: test 323 over`.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -148,6 +149,12 @@ void RemoveMonsters (Ent p)
 
 void Done (QG_VIEW* const G)
 {
+	if (G->vr_agt_step != 7.0f && !(::scratch1.value != 0.0f || ::scratch2.value != 0.0f || ::scratch3.value != 0.0f))
+	{
+		G->vr_agt_step = 7.0f; // (the leap down: vr_foeai_climb_down_test.cpp)
+		qc::VR_FC_DownTestFrame (true);
+		return;
+	}
 	Cvar_SetValueQuick (&qvr::vr_foeai, G->vr_fkt_foeai);
 	Cvar_SetValueQuick (&qvr::vr_foeai_climb, G->vr_fkt_climb);
 	Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
@@ -360,6 +367,11 @@ void VR_FC_TestFrame ()
 		Cvar_SetValueQuick (&qvr::vr_foeai, 1.0f);
 		Cvar_SetValueQuick (&qvr::vr_foeai_climb, 1.0f);
 		RemoveMonsters (p); // (the map's own: they would hurt it)
+		if (::scratch4.value < 0.0f)
+		{
+			Done (G); // (the leap down alone)
+			return;
+		}
 		if (!OnMap ("e1m2"))
 		{
 			G->vr_agt_step = OnMap ("vrfoecliffs") ? 5.0f : 6.0f;
@@ -373,6 +385,14 @@ void VR_FC_TestFrame ()
 	if (step == 4)
 	{
 		Places (G, p);
+		return;
+	}
+	if (step == 7)
+	{
+		if (!qc::VR_FC_DownTestFrame (false))
+		{
+			Done (G);
+		}
 		return;
 	}
 	if (step >= 5)

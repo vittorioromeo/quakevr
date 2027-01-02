@@ -1015,3 +1015,31 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - **Numbers**: DEFORMATION.md, "What a hole makes the rest of the world do again".
 - **Files**: `vr_worldcells`, `vr_carve_budget.hpp`, `vr_rainmap.cpp`, `vr_grass.cpp`, `vr_geomod_vis.cpp`,
   `vr_brushlight.cpp`, `vr_amb_moss.cpp`, `vr_carvedecor.cpp`, `vr_geomod_index.cpp`, `vr_treeboughs.cpp`.
+## Fiends leap down at you (agent/fiendleap, 2027-01-02)
+
+- **The player**: a fiend up on a ledge, a balcony or a rock no longer waits there once you are below: within about a second it comes to the edge,
+  crouches and leaps down at you with its own leap, claws first, from up to 320 units. Right under the edge, or out of reach: it hops down and
+  comes after you on foot. It lands unhurt, in a crouch. Up and down the same ledge: it follows each time, with a short rest.
+- **It stays** where a short stair leads down (it walks), where it would land in lava, slime or a `trigger_hurt`, or with no way on to you, and
+  over a ledge higher than it dares. Several fiends leap one after the other, from places of their own.
+- **Why**: a monster never steps off a ledge, and a fiend's leap refused a target whose head is under its feet.
+- **How**: `vr_foeai_climb_down.cpp` (the place, the arc worked out and traced, the leap). Over railings too. Its claws no longer strike at the air
+  from a ledge over you (`CheckDemonMelee`). `vr_foeai_climb_down*`. FOE_TACTICS.md, "Fiends leap down at you".
+- **Test** 323's last part (`vr_foeai_climb_down_test.cpp`): e1m2's balcony and `vrfoecliffs`, three bays more. Scene `foe_leap_down`.
+
+## The second review of next (agent/review2, 2027-01-02)
+
+A review of `next` after the foe tactics' second round made 21 claims. Each was checked in the code first.
+
+- **Fixed**: shots at a kneeling, leaning or rolling humanoid on a dedicated server (`stanceOnFrames`); rain, snow and smoke that stood still for
+  a second seat's view when a menu held the first (`FramePass::skyStep`); the flat screen's bash with Bash off; a shambler that heard shots while
+  it did something else, or looked for a wall with only one of the two kinds of damage to walls on, or chose a piece that can't be carved; the
+  mission packs' rockets unseen by those who dodge; a whole group's search for cover in one server frame; a manoeuvre that went on at a dead
+  enemy; a strike in passing on the side without room, with the wrong stroke, or after a flinch; an ogre turned from its charge by a friend's
+  shot; stepping off a grenade into lava; legs at rest for 0.15 s as a running humanoid got up; the stance on rigs turned by their bones; the
+  rolls' measuring pass and the waist's search in every frame; two names nobody used; "Host A Game".
+- **Left**: the camera's shake (`punchangle`) never reaches a headset, whose own pose sets each eye's angles. A charge is parried by its body's
+  contact, as the saw ogres' blows are. The two debugging aids are in Debug > Tunables already.
+- **The review's own edits** (stances left behind, climbing, cover, blades) are in, but for one: a fiend that found no room over an edge let go of
+  the wall, and never got up stepped walls or broken edges any more.
+- **Tests** 319 (now the head's height too) to 325, each with what changed.

@@ -2543,6 +2543,13 @@ bool carvableEntity(int num)
     return lumpStaticSub(sub);
 }
 
+bool carvablePiece(int num)
+{
+    const int             id = num > 0 ? brushes::ofEntity(num) : 0;
+    const brushes::Brush* b  = id != 0 ? brushes::find(id) : nullptr;
+    return b && !isUncarvable(b->group);
+}
+
 void entityPieces(int sub, int& pieces, int& ghosts)
 {
     pieces = ghosts = 0;

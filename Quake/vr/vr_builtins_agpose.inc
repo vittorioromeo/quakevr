@@ -2418,12 +2418,7 @@ agstance::Stance agStanceSend(edict_t* g, edict_t* p, edict_t* pL, bool taking)
         at += za::clamp(want - at, -step, step);
         return at;
     };
-    const auto eased = [](float x)
-    {
-        const float a = za::clamp(za::fabs(x), 0.f, 1.f);
-        const float e = a * a * (3.f - 2.f * a);
-        return x < 0.f ? -e : e;
-    };
+    using agstance::eased;
     const float down = vr_foeai_crouch_time.value;
     s.crouch         = eased(to(AF(g, vr_fa_crouch_n), taking ? 0.f : AF(g, vr_fa_crouch), down));
     s.lunge          = eased(to(AF(g, vr_fa_lunge_n), taking ? 0.f : AF(g, vr_fa_lunge), vr_foeai_lunge_time.value));

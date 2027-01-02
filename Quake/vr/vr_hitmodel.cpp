@@ -6,6 +6,8 @@
 #include "vr_tracy.h"
 #include "vr_hitmodel_internal.hpp"
 #include "glm/fwd.hpp"
+#include "vr_agstance.hpp"
+#include "tunables/vr_tunables_foeai.hpp"
 #include "vr_ad.hpp" // AD support: small pellets retain precise model/corpse impacts.
 #include "vr_animsmooth.hpp"
 #include <glm/vec3.hpp>
@@ -77,6 +79,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Remainder.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
@@ -809,6 +812,46 @@ void armedMade(edict_t* ent, Drawn& d)
     return false;
 }
 
+// An armed humanoid's stance (vr_agstance.hpp) laid on its frames (`d`, placed: A, b), for one that no client here draws: a
+// dedicated server's, or another player's far from the host. Its chest goes where the stance takes it, as its weapons do, the
+// rest in proportion to its height over its soles: a head down behind its cover is shot there, not where it stood.
+void stanceOnFrames(edict_t* ent, Drawn& d)
+{
+    using namespace progs;
+    const FieldOffsets& f = fields();
+    if (fieldFloatOr(ent, f.vr_ag, 0.f) == 0.f || ent->v.health <= 0.f || f.vr_fa_crouch_n < 0)
+    {
+        return;
+    }
+    const auto       at = [&](int ofs) { return fieldFloatOr(ent, ofs, 0.f); };
+    agstance::Stance s;
+    s.crouch          = agstance::eased(at(f.vr_fa_crouch_n));
+    s.lunge           = agstance::eased(at(f.vr_fa_lunge_n));
+    s.tuck            = agstance::eased(at(f.vr_fa_tuck_n));
+    s.lean            = agstance::eased(at(f.vr_fa_lean_n));
+    s.pitch           = at(f.vr_fa_pitch_n);
+    const float began = at(f.vr_fa_roll_at), takes = at(f.vr_fa_roll_for), now = static_cast<float>(poseNow());
+    if (began > 0.f && takes > 0.f && now < began + takes)
+    {
+        s.roll    = za::clamp((now - began) / takes, 0.004f, 1.f);
+        s.rollYaw = za::remainder(at(f.vr_fa_roll_yaw) - ent->v.angles[1], 360.f);
+    }
+    if (!s.any())
+    {
+        return;
+    }
+    const int             kind  = za::clamp(static_cast<int>(at(f.vr_ag_kind)), 0, agstance::kinds - 1);
+    const agstance::Body& body  = agstance::bodies[kind];
+    const glm::vec3       chest = body.waist + glm::vec3{0.f, 0.f, agstance::chestOver * body.hips};
+    const float           drop  = agstance::crouchDrop(body, kind, vr_foeai_crouch_depth.value);
+    glm::vec3             shift = (agstance::carried(s, body, chest, drop) - chest) / (chest.z - body.sole);
+    shift.z                     = za::max(shift.z, -0.7f); // (a roll turned over: no flatter, no mirror of itself)
+    glm::mat3 bend{1.f};
+    bend[2] += shift;
+    d.A = d.R * bend * glm::mat3{glm::vec3{d.L.x, 0.f, 0.f}, glm::vec3{0.f, d.L.y, 0.f}, glm::vec3{0.f, 0.f, d.L.z}};
+    d.b = d.origin + d.R * (bend * d.l - shift * (body.sole * entityScale(ent)));
+}
+
 } // namespace
 namespace detail
 {
@@ -954,6 +997,10 @@ bool drawnOf(edict_t* ent, Drawn& d, bool asDrawn, bool shape)
         d.build    = skinBuild;
         d.pose2    = d.pose1;
         d.blend    = 0.f;
+    }
+    if (!d.skinned && asDrawn && !checkNoLerp)
+    {
+        stanceOnFrames(ent, d);
     }
     // Any other body: its lerp as the renderer draws it (the spline, the skeleton rebuild), not the stored bytes' blend:
     // a shot at the drawn arm meets that arm, the armour's pieces and debris start where drawn (archive/ROUND26.md "drawnhits")

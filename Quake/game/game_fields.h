@@ -3480,7 +3480,7 @@ struct qfields
 	float vr_fm_struck; // 4519: a player: when a foe last began one of these at them
 	glm::vec3 vr_fm_at; // 4520: where it means to be as its blow lands
 	// foe tactics, climbing (vr_foeai_climb.cpp): a fiend's
-	float vr_fc_state; // 4523: a fiend at a wall (State: 1 off to its foot, 2 leaping on, 3 climbing, 4 over the edge, 5 falling); 0 none
+	float vr_fc_state; // 4523: a fiend at a wall (State: 1 off to its foot, 2 leaping on, 3 climbing, 4 over the edge, 5 falling; 6 on: a leap down, vr_foeai_climb_down.cpp); 0 none
 	game::Ent vr_fc_rig; // 4524: ... what moves it up there (vr_fiendclimb)
 	float vr_fc_next; // 4525: when it next thinks of climbing
 	float vr_fc_no; // 4526: since when it has no way on foot; 0 it has one
@@ -3496,119 +3496,137 @@ struct qfields
 	// its rig's
 	glm::vec3 vr_fc_in; // 4542: into the wall (level, one unit long)
 	glm::vec3 vr_fc_edge; // 4545: the wall's face at its top edge
-	float vr_fc_off; // 4548: the fiend's middle from the wall
-	float vr_fc_at; // 4549: when what it does now began
-	float vr_fc_yaw; // 4550: the fiend's yaw as it leapt
-	game::Fn vr_fc_think; // 4551: ... what it goes on with after
-	float vr_fc_grav; // 4552: ... its .gravity
-	float vr_fc_health; // 4553: ... its health a moment ago
-	float vr_fc_health_at; // 4554: ... when
-	float vr_fc_stall; // 4555: seconds it got nowhere
-	float vr_fc_hand; // 4556: the next claw's side
-	float vr_fc_rise; // 4557: units climbed
-	float vr_fc_hard; // 4558: knocked off, not let go
-	float vr_fc_struck; // 4559: when it can next strike from the edge
+	float vr_fc_at; // 4548: when what it does now began
+	float vr_fc_yaw; // 4549: the fiend's yaw as it leapt
+	game::Fn vr_fc_think; // 4550: ... what it goes on with after
+	float vr_fc_grav; // 4551: ... its .gravity
+	float vr_fc_health; // 4552: ... its health a moment ago
+	float vr_fc_health_at; // 4553: ... when
+	float vr_fc_stall; // 4554: seconds it got nowhere
+	float vr_fc_hand; // 4555: the next claw's side
+	float vr_fc_rise; // 4556: units climbed
+	float vr_fc_hard; // 4557: knocked off, not let go
+	float vr_fc_struck; // 4558: when it can next strike from the edge
 	// foe tactics, the ogre's charge (vr_foeai_charge.cpp)
-	float vr_fch_phase; // 4560: how far its charge is (its Phase)
-	float vr_fch_till; // 4561: ... that phase's end
-	float vr_fch_next; // 4562: when it next thinks of one
-	float vr_fch_hit; // 4563: ... it has met a player
-	float vr_fch_look; // 4564: ... when it next looks at what is in its way
-	float vr_fch_stuck; // 4565: ... when it last got further
-	float vr_fch_at; // 4566: a player: when one last began at them
+	float vr_fch_phase; // 4559: how far its charge is (its Phase)
+	float vr_fch_till; // 4560: ... that phase's end
+	float vr_fch_next; // 4561: when it next thinks of one
+	float vr_fch_hit; // 4562: ... it has met a player
+	float vr_fch_look; // 4563: ... when it next looks at what is in its way
+	float vr_fch_stuck; // 4564: ... when it last got further
+	float vr_fch_at; // 4565: a player: when one last began at them
 	// foeevade (vr_foeai_evade.cpp)
-	game::Ent vr_fa_ev_from; // 4567: the grenade or rocket it has noticed
-	float vr_fa_ev_at; // 4568: ... when it acts on it; 0 none
-	float vr_fa_ev_next; // 4569: ... it notices no other before
-	float vr_fa_ev_tell; // 4570: a grenade: when it next tells those about it
-	float vr_fa_ev_luck; // 4571: a grenade or a rocket: its part of each one's luck to notice it (0: it has told nobody)
-	float vr_fa_cv_next; // 4572: foe tactics, cover (vr_foeai_cover.cpp): when it next thinks of it
-	float vr_fa_cv_find; // 4573: ... what it looks for now (Find); 0 nothing
-	float vr_fa_cv_stage; // 4574: ... its search's stage
-	float vr_fa_cv_far; // 4575: ... the last prop looked at was this far; -1 the props are done
-	float vr_fa_cv_ways; // 4576: ... places beside it left to look at
-	float vr_fa_cv_yaw; // 4577: ... how far off its own line they begin
-	glm::vec3 vr_fa_cv_a; // 4578: ... a place in your sight, then the spot to judge; on its way: the next corner
-	glm::vec3 vr_fa_cv_b; // 4581: ... a place out of it
-	float vr_fa_cv_side; // 4584: ... the side it would lean out to
-	glm::vec3 vr_fa_cv_best; // 4585: ... the best spot so far
-	float vr_fa_cv_how_best; // 4588: ... how it would fire from there; 0 none found
-	float vr_fa_cv_score; // 4589: ... how far it is, about
-	glm::vec3 vr_fa_cv_spot; // 4590: its spot
-	float vr_fa_cv_how; // 4593: ... how it fires from there (How)
-	float vr_fa_cv_phase; // 4594: ... down, or out for its shots
-	float vr_fa_cv_until; // 4595: ... till then
-	float vr_fa_cv_for; // 4596: ... it stays there till then
-	float vr_fa_cv_shots; // 4597: ... shots left this time out
-	float vr_fa_cv_misses; // 4598: ... times out without one
-	float vr_fa_cv_lit; // 4599: ... since when you see it, down; 0 you don't
-	float vr_fa_cv_check; // 4600: ... when it next looks whether it is still hidden, or its way still goes
-	float vr_fa_cv_blocked; // 4601: ... steps on its way that went nowhere
-	float vr_fa_cv_reload; // 4602: its gun empty, to be loaded behind cover: since when; 0 no
+	game::Ent vr_fa_ev_from; // 4566: the grenade or rocket it has noticed
+	float vr_fa_ev_at; // 4567: ... when it acts on it; 0 none
+	float vr_fa_ev_next; // 4568: ... it notices no other before
+	float vr_fa_ev_tell; // 4569: a grenade: when it next tells those about it
+	float vr_fa_ev_luck; // 4570: a grenade or a rocket: its part of each one's luck to notice it (0: it has told nobody)
+	float vr_fa_cv_next; // 4571: foe tactics, cover (vr_foeai_cover.cpp): when it next thinks of it
+	float vr_fa_cv_find; // 4572: ... what it looks for now (Find); 0 nothing
+	float vr_fa_cv_stage; // 4573: ... its search's stage
+	float vr_fa_cv_far; // 4574: ... the last prop looked at was this far; -1 the props are done
+	float vr_fa_cv_ways; // 4575: ... places beside it left to look at
+	float vr_fa_cv_yaw; // 4576: ... how far off its own line they begin
+	glm::vec3 vr_fa_cv_a; // 4577: ... a place in your sight, then the spot to judge; on its way: the next corner
+	glm::vec3 vr_fa_cv_b; // 4580: ... a place out of it
+	float vr_fa_cv_side; // 4583: ... the side it would lean out to
+	glm::vec3 vr_fa_cv_best; // 4584: ... the best spot so far
+	float vr_fa_cv_how_best; // 4587: ... how it would fire from there; 0 none found
+	float vr_fa_cv_score; // 4588: ... how far it is, about
+	glm::vec3 vr_fa_cv_spot; // 4589: its spot
+	float vr_fa_cv_how; // 4592: ... how it fires from there (How)
+	float vr_fa_cv_phase; // 4593: ... down, or out for its shots
+	float vr_fa_cv_until; // 4594: ... till then
+	float vr_fa_cv_for; // 4595: ... it stays there till then
+	float vr_fa_cv_shots; // 4596: ... shots left this time out
+	float vr_fa_cv_misses; // 4597: ... times out without one
+	float vr_fa_cv_lit; // 4598: ... since when you see it, down; 0 you don't
+	float vr_fa_cv_check; // 4599: ... when it next looks whether it is still hidden, or its way still goes
+	float vr_fa_cv_blocked; // 4600: ... steps on its way that went nowhere
+	float vr_fa_cv_reload; // 4601: its gun empty, to be loaded behind cover: since when; 0 no
 	// foe tactics: a shambler that breaks walls (vr_foeai_breach.cpp)
-	float vr_fb_state; // 4603: looking for a wall, going to it, smashing it (Phase); 0 none
-	float vr_fb_next; // 4604: when it next thinks of it
-	float vr_fb_noway; // 4605: no way to you on foot since then; 0 there is one
-	float vr_fb_try; // 4606: walls looked at in this search
-	float vr_fb_score; // 4607: the best one's (the lower the better)
-	glm::vec3 vr_fb_near; // 4608: ... where it stands before it (its origin)
-	glm::vec3 vr_fb_way; // 4611: ... the way into it (level, one unit long)
-	float vr_fb_thick; // 4614: ... its thickness
-	float vr_fb_floor; // 4615: ... the hole's lowest edge
-	float vr_fb_blow; // 4616: blows it has given it
-	float vr_fb_blows; // 4617: ... of so many
-	float vr_fb_until; // 4618: its roar's or its breath's end
-	float vr_fb_end; // 4619: when it lets this wall be
-	float vr_fb_holes; // 4620: walls it has broken
-	glm::vec3 vr_fb_gave; // 4621: where you were when it gave up
-	float vr_fb_gave_till; // 4624: ... not again there before
-	glm::vec3 vr_fb_to; // 4625: where its steps go now
-	game::Ent vr_fb_mark; // 4628: a mark at the wall, for its way there
-	float vr_fb_traces; // 4629: the most traces a step of its search took (the test's)
-	float vr_fb_hull; // 4630: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
-	float vr_fb_gap; // 4631: ... from its box before the wall to the wall
-	glm::vec3 vr_fb_bad; // 4632: ... a place before a wall it could not get to
-	glm::vec3 vr_fb_aside; // 4635: ... the place nearest to you its body fits (an origin)
-	float vr_fb_asidefor; // 4638: ... there is one
-	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
-	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
+	float vr_fb_state; // 4602: looking for a wall, going to it, smashing it (Phase); 0 none
+	float vr_fb_next; // 4603: when it next thinks of it
+	float vr_fb_noway; // 4604: no way to you on foot since then; 0 there is one
+	float vr_fb_try; // 4605: walls looked at in this search
+	float vr_fb_score; // 4606: the best one's (the lower the better)
+	glm::vec3 vr_fb_near; // 4607: ... where it stands before it (its origin)
+	glm::vec3 vr_fb_way; // 4610: ... the way into it (level, one unit long)
+	float vr_fb_thick; // 4613: ... its thickness
+	float vr_fb_floor; // 4614: ... the hole's lowest edge
+	float vr_fb_blow; // 4615: blows it has given it
+	float vr_fb_blows; // 4616: ... of so many
+	float vr_fb_until; // 4617: its roar's or its breath's end
+	float vr_fb_end; // 4618: when it lets this wall be
+	float vr_fb_holes; // 4619: walls it has broken
+	glm::vec3 vr_fb_gave; // 4620: where you were when it gave up
+	float vr_fb_gave_till; // 4623: ... not again there before
+	glm::vec3 vr_fb_to; // 4624: where its steps go now
+	game::Ent vr_fb_mark; // 4627: a mark at the wall, for its way there
+	float vr_fb_traces; // 4628: the most traces a step of its search took (the test's)
+	float vr_fb_hull; // 4629: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
+	float vr_fb_gap; // 4630: ... from its box before the wall to the wall
+	glm::vec3 vr_fb_bad; // 4631: ... a place before a wall it could not get to
+	glm::vec3 vr_fb_aside; // 4634: ... the place nearest to you its body fits (an origin)
+	float vr_fb_asidefor; // 4637: ... there is one
+	float vr_fa_cv_look; // 4638: in cover: when it next looks for a grenade
+	float vr_fa_cv_off; // 4639: ... it runs off one, till it goes off then
 	// foe tactics, blades: round you (vr_foeai_melee.cpp)
-	float vr_fm_seat; // 4641: the side of you it goes to (the world's yaw, from you to it)
-	float vr_fm_seat_next; // 4642: ... when it next looks who else comes, and shares the sides out
-	float vr_fm_seats; // 4643: ... how many they are, itself too
-	float vr_fm_late; // 4644: ... how far the last of them is off its own (degrees)
-	float vr_fm_round_at; // 4645: ... since when it is on its way round; 0 it is not
-	float vr_fm_round_last; // 4646: ... its last step of it
-	float vr_fm_side; // 4647: its strike in passing: 1 on its weapon's side, -1 on the other, backhand
-	float vr_fm_gone; // 4648: when its lunge or its leap went off
-	float vr_fch_shots; // 4649: an ogre: its shots since its last charge
-	float vr_fch_after; // 4650: ... so many, and it means to charge
-	float vr_fch_aside; // 4651: a monster: not run aside by a charge again before
+	float vr_fm_seat; // 4640: the side of you it goes to (the world's yaw, from you to it)
+	float vr_fm_seat_next; // 4641: ... when it next looks who else comes, and shares the sides out
+	float vr_fm_seats; // 4642: ... how many they are, itself too
+	float vr_fm_late; // 4643: ... how far the last of them is off its own (degrees)
+	float vr_fm_round_at; // 4644: ... since when it is on its way round; 0 it is not
+	float vr_fm_round_last; // 4645: ... its last step of it
+	float vr_fm_side; // 4646: its strike in passing: 1 on its weapon's side, -1 on the other, backhand
+	float vr_fm_gone; // 4647: when its lunge or its leap went off
+	float vr_fch_shots; // 4648: an ogre: its shots since its last charge
+	float vr_fch_after; // 4649: ... so many, and it means to charge
+	float vr_fch_aside; // 4650: a monster: not run aside by a charge again before
 	// foe tactics, climbing, second round (vr_foeai_climb.cpp): a fiend's search
-	glm::vec3 vr_fc_lip; // 4652: the edge it would come over
-	glm::vec3 vr_fc_land; // 4655: ... where it stands after; its rig's too
-	glm::vec3 vr_fc_low; // 4658: the wall so far, from the edge down; its rig's: where it first holds on
-	glm::vec3 vr_fc_norm; // 4661: ... its facing there; its rig's: the wall's it is on, smoothed
-	float vr_fc_knew; // 4664: when it last went for you, not for where it last saw you
-	float vr_fc_claw_z; // 4665: its rig's: the ledge's height under its claws
-	float vr_fc_lean; // 4666: ... how far the wall is off upright at its edge (degrees)
-	float vr_fc_beat; // 4667: ... what its way over the edge has done so far (dust, sounds)
-	float vr_fc_beside; // 4668: ... it comes up beside whoever is in its way
-	float vr_fc_claw_in; // 4669: ... and the ledge's height further in
+	glm::vec3 vr_fc_lip; // 4651: the edge it would come over
+	glm::vec3 vr_fc_land; // 4654: ... where it stands after; its rig's too
+	glm::vec3 vr_fc_low; // 4657: the wall so far, from the edge down; its rig's: where it first holds on
+	glm::vec3 vr_fc_norm; // 4660: ... its facing there; its rig's: the wall's it is on, smoothed
+	float vr_fc_knew; // 4663: when it last went for you, not for where it last saw you
+	float vr_fc_claw_z; // 4664: its rig's: the ledge's height under its claws
+	float vr_fc_lean; // 4665: ... how far the wall is off upright at its edge (degrees)
+	float vr_fc_beat; // 4666: ... what its way over the edge has done so far (dust, sounds)
+	float vr_fc_beside; // 4667: ... it comes up beside whoever is in its way
+	float vr_fc_claw_in; // 4668: ... and the ledge's height further in
 	// foe tactics: cover, second round (vr_foeai_cover.cpp)
-	game::Ent vr_fa_cv_foe; // 4670: whom it has found, and looked for cover from at once
-	float vr_fa_cv_eager; // 4671: ... that search is under way
-	float vr_fa_cv_gait; // 4672: on its way there: the units it has gone, backwards less: its legs' frame
-	float vr_fa_cv_round; // 4673: ... the side it goes round something in its way: 1 its left, -1 its right, 0 nothing yet
-	float vr_fa_cv_role; // 4674: ... in its group: 1 to cover, 2 at you, 0 not dealt yet
-	float vr_fa_cv_role_till; // 4675: ... until then
-	float vr_fa_cv_dash; // 4676: ... an elite: it runs there till then, with no shot on its way
-	float vr_fa_cv_met; // 4677: how far off you were when it found you (vr_agrunt_debug: what it did before its first cover)
-	float vr_fa_cv_try; // 4678: in its search: the spot found, so many times moved a little
+	game::Ent vr_fa_cv_foe; // 4669: whom it has found, and looked for cover from at once
+	float vr_fa_cv_eager; // 4670: ... that search is under way
+	float vr_fa_cv_gait; // 4671: on its way there: the units it has gone, backwards less: its legs' frame
+	float vr_fa_cv_round; // 4672: ... the side it goes round something in its way: 1 its left, -1 its right, 0 nothing yet
+	float vr_fa_cv_role; // 4673: ... in its group: 1 to cover, 2 at you, 0 not dealt yet
+	float vr_fa_cv_role_till; // 4674: ... until then
+	float vr_fa_cv_dash; // 4675: ... an elite: it runs there till then, with no shot on its way
+	float vr_fa_cv_met; // 4676: how far off you were when it found you (vr_agrunt_debug: what it did before its first cover)
+	float vr_fa_cv_try; // 4677: in its search: the spot found, so many times moved a little
 	// foe tactics: a shambler that breaks walls (vr_foeai_breach.cpp)
-	float vr_fb_long; // 4679: there is a way to you on foot, a long one: so far; 0 none at all
-	float vr_fb_ceil; // 4680: ... the hole's highest edge: the lower of the two ceilings
-	float vr_fb_walk; // 4681: ... how far it is to it
-	float vr_fb_window; // 4682: ... 1: a hole at its arms' height to get at you by, too small for its body
+	float vr_fb_long; // 4678: there is a way to you on foot, a long one: so far; 0 none at all
+	float vr_fb_ceil; // 4679: ... the hole's highest edge: the lower of the two ceilings
+	float vr_fb_walk; // 4680: ... how far it is to it
+	float vr_fb_window; // 4681: ... 1: a hole at its arms' height to get at you by, too small for its body
+	// foe tactics: a fiend's leap down at you (vr_foeai_climb_down.cpp)
+	float vr_fd_next; // 4682: when it next thinks of it
+	float vr_fd_since; // 4683: from when on it looks for where to leap from; 0 it has no need to
+	float vr_fd_ask; // 4684: when it next looks whether it gets down to you on foot
+	float vr_fd_dir; // 4685: the direction looked along; -1 from where it stands
+	float vr_fd_look; // 4686: ... 0 to begin, 1 under way
+	float vr_fd_side; // 4687: ... 1 to its left first, -1 its right
+	float vr_fd_went; // 4688: no edge was near: it has gone as near to you as it gets
+	float vr_fd_leaps; // 4689: leaps down landed
+	glm::vec3 vr_fd_from; // 4690: the floor so far
+	glm::vec3 vr_fd_way; // 4693: that way (level, one unit long); its rig's too
+	// ... its rig's (vr_fiendleap; .vr_fc_rig, and the climb's _at, _think, _from, _land, _yaw, _stall)
+	float vr_fd_kind; // 4696: 0 at you, 1 only down off the edge, 2 no leap: to the end of its way
+	float vr_fd_takes; // 4697: seconds in the air; then, of its landing
+	float vr_fd_blow; // 4698: its leap has struck
+	float vr_fd_beat; // 4699: steps of its run there
+	game::Fn vr_fd_touch; // 4700: the fiend's touch before
+	float vr_fd_again; // 4701: crouched: when it next tries
+	float vr_fd_rail; // 4702: a fiend's: something low at the edge, to leap over
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

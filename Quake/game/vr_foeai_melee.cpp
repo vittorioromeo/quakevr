@@ -282,15 +282,20 @@ void LungeFrame (Ent g)
 
 // ---- The strike in passing: a run at you, then past one side of you or the other, its blade drawn back on that side
 
-// Beside you, seen along `dir`: you go by on its weapon's side, or on the other one for a backhand; as near as your two
-// bodies let it (two boxes, never turned).
+// Beside you, seen along `dir`: you go by on its right (.vr_fm_side 1) or on its left (-1), as near as your two bodies let it
+// (two boxes, never turned).
 glm::vec3 Beside (Ent g, glm::vec3 you, glm::vec3 dir)
 {
 	constexpr float boxes = 32.0f;
-	const bool left = g->vr_ag_prop2 && g->vr_ag_act_hand == 1.0f;
 	const float least = boxes * (qbi::fabs (dir.x) + qbi::fabs (dir.y)) + 2.0f;
-	const float side = qbi::max_ (least, qvr::vr_foeai_runby_side.value) * (left ? -1.0f : 1.0f) * g->vr_fm_side;
+	const float side = qbi::max_ (least, qvr::vr_foeai_runby_side.value) * g->vr_fm_side;
 	return you + glm::vec3 (-dir.y, dir.x, 0.0f) * side;
+}
+
+// Which blade its next swing is with: with two, one after the other (VR_AGP_Begin; now and then both, its right one's side).
+bool LeftNext (Ent g)
+{
+	return g->vr_ag_prop2 && (qc::VR_AGP_SawsBlade (g) || g->vr_ag_act_hand == 0.0f);
 }
 
 bool PassBegin (Ent self, glm::vec3 dir, float d)
@@ -298,7 +303,9 @@ bool PassBegin (Ent self, glm::vec3 dir, float d)
 	QCPP_VM ();
 	const glm::vec3 you = self->origin + dir * d;
 	const float far = d + qvr::vr_foeai_runby_past.value;
-	self.set (&qfields::vr_fm_side, qbi::random () < qvr::vr_foeai_runby_backhand.value ? -1.0f : 1.0f);
+	// (on its weapon's side, or on the other one for a backhand)
+	const float its = LeftNext (self) ? -1.0f : 1.0f;
+	self.set (&qfields::vr_fm_side, qbi::random () < qvr::vr_foeai_runby_backhand.value ? -its : its);
 	if (!qc::VR_FA_Goes (self, qbi::normalize (Flat (Beside (self, you, dir) - self->origin)), far, d))
 	{
 		// (no room there: the other side)
@@ -330,7 +337,9 @@ bool PassComes (Ent g)
 	       qbi::normalize (g->vr_fa_way + (want - g->vr_fa_way) * qbi::min_ (1.0f, G->frametime * 4.0f)));
 	qc::VR_FA_TurnTo (g, bi::vectoyaw (g->vr_fa_way), 300.0f);
 	Runs (g);
-	if (Stopped (g) || glide == foeai::Glide::blocked || G->time - g->vr_fa_act_at > 4.0f)
+	// (its run's own steps stop as something else takes it: a flinch)
+	const bool flinches = G->time - g->vr_ag_myrun > kStale;
+	if (Stopped (g) || flinches || glide == foeai::Glide::blocked || G->time - g->vr_fa_act_at > 4.0f)
 	{
 		Finish (g, QS ("foeai: its strike in passing stopped"));
 		return false;
@@ -343,9 +352,16 @@ bool PassComes (Ent g)
 	constexpr int kBackhand = 3;
 	const float ran = g->vr_fm_ran;
 	Phase (g, kWindUp, 0.0f);
-	qc::VR_FA_BlowBegin (g, g->vr_fm_side > 0.0f ? kFlat : kBackhand, true);
+	qc::VR_FA_BlowBegin (g, kFlat, true);
+	// (the side stays as its way was looked at; the stroke goes by the blade that it has taken)
+	const bool left = g->vr_ag_prop2 && g->vr_ag_act_hand == 1.0f;
+	const bool forehand = (g->vr_fm_side > 0.0f) != left;
+	if (!forehand && g->vr_ag_act == qk::VR_AGP_SWING)
+	{
+		g.set (&qfields::vr_ag_act_kind, (float)kBackhand);
+	}
 	g.set (&qfields::vr_fm_ran, ran);
-	qc::VR_AG_Log (g->vr_fm_side > 0.0f ? QS ("foeai: past you, forehand") : QS ("foeai: past you, backhand"));
+	qc::VR_AG_Log (forehand ? QS ("foeai: past you, forehand") : QS ("foeai: past you, backhand"));
 	return true;
 }
 
@@ -393,6 +409,7 @@ void PassFrame (Ent g)
 		g.set (&qfields::vr_fa_speed, 0.0f); // (you, or a wall, in its way: its blow where it stands)
 		g.set (&qfields::vr_fm_ran, 0.0f);
 		g.set (&qfields::vr_fm_till, 0.0f);
+		g.set (&qfields::vr_fm_phase, kGoing);
 	}
 	const bool struck = blow == foeai::Blow::landed || blow == foeai::Blow::over;
 	if (struck && (g->vr_fm_phase == kGoing && G->time >= g->vr_fm_till))
@@ -751,14 +768,7 @@ float VR_FA_BlowLegs (Ent g)
 	{
 		return qc::VR_AM_StandFrame (g, 0.0f);
 	}
-	qc::VR_AM_Row (g->vr_ag_kind);
-	float way = 0.0f;
-	for (const float step : G->vr_am_rund)
-	{
-		way += step;
-	}
-	const float strides = g->vr_fm_ran / qbi::max_ (8.0f, way); // (its eight frames' steps, as far as they go)
-	return G->vr_am_f_run + qbi::floor ((strides - qbi::floor (strides)) * 8.0f);
+	return qc::VR_FA_RunFrame (g, g->vr_fm_ran);
 }
 
 float VR_FA_BlowArc (Ent g)
@@ -802,6 +812,16 @@ bool VR_FA_MeleeStep (Ent self, float)
 
 void VR_FA_MeleeFrame (Ent g)
 {
+	QCPP_VM ();
+	if (!Bladed (g))
+	{
+		if (g->vr_ag_act == qk::VR_AGP_SWING)
+		{
+			g.set (&qfields::vr_ag_act, 0.0f);
+		}
+		Finish (g, QS ("foeai: its blade gone"));
+		return;
+	}
 	switch ((int)g->vr_fa_act)
 	{
 		case foeai::runBy:

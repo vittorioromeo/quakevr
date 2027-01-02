@@ -2372,13 +2372,24 @@ bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
         posedL[b] = legged ? composeRigid(legs[b], posed[b]) : posed[b];
     }
     rigpose::Rigid leanTurn; // (the strafe lean on the legs': aglegs::lean, as relinkSkinned laid it)
-    const bool     leaned = aglegs::leanNow(e, leanTurn);
+    bool           leaned = aglegs::leanNow(e, leanTurn);
+    leanTurn              = leaned ? leanTurn : rigpose::Rigid{};
+    // (its stance's sway on both, its chest's share on the hold below, its roll over all: as relinkSkinned laid them)
+    const ArmPose* ap = armPoseNow(e);
+    agstance::Body sizes;
+    const bool     stanced = ap && agarms::active(e) && ap->stance.any() &&
+                             aglegs::body(e, static_cast<const aliashdr_t*>(Mod_Extradata(e->model)), rig, 0, sizes);
+    if (stanced)
+    {
+        leanTurn = composeRigid(agstance::swayOf(ap->stance, sizes), leanTurn);
+        leaned   = true;
+    }
     for (int b = 0; b < rig.numBones && leaned; b++)
     {
         posedL[b] = composeRigid(leanTurn, posedL[b]);
     }
     rigpose::Rigid upperCorr;
-    const bool     uppered = agarms::active(e) && agbody::upperNow(client::entityNumber(e), upperCorr);
+    bool           uppered = agarms::active(e) && agbody::upperNow(client::entityNumber(e), upperCorr);
     rigpose::Rigid lay[ragdoll::maxBones];
     for (int b = 0; b < rig.numBones; b++)
     {
@@ -2389,8 +2400,15 @@ bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
         layOnChest(rig, chestOf(rig), upperCorr, lay);
         layOnChest(rig, chestOf(rig), upperCorr, posedL);
     }
+    if (const int chest = stanced ? chestOf(rig) : -1; chest >= 0)
+    {
+        const rigpose::Rigid bent = agstance::about(agstance::chestTurn(ap->stance),
+                                                    rigpose::apply(posedL[chest], rig.bones[chest].pivot));
+        layOnChest(rig, chest, bent, lay);
+        layOnChest(rig, chest, bent, posedL);
+        uppered = true;
+    }
     rigpose::Rigid body[ragdoll::maxBones];
-    const ArmPose* ap     = armPoseNow(e);
     bool           bodied = ap && agarms::active(e) && bodyTurn(rig, posedL, *ap, body);
     if (ap && agarms::active(e))
     {
@@ -2426,6 +2444,22 @@ bool boneTurns(const entity_t* e, const ragdoll::Rig& rig, const rigpose::Rigid*
     for (int b = 0; b < rig.numBones && legged; b++)
     {
         out[b] = composeRigid(out[b], legs[b]);
+    }
+    if (rigpose::Rigid over; stanced && ap->stance.roll > 0.f && aglegs::tumbleNow(e, over))
+    {
+        if (rig.head >= 0)
+        {
+            const float          nod  = agstance::rollShape(ap->stance.roll).nod;
+            const rigpose::Rigid head = composeRigid(out[rig.head], posed[rig.head]);
+            layOnChest(rig,
+                       rig.head,
+                       agstance::about(agstance::tip(nod, 0.f), rigpose::apply(head, rig.bones[rig.head].pivot)),
+                       out);
+        }
+        for (int b = 0; b < rig.numBones; b++)
+        {
+            out[b] = composeRigid(over, out[b]);
+        }
     }
     return kicked || bodied || legged || leaned || uppered || agarms::active(e);
 }

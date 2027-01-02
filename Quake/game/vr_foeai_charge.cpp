@@ -173,7 +173,10 @@ void Crash (Ent g)
 	const glm::vec3 back = g->vr_fa_way * -1.0f;
 	qc::sound (g, 1.0f, QS ("vr/shove.wav"), 1.0f, 1.0f);
 	Finish (g, QS ("foeai: its charge into a wall"));
-	qc::VR_Knockdown_Stagger (g, back, 0.6f, 1.0f);
+	if (qvr::vr_knockdown.value != 0.0f)
+	{
+		qc::VR_Knockdown_Stagger (g, back, 0.6f, 1.0f);
+	}
 	Reels (g, g->enemy);
 }
 
@@ -241,7 +244,8 @@ void RunAside (Ent g)
 		// (the stumble: a body on its feet still, which it runs past; none to be had: its pain's)
 		const float sure = G->vr_kd_stagger_sure;
 		G->vr_kd_stagger_sure = 1.0f;
-		const bool stumbles = ((int)it->flags & ((int)qk::FL_FLY | (int)qk::FL_SWIM)) == 0 &&
+		const bool stumbles = qvr::vr_knockdown.value != 0.0f &&
+		                      ((int)it->flags & ((int)qk::FL_FLY | (int)qk::FL_SWIM)) == 0 &&
 		                      qc::VR_Knockdown_Stagger (it, dir, qbi::max_ (0.0f, qvr::vr_foeai_charge_stumble.value), 1.0f) !=
 		                          0.0f;
 		G->vr_kd_stagger_sure = sure;
@@ -278,7 +282,8 @@ bool Clears (Ent g, bool& wall)
 	const int flags = (int)it->flags;
 	if ((flags & (int)qk::FL_CLIENT) != 0)
 	{
-		if (G->trace_fraction * kAhead < 8.0f && g->vr_fch_hit == 0.0f)
+		if (it->health > 0.0f && !(g->charmed != 0.0f && g->charmer == it) && G->trace_fraction * kAhead < 8.0f &&
+		    g->vr_fch_hit == 0.0f)
 		{
 			Meet (g, it);
 		}
@@ -355,8 +360,9 @@ void Going (Ent g)
 	{
 		qc::VR_FA_BlowStays (g);
 	}
-	if (!met && g->enemy->health > 0.0f && ahead < kMeets && ahead > -kBehind &&
-	    aside < qvr::vr_foeai_charge_wide.value && qbi::fabs (to.z) < kTall)
+	if (!met && ((int)g->enemy->flags & (int)qk::FL_CLIENT) != 0 && !(g->charmed != 0.0f && g->charmer == g->enemy) &&
+	    g->enemy->health > 0.0f && ahead < kMeets && ahead > -kBehind && aside < qvr::vr_foeai_charge_wide.value &&
+	    qbi::fabs (to.z) < kTall)
 	{
 		Meet (g, g->enemy);
 		return;
@@ -447,6 +453,7 @@ bool Begins (Ent self, bool due)
 	self.set (&qfields::vr_fch_hit, 0.0f);
 	self.set (&qfields::vr_fch_look, 0.0f);
 	self.set (&qfields::vr_fch_stuck, G->time);
+	self.set (&qfields::vr_fm_at, Flat (to));
 	self.set (&qfields::vr_fa_pitch, -18.0f);
 	foe.set (&qfields::vr_fch_at, G->time);
 	foe.set (&qfields::vr_fm_struck, G->time);
@@ -495,7 +502,10 @@ bool VR_FA_ChargeStep (Ent self, float)
 	QCPP_VM ();
 	if (self->vr_fa_act == (float)foeai::charge)
 	{
-		self.set (&qfields::frame, qc::VR_AM_StandFrame (self, qbi::floor (G->time * 10.0f))); // (every server frame: below)
+		if (self->vr_fm_ran <= 0.0f)
+		{
+			self.set (&qfields::frame, qc::VR_AM_StandFrame (self, qbi::floor (G->time * 10.0f))); // (every server frame: below)
+		}
 		return true;
 	}
 	if (self->vr_ag_kind != armed::ogre || self->vr_fa_act != 0.0f || G->time < self->vr_fch_next)
@@ -529,7 +539,15 @@ void VR_FA_ChargeFrame (Ent g)
 	if (!windup || G->time < g->vr_fch_till - kAimed)
 	{
 		qc::VR_FA_TurnTo (g, bi::vectoyaw (to), windup ? 300.0f : 90.0f);
-		g.set (&qfields::vr_fm_at, to + Flat (g->enemy->velocity) * 0.3f);
+		const glm::vec3 lead = to + Flat (g->enemy->velocity) * 0.3f;
+		if (qbi::vlen (lead) >= 1.0f)
+		{
+			g.set (&qfields::vr_fm_at, lead);
+		}
+		else if (qbi::vlen (to) >= 1.0f)
+		{
+			g.set (&qfields::vr_fm_at, to);
+		}
 	}
 	const foeai::Blow blow = qc::VR_FA_BlowOnTheMove (g, windup ? 10.0f : 0.0f);
 	if (windup)

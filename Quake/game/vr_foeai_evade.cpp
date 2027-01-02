@@ -247,8 +247,22 @@ void FindSpots (Ent g, Spots& spots)
 
 bool Dry (Ent g, const glm::vec3& at)
 {
-	const float c = bi::pointcontents (at + glm::vec3 (0.0f, 0.0f, g->mins.z + 2.0f));
-	return c != qk::CONTENT_LAVA && c != qk::CONTENT_SLIME;
+	QCPP_VM ();
+	const auto safe = [] (const glm::vec3& p)
+	{
+		const float c = bi::pointcontents (p);
+		return c != qk::CONTENT_LAVA && c != qk::CONTENT_SLIME;
+	};
+	if (!safe (at + glm::vec3 (0.0f, 0.0f, g->mins.z + 2.0f)))
+	{
+		return false;
+	}
+	// Trace down to the actual floor so stepping down into recessed lava/slime is caught.
+	bi::traceline (at + glm::vec3 (0.0f, 0.0f, g->mins.z + kStep),
+	               at + glm::vec3 (0.0f, 0.0f, g->mins.z - kStep - 2.0f),
+	               1.0f,
+	               g);
+	return safe (G->trace_endpos + glm::vec3 (0.0f, 0.0f, 2.0f));
 }
 
 // The best way `dist` units off: `base` (one unit long) or to either side of it, furthest from every blast. Its traces:
@@ -493,9 +507,12 @@ void VR_FA_WalkOff (Ent g, const glm::vec3& from, float step)
 	bi::ChangeYaw ();
 	const float side = g->lefty != 0.0f ? 1.0f : -1.0f;
 	constexpr float turns[] = {0.0f, 60.0f, -60.0f, 95.0f, -95.0f};
+	constexpr float ahead = 20.0f; // units it looks at, at least: its box's edge
 	for (const float turn : turns)
 	{
-		if (qc::VR_AG_Walk (g, yaw + turn * side, step) != 0.0f)
+		const float a = (yaw + turn * side) * 0.0174532925f;
+		const glm::vec3 to = g->origin + glm::vec3 (qbi::cos (a), qbi::sin (a), 0.0f) * qbi::max_ (ahead, step);
+		if (Dry (g, to) && qc::VR_AG_Walk (g, yaw + turn * side, step) != 0.0f)
 		{
 			return;
 		}
@@ -541,6 +558,11 @@ void VR_FA_RocketFlies (Ent t)
 void VR_FA_EvadeWatch (Ent g)
 {
 	QCPP_VM ();
+	if (qvr::vr_foeai.value <= 0.0f || g->health <= 0.0f || g->vr_knockdown != 0.0f || !g->enemy)
+	{
+		Forget (g, 0.0f);
+		return;
+	}
 	if (G->time >= g->vr_fa_ev_at && qvr::vr_foeai_show.value == 0.0f)
 	{
 		Act (g);
