@@ -102,6 +102,8 @@ bool VR_FA_CoverStep (game::Ent self, float d);
 void VR_FA_CoverFrame (game::Ent g);
 bool VR_FA_CoverReload (game::Ent self);
 float VR_FA_CoverAttack (game::Ent self, float d);
+void VR_FA_CoverLook (game::Ent self); // a frame of its shot, in the open: a stage or two of its search for cover
+float VR_FA_Shown (game::Ent, const glm::vec3& eye); // the share of its body that eye sees in its stance (16 traces: tests, debug)
 bool VR_FA_MeleeStep (game::Ent self, float d);
 void VR_FA_MeleeFrame (game::Ent g);
 bool VR_FA_MeleeWeave (game::Ent self); // ai_run, no attack begun: true, it has come at you from the side

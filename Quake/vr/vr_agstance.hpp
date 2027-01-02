@@ -84,8 +84,8 @@ constexpr float chestOver = 0.55f; // where its weapon is held against its chest
 // Shares of the hips' height over the soles; degrees.
 constexpr float lungeDrop    = 0.27f; // the pelvis down in a lunge
 constexpr float lungeForward = 0.22f; // ... and forward
-constexpr float swayLean     = 12.f;  // degrees the whole body tips at a full lean, about the floor
-constexpr float chestLean    = 20.f;  // ... and its chest further, about its waist
+constexpr float swayLean     = 16.f;  // degrees the whole body tips at a full lean, about the floor
+constexpr float chestLean    = 26.f;  // ... and its chest further, about its waist
 constexpr float swayPitch    = 0.3f;  // the pitch's share about the floor (the rest at the waist)
 constexpr float rollMiddle = 0.3f; // a rolling body's middle this far over its pelvis, for the server (the client: as posed)
 

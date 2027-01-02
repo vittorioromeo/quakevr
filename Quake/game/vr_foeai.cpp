@@ -331,6 +331,83 @@ glm::vec3 VR_FA_Held (Ent g, float crouch, float lean)
 	return st::carried (s, b, chest, st::crouchDrop (b, kind, qvr::vr_foeai_crouch_depth.value));
 }
 
+// How much of it `eye` sees in its stance: the share of 16 places all over its body (head, shoulders, chest, hips, legs).
+// 16 traces: for the tests and vr_agrunt_debug 3.
+float VR_FA_Shown (Ent g, const glm::vec3& eye)
+{
+	QCPP_VM ();
+	namespace st = qvr::agstance;
+	const int kind = (int)qbi::max_ (0.0f, qbi::min_ (g->vr_ag_kind, (float)(st::kinds - 1)));
+	const st::Body& b = st::bodies[kind];
+	st::Stance s;
+	s.crouch = g->vr_fa_crouch_n;
+	s.lean = g->vr_fa_lean_n;
+	const float drop = st::crouchDrop (b, kind, qvr::vr_foeai_crouch_depth.value);
+	const float chest = b.waist.z + st::chestOver * b.hips;
+	struct Row
+	{
+		float z, wide; // over the soles; to either side
+		bool upper;
+	};
+	const Row rows[] = {{chest + 13.0f, 3.0f, true},
+	                    {chest + 5.0f, 9.0f, true},
+	                    {chest - 3.0f, 7.0f, true},
+	                    {b.waist.z, 6.0f, true},
+	                    {b.pelvis.z - 4.0f, 6.0f, false},
+	                    {b.sole + b.hips * 0.5f, 5.0f, false},
+	                    {b.sole + 4.0f, 6.0f, false}};
+	const float a = g->angles.y * 0.0174532925f;
+	const glm::vec3 f (qbi::cos (a), qbi::sin (a), 0.0f), l (-f.y, f.x, 0.0f);
+	float all = 0.0f, seen = 0.0f;
+	for (const Row& row : rows)
+	{
+		for (float side = -1.0f; side <= 1.0f; side += row.upper ? 1.0f : 2.0f)
+		{
+			glm::vec3 p (b.waist.x, row.wide * side, row.z);
+			if (row.upper)
+			{
+				p = st::carried (s, b, p, drop);
+			}
+			else
+			{
+				p.z = b.sole + (p.z - b.sole) * (1.0f - drop * s.crouch / b.hips);
+				p = qvr::rigpose::apply (st::swayOf (s, b), p);
+			}
+			bi::traceline (eye, g->origin + f * p.x + l * p.y + glm::vec3 (0.0f, 0.0f, p.z), 0.0f, g->enemy);
+			all += 1.0f;
+			seen += G->trace_fraction >= 1.0f || G->trace_ent == g ? 1.0f : 0.0f;
+		}
+	}
+	return seen / all;
+}
+
+// (vr_agrunt_debug 3: once a second, what each is at)
+static void TellNow (Ent g)
+{
+	QCPP_VM ();
+	if (qvr::vr_agrunt_debug.value < 3.0f || qbi::floor (G->time) == qbi::floor (G->time - G->frametime) || !g->enemy ||
+	    g->health <= 0.0f || g->vr_ag == 0.0f || !qc::VR_FA_Shoots (g))
+	{
+		return;
+	}
+	const game::SelfScope scope (g);
+	const glm::vec3 to = g->enemy->origin - g->origin;
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: now %.0f t%.0f elite%.0f act%.0f sees%.0f far%.0f"),
+	                            (float)NUM_FOR_EDICT (g.ed ()),
+	                            G->time,
+	                            (float)(((int)g->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0),
+	                            g->vr_fa_act,
+	                            qc::visible (g, g->enemy),
+	                            FoeFlat (to)));
+	qc::VR_AG_Log (bi::sprintf (QS ("foeai: and %.0f t%.0f shots%.0f phase%.0f shown%.2f spot %v"),
+	                            (float)NUM_FOR_EDICT (g.ed ()),
+	                            G->time,
+	                            g->vr_ag_total_shots,
+	                            g->vr_fa_cv_phase,
+	                            qc::VR_FA_Shown (g, g->enemy->origin + qc::VR_SightOfs (g->enemy)),
+	                            g->vr_fa_cv_spot));
+}
+
 bool VR_FA_Level (Ent g, glm::vec3 to, float step, bool walls)
 {
 	QCPP_VM ();
@@ -406,6 +483,7 @@ void VR_FA_Frame (Ent g)
 			break;
 	}
 	FollowEyes (g);
+	TellNow (g);
 }
 
 bool VR_FA_Step (Ent self, float d)

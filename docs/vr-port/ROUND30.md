@@ -908,3 +908,15 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
 - Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
 - Scenes `foe_breach`, `foe_breach_e3m4`.
+
+## Foe tactics: cover first, spread out, closer to the corner (agent/foecover2, 2027-01-02)
+
+- **Stuck on one knee**: an armed enemy hurt in its cover went to id's own run and was held there. `ai_run` gives it back at once.
+- **Cover first**: it looks the moment it finds you and goes before its first shot; cover behind it, it backs off to it firing.
+- **A group** is dealt parts (to cover, at you) and spreads: a spot near a friend's counts as further off.
+- **The lean** is a third steeper (16 and 26 degrees, were 12 and 20), no further out than the gun needs, from as far in as it clears.
+- **Elites** look for cover while they fire and run there between two bursts; their rate of fire is as it was.
+- **Stairs**: it kneels only where both its feet have a floor.
+- Still open: on the real levels measured, as many are in cover as before (about 22% of a group of four or more with you in sight).
+- `vr_foeai_cover.cpp`, `vr_foeai.cpp`, `ai.cpp`, `vr_agstance.hpp`; test 321 has 22 more cases; `vr_agrunt_debug 3` says once a
+  second what each is at and how much of it you see. Scenes `foe_cover_back`, `foe_cover_e1m1`, `foe_cover_stairs`.
