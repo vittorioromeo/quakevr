@@ -1006,3 +1006,12 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - It was the lower strap that came through, not the upper one. A long gun's own barrel still passes through a hanging arm, as before.
 - **Test**: `Misc/quakevr/holsterstrap_test.py` (one undrawn game: weapons 1 to 31, both arm poses, the four builds; `vr_holster_dump`).
   Scene `holster_straps`.
+
+## bfworld: a broken wall no longer makes the rest of the world start over (agent/bfworld, 2027-01-02)
+
+- **The player**: fewer long frames when a wall breaks at 360 frames a second on a flat screen. Nothing looks different.
+- **Why**: rain, grass, moss, the openings' visibility and the waits for pool jobs redid far more than the hole changed,
+  at each of its steps. They now get the changes' own bounds and a small share of the frame.
+- **Numbers**: DEFORMATION.md, "What a hole makes the rest of the world do again".
+- **Files**: `vr_worldcells`, `vr_carve_budget.hpp`, `vr_rainmap.cpp`, `vr_grass.cpp`, `vr_geomod_vis.cpp`,
+  `vr_brushlight.cpp`, `vr_amb_moss.cpp`, `vr_carvedecor.cpp`, `vr_geomod_index.cpp`, `vr_treeboughs.cpp`.
