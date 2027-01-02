@@ -7,7 +7,8 @@
 //   at nine in ten of them, and none is left hanging or stuck at any. Five of the places; `scratch4 1`: all twenty.
 // On vrfoecliffs: a fiend up each of its walls (a rough cliff, 60 and 75 degrees, an overhang, steps, a rounded top, a
 // broken edge), its claws on the edge as it pulls itself over, no jolt on the way.
-// On any other map: you stay where you stand, a fiend at scratch1 scratch2 scratch3 (to try a wall).
+// On any other map: you stay where you stand, a fiend at scratch1 scratch2 scratch3 (to try a wall);
+//   none given: it goes to e1m2.
 // Ends on `agtest: test 323 over`.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -21,6 +22,7 @@
 #include "gview/vr_foeai_climb_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "cmd.h"
 #include "console.h"
 #include "server.h"
 #include <glm/vec2.hpp>
@@ -336,8 +338,19 @@ void VR_FC_TestFrame ()
 	E (p)->health = 100.0f;
 	E (p)->velocity = glm::vec3 (0.0f, 0.0f, 0.0f);
 	const int step = (int)G->vr_agt_step;
+	if (step == 99)
+	{
+		return; // (the next map is loading)
+	}
 	if (step == 0)
 	{
+		const bool asked = ::scratch1.value != 0.0f || ::scratch2.value != 0.0f || ::scratch3.value != 0.0f;
+		if (!OnMap ("e1m2") && !OnMap ("vrfoecliffs") && !asked)
+		{
+			G->vr_agt_step = 99.0f; // (it goes on there: vr_agrunt_test stays set)
+			Cbuf_AddText ("map e1m2\n");
+			return;
+		}
 		G->vr_fkt_place = 0.0f;
 		G->vr_fkt_new = 1.0f;
 		G->vr_fkt_good = 0.0f;
