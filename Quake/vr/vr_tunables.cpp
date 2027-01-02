@@ -42,6 +42,8 @@
 #include "vr_api_config.h"
 #include "Zancle/Base/Macros.hpp"
 #include "vr_configsave.hpp"
+#include "vr_scenario_view.hpp"
+#include "vr_testbatch.hpp"
 
 namespace qvr
 {
@@ -859,8 +861,6 @@ extern "C" int VR_TunablesWrite(void)
     configsave::File file;
     file.path   = filePath();
     file.name   = "tunables.cfg";
-    file.remove = configFile.overrideCount == 0;
-    file.count  = configFile.overrideCount;
     file.report = [](const configsave::File& f)
     {
         switch (f.outcome)
@@ -887,24 +887,43 @@ extern "C" int VR_TunablesWrite(void)
                 break;
         }
     };
-    if (!file.remove)
+    // A scenario can be running (or loading) at quit or Save Default. Its cvar
+    // snapshot also holds tunables, whose overrides are written separately
+    // from ironwail.cfg. Substitute the player's values only in this write.
+    const char* const* values = configFile.overrides;
+    za::Vector<const char*> before;
+    if (const auto* scene = scenario::runner(); scene && !scene->previous->empty())
     {
-        file.text =
-            "// tunables.cfg -- Quake VR's tuning constants set off their defaults (tune; Debug > Tunables), "
-            "written at quit\n// and read at start after the config. Misc/quakevr/tune_promote.py makes them "
-            "the shipped defaults.\n";
-        for (int id = 0; id < tunableCount; id++)
+        before.reserve(tunableCount);
+        for (const char* value : configFile.overrides)
+            before.pushBack(value);
+        for (const auto& saved : scene->previous->saved())
         {
-            if (configFile.overrides[id])
-            {
-                file.text += "tune ";
-                file.text += tunables[id]->name;
-                file.text += " \"";
-                file.text += configFile.overrides[id];
-                file.text += "\"\n";
-            }
+            const int id = tunableNamed(saved.var->name);
+            if (id >= 0 && saved.var == &tunableStandIns[id])
+                before[id] = sameAsDefault(id, saved.value.cStr()) ? nullptr : saved.value.cStr();
         }
+        values = before.data();
     }
+    for (int id = 0; id < tunableCount; id++)
+    {
+        if (!values[id])
+            continue;
+        if (file.count == 0)
+        {
+            file.text =
+                "// tunables.cfg -- Quake VR's tuning constants set off their defaults (tune; Debug > Tunables), "
+                "written at quit\n// and read at start after the config. Misc/quakevr/tune_promote.py makes them "
+                "the shipped defaults.\n";
+        }
+        file.text += "tune ";
+        file.text += tunables[id]->name;
+        file.text += " \"";
+        file.text += values[id];
+        file.text += "\"\n";
+        ++file.count;
+    }
+    file.remove = file.count == 0;
     configFile.fileDirty = false;
     return configsave::write(ZA_MOVE(file)) ? 1 : 0;
 }
