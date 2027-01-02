@@ -3604,5 +3604,6 @@ struct qfields
 	float vr_fa_cv_role_till; // 4675: ... until then
 	float vr_fa_cv_dash; // 4676: ... an elite: it runs there till then, with no shot on its way
 	float vr_fa_cv_met; // 4677: how far off you were when it found you (vr_agrunt_debug: what it did before its first cover)
+	float vr_fa_cv_try; // 4678: in its search: the spot found, so many times moved a little
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

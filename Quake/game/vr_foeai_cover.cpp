@@ -54,14 +54,15 @@ enum Stage : int
 
 constexpr float kThink = 2.2f; // s between its thoughts of cover, about
 constexpr float kFar = 1200.0f; // units: you further than this, no need of it
-constexpr float kNearest = 180.0f; // its spot no nearer to you
+constexpr float kNearest = 150.0f; // its spot no nearer to you
 constexpr int kWays = 21; // places beside it looked at
-constexpr float kOnTheWay = 2.5f; // s it may be on its way
+constexpr float kOnTheWay = 3.0f; // s it may be on its way
 constexpr float kGunRight = 2.0f; // ... and to its right
 constexpr float kMuzzle = 22.0f; // units its muzzle is ahead of its chest, about
 constexpr float kOtherHand = 70.0f; // units an edge on the other side than its gun counts as further
-constexpr float kApart = 60.0f; // units between two spots
+constexpr float kApart = 90.0f; // units between two spots
 constexpr float kStep = 18.0f;
+constexpr float kShortOf = 26.0f; // units the navmesh may end before its spot (it keeps off walls)
 constexpr float kBlocked = 20.0f; // steps to one side on its way, at most
 constexpr float kGrenade = 170.0f; // units: a live grenade this near, no cover there
 constexpr float kClimb = 120.0f; // units a slope or a stair takes it up or down to its spot, at most
@@ -180,6 +181,7 @@ void StartSearch (Ent g, Find what)
 	g.set (&qfields::vr_fa_cv_ways, (float)kWays);
 	g.set (&qfields::vr_fa_cv_yaw, qbi::random () * 360.0f);
 	g.set (&qfields::vr_fa_cv_stage, (float)Stage::prop);
+	g.set (&qfields::vr_fa_cv_try, 0.0f);
 }
 
 // The floor a prop stands on: where its own feet are, or the map's right under it (up or down a slope or a stair).
@@ -247,7 +249,8 @@ void LookAtProp (Ent g, const glm::vec3& eye)
 	g.set (&qfields::vr_fa_cv_stage, (float)Stage::judge);
 }
 
-// How far it is to `to` on the navmesh, and its first corner; -1: no way, or not quite there. No trace.
+// How far it is to `to` on the navmesh, and its first corner; below 0: no way (-1), only over a link (-2), or so far short of
+// it (-100 and less). No trace.
 float WayTo (Ent g, const glm::vec3& to, glm::vec3& corner, glm::vec3& end)
 {
 	constexpr int most = 8;
@@ -270,7 +273,7 @@ float WayTo (Ent g, const glm::vec3& to, glm::vec3& corner, glm::vec3& end)
 	{
 		if (c[i].link != qvr::nav::LinkKind::none)
 		{
-			return -1.0f;
+			return -2.0f;
 		}
 		far += qbi::vlen (Flat (c[i].at - was));
 		was = c[i].at;
@@ -278,7 +281,7 @@ float WayTo (Ent g, const glm::vec3& to, glm::vec3& corner, glm::vec3& end)
 	end = c[n - 1].at - feet;
 	corner = n > 1 ? c[1].at : end;
 	const float missed = qbi::vlen (Flat (to - end));
-	return missed > 14.0f || (n == most && missed > 2.0f) ? -1.0f : far + missed;
+	return missed > kShortOf || (n == most && missed > 2.0f) ? -100.0f - missed : far + missed;
 }
 
 // What your sight meets on its way to `at`: something it could be hidden by, and the place close behind that. 1 trace.
@@ -479,6 +482,37 @@ void Judged (game::Str what, const glm::vec3& spot, float n)
 	}
 }
 
+// The spot found would do but for a little: next the same a few units over (.vr_fa_cv_try: one of these), a step later.
+struct Shift
+{
+	float out, back; // units: out of the edge's cover, further from you
+};
+constexpr Shift kShifts[] = {
+    {0.0f, 0.0f}, // (0: as found)
+    {7.0f, 0.0f}, // (1..3: its gun doesn't clear the edge)
+    {14.0f, 0.0f},
+    {21.0f, 0.0f},
+    {0.0f, 12.0f}, // (4..7: a step or nothing under one of its feet)
+    {0.0f, 24.0f},
+    {-12.0f, 8.0f},
+    {12.0f, 8.0f},
+};
+constexpr int kClearsEdge = 1, kFeet = 4, kShiftsEnd = (int)Q_COUNTOF (kShifts);
+
+// On to the next of them, of those from `first` on. False: none left.
+bool TryOver (Ent g, int first, int after)
+{
+	const int was = (int)g->vr_fa_cv_try;
+	const int next = was == 0 ? first : was + 1;
+	if (next < first || next >= after)
+	{
+		return false; // (the last of them, or it was moved for something else already)
+	}
+	g.set (&qfields::vr_fa_cv_try, (float)next);
+	g.set (&qfields::vr_fa_cv_stage, (float)Stage::judge);
+	return true;
+}
+
 // The spot found: would it do, and how well? At most 10 traces.
 void JudgeSpot (Ent g, const glm::vec3& eye)
 {
@@ -486,18 +520,26 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	g.set (&qfields::vr_fa_cv_stage, (float)(g->vr_fa_cv_far >= 0.0f ? Stage::prop : Stage::ahead));
 	glm::vec3 spot = g->vr_fa_cv_a;
 	const float side = g->vr_fa_cv_side;
+	const int over = (int)g->vr_fa_cv_try;
+	if (over != 0)
+	{
+		const glm::vec3 to = qbi::normalize (Flat (eye - spot));
+		spot = OnFloor (g, spot + Left (to) * (kShifts[over].out * side) - to * kShifts[over].back);
+	}
 	const float far = qbi::vlen (Flat (spot - eye));
 	const float now = qbi::vlen (Flat (g->origin - eye));
 	glm::vec3 corner (0.0f), end (0.0f);
 	if (far < kNearest || far < now * 0.55f)
 	{
 		Judged (QS ("near you"), spot, far);
+		g.set (&qfields::vr_fa_cv_try, 0.0f);
 		return;
 	}
 	const float way = WayTo (g, spot, corner, end);
 	if (way < 0.0f || way > qbi::min_ (qvr::vr_foeai_cover_reach.value * 1.3f, RunSpeed (g) * kOnTheWay))
 	{
 		Judged (QS ("no way, or a long one"), spot, way);
+		g.set (&qfields::vr_fa_cv_try, 0.0f);
 		return;
 	}
 	// (nearer to you costs, on past a long way too; a little of luck: not all of them to the same)
@@ -507,6 +549,7 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	if (score >= g->vr_fa_cv_score || crowd >= kTaken || qc::VR_FA_GrenadeNear (spot, kGrenade))
 	{
 		Judged (QS ("taken, or further than another"), spot, score);
+		g.set (&qfields::vr_fa_cv_try, 0.0f);
 		return;
 	}
 	spot.z = end.z;
@@ -523,7 +566,12 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	}
 	if (G->trace_startsolid != 0.0f || G->trace_fraction >= 1.0f)
 	{
-		Judged (QS ("no room"), spot, G->trace_fraction);
+		const bool none = G->trace_startsolid == 0.0f;
+		if (!none || !TryOver (g, kFeet, kShiftsEnd))
+		{
+			Judged (none ? QS ("no floor") : QS ("no room"), spot, side);
+			g.set (&qfields::vr_fa_cv_try, 0.0f);
+		}
 		return;
 	}
 	spot = G->trace_endpos;
@@ -543,11 +591,16 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	if (!hides)
 	{
 		Judged (QS ("in your sight"), spot, side);
+		g.set (&qfields::vr_fa_cv_try, 0.0f);
 		return;
 	}
 	if (!qc::VR_FA_KneelsAt (g, spot, bi::vectoyaw (eye - spot)))
 	{
-		Judged (QS ("no floor to kneel on"), spot, side);
+		if (!TryOver (g, kFeet, kShiftsEnd))
+		{
+			Judged (QS ("no floor to kneel on"), spot, side);
+			g.set (&qfields::vr_fa_cv_try, 0.0f);
+		}
 		return;
 	}
 	int how = How::nowhere;
@@ -561,9 +614,14 @@ void JudgeSpot (Ent g, const glm::vec3& eye)
 	}
 	if (how == How::nowhere)
 	{
-		Judged (QS ("no line to you"), spot, side);
+		if (side == 0.0f || !TryOver (g, kClearsEdge, kFeet))
+		{
+			Judged (QS ("no line to you"), spot, side);
+			g.set (&qfields::vr_fa_cv_try, 0.0f);
+		}
 		return;
 	}
+	g.set (&qfields::vr_fa_cv_try, 0.0f);
 	// (round an edge: along it, as far in as its gun still clears it leaning out low)
 	const glm::vec3 inward = Left (qbi::normalize (Flat (eye - spot))) * -side;
 	if (how == How::left || how == How::right)
@@ -689,7 +747,7 @@ void Look (Ent g, int stages)
 	}
 	if (g->vr_fa_cv_find == 0.0f && g->vr_fa_cv_how_best == 0.0f)
 	{
-		constexpr float meanwhile = 4.0f; // s
+		constexpr float meanwhile = 2.5f; // s
 		Deal (g, 2.0f, meanwhile);
 	}
 }
@@ -1241,7 +1299,7 @@ bool VR_FA_CoverStep (Ent self, float d)
 	}
 	if (self->vr_fa_cv_find != 0.0f)
 	{
-		Look (self, IsElite (self) ? 3 : 1);
+		Look (self, IsElite (self) ? 3 : 2);
 	}
 	if (self->vr_fa_cv_find == 0.0f && self->vr_fa_cv_how_best != 0.0f)
 	{
