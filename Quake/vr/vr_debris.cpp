@@ -1637,7 +1637,8 @@ static void ejectPiece(const carveview::Burst& h, bool second)
 void eject(const carveview::Burst& h)
 {
     ejectPiece(h, false);
-    if (h.effect == carveview::Effect::Blast && h.radius >= 24.f && glm::abs(h.normal.z) < 0.7f)
+    if ((h.effect == carveview::Effect::Blast || h.effect == carveview::Effect::Blow) && h.radius >= 24.f &&
+        glm::abs(h.normal.z) < 0.7f)
         ejectPiece(h, true);
 }
 

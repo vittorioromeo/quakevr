@@ -1507,7 +1507,7 @@ bool finishHole(Pending& job, int made, int cut, int fewer)
     else if (fx.texture[0])
     {
         fx.at     = glm::vec3{job.p.centre - job.p.normal * (job.p.radius * standOff)};
-        fx.effect = carveview::Effect::Blast;
+        fx.effect = job.p.struck ? carveview::Effect::Blow : carveview::Effect::Blast;
     }
     geomodnet::noteRubble(fx);
     carveview::published(fx);

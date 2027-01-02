@@ -121,14 +121,15 @@ void heat(Mouth& m, const glm::vec3& at, float intensity)
 
 void first(Mouth& m)
 {
-    const auto& h     = m.hit;
-    const bool  glass = m.material == Material::Glass;
-    const bool  metal = m.material == Material::Metal;
-    const bool  blast = h.effect == carveview::Effect::Blast;
-    if (glass || blast || h.hot())
+    const auto& h      = m.hit;
+    const bool  glass  = m.material == Material::Glass;
+    const bool  metal  = m.material == Material::Metal;
+    const bool  blast  = h.effect == carveview::Effect::Blast;
+    const bool  cracks = glass || h.effect == carveview::Effect::Blow;
+    if (cracks || blast || h.hot())
     {
-        if (decals::fracture(h.at, h.normal, h.radius, glass, blast, m.born))
-            ++(glass ? scene.get().counts.cracks : scene.get().counts.scorches);
+        if (decals::fracture(h.at, h.normal, h.radius, cracks, blast, m.born))
+            ++(cracks ? scene.get().counts.cracks : scene.get().counts.scorches);
     }
     if (glass)
         (void)particles::spawn(h.at + h.normal * 2.f, h.normal, particles::Preset::GlassShards, 16);

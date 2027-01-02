@@ -40,8 +40,8 @@ enum class Material : za::U8
 [[nodiscard]] Material materialOfTexture(const char* texture);
 
 // A door, or a piece of one, broke into pieces at `at` (the server's: vr_geomoddoors.cpp): its material's heavy
-// knock, `volume` loud (before vr_physsound). The recording's name ("" none sent).
-const char* breakSound(Material material, const glm::vec3& at, float volume);
+// knock, `volume` loud (before vr_physsound), `pitch` its rate. The recording's name ("" none sent).
+const char* breakSound(Material material, const glm::vec3& at, float volume, float pitch = 1.f);
 
 // A new map, loading (VR_OnSpawnServerBeforeLoad): the sounds precached (with Quake VR's progs), the bodies' state
 // forgotten.

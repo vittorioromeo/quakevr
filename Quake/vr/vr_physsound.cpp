@@ -390,7 +390,7 @@ void stopScrape(int num, Body& b, const char* why)
 namespace qvr::physsound
 {
 
-const char* breakSound(Material material, const glm::vec3& at, float volume)
+const char* breakSound(Material material, const glm::vec3& at, float volume, float pitch)
 {
     const int m = static_cast<int>(material);
     volume *= master() * materialGain[m];
@@ -399,7 +399,7 @@ const char* breakSound(Material material, const glm::vec3& at, float volume)
         return "";
     }
     const char* name = "";
-    return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitterPitch()) ? name : "";
+    return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitterPitch() * pitch) ? name : "";
 }
 
 Material materialOf(edict_t* ent, const qmodel_t* model)
