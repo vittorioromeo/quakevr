@@ -430,7 +430,7 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	const glm::vec3 hit = G->trace_endpos - lift;
 	const glm::vec3 way = qbi::normalize (glm::vec3 (-G->trace_plane_normal.x, -G->trace_plane_normal.y, 0.0f));
 	const float body = 2.0f * HalfAlong (self, way);
-	const float most = qvr::vr_foeai_breach_thick.value;
+	const float most = qvr::vr_foeai_breach_thick.value + 2.0f; // (the traces stop a little before a wall)
 
 	// behind it: the first place its body is free, then back against the wall from there
 	float step = 0.0f;
@@ -489,7 +489,8 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	{
 		return "no way from the wall to you";
 	}
-	const float blows = BlowsCost (w.thick), score = walk + blows + w.thick + on;
+	// (the sooner its first blow the better: the time of the blows counts half)
+	const float blows = BlowsCost (w.thick), through = walk + blows + w.thick + on, score = through - blows * 0.5f;
 	if (qvr::vr_agrunt_debug.value >= 2.0f)
 	{
 		Con_Printf ("foeai: at %.0f %.0f: %.0f to it, %.0f thick, %.0f on to you\n", w.near.x, w.near.y, walk, w.thick, on);
@@ -498,7 +499,7 @@ const char* Try (Ent self, glm::vec3 from, glm::vec3 dir, bool back)
 	{
 		return "worse than another";
 	}
-	if (self->vr_fb_long > 0.0f && !FarRound (self->vr_fb_long, score, blows))
+	if (self->vr_fb_long > 0.0f && !FarRound (self->vr_fb_long, through, blows))
 	{
 		return "the way round is as good";
 	}
@@ -1107,7 +1108,7 @@ bool Hole (Ent self, float n, float of, qvr::blastcarve::Plan& p)
 }
 
 // A rough bite out of a wall's face at `at`, `out` the way it faces: `r` wide, `deep` into it.
-void Bite (glm::vec3 at, glm::vec3 out, float r, float deep)
+void Bite (glm::vec3 at, glm::vec3 out, float r, float deep, const char* texture)
 {
 	qvr::blastcarve::Plan p;
 	const glm::vec3 side (-out.y, out.x, 0.0f);
@@ -1135,10 +1136,11 @@ void Bite (glm::vec3 at, glm::vec3 out, float r, float deep)
 	p.radius = (double)r;
 	p.seed = (za::U32)(qbi::random () * 1000000.0f);
 	p.struck = true;
-	if (qvr::geomod::textureAt (glm::dvec3 (at), p.normal, p.texture))
+	if (!qvr::geomod::textureAt (glm::dvec3 (at), p.normal, p.texture))
 	{
-		(void)qvr::blastcarve::wound (ZA_MOVE (p), -1);
+		q_strlcpy (p.texture, texture, sizeof p.texture); // (a lamp, a panel there)
 	}
+	(void)qvr::blastcarve::wound (ZA_MOVE (p), -1);
 }
 
 // A blow as it is felt and heard where you are: a thud and the crash of the wall's own stuff, your view shaken (in VR your
@@ -1184,13 +1186,21 @@ void VR_FA_HuntFrame ()
 	{
 		// (on its feet: its start is over)
 		if (((int)e->flags & (int)qk::FL_MONSTER) && e->health > 0.0f && !e->enemy && e->th_run &&
-		    ((int)e->flags & (int)qk::FL_ONGROUND))
+		    (((int)e->flags & (int)qk::FL_ONGROUND) || (G->time > 3.0f && qbi::vlen (e->velocity) < 1.0f))) // (on a slope)
 		{
 			const game::SelfScope selfScope (e);
 			e.set (&qfields::enemy, you);
 			qc::FoundTarget (e);
 		}
 	}
+}
+
+bool VR_FA_BreachHears (Ent g, Ent foe, float range)
+{
+	QCPP_VM ();
+	return QCPP_SEQ (g->classname, QS ("monster_shambler")) && !((int)foe->flags & (int)qk::FL_NOTARGET) &&
+	       qbi::vlen (foe->origin - g->origin) < range * qvr::vr_foeai_breach_ears.value && Able (g) &&
+	       bi::navreach (g, foe) == 0.0f;
 }
 
 bool VR_FA_BreachStep (Ent self, float d)
@@ -1330,7 +1340,7 @@ bool VR_FA_BreachBlow (Ent self)
 		// your side of it: a patch broken off where it will open, larger each time, and dust
 		const glm::vec3 off = side * (wide * 0.4f * (qbi::random () - 0.5f)) +
 		                      glm::vec3 (0.0f, 0.0f, tall * 0.25f * (qbi::random () - 0.5f));
-		Bite (back + off, way, wide * (0.45f + 0.5f * s) * crack, qbi::min_ (thick * 0.25f, 3.0f + 7.0f * s));
+		Bite (back + off, way, wide * (0.45f + 0.5f * s) * crack, qbi::min_ (thick * 0.25f, 3.0f + 7.0f * s), texture);
 		for (int i = 0; i < 6; ++i)
 		{
 			glm::vec3 at = back + way * 2.0f + side * (wide * (2.0f * qbi::random () - 1.0f));
@@ -1344,10 +1354,10 @@ bool VR_FA_BreachBlow (Ent self)
 		const float left = qbi::random () < 0.5f ? -1.0f : 1.0f;
 		glm::vec3 at = back + side * (left * (wide + 2.0f));
 		at.z = self->vr_fb_floor + tall * (0.3f + 0.4f * qbi::random ());
-		Bite (at, way, 13.0f + 7.0f * qbi::random (), qbi::min_ (thick, 24.0f));
+		Bite (at, way, 13.0f + 7.0f * qbi::random (), qbi::min_ (thick, 24.0f), texture);
 		at = back - side * (left * wide * 0.5f);
 		at.z = qbi::min_ (self->vr_fb_ceil - 4.0f, self->vr_fb_floor + tall + 14.0f);
-		Bite (at, way, 12.0f + 7.0f * qbi::random (), qbi::min_ (thick, 20.0f));
+		Bite (at, way, 12.0f + 7.0f * qbi::random (), qbi::min_ (thick, 20.0f), texture);
 	}
 	const float hurt = qvr::vr_foeai_breach_hurt.value;
 	if (opens && hurt > 0.0f)

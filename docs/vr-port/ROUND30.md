@@ -908,3 +908,14 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - `vr_nav.cpp`: `followPath` can take shut doors and lifts as walls; `VR_NAV_Follow` (`vr_ai_props.cpp`) is the walking part of `VR_NAV_Step`.
 - Debug: `vr_foeai_hunt` sets every idle monster on you; `vr_agcam_ent` takes any monster's number.
 - Scenes `foe_breach`, `foe_breach_e3m4`.
+
+## The shambler through a wall, second round
+
+- It no longer hesitates: it strikes a wall within 5 seconds from nearly every place you stand in, corners and walls included. The navmesh took
+  you, close to a thin wall, for standing on its other side; and its own box did not fit in your corner, so it looked at no wall at all.
+- Walls up to 160 units (64 before), more blows for the thicker. It walks round when that isn't three times as long.
+- Where its body cannot go (E1M3's low tunnel) it smashes a hole at its arms' height and gets at you through it.
+- Each blow breaks a cracked patch off your side, drops pieces into the room, thuds, crashes and shakes (the view flat, the hands in VR).
+- The last hole is uneven, no rectangle any more.
+- Files: `vr_foeai_breach.cpp`, its test 324 (on `vrdestruct`, `vrfoewalls`, `e3m4`, `e1m3`), `vr_blastcarve`, `vr_aftermath`, `vr_physsound`; the map
+  `vrfoewalls` (`Misc/quakevr/climb/make_vrfoewalls_map.py`). More in FOE_TACTICS.md.

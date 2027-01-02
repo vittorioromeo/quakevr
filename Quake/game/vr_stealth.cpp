@@ -7,6 +7,7 @@
 #include "game_consts.h"
 #include "vr/vr_shared_world.hpp"
 #include "decls/vr_stealth.h"
+#include "decls/vr_foeai.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -2928,7 +2929,10 @@ void VR_Stealth_NoiseThinkNow ()
 			}
 			else
 			{
-				reach = reach * noisePathFor (org, Ent (e), Ent (src), reach, d);
+				// (a shambler hears a shot through the wall it can break: vr_foeai_breach.cpp)
+				const bool breach = hunt == 0.0f && own != 0.0f && kind == qk::STL_N_GUN &&
+				                    qc::VR_FA_BreachHears (Ent (e), Ent (src), range);
+				reach = breach ? qbi::max_ (reach, d) : reach * noisePathFor (org, Ent (e), Ent (src), reach, d);
 				if (reach < d)
 				{
 				}
@@ -2963,7 +2967,7 @@ void VR_Stealth_NoiseThinkNow ()
 							          qc::visible (game::self (), Ent (src));
 							G->self = Ent (ev);
 						}
-						if (spotted != 0.0f)
+						if (spotted != 0.0f || breach)
 						{
 							qc::VR_Stealth_Spot (Ent (e), Ent (src));
 						}

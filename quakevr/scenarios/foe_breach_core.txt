@@ -1,0 +1,14 @@
+# foe_breach_core: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"; the map: Misc/quakevr/climb/make_vrfoewalls_map.py (docs/vr-port/FOE_TACTICS.md).
+title A wall with a core nothing breaks: the shambler leaves it alone (god)
+map vrfoewalls
+start 2112 610 24 270
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_foeai_hunt 1
+spawn "Shambler" 460 0 0 90
+hint The wall before you has a core that nothing breaks. The shambler behind it leaves it alone.
