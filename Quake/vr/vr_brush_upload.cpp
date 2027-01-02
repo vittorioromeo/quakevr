@@ -1295,10 +1295,19 @@ void updateView()
     if (liveBrushes.rebakesPending)
     {
         liveBrushes.rebakesPending = false;
+        // (a small part of the frame: a hole has over a hundred pieces near it baked again, and their light comes over
+        // the next half second anyway)
+        const double until  = Sys_DoubleTime() + carve::smallShare(0.3) * 0.001;
+        bool         queued = false;
         for (auto& e : liveBrushes.entries)
         {
             if (!e || !e->rebake)
                 continue;
+            if (queued && Sys_DoubleTime() >= until)
+            {
+                liveBrushes.rebakesPending = true;
+                break;
+            }
             if (e->fullBake)
             {
                 e->rebake = false; // keep light.exe's light until the next full bake
@@ -1308,6 +1317,7 @@ void updateView()
                 e->rebake = false;
                 e->lightSerial++;
                 queueRebake(*e);
+                queued = true;
             }
             else
             {

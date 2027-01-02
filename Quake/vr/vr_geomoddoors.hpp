@@ -103,6 +103,8 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
 void blast(edict_t* inflictor, const glm::vec3& origin, float damage);
 // Once a server frame (VR_ServerFrameEnd): the doors due to come off, the frame checks after a carve.
 void serverFrame();
+// A frame with no server tick (VR_BetweenTicks): one of the pieces' models that a door near you may need made ahead.
+void betweenTicks();
 
 // The self-test's: the bodies made from now on watched, "geomoddoors: bodies at rest (N)" said once all lie still.
 void watch(bool on);

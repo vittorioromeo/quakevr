@@ -28,7 +28,6 @@
 #include "Zancle/Base/Strrchr.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
-#include "vr_limbmodel.hpp"
 #include "vr_mem_reset.hpp"
 #include "vr_strings.hpp"
 #include "vr_view.hpp"
@@ -37,7 +36,7 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
-#include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Base/Strchr.hpp"
 #include "vr_name_hash.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -244,8 +243,8 @@ void addFile(int model, za::StringView leaf, const char* suffix)
 
 void listModel(int i, const qmodel_t* m)
 {
-    // A limb model is made from its monster, never loaded from its own file.
-    if (ZA_STRSTR(m->name, limbmodel::suffix))
+    // A model made from another's ("<model>#limb6") or from a door (a broken one's piece) has no file of its own.
+    if (ZA_STRCHR(m->name, '#'))
     {
         return;
     }

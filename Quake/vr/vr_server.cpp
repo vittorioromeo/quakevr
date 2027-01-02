@@ -4243,6 +4243,7 @@ extern "C" void VR_BetweenTicks()
     }
     const progs::ServerVm vm;
     QVR_TRACY_CALL("sv: blast craters between ticks", qvr::blastcarve::betweenTicks());
+    QVR_TRACY_CALL("sv: doors' pieces between ticks", qvr::geomoddoors::betweenTicks());
 }
 
 extern "C" void VR_ServerFrameEnd(int worldRan)

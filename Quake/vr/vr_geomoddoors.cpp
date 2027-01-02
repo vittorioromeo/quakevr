@@ -18,6 +18,7 @@
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -191,6 +192,7 @@ struct State
     za::Vector<Warm>    warm;             // the pieces' models to make ahead (warmStep), the last first
     za::Vector<int>     warmedSubs;       // the door leaves (*N) whose first break's models are queued or made
     double              warmNext{0.0};    // the next look for doors near the players (warmDoors)
+    bool                spare{false};     // frames without a tick come: the models are made in those (betweenTicks)
     bool                sayReady{false};  // "pieces' models ready" said once the queue empties (watch, warm command)
     za::U32             rng{0x2545f491u}; // the pieces' throws (the server's own: the clients get where they go)
     za::Vector<Handled> handled;          // the light pieces a hand has had (fadeBits)
@@ -502,9 +504,10 @@ edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
     return i > 0 && sv.models[i] ? i : 0;
 }
 
-// The pieces' models made ahead, one a frame (each ~0.6 ms: its skin and mesh): a breakable door's first break's
-// once its map runs, a solid piece's next break's once it is made. A break then finds its models made (a door's break:
-// well under 2 ms on the main thread, not 12); one before its models are ready makes the rest at once.
+// The pieces' models made ahead, one a frame (each ~0.6 ms: its skin and mesh), a frame without a tick if there are
+// any: a breakable door's first break's once its map runs, a solid piece's next break's once it is made. A break then
+// finds its models made (a door's break: well under 2 ms on the main thread, not 12); one before its models are ready
+// makes the rest at once.
 void warmChildren(const frac::Recipe& r, int lo, int hi)
 {
     const int n = frac::countFor(r, lo, hi);
@@ -1467,15 +1470,24 @@ void blast(edict_t* inflictor, const glm::vec3& origin, float damage)
     }
 }
 
+void betweenTicks()
+{
+    if (state.world == sv.worldmodel && state.pending.empty() && state.breaks.empty())
+    {
+        state.spare = true;
+        warmStep();
+    }
+}
+
 void serverFrame()
 {
-    if (!sv.active || !sv.worldmodel)
+    const qmodel_t* world = sv.active ? sv.worldmodel : nullptr;
+    if (!world)
     {
         state.pending.clear();
         return;
     }
-    if (!vr_geomod_doors.value && state.pending.empty() && state.bits.empty() && state.scanned &&
-        state.world == sv.worldmodel)
+    if (!vr_geomod_doors.value && state.pending.empty() && state.bits.empty() && state.scanned && state.world == world)
     {
         return;
     }
@@ -1504,7 +1516,10 @@ void serverFrame()
     if (!broken)
     {
         warmDoors();
-        warmStep(); // (not on a break's frame)
+        if (!za::exchange(state.spare, false))
+        {
+            warmStep(); // (not on a break's frame)
+        }
     }
     if (broken)
     {
