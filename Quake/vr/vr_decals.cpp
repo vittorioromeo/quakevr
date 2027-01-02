@@ -199,7 +199,42 @@ struct RimRun
     glm::vec3 centre, u, side;
     float     half;
     za::U32   plane;
-    bool      laid; // by a strip of before
+    bool      laid = false; // by a strip of before
+    bool      soon = false; // in a strip's place that is taken out: laid with the first
+    enum class Is : za::U8
+    {
+        Unknown,
+        Edge,
+        None
+    } is = Is::Unknown; // whether the wall is open beside it (rimTry)
+};
+// A hole's outline being made: found, tried and laid in turn, a frame's share at a time (rimWork).
+struct RimJob
+{
+    glm::vec3            at;
+    float                radius;
+    qmodel_s*            world;
+    double               now;
+    za::Vector<RimPlane> planes;
+    za::Vector<RimRun>   runs;
+    za::SizeT            tried = 0, laid = 0; // the runs done so far
+    enum class Step : za::U8
+    {
+        Find,
+        Pair,
+        Try,
+        Lay,
+        LayRest
+    } step = Step::Find;
+
+    [[nodiscard]] float reach() const
+    {
+        return radius * 1.85f + 3.f;
+    }
+    [[nodiscard]] float width() const
+    {
+        return za::clamp(radius * 0.44f, 4.f, 16.f);
+    }
 };
 
 // A mark's buffers, laid on the world (the main thread's; the atlas's worker has its own).
@@ -208,9 +243,9 @@ struct DecalScratch
     za::Vector<glm::vec3> poly, clipped;      // a face's polygon cut to the mark (clipToWorld)
     za::Vector<Corner>    tris;               // brush entity triangles (addOnEntity)
     za::Vector<SolidNode> solidNodes;         // (SolidNear's)
-    za::Vector<RimRun>    runs;               // (rimOutline's, as the two below)
+    za::Vector<RimJob>    rims;               // the outlines being made, the oldest first (rimOutline)
     za::Vector<za::U32>   edgeWay, edgeOrder; // each edge's way, the edges by it (RimWays)
-    za::Vector<za::U8>    gone;               // the marks it takes out of the ring
+    za::Vector<za::U8>    gone;               // the marks an outline takes out of the ring
 };
 mem::Scratch<DecalScratch> decalsScratch{"decals"};
 
@@ -2243,14 +2278,13 @@ struct RimWays
 
 // Whether old strip `d` still says what the runs found now say of its part from lo to hi (along its length, from its
 // middle): that part is an edge as before, no more and no less. Those runs are then marked as laid.
-[[nodiscard]] bool rimStillThere(const Decal& d, const glm::vec3& u, float lo, float hi, float width)
+[[nodiscard]] bool rimStillThere(za::Vector<RimRun>& runs, const Decal& d, const glm::vec3& u, float lo, float hi, float width)
 {
     constexpr float same = 0.02f;
     if (hi - lo <= 0.1f) // (too short for an edge of its own)
         return true;
     if (glm::abs(d.carve.y - width) > 1e-3f)
         return false;
-    auto&           runs = decalsScratch.runs;
     const glm::vec3 side = d.v / d.carve.y;
     float           held = 0.f;
     for (int pass = 0; pass < 2; ++pass)
@@ -2277,25 +2311,25 @@ struct RimWays
     return true;
 }
 
-// A short gouge straddles the cut. Only the surviving face shades its outer half.
-// The front polygons of a cut can meet at T junctions. Subtract the overlapping
-// parts of opposing edges before laying strips, so no internal seam becomes a crack.
-void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
+// An outline's work is counted in units of about a third of a microsecond, not timed: the same on every machine.
+constexpr int rimWork   = 480; // a frame's share (a common hole's outline is done in its first frame)
+constexpr int rimStrips = 32;  // and the strips laid in a frame (each is baked in it too)
+
+// A hole's faces and their edges in reach, by plane. Returns the work done.
+int rimFind(RimJob& job)
 {
-    QVR_PROFILE("breach rim outline");
-    const int limit = static_cast<int>(vr_decal_max.value);
-    if (limit <= 0 || !world)
-        return;
-    za::SmallVector<RimPlane, 8> planes;
-    const float                  reach  = radius * 1.85f + 3.f;
-    const float                  width  = za::clamp(radius * 0.44f, 4.f, 16.f);
+    const auto&                  at     = job.at;
+    auto&                        planes = job.planes;
+    const float                  reach  = job.reach();
     const auto                   extent = glm::vec3{reach};
-    const SolidNear              solid{world, at - extent, at + extent};
+    const SolidNear              solid{job.world, at - extent, at + extent};
+    int                          seen = 0;
     za::SmallVector<RimEdge, 16> near;
     brushes::facesIn(at - extent,
                      at + extent,
                      [&](za::Span<const glm::vec3> face, const glm::vec3& n, int)
     {
+        ++seen;
         if (face.size() < 3 || glm::abs(glm::dot(face[0] - at, n)) > reach)
             return;
         glm::vec3 centre{};
@@ -2344,9 +2378,18 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
         for (const auto& edge : near)
             planes[index].edges.pushBack(edge);
     });
+    return seen / 4;
+}
 
-    auto& runs = decalsScratch.runs;
-    runs.clear();
+// The parts of the edges where the wall ends. The front polygons of a cut can meet at T junctions. Subtract the
+// overlapping parts of opposing edges before laying strips, so no internal seam becomes a crack.
+int rimPair(RimJob& job)
+{
+    auto&           planes = job.planes;
+    auto&           runs   = job.runs;
+    const auto      extent = glm::vec3{job.reach()};
+    const SolidNear solid{job.world, job.at - extent, job.at + extent};
+    za::SizeT       count = 0;
     for (za::SizeT k = 0; k < planes.size(); ++k)
     {
         const auto&                   edges = planes[k].edges;
@@ -2388,16 +2431,49 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
             }
             for (const auto& r : parts)
                 runs.pushBack(
-                    {edge.a + u * ((r.x + r.y) * 0.5f), u, edge.side, (r.y - r.x) * 0.5f, static_cast<za::U32>(k), false});
+                    {edge.a + u * ((r.x + r.y) * 0.5f), u, edge.side, (r.y - r.x) * 0.5f, static_cast<za::U32>(k)});
         }
     }
+    for (const auto& plane : planes)
+        count += plane.edges.size();
+    // Reject the original outside of the wall.
+    for (auto& r : runs)
+        if (r.half < 0.11f || !solid(r.centre - r.side * 0.65f - planes[r.plane].normal * 0.04f))
+            r.is = RimRun::Is::None;
+    return static_cast<int>(count) / 3;
+}
 
-    // The strips of before in the area looked at anew. One whose edge is as it was stays: nothing of it is laid,
-    // found or baked again. Of any other, the ends outside the area: a second shot beside the first may clip just one
-    // end of the first's edge.
+// Whether the wall is open beside a run: not at a seam against unpromoted world. Probe just beneath the skin. A deeper
+// trace runs into the sloping floor of the very first pellet chip and rejects its rim.
+int rimTry(RimRun& r, const glm::vec3& normal)
+{
+    if (r.is != RimRun::Is::Unknown)
+        return 0;
+    r.is              = RimRun::Is::None;
+    const auto open   = r.centre - r.side * 0.65f;
+    const auto inside = open - normal * 0.04f;
+    // (A point still in the wall or in a piece of it ends the trace: most runs here, for a fraction of its cost.)
+    if (worldtrace::clientContents(inside) == CONTENTS_SOLID)
+        return 1;
+    const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
+    if (tr && !tr->startsolid && tr->fraction >= 1.f)
+        r.is = RimRun::Is::Edge;
+    return 6;
+}
+
+// The strips of before in the area looked at anew. One whose edge is as it was stays: nothing of it is laid,
+// found or baked again. Of any other, the ends outside the area: a second shot beside the first may clip just one
+// end of the first's edge. `look`: only the runs marked that are laid already.
+void rimReplace(RimJob& job, bool look)
+{
+    const auto&               at    = job.at;
+    auto&                     runs  = job.runs;
+    const float               reach = job.reach(), width = job.width();
     za::SmallVector<Decal, 8> tails;
     auto&                     gone = decalsScratch.gone;
     gone.assign(decals.size(), za::U8{0});
+    for (auto& r : runs)
+        r.laid = false;
     bool any = false;
     for (za::SizeT i = decals.size(); i-- > 0;)
     {
@@ -2412,14 +2488,14 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
             continue;
         const float cut = glm::sqrt(rr);
         if (along - cut >= half || along + cut <= -half ||
-            rimStillThere(d, u, za::max(-half, along - cut), za::min(half, along + cut), width))
+            rimStillThere(runs, d, u, za::max(-half, along - cut), za::min(half, along + cut), width) || look)
             continue;
         const auto keep = [&](float lo, float hi)
         {
             const float length = (hi - lo) * 0.5f;
             if (length < 0.11f)
                 return;
-            Decal tail{d.centre + u * ((lo + hi) * 0.5f), u * (length + d.carve.y), d.v, d.cell, now};
+            Decal tail{d.centre + u * ((lo + hi) * 0.5f), u * (length + d.carve.y), d.v, d.cell, job.now};
             tail.normal    = d.normal;
             tail.depth     = d.depth;
             tail.carve     = d.carve;
@@ -2429,6 +2505,9 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
         };
         keep(-half, along - cut);
         keep(along + cut, half);
+        for (auto& r : runs)
+            r.soon = r.soon || (glm::dot(job.planes[r.plane].normal, d.normal) > 0.999f &&
+                                glm::distance(r.centre, d.centre) < r.half + half + width);
         gone[i] = 1;
         any     = true;
     }
@@ -2438,49 +2517,121 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
         worldDirty = true;
     }
     for (auto& tail : tails)
-        pushDecal(ZA_MOVE(tail), limit);
+        pushDecal(ZA_MOVE(tail), static_cast<int>(vr_decal_max.value));
+}
 
-    for (za::SizeT i = 0; i < runs.size();)
+void rimLay(const RimJob& job, const RimRun& r)
+{
+    const float width = job.width();
+    Decal       d{r.centre, r.u * (r.half + width), r.side * width, firstCell[Scuff], job.now};
+    d.normal    = job.planes[r.plane].normal;
+    d.depth     = 0.45f;
+    d.carve     = {width * 0.98f, width, r.half, rimShape};
+    d.permTried = true; // The flat atlas has no representation for the relief.
+    pushDecal(ZA_MOVE(d), static_cast<int>(vr_decal_max.value));
+}
+
+void rimReport(const RimJob& job)
+{
+    for (za::SizeT k = 0; k < job.planes.size(); ++k)
     {
-        const za::U32 k      = runs[i].plane;
-        const auto&   normal = planes[k].normal;
-        int           laid   = 0;
-        for (; i < runs.size() && runs[i].plane == k; ++i)
-        {
-            const RimRun& r = runs[i];
-            if (r.laid || r.half < 0.11f)
-                continue;
-            // Reject the original outside of the wall and the seams against unpromoted world.
-            // Probe just beneath the skin. A deeper trace runs into the
-            // sloping floor of the very first pellet chip and rejects its rim.
-            const auto open   = r.centre - r.side * 0.65f;
-            const auto inside = open - normal * 0.04f;
-            // (A point still in the wall or in a piece of it ends the trace: most strips here, for a sixth of its cost.)
-            if (!solid(inside) || worldtrace::clientContents(inside) == CONTENTS_SOLID)
-                continue;
-            const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
-            if (!tr || tr->startsolid || tr->fraction < 1.f)
-                continue;
-            Decal d{r.centre, r.u * (r.half + width), r.side * width, firstCell[Scuff], now};
-            d.normal    = normal;
-            d.depth     = 0.45f;
-            d.carve     = {width * 0.98f, width, r.half, rimShape};
-            d.permTried = true; // The flat atlas has no representation for the relief.
-            pushDecal(ZA_MOVE(d), limit);
-            ++laid;
-        }
+        int laid = 0;
+        for (const RimRun& r : job.runs)
+            laid += r.plane == k && r.is == RimRun::Is::Edge && !r.laid;
+        const auto& plane = job.planes[k];
         if (laid)
             Con_DPrintf("breach rim: %d strips from %d edges at %.1f %.1f %.1f radius %.1f plane %.2f %.2f %.2f\n",
                         laid,
-                        static_cast<int>(planes[k].edges.size()),
-                        at.x,
-                        at.y,
-                        at.z,
-                        radius,
-                        normal.x,
-                        normal.y,
-                        normal.z);
+                        static_cast<int>(plane.edges.size()),
+                        job.at.x,
+                        job.at.y,
+                        job.at.z,
+                        job.radius,
+                        plane.normal.x,
+                        plane.normal.y,
+                        plane.normal.z);
     }
+}
+
+// One step of an outline. False: it is done.
+bool rimStep(RimJob& job, int& work, int& strips)
+{
+    using Step = RimJob::Step;
+    switch (job.step)
+    {
+        case Step::Find:
+            work -= rimFind(job);
+            job.step = Step::Pair;
+            return true;
+        case Step::Pair:
+            work -= rimPair(job);
+            rimReplace(job, true); // (what is there already needn't be tried)
+            job.step = Step::Try;
+            return true;
+        case Step::Try:
+            for (; job.tried < job.runs.size() && work > 0; ++job.tried)
+                if (RimRun& r = job.runs[job.tried]; !r.laid)
+                    work -= rimTry(r, job.planes[r.plane].normal);
+            if (job.tried == job.runs.size())
+                job.step = Step::Lay;
+            return true;
+        case Step::Lay: // the old strips go as the new ones come, those in their places first
+        {
+            rimReplace(job, false);
+            int count = 0;
+            for (RimRun& r : job.runs)
+            {
+                if (!r.laid) // (one whose strip went in the meantime)
+                    work -= rimTry(r, job.planes[r.plane].normal);
+                count += r.is == RimRun::Is::Edge && !r.laid;
+            }
+            rimReport(job);
+            if (count > strips)
+                for (RimRun& r : job.runs)
+                    if (r.soon && r.is == RimRun::Is::Edge && !r.laid)
+                    {
+                        rimLay(job, r);
+                        r.laid = true;
+                        --strips;
+                    }
+            job.step = Step::LayRest;
+            return true;
+        }
+        case Step::LayRest:
+            for (; job.laid < job.runs.size(); ++job.laid)
+            {
+                const RimRun& r = job.runs[job.laid];
+                if (r.is != RimRun::Is::Edge || r.laid)
+                    continue;
+                if (strips <= 0)
+                    return true;
+                rimLay(job, r);
+                --strips;
+            }
+            return false;
+    }
+    return false;
+}
+
+// A short gouge straddles the cut. Only the surviving face shades its outer half.
+void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
+{
+    if (vr_decal_max.value >= 1.f && world)
+        decalsScratch.rims.pushBack(RimJob{.at = at, .radius = radius, .world = world, .now = now});
+}
+
+// This frame's share of the outlines being made, the oldest first. A hole's strips come all at once or, for more than
+// rimStrips, in the frames after: until then what was there stays.
+void rimFrame()
+{
+    auto& rims = decalsScratch.rims;
+    if (rims.empty())
+        return;
+    QVR_PROFILE("breach rim outline");
+    int work = rimWork, strips = rimStrips;
+    while (!rims.empty() && work > 0 && strips > 0)
+        if (!rimStep(rims.front(), work, strips))
+            rims.erase(rims.begin());
 }
 
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born)
@@ -4606,6 +4757,7 @@ void prepare()
 void clear()
 {
     decals.clear();
+    decalsScratch.rims.clear();
     entityDecals.clear();
     bloodLive  = false;
     dropCount  = 0;
@@ -4996,6 +5148,10 @@ extern "C" void VR_DecalsFrame(float clock[4])
     const bool firstView = worldFrame != host_framecount;
     worldFrame           = host_framecount;
     const double life    = expire();
+    if (firstView)
+    {
+        rimFrame();
+    }
     if (qvr::decals::decals.empty())
     {
         return;
