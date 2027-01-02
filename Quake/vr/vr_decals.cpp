@@ -2455,7 +2455,8 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
             // sloping floor of the very first pellet chip and rejects its rim.
             const auto open   = r.centre - r.side * 0.65f;
             const auto inside = open - normal * 0.04f;
-            if (!solid(inside))
+            // (A point still in the wall or in a piece of it ends the trace: most strips here, for a sixth of its cost.)
+            if (!solid(inside) || worldtrace::clientContents(inside) == CONTENTS_SOLID)
                 continue;
             const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
             if (!tr || tr->startsolid || tr->fraction < 1.f)
