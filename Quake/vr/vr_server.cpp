@@ -39,6 +39,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_burn_server.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_carvesupport.hpp"
 #include "vr_drill.hpp"
 #include "vr_geomod_net.hpp"
@@ -4237,6 +4238,7 @@ extern "C" void VR_ServerFrameBegin()
 
 extern "C" void VR_BetweenTicks()
 {
+    qvr::carve::noteSpareFrame();
     if (isDedicated || !sv.active || svs.maxclients > 1)
     {
         return; // (each local seat's own view has to have what changes: with the ticks, as it was)

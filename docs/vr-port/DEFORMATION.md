@@ -945,6 +945,41 @@ A frame lasts 2.78 ms at 360 a second, and the server ticks in one of five. All 
 - **Fewer pieces**: the deepest facet cuts first, and a brush that a hole only comes near stays whole. The opening a
   shambler breaks in the yard's wall: 137 pieces, 279 before. Every later step, and the wall afterwards, costs as much less.
 - **The cells** hear of a batch's changes once (`~GroupBatch`), not of each piece.
+- **A door's pieces** get their models in frames without a tick (`geomoddoors::betweenTicks`), in the tick only if no such
+  frame came.
+- **Water**: a hole near a pool that lets none of it in leaves the floods' mesh alone (`geomodwater::meshKey`). One that
+  does uploads the new mesh in 128 KB parts over several frames, then swaps it in (`syncFloods`).
+- **Threads**: on Windows the main, Vulkan recording, presentation and sound threads run ahead of the pool's workers
+  (`plat::aheadOfWorkers`). A blast's jobs filled every core, and the sound thread then slept for over 2 ms.
+- **Off the tick's frame** (`carve::tickFrame`): the grass's bend map and the rain map's traces wait one frame when this one
+  has a tick and those round it have none.
+
+**Measured** on an i9-13900K and an RTX 4090: ThinLTO build, flat screen, `host_maxfps 360`, no vsync, `-vknocheck`, alone on the PC. Five
+rockets 2.8 s apart, each at another wall; the 250 frames after each, 1,250 in all. "Before" is `eb6b837dc3`. It has no
+`vr_profile_thread`, so its times are by the clock and include what other programs took; "after" is the main thread's own
+time, with the clock's in brackets. One run each: two runs of one build differ by about 20 frames over in the start map.
+
+| 960x540, main thread | Frames over 2.78 ms | 99th percentile | Longest |
+| --- | ---: | ---: | ---: |
+| E1M1, before | 5 | 2.42 | 4.19 |
+| E1M1, after | 0 (4) | 2.22 (2.53) | 2.60 (5.34) |
+| Start map, before | 315 | 4.59 | 6.50 |
+| Start map, after | 190 (240) | 3.50 (3.78) | 5.28 (10.28) |
+| Start map without its fire, before | 202 | 4.32 | 8.05 |
+| Start map without its fire, after | 82 (202) | 3.12 (3.60) | 4.59 (6.30) |
+
+- A shambler's wall (`foe_breach`, `foe_breach_e1m3`; 4,200 frames each): 1 frame over in each, the longest 3.18 and 2.88 ms.
+- **24 rockets in 3.6 seconds** do not hold 360: 875 of 2,900 frames over, the 95th percentile 4.1 ms, the longest 6.2.
+- **The start map** keeps going over for what a rocket leaves there, not for its hole. Blasts set the jetty's wood alight
+  (`vr_burn_blast`): up to 5,000 more fire particles, and every half second the burn that hurts you, its blood and marks. A
+  broken crate's pieces roll (Box3D's step, 0.2 ms a tick). Rain and grass are in every frame.
+- **At 3440x1441** the main thread's own time is about the same, but the graphics card sets the pace. With DLSS at full
+  resolution (DLAA) and Reflex on + Boost the start map takes 3.5 ms a frame with nothing breaking, E1M1 2.9. The driver counts 3.4 ms
+  of GPU work in the start map; the game's own GPU times leave out DLSS. The mean frame is the same before and after
+  this work. In the start map: DLSS Quality 3.13 ms, no upscaling 2.94, DLAA with Reflex off 3.28 (99th percentile 3.8, not 5.2).
+
+`wait` in a script counts server ticks, not frames, once frames outnumber ticks: a log of so many frames may end before the
+script's later blasts.
 
 ## Path 3 stage D: the carved world in multiplayer
 

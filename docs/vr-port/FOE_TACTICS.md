@@ -298,7 +298,8 @@ that way is three times as long as the one through it (`_longer`) and 200 units 
 - **You reach each other first**: on its way, or while it roars, it lets go of the wall for its own attacks. A wall it has begun,
   it finishes, and it does not forget you meanwhile.
 - **It gives up** when no wall will do (again after 5 seconds, or when you are 96 units elsewhere), when it gets no nearer to
-  the wall for 0.4 seconds (that place is not tried again), or when the wall holds.
+  the wall for 0.4 seconds (that place is not tried again), or when the wall holds. Where a whole step has no room, such as at a
+  rock's corner, it takes shorter ones along what is in its way first (`Squeeze`).
 
 The map's compiler fills hull 2 wherever no big monster could come from, such as a closed room. A shambler that wants in therefore
 moves by a hull of its size made of the map's brushes (`.vr_fb_hull`, `monsterWidth` in `vr_hull.cpp`; made on the pool, the
@@ -343,9 +344,10 @@ The dearest is the search for cover; the longest single call took 0.18 ms of its
 with `vr_foeai_show 1`) add 0.01 ms to a frame's CPU time, nothing to the GPU's. Whole frames of a fight can't be compared with the tactics on
 and off: the fight goes another way.
 
-**A shambler's wall** is the one costly moment (`vr_bench_begin` over the 10 seconds of `foe_breach` and `foe_breach_e1m3`, two and four runs): a
-frame is 0.2 to 0.4 ms longer on average, and each run's longest frame, a blow's, 6 to 9 ms (two e1m3 runs had one of 14 and 18 ms; with
-the move off that level has one of 15 too). Not measured: the Quest.
+**A shambler's wall** was the one costly moment: each run's longest frame, a blow's, took 6 to 9 ms. Since 2027-01-02 a blow's work is spread
+over the frames after it, and its search for a wall stops for the tick after so many traces (`kWork`). The numbers are in DEFORMATION.md,
+"A hole without a long frame at 360 a second". What is left is the first strike at you: about 1 ms, once for each of its attacks'
+animations, to read the blow's line. Not measured: the Quest.
 
 ## Looking at it
 

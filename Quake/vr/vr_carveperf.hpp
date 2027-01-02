@@ -116,6 +116,10 @@ struct BetweenTicks
 [[nodiscard]] bool betweenTicks();
 void               leaveToTick(); // a step that can't be made there
 [[nodiscard]] bool tickIsDue();   // whether one was left to this tick (told once)
+
+// Work that can wait a frame, off the frames a server tick makes the longest: at 360 a second four in five have none.
+void               noteSpareFrame(); // this frame has no tick (VR_BetweenTicks)
+[[nodiscard]] bool tickFrame();      // this one has, and those round it have not (false where every frame has one)
 } // namespace qvr::carve
 
 #define QVR_CARVE_PERF(step)                                                  \

@@ -1296,7 +1296,7 @@ void frame()
     const double t1 = Sys_DoubleTime();
     watchBrushes(false);
     const double t2 = Sys_DoubleTime();
-    if (!state.waiting.empty())
+    if (!state.waiting.empty() && !carve::tickFrame())
     {
         retrace(carve::smallShare(static_cast<double>(za::clamp(vr_rain_budget.value, 0.02f, 10.f))) * 0.001);
     }

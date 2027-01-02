@@ -13,6 +13,7 @@
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_carveperf.hpp"
+#include "host.h"
 
 #include "vr_process.hpp"
 #include "Zancle/Base/Exchange.hpp"
@@ -41,6 +42,7 @@ struct State
     int   depth{0};       // scopes open
     bool  between{false}; // the carve runs in a frame between two server ticks now (carve::BetweenTicks)
     bool  due{false};     // ... a step of it has to wait for the tick
+    int   spare{-1000};   // the last frame without a server tick (host_framecount)
 };
 mem::Process<State> state;
 
@@ -413,6 +415,17 @@ void leaveToTick()
 bool tickIsDue()
 {
     return za::exchange(carveperf::state.due, false);
+}
+
+void noteSpareFrame()
+{
+    carveperf::state.spare = host_framecount;
+}
+
+bool tickFrame()
+{
+    const int since = host_framecount - carveperf::state.spare;
+    return since > 0 && since <= 2;
 }
 
 } // namespace qvr::carve

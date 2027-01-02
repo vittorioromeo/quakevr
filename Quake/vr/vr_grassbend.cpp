@@ -5,6 +5,7 @@
 #include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -24,6 +25,7 @@
 #include "console.h"
 #include "sys.h"
 #include "vr_jobs.hpp"
+#include "vr_carveperf.hpp"
 
 namespace qvr::grass::bendmap
 {
@@ -169,7 +171,9 @@ struct MapState
     za::Array<za::U8, TILES * TILES> verifyDirty{};
     // the frame's shapes (resolve; kept: no allocation a frame) and the cells the splatted ones cover
     za::Vector<Shape>                shapes;
-    za::Vector<Shape>                lastShapes; // the last whole frame's (printShapesOver)
+    za::Vector<Shape>                lastShapes;        // the last whole frame's (printShapesOver)
+    bool                             left      = false; // the last frame's shapes are still to be drawn in (frameEnd)
+    float                            leftSince = 0.f;   // ... the time of the frame before it
     za::Array<za::U8, CELLS * CELLS> cells{};
     bool                             inFrame{false}; // between frameBegin and frameEnd (else a shape splats at once)
 };
@@ -516,13 +520,18 @@ void frameBegin(const glm::vec3& view, const float now, const float spring)
     {
         forget(map, band);
     }
-    map.shapes.clear();
+    const bool left = za::exchange(map.left, false);
+    if (!left)
+    {
+        map.shapes.clear();
+    }
     map.inFrame = true;
     map.spring  = spring;
     map.stats   = Stats{};
     ensureTexture();
-    const float dt      = za::clamp(now - map.now, 0.f, 0.1f);
-    map.frozen          = map.centred && now == map.now;
+    const float dt      = za::clamp(now - (left ? map.leftSince : map.now), 0.f, 0.1f);
+    map.leftSince       = left ? map.leftSince : map.now;
+    map.frozen          = map.centred && now == map.now && !left;
     map.contactResponse = dt / (0.030f + dt);
     map.now             = now;
     map.nowBits         = floatBits(za::max(now, 1e-4f));
@@ -1029,6 +1038,18 @@ void splatRing(const glm::vec3& centre,
     }
 }
 
+[[nodiscard]] static bool anyDirty(const MapState& map)
+{
+    for (const za::U8 d : map.dirty)
+    {
+        if (d != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void frameEnd()
 {
     MapState& map = window();
@@ -1036,6 +1057,14 @@ void frameEnd()
     {
         map.inFrame = false;
         map.shapes.clear();
+        return;
+    }
+    // What moved did so with the server's tick, in this frame: drawn in with the next one's shapes (the same again), a
+    // frame that has no tick. (Not when the window itself moved: its new edge is sent now.)
+    if (carve::tickFrame() && !anyDirty(map))
+    {
+        map.left    = true;
+        map.inFrame = false;
         return;
     }
     resolve();
