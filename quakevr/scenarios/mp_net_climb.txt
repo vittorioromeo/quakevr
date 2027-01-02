@@ -7,4 +7,4 @@ god
 notarget
 spawn "Large Crate" 30 -80
 cvar vr_scenario_hint_time 30
-hint Host a game first (Multiplayer > New Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: type setpos -230 -100 24 0 90 0 in the console, then climb the big crate and the slow lift ahead: the host sees both your feet find each of them.
+hint Host a game first (Multiplayer > Host A Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: type setpos -230 -100 24 0 90 0 in the console, then climb the big crate and the slow lift ahead: the host sees both your feet find each of them.

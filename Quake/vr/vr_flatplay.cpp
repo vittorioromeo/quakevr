@@ -244,7 +244,8 @@ struct FlatState
     // The guard's bash (vr_flat_bash_*: the fire button in the parry's guard, startBash) runs on the shove's clock: the shove
     // running is that bash, its hand fs().shoveHand, and it is told to the game as QC VR_FlatBash (impulse 58 / 59).
     bool shoveBash{false};
-    int  bashes{0}; // bashes started this session (vr_flatplay_status)
+    bool bashTrigger[2]{}; // a chainsaw or drill press spent on the guard's bash, until released
+    int  bashes{0};        // bashes started this session (vr_flatplay_status)
 
     // The game's pose (poseHands): each hand's place off its shoulder in the view's own frame (forward, right, up), eased
     // from one pose to the next (a weapon taken, a punch). In the view's frame, so the hands stay locked to the view.
@@ -3492,21 +3493,30 @@ void pollKeys()
     }
     for (int h = 0; h < HAND_COUNT; h++)
     {
+        // The chainsaw and drill share a trigger. Spend the whole press on a guard bash, even during
+        // cooldown or if the player lowers the guard before releasing the button.
+        if (!fire[h])
+        {
+            fs().bashTrigger[h] = false;
+            continue;
+        }
         if (jabs && h == HAND_MAIN)
         {
             continue; // (the left button's: pollJab; the right button still the left hand's with vr_flat_fist_guard 0)
         }
-        // The fire button punches only with a weapon a swing strikes with; a gun's trigger fires the gun as it does now.
         // (Not a hand busy with the quick grenade: its fire button arms and throws it, vr_flatgrenade.cpp.)
         // (In the parry's guard, a melee weapon's fire button bashes from it: startBash, vr_flat_bash.)
-        if (fire[h] && !fs().keyFire[h] && punchesWith(h) && !flatgrenade::busy(h))
+        if (!fs().keyFire[h] && !flatgrenade::busy(h))
         {
-            const char* from = h == HAND_MAIN ? "the main hand's fire button" : "the off hand's fire button";
-            if (bashAsked(h))
+            const char* from    = h == HAND_MAIN ? "the main hand's fire button" : "the off hand's fire button";
+            const bool  powered = heldWid(h) == WID_CHAINSAW;
+            const bool  swing   = punchesWith(h);
+            if ((powered && parryAsked(h)) || (swing && bashAsked(h)))
             {
+                fs().bashTrigger[h] = powered;
                 startBash(h, from);
             }
-            else
+            else if (swing)
             {
                 startPunch(h, from);
             }
@@ -4353,6 +4363,11 @@ int jumpBit(int state)
 bool daggerIn(int h)
 {
     return isDagger(h);
+}
+
+bool moveFire(int h, bool lmb, bool rmb)
+{
+    return !fs().bashTrigger[h] && routeFire(lmb, rmb).fire[h];
 }
 
 FireRoute routeFire(bool lmb, bool rmb)

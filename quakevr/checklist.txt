@@ -41,6 +41,7 @@ VR: With leg trackers aligned, touch the low wall button slowly with your left b
 VR: Kick the low wall button, with a tracked leg or the kick key: the kick presses it once. {tags:vr,body} {test:leg_button}
 VR: Tread on the raised floor button with your right boot: it goes down under the boot. {tags:vr,body} {test:leg_button}
 VR: Bend an arm in front of you, then bend it far and turn the hand both ways: it bends at the elbow, with a full point outside and a fold inside, instead of a soft, thin curve. {tags:vr,body} {test:body_elbow}
+VR: Check your chest holsters in the mirror with your arms at your sides. The straps should stay clear of both arms and lie flat when you draw the weapon. {tags:vr,weapons} {test:holster_straps}
 
 ## Rocks, crates and gear
 
@@ -210,7 +211,7 @@ Flat-screen: Join with Start on a second pad. With DLSS on, watch the box explod
 ## Hosting and joining
 
 Flat-screen or VR: As a guest in the hub, look at the Next Run panel while the host changes it: its dimmed rows follow the host's, and it says the host chooses. Walk into the portal: you both start that run. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_nextrun}
-Flat-screen or VR: Host a game and open Multiplayer > New Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
+Flat-screen or VR: Host a game and open Multiplayer > Host A Game: under Room Codes, a line says whether port 26000 is reachable from the internet, as your router is set. {tags:flatscreen,vr,multiplayer,menus} {test:mp_net_port}
 Flat-screen or VR: Join a friend who plays a campaign you don't have: a message in the middle of the screen names it, long enough to read. {tags:flatscreen,vr,multiplayer,mods} {test:mp_net_campaign}
 
 ## Co-op rescue
