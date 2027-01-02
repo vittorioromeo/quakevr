@@ -89,6 +89,26 @@ public:
         popFront();
     }
 
+    // Removes every element whose place gone(i) is true for, in one pass: the later ones move up.
+    template <typename F>
+    void eraseIf(F&& gone)
+    {
+        za::SizeT kept = 0;
+        for (za::SizeT i = 0; i < count; i++)
+        {
+            if (gone(i))
+            {
+                continue;
+            }
+            if (kept != i)
+            {
+                za::genericSwap((*this)[kept], (*this)[i]);
+            }
+            kept++;
+        }
+        count = kept;
+    }
+
     // Every slot, in use or not (their contents' room made ahead: decals::prepare).
     template <typename F>
     void forEachSlot(F&& f)

@@ -306,6 +306,30 @@ blocks are written unless growth, another view reading the old version, or fragm
 write. The verifier checks decoded winners against a fresh bake and reads back the GPU data reachable
 from the grid. It forces a GPU synchronization, so leave it off during profiling.
 
+### What a hole's rim costs (2027-01-02)
+
+- **Outlines wait in a queue** (`rimFrame`), oldest first, with a fixed share a frame (`rimWork`, `rimStrips`): counted, not timed, so the
+  same on every machine. A common hole's outline is laid in the frame it opens. A large one's, or a burst's, goes on in the next frames, and
+  the strips that were there stay until the new ones come.
+- **Less work**: edges are compared with those facing them only (`RimWays`), strips whose edge did not change are kept, solid tests read a
+  small copy of the map's BSP (`SolidNear`), and most parts are rejected before their trace.
+- **The bake** skips whole tiles and rows out of a strip's reach, and does four texels at once.
+- **The reach**: a new vertex buffer of the same map no longer makes every mark look for its faces again.
+
+Worst frame in ms, before and after: optimized build, `vr_profile`, one run each, other programs running on the machine.
+
+| Part | Shambler's hole, e1m3 | One rocket, vrstart | 24 rockets, vrstart |
+|---|---|---|---|
+| `breach rim outline` | 1.52, 0.21 | 0.33, 0.19 | 1.36, 0.51 |
+| `breach rim bake` | 0.45, 0.18 | 0.10, 0.04 | 0.93, 0.43 |
+| `decal reach faces` | 0.04, 0.02 | 0.19, under 0.02 | 3.04, 0.09 |
+| `decal reach` | - | - | 0.80, 0.08 |
+
+The shambler's hole is not the same one in every run, so its column is a rough guide.
+
+`permanent decals bake` (0.4 to 0.7 ms) is mostly the Vulkan developer checker (`vk_check.c`), which release builds leave out. With
+`-vknocheck` it is 0.04 to 0.08 ms: pass that in timed runs.
+
 ### Destruction benchmarks
 
 Windows x64 development release without LTO, fixed frames, 960×540 flatscreen. The baseline already

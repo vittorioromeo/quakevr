@@ -63,8 +63,11 @@
 #include "vr_protocol.hpp"
 #include "vr_retro.hpp"
 #include "vr_ring.hpp"
+#include "vr_simd.hpp"
 #include "vr_trace_client.hpp"
 
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -170,11 +173,79 @@ struct Corner
     glm::vec2 uv;
 };
 
+// A plane of the part of the map's BSP that SolidNear copied, and what is on its two sides.
+struct SolidNode
+{
+    glm::vec3 normal;
+    float     dist;
+    za::I32   child[2]; // another of them, or SolidNear::open or full
+};
+
+// An edge of a wall's face near a hole, and the way to the face from it (rimOutline).
+struct RimEdge
+{
+    glm::vec3 a, b, side;
+};
+// The edges on one plane, whatever brush or texture their faces are of.
+struct RimPlane
+{
+    glm::vec3                    normal;
+    float                        dist;
+    za::SmallVector<RimEdge, 16> edges;
+};
+// A part of an edge where the wall ends: no other face of its plane goes on there.
+struct RimRun
+{
+    glm::vec3 centre, u, side;
+    float     half;
+    za::U32   plane;
+    bool      laid = false; // by a strip of before
+    bool      soon = false; // in a strip's place that is taken out: laid with the first
+    enum class Is : za::U8
+    {
+        Unknown,
+        Edge,
+        None
+    } is = Is::Unknown; // whether the wall is open beside it (rimTry)
+};
+// A hole's outline being made: found, tried and laid in turn, a frame's share at a time (rimWork).
+struct RimJob
+{
+    glm::vec3            at;
+    float                radius;
+    qmodel_s*            world;
+    double               now;
+    za::Vector<RimPlane> planes;
+    za::Vector<RimRun>   runs;
+    za::SizeT            tried = 0, laid = 0; // the runs done so far
+    enum class Step : za::U8
+    {
+        Find,
+        Pair,
+        Try,
+        Lay,
+        LayRest
+    } step = Step::Find;
+
+    [[nodiscard]] float reach() const
+    {
+        return radius * 1.85f + 3.f;
+    }
+    [[nodiscard]] float width() const
+    {
+        return za::clamp(radius * 0.44f, 4.f, 16.f);
+    }
+};
+
 // A mark's buffers, laid on the world (the main thread's; the atlas's worker has its own).
 struct DecalScratch
 {
-    za::Vector<glm::vec3> poly, clipped; // a face's polygon cut to the mark (clipToWorld)
-    za::Vector<Corner>    tris;          // brush entity triangles (addOnEntity)
+    za::Vector<glm::vec3> poly, clipped;      // a face's polygon cut to the mark (clipToWorld)
+    za::Vector<Corner>    tris;               // brush entity triangles (addOnEntity)
+    za::Vector<SolidNode> solidNodes;         // (SolidNear's)
+    za::Vector<RimJob>    rims;               // the outlines being made, the oldest first (rimOutline)
+    za::Vector<za::U32>   edgeWay, edgeOrder; // each edge's way, the edges by it (RimWays)
+    za::Vector<za::U8>    gone;               // the marks an outline takes out of the ring
 };
 mem::Scratch<DecalScratch> decalsScratch{"decals"};
 
@@ -2088,34 +2159,177 @@ bool drillPitNow(const int key, float& radius, float& depth, float& spin)
     return true;
 }
 
-// A short gouge straddles the cut. Only the surviving face shades its outer half.
-// The front polygons of a cut can meet at T junctions. Subtract the overlapping
-// parts of opposing edges before laying strips, so no internal seam becomes a crack.
-void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
+// Where the original map is solid in a box: the part of its BSP that crosses the box, copied together without the splits
+// that don't matter there. An outline asks thousands of times; from the map's root each is twenty nodes all over memory.
+class SolidNear
 {
-    QVR_PROFILE("breach rim outline");
-    const int limit = static_cast<int>(vr_decal_max.value);
-    if (limit <= 0 || !world)
-        return;
-    struct Edge
+public:
+    static constexpr za::I32 open = -1, full = -2;
+
+    SolidNear(qmodel_s* map, const glm::vec3& from, const glm::vec3& to) : world{map}, lo{from}, hi{to}
     {
-        glm::vec3 a, b, side;
-    };
-    struct Plane
+        decalsScratch.solidNodes.clear();
+        for (int a = 0; a < 3; ++a)
+        {
+            boxLo[a] = lo[a] - 1.f;
+            boxHi[a] = hi[a] + 1.f;
+        }
+        root = take(map->nodes);
+    }
+
+    [[nodiscard]] bool operator()(glm::vec3 p) const
     {
-        glm::vec3                 normal;
-        float                     dist;
-        za::SmallVector<Edge, 16> edges;
-    };
-    za::SmallVector<Plane, 8> planes;
-    const auto  solid  = [&](glm::vec3 p) { return Mod_PointInLeaf(&p.x, world)->contents == CONTENTS_SOLID; };
-    const float reach  = radius * 1.85f + 3.f;
-    const float width  = za::clamp(radius * 0.44f, 4.f, 16.f);
-    const auto  extent = glm::vec3{reach};
+        if (glm::any(glm::lessThan(p, lo)) || glm::any(glm::greaterThan(p, hi)))
+            return Mod_PointInLeaf(&p.x, world)->contents == CONTENTS_SOLID;
+        za::I32 at = root;
+        while (at >= 0)
+        {
+            const SolidNode& n = decalsScratch.solidNodes[static_cast<za::SizeT>(at)];
+            at                 = n.child[p.x * n.normal.x + p.y * n.normal.y + p.z * n.normal.z - n.dist > 0.f ? 0 : 1];
+        }
+        return at == full;
+    }
+
+private:
+    qmodel_s* world;
+    glm::vec3 lo, hi;
+    float     boxLo[3], boxHi[3];
+    za::I32   root;
+
+    za::I32 take(mnode_t* node)
+    {
+        while (node->contents >= 0)
+        {
+            const int side = BoxOnPlaneSide(boxLo, boxHi, node->plane);
+            if (side == 3)
+                break;
+            node = node->children[side == 1 ? 0 : 1];
+        }
+        if (node->contents < 0)
+            return node->contents == CONTENTS_SOLID ? full : open;
+        auto&           nodes = decalsScratch.solidNodes;
+        const za::SizeT at    = nodes.size();
+        const mplane_t& plane = *node->plane;
+        nodes.pushBack({{plane.normal[0], plane.normal[1], plane.normal[2]}, plane.dist, {open, open}});
+        const za::I32 front = take(node->children[0]), back = take(node->children[1]);
+        if (front == back && front < 0) // (the same on both sides: no split; what was copied below it is gone too)
+        {
+            nodes.popBack();
+            return front;
+        }
+        nodes[at].child[0] = front;
+        nodes[at].child[1] = back;
+        return static_cast<za::I32>(at);
+    }
+};
+
+// A plane's edges sorted by the way they face: an edge has those that face it among few, not among all of them.
+struct RimWays
+{
+    static constexpr int ways = 64; // 3.6 degrees each at least (two edges face each other within 2.6)
+    const RimPlane&      plane;
+    za::U32              first[ways + 1]{};
+
+    explicit RimWays(const RimPlane& p) : plane{p}
+    {
+        auto& way   = decalsScratch.edgeWay;
+        auto& order = decalsScratch.edgeOrder;
+        way.resize(p.edges.size());
+        order.resize(p.edges.size());
+        const glm::vec3 x = p.edges[0].side, y = glm::cross(p.normal, x);
+        for (za::SizeT i = 0; i < p.edges.size(); ++i)
+        {
+            // (round a square, not a circle: 0 to 4)
+            const float s = glm::dot(p.edges[i].side, y), c = glm::dot(p.edges[i].side, x);
+            const float part = s / (za::fabs(s) + za::fabs(c)),
+                        turn = c < 0.f   ? 2.f - part
+                               : s < 0.f ? 4.f + part
+                                         : part;
+            way[i]           = static_cast<za::U32>(turn * (ways / 4.f)) % ways;
+            ++first[way[i] + 1];
+        }
+        for (int k = 0; k < ways; ++k)
+            first[k + 1] += first[k];
+        za::U32 next[ways];
+        for (int k = 0; k < ways; ++k)
+            next[k] = first[k];
+        for (za::SizeT i = 0; i < p.edges.size(); ++i)
+            order[next[way[i]]++] = static_cast<za::U32>(i);
+    }
+
+    // The edges on edge i's line that face it, in the order the faces came.
+    void facing(za::SizeT i, za::SmallVector<za::U32, 16>& out) const
+    {
+        out.clear();
+        const RimEdge& e    = plane.edges[i];
+        const int      back = static_cast<int>(decalsScratch.edgeWay[i]) + ways / 2;
+        for (int k = back - 1; k <= back + 1; ++k)
+            for (za::U32 j = first[k % ways]; j < first[k % ways + 1]; ++j)
+            {
+                const za::U32  at = decalsScratch.edgeOrder[j];
+                const RimEdge& o  = plane.edges[at];
+                if (glm::abs(glm::dot(o.a - e.a, e.side)) <= 0.08f && glm::dot(e.side, o.side) <= -0.999f &&
+                    glm::abs(glm::dot(o.a - e.a, plane.normal)) <= 0.08f)
+                    out.pushBack(at);
+            }
+        za::insertionSort(out.begin(), out.end());
+    }
+};
+
+// Whether old strip `d` still says what the runs found now say of its part from lo to hi (along its length, from its
+// middle): that part is an edge as before, no more and no less. Those runs are then marked as laid.
+[[nodiscard]] bool rimStillThere(za::Vector<RimRun>& runs, const Decal& d, const glm::vec3& u, float lo, float hi, float width)
+{
+    constexpr float same = 0.02f;
+    if (hi - lo <= 0.1f) // (too short for an edge of its own)
+        return true;
+    if (glm::abs(d.carve.y - width) > 1e-3f)
+        return false;
+    const glm::vec3 side = d.v / d.carve.y;
+    float           held = 0.f;
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        for (RimRun& r : runs)
+        {
+            const glm::vec3 to = r.centre - d.centre;
+            if (r.laid || glm::abs(glm::dot(to, side)) > same || glm::abs(glm::dot(to, d.normal)) > same ||
+                glm::dot(r.side, side) < 0.9999f || glm::dot(r.u, u) < 0.9999f)
+                continue;
+            const float middle = glm::dot(to, u);
+            if (middle + r.half <= lo + same || middle - r.half >= hi - same)
+                continue;
+            if (middle - r.half < lo - same || middle + r.half > hi + same)
+                return false; // (longer than it was)
+            if (pass == 1)
+                r.laid = true;
+            else
+                held += 2.f * r.half;
+        }
+        if (held < hi - lo - 2.f * same)
+            return false;
+    }
+    return true;
+}
+
+// An outline's work is counted in units of about a third of a microsecond, not timed: the same on every machine.
+constexpr int rimWork   = 480; // a frame's share (a common hole's outline is done in its first frame)
+constexpr int rimStrips = 32;  // and the strips laid in a frame (each is baked in it too)
+
+// A hole's faces and their edges in reach, by plane. Returns the work done.
+int rimFind(RimJob& job)
+{
+    const auto&                  at     = job.at;
+    auto&                        planes = job.planes;
+    const float                  reach  = job.reach();
+    const auto                   extent = glm::vec3{reach};
+    const SolidNear              solid{job.world, at - extent, at + extent};
+    int                          seen = 0;
+    za::SmallVector<RimEdge, 16> near;
     brushes::facesIn(at - extent,
                      at + extent,
                      [&](za::Span<const glm::vec3> face, const glm::vec3& n, int)
     {
+        ++seen;
         if (face.size() < 3 || glm::abs(glm::dot(face[0] - at, n)) > reach)
             return;
         glm::vec3 centre{};
@@ -2123,45 +2337,144 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
             centre += p;
         centre /= static_cast<float>(face.size());
         // A cut face lies inside the original BSP. Only its exposed neighbour
-        // carries a rim. Group coplanar faces regardless of material or brush.
+        // carries a rim. Most faces here are cut ones.
         if (solid(centre + n * 0.06f) || !solid(centre - n * 0.06f))
             return;
-        const float dist  = glm::dot(face[0], n);
-        za::SizeT   index = 0;
-        while (index < planes.size() && (glm::dot(planes[index].normal, n) < 0.99999f ||
-                                         glm::abs(glm::dot(face[0], planes[index].normal) - planes[index].dist) > 0.06f))
-            ++index;
-        if (index == planes.size())
-            planes.pushBack(Plane{n, dist, {}});
-        auto& edges = planes[index].edges;
-        auto  a     = face[face.size() - 1];
+        near.clear();
+        auto a = face[face.size() - 1];
         for (const auto& b : face)
         {
             const float length = glm::length(b - a);
             if (length > 0.1f)
             {
-                const auto u    = (b - a) / length;
-                auto       side = glm::cross(n, u);
-                if (glm::dot(centre - a, side) < 0.f)
-                    side = -side;
+                const auto  u     = (b - a) / length;
                 const float along = glm::dot(at - a, u);
-                const auto  near  = a + along * u - at;
-                const float rr    = reach * reach - glm::dot(near, near);
+                const auto  off   = a + along * u - at;
+                const float rr    = reach * reach - glm::dot(off, off);
                 if (rr > 0.f)
                 {
                     const float half = glm::sqrt(rr);
                     const float lo = za::max(0.f, along - half), hi = za::min(length, along + half);
                     if (hi - lo > 0.1f)
-                        edges.pushBack({a + u * lo, a + u * hi, side});
+                    {
+                        auto side = glm::cross(n, u);
+                        if (glm::dot(centre - a, side) < 0.f)
+                            side = -side;
+                        near.pushBack({a + u * lo, a + u * hi, side});
+                    }
                 }
             }
             a = b;
         }
+        // Group coplanar faces regardless of material or brush.
+        if (near.empty())
+            return;
+        za::SizeT index = 0;
+        while (index < planes.size() && (glm::dot(planes[index].normal, n) < 0.99999f ||
+                                         glm::abs(glm::dot(face[0], planes[index].normal) - planes[index].dist) > 0.06f))
+            ++index;
+        if (index == planes.size())
+            planes.pushBack(RimPlane{n, glm::dot(face[0], n), {}});
+        for (const auto& edge : near)
+            planes[index].edges.pushBack(edge);
     });
+    return seen / 4;
+}
 
-    // Split a long old strip at the boundary of the area being rebuilt. A
-    // second shot beside the first may clip just one end of the first edge.
+// The parts of the edges where the wall ends. The front polygons of a cut can meet at T junctions. Subtract the
+// overlapping parts of opposing edges before laying strips, so no internal seam becomes a crack.
+int rimPair(RimJob& job)
+{
+    auto&           planes = job.planes;
+    auto&           runs   = job.runs;
+    const auto      extent = glm::vec3{job.reach()};
+    const SolidNear solid{job.world, job.at - extent, job.at + extent};
+    za::SizeT       count = 0;
+    for (za::SizeT k = 0; k < planes.size(); ++k)
+    {
+        const auto&                   edges = planes[k].edges;
+        const RimWays                 ways{planes[k]};
+        za::SmallVector<glm::vec2, 8> parts;
+        za::SmallVector<za::U32, 16>  facing;
+        for (za::SizeT i = 0; i < edges.size(); ++i)
+        {
+            const auto& edge = edges[i];
+            const auto  u    = glm::normalize(edge.b - edge.a);
+            parts.clear();
+            parts.pushBack({0.f, glm::length(edge.b - edge.a)});
+            ways.facing(i, facing);
+            for (const za::U32 other : facing)
+            {
+                const float a = glm::dot(edges[other].a - edge.a, u), b = glm::dot(edges[other].b - edge.a, u);
+                const float lo = za::min(a, b), hi = za::max(a, b);
+                for (za::SizeT j = parts.size(); j-- > 0;)
+                {
+                    const auto r = parts[j];
+                    if (lo >= r.y || hi <= r.x)
+                        continue;
+                    if (lo > r.x)
+                    {
+                        parts[j].y = lo;
+                        if (hi < r.y)
+                            parts.pushBack({hi, r.y});
+                    }
+                    else if (hi < r.y)
+                    {
+                        parts[j].x = hi;
+                    }
+                    else
+                    {
+                        parts[j] = parts.back();
+                        parts.popBack();
+                    }
+                }
+            }
+            for (const auto& r : parts)
+                runs.pushBack(
+                    {edge.a + u * ((r.x + r.y) * 0.5f), u, edge.side, (r.y - r.x) * 0.5f, static_cast<za::U32>(k)});
+        }
+    }
+    for (const auto& plane : planes)
+        count += plane.edges.size();
+    // Reject the original outside of the wall.
+    for (auto& r : runs)
+        if (r.half < 0.11f || !solid(r.centre - r.side * 0.65f - planes[r.plane].normal * 0.04f))
+            r.is = RimRun::Is::None;
+    return static_cast<int>(count) / 3;
+}
+
+// Whether the wall is open beside a run: not at a seam against unpromoted world. Probe just beneath the skin. A deeper
+// trace runs into the sloping floor of the very first pellet chip and rejects its rim.
+int rimTry(RimRun& r, const glm::vec3& normal)
+{
+    if (r.is != RimRun::Is::Unknown)
+        return 0;
+    r.is              = RimRun::Is::None;
+    const auto open   = r.centre - r.side * 0.65f;
+    const auto inside = open - normal * 0.04f;
+    // (A point still in the wall or in a piece of it ends the trace: most runs here, for a fraction of its cost.)
+    if (worldtrace::clientContents(inside) == CONTENTS_SOLID)
+        return 1;
+    const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
+    if (tr && !tr->startsolid && tr->fraction >= 1.f)
+        r.is = RimRun::Is::Edge;
+    return 6;
+}
+
+// The strips of before in the area looked at anew. One whose edge is as it was stays: nothing of it is laid,
+// found or baked again. Of any other, the ends outside the area: a second shot beside the first may clip just one
+// end of the first's edge. `look`: only the runs marked that are laid already.
+void rimReplace(RimJob& job, bool look)
+{
+    const auto&               at    = job.at;
+    auto&                     runs  = job.runs;
+    const float               reach = job.reach(), width = job.width();
     za::SmallVector<Decal, 8> tails;
+    auto&                     gone = decalsScratch.gone;
+    gone.assign(decals.size(), za::U8{0});
+    for (auto& r : runs)
+        r.laid = false;
+    bool any = false;
     for (za::SizeT i = decals.size(); i-- > 0;)
     {
         const auto& d = decals[i];
@@ -2174,14 +2487,15 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
         if (rr <= 0.f)
             continue;
         const float cut = glm::sqrt(rr);
-        if (along - cut >= half || along + cut <= -half)
+        if (along - cut >= half || along + cut <= -half ||
+            rimStillThere(runs, d, u, za::max(-half, along - cut), za::min(half, along + cut), width) || look)
             continue;
         const auto keep = [&](float lo, float hi)
         {
             const float length = (hi - lo) * 0.5f;
             if (length < 0.11f)
                 return;
-            Decal tail{d.centre + u * ((lo + hi) * 0.5f), u * (length + d.carve.y), d.v, d.cell, now};
+            Decal tail{d.centre + u * ((lo + hi) * 0.5f), u * (length + d.carve.y), d.v, d.cell, job.now};
             tail.normal    = d.normal;
             tail.depth     = d.depth;
             tail.carve     = d.carve;
@@ -2191,88 +2505,133 @@ void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
         };
         keep(-half, along - cut);
         keep(along + cut, half);
-        decals.eraseAt(i);
+        for (auto& r : runs)
+            r.soon = r.soon || (glm::dot(job.planes[r.plane].normal, d.normal) > 0.999f &&
+                                glm::distance(r.centre, d.centre) < r.half + half + width);
+        gone[i] = 1;
+        any     = true;
+    }
+    if (any)
+    {
+        decals.eraseIf([&](za::SizeT i) { return gone[i] != 0; });
         worldDirty = true;
     }
     for (auto& tail : tails)
-        pushDecal(ZA_MOVE(tail), limit);
+        pushDecal(ZA_MOVE(tail), static_cast<int>(vr_decal_max.value));
+}
 
-    for (const auto& plane : planes)
+void rimLay(const RimJob& job, const RimRun& r)
+{
+    const float width = job.width();
+    Decal       d{r.centre, r.u * (r.half + width), r.side * width, firstCell[Scuff], job.now};
+    d.normal    = job.planes[r.plane].normal;
+    d.depth     = 0.45f;
+    d.carve     = {width * 0.98f, width, r.half, rimShape};
+    d.permTried = true; // The flat atlas has no representation for the relief.
+    pushDecal(ZA_MOVE(d), static_cast<int>(vr_decal_max.value));
+}
+
+void rimReport(const RimJob& job)
+{
+    for (za::SizeT k = 0; k < job.planes.size(); ++k)
     {
-        const auto& normal = plane.normal;
-        const auto& edges  = plane.edges;
-        int         laid   = 0;
-        for (const auto& edge : edges)
-        {
-            const auto                    u = glm::normalize(edge.b - edge.a);
-            za::SmallVector<glm::vec2, 8> runs;
-            runs.pushBack({0.f, glm::length(edge.b - edge.a)});
-            for (const auto& other : edges)
-            {
-                if (glm::dot(edge.side, other.side) > -0.999f || glm::abs(glm::dot(other.a - edge.a, edge.side)) > 0.08f ||
-                    glm::abs(glm::dot(other.a - edge.a, normal)) > 0.08f)
-                    continue;
-                const float a = glm::dot(other.a - edge.a, u), b = glm::dot(other.b - edge.a, u);
-                const float lo = za::min(a, b), hi = za::max(a, b);
-                for (za::SizeT j = runs.size(); j-- > 0;)
-                {
-                    const auto r = runs[j];
-                    if (lo >= r.y || hi <= r.x)
-                        continue;
-                    if (lo > r.x)
-                    {
-                        runs[j].y = lo;
-                        if (hi < r.y)
-                            runs.pushBack({hi, r.y});
-                    }
-                    else if (hi < r.y)
-                    {
-                        runs[j].x = hi;
-                    }
-                    else
-                    {
-                        runs[j] = runs.back();
-                        runs.popBack();
-                    }
-                }
-            }
-            for (const auto& r : runs)
-            {
-                const float half = (r.y - r.x) * 0.5f;
-                if (half < 0.11f)
-                    continue;
-                const auto c = edge.a + u * ((r.x + r.y) * 0.5f);
-                // Reject the original outside of the wall and the seams against unpromoted world.
-                // Probe just beneath the skin. A deeper trace runs into the
-                // sloping floor of the very first pellet chip and rejects its rim.
-                const auto open   = c - edge.side * 0.65f;
-                const auto inside = open - normal * 0.04f;
-                if (!solid(inside))
-                    continue;
-                const auto tr = worldtrace::move(open + normal * 0.15f, {}, {}, inside, MOVE_NOMONSTERS);
-                if (!tr || tr->startsolid || tr->fraction < 1.f)
-                    continue;
-                Decal d{c, u * (half + width), edge.side * width, firstCell[Scuff], now};
-                d.normal    = normal;
-                d.depth     = 0.45f;
-                d.carve     = {width * 0.98f, width, half, rimShape};
-                d.permTried = true; // The flat atlas has no representation for the relief.
-                pushDecal(ZA_MOVE(d), limit);
-                ++laid;
-            }
-        }
+        int laid = 0;
+        for (const RimRun& r : job.runs)
+            laid += r.plane == k && r.is == RimRun::Is::Edge && !r.laid;
+        const auto& plane = job.planes[k];
         if (laid)
             Con_DPrintf("breach rim: %d strips from %d edges at %.1f %.1f %.1f radius %.1f plane %.2f %.2f %.2f\n",
                         laid,
-                        static_cast<int>(edges.size()),
-                        at.x,
-                        at.y,
-                        at.z,
-                        radius,
-                        normal.x,
-                        normal.y,
-                        normal.z);
+                        static_cast<int>(plane.edges.size()),
+                        job.at.x,
+                        job.at.y,
+                        job.at.z,
+                        job.radius,
+                        plane.normal.x,
+                        plane.normal.y,
+                        plane.normal.z);
     }
+}
+
+// One step of an outline. False: it is done.
+bool rimStep(RimJob& job, int& work, int& strips)
+{
+    using Step = RimJob::Step;
+    switch (job.step)
+    {
+        case Step::Find:
+            work -= rimFind(job);
+            job.step = Step::Pair;
+            return true;
+        case Step::Pair:
+            work -= rimPair(job);
+            rimReplace(job, true); // (what is there already needn't be tried)
+            job.step = Step::Try;
+            return true;
+        case Step::Try:
+            for (; job.tried < job.runs.size() && work > 0; ++job.tried)
+                if (RimRun& r = job.runs[job.tried]; !r.laid)
+                    work -= rimTry(r, job.planes[r.plane].normal);
+            if (job.tried == job.runs.size())
+                job.step = Step::Lay;
+            return true;
+        case Step::Lay: // the old strips go as the new ones come, those in their places first
+        {
+            rimReplace(job, false);
+            int count = 0;
+            for (RimRun& r : job.runs)
+            {
+                if (!r.laid) // (one whose strip went in the meantime)
+                    work -= rimTry(r, job.planes[r.plane].normal);
+                count += r.is == RimRun::Is::Edge && !r.laid;
+            }
+            rimReport(job);
+            if (count > strips)
+                for (RimRun& r : job.runs)
+                    if (r.soon && r.is == RimRun::Is::Edge && !r.laid)
+                    {
+                        rimLay(job, r);
+                        r.laid = true;
+                        --strips;
+                    }
+            job.step = Step::LayRest;
+            return true;
+        }
+        case Step::LayRest:
+            for (; job.laid < job.runs.size(); ++job.laid)
+            {
+                const RimRun& r = job.runs[job.laid];
+                if (r.is != RimRun::Is::Edge || r.laid)
+                    continue;
+                if (strips <= 0)
+                    return true;
+                rimLay(job, r);
+                --strips;
+            }
+            return false;
+    }
+    return false;
+}
+
+// A short gouge straddles the cut. Only the surviving face shades its outer half.
+void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
+{
+    if (vr_decal_max.value >= 1.f && world)
+        decalsScratch.rims.pushBack(RimJob{.at = at, .radius = radius, .world = world, .now = now});
+}
+
+// This frame's share of the outlines being made, the oldest first. A hole's strips come all at once or, for more than
+// rimStrips, in the frames after: until then what was there stays.
+void rimFrame()
+{
+    auto& rims = decalsScratch.rims;
+    if (rims.empty())
+        return;
+    QVR_PROFILE("breach rim outline");
+    int work = rimWork, strips = rimStrips;
+    while (!rims.empty() && work > 0 && strips > 0)
+        if (!rimStep(rims.front(), work, strips))
+            rims.erase(rims.begin());
 }
 
 bool fracture(const glm::vec3& at, const glm::vec3& normal, float radius, bool glass, bool blast, double born)
@@ -2746,18 +3105,34 @@ void worldBuckets(const WorldDecal& d, const glm::vec3& box, float cell, za::U32
     {
         for (int y = lo.y; y <= hi.y; y++)
         {
-            for (int x = lo.x; x <= hi.x; x++)
+            // The row's cells that reach it, at once: a blast's mark has thousands.
+            const glm::vec3 r    = glm::vec3{static_cast<float>(lo.x) + 0.5f,
+                                             static_cast<float>(y) + 0.5f,
+                                             static_cast<float>(z) + 0.5f} *
+                                       cell -
+                                   c;
+            float           from = 0.f, to = static_cast<float>(hi.x - lo.x);
+            const auto      keep = [&](const glm::vec3& axis, float reach)
             {
-                const glm::vec3 r = glm::vec3{static_cast<float>(x) + 0.5f,
-                                              static_cast<float>(y) + 0.5f,
-                                              static_cast<float>(z) + 0.5f} *
-                                        cell -
-                                    c;
-                if (za::fabs(glm::dot(r, u)) > reachU || za::fabs(glm::dot(r, v)) > reachV ||
-                    za::fabs(glm::dot(r, n)) > reachN)
+                const float at = glm::dot(r, axis), step = axis.x * cell;
+                if (za::fabs(step) < 1e-4f)
                 {
-                    continue;
+                    to = za::fabs(at) > reach ? -1.f : to;
+                    return;
                 }
+                const float a = (-reach - at) / step, b = (reach - at) / step;
+                from = za::max(from, za::min(a, b));
+                to   = za::min(to, za::max(a, b));
+            };
+            keep(u, reachU);
+            keep(v, reachV);
+            keep(n, reachN);
+            if (from > to)
+            {
+                continue;
+            }
+            for (int x = lo.x + static_cast<int>(glm::ceil(from)), end = lo.x + static_cast<int>(to); x <= end; x++)
+            {
                 const za::U32 b = worldCellHash(x, y, z) & mask;
                 if (worldBucketStamp[b] != worldStamp)
                 {
@@ -2786,27 +3161,32 @@ void worldBuckets(const WorldDecal& d, const glm::vec3& box, float cell, za::U32
 void worldReachMakeBase()
 {
     const qmodel_t* m = cl.worldmodel;
-    worldReachModel   = m;
-    worldReachVerts   = worldReachVertexCount();
+    // The marks' faces are the map's: a buffer made again (a cut's new pieces) leaves them as they were found.
+    if (worldReachModel != m || !m || worldReachStamp.size() != static_cast<za::SizeT>(m->numsurfaces))
+        worldReachBaseGen = worldReachBaseGen + 1 == 0 ? 1 : worldReachBaseGen + 1;
+    worldReachModel = m;
+    worldReachVerts = worldReachVertexCount();
     worldReachBase.assign(za::max(za::SizeT{1}, (worldReachVerts + 31) / 32), ~0u);
     worldReachStamp.assign(m ? static_cast<za::SizeT>(m->numsurfaces) : 0u, 0u);
-    worldReachGen     = 0;
-    worldReachBaseGen = worldReachBaseGen + 1 == 0 ? 1 : worldReachBaseGen + 1;
+    worldReachGen = 0;
     if (!m)
     {
         return;
     }
-    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces && i < m->numsurfaces; i++)
+    // (Its faces' vertices follow one another in the buffer: GL_BuildBModelVertexBuffer.)
+    const int end = za::min(m->firstmodelsurface + m->nummodelsurfaces, m->numsurfaces);
+    if (end <= m->firstmodelsurface || m->surfaces[m->firstmodelsurface].vbo_firstvert < 0)
     {
-        const msurface_t& s = m->surfaces[i];
-        for (int k = 0; k < s.numedges; k++)
-        {
-            const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(k);
-            if (s.vbo_firstvert >= 0 && at < worldReachVerts)
-            {
-                worldReachBase[at >> 5] &= ~(1u << (at & 31u));
-            }
-        }
+        return;
+    }
+    const msurface_t& last = m->surfaces[end - 1];
+    za::SizeT         at   = static_cast<za::SizeT>(m->surfaces[m->firstmodelsurface].vbo_firstvert);
+    const za::SizeT   stop = za::min(worldReachVerts, static_cast<za::SizeT>(last.vbo_firstvert + last.numedges));
+    while (at < stop)
+    {
+        const za::SizeT bit = at & 31u, n = za::min(za::SizeT{32} - bit, stop - at);
+        worldReachBase[at >> 5] &= ~((n == 32 ? ~0u : (1u << n) - 1u) << bit);
+        at += n;
     }
 }
 
@@ -2818,9 +3198,25 @@ struct ReachQuery
 {
     glm::vec3     c, u, v, n;
     float         nw, au, av;
+    float         facing;       // f.n at least
+    bool          rim;          // a hole's edge: BakedRim's tests, its depth along n and not along f
     float         lo[3], hi[3]; // the box any such q is in (the faces looked for in the BSP)
     ReachedFaces* out;
+
+    // How much further from the mark's middle a face's plane may pass for leaning away from the mark's own.
+    [[nodiscard]] float lean(float cosine) const
+    {
+        return rim ? za::sqrt(za::max(0.f, 1.f - cosine * cosine)) * (au + av) : 0.f;
+    }
 };
+
+// Whether the faces on a plane (facing f or away from it) can be the query's: its tests, once for all of them.
+[[nodiscard]] bool worldReachPlane(const mplane_t& plane, const ReachQuery& q)
+{
+    const glm::vec3 f{plane.normal[0], plane.normal[1], plane.normal[2]};
+    const float     facing = za::fabs(glm::dot(f, q.n));
+    return facing >= q.facing && za::fabs(glm::dot(q.c, f) - plane.dist) <= q.nw + 1.f + q.lean(facing);
+}
 
 void worldReachFace(za::U32 index, const ReachQuery& q)
 {
@@ -2832,7 +3228,8 @@ void worldReachFace(za::U32 index, const ReachQuery& q)
         f = -f;
         d = -d;
     }
-    if (glm::dot(f, q.n) < 0.45f || za::fabs(glm::dot(q.c, f) - d) > q.nw + 1.f)
+    const float facing = glm::dot(f, q.n);
+    if (facing < q.facing || za::fabs(glm::dot(q.c, f) - d) > q.nw + 1.f + q.lean(facing))
     {
         return;
     }
@@ -2846,9 +3243,9 @@ void worldReachFace(za::U32 index, const ReachQuery& q)
     q.out->pushBack(index);
 }
 
-// The faces of the world's BSP in the query's box (those on the planes it straddles).
-template <class Visit>
-void worldReachNode(mnode_t* node, float* lo, float* hi, const Visit& visit)
+// The faces of the world's BSP in the query's box (those on the planes it straddles that `plane` lets through).
+template <class Plane, class Visit>
+void worldReachNode(mnode_t* node, float* lo, float* hi, const Plane& plane, const Visit& visit)
 {
     const qmodel_t* m = cl.worldmodel;
     while (node && node->contents >= 0)
@@ -2864,7 +3261,7 @@ void worldReachNode(mnode_t* node, float* lo, float* hi, const Visit& visit)
             node = node->children[1];
             continue;
         }
-        for (unsigned i = 0; i < node->numsurfaces; i++)
+        for (unsigned i = 0, n = plane(*node->plane) ? node->numsurfaces : 0u; i < n; i++)
         {
             const unsigned at = node->firstsurface + i;
             if (static_cast<int>(at) < m->numsurfaces)
@@ -2872,7 +3269,7 @@ void worldReachNode(mnode_t* node, float* lo, float* hi, const Visit& visit)
                 visit(at);
             }
         }
-        worldReachNode(node->children[0], lo, hi, visit);
+        worldReachNode(node->children[0], lo, hi, plane, visit);
         node = node->children[1];
     }
 }
@@ -2901,14 +3298,19 @@ void worldReachMark(const WorldDecal& w, ReachedFaces& out)
     q.av = av + shift + 1.f;
     // q = c + a u + b v + t n: |a| <= au, |b| <= av, and the plane within n.w of c tilted 60 degrees at most:
     // |t| <= (n.w + 0.87 (|a| + |b|)) / 0.5 (with the faces' own test's slack); its box along the world's axes.
-    const float     t    = (q.nw + 1.f + 0.9f * (q.au + q.av)) / 0.45f + 1.f;
+    // A hole's edge takes only faces within 8 degrees of its own plane (BakedRim): a far thinner box.
+    q.rim             = w.carve.w == rimShape;
+    q.facing          = q.rim ? 0.98f : 0.45f;
+    const float     t = q.rim ? q.nw + 2.f + 0.2f * (q.au + q.av) : (q.nw + 1.f + 0.9f * (q.au + q.av)) / 0.45f + 1.f;
     const glm::vec3 half = glm::abs(q.u) * q.au + glm::abs(q.v) * q.av + glm::abs(q.n) * t + 1.f;
     for (int a = 0; a < 3; a++)
     {
         q.lo[a] = q.c[a] - half[a];
         q.hi[a] = q.c[a] + half[a];
     }
-    worldReachNode(cl.worldmodel->nodes, q.lo, q.hi, [&](unsigned i) { worldReachFace(i, q); });
+    worldReachNode(cl.worldmodel->nodes, q.lo, q.hi, [&](const mplane_t& plane) {
+        return worldReachPlane(plane, q);
+    }, [&](unsigned i) { worldReachFace(i, q); });
 }
 
 // The reach bits for the grid just listed: the base, and each listed mark's faces.
@@ -3098,6 +3500,7 @@ struct RimField
     void bake(za::SizeT first, bool removed)
     {
         QVR_PROFILE("breach rim bake");
+        using V = simd::Native;
         changed = true;
         if (words.empty())
             words.assign(buckets, 0u);
@@ -3117,6 +3520,12 @@ struct RimField
             // dividing by the plane normal at every texel.
             const float ux = u[x] - u[z] * n[x] / n[z], uy = u[y] - u[z] * n[y] / n[z];
             const float vx = v[x] - v[z] * n[x] / n[z], vy = v[y] - v[z] * n[y] / n[z];
+            // How far from it (along the wall) a tile's middle can be and still have a texel of its.
+            const float tileReach = width + 1.f + 11.5f / za::fabs(n[z]);
+            // The same for a row of texels: how far its points' middle can be along and across.
+            const float rowAlong = half + width + 1.f + 7.5f * za::fabs(ux), rowAcross = width + 1.f + 7.5f * za::fabs(vx);
+            const V::F4 halves = V::set1(half), reaches = V::set1((width + 1.f) * (width + 1.f));
+            const V::F4 square = V::set1(width * width), stepU = V::set1(ux), stepV = V::set1(vx);
             const auto  box = glm::abs(u) * half + glm::vec3{width + 1.f};
             const auto  lo = glm::ivec3{glm::floor(centre - box)}, hi = glm::ivec3{glm::ceil(centre + box)};
             for (int ty = lo[y] >> 4; ty <= hi[y] >> 4; ++ty)
@@ -3124,6 +3533,11 @@ struct RimField
                 {
                     const auto hash = worldCellHash(tx, ty, z) & (buckets - 1);
                     if (k < first && !stale[hash])
+                        continue;
+                    const float mx = static_cast<float>(tx * side + side / 2) - centre[x];
+                    const float my = static_cast<float>(ty * side + side / 2) - centre[y];
+                    const float ma = za::max(0.f, za::fabs(mx * ux + my * uy) - half), mc = mx * vx + my * vy;
+                    if (ma * ma + mc * mc > tileReach * tileReach)
                         continue;
                     auto tile = words[hash];
                     for (; tile; tile = words[tile])
@@ -3138,55 +3552,73 @@ struct RimField
                     float* costs   = tile ? distances(tile) : nullptr;
                     bool   written = false;
                     for (int py = za::max(lo[y], ty * side); py <= za::min(hi[y], ty * side + side - 1); ++py)
-                        for (int px = za::max(lo[x], tx * side); px <= za::min(hi[x], tx * side + side - 1); ++px)
+                    {
+                        const float dy = py + 0.5f - centre[y];
+                        if (za::fabs(mx * ux + dy * uy) > rowAlong || za::fabs(mx * vx + dy * vy) > rowAcross)
+                            continue;
+                        // The row's costs, four at a time.
+                        float       cost[side];
+                        int         in   = 0;
+                        const V::F4 rowU = V::set1(dy * uy), rowV = V::set1(dy * vy);
+                        for (int j = 0; j < side; j += 4)
                         {
-                            const float dx = px + 0.5f - centre[x], dy = py + 0.5f - centre[y];
-                            const float along  = za::max(0.f, za::fabs(dx * ux + dy * uy) - half);
-                            const float across = dx * vx + dy * vy;
-                            const float dist   = along * along + across * across;
-                            if (dist > (width + 1.f) * (width + 1.f))
-                                continue;
-                            if (!tile)
-                            {
-                                if (!vacant.empty())
-                                {
-                                    tile = vacant.back();
-                                    vacant.popBack();
-                                    for (za::U32 j = 4; j < stride; ++j)
-                                        words[tile + j] = 0;
-                                }
-                                else
-                                {
-                                    if (words.size() >= buckets + maxTiles * stride)
-                                    {
-                                        words.clear(); // Extreme counts use the ordinary lists.
-                                        return;
-                                    }
-                                    tile = static_cast<za::U32>(words.size());
-                                    words.resize(tile + stride, 0u);
-                                    if ((tile - buckets) / stride >= scores.size() * page)
-                                        scores.emplaceBack().resize(area * page);
-                                }
-                                costs = distances(tile);
-                                for (int j = 0; j < area; ++j)
-                                    costs[j] = 1e9f;
-                                words[tile]     = words[hash];
-                                words[hash]     = tile;
-                                words[tile + 1] = static_cast<za::U32>(tx);
-                                words[tile + 2] = static_cast<za::U32>(ty);
-                                words[tile + 3] = static_cast<za::U32>(i);
-                            }
-                            const int   pixel = (py & 15) * side + (px & 15);
-                            auto&       best  = costs[pixel];
-                            const float cost  = dist / (width * width);
-                            if (cost >= best)
-                                continue;
-                            written         = true;
-                            best            = cost;
-                            auto&     pair  = words[tile + 4 + pixel / 2];
-                            const int shift = (pixel & 1) * 16;
-                            pair            = (pair & ~(65535u << shift)) | (static_cast<za::U32>(i + 1) << shift);
+                            float at[4];
+                            for (int k4 = 0; k4 < 4; ++k4)
+                                at[k4] = tx * side + j + k4 + 0.5f - centre[x];
+                            const V::F4 dx     = V::loadu(at);
+                            const V::F4 beyond = V::sub(V::abs(V::add(V::mul(dx, stepU), rowU)), halves);
+                            const V::F4 along  = V::bitAnd(beyond, V::cmpGt(beyond, V::zero()));
+                            const V::F4 across = V::add(V::mul(dx, stepV), rowV);
+                            const V::F4 dist   = V::add(V::mul(along, along), V::mul(across, across));
+                            V::storeu(cost + j, V::div(dist, square));
+                            in |= V::signs(V::cmpNotGt(dist, reaches)) << j;
                         }
+                        if (!in)
+                            continue;
+                        if (!tile)
+                        {
+                            if (!vacant.empty())
+                            {
+                                tile = vacant.back();
+                                vacant.popBack();
+                                for (za::U32 j = 4; j < stride; ++j)
+                                    words[tile + j] = 0;
+                            }
+                            else
+                            {
+                                if (words.size() >= buckets + maxTiles * stride)
+                                {
+                                    words.clear(); // Extreme counts use the ordinary lists.
+                                    return;
+                                }
+                                tile = static_cast<za::U32>(words.size());
+                                words.resize(tile + stride, 0u);
+                                if ((tile - buckets) / stride >= scores.size() * page)
+                                    scores.emplaceBack().resize(area * page);
+                            }
+                            costs = distances(tile);
+                            for (int j = 0; j < area; ++j)
+                                costs[j] = 1e9f;
+                            words[tile]     = words[hash];
+                            words[hash]     = tile;
+                            words[tile + 1] = static_cast<za::U32>(tx);
+                            words[tile + 2] = static_cast<za::U32>(ty);
+                            words[tile + 3] = static_cast<za::U32>(i);
+                        }
+                        float* const   best = costs + (py & 15) * side;
+                        za::U32* const pair = words.data() + tile + 4 + (py & 15) * side / 2;
+                        int            wins = 0;
+                        for (int j = 0; j < side; j += 4)
+                            wins |= V::signs(V::cmpLt(V::loadu(cost + j), V::loadu(best + j))) << j;
+                        for (wins &= in; wins; wins &= wins - 1)
+                        {
+                            const int j     = static_cast<int>(ZA_CTZLL(static_cast<unsigned long long>(wins)));
+                            written         = true;
+                            best[j]         = cost[j];
+                            const int shift = (j & 1) * 16;
+                            pair[j / 2] = (pair[j / 2] & ~(65535u << shift)) | (static_cast<za::U32>(i + 1) << shift);
+                        }
+                    }
                     // Remember overlapping contributors even when all their texels lost.
                     // A later removal may expose them. Only upload changed winners.
                     if (tile && k >= first)
@@ -4325,6 +4757,7 @@ void prepare()
 void clear()
 {
     decals.clear();
+    decalsScratch.rims.clear();
     entityDecals.clear();
     bloodLive  = false;
     dropCount  = 0;
@@ -4715,6 +5148,10 @@ extern "C" void VR_DecalsFrame(float clock[4])
     const bool firstView = worldFrame != host_framecount;
     worldFrame           = host_framecount;
     const double life    = expire();
+    if (firstView)
+    {
+        rimFrame();
+    }
     if (qvr::decals::decals.empty())
     {
         return;
@@ -4776,6 +5213,7 @@ extern "C" const unsigned* VR_WorldCarvedSurfaces(int words)
             worldReachNode(cl.worldmodel->nodes,
                            &lo.x,
                            &hi.x,
+                           [](const mplane_t&) { return true; },
                            [&](unsigned i)
             {
                 const msurface_t& s = cl.worldmodel->surfaces[i];

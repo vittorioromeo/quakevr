@@ -152,6 +152,16 @@ struct Scalar
     {
         return F4{{mask(!(a.v[0] > b.v[0])), mask(!(a.v[1] > b.v[1])), mask(!(a.v[2] > b.v[2])), mask(!(a.v[3] > b.v[3]))}};
     }
+    // The lanes' sign bits: lane 0's is bit 0 (of a comparison: the lanes where it holds).
+    static int signs(F4 a)
+    {
+        int r = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            r |= static_cast<int>(bits(a.v[i]) >> 31) << i;
+        }
+        return r;
+    }
     // Eight 16-bit integers (unaligned) as two vectors of floats: s[0..3], s[4..7].
     static void widenS16(const short* s, F4& lo, F4& hi)
     {
@@ -255,6 +265,10 @@ struct Sse2
     static F4 cmpNotGt(F4 a, F4 b)
     {
         return _mm_cmpngt_ps(a, b);
+    }
+    static int signs(F4 a)
+    {
+        return _mm_movemask_ps(a);
     }
     static void widenS16(const short* s, F4& lo, F4& hi)
     {
@@ -360,6 +374,11 @@ struct Neon
     static F4 cmpNotGt(F4 a, F4 b)
     {
         return u2f(vmvnq_u32(vcgtq_f32(a, b)));
+    }
+    static int signs(F4 a)
+    {
+        static constexpr int32_t place[4]{0, 1, 2, 3};
+        return static_cast<int>(vaddvq_u32(vshlq_u32(vshrq_n_u32(f2u(a), 31), vld1q_s32(place))));
     }
     static void widenS16(const short* s, F4& lo, F4& hi)
     {

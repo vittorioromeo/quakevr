@@ -1043,3 +1043,10 @@ A review of `next` after the foe tactics' second round made 21 claims. Each was 
 - **The review's own edits** (stances left behind, climbing, cover, blades) are in, but for one: a fiend that found no room over an edge let go of
   the wall, and never got up stepped walls or broken edges any more.
 - **Tests** 319 (now the head's height too) to 325, each with what changed.
+## Broken walls: their edges cost less (agent/bfdecals, 2027-01-02)
+
+- **The player**: fewer slow frames when a wall breaks. The edges look as before. Those of a very large hole, or of many at once, can come a few
+  frames after it.
+- **How**: the outlines wait in a queue with a fixed share of work a frame; each does less (`RimWays`, `SolidNear`); the bake does four texels at
+  once; marks no longer look for their faces again when only the vertex buffer changed.
+- **Files**: `vr_decals.cpp`, `vr_simd.hpp`, `vr_ring.hpp`, `vr_aftermath.cpp`. Numbers in DEFORMATION.md, "What a hole's rim costs".
