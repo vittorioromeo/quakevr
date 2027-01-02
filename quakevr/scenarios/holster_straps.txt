@@ -1,0 +1,7 @@
+# holster_straps: a nail pistol in every holster, in the mirror hall (holsterstrap; holsterstrap_test.py).
+title The holsters' straps, with a gun and empty
+map vrtesthall
+god
+notarget
+cmd vr_embed_test 229
+hint Let your arms hang and look at them in the mirror beside Options > Player Appearance's panel: no strap comes out through an arm. Draw a gun: its holster's straps fall flat.
