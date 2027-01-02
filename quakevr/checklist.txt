@@ -169,6 +169,8 @@ Flat-screen or VR: Stand still: armed grunts go down behind the crates, come up 
 Flat-screen or VR: Walk round the pillar once the grunt is behind it: it sees you beside it and comes out. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_pillar}
 Flat-screen or VR: Let both fire their two shells: each runs behind something, loads on one knee there, and only then shows itself again. {tags:flatscreen,vr,enemies,weapons} {test:foe_cover_reload}
 Flat-screen or VR: Stand still as the ogre leans back and roars, then step aside at its next charge: the first throws you back, the second runs past and leaves it open. {tags:flatscreen,vr,enemies} {test:foe_charge}
+Flat-screen or VR: Keep moving at a middle distance: after three or four grenades each ogre roars, takes its saw and charges, never both at once. {tags:flatscreen,vr,enemies} {test:foe_charge_elite}
+Flat-screen or VR: Keep the three between you and the ogre and shoot it as it roars: it comes on all the same, and throws them aside unhurt. {tags:flatscreen,vr,enemies} {test:foe_charge_through}
 Flat-screen or VR: Stand still and watch the three: each runs to its own side of you on a wide curve, and only when they are round you does the first one lunge. {tags:flatscreen,vr,enemies,weapons} {test:foe_weave}
 Flat-screen or VR: Walk backwards from the three blades: each crouches, drives off in a step or two and a long stride, quick and short, and never slides after you. {tags:flatscreen,vr,enemies,weapons} {test:foe_lunge}
 Flat-screen or VR: Dodge them as they run at you: you can't tell early which side they take, forehand or backhand, and only a real step away saves you. {tags:flatscreen,vr,enemies,weapons} {test:foe_runby}
@@ -176,7 +178,8 @@ Flat-screen or VR: Watch one in the air: its legs split and kick a little, its c
 Flat-screen or VR: Stay on the slope as the three come down it: they lunge, leap and run past you with their feet on the ground, nothing floating or sunk in. {tags:flatscreen,vr,enemies,weapons} {test:foe_slopes}
 Flat-screen or VR: Keep your distance: the three kneel in the open, fire from there and get up again. Walk up to one: it gets up at once. {tags:flatscreen,vr,enemies} {test:foe_crouch}
 Flat-screen or VR: Stand on the balcony and look down over its edge: the fiends leap onto the wall, climb up claw over claw and come over the edge at you; a close shotgun blast knocks one off. {tags:flatscreen,vr,enemies} {test:foe_climb_e1m2}
-Flat-screen or VR: Once they come at you, fire grenades at the grunts' feet and rockets at the knight: most roll or lunge clear and are up again at once, their weapons on you. {tags:flatscreen,vr,enemies,weapons} {test:foe_evade}
+Flat-screen or VR: Once they come at you, fire grenades at the grunts' feet and rockets at the knight: most dive low, roll over a shoulder and are on their feet again at once, no head in the floor. {tags:flatscreen,vr,enemies,weapons} {test:foe_evade}
+Flat-screen or VR: Do the same to three elites: they are quicker off your grenades and rockets than the ordinary ones, and a good shot still gets them. {tags:flatscreen,vr,enemies,weapons} {test:foe_evade_elite}
 Flat-screen or VR: Trade grenades with the four ogres: now and then one takes a heavy step off yours, and they never dance about. {tags:flatscreen,vr,enemies,weapons} {test:foe_evade_ogres}
 
 [10. Things in your hand, sounds and liquids]

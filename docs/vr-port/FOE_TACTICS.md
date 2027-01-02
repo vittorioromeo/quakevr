@@ -57,9 +57,19 @@ ogre.
 
 ## The ogre's charge
 
-`vr_foeai_charge.cpp`, test 325 (`ogrecharge`), scene `foe_charge`. An armed ogre with a blade, a club or its saw in either hand, you in
-sight between 170 and 500 units away on the same floor. A gun in front: it takes the blade first (`VR_AG_Swap`). Not again for 7 seconds or
-so, less on the harder skills; one ogre at a time at the same player. The ogres without `.vr_ag` (id's own) don't.
+`vr_foeai_charge.cpp`, test 325 (`ogrecharge`, on `vrtesthall` and on `vrfoeslopes`), scenes `foe_charge`, `foe_charge_elite`,
+`foe_charge_through`. An armed ogre with a blade, a club or its saw in either hand, you in sight between 170 and 600 units away. A gun in
+front: it takes the blade first (`VR_AG_Swap`). One ogre at a time at the same player. The ogres without `.vr_ag` (id's own) don't.
+
+**When**: by chance as it runs at you, not again for 5 seconds or so (an elite 3); and after every three or four grenades
+(`vr_foeai_charge_shots`; a nail counts a fifth: `VR_FA_ChargeShot`) it is due: no dice, no waiting for its next attack, as soon as there is a
+way. Two ogres with launchers and you on the move: four to six charges a minute between them, ordinary or elite.
+
+**The way** (`VR_FA_Goes`, the blades' too): level, hills or a slope of up to 25 degrees, no stairs. A charge also crosses the holes its
+grenades blow in the floor, if the floor ends no higher than it began. Another ogre, a fiend or a shambler on it: no charge.
+
+**Nothing shot stops it** from its wind-up to the end of its run (`VR_FA_Steadfast`, `vr_foeai_charge_steadfast`): no pain, stagger, disarming,
+slowing or push from shots, blasts and thrown things; it still flinches, and is hurt. A parry and its death stop it, and a blow in the hand.
 
 1. **Wind-up** (0.45 s, times the skill's): it stands, leans back, its weapon over its head, and roars. It turns with you till 0.12 s before
    it goes: a step begun in time is a step out of its line.
@@ -71,8 +81,10 @@ so, less on the harder skills; one ogre at a time at the same player. The ogres 
 4. **Parried** (`VR_Parry`, as any blow): it stops and reels for 1.2 s whatever its poise; you are pushed a quarter as far.
 5. **Missed**: 110 units on, then 1.1 s with its weapon down, turning slowly. **A wall**: it runs into it and reels. A ledge: it stops.
 
-Monsters in its way are shoved aside unhurt, props fly (`Clears`: one box traced every 0.1 s while it runs). Cost otherwise: nothing but
-its dice, seven times a second; a charge that may begin costs five traces at most.
+Monsters smaller than it in its way (grunts, enforcers, knights, dogs) are run aside 0.17 s before it is there, each to the side with room,
+unhurt, stumbling (`RunAside`: a staggering body lets it through; one that can't stagger takes a parry's pain). Props fly (`Clears`: one box
+traced every 0.1 s while it runs). Cost otherwise: nothing but its dice, seven times a second; a charge that may begin costs some 30 traces
+at most, one search a frame while it runs.
 
 ## Blades
 
@@ -145,20 +157,27 @@ What it does, by where the thing is by then (`Act`):
 
 | What comes | What it does |
 | --- | --- |
-| a grenade | a roll of 170 units away from it; no room for one: a lunge of 95 |
+| a grenade | a roll of 170 units away from it; no room for one, stairs or a steep slope: a lunge of 95 |
 | a grenade on the floor it can run clear of with 0.4 s to spare | runs out of its reach, then waits there, facing you, for the blast |
 | a rocket that comes within 64 units of it, 0.2 s off or more | a roll across its way |
 | a rocket nearer, or a near miss | a lunge to the side it is on already |
 | an ogre, a grenade not its own side's that would take 0.3 of its health | a heavy step of 110 units, half the time, then 8 s none |
 
-The way is the best of seven, by how far it ends from every live grenade about; it needs a level floor, no lava, no slime.
+Elites notice 1.35 times as often, react in 0.6 of the time, go 1.2 times as fast and can again after half the wait
+(`vr_foeai_evade_elite_*`).
+
+The roll (`agstance::rollShapes`, the client's `rollOver`): a low dive with its arms ahead, hands and shoulder down, over its back in a ball,
+and up onto its feet. Its height is its lowest point over the floor under it, so its head stays out of the floor on slopes too.
+
+The way is the best of seven, by how far it ends from every live grenade about; no lava, no slime. A roll takes what the blades take (level,
+hills, 25 degrees: `VR_FA_Goes`), a lunge aside stairs as well.
 Nothing in reach will do: it stays. Its shot or its reload is broken off, as by pain. It never dodges while knocked down, in a tug of war,
 after or taking a weapon, in pain or in the middle of a stroke. Ogres ignore rockets.
 
-Cost: nothing while nothing flies. A grenade: one search ten times a second. To notice: one trace. To dodge: 18 traces at
+Cost: nothing while nothing flies. A grenade: one search ten times a second. To notice: one trace. To dodge: some 60 traces at
 worst, once a dodge.
 
-Test 320 (`vr_foeai_evade_test.cpp`). Scenes: `foe_evade`, `foe_evade_ogres`.
+Test 320 (`vr_foeai_evade_test.cpp`, on `vrtesthall` and on `vrfoeslopes`). Scenes: `foe_evade`, `foe_evade_elite`, `foe_evade_ogres`.
 
 ## Cover
 
@@ -223,13 +242,13 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Move | Scene | Tunables > Combat > | Names |
 | --- | --- | --- | --- |
 | Crouch in the open | `foe_crouch` | Foe Tactics - Crouch; how deep and how fast: - Stance | `vr_foeai_crouch_*` |
-| Dodges | `foe_evade`, `foe_evade_ogres` | Foe Tactics - Evade | `vr_foeai_evade_*` |
+| Dodges | `foe_evade`, `foe_evade_elite`, `foe_evade_ogres` | Foe Tactics - Evade | `vr_foeai_evade_*` |
 | Cover, and the reload behind it | `foe_cover`, `foe_cover_pillar`, `foe_cover_reload` | Foe Tactics - Cover | `vr_foeai_cover_*` |
 | Weave, and round you | `foe_weave` | Foe Tactics - Blades | `vr_foeai_weave_*`, `vr_foeai_round_*` |
 | Lunge | `foe_lunge` | Foe Tactics - Blades | `vr_foeai_lunge_*` |
 | Strike in passing | `foe_runby` | Foe Tactics - Blades | `vr_foeai_runby_*` |
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
-| Ogre's charge | `foe_charge` | Foe Tactics - Charge | `vr_foeai_charge_*` |
+| Ogre's charge | `foe_charge`, `foe_charge_elite`, `foe_charge_through` | Foe Tactics - Charge | `vr_foeai_charge_*` |
 | Fiend up a wall | `foe_climb_e1m2`, `foe_climb` | Foe Tactics - Climb | `vr_foeai_climb_*` |
 | Shambler through a wall | `foe_breach`, `foe_breach_e3m4` | Foe Tactics - Breach | `vr_foeai_breach_*` |
 
