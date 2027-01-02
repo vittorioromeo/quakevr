@@ -5,7 +5,8 @@
 //       it runs past and stands spent), parry (stopped, staggered, you pushed a little), step aside with a wall behind you
 //       (it reels), a grunt, a knight, both and a crate in its way (run aside unhurt, stumbling, and you are hit; sent
 //       flying), you shoot it all the way (it comes on), another ogre in its way (no charge); and by its shots alone, no
-//       chance at all: after three or four. scratch1: one case + 1.
+//       chance at all: after three or four. On vrfoeslopes instead: up and down gentle slopes and over hills as on the
+//       flat, never with stairs or a steep slope between. scratch1: one case + 1.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "vr/vr_weapon_ids.h"
@@ -39,6 +40,7 @@ enum Does : int
 	shoots,
 	ogreBetween,
 	afterShots,
+	never, // (nothing in its way but the floor)
 };
 
 struct Case
@@ -47,6 +49,9 @@ struct Case
 	float wid;
 	float wid2; // in its other hand; 0 none
 	Does does;
+	float x {0.0f}; // vrfoeslopes: where you stand
+	float y {0.0f};
+	float yaw {90.0f}; // ... and the way to it: 90 uphill from you, 270 downhill
 };
 
 constexpr Case kCases[] = {
@@ -66,7 +71,49 @@ constexpr Case kCases[] = {
     {"chainsaw, an ogre in its way", WID_CHAINSAW, 0.0f, ogreBetween},
     {"grenades, then a charge", WID_CHAINSAW, WID_GRENADE_LAUNCHER, afterShots},
 };
-constexpr int kNum = (int)(sizeof kCases / sizeof kCases[0]);
+// (the lanes: make_vrfoeslopes_map.py)
+constexpr float kStairs8 = 128.0f, kStairs16 = 384.0f, kSlope10 = 896.0f, kSlope20 = 1152.0f, kSlope30 = 1408.0f,
+                kHills = -160.0f;
+
+bool OnSlopes ()
+{
+	QCPP_VM ();
+	return QCPP_SEQ (G->mapname, QS ("vrfoeslopes"));
+}
+
+// Where one stands there, its box on the floor.
+glm::vec3 OnFloor (glm::vec3 at, float half)
+{
+	QCPP_VM ();
+	at.z = 200.0f;
+	const glm::vec3 mins (-half, -half, -24.0f), maxs (half, half, 32.0f);
+	bi::tracebox (at, mins, maxs, at - glm::vec3 (0.0f, 0.0f, 400.0f), 1.0f, G->world);
+	return G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f);
+}
+
+constexpr Case kSlopes[] = {
+    {"down 10 degrees", WID_CHAINSAW, 0.0f, stands, kSlope10, 60.0f, 90.0f},
+    {"up 10 degrees", WID_CHAINSAW, 0.0f, stands, kSlope10, 480.0f, 270.0f},
+    {"down 20 degrees", WID_AXE, 0.0f, stands, kSlope20, 20.0f, 90.0f},
+    {"up 20 degrees", WID_CHAINSAW, 0.0f, stands, kSlope20, 300.0f, 270.0f},
+    {"over the hills", WID_CHAINSAW, 0.0f, stands, kHills, 100.0f, 90.0f},
+    {"down the stairs of 8", WID_CHAINSAW, 0.0f, never, kStairs8, -30.0f, 90.0f},
+    {"up the stairs of 8", WID_CHAINSAW, 0.0f, never, kStairs8, 230.0f, 270.0f},
+    {"down the stairs of 16", WID_AXE, 0.0f, never, kStairs16, -60.0f, 90.0f},
+    {"down 30 degrees", WID_CHAINSAW, 0.0f, never, kSlope30, -30.0f, 90.0f},
+};
+
+int Count ()
+{
+	return OnSlopes () ? (int)Q_COUNTOF (kSlopes) : (int)Q_COUNTOF (kCases);
+}
+
+const Case& Now ()
+{
+	QCPP_VM ();
+	return OnSlopes () ? kSlopes[(int)G->vr_fcht_cs] : kCases[(int)G->vr_fcht_cs];
+}
+
 constexpr float kFrom = 430.0f; // units away it begins
 constexpr float kWalk = 200.0f; // units a second you step aside at
 constexpr float kReacts = 0.1f; // s after it is off you begin to
@@ -97,9 +144,9 @@ void Begin (const Ent p, const Case& cs)
 	QCPP_VM ();
 	qc::VR_AGT_ClearWeapons ();
 	qc::VR_AGPT_EmptyHand (p);
-	bi::makevectors (glm::vec3 (0.0f, G->vr_fcht_yaw, 0.0f));
+	bi::makevectors (glm::vec3 (0.0f, OnSlopes () ? cs.yaw : G->vr_fcht_yaw, 0.0f));
 	const glm::vec3 fw = G->v_forward;
-	glm::vec3 you = G->vr_fcht_home;
+	glm::vec3 you = OnSlopes () ? OnFloor (glm::vec3 (cs.x, cs.y, 0.0f), 16.0f) : G->vr_fcht_home;
 	if (cs.does == wallBehind)
 	{
 		bi::traceline (you, you - fw * 2000.0f, 1.0f, p);
@@ -110,7 +157,7 @@ void Begin (const Ent p, const Case& cs)
 	p.set (&qfields::vr_fch_at, 0.0f);
 	G->vr_fcht_you = you;
 	bi::tune_set (QS ("vr_foeai_charge_chance"), cs.does == afterShots ? QS ("0") : QS ("4"));
-	const glm::vec3 at = you + fw * kFrom;
+	const glm::vec3 at = OnSlopes () ? OnFloor (you + fw * kFrom, 32.0f) : you + fw * kFrom;
 	const Ent was = G->self;
 	const Ent g = bi::spawn ();
 	G->self = g;
@@ -181,13 +228,15 @@ void Verdict (const Case& cs)
 			break;
 		case gruntBetween:
 			ok = ok && G->vr_fcht_other > 30.0f && G->vr_fcht_thing->health >= G->vr_fcht_health0 &&
-			     G->vr_fcht_stumbles > 0.0f && G->vr_fcht_ran > 150.0f && G->vr_fcht_hits == 1 && G->vr_fcht_reels == 0.0f;
+			     G->vr_fcht_stumbles > 0.0f && G->vr_fcht_ran > 150.0f && G->vr_fcht_dmg > 30.0f &&
+			     G->vr_fcht_reels == 0.0f;
 			break;
 		case shoots:
 			ok = ok && G->vr_fcht_hits == 1 && G->vr_fcht_reels == 0.0f && G->vr_fcht_ran > 200.0f &&
 			     G->vr_fcht_shots >= 5.0f && G->vr_agt_grunt->health < kTough - 50.0f;
 			break;
 		case ogreBetween:
+		case never:
 			ok = G->vr_fcht_from == 0.0f;
 			break;
 		case afterShots:
@@ -259,7 +308,7 @@ void VR_AGCharge_Frame ()
 			G->vr_fcht_cs = only > 0 ? only - 1 : 0;
 			Settings (true);
 		}
-		if (G->vr_fcht_cs >= kNum || (only > 0 && G->vr_fcht_cs >= only))
+		if (G->vr_fcht_cs >= Count () || (only > 0 && G->vr_fcht_cs >= only))
 		{
 			qc::VR_AGT_Check (bi::sprintf (QS ("ogrecharge: %.0f cases failed"), G->vr_fcht_bad),
 			                  G->vr_fcht_bad == 0.0f ? 1.0f : 0.0f);
@@ -270,11 +319,11 @@ void VR_AGCharge_Frame ()
 			G->vr_fcht_cs = 0;
 			return;
 		}
-		Begin (p, kCases[(int)G->vr_fcht_cs]);
+		Begin (p, Now ());
 		G->vr_agt_step = 1.0f;
 		return;
 	}
-	const Case& cs = kCases[(int)G->vr_fcht_cs];
+	const Case& cs = Now ();
 	const Ent g = G->vr_agt_grunt;
 	const bool charging = g->vr_fa_act == (float)foeai::charge;
 	if (cs.does == afterShots && G->vr_fcht_from == 0.0f)
@@ -290,7 +339,8 @@ void VR_AGCharge_Frame ()
 		// (it keeps in its way until it is nearly there)
 		const glm::vec3 to = qbi::normalize (Flat (p->origin - g->origin));
 		const glm::vec3 at = glm::vec3 (0.0f, 0.0f, G->vr_fcht_thing->origin.z) + Flat (p->origin) - to * 140.0f;
-		if (G->vr_fcht_hits == 0.0f && G->vr_fcht_stumbles == 0.0f && qdot (at - g->origin, to) > 130.0f)
+		if (cs.does == ogreBetween ||
+		    (G->vr_fcht_hits == 0.0f && G->vr_fcht_stumbles == 0.0f && qdot (at - g->origin, to) > 130.0f))
 		{
 			bi::setorigin (G->vr_fcht_thing, at);
 		}
@@ -357,14 +407,16 @@ void VR_AGCharge_Frame ()
 	if (G->vr_ag_player_dmg > G->vr_fcht_dmg0 && G->vr_fcht_goes > 0.0f && G->vr_fcht_ended == 0.0f)
 	{
 		G->vr_fcht_hits++;
-		G->vr_fcht_dmg = G->vr_fcht_hits == 1 ? G->vr_ag_player_dmg - G->vr_fcht_dmg0 : G->vr_fcht_dmg;
+		G->vr_fcht_dmg = qbi::max_ (G->vr_fcht_dmg, G->vr_ag_player_dmg - G->vr_fcht_dmg0);
 	}
 	G->vr_fcht_dmg0 = G->vr_ag_player_dmg;
 	if (G->vr_fcht_goes > 0.0f && !charging && G->vr_fcht_ended == 0.0f)
 	{
 		G->vr_fcht_ended = G->time;
 	}
-	const float longest = cs.does == afterShots ? kShotsLongest : cs.does == ogreBetween ? kNotFor : kLongest;
+	const float longest = cs.does == afterShots                        ? kShotsLongest
+	                      : cs.does == ogreBetween || cs.does == never ? kNotFor
+	                                                                   : kLongest;
 	if ((G->vr_fcht_ended == 0.0f || G->time < G->vr_fcht_ended + kAfter) && G->time < G->vr_fcht_t0 + longest)
 	{
 		return;

@@ -37,7 +37,8 @@ constexpr float kPace = 76.0f; // units a second it gets away running, its turn 
 constexpr float kRollFrom = 0.3f; // of a roll: a rocket there sooner than this, a lunge is quicker
 constexpr float kGlideShare = 0.86f; // of a roll: over the floor
 constexpr float kStep = 18.0f;
-constexpr int kTries = 3; // ways looked at for a roll, then as many for a lunge
+constexpr int kTries = 3; // ways looked at for a roll
+constexpr int kTriesAside = 7; // ... for a lunge: on stairs and steep slopes the ones across come last
 constexpr int kSpots = 6;
 
 glm::vec3 Flat (glm::vec3 v)
@@ -251,7 +252,7 @@ bool Dry (Ent g, const glm::vec3& at)
 }
 
 // The best way `dist` units off: `base` (one unit long) or to either side of it, furthest from every blast. Its traces:
-// 3 a way looked at, kTries ways at most.
+// 3 a way looked at, or as many as its floor takes (VR_FA_Goes).
 bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, bool roll, glm::vec3& way)
 {
 	constexpr float turns[] = {0.0f, 35.0f, -35.0f, 70.0f, -70.0f, 105.0f, -105.0f};
@@ -262,7 +263,8 @@ bool PickWay (Ent g, const Spots& spots, const glm::vec3& base, float dist, bool
 		const glm::vec3 to = g->origin + Turned (base, turns[i]) * dist;
 		score[i] = qbi::min_ (spots.nearest (to), kBlast + kClear) - qbi::fabs (turns[i]) * 0.3f;
 	}
-	for (int tries = 0; tries < kTries; tries++)
+	const int most = roll ? kTries : kTriesAside;
+	for (int tries = 0; tries < most; tries++)
 	{
 		int best = 0;
 		for (int i = 1; i < count; i++)

@@ -2,7 +2,8 @@
 //   320 evade: a grenade fresh from the gun at a grunt's feet (it runs, and rolls the last of it if it must), a rocket from
 //       afar (it rolls across its way), a grenade among three grunts, one with its back to a wall, one behind a grunt that neither sees nor hears
 //       it, a rocket at a grunt, at a knight, and from up close, your grenade and its own side's at an armed ogre: who
-//       rolls, lunges or steps off it, how far, how hurt, on its feet again after it.
+//       rolls, lunges or steps off it, how far, how hurt, on its feet again after it. On vrfoeslopes instead: rolls on
+//       gentle slopes and hills, none on stairs or a steep one.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "vr/vr_weapon_ids.h"
@@ -37,6 +38,7 @@ enum class Does : unsigned char
 	evades, // a roll or a lunge
 	rolls,
 	runs,
+	noRoll, // (a lunge aside, or a run)
 };
 
 struct Case
@@ -54,6 +56,9 @@ struct Case
 	Does does; // what it should do
 	float hurt; // ... and be hurt by at most; at least, if it stays
 	bool elite = false;
+	float x = 0.0f; // vrfoeslopes: where you stand
+	float y = 0.0f;
+	float yaw = 90.0f; // ... and the way to it: 90 uphill from you, 270 downhill
 };
 
 const Case kCases[] = {
@@ -71,7 +76,48 @@ const Case kCases[] = {
     {"a short fuse, an elite grunt", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, 50.0f, 0.9f, false, 400.0f, Does::evades, 45.0f, true},
     {"a rocket from near, an elite grunt", 0, WID_SHOTGUN, 1, 460.0f, 260.0f, 0.0f, 0.0f, false, 400.0f, Does::evades, 60.0f, true},
 };
-constexpr int kCount = sizeof kCases / sizeof kCases[0];
+// (the lanes: make_vrfoeslopes_map.py)
+constexpr float kStairs8 = 128.0f, kStairs16 = 384.0f, kSlope10 = 896.0f, kSlope20 = 1152.0f, kSlope30 = 1408.0f,
+                kHills = -160.0f;
+
+bool OnSlopes ()
+{
+	QCPP_VM ();
+	return QCPP_SEQ (G->mapname, QS ("vrfoeslopes"));
+}
+
+// Where one stands there, its box on the floor.
+glm::vec3 OnFloor (glm::vec3 at, float half)
+{
+	QCPP_VM ();
+	at.z = 200.0f;
+	const glm::vec3 mins (-half, -half, -24.0f), maxs (half, half, 32.0f);
+	bi::tracebox (at, mins, maxs, at - glm::vec3 (0.0f, 0.0f, 400.0f), 1.0f, G->world);
+	return G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f);
+}
+
+constexpr int kGr = 0;
+const Case kSlopes[] = {
+    {"10 degrees, from below", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::rolls, 60.0f, false, kSlope10, 0.0f, 90.0f},
+    {"10 degrees, from above", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::rolls, 60.0f, false, kSlope10, 560.0f, 270.0f},
+    {"20 degrees, from below", kGr, WID_NAILGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::rolls, 60.0f, false, kSlope20, -170.0f, 90.0f},
+    {"20 degrees, from above", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::rolls, 60.0f, false, kSlope20, 430.0f, 270.0f},
+    {"over the hills", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::rolls, 60.0f, false, kHills, 60.0f, 90.0f},
+    {"30 degrees", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::noRoll, 60.0f, false, kSlope30, -210.0f, 90.0f},
+    {"the stairs of 8", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::noRoll, 60.0f, false, kStairs8, -200.0f, 90.0f},
+    {"the stairs of 16", kGr, WID_SHOTGUN, 1, 300.0f, 0.0f, 50.0f, 1.35f, false, 400.0f, Does::noRoll, 60.0f, false, kStairs16, -250.0f, 90.0f},
+};
+
+int Count ()
+{
+	return OnSlopes () ? (int)Q_COUNTOF (kSlopes) : (int)Q_COUNTOF (kCases);
+}
+
+const Case& Now ()
+{
+	QCPP_VM ();
+	return OnSlopes () ? kSlopes[(int)G->vr_fet_cs] : kCases[(int)G->vr_fet_cs];
+}
 
 // What the test sets, and how it was.
 cvar_t* const kSet[] = {
@@ -144,7 +190,8 @@ void Place (QG_VIEW* G, const Ent p, const Case& c)
 		const Ent was = G->self;
 		const Ent g = bi::spawn ();
 		G->self = g;
-		const glm::vec3 at = G->vr_fet_home + fw * ahead + side * aside[i];
+		glm::vec3 at = G->vr_fet_home + fw * ahead + side * aside[i];
+		at = OnSlopes () ? OnFloor (at, 16.0f) : at;
 		bi::setorigin (g, at);
 		E (g)->angles = glm::vec3 (0.0f, bi::vectoyaw (G->vr_fet_home - at), 0.0f);
 		E (g)->weapon = c.wid;
@@ -198,7 +245,8 @@ void Send (QG_VIEW* G, const Ent p, const Case& c)
 	E (t)->nextthink = G->time + c.fuse;
 	bi::setmodel (t, QS ("progs/grenade.mdl"));
 	bi::setsize (t, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	bi::setorigin (t, E (g)->origin + fw * c.from - glm::vec3 (0.0f, 0.0f, 16.0f));
+	const glm::vec3 lies = E (g)->origin + fw * c.from;
+	bi::setorigin (t, (OnSlopes () ? OnFloor (lies, 2.0f) : lies) - glm::vec3 (0.0f, 0.0f, 16.0f));
 	qc::VR_Grenade_Make (t, game::Fn (fnum::GrenadeExplode), c.fuse, 1.0f);
 }
 
@@ -255,6 +303,9 @@ void Judge (QG_VIEW* G, const Case& c)
 			case Does::rolls:
 				ok &= rolled && standing && hurt <= c.hurt;
 				break;
+			case Does::noRoll:
+				ok &= !rolled && standing && hurt <= c.hurt;
+				break;
 			case Does::runs:
 				ok &= G->vr_fet_ran[i] >= kRan && standing && hurt <= c.hurt;
 				break;
@@ -293,22 +344,27 @@ void VR_AGEvade_Frame ()
 	}
 	if (G->vr_agt_step == 1.0f)
 	{
-		if ((int)G->vr_fet_cs >= kCount)
+		if ((int)G->vr_fet_cs >= Count ())
 		{
-			qc::VR_AGT_Check (bi::sprintf (QS ("evade: %g of %g cases failed"), G->vr_fet_bad, (float)kCount),
+			qc::VR_AGT_Check (bi::sprintf (QS ("evade: %g of %g cases failed"), G->vr_fet_bad, (float)Count ()),
 			                  G->vr_fet_bad == 0.0f ? 1.0f : 0.0f);
 			Over (G);
 			return;
 		}
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
+		if (OnSlopes ())
+		{
+			G->vr_fet_home = OnFloor (glm::vec3 (Now ().x, Now ().y, 0.0f), 16.0f);
+			G->vr_fet_yaw = Now ().yaw;
+		}
 		bi::setorigin (p, G->vr_fet_home);
-		Place (G, p, kCases[(int)G->vr_fet_cs]);
+		Place (G, p, Now ());
 		G->vr_fet_t0 = G->time;
 		G->vr_agt_step = 2.0f;
 		return;
 	}
-	const Case& c = kCases[(int)G->vr_fet_cs];
+	const Case& c = Now ();
 	if (G->vr_agt_step == 2.0f)
 	{
 		if (G->time > G->vr_fet_t0 + kWarm)
