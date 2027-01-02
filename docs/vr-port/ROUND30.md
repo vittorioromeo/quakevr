@@ -919,6 +919,16 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - All of them go up and down gentle slopes and over hills; on stairs and steep slopes none begins.
 - `vr_foeai_melee.cpp`, the legs in `vr_aglegs.cpp` (`poseStance`) and `vr_agstance.hpp`; test 322 on vrtesthall and vrfoeslopes; scenes `foe_weave`,
   `foe_lunge`, `foe_runby`, `foe_leap`, `foe_slopes`.
+## Foe tactics: fiends climb anything steep, and pull themselves over the edge
+
+- **Over the edge is a mantle**: claws on the edge, it hangs, chest up, one hind leg, the other, and it stands. Measured from the ledge as it is there
+  (sloping, rounded, broken). In its way, it hangs and strikes, then comes up beside you.
+- **It no longer hesitates.** Right under your ledge it lost sight of you and forgot the wall; with your middle past the edge it found no floor to search
+  from; under a ledge of about 100 it struck at the air. It starts looking as soon as it has lost the way: on the wall within about 3 s.
+- **Rock, steep slopes, steps, overhangs** up to 32 degrees, and balconies with nothing under them (it leaps up to 130).
+- **Dust and chips of the wall's own colour** at every claw, more at the leap and the edge (`drillfx::claw`, particle preset 33).
+- `vr_foeai_climb.cpp`, numbers Tunables > Combat > Foe Tactics - Climb (five new). Test 323 on e1m2 and the new map `vrfoecliffs`
+  (`make_vrfoecliffs_map.py`), scene `foe_climb_cliffs`.
 ## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
 
 - **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so

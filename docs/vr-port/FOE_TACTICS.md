@@ -131,18 +131,30 @@ A fiend (`monster_demon1`, id's and AD's) after you with no way on foot, or one 
 for a wall after `vr_foeai_climb_wait` seconds. `VR_FA_ClimbStep`, one line in `VR_NAV_Step`, is asked at each step of its
 run; Copper's own walk doesn't go through it. Its states are `.vr_fc_state`:
 
-1. **Looking.** From your feet outwards over your floor, in 16 directions, its own side first, until the floor ends. There
-   it needs a wall of the world under the edge no higher than `vr_foeai_climb_height`, a dry foot it can walk to, room all
-   the way up and over, and no other fiend climbing within 60 units. At most 7 lines and boxes a step.
-2. **To the foot, the leap, the climb, over the edge.** From the leap on its rig moves it every server frame: an entity of
-   its own (`vr_fiendclimb`, `.vr_fc_rig`), by velocity, so the world still stops it. Body to the wall, frames from its own
-   strokes, a claw mark and a scrape at every pull. Stand where it would come up and it hangs there and strikes at you, 4
-   seconds at most.
-3. **Off the wall.** `vr_foeai_climb_knock` damage within half a second, or a shove: it falls as a ragdoll and gets up.
+1. **Looking.** From your feet outwards over your floor, in 16 directions, its own side first, until the floor ends. Past
+   that edge it needs room to pull itself up, and behind it the first place its box stands. Then the wall down from the
+   edge, 24 units a line, as it is: upright, a slope too steep to walk, rough rock, leaning out up to
+   `vr_foeai_climb_overhang` degrees, steps too narrow to stand on. Where it ends over a floor (a balcony's slab), its foot
+   is under its lowest part if that is no higher than `vr_foeai_climb_leap`. A way for it to the foot, no other fiend
+   climbing within 72 units. It starts looking as soon as it has lost the way, and keeps at it for `vr_foeai_climb_mind`
+   seconds after it lost sight of you: right under a balcony it sees nothing of you. At most 9 lines and boxes a step.
+2. **To the foot, the leap, the climb.** From the leap on its rig moves it every server frame: an entity of its own
+   (`vr_fiendclimb`, `.vr_fc_rig`), by velocity and without its box, which is wider than its body held to a wall: three
+   lines a frame find the wall, its slope (smoothed) and whoever is in the way. Body along the wall, frames from its own
+   strokes. At every pull a claw mark, a scrape, and the wall's own dust and chips (`Claw`, client
+   `drillfx::claw`), heavier at the leap and the edge; `vr_foeai_climb_dust` times as many.
+3. **Over the edge.** `vr_foeai_climb_mantle` seconds, in `kKeys`: claws on the edge, hangs, chest up, one hind leg, the
+   other, stands. Every key is measured from the edge as it is there and from where it will stand, along the wall's slope.
+   Stand in its way and it hangs there and strikes at you, 4 seconds at most; after one it tries a little to your left and
+   right and comes up beside you.
+4. **Off the wall.** `vr_foeai_climb_knock` damage within half a second, or a shove: it falls as a ragdoll and gets up.
    Anything in its way for 0.9 seconds: it lets go and leaves that foot alone for a while.
 
 A wall that moves (a door, a lift) is never climbed. All of it is in fields, so a save in mid-climb goes on. Test:
-`vr_agrunt_test 323` on e1m2. Scenes: `foe_climb`, `foe_climb_e1m2`.
+`vr_agrunt_test 323`, on e1m2 (five places of its balcony, `scratch4 1`: twenty), on vrfoecliffs (eight walls:
+`Misc/quakevr/climb/make_vrfoecliffs_map.py`) and on any other map (you where you stand, a fiend at `scratch1 scratch2
+scratch3`). `vr_agrunt_debug 1` and `developer 1` say why no wall would do. Scenes: `foe_climb`, `foe_climb_e1m2`,
+`foe_climb_cliffs`.
 
 ## Off a grenade or a rocket
 
@@ -249,7 +261,7 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Strike in passing | `foe_runby` | Foe Tactics - Blades | `vr_foeai_runby_*` |
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
 | Ogre's charge | `foe_charge`, `foe_charge_elite`, `foe_charge_through` | Foe Tactics - Charge | `vr_foeai_charge_*` |
-| Fiend up a wall | `foe_climb_e1m2`, `foe_climb` | Foe Tactics - Climb | `vr_foeai_climb_*` |
+| Fiend up a wall | `foe_climb_e1m2`, `foe_climb`, `foe_climb_cliffs` | Foe Tactics - Climb | `vr_foeai_climb_*` |
 | Shambler through a wall | `foe_breach`, `foe_breach_e3m4` | Foe Tactics - Breach | `vr_foeai_breach_*` |
 
 Most scenes set their move's chance to 1, or its wait short, so that it comes at once: tune a chance or a wait in an ordinary fight.

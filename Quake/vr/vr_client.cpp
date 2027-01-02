@@ -43,6 +43,7 @@
 #include "vr_held.hpp"
 #include "vr_decals.hpp"
 #include "vr_drawblend.hpp"
+#include "vr_drillfx.hpp"
 #include <glm/fwd.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
@@ -907,6 +908,9 @@ void parseParticle2(const SeatCtx& ctx)
             return;
         case plasmaLaunch:
             particles::boltBurst(o, particles::Bolt::Plasma, particles::eventStamp(ctx));
+            return;
+        case clawBite:
+            drillfx::claw(o, d, static_cast<float>(count) * 0.01f);
             return;
     }
     if (preset == Preset::WallDust)

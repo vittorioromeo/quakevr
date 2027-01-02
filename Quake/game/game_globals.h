@@ -6066,6 +6066,17 @@ struct qglobals
 	float vr_fcht_stumbles; // 88251, not saved
 	float vr_fcht_shots; // 88252, not saved
 	float vr_fcht_blasts; // 88253, not saved
+	// test 323, second round (vr_foeai_climb_test.cpp)
+	float vr_fkt_place; // 88254, not saved
+	float vr_fkt_new; // 88255, not saved
+	float vr_fkt_good; // 88256, not saved
+	float vr_fkt_left; // 88257, not saved
+	float vr_fkt_lost; // 88258, not saved
+	float vr_fkt_wall; // 88259, not saved
+	float vr_fkt_jolt; // 88260, not saved
+	float vr_fkt_gap; // 88261, not saved
+	glm::vec3 vr_fkt_was; // 88262, not saved
+	glm::vec3 vr_fkt_you; // 88265, not saved
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

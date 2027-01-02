@@ -51,6 +51,7 @@ inline constexpr int svc_quakevr = 39;
 inline constexpr int   boltSource   = 30;
 inline constexpr int   boltStrike   = 31;
 inline constexpr int   plasmaLaunch = 32;
+inline constexpr int   clawBite     = 33;     // a fiend's claw in a wall (drillfx::claw); count: how hard, 100 a pull's
 inline constexpr float plasmaSpeed  = 1250.f; // distance per second, for reconstructing the trail between snapshots
 
 // TE_LIGHTNING2 only. The arc still replaces beam 0. TE_BEAM uses this entire range for rope slack.

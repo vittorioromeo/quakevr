@@ -3584,5 +3584,16 @@ struct qfields
 	float vr_fch_shots; // 4649: an ogre: its shots since its last charge
 	float vr_fch_after; // 4650: ... so many, and it means to charge
 	float vr_fch_aside; // 4651: a monster: not run aside by a charge again before
+	// foe tactics, climbing, second round (vr_foeai_climb.cpp): a fiend's search
+	glm::vec3 vr_fc_lip; // 4652: the edge it would come over
+	glm::vec3 vr_fc_land; // 4655: ... where it stands after; its rig's too
+	glm::vec3 vr_fc_low; // 4658: the wall so far, from the edge down; its rig's: where it first holds on
+	glm::vec3 vr_fc_norm; // 4661: ... its facing there; its rig's: the wall's it is on, smoothed
+	float vr_fc_knew; // 4664: when it last went for you, not for where it last saw you
+	float vr_fc_claw_z; // 4665: its rig's: the ledge's height under its claws
+	float vr_fc_lean; // 4666: ... how far the wall is off upright at its edge (degrees)
+	float vr_fc_beat; // 4667: ... what its way over the edge has done so far (dust, sounds)
+	float vr_fc_beside; // 4668: ... it comes up beside whoever is in its way
+	float vr_fc_claw_in; // 4669: ... and the ledge's height further in
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

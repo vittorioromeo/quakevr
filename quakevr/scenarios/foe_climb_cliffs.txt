@@ -1,0 +1,13 @@
+# foe_climb_cliffs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' climb (docs/vr-port/FOE_TACTICS.md) on map vrfoecliffs (make_vrfoecliffs_map.py): you on a row of cliffs, three fiends below, one at a slope of 75 degrees, one at an overhang, one at a stepped wall.
+title Fiends climb an overhang, a steep slope and a stepped wall
+map vrfoecliffs
+start 992 50 217 270
+god
+give "Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_climb 1
+cvar vr_foeai_climb_wait 0.3
+spawn "Fiend" 300 0
+spawn "Fiend" 300 -288
+spawn "Fiend" 300 288
+hint Three fiends, three walls: a slope too steep to walk, a rock that leans out over its foot, a wall of steps. Each leaps on, climbs with its body along the wall and pulls itself over the edge, claws first. Walk along the top: a rough cliff, a rounded edge and a broken one are there too.

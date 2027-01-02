@@ -185,6 +185,12 @@ static bool fiendCanReachDown (Ent self)
 float CheckDemonMelee (Ent self)
 {
 	QCPP_FN (CheckDemonMelee);
+	// (you on a ledge over its head: its claws never get there, and it stood below and struck at the air for good)
+	const Ent foe = self->enemy;
+	if ((foe->origin.z + foe->mins.z) - (self->origin.z + self->mins.z) > 96.0f)
+	{
+		return 0.0f;
+	}
 	// Prefer a reachable swipe over a route around the recess.
 	if (G->enemy_range == qk::RANGE_MELEE && (!qc::VR_NAV_MeleeOff (self) || fiendCanReachDown (self)))
 	{

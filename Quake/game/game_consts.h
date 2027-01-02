@@ -771,6 +771,7 @@ inline constexpr float QVR_PARTICLE_PRESET_BIGSMOKE = 11.0f;
 inline constexpr float QVR_PARTICLE_PRESET_BLOOD = 1.0f;
 inline constexpr float QVR_PARTICLE_PRESET_BLOODTRAIL = 13.0f;
 inline constexpr float QVR_PARTICLE_PRESET_BULLETPUFF = 0.0f;
+inline constexpr float QVR_PARTICLE_PRESET_CLAWBITE = 33.0f; // (vr_protocol.hpp clawBite)
 inline constexpr float QVR_PARTICLE_PRESET_CONTACTSPARKS = 17.0f;
 inline constexpr float QVR_PARTICLE_PRESET_ELECTRICSPARKS = 22.0f;
 inline constexpr float QVR_PARTICLE_PRESET_GUNFORCEGRAB = 9.0f;

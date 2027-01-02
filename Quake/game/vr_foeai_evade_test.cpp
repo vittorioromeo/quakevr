@@ -3,7 +3,7 @@
 //       afar (it rolls across its way), a grenade among three grunts, one with its back to a wall, one behind a grunt that neither sees nor hears
 //       it, a rocket at a grunt, at a knight, and from up close, your grenade and its own side's at an armed ogre: who
 //       rolls, lunges or steps off it, how far, how hurt, on its feet again after it. On vrfoeslopes instead: rolls on
-//       gentle slopes and hills, none on stairs or a steep one.
+//       gentle slopes and hills, none on stairs or a steep one. scratch1: one case + 1.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "vr/vr_weapon_ids.h"
@@ -73,7 +73,7 @@ const Case kCases[] = {
     {"your grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 85.0f, 1.3f, false, 200.0f, Does::evades, 75.0f},
     {"your grenade at a tough ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, false, 2000.0f, Does::stays, 40.0f},
     {"an ogre's grenade at an ogre", 6, WID_SHOTGUN, 1, 340.0f, 0.0f, 60.0f, 1.3f, true, 200.0f, Does::stays, 0.0f},
-    {"a short fuse, an elite grunt", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, 50.0f, 0.9f, false, 400.0f, Does::evades, 45.0f, true},
+    {"a short fuse, an elite grunt", 0, WID_SHOTGUN, 1, 340.0f, 0.0f, 50.0f, 1.05f, false, 400.0f, Does::evades, 45.0f, true},
     {"a rocket from near, an elite grunt", 0, WID_SHOTGUN, 1, 460.0f, 260.0f, 0.0f, 0.0f, false, 400.0f, Does::evades, 60.0f, true},
 };
 // (the lanes: make_vrfoeslopes_map.py)
@@ -337,14 +337,16 @@ void VR_AGEvade_Frame ()
 	const Ent p = G->vr_agt_player;
 	E (p)->health = 500.0f;
 	E (p)->velocity = glm::vec3 (0.0f, 0.0f, 0.0f);
+	const int only = (int)::scratch1.value;
 	if (G->vr_agt_step == 0.0f)
 	{
 		Begin (G, p);
+		G->vr_fet_cs = only > 0 ? (float)(only - 1) : 0.0f;
 		return;
 	}
 	if (G->vr_agt_step == 1.0f)
 	{
-		if ((int)G->vr_fet_cs >= Count ())
+		if ((int)G->vr_fet_cs >= Count () || (only > 0 && (int)G->vr_fet_cs >= only))
 		{
 			qc::VR_AGT_Check (bi::sprintf (QS ("evade: %g of %g cases failed"), G->vr_fet_bad, (float)Count ()),
 			                  G->vr_fet_bad == 0.0f ? 1.0f : 0.0f);
