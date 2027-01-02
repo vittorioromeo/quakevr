@@ -4213,7 +4213,7 @@ vr_foeai_crouch_near|2|Tunables|Crouch: From at Least|Advanced Settings > Debug 
 vr_foeai_crouch_far|2|Tunables|Crouch: From at Most|Advanced Settings > Debug > Tunables > Crouch: From at Most
 vr_foeai_crouch_up|2|Tunables|Crouch: Gets Up Within|Advanced Settings > Debug > Tunables > Crouch: Gets Up Within
 vr_foeai_lunge_chance|2|Tunables|Lunge: Chance|Advanced Settings > Debug > Tunables > Lunge: Chance
-vr_foeai_lunge_far|2|Tunables|Lunge: From at Most|Advanced Settings > Debug > Tunables > Lunge: From at Most
+vr_foeai_lunge_far|2|Tunables|Lunge: How Far It Goes at Most|Advanced Settings > Debug > Tunables > Lunge: How Far It Goes at Most
 vr_foeai_lunge_windup|2|Tunables|Lunge: Wind-Up|Advanced Settings > Debug > Tunables > Lunge: Wind-Up
 vr_foeai_lunge_speed|2|Tunables|Lunge: Speed|Advanced Settings > Debug > Tunables > Lunge: Speed
 vr_foeai_lunge_recover|2|Tunables|Lunge: Stays Down After|Advanced Settings > Debug > Tunables > Lunge: Stays Down After
@@ -4222,12 +4222,18 @@ vr_foeai_weave_time|2|Tunables|Weave: There and Back|Advanced Settings > Debug >
 vr_foeai_runby_chance|2|Tunables|Passing: Chance|Advanced Settings > Debug > Tunables > Passing: Chance
 vr_foeai_runby_speed|2|Tunables|Passing: Speed|Advanced Settings > Debug > Tunables > Passing: Speed
 vr_foeai_runby_side|2|Tunables|Passing: This Far Beside You|Advanced Settings > Debug > Tunables > Passing: This Far Beside You
+vr_foeai_runby_tell|2|Tunables|Passing: Shows Its Side From|Advanced Settings > Debug > Tunables > Passing: Shows Its Side From
+vr_foeai_runby_backhand|2|Tunables|Passing: How Often Backhand|Advanced Settings > Debug > Tunables > Passing: How Often Backhand
 vr_foeai_leap_chance|2|Tunables|Jump Slash: Chance|Advanced Settings > Debug > Tunables > Jump Slash: Chance
 vr_foeai_leap_windup|2|Tunables|Jump Slash: Wind-Up|Advanced Settings > Debug > Tunables > Jump Slash: Wind-Up
 vr_foeai_leap_up|2|Tunables|Jump Slash: How High|Advanced Settings > Debug > Tunables > Jump Slash: How High
 vr_foeai_leap_recover|2|Tunables|Jump Slash: Stays Down After|Advanced Settings > Debug > Tunables > Jump Slash: Stays Down After
 vr_foeai_weave_near|2|Tunables|Weave: From at Least|Advanced Settings > Debug > Tunables > Weave: From at Least
 vr_foeai_weave_far|2|Tunables|Weave: From at Most|Advanced Settings > Debug > Tunables > Weave: From at Most
+vr_foeai_round_apart|2|Tunables|Round You: This Far Apart|Advanced Settings > Debug > Tunables > Round You: This Far Apart
+vr_foeai_round_ring|2|Tunables|Round You: How Near|Advanced Settings > Debug > Tunables > Round You: How Near
+vr_foeai_round_speed|2|Tunables|Round You: Speed|Advanced Settings > Debug > Tunables > Round You: Speed
+vr_foeai_round_patience|2|Tunables|Round You: Wait for Each Other|Advanced Settings > Debug > Tunables > Round You: Wait for Each Other
 vr_foeai_runby_near|2|Tunables|Passing: From at Least|Advanced Settings > Debug > Tunables > Passing: From at Least
 vr_foeai_runby_far|2|Tunables|Passing: From at Most|Advanced Settings > Debug > Tunables > Passing: From at Most
 vr_foeai_runby_lock|2|Tunables|Passing: Steers Until|Advanced Settings > Debug > Tunables > Passing: Steers Until

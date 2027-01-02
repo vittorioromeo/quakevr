@@ -87,9 +87,9 @@ constexpr float lungeForward = 0.22f; // ... and forward
 constexpr float lungeRise    = 0.1f;  // ... up first, half way into it: it springs
 constexpr float leapTwist = 1.8f; // degrees its chest winds up (arched back) and comes round (bent) in a leap, a degree
 constexpr float leapTwistMax = 28.f;
-constexpr float swayLean     = 12.f;  // degrees the whole body tips at a full lean, about the floor
-constexpr float chestLean    = 20.f;  // ... and its chest further, about its waist
-constexpr float swayPitch    = 0.3f;  // the pitch's share about the floor (the rest at the waist)
+constexpr float swayLean     = 12.f; // degrees the whole body tips at a full lean, about the floor
+constexpr float chestLean    = 20.f; // ... and its chest further, about its waist
+constexpr float swayPitch    = 0.3f; // the pitch's share about the floor (the rest at the waist)
 constexpr float rollMiddle = 0.3f; // a rolling body's middle this far over its pelvis, for the server (the client: as posed)
 
 [[nodiscard]] inline rigpose::Rigid about(const glm::quat& q, const glm::vec3& p)
