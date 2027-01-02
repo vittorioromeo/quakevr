@@ -34,7 +34,6 @@ constexpr float kRocketFar = 1600.0f; // units of a rocket's way looked at
 constexpr float kRocketNear = 100.0f; // a rocket fired nearer than this: no time
 constexpr float kDirect = 64.0f; // units: one that would hit it
 constexpr float kPace = 76.0f; // units a second it gets away running, its turn in it, at vr_foeai_evade_run 1
-constexpr float kRollShare = 0.8f; // of a roll: down; the rest: getting up
 constexpr float kRollFrom = 0.3f; // of a roll: a rocket there sooner than this, a lunge is quicker
 constexpr float kGlideShare = 0.86f; // of a roll: over the floor
 constexpr float kStep = 18.0f;
@@ -595,9 +594,7 @@ void VR_FA_EvadeFrame (Ent g)
 	}
 	if (g->vr_fa_act == (float)foeai::roll)
 	{
-		g.set (&qfields::vr_fa_tuck, gone < kRollShare ? 1.0f : 0.0f);
-		g.set (&qfields::vr_fa_pitch, gone < kRollShare ? 60.0f : 0.0f);
-		return;
+		return; // (its shape: agstance::rollShape)
 	}
 	const float a = g->angles.y * 0.0174532925f;
 	const float left = g->vr_fa_way.y * qbi::cos (a) - g->vr_fa_way.x * qbi::sin (a);
