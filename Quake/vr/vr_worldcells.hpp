@@ -101,7 +101,10 @@ struct Subscriber
     Subscriber*         next{nullptr};
     za::Vector<za::U32> dirty; // the cells (unsorted, each once)
     za::Vector<za::U8>  mark;  // per cell: in `dirty`
-    bool                all{false};
+    // ... and the changes' own bounds (lo, hi pairs, grown by `margin`), those that meet joined: a change is often far
+    // smaller than its cells.
+    za::Vector<glm::vec3> boxes;
+    bool                  all{false};
     // vr_cells_dump: the last take's cells (all: -1) and the items its module rebuilt for them.
     int lastCells{0}, lastRebuilt{0}, takes{0};
 };
@@ -109,13 +112,14 @@ struct Subscriber
 // The cells a subscriber takes (and clears): `all` (every cell) or the list.
 struct Taken
 {
-    bool                all{false};
-    za::Vector<za::U32> cells;
-    [[nodiscard]] bool  any() const
+    bool                  all{false};
+    za::Vector<za::U32>   cells;
+    za::Vector<glm::vec3> boxes; // Subscriber::boxes
+    [[nodiscard]] bool    any() const
     {
         return all || !cells.empty();
     }
-    // Whether lo..hi meets one of the cells.
+    // Whether lo..hi meets one of the changes (`boxes`).
     [[nodiscard]] bool meets(const glm::vec3& lo, const glm::vec3& hi) const;
 };
 bool take(Subscriber& s, Taken& out);

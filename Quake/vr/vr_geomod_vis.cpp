@@ -4,8 +4,9 @@
 // stand inside carved geometry, some objects get culled (e.g. doors, lifts, ladders) even though I can see them").
 //
 // The boxes that meet (grown by a unit) make one opening. Its open leaves: the map's non-solid leaves its boxes touch
-// (grown by openingReach: a carve that ends on a room's face touches the room). Each leaf's own PVS is kept, and their
-// union; all made again when the boxes change (geomod::version), at the first view after it. A view at `org` with the
+// (grown by openingReach: a carve that ends on a room's face touches the room); found when the boxes change
+// (geomod::version), at the first view after it, for the new boxes alone. A leaf's own PVS, and a box's leaves' union, are
+// decompressed when a view first needs them, and kept: most craters open onto nothing new, and need none. A view at `org` with the
 // PVS `vis` (its leaf's, or SV_FatPVS's) sees, added:
 //   - inside an opening (`org` within eyeReach of one of its boxes: the eye in a crater, in the compiled world's solid
 //     or not): the opening's union -- every open leaf it touches, and what they see;
@@ -49,8 +50,16 @@ struct Opening
 {
     za::Vector<int>    boxes;  // geomod::box indices
     za::Vector<int>    leaves; // its open leaves, as PVS bits (the leaf's index less one)
-    za::Vector<int>    rowAt;  // each leaf's PVS (its own bit set), in leaves' order: its offset in carveVis.rows
-    za::Vector<za::U8> all;    // their union (a row)
+    za::Vector<za::U8> all;    // what they see together (a row; empty: not asked for yet: unionOf)
+};
+
+// A box's open leaves and their PVS's union (a row; empty: not asked for yet), kept while the box stays as it was (the
+// boxes before a carve's new one do).
+struct BoxVis
+{
+    glm::vec3          lo{1e30f}, hi{-1e30f};
+    za::Vector<int>    leaves;
+    za::Vector<za::U8> all;
 };
 
 struct CarveVis
@@ -66,7 +75,7 @@ struct CarveVis
     za::Vector<za::U8>    none;   // an empty PVS (a view in the solid)
     double                ms     = 0.0;
     double                findMs = 0.0, rowsMs = 0.0; // (the last make: leaves found, rows copied)
-    int                   leaves = 0, newRows = 0;
+    int                   leaves = 0;
     // worldcells: each leaf's PVS decompressed once for the world (not every leaf of every opening at every carve:
     // 4.8 ms of the worst frame with 7 craters on vrstart), and the leaves met by this make (once each, no search).
     const qmodel_t*     rowsWorld = nullptr;
@@ -74,12 +83,8 @@ struct CarveVis
     za::Vector<int>     rowOf; // a leaf's offset in rows, in rows (-1: not yet)
     za::Vector<za::U8>  rows;
     za::Vector<za::U32> seen; // a leaf's last make (seenStamp: met in this one)
-    // ... and each box's leaves' union (a row a box), kept while the box stays as it was (the boxes before a carve's
-    // new one do): an opening's union is its boxes', not every leaf's row again.
-    za::Vector<za::U8>    boxRows;
-    za::Vector<glm::vec3> boxRowBounds; // lo, hi pairs they were made for
-    za::Vector<int>       boxLeaves;    // (scratch)
-    za::U32               seenStamp = 0;
+    za::Vector<BoxVis>  boxVis;
+    za::U32             seenStamp = 0;
 };
 void forgetLeafRows();
 mem::ReplicatedMap<CarveVis, forgetLeafRows> carveVis{"carve openings' leaf rows", "carve openings' leaf rows (client)"};
@@ -102,15 +107,15 @@ void forgetLeafRows()
            ahi.y + grow >= blo.y && ahi.z + grow >= blo.z;
 }
 
-// The non-solid leaves lo..hi touches (BSP descent), as PVS bits, added to `out` once each.
-void openLeavesIn(mnode_t* node, vec3_t lo, vec3_t hi, const qmodel_t* w, za::Vector<int>& out, bool once)
+// The non-solid leaves lo..hi touches (BSP descent: once each), as PVS bits, added to `out`.
+void openLeavesIn(mnode_t* node, vec3_t lo, vec3_t hi, const qmodel_t* w, za::Vector<int>& out)
 {
     while (node->contents >= 0)
     {
         const int side = BoxOnPlaneSide(lo, hi, node->plane);
         if (side == 3)
         {
-            openLeavesIn(node->children[0], lo, hi, w, out, once);
+            openLeavesIn(node->children[0], lo, hi, w, out);
             node = node->children[1];
         }
         else
@@ -127,20 +132,41 @@ void openLeavesIn(mnode_t* node, vec3_t lo, vec3_t hi, const qmodel_t* w, za::Ve
     {
         return;
     }
-    if (once) // (one descent meets a leaf once: only the opening's several boxes need the mark)
-    {
-        if (carveVis.seen[static_cast<za::SizeT>(i)] == carveVis.seenStamp)
-        {
-            return;
-        }
-        carveVis.seen[static_cast<za::SizeT>(i)] = carveVis.seenStamp;
-    }
     out.pushBack(i);
+}
+
+// dst |= leaf `leaf`'s PVS with its own bit, straight from the map's compressed row (as Mod_LeafPVS reads it: no read past
+// the vis data, the rest of a row cut short zeros; no row: everything seen). The zeros are stepped over, not written.
+void orLeafPvs(za::U8* dst, const qmodel_t* w, int leaf, int rowBytes)
+{
+    const byte* in  = w->leafs[leaf + 1].compressed_vis;
+    const byte* end = in && w->visdata && in >= w->visdata ? w->visdata + w->visdatasize : nullptr;
+    for (int at = 0; at < rowBytes;)
+    {
+        if (!in)
+        {
+            dst[at++] = 0xff;
+        }
+        else if (end && (in >= end || (!*in && in + 1 >= end)))
+        {
+            break;
+        }
+        else if (*in)
+        {
+            dst[at++] |= *in++;
+        }
+        else
+        {
+            at += in[1];
+            in += 2;
+        }
+    }
+    dst[leaf >> 3] |= static_cast<za::U8>(1 << (leaf & 7));
 }
 
 // Leaf `leaf`'s PVS (rowBytes, its own bit set): its offset in carveVis.rows, decompressed at its first use for this
 // world.
-[[nodiscard]] int leafRowAt(qmodel_t* w, int leaf)
+[[nodiscard]] int leafRowAt(const qmodel_t* w, int leaf)
 {
     CarveVis& cv = carveVis;
     int&      at = cv.rowOf[static_cast<za::SizeT>(leaf)];
@@ -148,21 +174,41 @@ void openLeavesIn(mnode_t* node, vec3_t lo, vec3_t hi, const qmodel_t* w, za::Ve
     {
         at = static_cast<int>(cv.rows.size());
         cv.rows.resize(cv.rows.size() + static_cast<za::SizeT>(cv.rowBytes), 0);
-        za::U8* const dst = cv.rows.data() + at;
-        ZA_MEMCPY(dst, Mod_LeafPVS(&w->leafs[leaf + 1], w), static_cast<za::SizeT>(cv.rowBytes));
-        dst[leaf >> 3] |= static_cast<za::U8>(1 << (leaf & 7));
-        ++cv.newRows;
+        orLeafPvs(cv.rows.data() + at, w, leaf, cv.rowBytes);
     }
     return at;
 }
 
-// dst |= src over a row (rowBytes).
-void orInto(za::U8* dst, const za::U8* src, za::SizeT row)
+void orRow(za::U8* out, const za::U8* in)
 {
-    for (za::SizeT i = 0; i < row; ++i)
+    for (int i = 0; i < carveVis.rowBytes; ++i)
     {
-        dst[i] |= src[i];
+        out[i] |= in[i];
     }
+}
+
+// What the opening's leaves see together: its boxes' unions, each made the first time it is asked for.
+[[nodiscard]] const za::U8* unionOf(Opening& op)
+{
+    CarveVis& cv = carveVis;
+    if (op.all.empty())
+    {
+        op.all.resize(static_cast<za::SizeT>(cv.rowBytes), 0);
+        for (const int b : op.boxes)
+        {
+            BoxVis& box = cv.boxVis[static_cast<za::SizeT>(b)];
+            if (box.all.empty())
+            {
+                box.all.resize(static_cast<za::SizeT>(cv.rowBytes), 0);
+                for (const int leaf : box.leaves)
+                {
+                    orLeafPvs(box.all.data(), cv.world, leaf, cv.rowBytes);
+                }
+            }
+            orRow(op.all.data(), box.all.data());
+        }
+    }
+    return op.all.data();
 }
 
 [[nodiscard]] int rootOf(za::Vector<int>& parent, int i)
@@ -245,7 +291,6 @@ void makeOpenings()
     }
     double t0            = Sys_DoubleTime();
     cv.leaves            = 0;
-    cv.newRows           = 0;
     cv.findMs            = 0.0;
     cv.rowsMs            = 0.0;
     cv.rowBytes          = (w->numleafs + 7) >> 3;
@@ -260,8 +305,7 @@ void makeOpenings()
     {
         cv.rowsWorld = w;
         cv.rowsLeafs = w->numleafs;
-        cv.boxRows.clear();
-        cv.boxRowBounds.clear();
+        cv.boxVis.clear();
         cv.rows.clear();
         cv.rowOf.clear();
         cv.rowOf.resize(static_cast<za::SizeT>(w->numleafs), -1);
@@ -282,37 +326,28 @@ void makeOpenings()
         }
         cv.openings[static_cast<za::SizeT>(o)].boxes.pushBack(i);
     }
-    // Their open leaves and what each sees.
-    const za::SizeT row = static_cast<za::SizeT>(cv.rowBytes);
-    // Each box's union: kept from the last make while the box is as it was (a new carve: its box alone).
-    cv.boxRowBounds.resize(static_cast<za::SizeT>(n) * 2, glm::vec3{1e30f});
-    cv.boxRows.resize(static_cast<za::SizeT>(n) * row, 0);
+    // The boxes' open leaves: kept from the last make while the box is as it was (a new carve: its box alone).
+    cv.boxVis.resize(static_cast<za::SizeT>(n));
     for (int i = 0; i < n; ++i)
     {
-        const za::SizeT  a  = static_cast<za::SizeT>(i) * 2;
-        const glm::vec3& lo = cv.boxes[a];
-        const glm::vec3& hi = cv.boxes[a + 1];
-        if (cv.boxRowBounds[a] == lo && cv.boxRowBounds[a + 1] == hi)
+        BoxVis&          b  = cv.boxVis[static_cast<za::SizeT>(i)];
+        const glm::vec3& lo = cv.boxes[static_cast<za::SizeT>(i) * 2];
+        const glm::vec3& hi = cv.boxes[static_cast<za::SizeT>(i) * 2 + 1];
+        if (b.lo == lo && b.hi == hi)
         {
             continue;
         }
-        cv.boxRowBounds[a]     = lo;
-        cv.boxRowBounds[a + 1] = hi;
-        za::U8* const dst      = cv.boxRows.data() + static_cast<za::SizeT>(i) * row;
-        ZA_MEMSET(dst, 0, row);
+        b.lo = lo;
+        b.hi = hi;
+        b.leaves.clear();
+        b.all.clear();
         vec3_t glo{lo.x - openingReach, lo.y - openingReach, lo.z - openingReach};
         vec3_t ghi{hi.x + openingReach, hi.y + openingReach, hi.z + openingReach};
-        cv.boxLeaves.clear();
-        openLeavesIn(w->nodes, glo, ghi, w, cv.boxLeaves, false);
-        for (const int leaf : cv.boxLeaves)
-        {
-            const int at = leafRowAt(w, leaf); // (before the row's pointer: it may grow rows)
-            orInto(dst, cv.rows.data() + at, row);
-        }
+        openLeavesIn(w->nodes, glo, ghi, w, b.leaves);
     }
     const double tRows = Sys_DoubleTime();
     cv.rowsMs          = (tRows - t0) * 1000.0;
-    // The openings: their leaves (once each), each leaf's row, and their boxes' union.
+    // The openings' leaves, once each.
     for (Opening& op : cv.openings)
     {
         if (++cv.seenStamp == 0) // (wrapped: every leaf unseen again)
@@ -320,31 +355,27 @@ void makeOpenings()
             ZA_MEMSET(cv.seen.data(), 0, cv.seen.size() * sizeof(za::U32));
             cv.seenStamp = 1;
         }
-        op.all.resize(row, 0);
         for (const int b : op.boxes)
         {
-            const glm::vec3& lo = cv.boxes[static_cast<za::SizeT>(b) * 2];
-            const glm::vec3& hi = cv.boxes[static_cast<za::SizeT>(b) * 2 + 1];
-            vec3_t           glo{lo.x - openingReach, lo.y - openingReach, lo.z - openingReach};
-            vec3_t           ghi{hi.x + openingReach, hi.y + openingReach, hi.z + openingReach};
-            openLeavesIn(w->nodes, glo, ghi, w, op.leaves, true);
-            orInto(op.all.data(), cv.boxRows.data() + static_cast<za::SizeT>(b) * row, row);
+            for (const int leaf : cv.boxVis[static_cast<za::SizeT>(b)].leaves)
+            {
+                za::U32& seen = cv.seen[static_cast<za::SizeT>(leaf)];
+                if (seen != cv.seenStamp)
+                {
+                    seen = cv.seenStamp;
+                    op.leaves.pushBack(leaf);
+                }
+            }
         }
         cv.leaves += static_cast<int>(op.leaves.size());
-        op.rowAt.reserve(op.leaves.size());
-        for (const int leaf : op.leaves)
-        {
-            op.rowAt.pushBack(leafRowAt(w, leaf)); // (all made above, by the boxes)
-        }
     }
     cv.findMs = (Sys_DoubleTime() - tRows) * 1000.0;
     cv.ms     = cv.findMs + cv.rowsMs;
     if (developer.value)
     {
-        Con_Printf("carve openings: %d openings, %d leaves, %d rows decompressed (%d bytes each): openings %.2f ms, boxes %.2f ms\n",
+        Con_Printf("carve openings: %d openings, %d leaves, rows of %d bytes: openings %.3f ms, boxes %.3f ms\n",
                    static_cast<int>(cv.openings.size()),
                    cv.leaves,
-                   cv.newRows,
                    cv.rowBytes,
                    cv.findMs,
                    cv.rowsMs);
@@ -393,19 +424,11 @@ void makeOpenings()
     return false;
 }
 
-void orRow(za::U8* out, const za::U8* in)
-{
-    for (int i = 0; i < carveVis.rowBytes; ++i)
-    {
-        out[i] |= in[i];
-    }
-}
-
 // `in` (a view's PVS) opened through the carve into `out` (a copy of it, or the same bits elsewhere); false: nothing added.
 bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
 {
     bool any = false;
-    for (const Opening& op : carveVis.openings)
+    for (Opening& op : carveVis.openings)
     {
         if (op.leaves.empty())
         {
@@ -413,7 +436,7 @@ bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
         }
         if (inOpening(op, org, org, eyeReach))
         {
-            orRow(out, op.all.data());
+            orRow(out, unionOf(op));
             any = true;
             continue;
         }
@@ -421,11 +444,12 @@ bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
         {
             continue;
         }
-        for (za::SizeT k = 0; k < op.leaves.size(); ++k)
+        for (const int leaf : op.leaves)
         {
-            if (!visBit(in, op.leaves[k]))
+            if (!visBit(in, leaf))
             {
-                orRow(out, carveVis.rows.data() + op.rowAt[k]);
+                const int at = leafRowAt(carveVis.world, leaf); // (before the row's pointer: it may grow rows)
+                orRow(out, carveVis.rows.data() + at);
                 any = true;
             }
         }
@@ -449,6 +473,28 @@ int openingLeafAt(const glm::vec3& p)
         }
     }
     return 0;
+}
+
+int leafPvsWrong()
+{
+    qmodel_t* const    w     = hull::carvedWorldModel();
+    const int          bytes = w ? (w->numleafs + 7) >> 3 : 0;
+    int                wrong = 0;
+    za::Vector<za::U8> row;
+    for (int leaf = 0; w && leaf < w->numleafs; ++leaf)
+    {
+        row.assign(static_cast<za::SizeT>(bytes), 0);
+        orLeafPvs(row.data(), w, leaf, bytes);
+        const byte* const all = Mod_LeafPVS(&w->leafs[leaf + 1], w);
+        bool              ok  = true;
+        for (int i = 0; i < bytes; ++i)
+        {
+            const int own = i == leaf >> 3 ? 1 << (leaf & 7) : 0;
+            ok            = ok && row[static_cast<za::SizeT>(i)] == (all[i] | own);
+        }
+        wrong += ok ? 0 : 1;
+    }
+    return wrong;
 }
 
 VisStats visStats()
@@ -530,7 +576,7 @@ bool fatPvsHas(const qmodel_t* world, const byte* pvs, int bytes, const glm::vec
     {
         return false;
     }
-    for (const Opening& op : carveVis.openings)
+    for (Opening& op : carveVis.openings)
     {
         if (op.leaves.empty())
         {
@@ -538,7 +584,7 @@ bool fatPvsHas(const qmodel_t* world, const byte* pvs, int bytes, const glm::vec
         }
         if (inOpening(op, org, org, eyeReach))
         {
-            if (visBit(op.all.data(), bit))
+            if (visBit(unionOf(op), bit))
             {
                 return true;
             }
@@ -548,9 +594,14 @@ bool fatPvsHas(const qmodel_t* world, const byte* pvs, int bytes, const glm::vec
         {
             continue;
         }
-        for (za::SizeT k = 0; k < op.leaves.size(); ++k)
+        for (const int leaf : op.leaves)
         {
-            if (!visBit(pvs, op.leaves[k]) && visBit(carveVis.rows.data() + op.rowAt[k], bit))
+            if (visBit(pvs, leaf))
+            {
+                continue;
+            }
+            const int at = leafRowAt(carveVis.world, leaf); // (before the row's pointer: it may grow rows)
+            if (visBit(carveVis.rows.data() + at, bit))
             {
                 return true;
             }

@@ -70,7 +70,7 @@ bool carvedModelDrawn(const ::qmodel_s* model, const float* origin, const float*
 }
 
 // vrstart_gen.py builds isolated, tapering bark columns in worldspawn.
-// Index their actual extents once, only on the first edit in the hub.
+// Index their actual extents once, at the map's load (every face's texture looked at: half a millisecond).
 static void indexPines(const qmodel_t& m)
 {
     const auto& bsp = m.submodels[0];
@@ -106,12 +106,13 @@ static void indexPines(const qmodel_t& m)
 const za::Vector<Pine>& hubPines()
 {
     const auto* m = hull::carvedWorldModel();
-    if (!m || !m->surfaces || !m->textures || !m->submodels || !boxCount() ||
-        q_strcasecmp(m->name, "maps/vrstart.bsp") || staging())
+    if (!m || !m->surfaces || !m->textures || !m->submodels || q_strcasecmp(m->name, "maps/vrstart.bsp") || staging())
         return carveIndex.pines;
     if (carveIndex.pines.empty())
         indexPines(*m);
-    else if (carveIndex.pineVersion == version() && carveIndex.pineSerial == brushes::editSerial())
+    if (!boxCount()) // (the load's call, treeboughs::prepare: no trunk is cut yet)
+        return carveIndex.pines;
+    if (carveIndex.pineVersion == version() && carveIndex.pineSerial == brushes::editSerial())
         return carveIndex.pines;
     carveIndex.pineVersion = version();
     carveIndex.pineSerial  = brushes::editSerial();

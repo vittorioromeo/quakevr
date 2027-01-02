@@ -650,7 +650,8 @@ void keepCut(const Chunk& c, const za::U32 index, const float left)
 cells::Subscriber carveCells{"moss", cells::KindBox | cells::KindBrush, 8.f};
 cells::Taken      carveTaken;        // seat-shared: carveRefresh's scratch
 za::U32           carvedStrands = 0; // seat-shared: left out since the start
-bool              dropCarved(Chunk& c)
+// `taken`: only those in the changed bounds (the others hang as they did).
+bool dropCarved(Chunk& c, const cells::Taken* taken = nullptr)
 {
     if (!carvedecor::boxesMeet(c.mins, c.maxs))
     {
@@ -659,7 +660,9 @@ bool              dropCarved(Chunk& c)
     bool any = false;
     for (MossInstance& s : c.strands)
     {
-        if (s.state.x > 0.f && carvedecor::supportGone(glm::vec3{s.rootLen}, glm::vec3{0.f, 0.f, 1.f}))
+        const glm::vec3 root{s.rootLen};
+        if (s.state.x > 0.f && (!taken || taken->meets(root, root)) &&
+            carvedecor::supportGone(root, glm::vec3{0.f, 0.f, 1.f}))
         {
             s.state.x = 0.f;
             any       = true;
@@ -685,7 +688,7 @@ void carveRefresh()
             continue;
         }
         ++rebuilt;
-        if (dropCarved(c))
+        if (dropCarved(c, &carveTaken))
         {
             uploadChunk(c);
         }

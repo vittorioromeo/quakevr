@@ -1005,6 +1005,47 @@ Per-carve scans that use it: point contents, `brushes::blocks`, `rebakeNear`, ge
 frame was none of these but the PVS openings (`vr_geomod_vis.cpp`), which decompressed every open leaf's PVS at each
 carve; each leaf's row is now decompressed once a world. Test: `worldcells_test.sh`.
 
+### What a hole makes the rest of the world do again (2027-01-02)
+
+A hole's steps (promote, merge, cut) each change the carved world, and everything that reads it used to start over at
+each step. The aim is 360 frames a second: no such part over about 0.15 ms of the main thread in a frame.
+
+- **Changes have bounds.** `cells::Taken` carries the changes' own boxes beside the cells they touch. Rain, grass and
+  moss ask `meets`, which tests the boxes: a hole in a wall no longer reaches what merely shares a 128-unit cell.
+- **A share of the frame** (`carve::smallShare`, `vr_carve_budget.hpp`): spread work and waits for a pool job get a
+  twenty-fifth of the frame, up to their old limit. 0.11 ms at 360 frames a second, the old limit at a headset's rates.
+- **Rain map**: a change under what stops the rain, or above where it starts, is skipped. The pieces' groups do not mark
+  their whole 512-unit cell. Liquids are looked for only between the two ends of the column.
+- **Grass**: the blades near a change are noted, their floors looked up over the next frames, then the buffer written.
+- **Carve openings**: a box's leaves are kept while the box stays, and a leaf's PVS is decompressed when a view needs it.
+- **Hub pines**: found at the map's load, not in the frame of its first hole.
+
+Measured with the timing build alone on the PC, 3440x1440 flat, one run each. Main thread's own time, ms; "over" is the
+frames over 2.78. Later runs on a quieter PC also had cheaper calm frames, so compare the parts more than the totals.
+
+| Scene | over, before / after | worst frame, before / after |
+|---|---|---|
+| Rocket on vrstart | 76 / 5 | 6.20 / 4.03 |
+| Shambler on e1m3 | 43 / 10 | 6.15 / 4.43 |
+| Shambler (`foe_breach`) | 33 / 5 | 3.63 / 3.73 |
+| Rocket on e1m1 | 2 / 1 | 3.11 / 3.13 |
+
+The burst of 24 rockets on vrstart stays far over: 1205 frames before, 1096 after, most of it in other parts.
+
+| Part, most in one frame, ms | single holes, before / after | the burst, before / after |
+|---|---|---|
+| carve openings | 0.40 / 0.04 | 0.90 / 0.00 |
+| rain map | 0.28 / 0.20 (3 frames over 0.15; 34 before) | 0.33 / 0.30 |
+| grass carved | 0.29 / 0.13 | 0.71 / 0.27 |
+| waits for the pool | 0.44 / 0.26 (1 frame over 0.15; 12 before) | 0.60 / 0.30 |
+| hub pines (`view entities`) | 0.40 / 0.05 | 0.69 / not measured |
+| carve bake (not changed) | 0.30 / 0.30 | 1.24 / 1.34 |
+
+Left: `carve bake` in the frame that queues a hole's bakes again, and the share of the frame, which grows in a long frame.
+
+Tests: `geomod_test.sh` (every leaf's PVS against the engine's), `vr_grass_carve_check` (every blade against a plain
+look), `vr_weather_test`, `worldcells_test.sh`.
+
 ## Path 3 floods: a crater that breaks into a liquid fills
 
 - **What:** when a carve opens the world next to a liquid (water, slime, lava: the map's liquid leaves), the carved

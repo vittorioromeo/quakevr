@@ -451,10 +451,9 @@ bool Taken::meets(const glm::vec3& lo, const glm::vec3& hi) const
     {
         return true;
     }
-    glm::vec3 a, b;
-    for (const za::U32 c : cells)
+    for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
     {
-        cellBounds(c, a, b);
+        const glm::vec3 &a = boxes[k], &b = boxes[k + 1];
         if (lo.x <= b.x && hi.x >= a.x && lo.y <= b.y && hi.y >= a.y && lo.z <= b.z && hi.z >= a.z)
         {
             return true;
@@ -463,14 +462,36 @@ bool Taken::meets(const glm::vec3& lo, const glm::vec3& hi) const
     return false;
 }
 
+// A change's bounds into a subscriber's list: joined with the first it meets (a crater's pieces are one box), or with
+// the last when the list is long.
+static void addBox(za::Vector<glm::vec3>& boxes, const glm::vec3& lo, const glm::vec3& hi)
+{
+    constexpr za::SizeT most = 16 * 2;
+    for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+    {
+        glm::vec3 &a = boxes[k], &b = boxes[k + 1];
+        if ((lo.x <= b.x && hi.x >= a.x && lo.y <= b.y && hi.y >= a.y && lo.z <= b.z && hi.z >= a.z) || k + 2 >= most)
+        {
+            a = glm::min(a, lo);
+            b = glm::max(b, hi);
+            return;
+        }
+    }
+    boxes.pushBack(lo);
+    boxes.pushBack(hi);
+}
+
 bool take(Subscriber& s, Taken& out)
 {
     out.all = s.all;
     out.cells.clear();
+    out.boxes.clear();
     if (!s.all)
     {
         out.cells = s.dirty;
+        out.boxes = s.boxes;
     }
+    s.boxes.clear();
     for (const za::U32 c : s.dirty)
     {
         if (c < s.mark.size())
@@ -515,7 +536,9 @@ void changed(const glm::vec3& lo, const glm::vec3& hi, const Kind kind)
             s->mark.clear();
             s->mark.resize(n, 0);
             s->dirty.clear();
+            s->boxes.clear();
         }
+        addBox(s->boxes, lo - s->margin, hi + s->margin);
         range(lo - s->margin, hi + s->margin, a, b);
         for (int z = a[2]; z <= b[2]; ++z)
             for (int y = a[1]; y <= b[1]; ++y)

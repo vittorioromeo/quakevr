@@ -17,9 +17,7 @@ bool boxesMeet(const glm::vec3& lo, const glm::vec3& hi)
         return false;
     }
     // (worldcells: the boxes in the cells lo..hi meets, not every box)
-    bool any = false;
-    cells::forEachIn(cells::boxIndex(), lo, hi, [&](int) { any = true; });
-    return any;
+    return cells::anyIn(cells::boxIndex(), lo, hi, [](int) { return true; });
 }
 
 bool supportGone(const glm::vec3& root, const glm::vec3& into, float depth)

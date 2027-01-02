@@ -999,6 +999,7 @@ void visPhase(testkit::Tally& t, const char* name)
                vs.ms,
                sv.worldmodel->numleafs);
     t.check(vs.openings > 0 && vs.leaves > 0, name, "the carve's openings have open leaves");
+    t.check(leafPvsWrong() == 0, name, "every leaf's PVS read from its compressed row as the engine decompresses it");
 
     // In the crater: what its open leaves see (rooms A and B), not everything.
     const za::Vector<za::U8> crater = copyVis(fatAt(eye));
