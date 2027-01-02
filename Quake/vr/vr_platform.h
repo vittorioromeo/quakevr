@@ -48,6 +48,9 @@ void fullSpeedInBackground(bool on);
 // On a hybrid Windows CPU, prefer its fast cores for the calling thread. Returns the
 // number of preferred logical processors or zero to keep the scheduler's defaults.
 int preferFastCores();
+// The calling thread ahead of the normal ones (Windows; else nothing): one the frame waits for, which a blast's work on
+// every pool worker must not push off its core or keep from waking.
+void aheadOfWorkers();
 
 // ---- Child processes (CreateProcessW / posix_spawn): bs3headers, for vr_relight_process, vr_motion_child, vr_blender ----
 struct Spawn

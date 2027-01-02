@@ -365,7 +365,10 @@ and the [efficiency class reported by Windows](https://learn.microsoft.com/en-us
 The game leaves existing process or thread assignments and restricted affinity masks alone.
 The preference needs one processor group, more than one CPU class and at least three physical
 cores in the fastest available class. The job pool and dedicated server keep their usual scheduling.
-Launch with `-nocpupreference` to compare against the system default.
+The same three threads, and the sound mix's own, also run one step above normal priority: a blast puts work
+on every pool worker, and at the same priority Windows left the mix's thread asleep for over 2 ms (the main
+thread then mixed the sound itself, 0.6 to 0.95 ms) and now and then took the main thread's core away.
+Launch with `-nocpupreference` to compare against the system default (the mix's thread keeps its step).
 
 On an i9-13900K and RTX 4090, a hidden 3440×1440 `vrstart` run at FOV 95, DLAA, 2× frame
 generation, HDR and Reflex Boost showed long CPU stalls when Windows moved rendering to slower cores.

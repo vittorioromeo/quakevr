@@ -4,6 +4,7 @@
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/SourceLocation.hpp"
 #include "vr_crtheap.h"
+#include "vr_platform.h"
 #include "vr_tracy.h"
 #include "vr_process.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -620,7 +621,10 @@ void adoptThread(const char* name, int nice) noexcept
     setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), nice); // (refused: it keeps its maker's)
 #else
     (void)name;
-    (void)nice;
+    if (nice < workerNice)
+    {
+        plat::aheadOfWorkers();
+    }
 #endif
 }
 

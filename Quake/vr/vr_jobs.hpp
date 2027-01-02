@@ -390,9 +390,10 @@ const char* describeNow(char* out, za::SizeT size) noexcept;
 // pools' own jobs post (an idle worker posts nothing): what fitCpus needs before it makes the pool again.
 [[nodiscard]] bool idleNow() noexcept;
 // The calling thread named and given its priority (Linux/Android: its nice value, kept as it is where the system
-// refuses; elsewhere nothing). A pool's thread is made with its maker's priority, which is whatever the system gave
-// the main thread by then (a Quest: -4 at the start, -16 once its session runs: the first pool's workers ran at -4,
-// one made again at -16), so each sets its own. Measured on the Quest 3 (ROUND28 "mixstall", pass 2):
+// refuses; Windows: waitedNice's ahead of the normal threads, as the frame's own are). A pool's thread is made with its
+// maker's priority, which is whatever the system gave the main thread by then (a Quest: -4 at the start, -16 once its
+// session runs: the first pool's workers ran at -4, one made again at -16), so each sets its own. Measured on the Quest
+// 3 (ROUND28 "mixstall", pass 2):
 // - workerNice, the game pool's workers: below the main thread, so a burst of jobs (a blast's carve) never takes a
 //   core from the frame or from a lane the frame waits for (at -16 beside the mix's lane the join waited 3.2 ms
 //   again in a grenade's blast frames, at -4 0.01 ms; frame CPU 22.3 against 19.6 ms).

@@ -527,7 +527,12 @@ extern "C" void VR_QuitNow(const char* why)
 
 extern "C" int VR_PreferFastCores()
 {
-    return COM_CheckParm("-nocpupreference") ? 0 : qvr::plat::preferFastCores();
+    if (COM_CheckParm("-nocpupreference"))
+    {
+        return 0;
+    }
+    qvr::plat::aheadOfWorkers();
+    return qvr::plat::preferFastCores();
 }
 
 extern "C" void VR_ThreadsNormalPriority()

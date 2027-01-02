@@ -82,7 +82,7 @@ extern "C"
     void VR_QuitBound(int ms); // (once)
     int  VR_QuitBounded(void); // nonzero: such a quit is under way (an error's shutdown never is: its dialog follows)
     void VR_QuitNow(const char* why); // the process ends here, without the rest of the shutdown
-    int  VR_PreferFastCores(void);    // per-thread preference for the three frame-critical threads on a hybrid CPU
+    int VR_PreferFastCores(void); // the three frame-critical threads: each ahead of the pool's workers, on a hybrid CPU's fast cores
     void VR_ThreadsNormalPriority(void); // none of the game's threads, a driver's too, behind the others any more (Windows)
     // "Loading..." in the headset before a level change (vr_loading.cpp, vr_loading_notice).
     int VR_LoadingDefer(void); // map, changelevel, restart, load: nonzero when the command is put off until the headset showed the notice (it runs again then)

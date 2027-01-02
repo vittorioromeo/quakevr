@@ -115,6 +115,10 @@ int preferFastCores()
     return 0;
 }
 
+void aheadOfWorkers()
+{
+}
+
 void fullSpeedInBackground(bool)
 {
 }

@@ -88,6 +88,9 @@ struct MeshFace
     float                 zMax        = 0.f; // highest Z of this rise/drain transition
 };
 void meshFaces(za::Vector<MeshFace>& out);
+// One number for all the wave mesh takes of the floods, `faces` its meshFaces: the same number, the same mesh. 0: not
+// told (a pool's cells drained by a carve, suppressedPoint: never the same as another).
+[[nodiscard]] za::U64 meshKey(const za::Vector<MeshFace>& faces);
 // Current vertical offset (units) of a flood rise (>= 0) or drain sheet (<= -2) relative to its mesh geometry.
 // Sets *visible = false when an ephemeral drain sheet has finished draining.
 [[nodiscard]] float   riseOffset(int rise, bool* visible = nullptr);

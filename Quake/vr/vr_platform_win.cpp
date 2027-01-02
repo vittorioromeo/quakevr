@@ -183,6 +183,11 @@ int preferFastCores()
     return static_cast<int>(count);
 }
 
+void aheadOfWorkers()
+{
+    (void)SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+}
+
 void fullSpeedInBackground(bool on)
 {
     PROCESS_POWER_THROTTLING_STATE state{};

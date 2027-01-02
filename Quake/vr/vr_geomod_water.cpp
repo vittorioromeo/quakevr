@@ -24,6 +24,7 @@
 #include "host.h"
 #include "strl_fn.h"
 #include "sys.h"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -4273,6 +4274,40 @@ void meshFaces(za::Vector<MeshFace>& out)
         f.openingLeaf = geomod::openingLeafAt(f.poly[0]);
         out.pushBack(ZA_MOVE(f));
     }
+}
+
+za::U64 meshKey(const za::Vector<MeshFace>& faces)
+{
+    if (!state.promotedPool.empty())
+    {
+        return 0;
+    }
+    za::U64    h    = 1;
+    const auto take = [&h](za::U64 v) { h = (h ^ v) * 0x9e3779b97f4a7c15ull + (h >> 29); };
+    const auto bits = [&take](float v)
+    {
+        za::U32 u;
+        ZA_MEMCPY(&u, &v, sizeof(u));
+        take(u);
+    };
+    for (const MeshFace& f : faces)
+    {
+        take(state.meshEpoch); // (the rises' numbers are of this epoch)
+        take(f.poly.size());
+        for (const glm::vec3& p : f.poly)
+        {
+            bits(p.x);
+            bits(p.y);
+            bits(p.z);
+        }
+        take(reinterpret_cast<za::U64>(f.tex));
+        take(static_cast<za::U32>(f.contents));
+        take(static_cast<za::U32>(f.rise));
+        take(static_cast<za::U32>(f.openingLeaf));
+        bits(f.zMin);
+        bits(f.zMax);
+    }
+    return h != 0 ? h : 1;
 }
 
 za::U32 meshGeneration()

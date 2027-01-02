@@ -56,6 +56,7 @@
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_stereo.hpp"
+#include "vr_carve_budget.hpp"
 #include "vr_jobs.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
@@ -750,6 +751,7 @@ struct Mesh
     // (geomodwater2) the floods' surfaces it holds: their working out's generation and epoch, the rises held (a flag
     // a rise), the checks made with them
     za::U32                    floodGen = 0, floodEpoch = 0;
+    za::U64                    floodKey    = 0; // geomodwater::meshKey of the floods it was made with
     bool                       floodsTaken = false;
     za::Vector<char>           floodRises;
     za::Vector<char>           floodDrains;
@@ -2117,25 +2119,30 @@ void findLeaves(const MeshBuild& b)
     }
 }
 
-// The mesh's buffers (and, developer 1, its numbers and hash).
-void uploadMesh(const MeshBuild& b)
+// The mesh's buffers (`filled`: with the mesh in them already).
+void makeBuffers(const MeshBuild& b, const bool filled)
 {
-    Mesh&                                  dst      = *b.out;
+    if (!b.verts.empty() && !b.fullIdx.empty())
+    {
+        b.out->vbo = qvk_buffer_create("vr liquid mesh verts",
+                                       static_cast<za::U32>(b.verts.size() * sizeof(MeshVert)),
+                                       filled ? b.verts.data() : nullptr);
+        b.out->ibo = qvk_buffer_create("vr liquid mesh indices",
+                                       static_cast<za::U32>(b.fullIdx.size() * sizeof(unsigned)),
+                                       filled ? b.fullIdx.data() : nullptr);
+    }
+}
+
+// The console's line for a mesh made (a developer's).
+void describeMesh(const MeshBuild& b)
+{
+    const Mesh&                            dst      = *b.out;
     const za::Vector<MeshVert>&            verts    = b.verts;
     const za::Vector<unsigned>&            fullIdx  = b.fullIdx;
     const za::Vector<za::Vector<Segment>>& rims     = b.rims;
     const unsigned                         flatBase = b.flatBase;
     const float                            cell     = b.cell;
-    if (!verts.empty() && !fullIdx.empty())
-    {
-        dst.vbo = qvk_buffer_create("vr liquid mesh verts",
-                                    static_cast<za::U32>(verts.size() * sizeof(MeshVert)),
-                                    verts.data());
-        dst.ibo = qvk_buffer_create("vr liquid mesh indices",
-                                    static_cast<za::U32>(fullIdx.size() * sizeof(unsigned)),
-                                    fullIdx.data());
-    }
-    za::SizeT rimCount = 0;
+    za::SizeT                              rimCount = 0;
     for (const auto& r : rims)
     {
         rimCount += r.size();
@@ -2189,6 +2196,7 @@ void takeFloods(MeshBuild& b, Mesh& out)
     geomodwater::meshFaces(b.floods);
     out.floodGen    = geomodwater::meshGeneration();
     out.floodEpoch  = geomodwater::meshEpoch();
+    out.floodKey    = geomodwater::meshKey(b.floods);
     out.floodsTaken = true;
     out.floodRises.clear();
     out.floodDrains.clear();
@@ -2383,15 +2391,16 @@ void buildMesh(qmodel_t* m, float cell)
     {
         return;
     }
-    uploadMesh(b);
+    makeBuffers(b, true);
+    describeMesh(b);
     recordPins(b.verts, b.cell); // the surface's height on the CPU (surfaceRise)
 }
 
 // ----------------------------------------------------------------------------
 // (geomodwater2) The floods' builds: the whole mesh made again on the pool from the map's faces (Ironwail's vertices
-// kept from its first build) and the settled floods' surfaces taken on the main thread; its buffers made and it put
-// in place of the one in use at the next scene's making after it is done (syncFloods: before any view of that frame
-// picks its faces). A later change waits for it to finish, then starts another.
+// kept from its first build) and the settled floods' surfaces taken on the main thread; its buffers then filled over
+// a few frames and it put in place of the one in use (syncFloods: before any view of that frame picks its faces). A
+// later change waits for it to finish, then starts another.
 
 struct FloodBuild
 {
@@ -2400,8 +2409,12 @@ struct FloodBuild
     jobs::Future<void>  done;
     za::Vector<PinSlot> pins; // (its pins' table, made on the pool too)
     za::SizeT           pinCount = 0;
+    bool                made = false; // its buffers, filled up to `filled` of the vertices' and then the indices' bytes
+    za::SizeT           filled = 0;
+    double              swapMs = 0.0;
 };
 za::UniquePtr<FloodBuild> floodBuild; // seat-shared: the world's floods' mesh being made on the pool (null: none)
+jobs::Future<void> floodRetired;      // seat-shared: the last one's memory given back on the pool (up to 1.6 ms of it)
 
 // (watercrash) vr_seat_maps_test's aids: the next build posted whatever the floods' state, its job asleep before it
 // reads the map; the builds found unfinished as their world went (finishLoads).
@@ -2416,7 +2429,9 @@ void dropFloodBuild()
 {
     if (floodBuild)
     {
-        floodBuild->done.get();
+        floodBuild->done.wait();
+        qvk_buffer_destroy(&floodBuild->out.vbo);
+        qvk_buffer_destroy(&floodBuild->out.ibo);
         floodBuild.reset();
     }
 }
@@ -2429,22 +2444,50 @@ void dropFloodBuild()
     return waves || vr_water_foam.value > 0.f || vr_heat_haze.value > 0.f;
 }
 
-// A finished build put in place of the mesh in use, with buffers of its own.
+// A finished build's buffers filled, a share of each frame (a large pool's are megabytes): whether all is in them.
+[[nodiscard]] bool fillFloodBuild(FloodBuild& fb)
+{
+    constexpr za::SizeT piece = 128u * 1024u;
+    const double        t0    = Sys_DoubleTime();
+    const double        until = t0 + carve::share(1.0) / 1000.0;
+    if (!fb.made)
+    {
+        makeBuffers(fb.b, false);
+        fb.made = true;
+    }
+    const za::SizeT verts = fb.out.vbo.id ? fb.b.verts.size() * sizeof(MeshVert) : 0;
+    const za::SizeT all   = verts + (fb.out.ibo.id ? fb.b.fullIdx.size() * sizeof(unsigned) : 0);
+    while (fb.filled < all && Sys_DoubleTime() < until)
+    {
+        const bool      inVerts = fb.filled < verts;
+        const za::SizeT at      = inVerts ? fb.filled : fb.filled - verts;
+        const za::SizeT size    = za::min(piece, (inVerts ? verts : all) - fb.filled);
+        const byte*     from    = inVerts ? reinterpret_cast<const byte*>(fb.b.verts.data())
+                                          : reinterpret_cast<const byte*>(fb.b.fullIdx.data());
+        qvk_buffer_write(inVerts ? fb.out.vbo : fb.out.ibo, static_cast<za::U32>(at), from + at, static_cast<za::U32>(size));
+        fb.filled += size;
+    }
+    fb.swapMs += (Sys_DoubleTime() - t0) * 1000.0;
+    return fb.filled >= all;
+}
+
+// A finished build put in place of the mesh in use, with buffers of its own; what that one held is left in `fb`.
 void putFloodBuild(FloodBuild& fb)
 {
     const double t0 = Sys_DoubleTime();
-    uploadMesh(fb.b);
+    describeMesh(fb.b);
     Mesh& o = fb.out;
     qvk_buffer_destroy(&mesh.vbo);
     qvk_buffer_destroy(&mesh.ibo);
-    mesh.vbo         = o.vbo;
-    mesh.ibo         = o.ibo;
-    mesh.faces       = ZA_MOVE(o.faces);
-    mesh.leaves      = ZA_MOVE(o.leaves);
-    mesh.lava        = ZA_MOVE(o.lava);
-    mesh.shore       = ZA_MOVE(o.shore);
+    mesh.vbo = za::exchange(o.vbo, qvk_buffer{});
+    mesh.ibo = za::exchange(o.ibo, qvk_buffer{});
+    za::genericSwap(mesh.faces, o.faces);
+    za::genericSwap(mesh.leaves, o.leaves);
+    za::genericSwap(mesh.lava, o.lava);
+    za::genericSwap(mesh.shore, o.shore);
     mesh.floodGen    = o.floodGen;
     mesh.floodEpoch  = o.floodEpoch;
+    mesh.floodKey    = o.floodKey;
     mesh.floodsTaken = true;
     mesh.floodRises  = ZA_MOVE(o.floodRises);
     mesh.floodDrains = ZA_MOVE(o.floodDrains);
@@ -2452,10 +2495,10 @@ void putFloodBuild(FloodBuild& fb)
     mesh.floodLight  = ZA_MOVE(o.floodLight);
     mesh.framecount  = -1; // (this frame's views pick their faces again)
     mesh.generation++;
-    gridPins               = ZA_MOVE(fb.pins); // (made on the pool)
+    za::genericSwap(gridPins, fb.pins); // (made on the pool)
     gridPinCount           = fb.pinCount;
     gridPinCell            = fb.b.cell;
-    mesh.floodStats.swapMs = (Sys_DoubleTime() - t0) * 1000.0;
+    mesh.floodStats.swapMs = fb.swapMs + (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 } // namespace
@@ -2468,13 +2511,20 @@ void syncFloods()
         {
             return;
         }
-        floodBuild->done.get();
-        za::UniquePtr<FloodBuild> fb = ZA_MOVE(floodBuild);
-        if (mesh.built && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
+        if (!mesh.built || floodBuild->b.m != mesh.model || cl.worldmodel != mesh.model)
         {
-            putFloodBuild(*fb);
+            dropFloodBuild();
+        }
+        else if (!fillFloodBuild(*floodBuild))
+        {
+            return;
+        }
+        else
+        {
+            putFloodBuild(*floodBuild);
             geomodwater::costAdd(geomodwater::CostStep::MeshBuild, mesh.floodStats.buildMs);
             geomodwater::costAdd(geomodwater::CostStep::MeshSwap, mesh.floodStats.swapMs);
+            floodRetired = jobs::async([old = ZA_MOVE(floodBuild)]() mutable { old.reset(); });
         }
     }
     // A fully drained mesh has no vertices. Keep watching its generation so later floods can rebuild it.
@@ -2483,17 +2533,25 @@ void syncFloods()
     {
         return;
     }
-    const int delayMs    = za::exchange(floodBuildTest.delayMs, 0);
-    floodBuildTest.force = false;
-    floodBuild           = za::makeUnique<FloodBuild>();
-    FloodBuild* raw      = floodBuild.get();
-    raw->b.m             = cl.worldmodel;
-    raw->b.out           = &raw->out;
-    raw->b.cell          = mesh.cell;
-    raw->out.cell        = mesh.cell;
-    const double t0      = Sys_DoubleTime();
+    const int  delayMs = za::exchange(floodBuildTest.delayMs, 0);
+    const bool forced  = za::exchange(floodBuildTest.force, false);
+    floodBuild         = za::makeUnique<FloodBuild>();
+    FloodBuild* raw    = floodBuild.get();
+    raw->b.m           = cl.worldmodel;
+    raw->b.out         = &raw->out;
+    raw->b.cell        = mesh.cell;
+    raw->out.cell      = mesh.cell;
+    const double t0    = Sys_DoubleTime();
     takeFloods(raw->b, raw->out);
     geomodwater::costAdd(geomodwater::CostStep::MeshTake, (Sys_DoubleTime() - t0) * 1000.0);
+    if (!forced && mesh.floodsTaken && raw->out.floodKey != 0 && raw->out.floodKey == mesh.floodKey)
+    {
+        // (a hole near water that let none in: worked out again, the floods the same, and so their mesh)
+        mesh.floodGen   = raw->out.floodGen;
+        mesh.floodEpoch = raw->out.floodEpoch;
+        floodBuild.reset();
+        return;
+    }
     // (the job reads the world model: finishLoads waits for it before the model goes)
     raw->done = jobs::async([raw, delayMs]
     {
