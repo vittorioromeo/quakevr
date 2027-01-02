@@ -1,9 +1,11 @@
 #pragma once
 
 #include "vr_jobs.hpp"
+#include "vr_brushes.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_carveperf.hpp"
 #include "sys.h"
+#include "host.h"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::carve
@@ -18,6 +20,29 @@ inline constexpr int smallBatch = 16;
     return until > 0.0 ? za::min(budgetMs, za::max(0.0, (until - now) * 1000.0)) : budgetMs;
 }
 
+// What a step of the carve may take of a frame: `budgetMs`, and no more than a share of the frames' length as they
+// come. At 360 a second a crater takes a frame or two longer (3 ms each) and none of them is missed for it.
+[[nodiscard]] inline double share(double budgetMs)
+{
+    return za::min(budgetMs, za::max(0.3, host_rawframetime * 1000.0 * 0.15));
+}
+
+// The carve runs in a frame between two server ticks: nothing waits for the pool there, the next frame comes soon.
+[[nodiscard]] bool betweenTicks();
+void               leaveToTick();
+
+// Whether what changes (a swap, ids of hidden pieces) can show in this frame; if not, its step is left to the tick.
+template <typename Changed>
+[[nodiscard]] bool showsNow(const Changed& changed)
+{
+    if (!betweenTicks() || brushes::drawnNow(changed))
+    {
+        return true;
+    }
+    leaveToTick();
+    return false;
+}
+
 // A short opportunity to consume a freshly dispatched job before returning to the frame.
 // Never claim the job here. A busy pool must leave the work for the next tick.
 [[nodiscard]] inline bool ready(const jobs::Future<void>& job, double until)
@@ -26,7 +51,7 @@ inline constexpr int smallBatch = 16;
     {
         return true;
     }
-    if (until <= 0.0)
+    if (until <= 0.0 || betweenTicks())
     {
         return false;
     }

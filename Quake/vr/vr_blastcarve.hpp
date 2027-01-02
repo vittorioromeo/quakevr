@@ -124,6 +124,9 @@ Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, doub
 
 // Once a server frame (VR_ServerFrameEnd): advance the active crater. After rubble, start the next queued promotion.
 void serverFrame();
+// A frame with no server tick (the screen faster than the server's 72 Hz): the craters' steps taken in these, where
+// there is time; a tick's frame takes one only if none of them could (serverFrame).
+void betweenTicks();
 // Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();
 // The quit (VR_ServerShutdown): a crater under way let go while the brushes its staged pieces are in and the pool its

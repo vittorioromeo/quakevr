@@ -164,6 +164,9 @@ void show(int id);
 [[nodiscard]] bool ready(int id);
 // Start the hidden pieces' layouts. Small batches can upload before the tick's deadline.
 void startHiddenLayouts(double until);
+// Whether the client draws every group these pieces are in already: what changes them shows in this frame. Else the change
+// waits for the server's tick, whose update brings the entity (a wall gone, its pieces not there yet, is seen through).
+[[nodiscard]] bool drawnNow(const za::Vector<int>& ids);
 // Publish the cut's draw commands before rendering if all its slots are already uploaded.
 void publishReadyGroups();
 // Every brush's light and slot made now (the pool's layouts waited for): a save's flush, a wait that went on too long.
@@ -247,7 +250,8 @@ void swapBegin(Swap& s);
 // Prepares within `budgetMs` (1e9 or more: all now); true when every made brush is ready to be made.
 bool swapPrepare(Swap& s, double budgetMs, double until);
 // The removes and creates made (prepared or not: without a swapBegin, the plain way); how many brushes were made.
-int swapCommit(Swap& s);
+int                swapCommit(Swap& s);
+[[nodiscard]] bool drawnNow(const Swap& s); // (drawnNow above, of all it removes and makes)
 // Install a completely staged set at preselected free ids. A stale or incomplete set is discarded by the caller.
 bool beginPrepared(Swap& s);
 bool publishPrepared(Swap& s);

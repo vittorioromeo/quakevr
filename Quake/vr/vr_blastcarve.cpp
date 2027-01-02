@@ -173,13 +173,18 @@ struct State
     za::Vector<Request>     queue;
     za::UniquePtr<Pending>  active;
     za::UniquePtr<Forecast> flight;
-    int                     missile{}, expire{};
+    int                     missile{}, expire{}; // (in the server's frames)
     za::SizeT               head{0};
     Stats                   stats;
     Plan                    last;
     bool                    hasLast{false};
-    int                     frame{0};     // server frames counted (serverFrame)
-    bool                    flush{false}; // (flush: the pool's parts waited for)
+    int                     frame{0};       // the frames with craters under way, counted
+    int                     tick{0};        // the server's frames, counted
+    bool                    spare{false};   // a frame came between the last two ticks
+    bool                    between{false}; // in such a frame now
+    bool                    due{false};     // ... a step of it has to wait for the tick
+    int                     late{0};        // the frames a swap has waited for one with the time for it
+    bool                    flush{false};   // (flush: the pool's parts waited for)
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
@@ -193,8 +198,8 @@ void reset()
 {
     state.head = 0;
     discardFlight();
-    state.missile = state.expire = 0;
-    state.active                 = {}; // Join the pool job before dropping its inputs.
+    state.missile = state.expire = state.tick = 0;
+    state.active                              = {}; // Join the pool job before dropping its inputs.
     state.queue.clear();
     state.hasLast = false;
     brushes::holdRebakes(false);
@@ -1293,6 +1298,13 @@ int settleCommit(const deform::Carve&                  s,
     return cut;
 }
 
+// What the carve has taken of this frame so far.
+double spentMs()
+{
+    carveperf::Frame frame;
+    return carveperf::frame(0, frame) && frame.serial == profile::nextFrameSerial() ? frame.totalMs : 0.0;
+}
+
 // geomodquest: the swap's brushes prepared over the frames (a budget a frame: vr_geomod_blast_ms; a save's flush: now);
 // false: again next frame.
 template <typename Set>
@@ -1309,8 +1321,23 @@ bool swapReady(brushes::Swap& swap, bool& set, double until, Set&& setUp)
             brushes::swapBegin(swap);
         }
     }
-    const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
-    return brushes::swapPrepare(swap, budget, until);
+    const double budget = state.flush ? 1e30 : carve::share(za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05));
+    if (!brushes::swapPrepare(swap, budget, until))
+    {
+        return false;
+    }
+    // The frame that wrote the last of its slots has paid for the carve (at 360 a second): the swap is the next one's.
+    if (!state.flush && state.late < 2 && spentMs() > host_rawframetime * 1000.0 * 0.1)
+    {
+        ++state.late;
+        return false;
+    }
+    if (!carve::showsNow(swap))
+    {
+        return false;
+    }
+    state.late = 0;
+    return true;
 }
 
 } // namespace
@@ -1609,7 +1636,9 @@ bool step(Pending& job, double until)
             bool                 ok = false;
             {
                 QVR_CARVE_PERF(Promote);
-                const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
+                const double budget = state.flush
+                                          ? 1e30
+                                          : carve::share(za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05));
                 if (!geomod::advance(budget, ps, ok, until))
                 {
                     noteMs(state.stats.promoteMs, took());
@@ -1799,12 +1828,8 @@ double carveDeadline()
 {
     // Let small blasts use spare time this frame. Charge earlier work (including uploads and any
     // previous server ticks) against one millisecond at most. Keep tight budgets on the staged path.
-    double slice = za::min(1.0, static_cast<double>(za::min(vr_geomod_blast_ms.value, vr_brush_upload_ms.value)));
-    carveperf::Frame frame;
-    if (carveperf::frame(0, frame) && frame.serial == profile::nextFrameSerial())
-    {
-        slice -= frame.totalMs;
-    }
+    const double budget = za::min(vr_geomod_blast_ms.value, vr_brush_upload_ms.value);
+    const double slice  = carve::share(za::min(1.0, budget)) - spentMs();
     return !state.flush && !isDedicated && slice >= 0.3 ? Sys_DoubleTime() + slice * 0.001 : 0.0;
 }
 
@@ -1841,7 +1866,7 @@ void predictRocket(int missile)
     if (!isWorld(touch.ent) || touch.startsolid || touch.allsolid || touch.fraction >= 1.f)
         return;
     // A small wall should pay for at most one gather on the approach.
-    state.expire           = host_framecount + steps + 1;
+    state.expire           = state.tick + steps + 1;
     constexpr float damage = 120.f;
     const float     reach  = static_cast<float>(radiusFor(damage, Kind::Rocket) * reachShare);
     glm::vec3       hit{}, normal{};
@@ -1863,7 +1888,7 @@ void predictRocket(int missile)
 
 extern "C" void VR_MissileFlight(edict_t* e)
 {
-    if (!isDedicated && svs.maxclients == 1 && !state.flight && host_framecount >= state.expire && state.queue.empty() &&
+    if (!isDedicated && svs.maxclients == 1 && !state.flight && state.tick >= state.expire && state.queue.empty() &&
         geomod::enabled() && vr_geomod_explosions.value != 0.f && kindOf(e, false) == Kind::Rocket)
         state.missile = NUM_FOR_EDICT(e);
 }
@@ -1976,36 +2001,22 @@ Outcome wound(Plan&& p, int spot)
     return Outcome::Queued;
 }
 
-void serverFrame()
+} // namespace qvr::blastcarve
+bool qvr::carve::betweenTicks()
 {
-    breach::submit(state.flush);
-    const bool enabled = sv.active && sv.worldmodel && geomod::enabled();
-    if (enabled && (vr_geomod_explosions.value || vr_geomod_impacts.value))
-    {
-        geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
-    }
-    if (enabled && (!state.active || state.active->step == Step::Rubble))
-        geomod::fellPines();
-    geomod::serverFrame(); // (geomodents: a carved static brush entity QC removed takes its pieces)
-    const int missile = state.missile;
-    state.missile     = 0;
-    if (state.queue.empty())
-    {
-        if (state.flight && host_framecount >= state.expire && !geomod::previewRunning())
-            discardFlight();
-        if (missile && enabled && vr_geomod_explosions.value)
-            predictRocket(missile);
-        return;
-    }
-    if (!sv.active || !sv.worldmodel)
-    {
-        state.active = {};
-        state.head   = 0;
-        state.queue.clear();
-        geomod::cancelStaged();
-        brushes::holdRebakes(false);
-        return;
-    }
+    return blastcarve::state.between;
+}
+void qvr::carve::leaveToTick()
+{
+    blastcarve::state.due = true;
+}
+namespace qvr::blastcarve
+{
+namespace
+{
+// The queue's craters a step on (more of a small one's within the frame's share).
+void advanceQueue()
+{
     ++state.frame;
     state.expire          = 0;
     const double deadline = carveDeadline();
@@ -2052,6 +2063,61 @@ void serverFrame()
         {
             return;
         }
+    }
+}
+} // namespace
+
+void betweenTicks()
+{
+    state.spare = true;
+    if (state.queue.empty())
+    {
+        return;
+    }
+    state.between = true;
+    state.due     = false;
+    advanceQueue();
+    state.between = false;
+}
+
+void serverFrame()
+{
+    ++state.tick;
+    const bool spare = state.spare && !state.flush;
+    state.spare      = false;
+    breach::submit(state.flush);
+    const bool enabled = sv.active && sv.worldmodel && geomod::enabled();
+    if (enabled && (vr_geomod_explosions.value || vr_geomod_impacts.value))
+    {
+        geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
+    }
+    if (enabled && (!state.active || state.active->step == Step::Rubble))
+        geomod::fellPines();
+    geomod::serverFrame(); // (geomodents: a carved static brush entity QC removed takes its pieces)
+    const int missile = state.missile;
+    state.missile     = 0;
+    if (state.queue.empty())
+    {
+        if (state.flight && state.tick >= state.expire && !geomod::previewRunning())
+            discardFlight();
+        if (missile && enabled && vr_geomod_explosions.value)
+            predictRocket(missile);
+        return;
+    }
+    if (!sv.active || !sv.worldmodel)
+    {
+        state.active = {};
+        state.head   = 0;
+        state.queue.clear();
+        geomod::cancelStaged();
+        brushes::holdRebakes(false);
+        return;
+    }
+    // (a step that the frames between could not take: the client has to hear of it first)
+    if (!spare || state.due)
+    {
+        state.due = false;
+        advanceQueue();
     }
 }
 

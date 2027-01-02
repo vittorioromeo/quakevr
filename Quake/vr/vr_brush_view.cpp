@@ -18,11 +18,19 @@ const char* modelName(int i)
     const auto* m = cl.model_precache[i];
     return m ? m->name : nullptr;
 }
+const entity_t* entityOf(int ent)
+{
+    return ent > 0 && ent < cl.num_entities ? &cl_entities[ent] : nullptr;
+}
 const char* modelStatus(int ent, const qmodel_t* model)
 {
-    if (ent <= 0 || ent >= cl.num_entities)
-        return "no client entity";
-    return cl_entities[ent].model == model ? "the client draws it" : "the client has another model";
+    const entity_t* e = entityOf(ent);
+    return !e ? "no client entity" : e->model == model ? "the client draws it" : "the client has another model";
+}
+bool draws(int ent, const qmodel_t* model)
+{
+    const entity_t* e = entityOf(ent);
+    return e && e->model == model; // (an entity its last update left out has none)
 }
 const qmodel_t* drawMap()
 {

@@ -1359,6 +1359,8 @@ void _Host_Frame (double time)
 		VR_TestTick (); // QVR: vr_waitquiton's tick: a batch case's held rest back when its pattern matched (vr/vr_testbatch.cpp)
 		ranserver = true;
 	}
+	if (!ticks) // QVR
+		VR_BetweenTicks (); // QVR: a frame with no server tick: the craters' steps, which would lengthen a tick's (vr/vr_server.cpp)
 
 	// QVR BEGIN: read, render and mix only for local views.
 #ifndef QVR_DEDICATED

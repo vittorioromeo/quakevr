@@ -560,9 +560,9 @@ void writeSlots(bool all, bool settle)
             postLayouts(later);
         }
     }
-    const double t0       = Sys_DoubleTime();
-    const double budget   = all || settle ? 1e30 : za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0);
-    int          budgeted = 0;
+    const double t0 = Sys_DoubleTime();
+    const double budget = all || settle ? 1e30 : carve::share(za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0));
+    int budgeted = 0;
     // geomodcutpool: the pieces not shown yet first (a crater's hidden ones, a swap's staged ones: a carve waits for
     // them), then the shown ones (mostly a bake's new light). In the registry's order a carve's few hundred came after
     // thousands of bakes' light in a destroyed map, waited 72 frames, then wrote every slot at once (6-12 ms on vrstart).
@@ -1114,8 +1114,8 @@ void bakeFades()
     const double fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
     const int    steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
     int          cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
-    const double until = Sys_DoubleTime() + za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0) * 0.001;
-    za::SizeT    keep  = 0;
+    const double until = Sys_DoubleTime() + carve::share(za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0)) * 0.001;
+    za::SizeT keep = 0;
     R_LightPagesHold();
     for (za::SizeT i = 0; i < lighting.fading.size(); i++)
     {
@@ -1525,6 +1525,7 @@ void registerUploads(const SurfaceView& surfaces)
             drawMap,
             modelName,
             modelStatus,
+            draws,
             brushlight::trySync,
             brushlight::sync,
             brushlight::cancel,

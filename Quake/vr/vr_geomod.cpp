@@ -2082,7 +2082,7 @@ Preview::Result publishFinal(Preview& p, za::SizeT count, double budgetMs, doubl
     const double reserve = p.fromFlight && swap.ids.empty() ? 0.000004 * swap.made.size() : 0.0;
     if (swap.ids.empty() && !brushes::beginPrepared(swap))
         return Result::Fallback;
-    if (!brushes::swapPrepare(swap, budgetMs, until) ||
+    if (!brushes::swapPrepare(swap, budgetMs, until) || !carve::showsNow(swap) ||
         (budgetMs < 1e9 && (!hull::carvedReady() || (until > 0.0 && Sys_DoubleTime() + reserve >= until))))
         return Result::Waiting;
     return brushes::publishPrepared(swap) ? Result::Published : Result::Fallback;
@@ -2246,6 +2246,12 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok, double until)
             brushes::settle(g.ids); // (its own pieces: geomodcutpool)
             break;
         }
+    }
+    if (!carve::showsNow(g.ids))
+    {
+        g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+        ++g.frames;
+        return false; // (their group is new to the client: with the tick)
     }
     // Shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come, the
     // collision's carve, the PVS's openings).

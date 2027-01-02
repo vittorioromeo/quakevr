@@ -4235,6 +4235,16 @@ extern "C" void VR_ServerFrameBegin()
     qvr::meleeshow::serverFrameBegin(); // (Show Melee Arcs: the last frame's swings for remote clients forgotten)
 }
 
+extern "C" void VR_BetweenTicks()
+{
+    if (isDedicated || !sv.active || svs.maxclients > 1)
+    {
+        return; // (each local seat's own view has to have what changes: with the ticks, as it was)
+    }
+    const progs::ServerVm vm;
+    QVR_TRACY_CALL("sv: blast craters between ticks", qvr::blastcarve::betweenTicks());
+}
+
 extern "C" void VR_ServerFrameEnd(int worldRan)
 {
     QVR_TRACY_SCOPE(zoneFrameEnd, "VR server frame end"); // (profiling builds only, as the steps' zones)

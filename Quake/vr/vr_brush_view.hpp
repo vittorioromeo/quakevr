@@ -56,6 +56,7 @@ struct Uploads
     const qmodel_s* (*drawingMap)();
     const char* (*modelName)(int);
     const char* (*modelStatus)(int, const qmodel_s*);
+    bool (*draws)(int ent, const qmodel_s*); // the client has this entity with this model
     bool (*trySync)();
     void (*sync)();
     void (*cancel)(int);
@@ -75,6 +76,7 @@ void            attach(const Uploads& uploads);
 void            registerUploads(const SurfaceView& surfaces);
 const char*     modelName(int index);
 const char*     modelStatus(int ent, const qmodel_s* model);
+bool            draws(int ent, const qmodel_s* model);
 const qmodel_s* drawMap();
 const qmodel_s* loadingMap();
 } // namespace qvr::brushview

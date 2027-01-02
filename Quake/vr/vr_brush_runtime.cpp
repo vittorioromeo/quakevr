@@ -146,7 +146,8 @@ struct Registry
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
     glm::vec3 rebakeLo{1.f}, rebakeHi{0.f};
-    bool      rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
+    glm::vec3 movedLo{1.f}, movedHi{0.f}; // ... and the places its pieces left and took, told of as one
+    bool      rebakeHeld{false};          // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
     bool      replica = false;
     bool      byEdictStale{true};
     bool      aheadChecking{false};
@@ -343,17 +344,28 @@ namespace
 // entries only (a staged one is not a brush yet).
 void placeInCells(const int id, const Built* built)
 {
+    const auto moved = [](const glm::vec3& lo, const glm::vec3& hi)
+    {
+        if (registry.batch == 0)
+        {
+            cells::changed(lo, hi, cells::KindBrush);
+            return;
+        }
+        const bool any   = registry.movedLo.x <= registry.movedHi.x;
+        registry.movedLo = any ? glm::min(registry.movedLo, lo) : lo;
+        registry.movedHi = any ? glm::max(registry.movedHi, hi) : hi;
+    };
     cells::DynIndex& d = cells::brushIndex();
     const za::SizeT  k = static_cast<za::SizeT>(id);
     if (k < d.lo.size() && d.lo[k].x <= d.hi[k].x && d.world == cells::grid().world)
     {
-        cells::changed(d.lo[k], d.hi[k], cells::KindBrush);
+        moved(d.lo[k], d.hi[k]);
     }
     if (built && !built->surfaces.empty())
     {
         const glm::vec3 lo = built->origin + built->mins - 1.f, hi = built->origin + built->maxs + 1.f;
         cells::place(d, id, lo, hi);
-        cells::changed(lo, hi, cells::KindBrush);
+        moved(lo, hi);
     }
     else
     {
@@ -1151,6 +1163,39 @@ bool ready(int id)
     return !e || e->slot < 0 || !drawing() || e->uploaded == e->revision;
 }
 
+namespace
+{
+[[nodiscard]] bool groupDrawn(const Group* g)
+{
+    return g && g->edict > 0 && g->model && uploads.get()->draws(g->edict, g->model);
+}
+
+[[nodiscard]] const Group* groupIn(const glm::ivec3& cell)
+{
+    for (const auto& g : liveBrushes.groups)
+    {
+        if (g && g->cell == cell)
+        {
+            return g.get();
+        }
+    }
+    return nullptr;
+}
+} // namespace
+
+bool drawnNow(const za::Vector<int>& ids)
+{
+    for (const int id : ids)
+    {
+        const Entry* e = entryOf(id);
+        if (drawing() && e && !groupDrawn(groupAt(e->group)))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 void startHiddenLayouts(double until)
 {
     if (drawing())
@@ -1197,11 +1242,11 @@ void settle(const za::Vector<int>& ids)
 
 namespace
 {
-// The lowest free id (create's for wantId 0), 0: none.
-[[nodiscard]] int lowestFree()
+// The lowest free id from `from` on (create's for wantId 0), 0: none.
+[[nodiscard]] int lowestFree(int from)
 {
     const int cap = capacity();
-    for (int i = 0; i < cap; i++)
+    for (int i = za::max(from, 1) - 1; i < cap; i++)
     {
         if (i >= static_cast<int>(liveBrushes.entries.size()) || !liveBrushes.entries[static_cast<za::SizeT>(i)])
         {
@@ -1772,6 +1817,28 @@ bool publishPrepared(Swap& s)
     return true;
 }
 
+bool drawnNow(const Swap& s)
+{
+    if (!drawing())
+    {
+        return true;
+    }
+    if (s.keys.size() != s.made.size() || !drawnNow(s.remove))
+    {
+        return false;
+    }
+    for (const za::U32 key : s.keys)
+    {
+        const Entry* e = key ? stagedOf(key) : nullptr;
+        if (!e || !e->built || !groupable(e->brush) ||
+            (!e->built->surfaces.empty() && !groupDrawn(groupIn(cellOf(*e->built)))))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 int swapCommit(Swap& s)
 {
     const bool       fresh = s.serial == editSerial() && !s.ids.empty();
@@ -1782,12 +1849,13 @@ int swapCommit(Swap& s)
     {
         (void)remove(id);
     }
-    int made = 0;
+    int made = 0, low = 1; // (none below `low` is free: each piece takes the lowest)
     for (za::SizeT i = 0; i < s.made.size(); ++i)
     {
         za::UniquePtr<Entry> e = fresh && i < s.keys.size() && s.keys[i] ? unstage(s.keys[i]) : nullptr;
         if (e && e->uploaded == e->revision && canMake() &&
-            !(registry.journal && registry.journal->nextId < registry.journal->ids.size()) && s.ids[i] == lowestFree())
+            !(registry.journal && registry.journal->nextId < registry.journal->ids.size()) &&
+            s.ids[i] == (low = lowestFree(low)))
         {
             made += install(ZA_MOVE(e)) != 0 ? 1 : 0;
             continue;
@@ -2041,6 +2109,12 @@ GroupBatch::~GroupBatch()
 {
     if (--registry.batch == 0)
     {
+        if (registry.movedLo.x <= registry.movedHi.x)
+        {
+            cells::changed(registry.movedLo, registry.movedHi, cells::KindBrush);
+            registry.movedLo = glm::vec3{1.f};
+            registry.movedHi = glm::vec3{0.f};
+        }
         if (!registry.rebakeHeld)
         {
             flushRebake();
