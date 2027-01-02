@@ -8,7 +8,7 @@
 "_tb_mod" "hipnotic;rogue;quakevr"
 "message" "Quake VR fiends' cliffs"
 "worldtype" "2"
-"light" "90"
+"light" "120"
 {
 ( -32 0 0 ) ( -32 1 0 ) ( -32 0 1 ) qvr_floor [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
 ( 2304 0 0 ) ( 2304 0 1 ) ( 2304 1 0 ) qvr_floor [ 0 1 0 0 ] [ 0 0 -1 0 ] 0 1 1
@@ -1033,143 +1033,143 @@
 {
 "classname" "light"
 "origin" "128 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 3
 {
 "classname" "light"
 "origin" "128 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 4
 {
 "classname" "light"
 "origin" "128 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 5
 {
 "classname" "light"
 "origin" "416 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 6
 {
 "classname" "light"
 "origin" "416 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 7
 {
 "classname" "light"
 "origin" "416 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 8
 {
 "classname" "light"
 "origin" "704 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 9
 {
 "classname" "light"
 "origin" "704 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 10
 {
 "classname" "light"
 "origin" "704 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 11
 {
 "classname" "light"
 "origin" "992 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 12
 {
 "classname" "light"
 "origin" "992 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 13
 {
 "classname" "light"
 "origin" "992 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 14
 {
 "classname" "light"
 "origin" "1280 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 15
 {
 "classname" "light"
 "origin" "1280 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 16
 {
 "classname" "light"
 "origin" "1280 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 17
 {
 "classname" "light"
 "origin" "1568 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 18
 {
 "classname" "light"
 "origin" "1568 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 19
 {
 "classname" "light"
 "origin" "1568 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 20
 {
 "classname" "light"
 "origin" "1856 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 21
 {
 "classname" "light"
 "origin" "1856 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 22
 {
 "classname" "light"
 "origin" "1856 120 380"
-"light" "200"
+"light" "310"
 }
 // entity 23
 {
 "classname" "light"
 "origin" "2144 -200 330"
-"light" "200"
+"light" "310"
 }
 // entity 24
 {
 "classname" "light"
 "origin" "2144 -60 120"
-"light" "200"
+"light" "310"
 }
 // entity 25
 {
 "classname" "light"
 "origin" "2144 120 380"
-"light" "200"
+"light" "310"
 }

@@ -131,13 +131,13 @@ for i, (what, make, y) in enumerate(BAYS):
     mx = x0 + WIDE // 2
     PLACES.append((what, (mx, y, TOP + 25), (mx - 40, FRONT + 70, 26)))
     for ly, lz in ((-200, 330), (-60, 120), (120, 380)):
-        E.append(f'{{\n"classname" "light"\n"origin" "{mx} {ly} {lz}"\n"light" "200"\n}}')
+        E.append(f'{{\n"classname" "light"\n"origin" "{mx} {ly} {lz}"\n"light" "310"\n}}')
 B.append(box(X1, FRONT, 0, X1 + GAP, BACK, SKY))
 E.insert(0, f'{{\n"classname" "info_player_start"\n"origin" "{PLACES[0][1][0]} {PLACES[0][1][1]} {PLACES[0][1][2]}"\n"angle" "270"\n}}')
 
 with open(OUT, "w", newline="\n") as f:
     f.write('// Game: Quake VR\n// Format: Valve\n// entity 0\n{\n"classname" "worldspawn"\n"mapversion" "220"\n"wad" "quakevr/wads/quakevr_dev.wad"\n'
-            '"_tb_mod" "hipnotic;rogue;quakevr"\n"message" "Quake VR fiends\' cliffs"\n"worldtype" "2"\n"light" "90"\n')
+            '"_tb_mod" "hipnotic;rogue;quakevr"\n"message" "Quake VR fiends\' cliffs"\n"worldtype" "2"\n"light" "120"\n')
     f.write("\n".join(B) + "\n}\n")
     for i, e in enumerate(E):
         f.write(f"// entity {i + 1}\n{e}\n")
