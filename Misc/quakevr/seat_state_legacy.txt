@@ -5206,7 +5206,6 @@ reviewed:Quake/vr/vr_walltorch.cpp|flameTraceState 1
 reviewed:Quake/vr/vr_water.cpp|floodBuild 1
 reviewed:Quake/vr/vr_water.cpp|floodBuildTest 1
 reviewed:Quake/vr/vr_water.cpp|floodDiagnostics 1
-reviewed:Quake/vr/vr_water.cpp|floodRetired 1
 reviewed:Quake/vr/vr_water.cpp|meshSrc 1
 reviewed:Quake/vr/vr_water.cpp|seatFrame 1
 reviewed:Quake/vr/vr_water.cpp|seatTest 1

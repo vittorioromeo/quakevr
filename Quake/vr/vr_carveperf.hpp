@@ -102,6 +102,22 @@ void                 registerCommands();
 
 } // namespace qvr::carveperf
 
+namespace qvr::carve
+{
+// The carve runs in a frame between two server ticks while one of these lives: nothing waits for the pool there, the
+// next frame comes soon.
+struct BetweenTicks
+{
+    BetweenTicks();
+    ~BetweenTicks();
+    BetweenTicks(const BetweenTicks&)            = delete;
+    BetweenTicks& operator=(const BetweenTicks&) = delete;
+};
+[[nodiscard]] bool betweenTicks();
+void               leaveToTick(); // a step that can't be made there
+[[nodiscard]] bool tickIsDue();   // whether one was left to this tick (told once)
+} // namespace qvr::carve
+
 #define QVR_CARVE_PERF(step)                                                  \
     const ::qvr::carveperf::Scope QVR_CARVE_PERF_JOIN(qvrCarvePerf, __LINE__) \
     {                                                                         \

@@ -881,6 +881,24 @@ void Stand (Ent self, float seconds)
 	self.set (&qfields::vr_fb_until, G->time + seconds);
 }
 
+// A whole step has no room (a rock's corner, in a gap hardly wider than it is): a shorter one, or along what is in the way.
+bool Squeeze (Ent self, float yaw, float dist)
+{
+	QCPP_VM ();
+	constexpr float turns[] = {0.0f, 35.0f, -35.0f, 70.0f, -70.0f};
+	for (const float part : {0.5f, 0.2f})
+	{
+		for (const float turn : turns)
+		{
+			if (bi::walkmove (yaw + turn, dist * part))
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 void GoStep (Ent self, float d)
 {
 	QCPP_VM ();
@@ -889,6 +907,10 @@ void GoStep (Ent self, float d)
 	const float yaw = left < 30.0f || !self->vr_fb_mark ? -1.0f : bi::navsteer (self, self->vr_fb_mark);
 	const float dist = qc::VR_HitReact_Dist (self, d);
 	bool stepped = yaw < 0.0f ? StepTo (self, near, d) : qc::VR_NAV_Follow (self, yaw, dist) != 0.0f;
+	if (!stepped && left >= 24.0f)
+	{
+		stepped = Squeeze (self, yaw < 0.0f ? bi::vectoyaw (near - self->origin) : yaw, dist);
+	}
 	if (!stepped && left >= 24.0f && self->vr_fb_mark)
 	{
 		// (its box caught on a corner, a rock: round it as Quake's monsters go)

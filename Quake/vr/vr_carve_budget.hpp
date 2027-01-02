@@ -33,10 +33,6 @@ inline constexpr int smallBatch = 16;
     return share(most, 0.04, 0.0);
 }
 
-// The carve runs in a frame between two server ticks: nothing waits for the pool there, the next frame comes soon.
-[[nodiscard]] bool betweenTicks();
-void               leaveToTick();
-
 // Whether what changes (a swap, ids of hidden pieces) can show in this frame; if not, its step is left to the tick.
 template <typename Changed>
 [[nodiscard]] bool showsNow(const Changed& changed)

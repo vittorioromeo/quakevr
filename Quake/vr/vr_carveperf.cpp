@@ -15,6 +15,7 @@
 #include "vr_carveperf.hpp"
 
 #include "vr_process.hpp"
+#include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Macros.hpp"
 
@@ -37,7 +38,9 @@ struct State
     Frame ring[kept];
     int   newest{-1}; // ring's index of the newest frame, -1: none yet
     int   count{0};
-    int   depth{0}; // scopes open
+    int   depth{0};       // scopes open
+    bool  between{false}; // the carve runs in a frame between two server ticks now (carve::BetweenTicks)
+    bool  due{false};     // ... a step of it has to wait for the tick
 };
 mem::Process<State> state;
 
@@ -382,3 +385,34 @@ void registerCommands()
 }
 
 } // namespace qvr::carveperf
+
+namespace qvr::carve
+{
+
+BetweenTicks::BetweenTicks()
+{
+    carveperf::state.between = true;
+    carveperf::state.due     = false;
+}
+
+BetweenTicks::~BetweenTicks()
+{
+    carveperf::state.between = false;
+}
+
+bool betweenTicks()
+{
+    return carveperf::state.between;
+}
+
+void leaveToTick()
+{
+    carveperf::state.due = true;
+}
+
+bool tickIsDue()
+{
+    return za::exchange(carveperf::state.due, false);
+}
+
+} // namespace qvr::carve

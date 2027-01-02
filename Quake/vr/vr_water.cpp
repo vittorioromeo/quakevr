@@ -757,6 +757,7 @@ struct Mesh
     za::Vector<char>           floodDrains;
     FloodMeshStats             floodStats;
     za::Vector<FloodLightVert> floodLight; // (floodLightCheck's)
+    jobs::Future<void>         retired;    // the memory of the one before it given back on the pool (up to 1.6 ms)
 };
 Mesh mesh;
 
@@ -2414,7 +2415,6 @@ struct FloodBuild
     double              swapMs = 0.0;
 };
 za::UniquePtr<FloodBuild> floodBuild; // seat-shared: the world's floods' mesh being made on the pool (null: none)
-jobs::Future<void> floodRetired;      // seat-shared: the last one's memory given back on the pool (up to 1.6 ms of it)
 
 // (watercrash) vr_seat_maps_test's aids: the next build posted whatever the floods' state, its job asleep before it
 // reads the map; the builds found unfinished as their world went (finishLoads).
@@ -2524,7 +2524,7 @@ void syncFloods()
             putFloodBuild(*floodBuild);
             geomodwater::costAdd(geomodwater::CostStep::MeshBuild, mesh.floodStats.buildMs);
             geomodwater::costAdd(geomodwater::CostStep::MeshSwap, mesh.floodStats.swapMs);
-            floodRetired = jobs::async([old = ZA_MOVE(floodBuild)]() mutable { old.reset(); });
+            mesh.retired = jobs::async([old = ZA_MOVE(floodBuild)]() mutable { old.reset(); });
         }
     }
     // A fully drained mesh has no vertices. Keep watching its generation so later floods can rebuild it.

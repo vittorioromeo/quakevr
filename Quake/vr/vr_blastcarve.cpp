@@ -178,13 +178,11 @@ struct State
     Stats                   stats;
     Plan                    last;
     bool                    hasLast{false};
-    int                     frame{0};       // the frames with craters under way, counted
-    int                     tick{0};        // the server's frames, counted
-    bool                    spare{false};   // a frame came between the last two ticks
-    bool                    between{false}; // in such a frame now
-    bool                    due{false};     // ... a step of it has to wait for the tick
-    int                     late{0};        // the frames a swap has waited for one with the time for it
-    bool                    flush{false};   // (flush: the pool's parts waited for)
+    int                     frame{0};     // the frames with craters under way, counted
+    int                     tick{0};      // the server's frames, counted
+    bool                    spare{false}; // a frame came between the last two ticks
+    int                     late{0};      // the frames a swap has waited for one with the time for it
+    bool                    flush{false}; // (flush: the pool's parts waited for)
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
@@ -2002,14 +2000,6 @@ Outcome wound(Plan&& p, int spot)
 }
 
 } // namespace qvr::blastcarve
-bool qvr::carve::betweenTicks()
-{
-    return blastcarve::state.between;
-}
-void qvr::carve::leaveToTick()
-{
-    blastcarve::state.due = true;
-}
 namespace qvr::blastcarve
 {
 namespace
@@ -2074,10 +2064,8 @@ void betweenTicks()
     {
         return;
     }
-    state.between = true;
-    state.due     = false;
+    const carve::BetweenTicks between;
     advanceQueue();
-    state.between = false;
 }
 
 void serverFrame()
@@ -2114,9 +2102,9 @@ void serverFrame()
         return;
     }
     // (a step that the frames between could not take: the client has to hear of it first)
-    if (!spare || state.due)
+    const bool due = carve::tickIsDue();
+    if (!spare || due)
     {
-        state.due = false;
         advanceQueue();
     }
 }
