@@ -1,5 +1,5 @@
 # foe_cover_back: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The foe tactics' cover (docs/vr-port/FOE_TACTICS.md): theirs is behind them, near enough to step back to it firing.
-title Armed grunts back off to the crates behind them, firing
+title An armed grunt backs off to the crate behind it, firing; the other keeps at you
 map vrtesthall
 god
 give "Shotgun" main
@@ -13,4 +13,4 @@ spawn "Large Crate" 430 90
 spawn "Large Crate" 430 90 52
 spawn "Armed Grunt: Nailgun" 280 -60 0 180
 spawn "Armed Grunt: Shotgun" 280 60 0 180
-hint They step backwards to the crates behind them with their guns on you, firing on the way, and go down behind them.
+hint One steps backwards to the crate behind it with its gun on you, firing on the way, and fights from behind it. The other keeps at you: never all of a group hide. After some 10 seconds they may change parts.
