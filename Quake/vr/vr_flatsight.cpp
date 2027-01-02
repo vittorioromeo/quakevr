@@ -866,7 +866,7 @@ constexpr float drillPushIn = 1.f; // units the pushed tip goes past the face (t
 [[nodiscard]] bool drillAimed(const hands::State& s, int h)
 {
     return st().drillBlend[h] > 0.f && flatplay::heldIn(h) >= 0 && s.muzzleValid[h] && st().muzzleKnown[h] &&
-           st().drillAxisKnown[h] && drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h) &&
+           st().drillAxisKnown[h] && drill::toolHeld(h) && !flatplay::punching(h) && !flatplay::shoving(h) &&
            flatplay::parryShare(h) <= 0.f;
 }
 
@@ -1000,8 +1000,10 @@ void drillHold(hands::State&    s,
     const auto offset = (tuck - s.pos[h]) * close;
     const auto a = drillAim(s, h, point, dir, glm::mix(za::clamp(vr_drill_flat_turn.value, 0.f, 90.f), 85.f, close), offset);
     const glm::vec3 muzzle = muzzleOff(s, h, a.rot);
-    const bool      boring = drill::bitFree(h, glm::length(muzzle)) > 0.f;
-    const float     margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax);
+    // Let a spinning chain reach the face. The collision shape still includes its blade until the
+    // server confirms wood contact, so pressing it against stone cannot push it through the wall.
+    const bool  boring = drill::bitFree(h, glm::length(muzzle)) > 0.f || (!drill::held(h) && drill::toolRunning(h));
+    const float margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax);
     // (Where the arms can't hold it there, as near as they reach: it slides across towards the farther arm's side too.)
     const glm::vec3 from = drillArms(s, h, a.rot).within(s.pos[h] + a.shift + a.way * st().drillPush[h]);
     // (The arm's reach back along the line, behind the shoulder.)
@@ -2022,7 +2024,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
                 st().bend[h] = bend;
             }
         }
-        if (drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h))
+        if (drill::toolHeld(h) && !flatplay::punching(h) && !flatplay::shoving(h))
         {
             moved = drillArms(s, h, s.rot[h]).within(s.pos[h] + moved) - s.pos[h];
         }
@@ -2812,9 +2814,9 @@ void frame()
     {
         constexpr float drillTransition = 0.125f; // seconds, reversible on a quick tap
         const float     step            = dt / drillTransition;
-        st().drillBlend[h]              = drill::running(h) ? za::min(1.f, st().drillBlend[h] + step)
-                                          : drill::held(h)  ? za::max(0.f, st().drillBlend[h] - step)
-                                                            : 0.f;
+        st().drillBlend[h]              = drill::toolRunning(h) ? za::min(1.f, st().drillBlend[h] + step)
+                                          : drill::toolHeld(h)  ? za::max(0.f, st().drillBlend[h] - step)
+                                                                : 0.f;
         st().back[h] += (st().backNeed[h] - st().back[h]) * ease(st().backNeed[h] > st().back[h] ? backIn : backOut, dt);
         st().drillPush[h] += (st().drillPushNeed[h] - st().drillPush[h]) * ease(drillPushEase, dt);
         st().drillDepth[h] = st().drillDepthNeed[h] < 0.f || st().drillDepth[h] < 0.f
@@ -3211,7 +3213,7 @@ void noteDrawn(const hands::State& s)
             continue;
         }
         // (drillflat) A drill's bit's way in its hand's frame (drillAim): the drawn model's own +x.
-        if (drill::held(h))
+        if (drill::toolHeld(h))
         {
             glm::vec3 fwd, right, up;
             hands::angleVectors(s.visualRot[h], fwd, right, up);
@@ -3364,7 +3366,7 @@ glm::vec3 wallShotAngles(int h, const glm::vec3& angles)
 bool wallBlocksFire(int h)
 {
     // (The tilt up only: laid along a wall, turned level, it fires.)
-    return flatplay::active() && h >= 0 && h < HAND_COUNT && st().upAngle[h] > tiltBlocksFire && !drill::held(h);
+    return flatplay::active() && h >= 0 && h < HAND_COUNT && st().upAngle[h] > tiltBlocksFire && !drill::toolHeld(h);
 }
 
 bool floorFlush(int h, float* left)
@@ -3583,7 +3585,8 @@ float stanceLift(int h)
 
 bool barGrip(int h)
 {
-    return flatplay::active() && h >= 0 && h < HAND_COUNT && (twohand::poleWeapon(flatplay::heldIn(h)) || drill::held(h));
+    return flatplay::active() && h >= 0 && h < HAND_COUNT &&
+           (twohand::poleWeapon(flatplay::heldIn(h)) || drill::toolHeld(h));
 }
 
 float wallLetGo(int h)

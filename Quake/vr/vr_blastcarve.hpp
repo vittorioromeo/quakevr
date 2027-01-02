@@ -119,7 +119,7 @@ int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fac
 // blast's crater, over frames (promote, merge, cut, merge), without its rubble (the drill throws its own chips).
 // Queued, or Off, Sky or Full as a blast.
 [[nodiscard]] Plan sphere(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
-Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius);
+Outcome            bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius, bool woodOnly = false);
 
 // Once a server frame (VR_ServerFrameEnd): advance the active crater. After rubble, start the next queued promotion.
 void serverFrame();

@@ -197,6 +197,7 @@ struct Decal
     // not made yet): a mark keeps its place, so only the new ones are hashed when the grid is made again.
     za::Vector<za::U32> buckets;
     za::U32             bucketsMask = 0;
+    za::U32             rimSlot     = 0; // 1-based, survives compaction of the decal ring
     // The world faces it reaches (worldReachMark, questopt5-15), found for the reach base `reachOf` (0: not yet).
     ReachedFaces reach;
     za::U32      reachOf   = 0;
@@ -1491,6 +1492,7 @@ void pushDecal(Decal&& d, int max)
     slot.reach       = ZA_MOVE(reachBuffer);
     slot.reachOf     = 0;
     slot.bucketsMask = 0;
+    slot.rimSlot     = 0;
     dropCount += isDrop(slot);
     bloodLive  = bloodLive || permdecals::isBloodCell(slot.cell);
     worldDirty = true; // (the world's shader takes it in the next frame: in both eyes together)
@@ -2091,6 +2093,7 @@ bool drillPitNow(const int key, float& radius, float& depth, float& spin)
 // parts of opposing edges before laying strips, so no internal seam becomes a crack.
 void rimOutline(const glm::vec3& at, float radius, qmodel_s* world, double now)
 {
+    QVR_PROFILE("breach rim outline");
     const int limit = static_cast<int>(vr_decal_max.value);
     if (limit <= 0 || !world)
         return;
@@ -3041,67 +3044,132 @@ void refreshPits()
 // The blood atlas can only darken a surface. Instead bake the closest edge at
 // each square unit of the wall, leaving its exact bevel and the eye ray to the
 // shader. Each sparse tile belongs to one plane (including the back of a wall).
-// Its texels index the ordered strips, so ordinary decals expiring, moving or
-// arriving only change the small ordinal -> live record table.
+// Texels index stable strip slots. Moving a strip in the decal ring only updates the
+// small slot -> live record table. Tiles on different planes can share a hash chain.
 struct RimField
 {
-    za::Vector<WorldDecal>   strips;
-    za::Vector<za::U32>      indices, words;
-    static constexpr int     side     = 16;
-    static constexpr int     area     = side * side;
-    static constexpr za::U32 buckets  = 2048;
-    static constexpr za::U32 stride   = 4 + area / 2;
-    static constexpr za::U32 maxTiles = 8192;
-
-    void bake()
+    struct Strip
     {
-        words.assign(buckets, 0u);
-        za::Vector<float> costs;
-        for (za::SizeT i = 0; i < strips.size(); ++i)
+        WorldDecal                   mark{};
+        za::SmallVector<za::U32, 16> touched;
+    };
+    za::Vector<Strip>   strips;
+    za::Vector<za::U32> indices, words, order, spare, vacant;
+    // Keep scores in pages so growing the field never copies the entire distance map.
+    static constexpr za::U32      page = 32;
+    za::Vector<za::Vector<float>> scores;
+    static constexpr za::U32      absent   = 0xffffffffu;
+    static constexpr int          side     = 16;
+    static constexpr int          area     = side * side;
+    static constexpr za::U32      buckets  = 2048;
+    static constexpr za::U32      stride   = 4 + area / 2;
+    static constexpr za::U32      maxTiles = 8192;
+
+    bool stale[buckets]{};
+
+    // Separate storage regions under one descriptor. The shader already resolves
+    // tiles relative to a base word, with the live record table just before it.
+    static constexpr za::U32 block = 8; // coalesce eight adjacent tiles per dirty bit
+    bool                     dirty[maxTiles / block]{};
+    bool                     changed = false;
+    za::SizeT                base = 0, uploadedBytes = 0;
+
+
+    void invalidate(Strip& s)
+    {
+        for (const auto hash : s.touched)
         {
-            const auto&     d = strips[i];
+            if (stale[hash])
+                continue;
+            stale[hash] = true;
+            for (auto tile = words[hash]; tile; tile = words[tile])
+                vacant.pushBack(tile);
+            words[hash] = 0;
+        }
+        s.touched.clear();
+    }
+
+    float* distances(za::U32 tile)
+    {
+        const auto id = (tile - buckets) / stride;
+        return scores[id / page].data() + (id % page) * area;
+    }
+
+    void bake(za::SizeT first, bool removed)
+    {
+        QVR_PROFILE("breach rim bake");
+        changed = true;
+        if (words.empty())
+            words.assign(buckets, 0u);
+        // Replay surviving contributors in decal order only in invalidated buckets.
+        // On append, compare just the new strips against the existing winners.
+        for (za::SizeT k = removed ? 0 : first; k < order.size(); ++k)
+        {
+            const auto      i     = order[k];
+            auto&           strip = strips[i];
+            const auto&     d     = strip.mark;
             const glm::vec3 centre{d.centre}, n{d.n}, u{d.u}, v{d.v};
             const auto      a = glm::abs(n);
             const int       z = a.x >= a.y && a.x >= a.z ? 0 : a.y >= a.z ? 1 : 2;
             const int       x = (z + 1) % 3, y = (z + 2) % 3;
             const float     width = d.carve.y, half = d.carve.z;
-            const auto      box = glm::abs(u) * half + glm::vec3{width + 1.f};
-            const auto      lo = glm::ivec3{glm::floor(centre - box)}, hi = glm::ivec3{glm::ceil(centre + box)};
+            // Project the two axes once per strip instead of reconstructing a 3D point and
+            // dividing by the plane normal at every texel.
+            const float ux = u[x] - u[z] * n[x] / n[z], uy = u[y] - u[z] * n[y] / n[z];
+            const float vx = v[x] - v[z] * n[x] / n[z], vy = v[y] - v[z] * n[y] / n[z];
+            const auto  box = glm::abs(u) * half + glm::vec3{width + 1.f};
+            const auto  lo = glm::ivec3{glm::floor(centre - box)}, hi = glm::ivec3{glm::ceil(centre + box)};
             for (int ty = lo[y] >> 4; ty <= hi[y] >> 4; ++ty)
                 for (int tx = lo[x] >> 4; tx <= hi[x] >> 4; ++tx)
                 {
                     const auto hash = worldCellHash(tx, ty, z) & (buckets - 1);
-                    auto       tile = words[hash];
+                    if (k < first && !stale[hash])
+                        continue;
+                    auto tile = words[hash];
                     for (; tile; tile = words[tile])
                     {
                         if (static_cast<int>(words[tile + 1]) != tx || static_cast<int>(words[tile + 2]) != ty)
                             continue;
-                        const auto& first = strips[words[tile + 3]];
-                        if (glm::dot(glm::vec3{first.n}, n) > 0.99999f &&
-                            glm::abs(glm::dot(centre - glm::vec3{first.centre}, n)) < 0.06f)
+                        const auto& anchor = strips[words[tile + 3]].mark;
+                        if (glm::dot(glm::vec3{anchor.n}, n) > 0.99999f &&
+                            glm::abs(glm::dot(centre - glm::vec3{anchor.centre}, n)) < 0.06f)
                             break;
                     }
+                    float* costs   = tile ? distances(tile) : nullptr;
+                    bool   written = false;
                     for (int py = za::max(lo[y], ty * side); py <= za::min(hi[y], ty * side + side - 1); ++py)
                         for (int px = za::max(lo[x], tx * side); px <= za::min(hi[x], tx * side + side - 1); ++px)
                         {
-                            glm::vec3 r{};
-                            r[x]              = px + 0.5f - centre[x];
-                            r[y]              = py + 0.5f - centre[y];
-                            r[z]              = -(n[x] * r[x] + n[y] * r[y]) / n[z];
-                            const float along = za::max(0.f, za::fabs(glm::dot(r, u)) - half), across = glm::dot(r, v);
-                            const float dist = along * along + across * across;
+                            const float dx = px + 0.5f - centre[x], dy = py + 0.5f - centre[y];
+                            const float along  = za::max(0.f, za::fabs(dx * ux + dy * uy) - half);
+                            const float across = dx * vx + dy * vy;
+                            const float dist   = along * along + across * across;
                             if (dist > (width + 1.f) * (width + 1.f))
                                 continue;
                             if (!tile)
                             {
-                                if (words.size() >= buckets + maxTiles * stride)
+                                if (!vacant.empty())
                                 {
-                                    words.clear(); // Extreme counts use the ordinary lists.
-                                    return;
+                                    tile = vacant.back();
+                                    vacant.popBack();
+                                    for (za::U32 j = 4; j < stride; ++j)
+                                        words[tile + j] = 0;
                                 }
-                                tile = static_cast<za::U32>(words.size());
-                                words.resize(tile + stride, 0u);
-                                costs.resize(costs.size() + area, 1e9f);
+                                else
+                                {
+                                    if (words.size() >= buckets + maxTiles * stride)
+                                    {
+                                        words.clear(); // Extreme counts use the ordinary lists.
+                                        return;
+                                    }
+                                    tile = static_cast<za::U32>(words.size());
+                                    words.resize(tile + stride, 0u);
+                                    if ((tile - buckets) / stride >= scores.size() * page)
+                                        scores.emplaceBack().resize(area * page);
+                                }
+                                costs = distances(tile);
+                                for (int j = 0; j < area; ++j)
+                                    costs[j] = 1e9f;
                                 words[tile]     = words[hash];
                                 words[hash]     = tile;
                                 words[tile + 1] = static_cast<za::U32>(tx);
@@ -3109,70 +3177,236 @@ struct RimField
                                 words[tile + 3] = static_cast<za::U32>(i);
                             }
                             const int   pixel = (py & 15) * side + (px & 15);
-                            auto&       best  = costs[(tile - buckets) / stride * area + pixel];
+                            auto&       best  = costs[pixel];
                             const float cost  = dist / (width * width);
                             if (cost >= best)
                                 continue;
+                            written         = true;
                             best            = cost;
                             auto&     pair  = words[tile + 4 + pixel / 2];
                             const int shift = (pixel & 1) * 16;
                             pair            = (pair & ~(65535u << shift)) | (static_cast<za::U32>(i + 1) << shift);
                         }
+                    // Remember overlapping contributors even when all their texels lost.
+                    // A later removal may expose them. Only upload changed winners.
+                    if (tile && k >= first)
+                        strip.touched.pushBack(hash);
+                    if (written)
+                        dirty[(tile - buckets) / stride / block] = true;
                 }
         }
     }
 
-    bool update()
+    bool update(bool reference = false)
     {
-        indices.clear();
-        bool changed = false;
+        // Old strips stay in relative order. New edges and split tails are appended.
+        // Invalidate before reusing a slot, since it can anchor an entire plane.
+        order.clear();
+        indices.assign(strips.size(), absent);
         for (za::SizeT k = 0; k < worldDecals.size(); ++k)
         {
-            const auto& w = worldDecals[k];
-            if (w.centre.w >= 0.f)
+            if (worldDecals[k].centre.w >= 0.f)
                 continue;
-            const auto i = indices.size();
-            indices.pushBack(static_cast<za::U32>(k));
-            if (i == strips.size())
+            const auto slot = decals[k].rimSlot;
+            if (!reference && !words.empty() && slot && slot <= strips.size())
             {
-                strips.pushBack(w);
-                changed = true;
-            }
-            else
-            {
-                auto& d = strips[i];
-                if (w.centre != d.centre || w.n != d.n || w.u != d.u || w.v != d.v || w.carve != d.carve)
+                auto        i = slot - 1;
+                const auto& d = strips[i].mark;
+                const auto& w = worldDecals[k];
+                if (d.centre == w.centre && d.n == w.n && d.u == w.u && d.v == w.v && d.carve == w.carve)
                 {
-                    d       = w;
-                    changed = true;
+                    indices[i] = static_cast<za::U32>(k);
+                    order.pushBack(i);
+                    continue;
                 }
             }
+            // Any following strips also count as new if a record changed in place.
+            break;
         }
-        if (changed || strips.size() != indices.size())
+        const auto first = order.size();
+        spare.clear();
+        bool removed = false;
+        for (za::SizeT i = 0; i < strips.size(); ++i)
+            if (indices[i] == absent)
+            {
+                if (!words.empty() && !strips[i].touched.empty())
+                {
+                    invalidate(strips[i]);
+                    removed = true;
+                }
+                spare.pushBack(static_cast<za::U32>(i));
+            }
+        for (za::SizeT k = first ? indices[order.back()] + 1 : 0; k < worldDecals.size(); ++k)
         {
-            strips.resize(indices.size());
+            if (worldDecals[k].centre.w >= 0.f)
+                continue;
+            const auto i = spare.empty() ? static_cast<za::U32>(strips.size()) : spare.back();
+            if (spare.empty())
+            {
+                strips.emplaceBack();
+                indices.pushBack(0);
+            }
+            else
+                spare.popBack();
+            strips[i].mark = worldDecals[k];
+            strips[i].touched.clear();
+            indices[i] = static_cast<za::U32>(k);
+            order.pushBack(i);
+            if (!reference)
+                decals[k].rimSlot = i + 1;
+        }
+        if (order.empty() || order.size() > 65535)
             words.clear();
-            if (!strips.empty() && strips.size() <= 65535)
-                bake();
+        else if (removed || first != order.size())
+            bake(first, removed);
+        if (removed)
+            for (auto& b : stale)
+                b = false;
+        if (words.empty())
+        {
+            strips.clear();
+            vacant.clear();
+            indices.clear();
         }
         return !words.empty();
     }
-    void append(za::U32 pointer)
+
+    // Check decoded winners, since slot numbers and physical tile addresses can differ.
+    bool matches(const RimField& other) const
     {
+        if (words.empty() || other.words.empty() || order.size() != other.order.size())
+            return false;
+        for (za::U32 h = 0; h < buckets; ++h)
+        {
+            auto a = words[h], b = other.words[h];
+            while (a && b)
+            {
+                if (words[a + 1] != other.words[b + 1] || words[a + 2] != other.words[b + 2] ||
+                    indices[words[a + 3]] != other.indices[other.words[b + 3]])
+                    return false;
+                for (int p = 0; p < area; ++p)
+                {
+                    const auto shift = (p & 1) * 16;
+                    const auto x     = (words[a + 4 + p / 2] >> shift) & 65535u;
+                    const auto y     = (other.words[b + 4 + p / 2] >> shift) & 65535u;
+                    if ((!x) != (!y) || (x && indices[x - 1] != other.indices[y - 1]))
+                        return false;
+                }
+                a = words[a];
+                b = other.words[b];
+            }
+            if (a || b)
+                return false;
+        }
+        return true;
+    }
+
+    // Developer check only. Verify what the shader can reach, ignoring retired
+    // tiles and unused space between the ordinary grid and the slot table.
+    bool uploaded() const
+    {
+        if (!base || base + words.size() != worldGridBuffer.size / sizeof(za::U32))
+            return false;
+        za::Vector<za::U32> gpu(base + words.size());
+        if (!qvk_read_buffer(gfx::range(worldGridBuffer), gpu.data()))
+            return false;
+        for (za::SizeT i = 0; i < worldGrid.size(); ++i)
+            if (gpu[i] != worldGrid[i])
+                return false;
+        for (za::SizeT i = 0; i < indices.size(); ++i)
+            if (gpu[base - 1 - i] != indices[i])
+                return false;
+        for (za::U32 h = 0; h < buckets; ++h)
+        {
+            if (gpu[base + h] != words[h])
+                return false;
+            for (auto tile = words[h]; tile; tile = words[tile])
+                for (za::U32 i = 0; i < stride; ++i)
+                    if (gpu[base + tile + i] != words[tile + i])
+                        return false;
+        }
+        return true;
+    }
+
+    void uploadGrid()
+    {
+        auto&      buffer  = worldGridBuffer;
+        const auto pointer = 2u + (worldGrid[0] & worldMaskBits);
+        const auto prefix  = worldGrid.size();
         if (words.empty())
         {
-            // Overflow uses ordinary buckets. The shader must resolve their
-            // rims before it can return an overlapping crater.
-            if (!strips.empty())
-                worldGrid[pointer] = 0xffffffffu;
+            base = 0;
+            if (!order.empty())
+                worldGrid[pointer] = absent; // overflow uses the ordinary buckets
+            uploadedBytes = prefix * sizeof(za::U32);
+            gfx::upload(buffer, worldGrid.data(), uploadedBytes);
             return;
         }
-        // The ordinal table precedes the tile hash, in reverse order.
+
+        // Leave room for ordinary decal churn without relocating the tile region.
+        const auto need = prefix + indices.size();
+        bool       full = need > base;
+        if (full)
+            base = need + za::max<za::SizeT>(512, need / 4);
+        worldGrid[pointer] = static_cast<za::U32>(base);
+
+        // Allocate before submitting any subranges. If another view has already
+        // bound the previous version, its storage must survive until retirement.
+        const auto bytes = (base + words.size()) * sizeof(za::U32);
+        if (bytes > buffer.capacity || buffer.readIn == qvk_frame_number())
+        {
+            const auto capacity = bytes > buffer.capacity ? bytes + bytes / 2 : buffer.capacity;
+            gfx::destroy(buffer);
+            buffer.capacity = capacity;
+            buffer.buffer   = qvk_buffer_create("world decal grid", static_cast<za::U32>(capacity), nullptr);
+            full            = true;
+        }
+        buffer.size      = bytes;
+        uploadedBytes    = 0;
+        const auto write = [&](za::SizeT offset, const za::U32* data, za::SizeT n)
+        {
+            qvk_buffer_write(buffer.buffer,
+                             static_cast<za::U32>(offset * sizeof(za::U32)),
+                             data,
+                             static_cast<za::U32>(n * sizeof(za::U32)));
+            uploadedBytes += n * sizeof(za::U32);
+        };
+        // Feed staging from the original arrays, even on growth. The unused
+        // space before the reverse table never needs to be copied or uploaded.
         for (za::SizeT i = indices.size(); i-- > 0;)
             worldGrid.pushBack(indices[i]);
-        worldGrid[pointer] = static_cast<za::U32>(worldGrid.size());
-        for (const auto word : words)
-            worldGrid.pushBack(word);
+        write(0, worldGrid.data(), prefix);
+        write(base - indices.size(), worldGrid.data() + prefix, indices.size());
+
+        const auto blocks = (words.size() - buckets + stride * block - 1) / (stride * block);
+        int        runs   = 0;
+        if (changed && !full)
+            for (za::SizeT k = 0; k < blocks; ++k)
+                runs += dirty[k] && (!k || !dirty[k - 1]);
+        if (full || runs > 16)
+            write(base, words.data(), words.size());
+        else if (changed)
+        {
+            write(base, words.data(), buckets);
+            for (za::SizeT k = 0; k < blocks;)
+            {
+                if (!dirty[k])
+                {
+                    ++k;
+                    continue;
+                }
+                const auto start = buckets + k * block * stride;
+                while (k < blocks && dirty[k])
+                    ++k;
+                const auto end = za::min(words.size(), buckets + k * block * stride);
+                write(base + start, words.data() + start, end - start);
+            }
+        }
+        worldGrid.resize(prefix);
+        if (changed)
+            for (auto& bit : dirty)
+                bit = false;
+        changed = false;
     }
 };
 mem::Scratch<RimField> rimField{"breach rims"};
@@ -3311,7 +3545,6 @@ void buildWorld()
             }
         }
     }
-    rimField.append(1 + buckets);
     worldReachBuild();
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
@@ -3322,7 +3555,7 @@ void buildWorld()
     }
     QVR_PROFILE("decal buffers upload");
     gfx::upload(worldDecalBuffer, worldDecals.data(), worldDecals.size() * sizeof(WorldDecal));
-    gfx::upload(worldGridBuffer, worldGrid.data(), worldGrid.size() * sizeof(za::U32));
+    rimField.uploadGrid();
 }
 
 int                permFrame = -1; // the host frame bakeSettled last ran in (VR_DecalBakes_Frame, on the main thread)
@@ -3951,13 +4184,21 @@ void count_f()
         craters,
         dents,
         grooves);
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "verify_rims"))
+    {
+        // Test the incremental bake against an independent rebuild of the same visible records.
+        RimField   full;
+        const bool match = full.update(true) && full.matches(rimField) && rimField.uploaded();
+        Con_Printf("breach rim verification: %s\n", match ? "matched full bake" : "no match");
+    }
     Con_Printf("%d breach rim strips\n", rims);
     if (rims)
         Con_Printf("breach rim tiles: %d strips in %d tiles\n",
-                   static_cast<int>(rimField.indices.size()),
+                   static_cast<int>(rimField.order.size()),
                    rimField.words.empty()
                        ? 0
-                       : static_cast<int>((rimField.words.size() - RimField::buckets) / RimField::stride));
+                       : static_cast<int>(
+                             (rimField.words.size() - RimField::buckets) / RimField::stride - rimField.vacant.size()));
     Con_Printf(
         "decals laid: %d (%d on runtime brushes; the rest removed in place); %lld baked at once, never live "
         "(the flamethrowers' scorches)\n",
@@ -3976,7 +4217,7 @@ void count_f()
         vr_parallax_depth.value,
         TexMgr_IndexedSmooth() ? "on" : "only replacement textures' (vr_texture_smooth 2 for Quake's)",
         static_cast<int>(worldDecals.size()),
-        static_cast<int>(worldGrid.size()),
+        static_cast<int>(worldGridBuffer.size / sizeof(za::U32)),
         worldBuilds);
     za::U32 occupied = 0, full = 0, largest = 0, longest = 0;
     za::Vector<za::U32> counts; // each bucket's marks (all of them: the grid lists them while each of a mark's has room)
@@ -3998,11 +4239,8 @@ void count_f()
         largest = za::max(largest, counts[b]);
         longest = za::max(longest, worldGrid[1 + b] & 255u);
     }
-    const za::U32 listed = worldGrid.empty()
-                               ? 0u
-                               : static_cast<za::U32>(worldGrid.size() - rimField.words.size() -
-                                                      (rimField.words.empty() ? 0 : rimField.indices.size())) -
-                                     (worldGrid[0] & worldMaskBits) - 3u;
+    const za::U32 listed = worldGrid.empty() ? 0u
+                                             : static_cast<za::U32>(worldGrid.size()) - (worldGrid[0] & worldMaskBits) - 3u;
     Con_Printf(
         "world decal grid: cells of %d units, %d buckets, %u occupied, %u over %u marks (%u marks left out whole), %u the most "
         "in one, %u the longest list; %u listed (the cells reaching each mark); %.1f KB marks, %.1f KB grid\n",
@@ -4016,7 +4254,8 @@ void count_f()
         longest,
         listed,
         static_cast<double>(worldDecals.size() * sizeof(WorldDecal)) / 1024.0,
-        static_cast<double>(worldGrid.size() * sizeof(za::U32)) / 1024.0);
+        static_cast<double>(worldGridBuffer.size) / 1024.0);
+    Con_Printf("last world grid upload: %u bytes\\n", static_cast<unsigned>(rimField.uploadedBytes));
     const qmodel_t* wm = cl.worldmodel;
     Con_Printf("world decal reach: %u of %d world faces walk the marks\n", worldReachFaces, wm ? wm->nummodelsurfaces : 0);
     gore::count();

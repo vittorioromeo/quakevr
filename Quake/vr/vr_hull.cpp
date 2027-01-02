@@ -33,6 +33,7 @@
 #include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_posture_queries.hpp"
 #include "vr_blastkinds.hpp"
@@ -1485,23 +1486,60 @@ bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi)
     return true;
 }
 
-void worldSolidsMeeting(const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i, int contents)> f)
+void indexWorldSolids(cells::Index& index)
+{
+    const Brushes* b = serverBrushes();
+    // For small levels a contiguous scan takes a few microseconds and needs no grid.
+    if (!b || carved.numBrushes < 4096)
+        return;
+    za::Vector<glm::vec3> lo, hi;
+    lo.reserve(carved.numBrushes);
+    hi.reserve(carved.numBrushes);
+    for (za::U32 i = 0; i < carved.numBrushes; ++i)
+    {
+        const auto& br = b->brushes[carved.firstBrush + i];
+        lo.pushBack(br.mins);
+        hi.pushBack(br.maxs);
+    }
+    cells::build(index, lo, hi);
+}
+
+void worldSolidsMeeting(const glm::dvec3&                          lo,
+                        const glm::dvec3&                          hi,
+                        za::FunctionRef<void(int i, int contents)> f,
+                        const cells::Index*                        index)
 {
     const Brushes* b = serverBrushes();
     if (!b)
     {
         return;
     }
-    const int n = static_cast<int>(carved.numBrushes);
-    for (int i = 0; i < n; ++i)
+    const auto visit = [&](int i)
     {
-        const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+        // The grid includes touches. Preserve strict overlap in double precision
+        // and original brush order for material ties and predicted carve replay.
+        const auto& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
         if (br.mins.x < hi.x && br.mins.y < hi.y && br.mins.z < hi.z && br.maxs.x > lo.x && br.maxs.y > lo.y &&
             br.maxs.z > lo.z)
-        {
             f(i, carved.contents[static_cast<za::SizeT>(i)]);
+    };
+    if (index && index->valid() && index->lo.size() == carved.numBrushes && index->world == carvedWorldModel())
+    {
+        const glm::vec3 lower{lo}, upper{hi};
+        int             a[3], z[3];
+        cells::range(lower, upper, a, z);
+        // Wide queries can cost more to gather, deduplicate and sort than to scan.
+        if ((z[0] - a[0] + 1) * (z[1] - a[1] + 1) * (z[2] - a[2] + 1) <= 64)
+        {
+            za::Vector<za::U32> candidates;
+            cells::listIn(*index, lower, upper, candidates);
+            for (const auto i : candidates)
+                visit(static_cast<int>(i));
+            return;
         }
     }
+    for (za::U32 i = 0; i < carved.numBrushes; ++i)
+        visit(static_cast<int>(i));
 }
 
 int worldSolidAt(const glm::dvec3& p, int& contents)
@@ -1643,16 +1681,24 @@ namespace
 // new box's brushes', not every crater's.
 struct CarvedParts
 {
-    za::Vector<glm::dvec3>       boxes; // the boxes they were made for
-    za::U32                      numBrushes{0};
-    const void*                  clipnodes{nullptr}; // the world's (Brushes::clipnodes: another map's never used)
-    za::Vector<za::Vector<Poly>> parts;              // [world brush]: its parts (empty: not carved)
-    za::Vector<za::U8>           has;                // [world brush]: made
+    za::Vector<glm::dvec3> boxes; // the boxes they were made for
+    za::U32                numBrushes{0};
+    const void*            clipnodes{nullptr}; // the world's (Brushes::clipnodes: another map's never used)
+    // Sparse set. Only the reverse lookup has map size. IDs, meshes and tree inputs
+    // are dense in promotion order. A recycled lookup needs no map-wide clear.
+    za::Vector<za::Vector<Poly>> parts;
+    za::Vector<int>              ids, slots;
+
+    int slot(za::SizeT i) const
+    {
+        const auto k = static_cast<za::SizeT>(slots[i]);
+        return k < ids.size() && ids[k] == static_cast<int>(i) ? static_cast<int>(k) : -1;
+    }
 };
 struct CarvedPieces
 {
     Brushes         pieces;
-    za::Vector<int> first, count;
+    za::Vector<int> first, count, borrowed;
     CarvedParts     parts;
     int             reused{0}; // brushes whose parts were kept (vr_cells_dump; the test)
     // The pieces by place (carvedidx: Carved's pieceTree, treeNodes, treePieces), and their build's time.
@@ -1685,9 +1731,8 @@ void makeCarved(const Brushes&                b,
     out.pieces.planes.clear();
     out.pieces.brushes.clear();
     out.first.clear();
-    out.first.resize(numBrushes, -1);
     out.count.clear();
-    out.count.resize(numBrushes, 0);
+    out.borrowed.clear();
     out.reused = 0;
     const CarvedParts  none;
     const CarvedParts& prev = prevParts ? *prevParts : none;
@@ -1696,11 +1741,12 @@ void makeCarved(const Brushes&                b,
     keep.numBrushes         = numBrushes;
     keep.clipnodes          = b.clipnodes;
     keep.parts.clear();
-    keep.parts.resize(numBrushes);
-    keep.has.clear();
-    keep.has.resize(numBrushes, 0);
+    keep.ids.clear();
+    keep.slots.resize(numBrushes, -1);
+    keep.ids.reserve(brushes.size());
+    keep.parts.reserve(brushes.size());
     // (the parts kept are good for these lists when their boxes are these boxes' first ones)
-    bool usable = prev.clipnodes == b.clipnodes && prev.numBrushes == numBrushes && prev.has.size() == numBrushes &&
+    bool usable = prev.clipnodes == b.clipnodes && prev.numBrushes == numBrushes && prev.slots.size() == numBrushes &&
                   prev.boxes.size() <= boxes.size();
     for (za::SizeT k = 0; usable && k < prev.boxes.size(); ++k)
     {
@@ -1710,7 +1756,7 @@ void makeCarved(const Brushes&                b,
     za::Vector<Poly> parts, next;
     for (const int i : brushes)
     {
-        if (i < 0 || i >= static_cast<int>(numBrushes) || out.first[static_cast<za::SizeT>(i)] >= 0)
+        if (i < 0 || i >= static_cast<int>(numBrushes) || keep.slot(static_cast<za::SizeT>(i)) >= 0)
         {
             continue;
         }
@@ -1718,10 +1764,11 @@ void makeCarved(const Brushes&                b,
         const Brush&    br = b.brushes[firstBrush + static_cast<za::U32>(i)];
         za::SizeT       k0 = 0;
         parts.clear();
-        if (usable && prev.has[si])
+        const int old    = usable ? prev.slot(si) : -1;
+        bool      borrow = old >= 0;
+        if (borrow)
         {
-            parts = prev.parts[si];
-            k0    = prev.boxes.size();
+            k0 = prev.boxes.size();
             ++out.reused;
         }
         else
@@ -1738,6 +1785,13 @@ void makeCarved(const Brushes&                b,
             {
                 continue;
             }
+            // The previous snapshot remains immutable until setCarved joins this job.
+            // Copy polygons only when the new box actually intersects their brush.
+            if (borrow)
+            {
+                parts  = prev.parts[static_cast<za::SizeT>(old)];
+                borrow = false;
+            }
             next.clear();
             for (Poly& part : parts)
             {
@@ -1749,16 +1803,16 @@ void makeCarved(const Brushes&                b,
                 parts.pushBack(ZA_MOVE(part));
             }
         }
-        out.first[static_cast<za::SizeT>(i)] = static_cast<int>(out.pieces.brushes.size());
-        for (const Poly& part : parts)
-        {
+        keep.slots[si] = static_cast<int>(keep.ids.size());
+        keep.ids.pushBack(i);
+        out.first.pushBack(static_cast<int>(out.pieces.brushes.size()));
+        for (const Poly& part : borrow ? prev.parts[static_cast<za::SizeT>(old)] : parts)
             (void)emitBrush(out.pieces, part);
-        }
-        out.count[static_cast<za::SizeT>(i)] = static_cast<int>(out.pieces.brushes.size()) -
-                                               out.first[static_cast<za::SizeT>(i)];
-        keep.parts[si]                       = ZA_MOVE(parts);
-        keep.has[si]                         = 1;
-        parts                                = za::Vector<Poly>{};
+        out.count.pushBack(static_cast<int>(out.pieces.brushes.size()) - out.first.back());
+        if (borrow)
+            out.borrowed.pushBack(i);
+        keep.parts.pushBack(ZA_MOVE(parts));
+        parts = za::Vector<Poly>{};
     }
     const auto t0 = za::Clock::nowNanoseconds();
     makePieceTrees(out.pieces, out.first, out.count, out.pieceTree, out.treeNodes, out.treePieces);
@@ -1867,23 +1921,42 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
         return;
     }
     placeBoxes(boxes);
-    CarvedPieces  here;
-    CarvedPieces* made = &nextCarve.made; // (made on the pool: postCarved)
-    if (!posted || nextCarve.brushes != brushes || nextCarve.boxes != boxes || made->first.size() != carved.numBrushes)
+    CarvedPieces* made = &nextCarve.made;
+    if (!posted || nextCarve.brushes != brushes || nextCarve.boxes != boxes ||
+        made->parts.numBrushes != carved.numBrushes || made->parts.clipnodes != b->clipnodes)
+        makeCarved(*b, carved.firstBrush, carved.numBrushes, brushes, boxes, &carvedParts, *made);
+
+    // Both lighting readers and the job have stopped. Publish dense tree roots to
+    // the existing per-ID tables and transfer unchanged meshes without copying.
+    carved.pieceTree.resize(carved.numBrushes, -1);
+    for (const int id : carvedParts.ids)
     {
-        made = &here;
-        makeCarved(*b, carved.firstBrush, carved.numBrushes, brushes, boxes, &carvedParts, here);
+        const auto i = static_cast<za::SizeT>(id);
+        if (i >= carved.numBrushes)
+            continue;
+        carved.pieceFirst[i] = carved.pieceTree[i] = -1;
+        carved.pieceCount[i]                       = 0;
+    }
+    for (za::SizeT k = 0; k < made->parts.ids.size(); ++k)
+    {
+        const auto i         = static_cast<za::SizeT>(made->parts.ids[k]);
+        carved.pieceFirst[i] = made->first[k];
+        carved.pieceCount[i] = made->count[k];
+        carved.pieceTree[i]  = made->pieceTree[k];
+    }
+    for (const int id : made->borrowed)
+    {
+        const auto i                                                   = static_cast<za::SizeT>(id);
+        made->parts.parts[static_cast<za::SizeT>(made->parts.slot(i))] = ZA_MOVE(
+            carvedParts.parts[static_cast<za::SizeT>(carvedParts.slot(i))]);
     }
     carved.pieces.planes  = ZA_MOVE(made->pieces.planes);
     carved.pieces.brushes = ZA_MOVE(made->pieces.brushes);
-    carved.pieceFirst     = ZA_MOVE(made->first);
-    carved.pieceCount     = ZA_MOVE(made->count);
-    carved.pieceTree      = ZA_MOVE(made->pieceTree);
-    carved.treeNodes      = ZA_MOVE(made->treeNodes);
-    carved.treePieces     = ZA_MOVE(made->treePieces);
-    carved.treeMs         = made->treeMs;
-    carvedParts           = ZA_MOVE(made->parts);
-    carvedReused          = made->reused;
+    za::genericSwap(carved.treeNodes, made->treeNodes);
+    za::genericSwap(carved.treePieces, made->treePieces);
+    carved.treeMs = made->treeMs;
+    za::genericSwap(carvedParts, made->parts);
+    carvedReused = made->reused;
 }
 
 void clearCarved()
@@ -1951,7 +2024,9 @@ za::U64 carvedPiecesHash()
 void dropCarvedParts()
 {
     joinCarved();
-    carvedParts = CarvedParts{};
+    nextCarve.job = jobs::Future<void>{}; // discard any result borrowing the dropped polygons
+    carvedParts.parts.clear();
+    carvedParts.clipnodes = nullptr; // retain published IDs until setCarved clears their lookup
 }
 
 bool navCarved(const za::Vector<NavSub>&  subs,

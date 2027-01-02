@@ -3,6 +3,7 @@
 //
 // vr_cells_test index:  the dynamic and static indexes against a walk of every item (seeded boxes over the map): each
 //                       query finds exactly the items whose bounds meet it, each once.
+// vr_cells_test solids: large-map indexed solid selection versus ordered scan, including exact boundary contacts.
 // vr_cells_test settle: every subscriber's changed cells taken (the modules up to date before a carve).
 // vr_cells_test carve:  right after a carve (vr_test_carve_world, the same frame): the box-only subscriber (the map
 //                       lights) has exactly the new box's cells, the decor's hold them and nothing past the box grown
@@ -153,6 +154,48 @@ struct Lcg
                staticBad);
 }
 
+[[gnu::noinline]] void solidsPhase(testkit::Tally& t)
+{
+    constexpr const char* name = "cells_solids";
+    ensureGrid();
+    Index solids;
+    hull::indexWorldSolids(solids);
+    const bool ready = solids.valid() && !solids.lo.empty();
+    t.check(ready, name, "the large map has a solid index");
+    if (!ready)
+        return;
+
+    int             mismatches = 0;
+    za::Vector<int> scan, indexed;
+    for (za::SizeT k = 0; k < 256; ++k)
+    {
+        const auto       i = k * solids.lo.size() / 256;
+        const glm::dvec3 face{solids.hi[i]};
+        const auto       r  = (k % 8 == 7) ? 1024.0 : 32.0;
+        auto             lo = face - r;
+        const auto       hi = face + r;
+        // Exact contact and sub-float offsets must retain the scan's strict comparisons.
+        if (k % 4 < 3)
+            lo.x = face.x + (static_cast<int>(k % 4) - 1) * 1e-8;
+        const auto collect = [&](const Index* idx, za::Vector<int>& out)
+        {
+            out.clear();
+            hull::worldSolidsMeeting(lo,
+                                     hi,
+                                     [&](int id, int contents)
+            {
+                out.pushBack(id);
+                out.pushBack(contents);
+            },
+                                     idx);
+        };
+        collect(nullptr, scan);
+        collect(&solids, indexed);
+        mismatches += scan != indexed;
+    }
+    t.check(!mismatches, name, va("256 ordered brush and contents lists, %d mismatches", mismatches));
+}
+
 [[gnu::noinline]] void hullPhase(testkit::Tally& t)
 {
     constexpr const char* name   = "cells_hull";
@@ -227,6 +270,10 @@ QVR_DEBUG_CMD void test_f()
     {
         indexPhase(t);
     }
+    else if (!q_strcasecmp(phase, "solids"))
+    {
+        solidsPhase(t);
+    }
     else if (!q_strcasecmp(phase, "settle"))
     {
         Taken taken;
@@ -250,7 +297,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else
     {
-        Con_Printf("vr_cells_test index|settle|carve|took|hull\n");
+        Con_Printf("vr_cells_test index|solids|settle|carve|took|hull\n");
         return;
     }
     t.verdict(verdictName);

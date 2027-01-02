@@ -30,6 +30,11 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 
+namespace qvr::cells
+{
+struct Index;
+}
+
 namespace qvr::hull
 {
 
@@ -231,8 +236,13 @@ bool carvedSubTrace(int              sub,
 bool carvedSubParts(int sub, za::FunctionRef<void(za::Span<const glm::dvec4> planes)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
+// Optional static grid for local queries on large maps, made with the classification on the pool.
+void indexWorldSolids(cells::Index& index);
 // Visit bounds overlapping lo..hi in index order (world first, then submodels), without building face polygons.
-void worldSolidsMeeting(const glm::dvec3& lo, const glm::dvec3& hi, za::FunctionRef<void(int i, int contents)> f);
+void worldSolidsMeeting(const glm::dvec3&                          lo,
+                        const glm::dvec3&                          hi,
+                        za::FunctionRef<void(int i, int contents)> f,
+                        const cells::Index*                        index = nullptr);
 // ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
 // floods' lists, vr_geomod_water.cpp); false: no such one.
 bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes);

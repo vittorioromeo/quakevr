@@ -29,6 +29,7 @@
 #include "vr_trace_server.hpp"
 #include "vr_progs.hpp"
 #include "vr_geomod.hpp"
+#include "vr_blastkinds.hpp"
 #include "vr_geomod_net.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_hull.hpp"
@@ -622,6 +623,11 @@ void cutGather(const Carve& s, CutWork& w)
         const brushes::Brush* b = brushes::findWithBounds(id, lo, hi);
         if (b && !geomod::isUncarvable(b->group) && reaches(s, lo, hi))
         {
+            // The blade may straddle a seam or reach through thin boards. Use the same main texture as
+            // the cut interior, independently of explosion multipliers and the drill's test FX override.
+            if (s.woodOnly &&
+                (b->faces.empty() || blastcarve::materialOf(b->faces[0].texture) != blastcarve::Material::Wood))
+                continue;
             w.chunks.pushBack(*b);
             // (carvefast2: its pieces' textures: its faces', and its inside's -- cutSolve's `tex`)
             brushes::noteTextures(*b, w.textures);

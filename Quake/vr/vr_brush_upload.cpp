@@ -119,9 +119,7 @@ mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
 // surfaces' order (the model's: the faces with area).
 [[nodiscard]] const float* corner(const Built& b, const msurface_t& s, int i)
 {
-    const int   se   = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
-    const auto& edge = b.edges[static_cast<za::SizeT>(se >= 0 ? se : -se)];
-    return b.vertexes[edge.v[se >= 0 ? 0 : 1]].position;
+    return b.corner(static_cast<za::SizeT>(s.firstedge + i));
 }
 
 [[nodiscard]] glm::vec3 centreOf(const Built& b, const msurface_t& s)

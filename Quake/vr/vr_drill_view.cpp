@@ -85,7 +85,8 @@ float bitFree(int hand, float handToTip)
     }
     auto&                   boreSeen = local().boreSeen;
     const view::ViewEntity* ve       = view::heldWeapon(hand);
-    if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
+    const bool              saw      = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VChainsaw);
+    if (!saw && (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill)))
     {
         boreSeen[hand] = -1e9;
         return 0.f;
@@ -96,6 +97,13 @@ float bitFree(int hand, float handToTip)
     {
         boreSeen[hand] = -1e9;
         return 0.f; // (held out of the walls as any weapon)
+    }
+    if (saw)
+    {
+        // The server sets the contact bit only for wood. Keep the housing out and do not latch
+        // penetration when sliding the chain off a board onto another material.
+        boreSeen[hand] = -1e9;
+        return (flags & flagChain) && (flags & flagBore) ? handToTip * sawBladeShare : 0.f;
     }
     if (flags & (flagChain | flagBore))
     {
@@ -111,10 +119,21 @@ float bitFree(int hand, float handToTip)
     return flatplay::active() ? za::max(bit, za::clamp(vr_drill_flat_penetrate.value, 0.f, 0.95f) * handToTip) : bit;
 }
 
-bool running(int hand)
+bool toolHeld(int hand)
+{
+    const qmodel_t* m = hand == 0 || hand == 1 ? weapons::heldModel(hand) : nullptr;
+    return m && (modelmeta::is(m, modelmeta::Id::VDrill) || modelmeta::is(m, modelmeta::Id::VChainsaw));
+}
+
+bool toolRunning(int hand)
 {
     const int flags = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-    return (flags & flagChain) != 0 && held(hand);
+    return (flags & flagChain) != 0 && toolHeld(hand);
+}
+
+bool running(int hand)
+{
+    return toolRunning(hand) && held(hand);
 }
 
 bool held(int hand)

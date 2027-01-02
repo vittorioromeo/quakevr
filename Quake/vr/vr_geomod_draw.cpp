@@ -15,14 +15,17 @@
 #include "render.h"
 #include "vk/qvk.h"
 #include "vr_geomod.hpp"
+#include "vr_gfx.hpp"
+#include "vr_mem.hpp"
+#include "vr_profile.hpp"
 
 namespace qvr::geomod
 {
 namespace
 {
 
-unsigned   uploaded = 0; // seat-shared: version of the boxes in the world buffer
-qvk_buffer boxBuffer{};  // seat-shared: the world's QVK_VS_HOLES
+unsigned           uploaded = 0; // seat-shared: version of the boxes in the world buffer
+gfx::StorageBuffer boxBuffer{};  // seat-shared: the world's QVK_VS_HOLES
 
 const void* warmWorld = nullptr; // seat-shared: the world VR_GeomodHolesWarm last drew the holes' program early for
 int         warmFrame = -1;      // seat-shared: ... in this frame (r_framecount: every view of it)
@@ -48,14 +51,32 @@ constexpr za::U32     buckets  = 4096u;
 // The upload (QVR_WORLD_HOLES_BUFFER's layout, std430, as words): the boxes' count, the buckets, the cells' inverse
 // size and the lists' first vec4 (the vec4s start 16-aligned), then each box's lo and hi (a vec4 each), each bucket's
 // first entry and count, the lists.
+struct BoxUpload
+{
+    za::Vector<int>       cells;
+    za::Vector<za::U32>   count, first, seen, words;
+    za::Vector<glm::vec3> lo, hi;
+};
+mem::Scratch<BoxUpload> uploadScratch{"world holes"};
+
 void uploadBoxes()
 {
-    const int           boxes = boxCount();
-    const float         inv   = 1.f / cellSize;
-    za::Vector<int>     cells; // (each box's cell range: x0 y0 z0 x1 y1 z1)
-    za::Vector<za::U32> count(buckets, 0u), first(buckets, 0u);
+    QVR_PROFILE("world holes upload");
+    const int   boxes   = boxCount();
+    const float inv     = 1.f / cellSize;
+    BoxUpload&  scratch = uploadScratch;
+    auto&       cells   = scratch.cells;
+    auto&       count   = scratch.count;
+    auto&       first   = scratch.first;
+    auto&       seen    = scratch.seen;
+    auto&       words   = scratch.words;
+    auto&       lo      = scratch.lo;
+    auto&       hi      = scratch.hi;
     cells.resize(static_cast<za::SizeT>(boxes) * 6);
-    za::Vector<glm::vec3> lo(static_cast<za::SizeT>(boxes)), hi(static_cast<za::SizeT>(boxes));
+    count.assign(buckets, 0u);
+    first.resize(buckets);
+    lo.resize(static_cast<za::SizeT>(boxes));
+    hi.resize(static_cast<za::SizeT>(boxes));
     // Shrunk by an eighth of a unit: the world's face overlaps the brush's own along the box's edge (no crack).
     const auto eachCell = [&](int i, auto&& f)
     {
@@ -71,7 +92,7 @@ void uploadBoxes()
             }
         }
     };
-    za::Vector<za::U32> seen(buckets, 0xffffffffu); // (a box listed once in a bucket its cells share)
+    seen.assign(buckets, 0xffffffffu); // (a box listed once in a bucket its cells share)
     for (int i = 0; i < boxes; ++i)
     {
         const za::SizeT k = static_cast<za::SizeT>(i);
@@ -97,8 +118,8 @@ void uploadBoxes()
         entries += count[h];
         count[h] = 0;
     }
-    const za::U32       listAt = 2u * static_cast<za::U32>(boxes) + buckets; // (the lists' first vec4)
-    za::Vector<za::U32> words(4 + 4 * static_cast<za::SizeT>(listAt + (entries + 3u) / 4u), 0u);
+    const za::U32 listAt = 2u * static_cast<za::U32>(boxes) + buckets; // (the lists' first vec4)
+    words.assign(4 + 4 * static_cast<za::SizeT>(listAt + (entries + 3u) / 4u), 0u);
     words[0] = static_cast<za::U32>(boxes);
     words[1] = buckets;
     words[2] = floatBits(inv);
@@ -129,9 +150,9 @@ void uploadBoxes()
         d[0]       = floatBits(static_cast<float>(first[h]));
         d[1]       = floatBits(static_cast<float>(count[h]));
     }
-    // Another view of this frame may still read the previous version.
-    qvk_buffer_destroy(&boxBuffer);
-    boxBuffer = qvk_buffer_create("world holes", static_cast<uint32_t>(words.size() * sizeof(za::U32)), words.data());
+    // Retain spare capacity. gfx retires the old allocation on growth or if
+    // this frame already handed the previous version to a shadow or eye draw.
+    gfx::upload(boxBuffer, words.data(), words.size() * sizeof(za::U32));
 }
 
 } // namespace
@@ -143,18 +164,18 @@ extern "C" qvk_range VR_GeomodBoxes(void)
     using namespace qvr::geomod;
     if (!boxCount())
     {
-        if (boxBuffer.id)
+        if (boxBuffer.size)
         {
-            qvk_buffer_destroy(&boxBuffer);
+            qvr::gfx::destroy(boxBuffer);
         }
         return {};
     }
-    if (version() != uploaded || !boxBuffer.id)
+    if (version() != uploaded || !boxBuffer.size)
     {
         uploaded = version();
         uploadBoxes();
     }
-    return qvk_all(boxBuffer);
+    return qvr::gfx::range(boxBuffer);
 }
 
 // ... how many boxes there are (r_world.c: the pre-pass's program, while any are; the shadows' discard).

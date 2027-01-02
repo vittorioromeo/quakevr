@@ -83,6 +83,7 @@ struct EntityList
 
 struct State : EntityList
 {
+    cells::Index       solids;
     za::Vector<za::U8> kind; // [world brush]: breakable, bedrock, skyKind; empty: not classified yet
     int                bedrockCount = 0, skyCount = 0;
     double             classifyMs = 0.0;
@@ -126,6 +127,7 @@ void reset()
     dropClassify(); // (the pool's classification of the world going: joined first)
     carveIndex.boxes.clear();
     state.kind.clear();
+    state.solids = {};
     carveIndex.pines.clear();
     carveIndex.pineVersion = 0;
     carveIndex.pineSerial  = 0;
@@ -503,12 +505,19 @@ void noteOwners()
 // made once a map, in the model's order.
 struct Surf
 {
-    glm::dvec3        normal{0.0}; // facing out of the solid (SURF_PLANEBACK turned)
-    double            dist{0.0};
-    glm::dvec3        mins{0.0}, maxs{0.0};
-    const msurface_t* s{nullptr};
-    int               model{0}; // its model: 0 the world's own, else submodel *model's (geomodents)
+    glm::dvec3 normal{0.0}; // facing out of the solid (SURF_PLANEBACK turned)
+    double     dist{0.0};
+    // Keep source bounds in their native precision. Plane tests and clipping
+    // still use doubles. Resolve the map-relative index only after a match.
+    glm::vec3                       mins{0.f}, maxs{0.f};
+    int                             surface{};
+    [[nodiscard]] const msurface_t* source() const
+    {
+        return &world()->surfaces[surface];
+    }
+    int model{0}; // its model: 0 the world's own, else submodel *model's (geomodents)
 };
+static_assert(sizeof(Surf) <= 64);
 // One immutable index per compiled map. Surface bounds originate as floats.
 // Always retain source order for equal distances and coincident texture matches.
 void indexSurfaces(const za::Vector<Surf>& surfaces, cells::Index& index)
@@ -551,11 +560,11 @@ mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shar
                 continue;
             }
             Surf u;
-            u.normal = surfNormal(s, u.dist);
-            u.mins   = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
-            u.maxs   = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
-            u.s      = &s;
-            u.model  = model;
+            u.normal  = surfNormal(s, u.dist);
+            u.mins    = glm::vec3{s.mins[0], s.mins[1], s.mins[2]};
+            u.maxs    = glm::vec3{s.maxs[0], s.maxs[1], s.maxs[2]};
+            u.surface = first + i;
+            u.model   = model;
             out.pushBack(u);
         }
     };
@@ -601,6 +610,7 @@ void ensureClassified(); // (below: prepare's job makes the surfaces too)
 // A classification's result (made on the pool: its own, the state's once adopted).
 struct Kinds
 {
+    cells::Index       solids;
     const qmodel_t*    world{nullptr};
     za::Vector<za::U8> kind;
     int                bedrockCount = 0, skyCount = 0;
@@ -765,6 +775,7 @@ void adopt(Kinds&& k)
     {
         return; // (another world's: made again below)
     }
+    state.solids       = ZA_MOVE(k.solids);
     state.kind         = ZA_MOVE(k.kind);
     state.bedrockCount = k.bedrockCount;
     state.skyCount     = k.skyCount;
@@ -806,6 +817,7 @@ void startClassify()
         Kinds k    = classifyWorld();
         k.surfaces = surfacesOf(k.world);
         indexSurfaces(k.surfaces, k.index);
+        hull::indexWorldSolids(k.solids);
         return k;
     });
 }
@@ -887,7 +899,7 @@ void nearUnscope()
         }
     }
     const qmodel_t*                 m = world();
-    const msurface_t&               s = *u.s;
+    const msurface_t&               s = m->surfaces[u.surface];
     za::SmallVector<glm::dvec3, 16> poly;
     for (int k = 0; k < s.numedges; ++k)
     {
@@ -936,7 +948,7 @@ void nearUnscope()
         if (area > most)
         {
             most = area;
-            best = u.s;
+            best = u.source();
         }
     }
     return best;
@@ -953,11 +965,11 @@ void nearUnscope()
         {
             return;
         }
-        const double d = glm::length(glm::clamp(p, u.mins, u.maxs) - p);
+        const double d = glm::length(glm::clamp(p, glm::dvec3{u.mins}, glm::dvec3{u.maxs}) - p);
         if (d < near)
         {
             near = d;
-            best = u.s;
+            best = u.source();
         }
     };
     // A hit strictly inside the search radius beats every surface outside the cube.
@@ -1094,7 +1106,7 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
             {
                 continue;
             }
-            const msurface_t& s = *u.s;
+            const msurface_t& s = *u.source();
             if (sharedArea(pts, cnt, u) < 0.25)
             {
                 continue; // (not over this face: geomodsquares, its polygon's, not its box's)
@@ -1301,7 +1313,8 @@ void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out,
         const auto sub = static_cast<za::SizeT>(i - ents.worldCount);
         if (contents == CONTENTS_SOLID && sub < ents.brushSub.size() && ents.brushSub[sub])
             out.pushBack(i);
-    });
+    },
+                             &state.solids);
 }
 
 // worldcells: the boxes in the cells' index (vr_worldcells.hpp: by box number + 1). A box added at the end: its cells
@@ -1941,7 +1954,7 @@ bool startPromotion(const glm::dvec3& lo, const glm::dvec3& hi, Preview* preview
             brushes::noteTexture(brushes::defaultTexture(), preview->textures);
             for (const Surf& u : nearSurfaces.list)
             {
-                const char* name   = texOf(*u.s)->name;
+                const char* name   = texOf(*u.source())->name;
                 const auto  before = preview->textures.items.size();
                 brushes::noteTexture(name, preview->textures);
                 if (before != preview->textures.items.size())
@@ -2458,12 +2471,13 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], 
         {
             continue;
         }
-        fallback      = fallback ? fallback : &s;
-        int       pos = 0, neg = 0;
-        const int n = s.s->numedges;
+        fallback        = fallback ? fallback : &s;
+        int         pos = 0, neg = 0;
+        const auto& source = m->surfaces[s.surface];
+        const int   n      = source.numedges;
         for (int k = 0; k < n; ++k)
         {
-            const int        i0 = m->surfedges[s.s->firstedge + k], i1 = m->surfedges[s.s->firstedge + (k + 1) % n];
+            const int        i0 = m->surfedges[source.firstedge + k], i1 = m->surfedges[source.firstedge + (k + 1) % n];
             const float*     va = m->vertexes[i0 >= 0 ? m->edges[i0].v[0] : m->edges[-i0].v[1]].position;
             const float*     vb = m->vertexes[i1 >= 0 ? m->edges[i1].v[0] : m->edges[-i1].v[1]].position;
             const glm::dvec3 a{va[0], va[1], va[2]}, b{vb[0], vb[1], vb[2]};
@@ -2473,17 +2487,17 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16], 
         }
         if (pos == 0 || neg == 0)
         {
-            q_strlcpy(out, texOf(*s.s)->name, sizeof(out));
+            q_strlcpy(out, texOf(source)->name, sizeof(out));
             if (alignment)
-                alignTo(*alignment, *s.s);
+                alignTo(*alignment, source);
             return true;
         }
     }
     if (fallback)
     {
-        q_strlcpy(out, texOf(*fallback->s)->name, sizeof(out));
+        q_strlcpy(out, texOf(m->surfaces[fallback->surface])->name, sizeof(out));
         if (alignment)
-            alignTo(*alignment, *fallback->s);
+            alignTo(*alignment, m->surfaces[fallback->surface]);
         return true;
     }
     return false;

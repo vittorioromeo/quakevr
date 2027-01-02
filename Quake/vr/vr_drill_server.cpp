@@ -28,6 +28,7 @@
 #include "vr_trace_server.hpp"
 #include "vr_units.hpp"
 #include "cvars/vr_cvars_debug.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 namespace qvr::drill
 {
 namespace
@@ -39,6 +40,7 @@ constexpr float lineMostMetres = 4.f; // a hand's muzzle never farther (vr_physi
 // (blastcarve::bore: promoted, solved on the job pool and made over frames).
 struct Bore
 {
+    bool      saw{false};
     bool      hasEntry{false}; // the bit met the wall since its trigger last ran it
     glm::vec3 entry{0.f};      // ... where (the depth's zero)
     glm::vec3 way{0.f};        // ... the bit's way then
@@ -62,15 +64,15 @@ struct Pair
     Bore hand[2];
 };
 seat::PerConnection<Pair, seat::Replication::Authoritative> bores{"drill progress"};
-Stats              counts; // seat-shared: the bores' and grinds' counts (vr_drill_test)
-[[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
+Stats                              counts; // seat-shared: the bores' and grinds' counts (vr_drill_test)
+[[nodiscard]] blastcarve::Material materialAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
 {
     tex[0] = 0;
     if (!geomod::textureAt(glm::dvec3{at}, glm::dvec3{normal}, tex))
     {
-        return false;
+        return blastcarve::Material::Unknown;
     }
-    return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
+    return blastcarve::materialOf(tex);
 }
 
 constexpr int whyMost = 48, whyLen = 640;
@@ -196,9 +198,9 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         why("no bit line");
         return;
     }
-    const glm::vec3 dir   = (tip - from) / len;
-    const float     bit   = bitLength(len); // (to the widest's back)
-    const glm::vec3 root  = tip - dir * bit;
+    const glm::vec3 dir = (tip - from) / len;
+    // From the grip for the saw, so a blade already through a thin wall cannot find wood behind it.
+    const glm::vec3 root  = b.saw ? from : tip - dir * bitLength(len);
     const float     reach = za::max(0.f, vr_drill_reach.value);
     // (From the bit's back, which the walls' hold keeps out of them with the housing, past the tip: the tip may be in
     // the wall, vr_drill_penetrate.)
@@ -208,7 +210,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     // units into a plank wall of 8 while the hold's time ran: the line from the bit's back met nothing, the hold was
     // lost and the wall never gave. From the hand then: what lies between it and the bit's back is that wall.)
     trace_t tr = worldtrace::serverLine(root, tip + dir * reach, ent, MOVE_NOMONSTERS);
-    if (tr.startsolid || tr.fraction >= 1.f)
+    if (!b.saw && (tr.startsolid || tr.fraction >= 1.f))
     {
         tr = worldtrace::serverLine(from, tip + dir * reach, ent, MOVE_NOMONSTERS);
     }
@@ -230,7 +232,14 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const glm::vec3 at     = geom::vec(tr.endpos);
     const glm::vec3 normal = geom::vec(tr.plane.normal);
     char            tex[16];
-    flags |= flagBore | (metalAt(at, normal, tex) ? flagMetal : 0);
+    const auto      material = materialAt(at, normal, tex);
+    if (b.saw && (!world || !geomod::enabled() || tr.startsolid || material != blastcarve::Material::Wood))
+    {
+        b.hasSpot = b.hasEntry = false;
+        why("no cuttable wood", &tr);
+        return;
+    }
+    flags |= flagBore | (material == blastcarve::Material::Metal ? flagMetal : 0);
     if (!world || !geomod::enabled())
     {
         if (vr_debug_chainsaw.value)
@@ -249,7 +258,8 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.way      = dir;
     }
     // The hold: the wall gives once the bit was held on this spot of its face for its material's time.
-    const float need = drillfx::holdSeconds(tex, (flags & flagMetal) != 0);
+    const float need = b.saw ? za::max(0.f, vr_drill_hold_time.value) * za::max(0.f, vr_drill_hold_wood.value)
+                             : drillfx::holdSeconds(tex, (flags & flagMetal) != 0);
     if (const float gap = static_cast<float>(qcvm->time - b.heldAt);
         !b.hasSpot || !keepsContact(gap) || glm::distance(at, b.spot) > za::max(0.f, vr_drill_hold_tolerance.value))
     {
@@ -289,7 +299,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
     const float               radius = za::max(1.f, vr_drill_bore_radius.value);
-    const blastcarve::Outcome o      = blastcarve::bore(glm::dvec3{centre}, glm::dvec3{normal}, radius);
+    const blastcarve::Outcome o      = blastcarve::bore(glm::dvec3{centre}, glm::dvec3{normal}, radius, b.saw);
     const bool                ok     = o == blastcarve::Outcome::Queued;
     (ok ? counts.carves : counts.refused)++;
     why(ok ? "a sphere queued" : "a sphere refused", &tr);
@@ -312,7 +322,8 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     }
     if (vr_debug_chainsaw.value)
     {
-        Con_Printf("drill: %s hand bores %s at %.1f %.1f %.1f, %.1f past where it met the wall, radius %.1f: %s\n",
+        Con_Printf("%s: %s hand bores %s at %.1f %.1f %.1f, %.1f past where it met the wall, radius %.1f: %s\n",
+                   b.saw ? "saw" : "drill",
                    hand == 0 ? "main" : "off",
                    tex[0] ? tex : "?",
                    centre.x,
@@ -374,14 +385,18 @@ void serverFrame(bool ran)
             float&      field = progs::fieldFloat(ent, hand == 0 ? f.weaponflags : f.weaponflags2);
             const int   was   = static_cast<int>(field);
             Bore&       b     = bores.get(i).hand[hand];
-            const bool  runs  = static_cast<int>(w) == widChainsaw && (was & flagDrill) && (was & flagChain);
+            const bool  runs  = static_cast<int>(w) == widChainsaw && (was & flagChain);
             if (!runs || !ran || ent->v.health <= 0.f)
             {
                 b.hasEntry = false; // (a new press starts a new hole's depth; its last carve kept: held still, none)
             }
-            if (static_cast<int>(w) != widChainsaw || !(was & flagDrill))
-            {
+            if (static_cast<int>(w) != widChainsaw)
                 continue;
+            const bool saw = !(was & flagDrill);
+            if (b.saw != saw)
+            {
+                b     = Bore{};
+                b.saw = saw;
             }
             int flags = was & ~(flagBore | flagMetal);
             if (ran && runs && ent->v.health > 0.f)

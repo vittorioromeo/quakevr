@@ -36,13 +36,26 @@ using ClipNodes = za::SmallVector<mclipnode_t, 8>;
 
 struct Built
 {
-    za::Vector<mplane_t>           planes;
-    ClipNodes                      clipnodes[3];
-    za::Vector<mnode_t>            nodes;
-    mleaf_t                        leafs[2]{}; // solid, empty
-    za::SmallVector<mvertex_t, 8>  vertexes;
-    za::SmallVector<medge_t, 13>   edges;
-    za::SmallVector<int, 24>       surfedges;
+    za::Vector<mplane_t>          planes;
+    ClipNodes                     clipnodes[3];
+    za::Vector<mnode_t>           nodes;
+    mleaf_t                       leafs[2]{}; // solid, empty
+    za::SmallVector<mvertex_t, 8> vertexes;
+    za::SmallVector<medge_t, 13>  edges;
+    za::SmallVector<int, 24>      surfedges;
+    // Single brush winding order, indexed by firstedge + corner. Merged models
+    // retain the BSP representation, including full-width shared edge indices.
+    za::SmallVector<za::U8, 32> corners;
+
+    [[nodiscard]] const float* corner(za::SizeT at) const
+    {
+        if (!corners.empty())
+            return vertexes[corners[at]].position;
+        const int   se   = surfedges[at];
+        const auto& edge = edges[static_cast<za::SizeT>(se >= 0 ? se : -se)];
+        return vertexes[edge.v[se >= 0 ? 0 : 1]].position;
+    }
+
     za::SmallVector<mtexinfo_t, 6> texinfo;
     za::Vector<msurface_t>         surfaces;
     za::SmallVector<int, 8>        surfaceFace; // each surface's face in the brush

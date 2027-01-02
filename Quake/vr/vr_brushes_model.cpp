@@ -426,6 +426,9 @@ void buildEdges(BrushBuild& bb, Built& out)
     for (const auto& poly : polys)
         corners += poly.size();
     out.surfedges.reserve(corners);
+    const bool compact = corners <= 256;
+    if (compact)
+        out.corners.reserve(corners);
     out.edges.reserve(1 + corners / 2);
     if (corners / 2 + 2 > faceOf.size())
         out.vertexes.reserve(corners / 2 + 2 - faceOf.size());
@@ -450,10 +453,16 @@ void buildEdges(BrushBuild& bb, Built& out)
     {
         const Winding& w = polys[static_cast<za::SizeT>(faceOf[k])];
         FaceDraw fd{static_cast<int>(out.surfedges.size()), static_cast<int>(w.size()), glm::vec3{1e30f}, glm::vec3{-1e30f}};
+        // The end of one edge is the start of the next. Weld each point once.
+        const unsigned first   = vertexOf(w[0]);
+        unsigned       current = first;
         for (za::SizeT i = 0; i < w.size(); i++)
         {
-            const unsigned a = vertexOf(w[i]), c = vertexOf(w[(i + 1) % w.size()]);
-            int            found = 0;
+            const unsigned a = current, c = i + 1 == w.size() ? first : vertexOf(w[i + 1]);
+            current = c;
+            if (compact)
+                out.corners.pushBack(static_cast<za::U8>(a));
+            int found = 0;
             for (za::SizeT e = 1; e < out.edges.size() && !found; e++)
             {
                 if (out.edges[e].v[0] == c && out.edges[e].v[1] == a)
@@ -636,10 +645,7 @@ void buildSurfaces(const BrushBuild& bb, Built& out)
         float smin[2]{1e30f, 1e30f}, smax[2]{-1e30f, -1e30f};
         for (int e = 0; e < fd.numedges; e++)
         {
-            const int    se = out.surfedges[static_cast<za::SizeT>(fd.firstedge + e)];
-            const float* v  = out.vertexes[se >= 0 ? out.edges[static_cast<za::SizeT>(se)].v[0]
-                                                   : out.edges[static_cast<za::SizeT>(-se)].v[1]]
-                                  .position;
+            const float* v = out.corner(static_cast<za::SizeT>(fd.firstedge + e));
             for (int a = 0; a < 2; a++)
             {
                 const float st = v[0] * s.texinfo->vecs[a][0] + v[1] * s.texinfo->vecs[a][1] +
