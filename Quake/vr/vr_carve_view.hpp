@@ -30,7 +30,8 @@ enum class Effect : za::U8
     Chip,
     Exit,
     Hot,
-    HotExit
+    HotExit,
+    Blow // a wall struck by a shambler: a blast's rubble, cracks round it and no scorch
 };
 struct Burst
 {

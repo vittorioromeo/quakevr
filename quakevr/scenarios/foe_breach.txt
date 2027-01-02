@@ -6,7 +6,6 @@ god
 give "Super Shotgun" main
 cvar vr_foeai 1
 cvar vr_foeai_breach 1
-cvar vr_foeai_breach_wait 0.5
 cvar vr_geomod 1
 cvar vr_geomod_impacts 1
 cvar vr_nav 1

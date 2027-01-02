@@ -1,0 +1,14 @@
+# foe_breach_long: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"; the map: Misc/quakevr/climb/make_vrfoewalls_map.py (docs/vr-port/FOE_TACTICS.md).
+title A wall before you and a very long way round: the shambler breaks the wall (god)
+map vrfoewalls
+start 752 -240 24 90
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_foeai_hunt 1
+spawn "Shambler" 440 0 0 90
+hint A shambler is behind the wall before you; the way round to the passage behind you is very long. It breaks the wall.

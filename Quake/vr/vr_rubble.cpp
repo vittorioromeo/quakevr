@@ -716,8 +716,10 @@ void burst(const carveview::Burst& hit)
     if (!count)
         return;
     // Reserve room in a brick spray for the loose props. Keep the same total piece budget.
-    const bool bricks = vr_geomod_loose.value && hit.effect == carveview::Effect::Blast && hit.radius >= 24.f &&
-                        glm::abs(hit.normal.z) < 0.7f && blastcarve::materialOf(hit.texture) == Material::Brick;
+    const bool bricks = vr_geomod_loose.value &&
+                        (hit.effect == carveview::Effect::Blast || hit.effect == carveview::Effect::Blow) &&
+                        hit.radius >= 24.f && glm::abs(hit.normal.z) < 0.7f &&
+                        blastcarve::materialOf(hit.texture) == Material::Brick;
     spawn(hit.texture, hit.at, hit.normal, hit.radius, bricks ? za::max(1, count - 2) : count, hit.seed);
     if (hit.through())
         spawn(hit.texture, hit.tip, -hit.normal, hit.radius * 1.4f, count, hit.seed ^ 0x7f4a7c15u);

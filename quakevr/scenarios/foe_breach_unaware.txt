@@ -1,0 +1,14 @@
+# foe_breach_unaware: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"; the map: Misc/quakevr/climb/make_vrfoewalls_map.py (docs/vr-port/FOE_TACTICS.md).
+title A shambler that knows nothing of you: shoot, and it comes through the wall (god)
+map vrfoewalls
+start 2512 560 24 270
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_ai_enhanced 1
+spawn "Shambler" 410 0 0 270
+hint A shambler stands in the hall behind the wall before you and knows nothing of you. Shoot: it hears you, or sees you through the hole you made. Then it breaks through.

@@ -52,6 +52,7 @@ bool VR_FA_Reload (game::Ent self); // about to reload: true, it does something 
 bool VR_FA_Planted (game::Ent g); // it takes no step of its own as it fires or reloads
 bool VR_FA_GiveBack (game::Ent self); // ai_run, not out of its own run (after a pain): true, its own run has made this step
 float VR_FA_WalkFire (game::Ent self, float dt); // a frame of its shot, on its way to its cover: it goes on
+bool VR_FA_BreachHears (game::Ent g, game::Ent foe, float range); // a shot of this reach, a wall between and no way: true, it is after him now
 bool VR_FA_Hold (game::Ent self); // ai_run, no attack begun: true, it stays where it is, turning with you
 float VR_FA_Accuracy (game::Ent g); // its accuracy's multiplier
 bool VR_FA_Strikes (game::Ent g); // its manoeuvre carries its blow: no step in of the blow's own

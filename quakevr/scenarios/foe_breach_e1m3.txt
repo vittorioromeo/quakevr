@@ -1,0 +1,16 @@
+# foe_breach_e1m3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". You in a tunnel too low for a shambler, its floor above it (docs/vr-port/FOE_TACTICS.md).
+title A shambler gets at you through a tunnel's wall in E1M3 (god)
+map e1m3
+start -966 -936 -8 135
+god
+give "Super Shotgun" main
+cvar vr_foeai 1
+cvar vr_foeai_breach 1
+cvar vr_geomod 1
+cvar vr_geomod_impacts 1
+cvar vr_nav 1
+cvar vr_foeai_hunt 1
+cvar nomonsters 1
+cmd vr_flashlight 1
+spawn "Shambler" 318 -16 10 315
+hint You stand in a tunnel a shambler is too tall for. It comes up to the wall before you, smashes a hole at the height of its arms in three to five blows, and then claws or throws its lightning at you through it.

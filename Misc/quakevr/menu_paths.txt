@@ -4295,9 +4295,15 @@ vr_foeai_evade_ogre_side|2|Tunables|Ogres: Step|Advanced Settings > Debug > Tuna
 vr_foeai_evade_ogre_rest|2|Tunables|Ogres: Not Again For|Advanced Settings > Debug > Tunables > Ogres: Not Again For
 vr_foeai_evade_hear|2|Tunables|Hears a Grenade Within|Advanced Settings > Debug > Tunables > Hears a Grenade Within
 vr_foeai_cover_chance|2|Tunables|Cover: Chance|Advanced Settings > Debug > Tunables > Cover: Chance
+vr_foeai_cover_first|2|Tunables|Cover: First Thing|Advanced Settings > Debug > Tunables > Cover: First Thing
+vr_foeai_cover_back|2|Tunables|Cover: Backwards to It From|Advanced Settings > Debug > Tunables > Cover: Backwards to It From
+vr_foeai_cover_step|2|Tunables|Cover: Speed Backwards|Advanced Settings > Debug > Tunables > Cover: Speed Backwards
 vr_foeai_cover_reach|2|Tunables|Cover: How Far It Looks|Advanced Settings > Debug > Tunables > Cover: How Far It Looks
 vr_foeai_cover_speed|2|Tunables|Cover: Speed to It|Advanced Settings > Debug > Tunables > Cover: Speed to It
 vr_foeai_cover_share|2|Tunables|Cover: Share of a Group|Advanced Settings > Debug > Tunables > Cover: Share of a Group
+vr_foeai_cover_apart|2|Tunables|Cover: Apart From Each Other|Advanced Settings > Debug > Tunables > Cover: Apart From Each Other
+vr_foeai_cover_role|2|Tunables|Cover: Keeps Its Part For|Advanced Settings > Debug > Tunables > Cover: Keeps Its Part For
+vr_foeai_cover_dash|2|Tunables|Cover: Elite's Run to It|Advanced Settings > Debug > Tunables > Cover: Elite's Run to It
 vr_foeai_cover_for|2|Tunables|Cover: Stays For|Advanced Settings > Debug > Tunables > Cover: Stays For
 vr_foeai_cover_rest|2|Tunables|Cover: In the Open After|Advanced Settings > Debug > Tunables > Cover: In the Open After
 vr_foeai_cover_wait|2|Tunables|Cover: Down Between Its Shots|Advanced Settings > Debug > Tunables > Cover: Down Between Its Shots

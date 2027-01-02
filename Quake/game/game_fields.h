@@ -3568,8 +3568,8 @@ struct qfields
 	float vr_fb_hull; // 4630: it moves by a hull made of the map's brushes, not by the map's own (vr_hull.cpp)
 	float vr_fb_gap; // 4631: ... from its box before the wall to the wall
 	glm::vec3 vr_fb_bad; // 4632: ... a place before a wall it could not get to
-	glm::vec3 vr_fb_aside; // 4635: ... its search starts so far aside of a place its body does not fit
-	float vr_fb_asidefor; // 4638: ... for this try
+	glm::vec3 vr_fb_aside; // 4635: ... the place nearest to you its body fits (an origin)
+	float vr_fb_asidefor; // 4638: ... there is one
 	float vr_fa_cv_look; // 4639: in cover: when it next looks for a grenade
 	float vr_fa_cv_off; // 4640: ... it runs off one, till it goes off then
 	// foe tactics, blades: round you (vr_foeai_melee.cpp)
@@ -3605,5 +3605,10 @@ struct qfields
 	float vr_fa_cv_dash; // 4676: ... an elite: it runs there till then, with no shot on its way
 	float vr_fa_cv_met; // 4677: how far off you were when it found you (vr_agrunt_debug: what it did before its first cover)
 	float vr_fa_cv_try; // 4678: in its search: the spot found, so many times moved a little
+	// foe tactics: a shambler that breaks walls (vr_foeai_breach.cpp)
+	float vr_fb_long; // 4679: there is a way to you on foot, a long one: so far; 0 none at all
+	float vr_fb_ceil; // 4680: ... the hole's highest edge: the lower of the two ceilings
+	float vr_fb_walk; // 4681: ... how far it is to it
+	float vr_fb_window; // 4682: ... 1: a hole at its arms' height to get at you by, too small for its body
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

@@ -40,6 +40,7 @@ struct Plan
     double                         radius{0.0};           // the crater's nominal radius
     za::U32                        seed{0};
     char                           texture[16]{}; // actual contact, before promotion can replace the face
+    bool                           struck{};      // by a monster's fists: carveview::Effect::Blow
 };
 
 // The crater of a blast whose surface point is `hit` (facing `normal`): deterministic in its arguments.

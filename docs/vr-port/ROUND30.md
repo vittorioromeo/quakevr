@@ -940,6 +940,16 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - Still open: on the real levels measured, as many are in cover as before (about 22% of a group of four or more with you in sight).
 - `vr_foeai_cover.cpp`, `vr_foeai.cpp`, `ai.cpp`, `vr_agstance.hpp`; test 321 has 22 more cases; `vr_agrunt_debug 3` says once a
   second what each is at and how much of it you see. Scenes `foe_cover_back`, `foe_cover_e1m1`, `foe_cover_stairs`.
+## The shambler through a wall, second round
+
+- It no longer hesitates: it strikes a wall within 5 seconds from nearly every place you stand in, corners and walls included. The navmesh took
+  you, close to a thin wall, for standing on its other side; and its own box did not fit in your corner, so it looked at no wall at all.
+- Walls up to 160 units (64 before), more blows for the thicker. It walks round when that isn't three times as long.
+- Where its body cannot go (E1M3's low tunnel) it smashes a hole at its arms' height and gets at you through it.
+- Each blow breaks a cracked patch off your side, drops pieces into the room, thuds, crashes and shakes (the view flat, the hands in VR).
+- The last hole is uneven, no rectangle any more.
+- Files: `vr_foeai_breach.cpp`, its test 324 (on `vrdestruct`, `vrfoewalls`, `e3m4`, `e1m3`), `vr_blastcarve`, `vr_aftermath`, `vr_physsound`; the map
+  `vrfoewalls` (`Misc/quakevr/climb/make_vrfoewalls_map.py`). More in FOE_TACTICS.md.
 ## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
 
 - **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so
