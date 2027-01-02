@@ -175,8 +175,8 @@ What it does, by where the thing is by then (`Act`):
 | a rocket nearer, or a near miss | a lunge to the side it is on already |
 | an ogre, a grenade not its own side's that would take 0.3 of its health | a heavy step of 110 units, half the time, then 8 s none |
 
-Elites notice 1.35 times as often, react in 0.6 of the time, go 1.2 times as fast and can again after half the wait
-(`vr_foeai_evade_elite_*`).
+Elites notice 1.35 times as often, react in 0.6 of the time, go 1.2 times as fast (so they may leave a rocket's way that much later) and can
+again after half the wait (`vr_foeai_evade_elite_*`).
 
 The roll (`agstance::rollShapes`, the client's `rollOver`): a low dive with its arms ahead, hands and shoulder down, over its back in a ball,
 and up onto its feet. Its height is its lowest point over the floor under it, so its head stays out of the floor on slopes too.
@@ -193,7 +193,8 @@ Test 320 (`vr_foeai_evade_test.cpp`, on `vrtesthall` and on `vrfoeslopes`). Scen
 
 ## Cover
 
-`vr_foeai_cover.cpp`, test 321, scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`, `foe_cover_back`, `foe_cover_e1m1`. Only a gun of shells, nails or cells,
+`vr_foeai_cover.cpp`, test 321, scenes `foe_cover`, `foe_cover_pillar`, `foe_cover_reload`, `foe_cover_back`,
+`foe_cover_stairs`, `foe_cover_e1m1`. Only a gun of shells, nails or cells,
 never an ogre.
 
 **The search.** Every 2 seconds or so with you in sight, 150 to 1200 units away (`vr_foeai_cover_chance`), two stages at
@@ -294,24 +295,27 @@ console: `tune vr_foeai_lunge` lists the lunge's.
 | Jump slash | `foe_leap` | Foe Tactics - Blades | `vr_foeai_leap_*` |
 | Ogre's charge | `foe_charge`, `foe_charge_elite`, `foe_charge_through` | Foe Tactics - Charge | `vr_foeai_charge_*` |
 | Fiend up a wall | `foe_climb_e1m2`, `foe_climb`, `foe_climb_cliffs` | Foe Tactics - Climb | `vr_foeai_climb_*` |
-| Shambler through a wall | `foe_breach`, `foe_breach_e3m4` | Foe Tactics - Breach | `vr_foeai_breach_*` |
+| Shambler through a wall | `foe_breach`, `foe_breach_e3m4`, `foe_breach_e1m3`, `foe_breach_unaware`, `_short`, `_long`, `_thick`, `_core` | Foe Tactics - Breach | `vr_foeai_breach_*` |
 
 Most scenes set their move's chance to 1, or its wait short, so that it comes at once: tune a chance or a wait in an ordinary fight.
 
 ## What it costs
 
-Measured 2027-01-01 on the PC (ThinLTO build, 90 Hz ticks, `vr_svtickprof` with a `SvProfNamedScope` at each entry point), a tick's average over
+Measured 2027-01-02 on the PC (ThinLTO build, 90 Hz ticks, `vr_svtickprof` with a `SvProfNamedScope` at each entry point), a tick's average over
 20 seconds, everything the tactics call included:
 
 | Fight | The whole tick | The tactics | With `vr_foeai 0` |
 | --- | --- | --- | --- |
-| 32 armed humanoids (`bench_armed_mix32`) | 0.88 ms | 0.03 ms | 0.001 ms |
-| 40 monsters, Quake's and AD's (`bench_crowd_ad`) | 1.59 ms | 0.015 ms | 0.001 ms |
+| 32 armed humanoids (`bench_armed_mix32`) | 1.08 ms | 0.03 ms | 0.001 ms |
+| 40 monsters, Quake's and AD's (`bench_crowd_ad`) | 1.59 ms | 0.03 ms | 0.001 ms |
 
-The longest single call took 0.09 ms of its own. Sixteen in view all down on one knee (`armour_dknights16` with `vr_foeai_show 1`) add 0.05 ms to a
-frame's CPU time, nothing to the GPU's. Whole frames of a fight can't be compared with the tactics on and off: the fight goes another way, with
-other deaths and bodies (the same four benchmarks: 30 percent less to 7 percent more). A shambler's wall is the one costly moment: see its
-section. Not measured: the Quest.
+The dearest is the search for cover; the longest single call took 0.18 ms of its own. Sixteen in view all down on one knee (`armour_dknights16`
+with `vr_foeai_show 1`) add 0.01 ms to a frame's CPU time, nothing to the GPU's. Whole frames of a fight can't be compared with the tactics on
+and off: the fight goes another way.
+
+**A shambler's wall** is the one costly moment (`vr_bench_begin` over the 10 seconds of `foe_breach` and `foe_breach_e1m3`, two and four runs): a
+frame is 0.2 to 0.4 ms longer on average, and each run's longest frame, a blow's, 6 to 9 ms (two e1m3 runs had one of 14 and 18 ms; with
+the move off that level has one of 15 too). Not measured: the Quest.
 
 ## Looking at it
 

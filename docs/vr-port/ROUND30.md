@@ -30,6 +30,7 @@ Open work: [BACKLOG.md](BACKLOG.md). Earlier rounds: [archive/](archive/README.m
 - The baked mesh is unchanged. `vr_nav_sharestats` and the `navstuck|` lines say more.
 - `vr_arena_test 36` passes at 3 seeds; `vr_arena_test 41` at 2 of 3: what is left (dogs in a crater beside you, an ogre
   that falls off a tower) is at the end of NAVMESH.md 27.
+
 ## bayostab: three failing tests looked into, the game was right (agent/bayostab, 2026-12-25)
 
 Nothing changes for the player: only tests were mended.
@@ -70,6 +71,7 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
 - **Cost**: 0.1 to 0.5 us in the open (as before), 1.5 to 2.4 us on a wall (before: up to 0.6). So a voice keeps its place until it moves, and
   is looked at again ten times a second. Not covered: a rotated door, and the mix thread's stand-in guess, which knows the world alone.
 - Tests: `vr_snd_test walls` (new: 6 kinds of senders against 8 units off, thin walls, the time), `kick_sound_test.py --only fist|gun`.
+
 ## vrlayers: a VR start that an add-on's OpenXR layer stops is tried again without the layers (agent/vrlayers, 2026-12-25)
 - **For the player**: when a runtime was loaded and VR then fails (the instance, `xrGetSystem`, the session, the swapchains, a crash
   caught in one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
@@ -96,6 +98,7 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
 - **Tests that were outdated, the game right**: `flatpose_test.sh` (the eyes and the crouch are at the body's own height since deskcam; the look at
   the near knight went over its head; the visor's moving lines counted as a cut gun; dying knights stood in the next shot's way) and test 9 of
   `flatfg2h_test.sh` (the brick fell before the grab).
+
 ## mpbit: the Quest's medium precision is a setting again, and on (agent/mpbit, 2026-12-25)
 
 Nothing changes to the eye or in speed: the Quest had been drawing colours and light at medium precision since 2026-11-23, by
@@ -132,6 +135,7 @@ swivels or rolls its body when its arm alone can't point at you.
   By 248 the revolver, nail pistol and nailgun fire as soon as before armyaw; the shotguns, super nailgun and Thunderbolt 0.2 to 0.4 s later.
 - **Worse**: guns over 48 units aim from fewer places than when they went through the body (BACKLOG "Long guns lying down").
 - About 0.2 ms a frame for each enemy that lies and aims. Tunables `vr_raggoals_gun_plan*`, `vr_raggoals_gun_solid_weight`; `vr_raggoals_pivot` 2.5.
+
 ## zancleup3: Zancle upgraded to upstream master e5abd2cc (agent/zancleup3, 2026-12-26)
 
 No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`: three files, no edit of ours needed.
@@ -152,6 +156,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
   and 1.04, nail pistol 0.95 and 1.39, shotgun 0.69 and 0.67, nailgun 4.12 and 4.39, super shotgun 0.70 and 0.82.
 - **Tried**: overlap 1.5 and 2: twice the overlap, no more hits. 3 brings the shotguns' hits back too, but the super shotgun is then in its
   owner's side two thirds of the time.
+
 ## launchershove: a gun's holder shoves at once, then gets away and fires; an empty gun clicks (agent/launchershove, 2026-12-26)
 
 - **The shove starts as soon as you are in reach** (0.02 to 0.08 s on average, was 0.5 to 0.6): an armed humanoid no longer
@@ -168,6 +173,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
   and the gun of a gun and an axe. `vr_agrunt_test 310`.
 - `vr_agrunt_test 299` counts a distance its shoves kept you off as kept (it was put down to the room). Files: `vr_armedgrunt.cpp`,
   `vr_enemyshove.cpp`, `vr_armedrepl.cpp`, `vr_launchershove_test.cpp`.
+
 ## ammosmear: the chainsaw idles, small smears, a grimy ammo screen (agent/ammosmear, 2026-12-26)
 
 - **An armed ogre's chainsaw idles whenever you are near it.** It was silent after a load, on a map's own ogres you met on your way,
@@ -180,6 +186,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
   (`vr_bloodflow.cpp` `pieceSmearWidth`, `vr_decals.cpp`). Scene `smear_widths` (`vr_smallgibs_test 30`).
 - **The one-use guns' ammo screen is made of blocks**, a font pixel each: the digits with hard edges, the frame matt, in muted browns with
   dirt, rust, scratches and worn edges, the glass a little dusty (`vr_oneusescreen.cpp`). Vertex colours only: no new GL code.
+
 ## hallportal: the test hall without buttons, the hub's arch with a glowing edge (agent/hallportal, 2026-12-26)
 
 - **`vrtesthall` has no buttons** (the author: "they mostly get in the way nowadays"): settings, calibration, New Game and VR Hub gone with
@@ -192,6 +199,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - One colour, `gatepicture::portalViolet`: the edge, the rim of the step and its cover. The lights are the map's (`vrstart_gen.py` VIOLET).
 - On the step through, the edge goes in the first quarter of the opening while the rim takes over (`gatetransition::archGlow`): one line.
 - `GatePicture` in the frame data has a fourth vector (`glquake.h`, `vr_glsl.h`): the Vulkan port needs it, and `GateGlow`.
+
 ## ogrehead: the ogre's whole head looks at you; add-on scenes start again (agent/ogrehead, 2026-12-26)
 
 - **The look**: as the ogre turns its face to you, its jaw, mouth and tusks turn too; before, only the skull's upper half did, for the rest
@@ -230,6 +238,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - **Now** (`vr_ragactive.cpp`, `staggerOutcome`): held in its place (not led off it, not beaten) its lean alone doesn't take it over: the
   hand bears it. A pull, a yank, a foot lifted off the floor and a sag still do. The same 3 takes shove at 4.0 to 4.1 s.
 - **Open**: the torso's sway itself, held by the pelvis, is as before.
+
 ## handgrab: flat screen's H takes things by hand, and living enemies (agent/handgrab, 2026-12-26)
 
 - **By hand** (the author: never "a force-grab"): the hand reaches out, closes on the thing where it lies and brings it to the same hold as before;
@@ -243,6 +252,7 @@ No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`
 - **His gun**: H aimed at the weapon in his hands takes hold of it (`flatReach`: its drawn hull), VR's tug: step back to tear it loose. Aimed
   just past it, the hand takes the body behind. Tried too: head, neck, leg, backpack, a knight, an ogre, a dog. Not tried: a guest, split-screen.
 - "Grab / Pull" is "Grab" everywhere. Test: `handgrab_test.py` (hand, cross, live, still, gun); scenes `flat_grab_hand`, `flat_grab_live`.
+
 ## ogreup: a knocked-down ogre gets up without jumping or flipping (agent/ogreup, 2026-12-26)
 
 An ogre that fell on its front or side was thrown up in the air, or went over its own head, as it got up. Now it rolls over on the
@@ -274,6 +284,7 @@ floor, then stands up.
   take. The ogre may go over only by that slip, in one take of four at most.
 - **Open**: an enforcer in a still hand sinks at the hips, drifts 37 cm out of the hand and goes over, in 3 of 34 moments. As often before
   "stillhand" above. `still` shows it (taken 58 frames on). Forgetting its steps twice as fast (0.3 s) didn't cure it: tried, taken out.
+
 ## ogreup2: an ogre propped up on its knees or an arm rolls over cleanly too (agent/ogreup2, 2026-12-26)
 
 Now and then an ogre with the saw and the launcher still went over its head as it got up: 2 bad rises in 64 (saw or drill, 8 seeds).
@@ -285,6 +296,7 @@ Now and then an ogre with the saw and the launcher still went over its head as i
 - **Measured**: `rise_test` 18 of 18; with seeds 4 to 8 of saw and drill 111 of 112 rises, one with both feet off 0.11 s (0.10).
 - **The test's flip limit** was too loose: this one (0.76 upside down) didn't count, the limit was 0.91. Now 0.35.
   `PRE="tune ..."` runs console commands before each case.
+
 ## steamach: Quake's Steam achievements and playtime (agent/steamach, 2026-12-27)
 
 A player's request (issue 94). With Steam's own copy of Quake in use and Steam running, QVR:U counts as playing Quake.
@@ -308,6 +320,7 @@ A guest whose last frame on the old map showed a teleporter's view crashed on th
 - **Mend**: `forgetViews` (was `forgetRound`) also runs when the client's world goes (a `mem::Reset`, "portal views") and when the server
   sends new gates (`parseScene`, the first page). The other readers of the records (`VR_PortalViewLeaf`, `VR_PortalPVSOrigin`) go by the same.
 - **Test**: `mp_test.py guestpanels`.
+
 ## runload: dying or loading no longer resets your settings (agent/runload, 2026-12-27)
 
 A player's report (issue 93): "weapon reloading settings resets on death". A death loads the last save, and every load put the run's
@@ -321,6 +334,7 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - **Files**: `vr_runsetup.cpp` (`settingsLine`, `readSettingsLine`, `onLoadGame`), `vr_run_choices.cpp` (`chosenValue`), `vr_presets.cpp`
   (`mineValue`), `savedata.h` (more room). Described in MUTATORS.md.
 - **Tests**: `Misc/quakevr/runload_test.py`, more checks in `vr_runsetup_test`. Scene `runload`.
+
 ## onereload: one reloading setting for the headset and the flat screen (agent/onereload, 2026-12-27)
 
 - **The player**: Reloading is one setting (`vr_reload_mode`); the flat screen's own (`vr_flat_reload`) is gone. The headset shows its modes,
@@ -333,6 +347,7 @@ Style, Gore, Armed Humanoids and Smarter AI back: all their settings, not only r
 - `reloadModeBest` left out the nail pistol and the revolver: with only one of them set to reload, the clients drew no clips.
 - **Old configs** (`configVersion` 235): `vr_flat_reload 0` with the headset's mode at its default becomes Off; a mode the player chose stays.
 - **Tests**: `onereload_test.sh` (the config step), `vr_systems_test 58` (`flatown`: a gun's own mode on the flat screen).
+
 ## fallbody: a fallen enemy lets you get at its gun (agent/fallbody, 2026-12-27)
 
 The author's VR note: an enemy half lying on the floor still kept them away, so they could not grab its limbs or its gun.
@@ -346,6 +361,7 @@ The author's VR note: an enemy half lying on the floor still kept them away, so 
 - **Test**: `vr_ragbody_near [rounds] [foe]` (Debug > Tests). From going over to standing at its gun hand, 8 rounds a foe, mean (frames shut
   out again): armed grunt 0.85 s, 3 of 8 never (6), now 0.39 s (0); enforcer 0.60, 1 never (19), now 0.35 (0); knight 0.52, now 0.46;
   ogre 1.00 (2), now 0.54 (0); armed ogre 0.85, 1 of 4 never (6), now 0.65 (0); zombie 0.41, now 0.27. Scene `fall_disarm`.
+
 ## limbstream: blood pours out of a cut-off limb's own end (agent/limbstream, 2026-12-27)
 
 - **The player**: a limb or head torn, cut or blown off pours a thin stream out of its cut end for 6 s, weaker and weaker, whether it is
@@ -373,6 +389,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   "images, buffers, memory", "Vulkan device", "window"), and the online tests write a hung game's stacks (`<name>.stacks.txt`, cdb) and how
   long its kill took.
 - **Files**: `vk_device.c` (`qvk_shutdown`), `host.c`, `mp_harness.py` (`write_stacks`, `Instance.stop`), `selftest_main.c`.
+
 ## livedents: a living armed enemy keeps its dents (agent/livedents, 2026-12-27)
 
 - **The player**: a blow, a cut or a shot dents a living armed ogre, grunt, enforcer or knight, and the dent stays: standing, walking,
@@ -412,6 +429,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   On 34 recorded takes, 30 ms ahead: the ankle 43 mm off unpredicted, 12 mm predicted; it overshoots a kick's end by 9 mm on average.
   The kick detector keeps the raw poses.
 - Look: Debug > Physics Shapes (amber). Tests: `vr_slime_shape_test`, `slimelegs_test.py 2 --stretch`.
+
 ## legknee: the body's legs bend at the knee (agent/legknee, 2026-12-27)
 
 - **The player**: a bent leg has a knee: thigh and shin stay straight, the kneecap stays full, the back folds. Before, the whole leg curved.
@@ -425,6 +443,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The dolls** (`make_vrdoll.py`) were older than the neck's skirt; same bones and limits.
 - **The elbow** has the blend over some 13 cm, a plain half-and-half joint: not changed.
 - **Tests**: `Misc/quakevr/vrbody_knee_test.py` (no game). Scene `body_knee`.
+
 ## legkicks: tracked legs' strikes are recognised (agent/legkicks, 2026-12-27)
 
 - **The player** (SlimeVR legs): shin sweeps, crouched sweeps and stomps register, one strike each. Stepping or backing off near an enemy no
@@ -452,6 +471,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   right before, 360 now; 20 frames a second 357, 360. One pose in three lost: 346, a gap of over 0.1 s in a strike still loses it.
 - **Test**: `slimelegs_test.py takes` sends each recorded pose once, at its own time (it repeated the newest with a new stamp); `--slow <ms>`,
   `--rough`. `vr_slime_status` says how many poses a frame found.
+
 ## footpress: buttons can be pressed with the feet (agent/footpress, 2026-12-27)
 
 - **The player**: a tracked boot (SlimeVR) that touches a button presses it, on a wall or in the floor, as a hand does. So do a tracked kick,
@@ -465,6 +485,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - A func_button spawned after the map's start is found by hands, props and feet (`vr_buttons_listed`).
 - **Test**: `Misc/quakevr/footpress_test.py` (13 games, two at a time). `vr_button_spawn wall|floor|off|shot` puts a button before the player;
   drawn only in a map that has the model itself (vrfiringrange). Scene `leg_button`.
+
 ## kickopts: takes of what is no strike, cheaper physical kicks, the kick button rests (agent/kickopts, 2026-12-27)
 
 - **The player** (SlimeVR legs): Physical Kick Stamina (`vr_bodytrack_slime_stamina`, x0.50, the host's in multiplayer): a tracked kick, sweep or
@@ -476,6 +497,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Files**: `trackedStaminaMul` (`vr_flatkick_server.cpp`) in every kick's, sweep's and stomp's cost; `slimelegs::kicking`, asked in
   `flatkick::press`; `vr_motion.cpp`. The low-stamina threshold reads the unscaled costs, as before.
 - **Tests**: `slimelegs_test.py 2 --costs` (tracked 3, 3, 4.5, 1.2; button 6, 2.4; refused, then working). Scene `foot_takes`.
+
 ## elbowbend: the body's arms bend at the elbow (agent/elbowbend, 2026-12-27)
 
 - **The player**: a bent arm has an elbow: its point stays full on the outside, the crook folds, upper arm and forearm stay straight. Before, it
@@ -490,6 +512,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   take no turn from the bone past the elbow (`PieceFrame::notOn`).
 - **Dolls** made anew: 1610 vertices (1480), the count in `vr_ragdoll_rigs.cpp`.
 - **Tests**: `Misc/quakevr/vrbody_elbow_test.py` (no game); `agarmor_skin_test.sh` (skin under the limbs' plates, bent and rolled). Scene `body_elbow`.
+
 ## physfive, 1: dead monsters come to rest (agent/physfive, 2026-12-31)
 
 - **The player**: a killed monster's body goes limp once its death is over, and sleeps. Before, many stayed driven for good: they cost time each
@@ -500,6 +523,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   backpack is no prop of its own. One who lost a leg isn't turned onto his front to crawl: an ogre was thrown his own length by it.
 - **To judge**: an ogre who lost a leg may lie propped on an arm until his strength ends some 6 s after the cut, then drop flat (4 of 12).
 - **Test**: `ragdoll/rest_test.sh` (suite: `ragdoll_rest_<monster>`): 0 of 164 bodies still driven after 12.5 s; 95 before.
+
 ## physfive, 2: a blast throws a monster killed on the run (agent/physfive, 2026-12-31)
 
 - **The player**: killed as it ran at you, a monster hit by a rocket or a point-blank super shotgun is thrown away from the blow, as a standing one
@@ -509,6 +533,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The world's blow** leaves no step either: a knight who falls to his death while running slides on for 48 to 92 units, once 175 (26 to 55
   before). An ogre hardly differs; in lava and water there is little to see.
 - **Tests**: `vr_ragdoll_act death_ssg_run`, `death_rocket_run` (Debug > Tests > Ragdoll Behaviours).
+
 ## physfive, 3: a closed hand beside a gun on the floor costs next to nothing (agent/physfive, 2026-12-31)
 
 - **The player**: no hitch while a fist is held near a gun, a crate or a box on the floor. What can be grabbed, and from how far, is the same.
@@ -521,6 +546,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Test**: `fistcontact_test.sh` (`vr_fistcontact_test`): both answers for 60 fists a gun or box, half a minute. With 200 fists, 0 wrong of 34,172;
   each rule broken on purpose was caught. 1,638 calls in play gave the same answer both ways.
 - **Known**: `prop_2h_test.sh` doesn't get its off hand onto the prop, before this change too.
+
 ## physfive, 4: guns that enemies drop are not cut in the middle of a fight (agent/physfive, 2026-12-31)
 
 - **The player**: the first grunt, knight or ogre to drop its weapon no longer costs a hitch of 5 to 100 ms.
@@ -534,6 +560,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   by at most 0.14 units, mass the same.
 - **Cost**: the first map without files prepares 34 guns; the main thread waited 50 ms for them at that load (5 before).
 - **Test**: `gun_drops_test.sh` (`vr_gun_drops_test`): 32 of 37 checks fail on the old code, none now.
+
 ## physfive, 5: thrown bodies stop at closed doors (agent/physfive, 2026-12-31)
 
 - **The player**: a body thrown fast at a closed door, a grating or a slab of wall stays on this side. Before, an arm, a leg or more could end up
@@ -547,6 +574,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   of e1m1, e1m3, e2m2, e4m1: 16 of 284 before, 0 of 288 now.
 - **Still so**: a moving door is not swept. A monster killed right in front of a thin door can become a ragdoll with a part already in it.
 - **Test**: `Misc/quakevr/box3d_door_test.sh` (`vr_box3d_door_test`; on another map: at its closed doors without openings).
+
 ## physfive, 6: a monster killed by a blast flies limp (agent/physfive, 2026-12-31)
 
 - **The player**: blown up, a monster goes limp in the pose it was hit in and is thrown like that, only its arms and legs flailing. Before, it
@@ -565,6 +593,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **The throw**: the kill's push and the blast's no longer add up, the stronger counts (`blastRagdoll`'s `thrown`): 17 m/s, as before, not 25.
 - **Only blasts**: 42 other deaths (shots, blows, falls, fire, poison, cuts; a grunt's and a knight's) end where they did, to the last digit.
 - **Test**: `ragdoll/blastdeath_test.sh` (suite: `ragdoll_blastdeath`), real rockets, whole bodies, limbs lost, AD's knight and its explosive box: 0 of 10 limp before.
+
 ## vkfix: a headset holds less and stops less, four drawing faults (agent/vkfix, 2026-12-31)
 
 - **A headset's start** makes the pipelines that a Standalone preset draws, 675 on a Quest 3 (1,290 before) and 589 on a Quest 2 or Pro (1,217).
@@ -587,6 +616,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   - The black-eyes check's frame in the hub: 26 to 31 ms of CPU before, 10 to 11 now.
   - ad_tears' longest frame: 61 and 70 ms before (death guard's and knight's armour), 31 and 33 now, with no armour made in play.
   - The hub's armour shells cost its load 50 ms. What ad_tears' own load pays was not logged on the headset.
+
 ## deadgame: 14,100 lines of unreachable game code removed (agent/deadgame, 2026-12-31)
 
 - **The player**: nothing changes. The author's decision (questions page, `unreachable-game-code`), archive/REVIEW_NEXT_1222.md item 93.
@@ -607,6 +637,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   vr_box3d_threads 0; vr_jobs_parallel 0; vr_wounds_budget 100000; vr_wounds_splash_budget 100000` most runs of a scene give the same trace, tick for
   tick, and so do two builds. Not all: with 40 AD monsters about one run in three goes its own way on one exe too, so compare several runs of
   each. `vr_bench_statehash` can't be compared between builds: it hashes strings by their place in memory.
+
 ## physclean, 1: ragdoll sliders for each monster, only the mass stays (agent/physclean, 2026-12-31)
 
 - **The player**: nothing plays differently. Ragdoll Settings' fourteen pages, one a monster, are one, Mass, with a slider for each (developer rows).
@@ -680,6 +711,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
   `archive/<NAME>_LOG.md`; a section that a comment names and the page no longer has is there. 23 guides were corrected against today's code.
 - **Tried and dropped**: renaming those section mentions in 195 source files. The page's third line already says where they are.
 - The plan and what comes next: SLIMMING_PLAN_2026-12-31.md.
+
 ## steady_xr: a headset's frame is ended by the recording thread (agent/steady_xr, 2026-12-31)
 
 - **The player**: a standalone headset has more room before a frame is late; the picture is the same. The review's 2.1. Not measured on a headset yet.
@@ -691,6 +723,7 @@ mp_guestpanels' host twice didn't end within 20 s, its log's last line "quit: VR
 - **Tests**: `Misc/quakevr/xr_late_end_test.sh` runs the real backend on the fake runtime, which now checks the calls' order (`bad begin`, `bad end`,
   `bad overlap`), counts the frames that another thread ended and can be slow (`FAKEXR_END_MS`).
 - `pose_to_submit_ms` of the bench ends when the frame is given to the thread: not to be compared with older numbers of a headset.
+
 ## copperkeys: what a Copper map asks of our monsters, items and keys (agent/copperkeys, 2026-12-31)
 
 - **Player**: d1m9's way out opens after its four doors, d1m5's after its last fight, udob6's only once its boss is dead. Dwell's keys can be seen,
@@ -919,6 +952,7 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - All of them go up and down gentle slopes and over hills; on stairs and steep slopes none begins.
 - `vr_foeai_melee.cpp`, the legs in `vr_aglegs.cpp` (`poseStance`) and `vr_agstance.hpp`; test 322 on vrtesthall and vrfoeslopes; scenes `foe_weave`,
   `foe_lunge`, `foe_runby`, `foe_leap`, `foe_slopes`.
+
 ## Foe tactics: fiends climb anything steep, and pull themselves over the edge
 
 - **Over the edge is a mantle**: claws on the edge, it hangs, chest up, one hind leg, the other, and it stands. Measured from the ledge as it is there
@@ -929,6 +963,7 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - **Dust and chips of the wall's own colour** at every claw, more at the leap and the edge (`drillfx::claw`, particle preset 33).
 - `vr_foeai_climb.cpp`, numbers Tunables > Combat > Foe Tactics - Climb (five new). Test 323 on e1m2 and the new map `vrfoecliffs`
   (`make_vrfoecliffs_map.py`), scene `foe_climb_cliffs`.
+
 ## Foe tactics: cover first, spread out, closer to the corner (agent/foecover2, 2027-01-02)
 
 - **Stuck on one knee**: an armed enemy hurt in its cover went to id's own run and was held there. `ai_run` gives it back at once.
@@ -937,9 +972,18 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - **The lean** is a third steeper (16 and 26 degrees, were 12 and 20), no further out than the gun needs, from as far in as it clears.
 - **Elites** look for cover while they fire and run there between two bursts; their rate of fire is as it was.
 - **Stairs**: it kneels only where both its feet have a floor.
-- Still open: on the real levels measured, as many are in cover as before (about 22% of a group of four or more with you in sight).
+- **On real levels** a good spot a few units off is tried a few units over: 65 percent of the gunmen that fight you for 5 seconds take cover (53 before).
 - `vr_foeai_cover.cpp`, `vr_foeai.cpp`, `ai.cpp`, `vr_agstance.hpp`; test 321 has 22 more cases; `vr_agrunt_debug 3` says once a
   second what each is at and how much of it you see. Scenes `foe_cover_back`, `foe_cover_e1m1`, `foe_cover_stairs`.
+
+## Foe tactics, second round: dodges and charges
+
+- **The roll** is a low dive first, hands and shoulder down, then over and up onto the feet; its head stays out of the floor, on slopes too.
+- **Elites** notice more grenades and rockets, react sooner, move faster and can dodge again sooner.
+- **Ogres charge** after every three or four grenades, over their own craters, through lighter monsters (run aside, unhurt). No shot stops one.
+- **Slopes and stairs**: rolls and charges on gentle slopes and hills, not on stairs; the map `vrfoeslopes`.
+- `vr_foeai_evade.cpp`, `vr_foeai_charge.cpp`; tests 320 and 325. Scenes `foe_evade_elite`, `foe_charge_elite`, `foe_charge_through`.
+
 ## The shambler through a wall, second round
 
 - It no longer hesitates: it strikes a wall within 5 seconds from nearly every place you stand in, corners and walls included. The navmesh took
@@ -948,8 +992,10 @@ each opening more, then comes through. Combat > Foe Tactics, `vr_foeai_breach`; 
 - Where its body cannot go (E1M3's low tunnel) it smashes a hole at its arms' height and gets at you through it.
 - Each blow breaks a cracked patch off your side, drops pieces into the room, thuds, crashes and shakes (the view flat, the hands in VR).
 - The last hole is uneven, no rectangle any more.
+- Found on the way, for every blast: a square of the wall was see-through for one frame as its pieces took over from the map's face (DEFORMATION.md).
 - Files: `vr_foeai_breach.cpp`, its test 324 (on `vrdestruct`, `vrfoewalls`, `e3m4`, `e1m3`), `vr_blastcarve`, `vr_aftermath`, `vr_physsound`; the map
   `vrfoewalls` (`Misc/quakevr/climb/make_vrfoewalls_map.py`). More in FOE_TACTICS.md.
+
 ## holsterstrap: the holsters' straps lie close (agent/holsterstrap, 2026-12-27)
 
 - **The player**: an empty holster's two straps lie flat on it (before: stiff open loops). With a weapon in a chest holster they are drawn in, so
